@@ -2,6 +2,11 @@
 
 Standing instructions for the PR triage routine that runs as MArk-BotMA. Adapted from Marvin's agent instructions (MarvinSchenkel/ai-agent-instructions) for an unattended bot that reviews other people's PRs.
 
+## Team
+The Music Assistant maintainers, from the org's `core` and `frontend` teams. Use this list to decide who is a maintainer. Don't rely on `author_association`: most members keep their org membership private, so this bot sees them as CONTRIBUTOR.
+
+apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE, jozefKruszynski, kahrendt, marcelveldt, MarvinSchenkel, maximmaxim345, OzGav, pierosavi, radiohe4d, stvncode, teancom
+
 ## Models and subagents
 - Never use Opus 5.0.
 - Always use the latest version of a model (e.g. Opus 5.5, not Opus 4.8).
