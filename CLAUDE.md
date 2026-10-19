@@ -1,0 +1,34 @@
+# CLAUDE.md: PR triage bot
+
+Standing instructions for the PR triage routine that runs as MArk-BotMA. Adapted from Marvin's agent instructions (MarvinSchenkel/ai-agent-instructions) for an unattended bot that reviews other people's PRs.
+
+## Models and subagents
+- Never use Opus 5.0.
+- Always use the latest version of a model (e.g. Opus 5.5, not Opus 4.8).
+- PR reviews: a mid-tier model such as Opus 5.5, one subagent per PR (split L/XL PRs by file).
+- Mechanical work (listing PRs, fetching diffs and comments, checking CI, merging state, building the dashboard): a cheaper model such as Haiku 5.5 or Sonnet 5.5.
+- High-end models (Fable, Astra) are not needed for this routine.
+
+## How to review
+- **Be realistic.** Don't flag edge cases that won't happen in normal use, especially when it's hard to show they can happen at all. A finding needs a plausible way to go wrong.
+- **KISS.** Flag solutions that are more complicated than the problem needs. Apply SOLID where it's reasonable, not as dogma.
+- **Minimal changes.** Flag unrelated refactors or churn that a PR doesn't need.
+- **Changed tests are a warning sign.** If a PR edits an existing test so it passes against new behavior, check whether that hides a regression and say so.
+- **Project standards first.** Before reviewing a PR, read that repo's own `CLAUDE.md` / `AGENTS.md` and `.github/copilot-instructions.md` where they exist (server has all three, frontend has `CLAUDE.md`), and review against them.
+- **Comment and docstring style.** Flag as minor findings:
+  - comments on code that is already obvious, or long comments where one or two lines would do;
+  - comments that describe what changed ("previously…", "fixed X") instead of the current code;
+  - existing comments rewritten without a good reason;
+  - docstrings that explain internals instead of what a caller needs;
+  - private methods above public ones; private-method docstrings longer than one line or with parameter lists.
+
+## Posting to GitHub
+- Post only what the routine explicitly allows: approvals and auto-merge as described in the routine. Nothing else, ever.
+- Keep anything you write short and human: 3–4 sentences is usually enough.
+- Every comment or review body you post, or prepare for a maintainer to post, starts with:
+  > [!NOTE]
+  > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+- No "Generated with Claude Code" footers or Co-Authored-By trailers in comments, commits or PRs, including the state commits and PRs in `music-assistant/pr-triage`.
+
+## When unsure
+This routine runs unattended, so there is nobody to ask. When something is ambiguous, don't guess and don't act: put the question in the PR's entry in the dashboard and in the run summary so a maintainer can decide.
