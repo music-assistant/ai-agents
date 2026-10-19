@@ -2,7 +2,7 @@
 
 ## Run summary
 
-**Run:** 2026-10-19T19:45:00Z (incremental: 40 minutes after the first run)
+**Run:** 2026-10-19T19:33:18Z (incremental: 40 minutes after the first run)
 - **Newly needs maintainer attention:** server#7068 (Pandora set_favorite, left draft at 19:27, almost ready, 6 minor findings). server#7008 now has chrisuthe's approval on the current head and only needs a maintainer to merge it.
 - **🔴 SLA breaches (>7 days):** unchanged from the last run: frontend#2146 (84d); frontend#2809 (21d); aioslimproto#558 (18d); frontend#2539 (12d); server#6767 (11d); server#6506 (11d); frontend#2942 (10d); frontend#2943 (10d); frontend#2617 (9d). 🟡 server#3611, #6882, #6959 (6d).
 - **Auto-approved this run:** none. server#7068 is held back (first-time contributor, Copilot has not reviewed the head). server#7008 is held back (first-time contributor), but a maintainer has already approved it.
