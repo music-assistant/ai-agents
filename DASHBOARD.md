@@ -2,22 +2,23 @@
 
 ## Run summary
 
-**Run:** 2026-10-19T20:31:58Z (incremental: about 1 hour after the previous run)
-- **Newly needs maintainer attention:** aiosonos#190 (ruff 0.15.17 to 0.17.1, lint fails on the new version; replaces closed #186). aioslimproto#581, server#6940, server#7101 and server#7108 had their incomplete reviews finished (no problems) and stay ready to merge.
+**Run:** 2026-10-19T21:31:54Z (incremental: about 1 hour after the previous run)
+- **Newly needs maintainer attention:** server#7015 (teancom's author pushed fixes for all review feedback; Claude finds no problems, ready to merge once Copilot covers the new head). No other PR changed since the last run.
 - **🔴 SLA breaches (>7 days):** aioslimproto#558 (19d); frontend#2146 (84d); frontend#2539 (12d); frontend#2617 (10d); frontend#2809 (21d); frontend#2942 (10d); frontend#2943 (10d); server#6767 (11d). 🟡 server#3611 (6d), server#6882 (7d), server#6959 (6d), server#7008 (5d).
-- **Auto-approved this run:** aiosonos#189 (pre-commit 4.6.2 to 4.7.0, minor bump, CI green) approved and merged. aiosonos#190 not approved: lint fails on ruff 0.17.1. server#7108 is a workflow bump in server, which is not eligible.
-- **Reviews retried (once per head):** whole diffs now read for aioslimproto#581, aiosonos#188, frontend#2617, #2691, #2809, server#3611, #5537, #6940, #7009, #7101, #7108. Verdict changes: frontend#2809 stays not ready yet (schema_version gate); server#3611 almost ready to not ready yet (2 problems); server#7009 not ready yet to almost ready (no problems, but OzGav's changes request is open); frontend#2691 has 9 problems.
-- **Maintainer changes requested:** OzGav on server#3611, #5537, #7009; MarvinSchenkel on client#316. These cap the verdict at almost ready.
+- **Auto-approved this run:** none. aiosonos#189 (approved and merged last run) stays in the column until 2026-10-26. server#7015 is not eligible (sendspin).
+- **Closed/merged since last run:** server#7055, server#7073, server#7107 (removed from the report).
+- **Copilot requests:** requested a review once for the current head of frontend#2809, #2926, server#3611, #6802, #6809, #7009, #7064, #7068, #7082, #7101, #7106, #7108 and #7015. The API answered without error, but none showed up as a review_requested event by MArk-BotMA on the timeline and no one is listed as requested reviewer, so the requests were most likely not accepted. They are not repeated for the same head; a maintainer may need to request Copilot manually where it matters (server#7101, #7106, #7108 have never had a Copilot review).
 - **Reporter replies:** no new ones. Still open: frontend#3004 (support#6739), server#6959 (support#6731), server#6912 (support#6709), server#6506 (support#6500).
 - **7-day test reminder:** server#6706: Marvin asked the reporter (support#6102) to test on 2026-10-05, no reply in 14 days.
-- **Failures / caveats:** CI is red on server#7082 (test, pytest) and the Verify label check fails on aioslimproto#580, frontend#2146 and frontend#3016, although some are listed ready to merge; check before merging. Copilot quota errors on frontend#2809, #2926 and server#7082; Copilot is still missing on the heads of server#3611, #6802, #6809, #7009, #7064, #7068, #7101, #7106, #7107, #7108. Drafts and PRs with no new activity were not re-reviewed.
+- **Maintainer changes requested:** OzGav on server#3611, #5537, #7009; MarvinSchenkel on client#316. These cap the verdict at almost ready.
+- **Failures / caveats:** CI is red on server#7082 (test, pytest) and the Verify label check fails on aioslimproto#580, frontend#2146 and frontend#3016, although some are listed ready to merge; check before merging. Copilot quota errors on frontend#2809, #2926 and server#7082. PRs with no new activity were not re-reviewed.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 11d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🟡 7d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🟡 6d<br>[server#7008 Release sync group members when an idle group dissolves](https://github.com/music-assistant/server/pull/7008) `S` `backport` 🟡 5d<br>[frontend#3003 updated PWA and touch icons](https://github.com/music-assistant/frontend/pull/3003) `S`<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[frontend#3006 Keep the active sidebar colour on visited links](https://github.com/music-assistant/frontend/pull/3006) `S` `backport`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[server#7055 Identify artists on MusicBrainz by their top track titles instead of streaming searches](https://github.com/music-assistant/server/pull/7055) `L`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[server#7073 Base album play counts on where a track was played from](https://github.com/music-assistant/server/pull/7073) `L`<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL`<br>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `backport` `waiting for Copilot`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `waiting for Copilot`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` `waiting for Copilot`<br>[server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `M` `waiting for Copilot`<br>[server#7107 Share UPnP AVTransport requests between MusicCast and Bose SoundTouch](https://github.com/music-assistant/server/pull/7107) `L` `waiting for Copilot`<br>[server#7108 Bump CodSpeedHQ/action from 5.4.2 to 5.5.0](https://github.com/music-assistant/server/pull/7108) `S` `waiting for Copilot` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 19d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[server#7031 Add a command to move a track within a playlist](https://github.com/music-assistant/server/pull/7031) `L`<br>[server#7064 Add Subsonic API plugin provider](https://github.com/music-assistant/server/pull/7064) `XL` `waiting for Copilot`<br>[client#316 Add typed listing support to the Python client](https://github.com/music-assistant/client/pull/316) `XL`<br>[server#7068 implement set_favorite for Pandora provider to supply thumbs up/down for tracks](https://github.com/music-assistant/server/pull/7068) `L` `waiting for Copilot`<br>[aiosonos#190 Bump ruff from 0.15.17 to 0.17.1](https://github.com/music-assistant/aiosonos/pull/190) `S` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 84d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `waiting for Copilot` 🔴 21d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[aiosonos#188 Report coordinator moves, session evictions and audio clip status](https://github.com/music-assistant/aiosonos/pull/188) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL` | [aiosonos#189 Bump pre-commit from 4.6.2 to 4.7.0](https://github.com/music-assistant/aiosonos/pull/189) `S` (merged by MArk-BotMA) |
-| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `backport`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7009 Add BookOrbit audiobook music provider](https://github.com/music-assistant/server/pull/7009) `XL` `waiting for Copilot`<br>[server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `M` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` | - |
+| **needs maintainer attention** | [server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `L` `waiting for Copilot`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 11d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🟡 7d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🟡 6d<br>[server#7008 Release sync group members when an idle group dissolves](https://github.com/music-assistant/server/pull/7008) `S` `backport` 🟡 5d<br>[frontend#3003 updated PWA and touch icons](https://github.com/music-assistant/frontend/pull/3003) `S`<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[frontend#3006 Keep the active sidebar colour on visited links](https://github.com/music-assistant/frontend/pull/3006) `S` `backport`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL`<br>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `backport` `waiting for Copilot`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `waiting for Copilot`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` `waiting for Copilot`<br>[server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `M` `waiting for Copilot`<br>[server#7108 Bump CodSpeedHQ/action from 5.4.2 to 5.5.0](https://github.com/music-assistant/server/pull/7108) `S` `waiting for Copilot` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 19d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[server#7031 Add a command to move a track within a playlist](https://github.com/music-assistant/server/pull/7031) `L`<br>[server#7064 Add Subsonic API plugin provider](https://github.com/music-assistant/server/pull/7064) `XL` `waiting for Copilot`<br>[client#316 Add typed listing support to the Python client](https://github.com/music-assistant/client/pull/316) `XL`<br>[server#7068 implement set_favorite for Pandora provider to supply thumbs up/down for tracks](https://github.com/music-assistant/server/pull/7068) `L` `waiting for Copilot`<br>[aiosonos#190 Bump ruff from 0.15.17 to 0.17.1](https://github.com/music-assistant/aiosonos/pull/190) `S` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 84d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `waiting for Copilot` 🔴 21d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[aiosonos#188 Report coordinator moves, session evictions and audio clip status](https://github.com/music-assistant/aiosonos/pull/188) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL` | [aiosonos#189 Bump pre-commit from 4.6.2 to 4.7.0](https://github.com/music-assistant/aiosonos/pull/189) `S` (merged by MArk-BotMA) |
+| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `backport`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7009 Add BookOrbit audiobook music provider](https://github.com/music-assistant/server/pull/7009) `XL` `waiting for Copilot` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
@@ -1440,24 +1441,6 @@ Small optional thing: PartyGuestView.vue is already well over the 300-400 line g
 
 </details>
 
-<details><summary>[server#7055 Identify artists on MusicBrainz by their top track titles instead of streaming searches](https://github.com/music-assistant/server/pull/7055) `L` · ready to merge · needs maintainer attention</summary>
-
-**Author:** OzGav · **CI:** green · **Mergeable:** blocked · **Head:** `e559d5ad` · **Attention since:** 2026-10-18T15:35:55Z
-
-**Summary**
-
-Replaces the last-resort artist identification (Last.fm top tracks each resolved by streaming searches) with Last.fm top track titles: library tracks with those titles are tried first, then a MusicBrainz recording search by artist+title, with a guard that skips titles shared by same-name artists. Results from title search are marked by_name, so they never trigger an artist merge. Native music-provider top tracks are still used, but only from the artist's own ranking providers that the user can see, with no fallback to Last.fm. MusicBrainz requests go through the existing throttled, 30-day-cached get_data, and the Last.fm title fetch is cached. Tests cover each branch. I found no problems. Moving _refresh_recommendations is justified by the method-order lint baseline.
-
-**Next move:** Author (maintainer OzGav) addressed all Copilot rounds and Copilot recommends approval on head. Needs an approving review from another maintainer (mergeable_state blocked).
-
-**Copilot** (on head: true, blocking: False): Latest Copilot review on head e559d5ad: 'Approval recommended', no open issues. Earlier rounds raised criticals: search pagination and only the first matching credit counted (author declined both with reasoning, and Copilot later listed them as resolved), plus an empty ranking falling back to Last.fm, a lost cross-provider dedup, a user-visibility filter and the visibility filter for background tasks (all fixed, with tests).
-
-**Claude review**
-
-No findings.
-
-</details>
-
 <details><summary>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL` · ready to merge · needs maintainer attention</summary>
 
 **Author:** dmoo500 · **CI:** green · **Mergeable:** behind · **Head:** `cb2936a6` · **Attention since:** 2026-10-18T15:46:52Z
@@ -1558,31 +1541,6 @@ CI-only PR by maintainer marcelveldt that automates frontend .post backports for
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
 Small thing: the .post notes and the 'already on stable' check rely on the backport PR being merged with Rebase and merge. A squash merge would still release, but the notes could end up with no fixes listed. Maybe allow only rebase merges on `stable` in the branch settings so nobody can pick the wrong button.
-````
-
-</details>
-
-<details><summary>[server#7073 Base album play counts on where a track was played from](https://github.com/music-assistant/server/pull/7073) `L` · ready to merge · needs maintainer attention</summary>
-
-**Author:** marcelveldt · **CI:** green · **Mergeable:** blocked · **Head:** `297abb2c` · **Attention since:** 2026-10-18T19:48:28Z
-
-**Summary**
-
-Album play credit now keys off the queue item's origin container (an album, or an album folder) instead of matching against the last 10 enqueued items. credited_albums becomes a set of uris, which persists in the same cache format as before (a sorted list of uris), so no migration is needed. Credits are re-armed when the album is played again and pruned once none of its tracks are left on the queue. Albums inside a played folder now take the folder as their container, so they lose album loudness and album credit; the PR says this is intended. The logic is simple and well tested, CI is green, and the only finding is a minor one about the PR type.
-
-**Next move:** Maintainer-authored PR with green CI, blocked only because it needs an approving review from another maintainer.
-
-**Copilot** (on head: true, blocking: False): Copilot reviewed head 297abb2 and recommends approval with no code issues. Its single comment, labelled [PROBLEM] but rated low severity, was about an extra '## Changes' heading in the PR description. The author moved those bullets under 'What does this implement/fix?', so it is resolved.
-
-**Claude review**
-
-- **minor**: 'Maintenance' box ticked for a user-visible behaviour change ([PR description:None](https://github.com/music-assistant/server/blob/297abb2c899710aa02f5db05b44a6a85c5b704e7/PR description#LNone)). The PR changes which plays count as album plays (album folders now count, playlist/autoplay tracks no longer do) and changes loudness for albums inside a played folder. With 'maintenance' ticked, this is likely to be left out of the release notes; 'enhancement' fits better.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small thing: this changes what users see (album folders now count as album plays, and albums inside a played folder lose album loudness), so 'Enhancement' seems a better fit than 'Maintenance'. With 'Maintenance' it would probably be left out of the release notes.
 ````
 
 </details>
@@ -1980,24 +1938,6 @@ mark_item_played/mark_item_unplayed now skip _forward_play_report when a provide
 **Linked support issues:** support#6820
 
 **Copilot** (on head: none, blocking: False): No Copilot review on this PR (reviews.json and review_comments.json are empty).
-
-**Claude review**
-
-No findings.
-
-</details>
-
-<details><summary>[server#7107 Share UPnP AVTransport requests between MusicCast and Bose SoundTouch](https://github.com/music-assistant/server/pull/7107) `L` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
-
-**Author:** fmunkes · **CI:** green · **Mergeable:** blocked · **Head:** `7d1766de` · **Attention since:** 2026-10-19T17:31:12Z
-
-**Summary**
-
-Clean refactor: the duplicated MusicCast and Bose SoundTouch UPnP AVTransport SOAP helpers become one frozen AVTransport dataclass in helpers/upnp.py (control URL, user agent and encoding come from the provider). Headers and bodies stay the same. Two small side improvements: Bose now releases its connection through an async context manager (before, the response was never closed on success), and MusicCast no longer sets a hand-computed Content-Length that only matched for ASCII bodies. Tests moved to tests/helpers and gained a non-ASCII/latin-1 set_url case. CI green, no reviews yet.
-
-**Next move:** Opened by maintainer fmunkes with CI green; it has no reviews and is waiting on a maintainer review (mergeable_state blocked on review).
-
-**Copilot** (on head: none, blocking: False): No Copilot review on this PR.
 
 **Claude review**
 
@@ -2938,64 +2878,39 @@ Repo: music-assistant/server. PR: #7009 (Add BookOrbit audiobook music provider)
 
 </details>
 
-<details><summary>[server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `M` · almost ready · waiting for author</summary>
+<details><summary>[server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `L` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
 
-**Author:** teancom · **CI:** green · **Mergeable:** blocked · **Head:** `3f25de15`
+**Author:** teancom · **CI:** green (CodeQL python still running) · **Mergeable:** blocked (needs approval); 124 commits behind dev, merges cleanly · **Head:** `003c4370`
 
 **Summary**
 
-Sendspin displays (SendspinVisualizerPlayer) now advertise Play while they lead their own solo group, and route a Play command to the single enabled, available static group that contains them. Ambiguous or missing targets are logged and ignored.
-The routing logic is small and correct, it leaves controls alone when the display is a follower, and it comes with focused tests. The main gap, also raised by maximmaxim345: Play is advertised on every standalone display, so ungrouped displays now show a Play button that does nothing.
-CI is green, Copilot has no findings on head, and the author has not yet replied to maximmaxim345's 4 inline comments from 2026-10-19.
+A Sendspin display on its own now accepts Play and forwards it to the single enabled, available static group it belongs to. Play is only advertised when there is exactly one such target, refreshed on player add/update/remove/config events; a display following an audio leader is left alone.
+The new commit fixes everything from maximmaxim345's review and the earlier triage problem (Play advertised on every display, warning level, private attribute in tests). The one-line edit to an existing test only adds a mock for the new subscription.
+Two optional minors remain. Not auto-approved: sendspin is excluded and Copilot has not reviewed the head.
 
-**Next move:** maximmaxim345 left 4 inline comments on head (the Play advertisement problem plus 3 nits) on 2026-10-19. The author (teancom) has not pushed or replied since.
+**Next move:** a maintainer review and merge once Copilot has covered the head. The PR body ticks "New feature" but it is a bugfix; the box drives the label and release notes.
 
-**Copilot** (on head: true, blocking: False): Copilot reviewed head 3f25de15: approval recommended, 0 open findings, no inline comments.
+**Copilot** (on head: false, blocking: False): reviewed 3f25de15 (approval recommended, 0 findings). Not on head `003c4370`; a re-request was sent but did not show up on the timeline.
 
 **Claude review**
 
-- **problem**: Play advertised on displays that have no static group to route to ([music_assistant/providers/sendspin/player.py:2665](https://github.com/music-assistant/server/blob/3f25de15571f64a986c6d86ec43ea8f78b63a438/music_assistant/providers/sendspin/player.py#L2665)). _set_display_commands always advertises PLAY when the display leads its own group. Ungrouped displays, and displays that are only in dynamic groups, used to show no controls. They now show a Play button that only logs a warning, which is a visible UX regression for the most common setup. Advertise Play only when exactly one static group matches, and refresh that when group players are added, removed or edited.
+- **minor**: Class attribute declared between methods ([music_assistant/providers/sendspin/player.py:2647](https://github.com/music-assistant/server/blob/003c4370fc7509633f756161da56216041a06be6/music_assistant/providers/sendspin/player.py#L2647)). `_unsub_player_events` sits between two methods while other instance state is set in `__init__`.
 
 ````
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-I agree with maximmaxim345 here. Right now every standalone display gets a Play button, including ones that aren't in any static group, and on those it just logs a warning. Could Play be advertised only when there is exactly one static group to send it to, and re-evaluated when group players are added, removed or edited?
+Small style nit: `_unsub_player_events` is declared as a class attribute between `group_event_cb` and `_subscribe_client_callbacks`. Could you move it to the top of the class (or set it in `__init__` like `unsub_event_cb`) so the instance state is in one place?
 ````
 
-Suggested fix:
-
-```diff
--            controller_role.set_supported_commands([MediaCommand.PLAY])
-+            controller_role.set_supported_commands(
-+                [MediaCommand.PLAY] if self._static_group_target() is not None else []
-+            )
-```
-
-- **minor**: Warning level for an expected no-target case ([music_assistant/providers/sendspin/player.py:2678](https://github.com/music-assistant/server/blob/3f25de15571f64a986c6d86ec43ea8f78b63a438/music_assistant/providers/sendspin/player.py#L2678)). Once Play is only advertised when there is a target, this branch is only hit when groups change in between, so debug (or info for the ambiguous case) fits better than warning. As it stands, an ungrouped display logs a warning on every Play press.
+- **minor**: Subscription is never released for a disabled display ([music_assistant/providers/sendspin/player.py:2653](https://github.com/music-assistant/server/blob/003c4370fc7509633f756161da56216041a06be6/music_assistant/providers/sendspin/player.py#L2653)). `mass.subscribe` runs from the constructor, and `players.register()` skips a disabled player without unsubscribing, so each reconnect leaves a subscribed object behind. Low impact.
 
 ````
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-Small one: once Play is only advertised when there is a target, this branch is just a race with group edits, so `debug` seems like the better log level here.
+The new `mass.subscribe` runs from the constructor. When `players.register()` skips a disabled display, nothing ever unsubscribes it, so each reconnect of a disabled display leaves a subscribed player object behind. Could the provider call `_unsubscribe_client_callbacks()` when register skips the player, or could the subscription move to a hook that only runs for registered players?
 ````
-
-- **minor**: Test for an impossible case and private-state assertions ([tests/providers/sendspin/test_display_controller.py:248](https://github.com/music-assistant/server/blob/3f25de15571f64a986c6d86ec43ea8f78b63a438/tests/providers/sendspin/test_display_controller.py#L248)). test_no_controller_role covers a case that cannot happen, because aiosendspin always creates every group role. Several tests also assert on the private role._supported_commands where the behavioural style of test_play_acceptance_and_routing would do (maximmaxim345 raised both).
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Agree with the test nits: the no-controller-role case can't happen since aiosendspin always creates every group role, so that test can go. Asserting through handle_command the way test_play_acceptance_and_routing does would also avoid relying on `_supported_commands`.
-````
-
-Prompt for a new Claude Code session:
-
-````
-Repo music-assistant/server, PR #7015, branch fix/sendspin-display-resume (target dev). File music_assistant/providers/sendspin/player.py, class SendspinVisualizerPlayer. Problem: _set_display_commands advertises MediaCommand.PLAY on every standalone display, even ones in no static group, so those displays show a Play button that only logs a warning. Fix: (1) Pull the group lookup out of _play_static_group into a helper such as _static_group_target(), which returns the single enabled, available PlayerType.GROUP player whose state.static_group_members contains self.player_id, or None when there are zero or several. (2) In _set_display_commands, advertise [MediaCommand.PLAY] only when that helper returns a group, and [] otherwise. Still only do this when the display leads its own group, so the audio leader's controls are never replaced. (3) Re-run _set_display_commands(self.api.group) when group players are added, removed or updated: subscribe to the mass PLAYER_ADDED/PLAYER_REMOVED/PLAYER_UPDATED events (or the player-config-updated event), filtered to PlayerType.GROUP, and unsubscribe in _unsubscribe_client_callbacks/on_unload. Keep this minimal. (4) In _play_static_group, log the no-target or ambiguous case at debug instead of warning. (5) Tests in tests/providers/sendspin/test_display_controller.py: drop test_no_controller_role (aiosendspin always creates every group role). Assert behaviour through role.handle_command plus captured events instead of role._supported_commands. Add tests that Play is not advertised (the command is rejected) when the display has 0 or 2 static groups. Run: pytest tests/providers/sendspin -q and pre-commit run --all-files. Do not push or comment on GitHub without explicit consent from the developer.
-````
-
 </details>
 
 <details><summary>[aiosonos#190 Bump ruff from 0.15.17 to 0.17.1](https://github.com/music-assistant/aiosonos/pull/190) `S` · almost ready · needs maintainer attention</summary>
