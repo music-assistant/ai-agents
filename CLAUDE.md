@@ -28,7 +28,7 @@ apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE
   - private methods above public ones; private-method docstrings longer than one line or with parameter lists.
 
 ## Posting to GitHub
-- Post only what the routine explicitly allows: approvals and auto-merge as described in the routine. Nothing else, ever.
+- Post only what the routine explicitly allows: approvals, and queueing or merging, as described in the routine. Nothing else, ever.
 - Keep anything you write short and human: 3–4 sentences is usually enough.
 - Every comment or review body you post, or prepare for a maintainer to post, starts with:
   > [!NOTE]
