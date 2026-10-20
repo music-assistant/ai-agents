@@ -2,12 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-20T21:31:38Z (incremental: about 1 hour after the previous run)
-- **Newly needs maintainer attention:** server#7122 (Sonos: allow 24-bit playback on Play:3, S): reviewed as almost ready, only the Copilot review is missing. Everything else is unchanged.
+**Run:** 2026-10-20T22:31:46Z (incremental: about 1 hour after the previous run)
+- **Newly needs maintainer attention:** none.
 - **🔴 SLA breaches (>7 days):** unchanged from the previous run: aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#6767, server#3611, server#6959, server#6882. 🟡 unchanged.
-- **Auto-approved this run:** none (server#7122 is Sonos, excluded from auto-approval). server#6882 stays approved and still needs a maintainer to queue.
-- **Reporter replies:** no new ones. Still open: frontend#3004 (dentedbread on support#6739 asks if the fix is global), server#6912 (bdeprez on support#6709), server#7117, server#7115. server#6959: amsound's reply on support#6731 was answered by Marvin. No 7-day test reminders.
-- **Copilot:** my request for server#7122 returned an empty reviewers list and no review_requested event by Bot-MArley showed up on the timeline, so it was probably not accepted (same as for server#6779 last run). server#3611, server#7068, server#7101, server#6779 and server#7122 still have no Copilot review of their heads; not re-requested (once per head).
+- **Auto-approved this run:** none. server#6882 stays approved and still needs a maintainer to queue.
+- **Reporter replies:** no new ones. Still open: frontend#3004 (dentedbread on support#6739 asks if the fix is global), server#6912 (bdeprez on support#6709), server#7117, server#7115. No 7-day test reminders.
+- **Changed since the last run:** only server#6940. The author answered Marvin's question (agreed to scope down to the similar-artist step), no new commit, so it stays waiting for author.
+- **Copilot:** server#3611, server#7068, server#7101, server#6779 and server#7122 still have no Copilot review of their heads; not re-requested (once per head).
 - **Failures / caveats:** server#7101 CI has never run (workflow `action_required`) and 6 backported tests fail on stable.
 
 ## Matrix
