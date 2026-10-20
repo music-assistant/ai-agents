@@ -2,136 +2,37 @@
 
 ## Run summary
 
-**Run:** 2026-10-20T04:31:45Z (incremental: about 1 hour after the previous run)
-- **Newly needs maintainer attention:** server#7082 (Tidal stream limit, ready to merge; jozefKruszynski marked it ready again, waits on MarvinSchenkel's re-review), frontend#3020 and frontend#3029 (dependabot bumps whose release notes list breaking changes), frontend#3021 (reka-ui bump, Test and Lint failing).
-- **🔴 SLA breaches (>7 days):** unchanged: aioslimproto#558; frontend#2146; frontend#2539; frontend#2617; frontend#2809; frontend#2942; frontend#2943; server#6767; server#6882; server#6959. 🟡 server#3611, server#7008.
-- **Auto-approved this run:** frontend#3019 (merged), and approved but not yet merged because main moved (behind main, retried next run): frontend#3022, #3023, #3024, #3025, #3026, #3027, #3028. aiosonos#189 stays in the column until 2026-10-26.
-- **Review updates:** server#7009 has a new head (`f3db80fd`): still almost ready / waiting for author, now with 3 problems (the `_sync_library_audiobooks` override, the fingerprint seeding marks failed books as applied, the monochrome icon) and OzGav's changes-requested review. server#7106 went back to draft after Copilot's critical comment (its finding is real, problem level). Copilot reviews on frontend#2809, #2926 and #3017 heads all failed on quota, so those verdicts are unchanged.
-- **Reporter replies:** nothing new. Open: frontend#3004 (support#6739), server#6959 (support#6731), server#6912 (support#6709), server#6506 (support#6500).
-- **7-day test reminder:** none. support#6102 (server#6706) was auto-closed by the support bot today after 15 days without a reply.
-- **Copilot requests:** none made this run; the requests for the current heads were already made in earlier runs.
-- **Failures / caveats:** the merge requests for frontend#3022 to #3028 were rejected by the repository rules (behind main) and will be retried. Drafts are not reviewed. Release notes were read from the dependabot PR bodies.
+**Run:** 2026-10-20T07:32:06Z (incremental, about 3 hours after the previous run)
+- **Newly needs maintainer attention:** frontend#3017 (OzGav force-pushed fixes, ready to merge, behind main), client#319 (release 1.7.0, ready to merge), server#7044 (maintainers redirected the design to a custom Sendspin role, author offered to close; since 08:55Z), frontend#3018 (Copilot now recommends changes: 5 medium translation issues, verdict dropped from ready to almost ready), server#7112 (draft: reporter jo-che confirmed the fix on support#6823).
+- **🔴 SLA breaches (>7 days):** unchanged: aioslimproto#558; frontend#2146; frontend#2539; frontend#2617; frontend#2809; frontend#2942; frontend#2943; server#6767; server#6882; server#6959; server#3611 (all just past 7d); draft server#6506 (12d). 🟡 5–7 days: frontend#3003 (5d); draft server#6912 (6d, reporter reply unanswered).
+- **Merged since last run (dropped):** server#7106, #7008, #7015, #7031, #7082, #7108, #7110, #7111; aiosonos#188, #190; client#316.
+- **Auto-approved this run:** none new. frontend#3022 to #3028 (dependabot patch/minor bumps) were approved last run and still have green checks, but **I could not merge them**: my merge request for #3022 was denied by the environment's permission check ("merge without review"), so I did not retry or try the others. They are also still behind main. **A maintainer needs to merge them** (or have Dependabot rebase). aiosonos#189 stays in the column until 2026-10-26.
+- **Review updates:** server#6802 is now almost ready / waiting for author: merge conflict with dev in tracks.py after #7113 plus one real gap (provider-id track read can show a hidden album). server#6809 (stacked on #6802) is almost ready: an autoplay/dynamic refill keeps the impersonated user (Copilot's [CRITICAL], confirmed at problem level). server#7101 (stable backport) got one more cherry-pick (Tidal stream limit); still ready to merge, but its CI run needs a maintainer's approval. server#6948 unchanged: MarvinSchenkel's extra Copilot run was clean. server#7106 merged; its stable backport does not cherry-pick cleanly (the forwarding code was refactored on dev), so fmunkes would need a hand-made stable PR or drop the `backport-to-stable` label.
+- **Reporter replies:** server#7112 (support#6823): jo-che tested the PR build and confirms the Raumfeld fix. Still open: frontend#3004 (support#6739, dentedbread), server#6912 (support#6709, bdeprez, now 6 days unanswered), server#6506 (support#6500). support#6102 (server#6706) was closed by the support bot; the reporter replied afterwards that they will not test.
+- **7-day test reminder:** none.
+- **Copilot requests:** requested for server#7101 (head 979319f8) and frontend#3017 (head 10c3a5eb); the API answered 200 but no review_requested event by MArk-BotMA appeared on the timeline, so they were **not accepted** (both PRs wait for Copilot). No request for server#3611, frontend#2809 and frontend#2926: requests for their current heads were made earlier (Copilot on #2809/#2926 failed on quota; #3611 has no Copilot review since April).
+- **Failures / caveats:** the dependabot merge denial above. server#7064, #7009, #7068 and frontend#2999 turned into drafts since the last run and were not reviewed again (their last verdicts are kept, marked `draft`). My first Copilot request call used a wrong path (404) and was repeated correctly.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L` `waiting for Copilot`<br>[server#7110 Bump aiohttp from 3.14.3 to 3.14.4](https://github.com/music-assistant/server/pull/7110) `S` `waiting for Copilot`<br>[server#7111 Lokalise translations update](https://github.com/music-assistant/server/pull/7111) `L` `waiting for Copilot`<br>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot`<br>[server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `L` `waiting for Copilot`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 11d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🔴 7d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7008 Release sync group members when an idle group dissolves](https://github.com/music-assistant/server/pull/7008) `S` `backport` 🟡 5d<br>[frontend#3003 updated PWA and touch icons](https://github.com/music-assistant/frontend/pull/3003) `S`<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[frontend#3006 Keep the active sidebar colour on visited links](https://github.com/music-assistant/frontend/pull/3006) `S` `backport`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL`<br>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `backport`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `waiting for Copilot`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` `waiting for Copilot`<br>[server#7108 Bump CodSpeedHQ/action from 5.4.2 to 5.5.0](https://github.com/music-assistant/server/pull/7108) `S` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 19d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[server#7031 Add a command to move a track within a playlist](https://github.com/music-assistant/server/pull/7031) `L`<br>[client#316 Add typed listing support to the Python client](https://github.com/music-assistant/client/pull/316) `XL`<br>[aiosonos#190 Bump ruff from 0.15.17 to 0.17.1](https://github.com/music-assistant/aiosonos/pull/190) `S`<br>[frontend#3020 Bump oxlint and eslint-plugin-oxlint](https://github.com/music-assistant/frontend/pull/3020) `S` (release notes list breaking changes; needs a human)<br>[frontend#3029 Bump vue-router from 5.2.0 to 5.4.0](https://github.com/music-assistant/frontend/pull/3029) `S` (release notes list a breaking change in experimental API; needs a human) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 84d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `waiting for Copilot` 🔴 21d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[aiosonos#188 Report coordinator moves, session evictions and audio clip status](https://github.com/music-assistant/aiosonos/pull/188) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` (Test and Lint failing) | [aiosonos#189 Bump pre-commit from 4.6.2 to 4.7.0](https://github.com/music-assistant/aiosonos/pull/189) `S` (merged by MArk-BotMA)<br>[frontend#3022 Bump vue-i18n from 11.4.12 to 11.4.14](https://github.com/music-assistant/frontend/pull/3022) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3023 Bump vite from 8.3.2 to 8.3.4](https://github.com/music-assistant/frontend/pull/3023) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3024 Bump vue from 3.5.43 to 3.5.44](https://github.com/music-assistant/frontend/pull/3024) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3025 Bump @vitejs/plugin-vue from 6.0.9 to 6.0.10](https://github.com/music-assistant/frontend/pull/3025) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3026 Bump swiper from 14.2.0 to 14.3.0](https://github.com/music-assistant/frontend/pull/3026) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3027 Bump @types/node from 26.6.4 to 26.6.5](https://github.com/music-assistant/frontend/pull/3027) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3028 Bump prettier from 3.9.9 to 3.9.10](https://github.com/music-assistant/frontend/pull/3028) `S` approved 2026-10-20, `behind main` (merges next run) |
-| **waiting for author** | - | [server#7064 Add Subsonic API plugin provider](https://github.com/music-assistant/server/pull/7064) `XL` `waiting for Copilot`<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `backport`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7009 Add BookOrbit audiobook music provider](https://github.com/music-assistant/server/pull/7009) `XL` `waiting for Copilot`<br>[server#7068 implement set_favorite for Pandora provider to supply thumbs up/down for tracks](https://github.com/music-assistant/server/pull/7068) `L` `waiting for Copilot` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` | - |
+| **needs maintainer attention** | [frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🔴 7d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[frontend#3003 updated PWA and touch icons](https://github.com/music-assistant/frontend/pull/3003) `S` 🟡 5d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[frontend#3006 Keep the active sidebar colour on visited links](https://github.com/music-assistant/frontend/pull/3006) `S` `backport`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` `behind stable` (CI run needs approval)<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL`<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S` `behind main`<br>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot` `behind main` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 19d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L` (Copilot: 5 medium translation issues)<br>[frontend#3020 Bump oxlint and eslint-plugin-oxlint](https://github.com/music-assistant/frontend/pull/3020) `S` (release notes list breaking changes; needs a human)<br>[frontend#3029 Bump vue-router from 5.2.0 to 5.4.0](https://github.com/music-assistant/frontend/pull/3029) `S` (release notes list a breaking change in experimental API; needs a human) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 84d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `waiting for Copilot` 🔴 21d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` (Test and Lint failing)<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` | [aiosonos#189 Bump pre-commit from 4.6.2 to 4.7.0](https://github.com/music-assistant/aiosonos/pull/189) `S` (merged by MArk-BotMA)<br>[frontend#3022 Bump vue-i18n from 11.4.12 to 11.4.14](https://github.com/music-assistant/frontend/pull/3022) `S` `behind main` approved 2026-10-20, `needs a maintainer to merge` (merge request denied by the environment, branch behind main)<br>[frontend#3023 Bump vite from 8.3.2 to 8.3.4](https://github.com/music-assistant/frontend/pull/3023) `S` `behind main` approved 2026-10-20, `needs a maintainer to merge` (merge request denied by the environment, branch behind main)<br>[frontend#3024 Bump vue from 3.5.43 to 3.5.44](https://github.com/music-assistant/frontend/pull/3024) `S` `behind main` approved 2026-10-20, `needs a maintainer to merge` (merge request denied by the environment, branch behind main)<br>[frontend#3025 Bump @vitejs/plugin-vue from 6.0.9 to 6.0.10](https://github.com/music-assistant/frontend/pull/3025) `S` `behind main` approved 2026-10-20, `needs a maintainer to merge` (merge request denied by the environment, branch behind main)<br>[frontend#3026 Bump swiper from 14.2.0 to 14.3.0](https://github.com/music-assistant/frontend/pull/3026) `S` `behind main` approved 2026-10-20, `needs a maintainer to merge` (merge request denied by the environment, branch behind main)<br>[frontend#3027 Bump @types/node from 26.6.4 to 26.6.5](https://github.com/music-assistant/frontend/pull/3027) `S` `behind main` approved 2026-10-20, `needs a maintainer to merge` (merge request denied by the environment, branch behind main)<br>[frontend#3028 Bump prettier from 3.9.9 to 3.9.10](https://github.com/music-assistant/frontend/pull/3028) `S` `behind main` approved 2026-10-20, `needs a maintainer to merge` (merge request denied by the environment, branch behind main) |
+| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `draft` `backport`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `merge conflict` `behind main` (stacked: #6809 depends on it)<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7009 Add BookOrbit audiobook music provider](https://github.com/music-assistant/server/pull/7009) `XL` `draft` `waiting for Copilot`<br>[server#7064 Add Subsonic API plugin provider](https://github.com/music-assistant/server/pull/7064) `XL` `draft` `waiting for Copilot`<br>[server#7068 implement set_favorite for Pandora provider to supply thumbs up/down for tracks](https://github.com/music-assistant/server/pull/7068) `L` `draft` `waiting for Copilot` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
-- [server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `draft` `backport`: fmunkes' PR; the critical gate made it a draft after Copilot's [CRITICAL] comment (a reset reported by a provider skips `invalidate_listings`, so the cached episode listing can keep stale progress). Waiting for the author, not reviewed as a draft
+- [server#7112 Fix Raumfeld rooms without a power state failing to play](https://github.com/music-assistant/server/pull/7112) `draft` (MarvinSchenkel): reporter jo-che tested the PR build on a Raumfeld system (support#6823) and confirms the One M without a power state plays again, alone and as group leader. Needs maintainer attention since 2026-10-20T08:25Z
 - [frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `draft`: reporter dentedbread replied on support#6739 asking whether the fix is global (Playlists view); PR author has not answered yet
-- [server#6506 Fix a blank album cover after renaming an album folder on a filesystem share](https://github.com/music-assistant/server/pull/6506) `draft` 🔴 11d: another user (mzaufl) on support#6500 says the cause matches the stale-mapping scenario in this PR
-- [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft` 🟡 5d: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- [server#6706 Show track artwork on Cast devices in a Universal Group](https://github.com/music-assistant/server/pull/6706) `draft`: support#6102 was auto-closed today after no reporter reply since 2026-10-05
+- [server#6506 Fix a blank album cover after renaming an album folder on a filesystem share](https://github.com/music-assistant/server/pull/6506) `draft` 🔴 12d: another user (mzaufl) on support#6500 says the cause matches the stale-mapping scenario in this PR
+- [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft` 🟡 6d: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs (2026-10-13); no author answer yet
+- [server#6706 Show track artwork on Cast devices in a Universal Group](https://github.com/music-assistant/server/pull/6706) `draft`: support#6102 was auto-closed after no reporter reply since 2026-10-05; reporter voc0der replied today after the close that they will not test further
 
 ## Details per PR
 
-<details><summary>[frontend#3020 Bump oxlint and eslint-plugin-oxlint](https://github.com/music-assistant/frontend/pull/3020) `S` · almost ready · needs maintainer attention</summary>
+<details><summary>Auto-approved frontend dependabot bumps #3022 to #3028 (behind main, merge not done)</summary>
 
-Dependabot bump, `package.json` and lockfile only, CI green. Not auto-approved: the oxlint release notes list `[BREAKING]` AST comment-attachment changes. They look internal (JS plugin API), but the rule is no breaking changes in the notes, so a maintainer should decide.
-
-</details>
-
-<details><summary>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` · not ready yet · needs maintainer attention</summary>
-
-Dependabot minor bump, `package.json` and lockfile only. Not approved because **Test and Lint fails** on the head. A maintainer should check whether the new reka-ui version breaks something or whether it is a flake.
-
-</details>
-
-<details><summary>[frontend#3029 Bump vue-router from 5.2.0 to 5.4.0](https://github.com/music-assistant/frontend/pull/3029) `S` · almost ready · needs maintainer attention</summary>
-
-Dependabot minor bump, CI green. Not auto-approved: the release notes have a "Breaking Changes" entry (experimental API: normalize query values to arrays). Probably irrelevant to us if the experimental API is unused, but a maintainer should confirm.
-
-</details>
-
-<details><summary>Auto-approved frontend dependabot bumps #3022 to #3028 (behind main, merge next run)</summary>
-
-Approved by MArk-BotMA on 2026-10-20 (patch/minor, no breaking changes in the notes, CI green): vue-i18n 11.4.14, vite 8.3.4, vue 3.5.44, @vitejs/plugin-vue 6.0.10, swiper 14.3.0, @types/node 26.6.5, prettier 3.9.10. After #3019 (actions/create-github-app-token 3.3.0) merged, main moved and the merge requests were rejected ("2 of 2 required status checks are expected": the branches are behind main). Retry next run once Dependabot has rebased and checks are green.
-
-</details>
-
-<details><summary>[server#7110 Bump aiohttp from 3.14.3 to 3.14.4](https://github.com/music-assistant/server/pull/7110) `S` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
-
-**Author:** dependabot[bot] · **Head:** `bcb4aa5a` · **Attention since:** 2026-10-20T02:40:36Z
-
-**Summary**
-
-Dependabot patch bump of aiohttp 3.14.3 to 3.14.4 in pyproject.toml, requirements_all.txt and the ariacast_receiver manifest. Whole diff read, no findings. CI green, mergeable clean. Not eligible for auto-approval (server only auto-approves single-provider changes or bumps of our own packages).
-
-**Next move:** A maintainer merge. Release notes could not be fetched (aio-libs repo not in scope); skim them for breaking changes.
-
-**Copilot** (on head: false): none yet.
-
-**Claude review** (0 critical, 0 problems, 0 minor): no findings.
-
-</details>
-
-<details><summary>[server#7111 Lokalise translations update](https://github.com/music-assistant/server/pull/7111) `L` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
-
-**Author:** github-actions[bot] · **Head:** `dfcc1261` · **Attention since:** 2026-10-20T03:09:17Z
-
-**Summary**
-
-Automated Lokalise sync (+285/-49) touching 5 locale files (es, nl, ru_RU, sk_SK, sr_Latn) only. Whole diff read; every changed file parses as valid JSON. Only the checks CodeQL ran on the head, no lint/test (translation-only). Mergeable state blocked (needs approval).
-
-**Next move:** A maintainer review and merge. My Copilot request was not accepted.
-
-**Copilot** (on head: false): none yet.
-
-**Claude review** (0 critical, 0 problems, 0 minor): no findings.
-
-</details>
-
-<details><summary>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
-
-**Author:** github-actions[bot] · **CI:** green · **Mergeable:** blocked (needs approval) · **Head:** `72d338f0` · **Attention since:** 2026-10-20T02:18:02Z
-
-**Summary**
-
-Automated Lokalise sync (+526/-124) that only touches 11 locale files (bg_BG, de, es, ko_KR, nb, nl, ru_RU, sk_SK, sr_Latn, sv_SE, zh_TW). `en.json` is untouched, as the frontend rules require. Whole diff read and every changed file parses as valid JSON.
-
-**Next move:** A maintainer review and merge. My Copilot request was not accepted.
-
-**Copilot** (on head: false): none yet.
-
-**Claude review** (0 critical, 0 problems, 0 minor): no findings.
-
-</details>
-
-<details><summary>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
-
-**Author:** OzGav (maintainer) · **CI:** green (Test and Lint, Verify) · **Mergeable:** blocked (needs approval) · **Head:** `6370a26b` · **Attention since:** 2026-10-20T00:54:15Z
-
-**Summary**
-
-Adds one shared `ItemSourceBadge` (plus `DetailHeroSourceBadge` for hero headers) and uses it on the artist, album, track, playlist, podcast and InfoHeader views. The in-library icon now shows on artist and album pages and copies the library URI on click, with success and error toasts. Whole diff read (503 lines), tests added, translation keys already exist in `en.json`. No problems, 2 minor findings.
-
-**Next move:** a maintainer review and merge.
-
-**Copilot** (on head: false, blocking: False): the review on the head failed with "the user who requested the review has reached their quota limit". I requested one myself; it was not accepted, so look again next run.
-
-**Claude review** (0 critical, 0 problems, 2 minor)
-
-1. minor, [ItemSourceBadge.vue style block](https://github.com/music-assistant/frontend/pull/3017/files): a new scoped `<style>` for hover opacity and focus outline, which Tailwind utilities (`hover:opacity-80`, `focus-visible:outline-2`) express. CLAUDE.md asks for utilities first.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The hover and focus styles in the scoped `<style>` block could be Tailwind utilities (`hover:opacity-80`, `focus-visible:outline-2 focus-visible:outline-offset-2`), per the frontend guidelines. Optional.
-```
-
-2. minor, PR description: only one screenshot, and the "Related backend PR" placeholder `<link to PR>` is still there. The frontend guidelines ask for before and after screenshots.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Could you add a before screenshot next to the after one, and remove the `<link to PR>` placeholder (no backend PR is needed)?
-```
+Approved by MArk-BotMA on 2026-10-20 (patch/minor, no breaking changes in the notes, CI green): vue-i18n 11.4.14, vite 8.3.4, vue 3.5.44, @vitejs/plugin-vue 6.0.10, swiper 14.3.0, @types/node 26.6.5, prettier 3.9.10. After #3019 (actions/create-github-app-token 3.3.0) merged, main moved and the merge requests were rejected ("2 of 2 required status checks are expected": the branches are behind main). This run all seven still have green checks on their heads and are behind main. My merge request for #3022 was denied by the environment's permission check ("merge without review"), so I did not retry or try the others. A maintainer needs to merge them (or have Dependabot rebase).
 
 </details>
 
@@ -824,111 +725,6 @@ No findings.
 
 </details>
 
-<details><summary>[server#7068 implement set_favorite for Pandora provider to supply thumbs up/down for tracks](https://github.com/music-assistant/server/pull/7068) `L` `waiting for Copilot` · almost ready · waiting for author</summary>
-
-**Author:** drawsmcgraw (first-time contributor) · **CI:** green · **Mergeable:** blocked (needs approval) · **Head:** `3e92d690` · **Attention since:** 2026-10-19T19:27:46Z
-
-**Update (2026-10-20T01:31Z):** OzGav requested changes on head `3e92d690`: a like on a Pandora track outside the retained fragment errors after MA already stored the like; a stale thumb reference is kept and fails again on every clear; concurrent like/dislike on one track can store the wrong thumb. The PR title also has to become a user-facing sentence. Next move is the author's.
-
-**Summary**
-
-Adds `FAVORITE_TRACKS_EDIT` to the Pandora provider: a like sends thumbs up, a dislike thumbs down (`station/addFeedback`), and a clear sends `deleteFeedback` using feedback ids kept in the persistent cache. Copilot's three findings on an older commit are fixed in later commits, and OzGav's docstring comment is addressed. No maintainer has requested changes. Logic and tests look correct; only minor style points are left. Copilot has not reviewed the head yet. Not a bugfix, no backport. Does not touch manifest requirements.
-
-**Next move:** a maintainer review. The minor items are optional.
-
-**Copilot** (on head: false, blocking: False): Only review is on adeb99d3, and its findings are fixed. Waiting for a review of the head.
-
-**Claude review** (0 critical, 0 problems, 6 minor)
-
-1. minor, [provider.py L341-346](https://github.com/music-assistant/server/pull/7068/files): a like on a track no longer in a retained fragment raises `MediaNotFoundError` after the like is already stored in MA.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Liking a Pandora track that's no longer in a retained fragment (e.g. after a restart, or from the library view) raises `MediaNotFoundError`, but the like is already stored in MA by then. Would logging a warning and returning be a better fit here?
-```
-
-2. minor, [provider.py L630-636, L661-666](https://github.com/music-assistant/server/pull/7068/files): private docstrings with `:param:` lists.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small style point: private methods get a one-line docstring without a `:param:` list here. Could you trim `_remember_feedback`, `_clear_feedback` and `_set_kept_feedback`?
-```
-
-3. minor, [constants.py L12-14, provider.py L103, L152, L336-351, L453-455, L614-617, L669](https://github.com/music-assistant/server/pull/7068/files): long or obvious comments, one describing history.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Several comments are longer than they need to be, and some repeat each other (the feedback-id rationale appears in both constants.py and set_favorite). Could you cut them to a line or two, or drop the obvious ones? The `rated before feedback ids were kept` comment also describes history that never shipped.
-```
-
-4. minor, [tests/providers/pandora/test_fragments.py L150](https://github.com/music-assistant/server/pull/7068/files): an existing test docstring was rewritten and dropped its original purpose.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small thing: the rewritten docstring drops the original purpose (pending withholds served tracks). Could you keep it and add the rating use next to it?
-```
-
-5. minor, [provider.py L656](https://github.com/music-assistant/server/pull/7068/files): `isPositive` is read back from Pandora's response instead of taken from `favorite`.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Nit: `isPositive` is read back from Pandora's response although we already know it from `favorite`. Storing `favorite` directly avoids a wrong delete flag if the response ever omits it.
-```
-
-6. minor, [tests/providers/pandora/test_throttle.py L795-797](https://github.com/music-assistant/server/pull/7068/files): `test_rate_covers_a_request_with_its_recovery_and_retry` only pins a constant.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`test_rate_covers_a_request_with_its_recovery_and_retry` only pins a constant, and `test_a_relogin_and_retry_go_out_without_waiting` already checks the behaviour. It could be dropped.
-```
-
-**Suggested fix**
-
-```diff
--        await self._remember_feedback(prov_item_id, result)
-+        await self._remember_feedback(prov_item_id, result, favorite)
-...
--                "isPositive": bool(result.get("isPositive")),
-+                "isPositive": favorite,
-```
-(plus one-line docstrings for the three private helpers)
-
-```
-Repo: music-assistant/server. PR: #7068 (Pandora set_favorite). Check out the PR branch. Fix these minor findings in music_assistant/providers/pandora/provider.py and constants.py: (1) _remember_feedback should take the `favorite` flag and store it as isPositive instead of reading it from Pandora's response; (2) make the docstrings of _remember_feedback, _clear_feedback and _set_kept_feedback one line with no :param: list; (3) shorten the long comments to one or two lines and drop obvious ones such as "every request takes a slot"; (4) restore the original purpose in the docstring at tests/providers/pandora/test_fragments.py ~L150; (5) optionally drop test_rate_covers_a_request_with_its_recovery_and_retry in test_throttle.py. Test with `pytest tests/providers/pandora` and `pre-commit run --all-files`.
-```
-
-</details>
-
-<details><summary>[server#7008 Release sync group members when an idle group dissolves](https://github.com/music-assistant/server/pull/7008) `S` `backport` · ready to merge · needs maintainer attention</summary>
-
-**Author:** smellybellyy · **CI:** green · **Mergeable:** blocked · **Head:** `43aeec7f` · **Attention since:** 2026-10-14T18:56:00Z
-
-**Summary**
-
-Small, correct bugfix: after _dissolve_syncgroup clears sync_leader, it triggers a state update for each member so their cached active_group is recalculated. Without it, an idle-grace dissolve that leaves the group's own state unchanged sends no fan-out (_forward_state_update only runs on changed values), and members stay hidden. The comment is short and the regression test checks that the trigger happens after the leader is cleared. Debounced triggers make duplicate updates harmless. No findings.
-
-**Next move:** chrisuthe approved the current head on 2026-10-19. CI is green; a maintainer can merge it (first-time contributor, so the bot does not auto-approve).
-
-**Copilot** (on head: true, blocking: False): One review on the head SHA, marked low severity. No functional issues. Its only inline note (tagged [PROBLEM]) asks for a shorter PR description, not a code change. The pr-checks bot has since accepted the description.
-
-**Claude review**
-
-No findings.
-
-</details>
-
 <details><summary>[frontend#3003 updated PWA and touch icons](https://github.com/music-assistant/frontend/pull/3003) `S` · ready to merge · needs maintainer attention</summary>
 
 **Author:** elcaptain · **CI:** green · **Mergeable:** behind · **Head:** `940cb427` · **Attention since:** 2026-10-15T11:41:30Z
@@ -1123,112 +919,6 @@ No findings.
 
 </details>
 
-<details><summary>[aiosonos#188 Report coordinator moves, session evictions and audio clip status](https://github.com/music-assistant/aiosonos/pull/188) `XL` · not ready yet · needs maintainer attention</summary>
-
-**Author:** mnestrud · **Head:** `c3bdb07c` · **Attention since:** 2026-10-16T14:52:40Z · **Mergeable:** clean
-
-**Summary**
-
-Reports coordinator moves, session evictions and audio clip status. Whole diff read this run. The one problem is a KISS flag: the session-race machinery (lock, generation counter, eviction counters) plus about 1400 lines of race tests is more than the problem seems to need. Existing test edits follow the async_init change and do not hide a regression. CI green.
-
-**Next move:** A maintainer decision on whether the complexity is acceptable.
-
-**Copilot:** Copilot reviewed the head (comments only, assessed earlier).
-
-**Claude review** (0 critical, 1 problems, 7 minor)
-
-1. **problem**, [aiosonos/group.py:592](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/aiosonos/group.py#L592): Session tracking is far more machinery than the problem needs. Handling an eviction now needs a lock held through create/subscribe/load, a cleanup generation counter, an eviction counter, an evicted-session id, a subscribed-session id and a 150-line creation routine, backed by ~1400 lines of race tests. Most of the races covered (eviction while createSession is in flight, speaker handing back the same id, stop queued behind a play) are hard to hit in normal use.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This session handling feels heavier than what we need: lock, cleanup generation, eviction counter, evicted-id and subscribed-id all interact, and the test file is 1400 lines of race scenarios. Could we keep the core (subscribe to the session, clear active_session_id and signal SESSION_ERROR on eviction) and drop the handling for the races that are hard to hit in practice? That would be much easier to review and maintain.
-````
-
-2. **minor**, [aiosonos/group.py:304](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/aiosonos/group.py#L304): stop() can wait behind a stalled play for the full chain of timeouts. stop() and play_cloud_queue()/play_stream_url() share one lock held through createSession, subscribe and load, each up to COMMAND_TIMEOUT (10s). A stop pressed while a play is stalled can wait about 30s before anything is sent.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Since stop() waits on the same lock that is held during create, subscribe and load (10s timeout each), a stop issued while the player is slow to answer a play can sit for up to ~30s. Is that delay acceptable for a stop button, or should stop not queue behind a pending play?
-````
-
-3. **minor**, [aiosonos/group.py:712](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/aiosonos/group.py#L712): Private-method docstrings with parameter lists or multiple lines. _handle_session_error has a :param list, _handle_refused_load (line 684) a multi-line docstring, and client.py _handle_group_coordinator_changed (line 298) a multi-line docstring with params. Private methods should have a one-line docstring.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Style nit: private methods like `_handle_session_error`, `_handle_refused_load` and `_handle_group_coordinator_changed` have multi-line docstrings, some with :param lists. A one-line docstring is enough for private methods.
-````
-
-4. **minor**, [aiosonos/group.py:98](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/aiosonos/group.py#L98): Long explanatory comments and docstrings that describe internals. The new __init__ fields (lines 98-115), _create_playback_session and the public create_playback_session/stop docstrings (lines 304, 431) explain how the code works internally (generation counters, ordering of events) rather than what the caller needs; many comments run 3-4 lines.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-A lot of the new comments are 3-4 lines and the public docstrings of `create_playback_session` and `stop` explain internals (what happens on eviction while creating, ordering under the lock). Could these be trimmed to what a caller needs to know, with one or two lines for the inline comments?
-````
-
-5. **minor**, [aiosonos/client.py:138](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/aiosonos/client.py#L138): getattr(self, "api", None) to probe an attribute never initialised. connect() uses getattr because the client does not define self.api in __init__. Declaring api as optional (or initialising it) in __init__ would be clearer than getattr, though changing its type would touch other callers.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`getattr(self, "api", None)` hides that `api` is only set in `connect()`. Could this be a declared attribute in `__init__` instead, so the type checker and readers can see it?
-````
-
-6. **minor**, [tests/test_session_and_clips.py:1](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/tests/test_session_and_clips.py#L1): Very large test file with many near-duplicate race scenarios. 1429 lines for one feature, many tests varying only the order of eviction, cleanup and subscribe events. Existing tests edited (test_group_cleanup coordinatorId additions, test_remote_group_sends_no_command replacing the old remote-group test) follow the intentional behaviour change in async_init and do not appear to hide a regression.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This test file is ~1400 lines with many variations of the same eviction/cleanup race. If the session handling is simplified, most of these can go; otherwise consider grouping them with parametrization.
-````
-
-7. **minor**, [tests/test_websockets.py:501](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/tests/test_websockets.py#L501): Weak negative assertion. The test only checks that the text 'event listener' is absent from the log. It would also pass if the handler never ran or logged under a different message.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This assertion would also pass if the handler logged something else or did nothing. Could you assert that no records were logged at all (e.g. `assert not caplog.records`)?
-````
-
-8. **minor**, [tests/test_websockets.py:363](https://github.com/music-assistant/aiosonos/blob/c3bdb07c91ab9292adc1dda4b3c32c04216b1e7a/tests/test_websockets.py#L363): Test helper with unclear docstring and loose typing. _listener_args has a docstring ('put callback on the message's loop') that does not describe what it does, and uses bare `tuple` types. It chooses the subscribe() positional args depending on event type.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The docstring for `_listener_args` is hard to follow. Maybe say it returns the (callback, error_callback) arguments for subscribe() so that `callback` receives the given message.
-````
-
-</details>
-
-<details><summary>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` · not ready yet · needs maintainer attention</summary>
-
-**Author:** teancom · **CI:** green · **Mergeable:** blocked · **Head:** `31e6c701` · **Attention since:** 2026-10-17T15:01:03Z
-
-**Summary**
-
-Adds a 'Share with other devices' boolean setting for Sendspin web/app players (not virtual players) that clears the private flag while keeping standalone type and hidden/HA defaults; websocket event filter now re-reads player.private on every event so sharing revokes the owner-exemption. Code is small, well-scoped and well tested; CI green; Copilot's latest review on head is clean. Blocker is design, not code: marcelveldt (2026-10-17) questioned the approach and prefers the Sendspin client itself flagging private/shared; teancom replied that this needs a spec change and pinged maximmaxim345. Waiting on maintainers to decide the approach.
-
-**Next move:** marcelveldt questioned the approach (client should flag privacy itself); author teancom replied that needs a Sendspin spec change and asked marcelveldt/maximmaxim345 how to proceed. Maintainers must decide: accept server-side setting or go the spec route.
-
-**Copilot** (on head: true, blocking: False): Latest Copilot review (31e6c701, head) recommends approval with 0 open findings. Its earlier finding on a9360598 (stale cached player/queue state in the frontend when a restricted owner's player becomes shared and drops out of its filter) is marked resolved; the author argued it matches existing behaviour when an admin edits a user's filter and that a proper 'access changed' notification needs separate frontend work.
-
-**Claude review**
-
-No findings.
-
-</details>
-
 <details><summary>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL` · not ready yet · needs maintainer attention</summary>
 
 **Author:** trudenboy · **CI:** green · **Mergeable:** blocked · **Head:** `257e3ae8` · **Attention since:** 2026-10-17T18:41:20Z
@@ -1236,6 +926,8 @@ No findings.
 **Summary**
 
 New Web Kiosk player provider (11k additions, 38 files): a browser served from its own aiohttp server on 0.0.0.0:8098 becomes an MA player (HTML5 flow stream or Sendspin). Group 0 covers the core Python files (http_server, player, party, ownership, lyrics, constants, manifest). The code is careful, but it is a lot of concurrency machinery (playback generations, PlaybackClaim, outbound locks, flow rebuilds), and the kiosk port also reverse-proxies the full MA JSON-RPC API. CI is green, Copilot's latest review on head has no open issues, and no maintainer has reviewed it yet.
+
+**Update 2026-10-20:** head unchanged. MarvinSchenkel requested another Copilot review at 05:15Z; it came back at 05:23Z on the same head with no open issues ("needs a closer look" on the HTTP authentication surface and cross-provider playback handovers). No author or maintainer comments.
 
 **Next move:** No Team member has reviewed yet. The author addressed every Copilot round, the last push is green and Copilot is clean on head, so the PR now needs a maintainer design review of an 11k-line new provider (API proxy, own HTTP port, Sendspin coupling).
 
@@ -1653,37 +1345,44 @@ Small thing: the .post notes and the 'already on stable' check rely on the backp
 
 </details>
 
-<details><summary>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
+<details><summary>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` `behind stable` · ready to merge · needs maintainer attention</summary>
 
-**Author:** github-actions[bot] · **Head:** `a363faeb` · **Attention since:** 2026-10-19T06:40:36Z · **Mergeable:** unstable
+**Author:** github-actions[bot] · **Head:** `979319f8` (was `a363faeb`) · **Attention since:** 2026-10-19T06:40:36Z · **CI:** not run, the "Test" workflow is `action_required` and needs a maintainer to approve it · **Mergeable:** clean (5 behind stable)
 
 **Summary**
 
-Backport of four stable fixes (Tidal #7090, Spotify #7098, Sendspin Cast launch #7074 and queue position #7022). Whole diff read; it is a faithful backport (commits and per-file stats match). 2 minors, inherited from the originals. No existing tests edited.
+Backport of five fixes to stable: Tidal multi-disc track numbers (#7090), Spotify account kept on reconfigure during a rate limit (#7098), Sendspin Cast app launch (#7074), queue position after stop (#7022), and new since the last head: Tidal limited to one concurrent stream per account (#7082). The new commit 979319f matches the dev commit apart from line offsets and a `# noqa`. It reads the `user_id` Tidal already stores, so no migration. Whole diff read, no existing tests edited.
+Behaviour change on stable: two Tidal instances sharing one account keep working, but re-linking either is refused until the other is removed (intended in #7082).
 
-**Next move:** A maintainer review and merge.
+**Next move:** a maintainer approves the pending CI run, reviews and merges.
 
-**Copilot:** No Copilot review on the head yet.
+**Copilot** (on head: false): none. I requested one this run; no review_requested event by MArk-BotMA appeared, so it was not accepted.
 
-**Claude review** (0 critical, 0 problems, 2 minor)
+**Claude review** (0 critical, 0 problems, 3 minor, all inherited from the dev commits, not blocking for a backport)
 
-1. **minor**, [music_assistant/providers/sendspin/player.py:2216](https://github.com/music-assistant/server/blob/a363faebcdfdd0f9e0d308bf51a4406acd7c1b3c/music_assistant/providers/sendspin/player.py#L2216): Private method docstring with parameter list. _wait_for_cast_app is private but has a multi-line docstring with :param/:return: lines, against the project convention of one-line docstrings for private methods. Inherited from the original commit.
-
-````
+1. minor, [sendspin/player.py:2216](https://github.com/music-assistant/server/blob/979319f81ee2ab9d679eb486bcbc61373cd803ff/music_assistant/providers/sendspin/player.py#L2216): private `_wait_for_cast_app` has a multi-line docstring with `:param`/`:return:`.
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
 Small style nit, not for this backport: `_wait_for_cast_app` is private, so a one-line docstring without the :param/:return list would match our convention. Fine to leave here since this mirrors the dev commit.
-````
+```
 
-2. **minor**, [music_assistant/providers/sendspin/player.py:1318](https://github.com/music-assistant/server/blob/a363faebcdfdd0f9e0d308bf51a4406acd7c1b3c/music_assistant/providers/sendspin/player.py#L1318): Long explanatory comment block on class attributes. The four-line comment above _play_generation explains internals of the group-stop handling that is already commented at the usage sites. Inherited from the original commit.
-
-````
+2. minor, [sendspin/player.py:1314](https://github.com/music-assistant/server/blob/979319f81ee2ab9d679eb486bcbc61373cd803ff/music_assistant/providers/sendspin/player.py#L1314): the four-line comment above `_play_generation` repeats the call-site comments.
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
 Minor: the comment above `_play_generation` is quite long and repeats what the comments at the call sites say. Could be one or two lines. Not blocking for a backport.
-````
+```
+
+3. minor, [tidal/setup_flow.py:81](https://github.com/music-assistant/server/blob/979319f81ee2ab9d679eb486bcbc61373cd803ff/music_assistant/providers/tidal/setup_flow.py#L81): private `_account_in_use` has a multi-line docstring with a `:param` list.
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Tiny style nit, not for this backport: `_account_in_use` is private, so a one-line docstring without the :param list would match our convention. It mirrors the dev commit and the Spotify helper, so fine to leave here.
+```
 
 </details>
 
@@ -1710,56 +1409,6 @@ Findings are minor docstring style only. Open maintainer question: the author ac
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
 Small style nit: the new private helpers (`_get_voter_id`, `_get_playing_item`, `_on_queue_updated`, `_remove_stale_skip_tally`) have multi-line docstrings with param lists. We keep private-method docstrings to one line, so could you shorten them and move the why (per-guest tokens, tallies restored from the cache) into a short inline comment where it's really needed?
-````
-
-</details>
-
-<details><summary>[server#7031 Add a command to move a track within a playlist](https://github.com/music-assistant/server/pull/7031) `L` · almost ready · needs maintainer attention</summary>
-
-**Author:** pcc0x · **CI:** green · **Mergeable:** blocked · **Head:** `bd3f6c18` · **Attention since:** 2026-10-19T10:11:16Z
-
-**Summary**
-
-Adds music/playlists/move_playlist_track (awaited, LIBRARY_WRITE, same edit-rights/editable/feature checks as remove) plus MusicProvider.move_playlist_track behind PLAYLIST_TRACKS_MOVE, implemented for builtin M3U playlists under the playlist lock, with API_SCHEMA_VERSION 98->99. The models enum is present in the pinned models 1.1.225. Core logic is clean and well tested. The one real issue: after each move the controller force-refreshes every page of the provider playlist, which add/remove don't do. Builtin doesn't need it (its cache is keyed on file mtime), and streaming providers will get a full API re-read on every drag.
-
-**Next move:** Author addressed Copilot's only finding and rebased; no maintainer has reviewed yet.
-
-**Copilot** (on head: true, blocking: False): Copilot's first review (277bedf5) flagged one medium issue: API_SCHEMA_VERSION was not bumped. The author bumped it to 99 and rebased. Copilot's latest review on head bd3f6c18 says 'Approval recommended, no open issues'.
-
-**Claude review**
-
-- **problem**: Forced full re-read of the provider playlist after every move ([music_assistant/controllers/music/media/playlists.py:531](https://github.com/music-assistant/server/blob/bd3f6c189e68955cca51ff031d3635b797d270f6/music_assistant/controllers/music/media/playlists.py#L531)). _refresh_provider_playlist_tracks re-fetches every page with the cache bypassed after each move. Builtin, the only implementer, already invalidates its own playlist cache through the file-mtime checksum, so here it just re-reads and resolves the whole M3U again. Once a streaming provider gets the feature, every drag in the UI turns into a full paginated API re-read. add/remove rely on _request_metadata_refresh plus the provider's own cache invalidation, and a move should do the same (KISS, and the server CLAUDE.md asks not to re-fetch from service APIs without need).
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Could you drop `_refresh_provider_playlist_tracks`? The builtin provider already keys its playlist-tracks cache on the file mtime, so the forced re-read only repeats work, and for streaming providers it would re-fetch every page from their API on every drag. Add and remove just call `_request_metadata_refresh` and leave cache invalidation to the provider. A provider that adds move support later can invalidate its own cache in `move_playlist_track`.
-````
-
-Suggested fix:
-
-```diff
-@@ async def move_playlist_track(
-         await provider.move_playlist_track(playlist_prov_item_id, from_position, to_position)
--        await self._refresh_provider_playlist_tracks(playlist_prov_item_id, provider.instance_id)
-         await self._request_metadata_refresh(playlist)
-(and drop _refresh_provider_playlist_tracks plus the page/bypass assertions in tests/controllers/music/test_playlist_move.py)
-```
-
-- **minor**: Private-method docstring with a parameter list ([music_assistant/controllers/music/media/playlists.py:2097](https://github.com/music-assistant/server/blob/bd3f6c189e68955cca51ff031d3635b797d270f6/music_assistant/controllers/music/media/playlists.py#L2097)). Per the project docstring guidance, private methods get a one-line docstring without :param: lists. This goes away if the method is removed as suggested above.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small style nit: private helpers here get a one-line docstring without `:param:` entries. This goes away anyway if the refresh helper is dropped.
-````
-
-Prompt for a new Claude Code session:
-
-````
-Repo music-assistant/server, PR #7031 (branch playlist-move-track on fork pcc0x/server, targets dev). In music_assistant/controllers/music/media/playlists.py, move_playlist_track (around line 531) calls self._refresh_provider_playlist_tracks(...) after provider.move_playlist_track, which force-refreshes every page of the provider playlist. Remove that call and delete the _refresh_provider_playlist_tracks private method (around line 2093); keep `await self._request_metadata_refresh(playlist)`, matching how remove_playlist_tracks works. The builtin provider already invalidates its playlist-tracks cache through the M3U file mtime checksum. In tests/controllers/music/test_playlist_move.py, remove the bypass_seen/get_playlist_tracks page assertions and the related mock setup in _provider() and in test_move_to_the_same_position_changes_nothing, and drop the now unused BYPASS_CACHE import. Keep the remaining assertions (provider called, MEDIA_ITEM_UPDATED signalled, last_refresh None). Verify with: pytest tests/controllers/music/test_playlist_move.py tests/providers/builtin/test_playlist_move.py tests/integration/test_playlist_move_e2e.py (the e2e test must still show the new order) and pre-commit run --all-files.
 ````
 
 </details>
@@ -1870,257 +1519,222 @@ This test is about the DB helper's 500-row default, but it sizes its data with `
 
 </details>
 
-<details><summary>[server#7064 Add Subsonic API plugin provider](https://github.com/music-assistant/server/pull/7064) `XL` `waiting for Copilot` · almost ready · waiting for author</summary>
+<details><summary>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L` · almost ready · needs maintainer attention</summary>
 
-**Author:** ndreno · **CI:** green · **Mergeable:** blocked · **Head:** `aecababc`
+**Author:** github-actions[bot] · **Head:** `72d338f0` · **Attention since:** 2026-10-20T02:18:02Z · **CI:** green
 
 **Summary**
 
-Adds an experimental subsonic_server plugin that serves the (Open)Subsonic API on /rest/* (browse, favorites, playlists, jukebox on an MA player; no stream/download, so it stays within the usage policy), plus a small core PlaylistController.edit_playlist_tracks that removes and adds right away. Auth uses a per-user app password derived by HMAC from a secret kept encrypted in setup data. Only USERS_MANAGE callers see other users' passwords. Each request sets the current user and checks scopes itself. The author's last 4 commits address all 17 Copilot findings from cb9910bc: access filters, player access, the jukebox lock, paging, error translation and bulk playlist edits. Remaining: library.py runs its own SQL against the library DB and repeats the visibility rules, and setGain skips the players.control scope.
+Lokalise sync touching 11 locale files only (bg_BG, de, es, ko_KR, nb, nl, ru_RU, sk_SK, sr_Latn, sv_SE, zh_TW), +526/-124, `en.json` untouched. Whole diff read, every file parses as valid JSON, no findings of my own. Copilot reviewed the head after my last run (requested by stvncode) and recommends changes, so the verdict drops from ready to almost ready.
 
-**Next move:** OzGav asked the author five product questions on 2026-10-20 (audience, value over MA apps, single speaker, client expectations, jukebox-only), so the next move is the author's. Copilot has not re-run on head.
+**Copilot** (on head: true, blocking): "Changes recommended", 5 medium issues, all translation content and all fixable in Lokalise with a re-export:
+- [es.json:1955](https://github.com/music-assistant/frontend/pull/3018#discussion_r4322592325) and [sk_SK.json:1952](https://github.com/music-assistant/frontend/pull/3018#discussion_r4322592411): "Show stopped items" is used as the success toast after stopping a radio programme (`useShows.ts:235-261`).
+- [zh_TW.json:72](https://github.com/music-assistant/frontend/pull/3018#discussion_r4322592454): "autoplay is disabled" shown when the player itself is disabled (`EditPlayer.vue:124-141`).
+- [zh_TW.json:546](https://github.com/music-assistant/frontend/pull/3018#discussion_r4322592483): "select multiple items" on a button that selects all items.
+- [sk_SK.json:469](https://github.com/music-assistant/frontend/pull/3018#discussion_r4322592373): three-form Slovak/Serbian plurals assume one/few/many but `src/plugins/i18n.ts:110-119` registers no custom plural rules.
 
-**Copilot** (on head: false, blocking: False): There is one Copilot review, on cb9910bc (head is aecababc). It was 'Changes recommended' with 17 findings, 8 high: password reveal without USERS_MANAGE, private playlist cover art, missing source filters in getArtists/byYear, missing player access in the jukebox, buffered-item delete, jukebox races and index misalignment, error translation, 500-item caps, raw-relation counts, playlist iteration and concurrency, one-by-one playlist mutations. Each one is addressed in the later commits a3adea85/0e4f5cb1/aed0fde3/818d7ee4 (I checked them against the head code). Copilot has not re-reviewed the head. A github-actions critical-gate comment had converted the PR to draft. The PR is no longer a draft, so the author marked it ready after the fixes.
+**Claude review** (0 critical, 0 problems, 0 minor): no findings. I did not verify Copilot's claims against the Lokalise source.
+
+**Next move:** a maintainer decides whether to fix the strings in Lokalise first or merge as is. The plural-rule point needs a change in `i18n.ts`, not in Lokalise.
+
+</details>
+
+<details><summary>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` · not ready yet · needs maintainer attention</summary>
+
+Dependabot minor bump, `package.json` and lockfile only. Not approved because **Test and Lint fails** on the head. A maintainer should check whether the new reka-ui version breaks something or whether it is a flake.
+
+</details>
+
+<details><summary>[frontend#3029 Bump vue-router from 5.2.0 to 5.4.0](https://github.com/music-assistant/frontend/pull/3029) `S` · almost ready · needs maintainer attention</summary>
+
+Dependabot minor bump, CI green. Not auto-approved: the release notes have a "Breaking Changes" entry (experimental API: normalize query values to arrays). Probably irrelevant to us if the experimental API is unused, but a maintainer should confirm.
+
+</details>
+
+<details><summary>[frontend#3020 Bump oxlint and eslint-plugin-oxlint](https://github.com/music-assistant/frontend/pull/3020) `S` · almost ready · needs maintainer attention</summary>
+
+Dependabot bump, `package.json` and lockfile only, CI green. Not auto-approved: the oxlint release notes list `[BREAKING]` AST comment-attachment changes. They look internal (JS plugin API), but the rule is no breaking changes in the notes, so a maintainer should decide.
+
+</details>
+
+<details><summary>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S` `behind main` · ready to merge · needs maintainer attention</summary>
+
+**Author:** musicassistant-bot[bot] (release-please) · **Head:** `68ac51b6` · **Attention since:** 2026-10-20T07:01:05Z · **CI:** green · **Mergeable:** clean, 1 commit behind main (#320)
+
+**Summary**
+
+Adds the 1.7.0 section to CHANGELOG.md only (+7, same as #294 did for 1.6.0; `pyproject.toml` stays `0.0.0` because the release workflow sets the version from the tag). 22 commits since v1.6.0; the only feat/fix is #316 (typed listing support), which keeps the legacy parameters, so the minor bump is right. #320 merged after the PR opened and has no conventional prefix, so it is not listed; the tag will include it.
+
+**Next move:** a maintainer merges it. `release-please` is configured with `"draft": true`, so a draft GitHub release must then be published before `release.yml` pushes to PyPI.
+
+**Copilot:** not used in this repo. **Claude review** (0 critical, 0 problems, 0 minor): no findings. Note: the music-assistant-models pin moves from 1.1.214 to 1.1.225 and is not in the changelog (past releases did not list these either).
+
+</details>
+
+<details><summary>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` · not ready yet · needs maintainer attention</summary>
+
+**Author:** teancom · **CI:** green · **Mergeable:** blocked · **Head:** `31e6c701` · **Attention since:** 2026-10-20T08:55:04Z
+
+**Summary**
+
+Adds a 'Share with other devices' boolean setting for Sendspin web/app players (not virtual players) that clears the private flag while keeping standalone type and hidden/HA defaults; websocket event filter now re-reads player.private on every event so sharing revokes the owner-exemption. Code is small, well-scoped and well tested; CI green; Copilot's latest review on head is clean. Blocker is design, not code: marcelveldt (2026-10-17) questioned the approach and prefers the Sendspin client itself flagging private/shared; teancom replied that this needs a spec change and pinged maximmaxim345. Waiting on maintainers to decide the approach.
+
+**Update 2026-10-20:** no code change. maximmaxim345 (05:58Z) proposes custom Sendspin roles instead (private clients declare `_music_assistant_private_player@v1` in `supported_roles` of `client/hello`), replacing the hard-coded web/app list; marcelveldt (08:55Z) confirms that is what he meant ("fix it at the root"). Author teancom offered to close this PR in favour of that approach and asked maximmaxim345 to drive it.
+
+**Next move (superseded):** marcelveldt questioned the approach (client should flag privacy itself); author teancom replied that needs a Sendspin spec change and asked marcelveldt/maximmaxim345 how to proceed. Maintainers must decide: accept server-side setting or go the spec route.
+
+**Copilot** (on head: true, blocking: False): Latest Copilot review (31e6c701, head) recommends approval with 0 open findings. Its earlier finding on a9360598 (stale cached player/queue state in the frontend when a restricted owner's player becomes shared and drops out of its filter) is marked resolved; the author argued it matches existing behaviour when an admin edits a user's filter and that a proper 'access changed' notification needs separate frontend work.
 
 **Claude review**
 
-- **problem**: Provider runs raw SQL on the library DB and repeats the controllers' visibility rules ([music_assistant/providers/subsonic_server/library.py:25](https://github.com/music-assistant/server/blob/aecababcba6bc17b41483eed4dca2e6d12070e51/music_assistant/providers/subsonic_server/library.py#L25)). album_track_stats and artist_album_counts build their own queries on album_tracks/album_artists/provider_mappings through mass.music.database. _visible_conditions copies the source-visibility and in_library rules that the media controllers own. Project standards say providers must not touch the database directly. This also matters for security: if core visibility rules change, this copy silently drifts and the counts can leak hidden-source data again.
+No findings.
+
+</details>
+
+<details><summary>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot` `behind main` · ready to merge · needs maintainer attention</summary>
+
+**Author:** OzGav (maintainer) · **Head:** `10c3a5eb` (force-pushed 2026-10-20T09:28Z, was `6370a26b`) · **Attention since:** 2026-10-20T09:29:08Z · **CI:** green · **Mergeable:** clean, 3 commits behind main (none touch the PR's files)
+
+**Summary**
+
+Adds a shared `ItemSourceBadge` and `DetailHeroSourceBadge` used on the artist, album, track, playlist and podcast heroes and in InfoHeader; artist and album pages show the in-library icon again and clicking copies the library URI with success and error toasts. The new head replaces the scoped `<style>` with Tailwind utilities and resolves the library item before copying (with test), fixing two of Copilot's three findings; OzGav declined the aria-label one. Whole diff read (11 files), no problems.
+
+**Copilot** (on head: false): the only review on the head (requested by OzGav) failed on quota. I requested one this run; no review_requested event by MArk-BotMA appeared, so it was not accepted.
+
+**Claude review** (0 critical, 0 problems, 2 minor)
+
+1. minor, [ItemSourceBadge.vue:8](https://github.com/music-assistant/frontend/blob/10c3a5eb027103a4236a137e5b46d7a51b4486d1/src/components/ItemSourceBadge.vue#L8): the accessible name does not mention the copy action.
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Agreed that the tooltip should stay short. What if only the `aria-label` also mentioned the copy, e.g. `${$t('in_library')}: ${$t('tooltip.copy_uri')}`, and `title` stayed as it is? Screen reader users would then know the button copies something, and nothing changes visually. Optional, fine to merge without it.
+```
+
+2. minor, PR description: no before screenshot, and the `<link to PR>` placeholder is still there (frontend CLAUDE.md asks for before and after screenshots).
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Could you add a before screenshot next to the after one, as the frontend guidelines ask for UI changes? The "Related backend PR" section also still shows the `<link to PR>` placeholder, which can go since no server change is needed.
+```
+
+</details>
+
+<details><summary>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M` · almost ready · waiting for author</summary>
+
+**Author:** afeldman1 · **CI:** green · **Mergeable:** dirty · **Head:** `8ce70941`
+
+**Summary**
+
+Adds an optional copy_text field to setup flow steps and renders a copy-to-clipboard row on FORM and EXTERNAL steps, with success/error toasts, en.json strings and three tests. The code is small, clean and follows standards (shadcn Button, lucide icon, aria-label, toasts, en.json only). Blockers: the branch conflicts with main (mergeable_state dirty, stvncode asked for a rebase on 2026-10-09), and the producer server PR music-assistant/server#6268 is still open (models#395 is merged). Minor: the copy row markup is duplicated in an already 781-line component, and the interface comment only mentions EXTERNAL.
+
+**Next move:** stvncode asked the author to rebase (the branch conflicts with main). There has been no push since, and the companion server#6268 is still open.
+
+**Copilot** (on head: true, blocking: False): Latest Copilot review (2026-10-05, on head 8ce70941): 'Changes recommended' with one low-severity open finding: the interfaces.ts annotation should document FORM as well as EXTERNAL. It also notes the merge conflict with main. Earlier findings (missing translation keys, silent clipboard failure, overflow, failure-path test, server plumbing) have been addressed, and the server plumbing now lives in server#6268, which is still open.
+
+**Claude review**
+
+- **problem**: Depends on unmerged server PR #6268 ([src/plugins/api/interfaces.ts:816](https://github.com/music-assistant/frontend/blob/8ce709413d343df47e0e661a2ee83435365e0afb/src/plugins/api/interfaces.ts#L816)). The frontend ships in lockstep with the server, and nothing in the server emits copy_text until music-assistant/server#6268 merges (models#395 is already merged). This PR should merge together with or after the server PR, not before.
 
 ````
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-library.py builds raw SQL on the library tables and repeats the controllers' source-visibility rules in `_visible_conditions`. Providers are supposed to go through the controller API, not the database. A copy of the access rules is also easy to miss when the core rules change. Could these two batch counts move into the album and artist controllers (next to `get_library_artist_albums` / `get_library_album_tracks`) so the plugin just calls them?
+Thanks for this! Since the frontend ships in lockstep with the server, this should land together with or after music-assistant/server#6268, which is still open. Could you also rebase on main, since the branch currently conflicts?
 ````
 
-Suggested fix:
+- **minor**: Copy row markup duplicated ([src/components/SetupFlowDialog.vue:115](https://github.com/music-assistant/frontend/blob/8ce709413d343df47e0e661a2ee83435365e0afb/src/components/SetupFlowDialog.vue#L115)). The same copy_text row (code block, copy button, aria-label/title) is written out twice, once for FORM and once for EXTERNAL steps, in a component that is already about 780 lines. The project guidelines want components under 300-400 lines, so a small SetupFlowCopyText sub-component would remove the duplication and keep the dialog from growing.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+The copy row is the same in the FORM and EXTERNAL branches. Could you pull it into a small sub-component (for example SetupFlowCopyText.vue that takes the text as a prop)? That removes the duplication and stops SetupFlowDialog, which is already well past the 300-400 line guideline, from getting bigger.
+````
+
+- **minor**: Comment says EXTERNAL only ([src/plugins/api/interfaces.ts:815](https://github.com/music-assistant/frontend/blob/8ce709413d343df47e0e661a2ee83435365e0afb/src/plugins/api/interfaces.ts#L815)). The field annotation says [EXTERNAL], but the PR renders and tests copy_text on FORM steps as well (Copilot raised the same point).
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Small one: the comment marks copy_text as [EXTERNAL], but the dialog also renders it on FORM steps. Could you change it to something like `[FORM, EXTERNAL]` so it matches?
+````
+
+Prompt for a new Claude Code session:
+
+````
+Repo music-assistant/frontend, PR #2710 (head branch setup-text-copy on afeldman1/music-assistant-frontend, base main). Tasks: (1) Rebase the branch onto current main and resolve the conflicts in src/components/SetupFlowDialog.vue. Main now uses `<ExternalLink class="size-4.5" />` instead of `:size="18"`, so keep main's version. (2) The copy_text row (a <div> with a <code> and a ghost icon Button with the lucide Copy icon, aria-label/title $t('settings.setup_flow.copy'), calling copyExternalText) appears twice in SetupFlowDialog.vue, in the FORM and EXTERNAL step branches. Move it into a new src/components/SetupFlowCopyText.vue that takes a typed `text: string` prop and calls copyToClipboard from @/helpers/utils with toast.success/toast.error (keys settings.setup_flow.copy_success / copy_failed), and use it in both places. Pass the different outer margin (mb-4 on the FORM one) through a class. (3) In src/plugins/api/interfaces.ts, change the comment on copy_text from `[EXTERNAL]` to `[FORM, EXTERNAL]`. Make sure the existing tests in tests/components/SetupFlowDialog.test.ts still pass; if needed, mount without a stub for the new component or move the copy tests to the new component. Run pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run. Do not merge before music-assistant/server#6268.
+````
+
+</details>
+
+<details><summary>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `merge conflict` `behind dev` · almost ready · waiting for author</summary>
+
+**Author:** fmunkes (maintainer) · **Head:** `ba4cd6c2` (was `49deb904`) · **Base:** dev, 54 behind · **CI:** green · Waiting for the author since 2026-10-20T06:22Z
+
+**Summary**
+
+Lets Home Assistant read items, listings and recommendations as a user, only through that user's own music sources. Two commits since the last review fix Copilot's earlier findings (hidden mapping no longer marks similar tracks incomplete; a library playlist on hidden sources is a plain miss), each with a test. #7113 landed on dev and rewrote `similar_tracks`, so tracks.py now conflicts. One real gap remains: a track read by provider id can still carry a hidden library album. The schema bump is in #6809, so both land together. No migration. No backport. Whole diff read (XL, 39 files).
+
+**Copilot** (on head: true, blocking): "Needs a closer look", 0 inline issues, 2 [CRITICAL] in the body: (1) hidden album metadata via provider-id reads, valid, same as my problem; (2) non-strict reads failing when a hidden account is unloaded, not caused by this PR (dev's `get_provider` already returns None for unloaded instances).
+
+**Claude review** (0 critical, 1 problem, 2 minor)
+
+1. problem, [tracks.py:251](https://github.com/music-assistant/server/blob/ba4cd6c21e184ee8975a69a93e229904505089a6/music_assistant/controllers/music/media/tracks.py#L251): the hidden-album filter only runs when the selector is `"library"`; a provider-id read that resolves to the library track takes the `ItemMapping` branch (line 263), the album lookup raises, the error is swallowed, and the hidden album's id and name stay on the response.
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+The hidden-album fix in `TracksController.get` only runs when the selector is `"library"`. A read by provider id that resolves to the library track takes the `ItemMapping` branch. The album lookup there raises, the error is swallowed, and the hidden album's mapping stays on the track. Could you branch on `track.provider == "library"` and use `track.item_id`, and add a provider-id read to `test_a_library_track_only_carries_an_album_on_the_users_sources`?
+```
+
+2. minor, [test_provider_access.py:415](https://github.com/music-assistant/server/blob/ba4cd6c21e184ee8975a69a93e229904505089a6/tests/helpers/test_provider_access.py#L415): an edited assertion (`OWNER -> None` became `OWNER -> mine`) only passes because the mocked `get_provider_instances` ignores availability. No production regression.
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Small test nit: in the "unavailable account" block of `test_visible_provider_checks_the_account_that_serves`, OWNER only gets `mine` back because the mocked `get_provider_instances` ignores availability. With the real mass the unavailable account is filtered out and the result is None. Could the mock filter on `available` so the assertion matches what really happens?
+```
+
+3. minor, [sonic_similarity/provider.py:489](https://github.com/music-assistant/server/blob/ba4cd6c21e184ee8975a69a93e229904505089a6/music_assistant/providers/sonic_similarity/provider.py#L489): private `_get_inspired_recommendations` gained `:param` lines.
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Style nit: `_get_inspired_recommendations` is private, so the new `:param user_id:` / `:param sources:` entries go beyond the one-line docstring we keep for private methods. A short inline comment at the call site saying the user and sources are part of the cache key would say the same thing.
+```
+
+
+Other changed tests (reviewed, no hidden regression): `test_refresh_item_skips_a_mapping_served_by_a_hidden_account` was reworked because the user's own account of a service is now preferred (the old case has a new test); `test_playlist_migration` loosens `assert_called_once_with` to `assert_called_with`.
+
+**Suggested fix**
 
 ```diff
-Move both aggregates into the core controllers, e.g. AlbumsController.get_library_track_stats(album_ids) and ArtistsController.get_library_album_counts(artist_ids), built on the controllers' own visibility/listing filters (as get_library_artist_albums and get_library_album_tracks already do). Then call those from browse.py and drop the raw SQL and _visible_conditions from the plugin.
+--- a/music_assistant/controllers/music/media/tracks.py
++++ b/music_assistant/controllers/music/media/tracks.py
+@@ async def get(
+-            elif provider_instance_id_or_domain == "library":
++            elif track.provider == "library":
+                 track.album = None
+                 for album_track_row in await self.mass.music.database.get_rows(
+-                    DB_TABLE_ALBUM_TRACKS, {"track_id": int(item_id)}
++                    DB_TABLE_ALBUM_TRACKS, {"track_id": int(track.item_id)}
+                 ):
 ```
 
-- **minor**: setGain changes volume without checking players.control ([music_assistant/providers/subsonic_server/jukebox.py:124](https://github.com/music-assistant/server/blob/aecababcba6bc17b41483eed4dca2e6d12070e51/music_assistant/providers/subsonic_server/jukebox.py#L124)). The jukebox only checks queues.control, but setGain calls players.cmd_volume_set, which needs players.control (players/cmd/volume_set). A custom role with queues.control and without players.control could still change the speaker's volume through Subsonic.
+Conflict resolution in `similar_tracks` after merging dev: keep dev's `candidates` structure, resolve each mapping with `self.mass.music.get_visible_provider(...)`, and append `(None, item_id)` for a missing provider only when its instance is not in `self._hidden_sources()`.
 
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`setGain` ends up in `players.cmd_volume_set`, which needs `players.control` on the regular API, but the jukebox only checks `queues.control`. That only matters for a custom role that has one scope and not the other, but since this route does its own scope checks it would be good to match the API. A `has_scope(request.user, Scope.PLAYERS_CONTROL)` check in the `setGain` branch would do it.
-````
-
-- **minor**: Naive-datetime assertion only checks truthiness ([tests/providers/subsonic_server/test_mappers.py:158](https://github.com/music-assistant/server/blob/aecababcba6bc17b41483eed4dca2e6d12070e51/tests/providers/subsonic_server/test_mappers.py#L158)). The `== "2026-10-16T15:12:06Z"` part comes after the `# noqa: DTZ001` comment, so it is commented out. The assert passes for any non-empty string and never checks that naive datetimes are treated as UTC.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small one in `test_iso_timestamp`: the expected value ended up after the `# noqa` comment, so this line only checks that the result is truthy. Moving the naive datetime into its own variable (with the noqa there) and comparing against `"2026-10-16T15:12:06Z"` makes the naive-as-UTC case tested.
-````
-
-Prompt for a new Claude Code session:
-
-````
-Repo music-assistant/server, PR #7064 (branch `subsonic-server` from contributor ndreno, base `dev`). Read CLAUDE.md/AGENTS.md first. Two fixes: (1) music_assistant/providers/subsonic_server/library.py has `album_track_stats` and `artist_album_counts`, which run raw SQL through `mass.music.database.get_rows_from_query`, and `_visible_conditions`, which re-implements the source-visibility rules. Providers must not touch the DB directly. Add caller-scoped batch methods to the core controllers instead, e.g. `AlbumsController.get_library_track_stats(album_ids) -> dict[str, tuple[int, int]]` (visible library track count and duration per album, matching what `get_library_album_tracks` lists for the current user) and `ArtistsController.get_library_album_counts(artist_ids) -> dict[str, int]` (matching `get_library_artist_albums`: in-library albums on sources visible to the current user). Reuse the controllers' existing visibility helpers (visible_music_sources / listing_filter). Switch browse.py to them, remove the SQL helpers from library.py (keep collect_pages), and move the tests from tests/providers/subsonic_server/test_library.py to controller tests under tests/controllers/music/. (2) In music_assistant/providers/subsonic_server/jukebox.py `_run_action`, the `setGain` branch must check `has_scope(request.user, Scope.PLAYERS_CONTROL)` and raise `SubsonicError(ErrorCode.NOT_AUTHORIZED, ...)` otherwise, because players/cmd/volume_set requires that scope. Add a test in tests/providers/subsonic_server/test_jukebox.py. Run `pytest tests/providers/subsonic_server tests/controllers/music -n auto --dist loadfile` and `pre-commit run --all-files`. Use Sphinx-style docstrings, and put private methods at the bottom of the file.
-````
-
-</details>
-
-<details><summary>[client#316 Add typed listing support to the Python client](https://github.com/music-assistant/client/pull/316) `XL` · almost ready · needs maintainer attention</summary>
-
-**Author:** dmoo500 · **CI:** green · **Mergeable:** clean · **Head:** `305d4f17` · **Attention since:** 2026-10-19T15:23:09Z
-
-**Summary**
-
-Adds typed sort_field/sort_direction, search/paging and random_seed to the Python client's listing methods, plus music/sort_options discovery, get_library_genres/genre_tracks/genre_albums and typed play_media sorting. Each option is gated with a named schema constant and the max is taken per call. All new params are keyword-only, so existing positional calls still work, and the server ignores None/unknown args. The author fixed all three of Marvin's change requests in 305d4f1 (moved to pytest, max-based schema helper with a named 35 constant, in_library_only deprecated and no longer forwarded). Copilot recommends approval on head and CI is green. Only remaining step: Marvin's re-review.
-
-**Next move:** The author pushed 305d4f1 and replied to all three of Marvin's change requests (pytest conversion, max-based schema helper, in_library_only deprecation). It needs Marvin's re-review to clear CHANGES_REQUESTED.
-
-**Copilot** (on head: true, blocking: False): The latest Copilot review on head 305d4f1 is 'Approval recommended' with no open issues. Earlier rounds flagged schema gates that rejected compatible servers (similar_tracks limit, genre sorting/paging, provider_filter, sort-options per listing type) and a play_media sort_by/direction mix, and the author fixed each one in later commits.
-
-**Claude review**
-
-- **minor**: New keyword params mostly undocumented ([music_assistant_client/music.py:483](https://github.com/music-assistant/client/blob/305d4f17068e874bdb2bd81408d882212c793078/music_assistant_client/music.py#L483)). Most extended methods (artist/album/playlist tracks, versions, browse, similar_tracks, podcast episodes, genre listings) add 6-9 keyword args without :param entries. Only the library listings and in_library_only got docstring lines. Non-blocking.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small one: most of the extended methods add several new keyword args (search, sort_field, sort_direction, limit, offset, random_seed, favorite...) without :param lines. Could you add short :param entries, at least on the container listings, so the public API is self-describing? Not blocking.
-````
-
-Prompt for a new Claude Code session:
-
-````
-Optional, non-blocking. Repo music-assistant/client, PR #316, branch feat/listing-contract-client (fork of dmoo500). In music_assistant_client/music.py, add short Sphinx-style :param entries for the new keyword-only args (search, sort_field, sort_direction, limit, offset, random_seed, favorite, provider_filter, album_types, fully_played, exclude_item_id, allow_dynamic_tracks, strict_provider_instance, player_id, preferred_provider_instances) on the methods that gained them, using the multi-line docstring format with the summary on the line after the opening quotes. Docs only, no behavior change. Test with `python -m pytest` and `SKIP=no-commit-to-branch pre-commit run --all-files`. The main blocker is Marvin's re-review, not this.
-````
-
-</details>
-
-<details><summary>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `backport` · ready to merge · needs maintainer attention</summary>
-
-**Author:** jozefKruszynski (maintainer) · **CI:** green · **Merge:** clean, 42 commits behind dev · **Head:** `cba9df6b` · **Attention since:** 2026-10-20T04:08:07Z (marked ready again after the critical gate had made it a draft); waits on MarvinSchenkel's re-review and approval.
-
-**Summary**
-
-This PR sets Tidal's max_concurrent_streams to 1 and makes setup and reconfigure refuse an account that another Tidal instance already holds, the same as Spotify's _account_in_use. I read the whole diff (7 files). Tests cover setup, reconfigure, a different account, a missing stored id and the stream limit.
-Copilot's one new CRITICAL (cross-user filtering) does not hold: only CONFIG_PROVIDERS_WRITE users can run this flow, and they get the unfiltered config list. The author has already replied to say so.
-The only Claude finding is an optional docstring nit. CI is green on the head, it merges cleanly onto dev (42 commits behind), and no maintainer has CHANGES_REQUESTED.
-Next move: MarvinSchenkel re-reviews and approves. Someone should also resolve the answered Copilot thread so the critical-gate does not convert it to a draft again.
-
-**Copilot** (on head: true, blocking: false): {"on_head": true, "blocking": false, "review": "COMMENTED on cba9df6b at 2026-10-19T22:10:02Z, 'Changes recommended', 1 open issue", "findings": [{"file": "music_assistant/providers/tidal/setup_flow.py", "line": 92, "copilot_severity": "CRITICAL", "summary": "get_provider_configs() hides other members' private sources, so setup or reconfigure could accept an account that a hidden Tidal instance already holds.", "assessment": "Not realistic, and the author's rebuttal holds. Tidal's manifest has no self_service flag, so _check_provider_setup_permission (controllers/config/providers.py:913-928) refuses setup for anyone without CONFIG_PROVIDERS_WRITE. Reconfigure applies the same check for non-self-service providers (flows.py:243). A caller with CONFIG_PROVIDERS_WRITE gets manages_all_sources=True, so _visible_sources_for_caller returns None and the list is unfiltered. An internal caller (no
-
-**Claude review** (0 critical, 0 problems, 1 minor)
-
-1. minor, [music_assistant/providers/tidal/setup_flow.py:81](https://github.com/music-assistant/server/pull/7082/files): The private helper _account_in_use has a multi-line docstring with a :param list. Our triage style asks private helpers to keep a one-line docstring. It copies Spotify's identical helper, so this is optional.
+**Prompt for a new Claude Code session**
 
 ```
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Tiny style nit, optional: `_account_in_use` is a private helper, so a one-line docstring is enough here. Something like "Return whether another Tidal instance already holds this account." works. No need to hold the merge for it.
+Repo: music-assistant/server, PR #6802 ("Allow impersonation on item reads and recommendations", head ba4cd6c21e184ee8975a69a93e229904505089a6). Read CLAUDE.md first. Do not post to GitHub.
+1. Merge origin/dev into the branch. One conflict in music_assistant/controllers/music/media/tracks.py `similar_tracks`. Keep dev's new `candidates` structure from #7113 (a None candidate marks an unloaded source, so the listing is incomplete). In the mapping loop resolve each mapping with self.mass.music.get_visible_provider(...); when it returns None append (None, prov_mapping.item_id) only if prov_mapping.provider_instance not in self._hidden_sources(); otherwise append the provider only if it is a MusicProvider supporting SIMILAR_TRACKS. Keep test_similar_tracks_skip_a_mapping_on_a_hidden_source and the dev tests in tests/test_cross_type_features.py and tests/controllers/music/test_track_listings.py passing.
+2. In TracksController.get, change `elif provider_instance_id_or_domain == "library":` to `elif track.provider == "library":` and query album_tracks with int(track.item_id). Extend test_a_library_track_only_carries_an_album_on_the_users_sources to read the track as MEMBER by provider id ("t1-mine", "tidal_mine") and assert album is None.
+3. Optional nits: make the mocked get_provider_instances in tests/helpers/test_provider_access.py (~line 415) honour `available`; shorten the private `_get_inspired_recommendations` docstring in providers/sonic_similarity/provider.py to one line.
+Run: pytest tests/controllers/music tests/helpers tests/test_cross_type_features.py tests/providers/sonic_similarity, then pre-commit run --all-files.
 ```
-
-</details>
-
-<details><summary>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
-
-**Author:** fmunkes · **CI:** green · **Mergeable:** blocked · **Head:** `49deb904` · **Attention since:** 2026-10-19T16:42:05Z
-
-**Summary**
-
-Lets HA impersonate a user on item reads, artist/album/playlist/podcast listings and recommendations, with every provider lookup going through new get_visible_provider/resolve_visible_provider (hidden source -> InsufficientPermissions, own account preferred over shared), visibility-aware library lookups, per-user single-flight keys and per-user listing/sonic_similarity caches. Metadata refresh runs under a new system_auth_context. I read the whole diff (all 39 files). I found no correctness or security problems: all ~25 Copilot findings and Marvin's 3 findings (match_provider crash on hidden mappings, track album on hidden sources, the down-account hard failure in _select_provider_id) are fixed with tests. Behaviour changes worth knowing: listings for an unloaded provider now raise ProviderUnavailableError instead of returning [], and API_SCHEMA_VERSION is not bumped here. The author has put the stack's bump in #6809, so the two PRs need to merge together.
-
-**Next move:** The author (fmunkes) pushed 49deb904 and replied that all three of Marvin's review points are fixed and dev is merged in. It is waiting on Marvin's re-review and merge, in coordination with the rest of the stack (#6809 carries the schema bump).
-
-**Copilot** (on head: false, blocking: False): Latest Copilot review is on 3ae0633d, one commit before head 49deb904. Its overview reads 'Needs a closer look' with 0 open findings, plus a generic note that the cross-user authorization, cache isolation and elevated metadata refresh need a final human security review. Every earlier Copilot finding (about 25 CRITICAL/PROBLEM: library fallbacks on hidden sources, single-flight keys by user and role, domain fallback to other accounts, cache contamination across accounts, owner-first account choice, the schema bump) was answered with a fix commit and test, except two the author argued: the in-flight window on source revocation, and hidden mappings on library items being pre-existing on dev. The head commit only changes _select_provider_id, to address Marvin's comment.
-
-**Claude review**
-
-- **minor**: Edited assertion codifies an unrealistic mock state ([tests/helpers/test_provider_access.py:415](https://github.com/music-assistant/server/blob/49deb9041ea65af6c2dcb4f557125abcde2d20b0/tests/helpers/test_provider_access.py#L415)). In the 'an unavailable account resolves to another account' block the old assertion (OWNER -> None) was flipped to OWNER -> mine. That only passes because the mocked get_provider_instances ignores availability; the real one drops the unavailable 'mine', so the real code returns None here. No production regression, but the test now documents behaviour that cannot happen.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small test nit: in the 'unavailable account' block of test_visible_provider_checks_the_account_that_serves, OWNER now gets `mine` back only because the mocked get_provider_instances ignores availability. With the real mass the unavailable account is filtered out and the result is None. Could you set `mine.available = False` and have the mock filter on it, so the assertion matches what really happens?
-````
-
-- **minor**: Param list added to a private method docstring ([music_assistant/providers/sonic_similarity/provider.py:489](https://github.com/music-assistant/server/blob/49deb9041ea65af6c2dcb4f557125abcde2d20b0/music_assistant/providers/sonic_similarity/provider.py#L489)). _get_inspired_recommendations is private; the project style keeps private docstrings to one line without :param: lists. The cache-key reasoning would fit better as a short inline comment at the call site.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Style nit: `_get_inspired_recommendations` is private, so the new `:param user_id:` / `:param sources:` entries go beyond the one-line docstring we keep for private methods. A one-line inline comment at the call site ('user and sources are part of the cache key') would carry the same information.
-````
-
-</details>
-
-<details><summary>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
-
-**Author:** fmunkes · **CI:** green · **Mergeable:** blocked · **Head:** `1c8b81da` · **Attention since:** 2026-10-19T16:42:10Z
-
-**Summary**
-
-Lets Home Assistant act as a user (`user` impersonation) on playlist create/update/add/remove, save_as_playlist, every player_queues/* command and get_track_lyrics. It applies that user's player filter and visible sources, and bumps API_SCHEMA_VERSION to 99. Every earlier Copilot finding and Marvin's three review comments (hidden URI skip, internal leadership transfer under system_auth_context, schema number) are fixed on head. Whole diff read, no correctness or security problems found, CI green. Stacked on #6802 (base impersonation-reads-basic), so it is blocked until that lands and the base is dev.
-
-**Next move:** Author (fmunkes, maintainer) fixed all three of Marvin's 2026-10-19 comments in 1c8b81da and replied. Waiting on a maintainer re-review and on #6802 landing first.
-
-**Copilot** (on head: false, blocking: False): Copilot's latest review is on 48e03aa8, not head 1c8b81da: 0 open findings, 'Needs a closer look' (asks for a human security review of the authorization changes). Its earlier findings were fixed or answered by the author: domain URI bypass, library lyrics path, last_refresh, own-client exemption under impersonation, self-impersonation, schema description, active-queue leader read, child shuffle/repeat, and child queue missing from the listing.
-
-**Claude review**
-
-- **minor**: Private-method docstring with param list ([music_assistant/controllers/player_queues/controller.py:2205](https://github.com/music-assistant/server/blob/1c8b81da53099c16402b58a52f28cf4c133dfd5f/music_assistant/controllers/player_queues/controller.py#L2205)). `_check_queue_read_permission` has a multi-line docstring with :param:/:raises:, which the triage style rule flags for private methods. It does copy its sibling `_check_player_permission`, so this is optional.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Nit: `_check_queue_read_permission` is private, so a one-line docstring is enough here. It copies the style of `_check_player_permission` next to it, so feel free to leave both as they are.
-````
-
-</details>
-
-<details><summary>[server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `M` `draft` `backport` · waiting for author</summary>
-
-**Author:** fmunkes (maintainer) · **Head:** `16ff77b5` · draft again since 2026-10-19T22:16:38Z (critical gate after Copilot's [CRITICAL] comment); CI green; merges cleanly. Not reviewed as a draft, no verdict.
-
-**Summary**
-
-This draft makes mark_item_played and mark_item_unplayed skip _forward_play_report when a provider's own sync passes provider_instance_id (Audiobookshelf, gPodder, Overcast). That keeps one account's progress off the item's other music sources (support#6820).
-The critical-gate converted it to a draft because of Copilot's [CRITICAL] on the head. Skipping the forward also skips the podcast listing invalidation, so a provider-reported reset can leave stale progress in the cached episode listing.
-I checked it. It is real but low impact (stale display until the cache expires, mainly for Audiobookshelf resets), and the fix is one call to invalidate_listings.
-CI is green, it merges cleanly onto dev (5 behind), and nobody has CHANGES_REQUESTED. It is draft, so I give no verdict and it waits on fmunkes.
-
-**Copilot** (on head: true, blocks for now): {"on_head": true, "blocking": true, "review": "COMMENTED on 16ff77b5 at 2026-10-19T22:08:49Z, 'Changes recommended', 1 open issue", "findings": [{"file": "music_assistant/controllers/music/controller.py", "line": 2149, "copilot_severity": "CRITICAL", "summary": "When a provider reports an episode reset through mark_item_unplayed(provider_instance_id=...), the call now skips _forward_play_report. That also skips the invalidate_listings(podcast) call inside it, so the cached podcast listing can keep the old progress.", "assessment": "Valid, but problem level, not critical. invalidate_listings for the podcast only runs at the end of _forward_play_report (controller.py:3802), which the new guard now skips. The cached episode listing keeps provider-native progress (_list_provider_podcast), and _apply_resume_row leaves it alone when no playlog row exists (podcasts.py:649-656). So an Audiobooks
-
-</details>
-
-<details><summary>[server#7108 Bump CodSpeedHQ/action from 5.4.2 to 5.5.0](https://github.com/music-assistant/server/pull/7108) `S` · ready to merge · needs maintainer attention</summary>
-
-**Author:** dependabot[bot] · **Head:** `32183a99` · **Attention since:** 2026-10-19T17:53:16Z · **Mergeable:** clean
-
-**Summary**
-
-Dependabot bump of CodSpeedHQ/action 5.4.2 to 5.5.0 in .github/workflows/codspeed.yml (pinned SHA, comment updated). Release adds Ubuntu 26.04 support and a crash fix. Whole diff read, no findings. Server workflow bumps are not eligible for auto-approval.
-
-**Next move:** A maintainer merge.
-
-**Copilot** (on head: true, blocking: false): Approval recommended, no open issues.
-
-**Claude review** (0 critical, 0 problems, 0 minor)
-
-</details>
-
-<details><summary>[frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L` · not ready yet · waiting for author</summary>
-
-**Author:** trisweb · **CI:** green · **Mergeable:** dirty · **Head:** `a1dde528`
-
-**Summary**
-
-Redesigns player cards (stable title position, now-playing AudioLines indicator, inline 'Selected' badge, compact idle cards) and makes the player list strictly alphabetical by removing the selected/active-first ordering and its two preferences. The ordering removal contradicts marcelveldt's explicit direction (keep Sonos-style priority ordering with toggles, only freeze order while the panel is open); the author agreed to revert it on 2026-09-03 but has not pushed since. The visual changes look fine. Branch has merge conflicts (dirty). Marcel's ask about keeping the player icon consistently next to the name is still open.
-
-**Next move:** Author agreed on 2026-09-03 to restore the sort preferences and look at the player-icon feedback but has not pushed since; branch also has merge conflicts.
-
-**Copilot** (on head: true, blocking: True): One medium finding on head a1dde528: the global alphabetical ordering contradicts unresolved maintainer direction; keep priority-aware ordering and freeze the panel order on open instead.
-
-**Claude review**
-
-- **problem**: Priority ordering and preferences removed against maintainer direction ([src/composables/useOrderedPlayers.ts:21](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/composables/useOrderedPlayers.ts#L21)). useOrderedPlayers is now alphabetical-only for every consumer (PlayerSelect, CommandCenter, onboarding, AI radio, Discover), and the 'show selected/active players first' toggles are deleted. marcelveldt asked to keep the selected → playing → alphabetical default with toggles and only stop the list from jumping while the panel is open; the author agreed to that but the change is still in the PR.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The sorting change is still in here: useOrderedPlayers is now plain alphabetical everywhere and the two ordering toggles are gone. As discussed with Marcel, please restore the priority ordering and its preferences, and instead snapshot the order when the player panel opens so selecting a player doesn't make the list jump. That also lets you drop the separate prioritizeSelectedPlayer helper for the Discover shelf.
-````
-
-- **minor**: Orphaned translation keys ([src/translations/en.json:2674](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/translations/en.json#L2674)). With this PR, player_select.show_active_players_first, show_selected_player_first and player_tip.selected_player are no longer referenced. Moot once the ordering preferences are restored, but selected_player still becomes unused.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small one: player_tip.selected_player is no longer used after this change (and the two ordering keys too, if they stay removed), so they can be dropped from en.json.
-````
-
-- **minor**: Duplicated indicator and badge markup ([src/components/PlayerCardTitle.vue:40](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/components/PlayerCardTitle.vue#L40)). The playback indicator span and Selected badge are copy-pasted in both the member-list and single-title branches; a small sub-component or shared template block would keep them in sync.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The playing indicator and Selected badge are duplicated in both title layouts. Could you pull them into one small component so they can't drift apart?
-````
-
-- **minor**: Unrelated hardcoded footer shadow ([src/layouts/default/Footer.vue:118](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/layouts/default/Footer.vue#L118)). Adds a scoped box-shadow with a hardcoded black color to the Vuetify footer, which is outside the player-card scope and not themed for light/dark.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The footer box-shadow seems unrelated to the player card work and uses a hardcoded black. Could you drop it here, or use a themed Tailwind shadow in a separate PR?
-````
 
 </details>
 
@@ -2482,52 +2096,65 @@ These tests mostly check that the raw .vue source contains certain strings, whic
 
 </details>
 
-<details><summary>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M` · almost ready · waiting for author</summary>
+<details><summary>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` · almost ready · waiting for author</summary>
 
-**Author:** afeldman1 · **CI:** green · **Mergeable:** dirty · **Head:** `8ce70941`
+**Author:** fmunkes (maintainer) · **Head:** `618d3843` · **Base:** `impersonation-reads-basic` (stacked on #6802, not dev) · **CI:** green · **Mergeable:** clean against its base · Waiting for the author since 2026-10-20T06:21Z
 
 **Summary**
 
-Adds an optional copy_text field to setup flow steps and renders a copy-to-clipboard row on FORM and EXTERNAL steps, with success/error toasts, en.json strings and three tests. The code is small, clean and follows standards (shadcn Button, lucide icon, aria-label, toasts, en.json only). Blockers: the branch conflicts with main (mergeable_state dirty, stvncode asked for a rebase on 2026-10-09), and the producer server PR music-assistant/server#6268 is still open (models#395 is merged). Minor: the copy row markup is duplicated in an already 781-line component, and the interface comment only mentions EXTERNAL.
+Lets Home Assistant act as a user (`allow_impersonation`) on playlist create/update/add/remove, `save_as_playlist`, all `player_queues/*` commands and `get_track_lyrics`; each checks that user's player filter and visible sources; `API_SCHEMA_VERSION` goes to 99. Marvin's three earlier points are fixed. The PR's own diff is unchanged since the last head (the author only merged the base in twice); the news is Copilot's new [CRITICAL] on the head, which I confirmed at problem level. No stored data change. No backport.
 
-**Next move:** stvncode asked the author to rebase (the branch conflicts with main). There has been no push since, and the companion server#6268 is still open.
+**Copilot** (on head: true, blocking): Changes recommended, 1 open [CRITICAL]: an autoplay refill keeps the impersonated user (assessed as problem). Earlier reviews were clean.
 
-**Copilot** (on head: true, blocking: False): Latest Copilot review (2026-10-05, on head 8ce70941): 'Changes recommended' with one low-severity open finding: the interfaces.ts annotation should document FORM as well as EXTERNAL. It also notes the merge conflict with main. Earlier findings (missing translation keys, silent clipboard failure, overflow, failure-path test, server plumbing) have been addressed, and the server plumbing now lives in server#6268, which is still open.
+**Claude review** (0 critical, 1 problem, 1 minor)
 
-**Claude review**
-
-- **problem**: Depends on unmerged server PR #6268 ([src/plugins/api/interfaces.ts:816](https://github.com/music-assistant/frontend/blob/8ce709413d343df47e0e661a2ee83435365e0afb/src/plugins/api/interfaces.ts#L816)). The frontend ships in lockstep with the server, and nothing in the server emits copy_text until music-assistant/server#6268 merges (models#395 is already merged). This PR should merge together with or after the server PR, not before.
-
-````
+1. problem, [queue_loader.py:624](https://github.com/music-assistant/server/blob/618d3843231b882b62201d2fd7745400f325e0a5/music_assistant/controllers/player_queues/queue_loader.py#L624) (also [:578](https://github.com/music-assistant/server/blob/618d3843231b882b62201d2fd7745400f325e0a5/music_assistant/controllers/player_queues/queue_loader.py#L578)): `set_autoplay`/`set_repeat` schedule the refill via `call_later`, which copies contextvars, and `play_index` awaits `_fill_dynamic_tracks` inline. Both refills only call `set_current_user(owner)`, and `get_current_user()` returns the impersonated user first, so the refill picks tracks as the impersonated user instead of the queue owner. Not an escalation, but wrong. The tasks controller already clears both (`tasks/controller.py:781-782`).
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-Thanks for this! Since the frontend ships in lockstep with the server, this should land together with or after music-assistant/server#6268, which is still open. Could you also rebase on main, since the branch currently conflicts?
-````
+Copilot's point on the autoplay refill holds: `call_later`/`create_task` copy the impersonated user into the refill. `_fill_autoplay_tracks` and `_fill_dynamic_tracks` only call `set_current_user(owner)`, so `get_current_user()` still returns the impersonated user. Clearing it next to `set_current_user(playback_user)`, as the tasks controller does, makes the refill run as the playback owner again. A small test with different owner and impersonated users would cover it.
+```
 
-- **minor**: Copy row markup duplicated ([src/components/SetupFlowDialog.vue:115](https://github.com/music-assistant/frontend/blob/8ce709413d343df47e0e661a2ee83435365e0afb/src/components/SetupFlowDialog.vue#L115)). The same copy_text row (code block, copy button, aria-label/title) is written out twice, once for FORM and once for EXTERNAL steps, in a component that is already about 780 lines. The project guidelines want components under 300-400 lines, so a small SetupFlowCopyText sub-component would remove the duplication and keep the dialog from growing.
-
-````
+2. minor, [player_queues/controller.py:2205](https://github.com/music-assistant/server/blob/618d3843231b882b62201d2fd7745400f325e0a5/music_assistant/controllers/player_queues/controller.py#L2205): private `_check_queue_read_permission` has a multi-line docstring with `:param:`/`:raises:` (copies its sibling).
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-The copy row is the same in the FORM and EXTERNAL branches. Could you pull it into a small sub-component (for example SetupFlowCopyText.vue that takes the text as a prop)? That removes the duplication and stops SetupFlowDialog, which is already well past the 300-400 line guideline, from getting bigger.
-````
+Nit: `_check_queue_read_permission` is private, so a one-line docstring is enough here. It copies the style of `_check_player_permission` next to it, so feel free to leave both as they are.
+```
 
-- **minor**: Comment says EXTERNAL only ([src/plugins/api/interfaces.ts:815](https://github.com/music-assistant/frontend/blob/8ce709413d343df47e0e661a2ee83435365e0afb/src/plugins/api/interfaces.ts#L815)). The field annotation says [EXTERNAL], but the PR renders and tests copy_text on FORM steps as well (Copilot raised the same point).
 
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+**Suggested fix**
 
-Small one: the comment marks copy_text as [EXTERNAL], but the dialog also renders it on FORM steps. Could you change it to something like `[FORM, EXTERNAL]` so it matches?
-````
+```diff
+--- a/music_assistant/controllers/player_queues/queue_loader.py
++++ b/music_assistant/controllers/player_queues/queue_loader.py
+@@
+ from music_assistant.controllers.webserver.helpers.auth_middleware import (
+     get_current_user,
+     set_current_user,
++    set_impersonated_user,
+ )
+@@ async def _fill_dynamic_tracks(self, queue_id: str) -> None:
+         set_current_user(playback_user)
++        set_impersonated_user(None)
+@@ async def _fill_autoplay_tracks(self, queue_id: str) -> None:
+         set_current_user(playback_user)
++        set_impersonated_user(None)
+```
 
-Prompt for a new Claude Code session:
+**Prompt for a new Claude Code session**
 
-````
-Repo music-assistant/frontend, PR #2710 (head branch setup-text-copy on afeldman1/music-assistant-frontend, base main). Tasks: (1) Rebase the branch onto current main and resolve the conflicts in src/components/SetupFlowDialog.vue. Main now uses `<ExternalLink class="size-4.5" />` instead of `:size="18"`, so keep main's version. (2) The copy_text row (a <div> with a <code> and a ghost icon Button with the lucide Copy icon, aria-label/title $t('settings.setup_flow.copy'), calling copyExternalText) appears twice in SetupFlowDialog.vue, in the FORM and EXTERNAL step branches. Move it into a new src/components/SetupFlowCopyText.vue that takes a typed `text: string` prop and calls copyToClipboard from @/helpers/utils with toast.success/toast.error (keys settings.setup_flow.copy_success / copy_failed), and use it in both places. Pass the different outer margin (mb-4 on the FORM one) through a class. (3) In src/plugins/api/interfaces.ts, change the comment on copy_text from `[EXTERNAL]` to `[FORM, EXTERNAL]`. Make sure the existing tests in tests/components/SetupFlowDialog.test.ts still pass; if needed, mount without a stub for the new component or move the copy tests to the new component. Run pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run. Do not merge before music-assistant/server#6268.
-````
+```
+Repo: music-assistant/server, PR #6809 ("Allow impersonation on playlist edits, queue commands and lyrics"), branch impersonation-writes-basic (base impersonation-reads-basic, stacked on #6802). Read CLAUDE.md first.
+
+Finding: the background refills restore the queue owner with set_current_user(playback_user) only: QueueLoader._fill_autoplay_tracks (queue_loader.py ~624, scheduled via mass.call_later by set_autoplay/set_repeat) and QueueLoader._fill_dynamic_tracks (~578, awaited inline from play_index). contextvars are copied, so impersonated_user is inherited, and get_current_user() returns it before current_user: the refill runs as the impersonated user instead of the queue owner.
+
+Fix: import set_impersonated_user from music_assistant.controllers.webserver.helpers.auth_middleware and call set_impersonated_user(None) right after set_current_user(playback_user) in both methods (mirrors tasks/controller.py:781-782). Keep the change minimal.
+
+Test: add a regression test under tests/controllers/player_queues/ with impersonated_user = user B, queue_data.userid = user A, record get_current_user() inside the patched fill call, assert A. Run `pytest tests/controllers/player_queues -n auto --dist loadfile` and `pre-commit run --all-files`. Do not push or comment on GitHub without the developer's consent.
+```
 
 </details>
 
@@ -2594,238 +2221,6 @@ Prompt for a new Claude Code session:
 
 ````
 Repo music-assistant/frontend, PR #2859 (branch feature/rss-feed-ui on fork FrankGiesecke/frontend). Follow /home/user/frontend/CLAUDE.md. Tasks: (1) Rebase/merge main to resolve conflicts. (2) In src/helpers/ai_radio.ts export a clampRssMaxArticles(value: unknown): number helper (round, clamp to RSS_MAX_ARTICLES_MIN..RSS_MAX_ARTICLES_MAX, default DEFAULT_RSS_MAX_ARTICLES when not finite) and use it in both normalizeRssFeeds and SegmentRow.vue updateFeedMaxArticles. (3) Add tests in tests/helpers/ai_radio.test.ts for normalizeRssFeeds (trims URLs, drops empty/whitespace URLs, defaults missing max_articles to 5, clamps 0->1 and 50->20, non-array input -> []) and a compileHost/decompileHost round trip where a segment has rssFeeds, asserting sections carry rss_feeds and that sections without feeds omit the key. (4) Optionally move the RSS feed list from src/components/ai-radio/SegmentRow.vue into a new RssFeedsEditor.vue with v-model to bring SegmentRow under ~400 lines, and disable 'Add feed' at 20 feeds (server RSS_MAX_FEEDS_PER_SECTION). (5) Run pnpm exec vue-tsc --noEmit, pnpm lint:check, pnpm test:run. Add before/after screenshots to the PR description. Note the server PR music-assistant/server#6541 must be merged together with this one.
-````
-
-</details>
-
-<details><summary>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` · not ready yet · waiting for author</summary>
-
-**Author:** pierosavi · **CI:** green · **Mergeable:** dirty · **Head:** `790ccaaa`
-
-**Summary**
-
-Removes the compact thumbs view (PanelviewItemCompact) so there is one thumbs view. It keeps the grid-size slider and uses a container query to hide the card actions on narrow tiles. Saved 'panel_compact' prefs are migrated to 'panel' in ItemsListing and GenreDetails, with a test. stvncode's desktop view-mode menu bug is real: close_on_click:false sends the snapshot menu into multi-select toggling. marcelveldt prefers the compact view and suggested a poll or an extra toggle, so the direction is still open. The branch also needs a rebase (mergeable_state dirty).
-
-**Next move:** marcelveldt (owner) prefers the compact thumbs and suggested a poll or an extra show-actions toggle. The author needs to settle the direction, fix stvncode's desktop menu bug and rebase the conflicting branch.
-
-**Copilot** (on head: false, blocking: False): Copilot's real reviews ran on e4022b3b and a367fe13. Its two high-severity findings (migrating the persisted panel_compact pref in ItemsListing and GenreDetails) are fixed in a367fe13. Its last overview flagged stale selection and slider visibility in the desktop context menu, the same bug stvncode reported. Both reviews on head 790ccaaa failed with a quota-limit error.
-
-**Claude review**
-
-- **problem**: close_on_click:false breaks the desktop view-mode menu ([src/components/ItemsListing.vue:1562](https://github.com/music-assistant/frontend/blob/790ccaaa3b3e2bf763bac4ca88b622b9675734bf/src/components/ItemsListing.vue#L1562)). On wide screens the view-mode item is a direct toolbar button. It opens ItemContextMenu with a snapshot of the subItems, and that menu treats close_on_click:false as multi-select: it flips `selected` on the clicked row only and never recomputes the others. Switching thumbs to list leaves two checkmarks, and the slider's `hide` flag stays stale until the menu is reopened. The overflow DropdownMenu path (mobile, or the demo's width) re-renders from the reactive menuItems, which is likely why the author couldn't reproduce it.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-I can reproduce stvncode's report on a wide window, where the view-mode button opens the global ItemContextMenu and not the toolbar dropdown. That menu treats `close_on_click: false` as multi-select and toggles `selected` on its snapshot, so you get two checkmarks, and the size slider doesn't appear until you reopen the menu. The simplest fix is to drop `close_on_click: false` from the two view-mode items. If you want the menu to stay open, ItemContextMenu needs a way to rebuild its items after the action.
-````
-
-- **minor**: Actions hidden on narrow tiles, including the menu button ([src/components/PanelviewItem.vue:17](https://github.com/music-assistant/frontend/blob/790ccaaa3b3e2bf763bac4ca88b622b9675734bf/src/components/PanelviewItem.vue#L17)). `@max-[150px]:hidden` also hides the three-dot button, so keyboard users lose the item menu at small grid sizes (stvncode asked about this too). Right-click and long-press still work for pointer users. Large tiles now always show the actions, and marcelveldt and a user prefer them hidden, which is a product decision for the maintainers.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-At small grid sizes the container query also hides the three-dot button, so keyboard users can't open the item menu any more. It would help to keep the menu button visible, or to make sure the card itself opens the context menu from the keyboard. Separately, marcelveldt suggested a toggle next to the size slider to show or hide the actions, which would also cover users who liked the clean compact look on large tiles.
-````
-
-</details>
-
-<details><summary>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `backport` · almost ready · waiting for author</summary>
-
-**Author:** NasaGeek · **CI:** green · **Mergeable:** behind · **Head:** `8f53d99d`
-
-**Summary**
-
-Stops collapsing same-named artists in CommandCenter and MediaSearch results, with a regression test for each. The CommandCenter change is correct: it shows provider icons, and the server already drops provider items that are in the library, so the remaining namesakes are different artists. In MediaSearch (party guest search, music quiz) the rows show no provider info, so the same artist from Spotify and Tidal now looks like a duplicate. stvncode raised this on 2026-10-15 and the author has not replied yet. Copilot found nothing, and CI is green.
-
-**Next move:** stvncode asked the author on 2026-10-15 how to handle the cross-provider duplicates in MediaSearch (collapse or label). There is no reply or new push yet.
-
-**Copilot** (on head: true, blocking: False): One Copilot review on head 8f53d99: 'Approval recommended', 0 open findings, no inline comments.
-
-**Claude review**
-
-- **problem**: Same artist from two providers now shows as two identical rows ([src/components/MediaSearch.vue:229](https://github.com/music-assistant/frontend/blob/8f53d99d1ba7b699bd78afea8bc42c893fe4009d/src/components/MediaSearch.vue#L229)). MediaSearch rows show only name and type, with no provider icon, so the same artist from two streaming providers now appears twice with nothing to tell the rows apart. The comment above dedupeKey still says results 'show no provider information', which is why collapsing was there. The maintainer (stvncode) raised the same point and it is still open.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-In MediaSearch the result rows carry no provider info, so the same artist from Spotify and Tidal now shows as two identical "Genesis" rows. That's the point stvncode raised as well. Could you either keep collapsing artists there (CommandCenter alone already fixes the namesake case, since it shows provider icons) or add a provider icon to the MediaSearch rows like CommandCenter has? Either way the comment above dedupeKey should match the result.
-````
-
-Suggested fix:
-
-```diff
-Either keep collapsing artists in MediaSearch (drop the MediaSearch.vue hunk and its test), or label the rows the way CommandCenter does, e.g. render <ProviderIcon :domain="getListItemProviderIconDomain(item)" :size="16" /> in each result row and update the comment above dedupeKey.
-```
-
-Prompt for a new Claude Code session:
-
-````
-Repo music-assistant/frontend, PR #2999 (branch show-dupe-artists on fork NasaGeek/mass-frontend, base main). The PR exempts MediaType.ARTIST from name-based dedupe in src/components/CommandCenter.vue and src/components/MediaSearch.vue. CommandCenter is fine because its rows show a ProviderIcon. MediaSearch rows show only name and subtitle, so the same artist from two providers (e.g. Spotify and Tidal) now appears as two identical rows. Maintainer stvncode suggested collapsing or labelling them. Fix: in src/components/MediaSearch.vue, add a provider icon to each result row the way CommandCenter does (import ProviderIcon from '@/components/ProviderIcon.vue' and getListItemProviderIconDomain from '@/plugins/api/helpers', and render <ProviderIcon :domain="getListItemProviderIconDomain(item)" :size="16" /> in the row next to the name). Use Tailwind classes, no new Vuetify. Update the comment above dedupeKey, which still says the results show no provider information. If the maintainer prefers collapsing instead, revert the MediaSearch.vue hunk and its test in tests/components/MediaSearch.test.ts. Then run pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run, and add before/after screenshots of the MediaSearch results.
-````
-
-</details>
-
-<details><summary>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL` · almost ready · waiting for author</summary>
-
-**Author:** netmindz · **Head:** `46ce632a` · **Attention since:** None · **Mergeable:** blocked
-
-**Summary**
-
-WLED Audio Sync plugin provider. Whole diff read this run. No correctness or security issues, 5 minors (duplicate port guard, long private docstring, magic numbers). OzGav has a changes-requested review outstanding, so this is at best almost ready.
-
-**Next move:** Author to address OzGav's review.
-
-**Copilot:** Copilot reviewed the head (comments only).
-
-**Claude review** (0 critical, 0 problems, 5 minor)
-
-1. **minor**, [music_assistant/providers/wled_audio_sync/bridge.py:206](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/bridge.py#L206): Duplicate port guard. WledProvider.handle_async_init already rejects a sibling instance on the same port with a translated error, so _ensure_client_unclaimed is a second, untranslated check for the same condition. This is more machinery than needed (KISS).
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-handle_async_init already rejects a second instance on the same port (with a translated error), so this second guard in the bridge looks redundant. Could we drop one of the two to keep the startup path simpler?
-````
-
-2. **minor**, [music_assistant/providers/wled_audio_sync/bridge.py:206](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/bridge.py#L206): Private method docstring too long. _ensure_client_unclaimed has a multi-line docstring with a :raises: section; the project style wants private-method docstrings as a single line. The inline comment below it is also longer than needed.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small style nit: private methods get a one-line docstring, so this could be just `"""Refuse to start when this port's Sendspin client is already registered."""`. The inline comment could also be shortened to one or two lines.
-````
-
-3. **minor**, [music_assistant/providers/wled_audio_sync/packet.py:170](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/packet.py#L170): Magic numbers in conversion helpers. The 60 dB range (also 65535) in _amplitude_from_dbu16, and the 0.85 offset in _band_multiplier, are unnamed literals while the rest of the module names its constants.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Could the 60 dB range and the 0.85 base multiplier get named constants like the others in this file? It would make the Sendspin dB mapping easier to follow.
-````
-
-4. **minor**, [music_assistant/providers/wled_audio_sync/bridge.py:80](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/bridge.py#L80): Unexplained buffer_capacity literal. buffer_capacity=2048 is an inline literal with no name or explanation of why that many frames.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Maybe move `2048` to a named constant in constants.py (and say briefly how it was chosen)?
-````
-
-5. **minor**, [music_assistant/providers/wled_audio_sync/provider.py:78](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/provider.py#L78): Sibling port may be unset. Sibling port is read with get_provider_setup_value and compared without a default, while own port falls back to DEFAULT_PORT. A sibling without a stored port would never collide even though it would run on the default. Unlikely since the setup flow always stores a port.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Minor: the sibling's port is compared without the DEFAULT_PORT fallback you use for this instance, so a sibling without a stored port would slip past the check. Probably never happens via the setup flow, but a default would make it consistent.
-````
-
-**Suggested fix**
-
-No single patch; the minor findings above can be handled in one commit.
-
-````
-Repo: music-assistant/server. PR: #5537 (Add WLED Audio Sync plugin provider). Check out the PR branch. Fix these findings: (1) music_assistant/providers/wled_audio_sync/bridge.py: Duplicate port guard; (2) music_assistant/providers/wled_audio_sync/bridge.py: Private method docstring too long; (3) music_assistant/providers/wled_audio_sync/packet.py: Magic numbers in conversion helpers; (4) music_assistant/providers/wled_audio_sync/bridge.py: Unexplained buffer_capacity literal; (5) music_assistant/providers/wled_audio_sync/provider.py: Sibling port may be unset. Keep the change minimal and follow the repo's CLAUDE.md. Test with the repo's test suite and linters (server: `pytest` and `pre-commit run --all-files`; frontend: `pnpm exec vue-tsc --noEmit`, `pnpm lint:check`, `pnpm test:run`).
-````
-
-</details>
-
-<details><summary>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L` · almost ready · waiting for author</summary>
-
-**Author:** thelad-dev · **CI:** green · **Mergeable:** blocked · **Head:** `306c090a`
-
-**Summary**
-
-Adds an opt-in 'Native player volume' (0-100) player setting. When volume_control is mapped to an external control, the value is written through player.volume_set on register, on reconnect and on config change. The code is tidy and well tested, but players that connect by becoming available (Chromecast registers while unavailable, Sonos reconnects without re-registering) never get the pin. Also, the setting shows on every player with native volume, even where it does nothing. Copilot's latest review on head repeats the availability gap as CRITICAL, and nobody has answered it yet. Question for a maintainer: is a new user-facing setting the approach we want (vs a sane default), given the 'prefer sane defaults over config options' precedent?
-
-**Next move:** Copilot's latest review on head (2026-10-16 06:20) raised a CRITICAL about availability-only reconnects, and the author has not answered or pushed since. No maintainer has reviewed yet.
-
-**Copilot** (on head: true, blocking: True): The latest Copilot review (306c090a = head) has 0 open inline findings, and its two earlier criticals are resolved (re-check under the lock, normalized volume_set errors). Its 'previously missed' section raises a CRITICAL: availability-only connects and reconnects (Chromecast, Sonos) never re-apply the pin, and neither does a pin saved while the player is offline. The author has not answered it yet.
-
-**Claude review**
-
-- **problem**: Pin skipped for players that come online via availability change ([music_assistant/controllers/players/controller.py:4388](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/players/controller.py#L4388)). _apply_native_volume_pin returns early when the player is unavailable, and it only runs from register/register_or_update/config-change. Chromecast registers while unavailable (chromecast/player.py sets _attr_available=False and flips it later in _handle_connection_status), and Sonos reconnects without re-registering, so on those players the pin is never applied. A pin saved while the player is offline is also lost. A Chromecast Audio wired into an AVR is exactly the target setup.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The pin only runs on register/register_or_update, and `_apply_native_volume_pin` bails out while the player is unavailable. Chromecast registers unavailable and only flips `available` later in `_handle_connection_status`, and Sonos reconnects without re-registering, so on those players the pin never gets applied (same if you save it while the player is offline). Could you trigger it on the unavailable-to-available transition in the state-update handler instead (a task with a task_id is fine)? That may also let you drop the two register hooks.
-````
-
-Suggested fix:
-
-```diff
---- a/music_assistant/controllers/players/controller.py
-+++ b/music_assistant/controllers/players/controller.py
-@@ (in the player state-update handler, next to the existing `"available"` changed_values check)
-+        if "available" in changed_values and player.available:
-+            self.mass.create_task(
-+                self._apply_native_volume_pin(player),
-+                task_id=f"native_volume_pin_{player_id}",
-+            )
-```
-
-- **problem**: Setting visible on every player even when it is a no-op ([music_assistant/constants.py:475](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/constants.py#L475)). depends_on without depends_on_value/depends_on_value_not is satisfied by any truthy value, and volume_control is always set, so the entry shows on every player with native volume, including the default 'native' case where it does nothing. The frontend does evaluate depends_on_value_not live against the draft value, so excluding native hides it in the common case and still shows it while a user switches to an external control.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`depends_on` without a value is met by any truthy value, so this setting now shows on every player that supports volume_set, including the default native case where it does nothing. The frontend evaluates `depends_on_value_not` live against the unsaved value, so `depends_on_value_not=PLAYER_CONTROL_NATIVE` hides it for most players and still shows it as soon as you pick an external control. Keep `hidden` for players without VOLUME_SET.
-````
-
-Suggested fix:
-
-```diff
---- a/music_assistant/constants.py
-+++ b/music_assistant/constants.py
-@@
-     category="player_controls",
-     depends_on=CONF_VOLUME_CONTROL,
-+    depends_on_value_not=PLAYER_CONTROL_NATIVE,
- )
-```
-
-- **minor**: More defensive than needed ([music_assistant/controllers/players/controller.py:4414](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/players/controller.py#L4414)). The ConfigEntry range=(0, 100) already validates the value on save, so the int()/range re-checks with their own InvalidDataError paths add little. The extra try/except normalization layer also grows the code for a simple 'set volume once' feature. Consider trimming this to a plain read and volume_set.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The config entry already has `range=(0, 100)`, so the stored value is validated on save and the int()/range re-checks (plus their tests) are mostly dead weight. Could this be trimmed to read the value, return if it is None, and call volume_set? Keeping it simple makes it easier to maintain.
-````
-
-- **minor**: Overlong comments and private-method docstrings ([music_assistant/controllers/players/controller.py:1723](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/players/controller.py#L1723)). Multi-line comments explain review history or caller behaviour (constants.py 464-467, config/players.py 935-939, controller.py 1723-1727, 4392-4395, 4407). The private helpers have multi-line docstrings with :param lists, and _apply_native_volume_pin's docstring describes what its callers do. Project style wants one-line private docstrings and comments only on complex blocks.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-A few comments here are long and read like review history: what the frontend does, what callers catch, and so on. Could you cut them to a line where one is needed? The two private helpers can use one-line docstrings without the `:param` lists, per AGENTS.md.
-````
-
-- **minor**: Unrelated churn: volume_control_default ([music_assistant/controllers/config/players.py:934](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/config/players.py#L934)). _first_enabled_control_value(volume_options) is moved into a local variable that is used only once, which has nothing to do with the feature. Revert it to keep the diff minimal.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`volume_control_default` is only used once and isn't needed for this feature. Could you revert it to the inline call to keep the diff minimal?
-````
-
-Prompt for a new Claude Code session:
-
-````
-Repo music-assistant/server, PR #6944 (branch thelad-dev:native-volume-pin, base dev). The PR adds an opt-in CONF_NATIVE_VOLUME player setting that PlayerController._apply_native_volume_pin writes through player.volume_set when volume_control is mapped to an external control. Fix two issues. (1) The pin is never applied to players that come online through an availability change rather than re-registration: Chromecast registers while unavailable (music_assistant/providers/chromecast/player.py sets _attr_available=False and flips it in _handle_connection_status), and Sonos reconnects without re-registering. In music_assistant/controllers/players/controller.py, in the player state-update handler where changed_values is checked for 'available' (near the trigger_player_update loop for group_members/synced_to/available), schedule self._apply_native_volume_pin(player) via self.mass.create_task(..., task_id=f'native_volume_pin_{player_id}') when 'available' changed and player.available is True. Catch and log MusicAssistantError the same way the register path does. Consider whether the register/register_or_update hooks are still needed (keep the initial register call for players that are already available). Add a test in tests/controllers/players/test_native_volume_pin.py that flips available False->True and asserts volume_set is awaited. (2) In music_assistant/constants.py, add depends_on_value_not=PLAYER_CONTROL_NATIVE to CONF_ENTRY_NATIVE_VOLUME so the frontend hides it in the default native case (keep hidden for players without VOLUME_SET), and update tests/controllers/config/test_player_control_entries.py to match. Optionally trim the overlong comments and private-method docstrings to one line, and revert the unrelated volume_control_default local in controllers/config/players.py. Run `pytest tests/controllers/players/test_native_volume_pin.py tests/controllers/config/test_player_control_entries.py` and `pre-commit run --all-files`. Do not post anything to GitHub.
 ````
 
 </details>
@@ -3049,62 +2444,420 @@ Test: `pytest tests/providers/bookorbit` and `pre-commit run --all-files` (needs
 
 </details>
 
-<details><summary>[server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `L` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
+<details><summary>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `backport` · almost ready · waiting for author</summary>
 
-**Author:** teancom · **CI:** green (CodeQL python still running) · **Mergeable:** blocked (needs approval); 124 commits behind dev, merges cleanly · **Head:** `003c4370`
+**Author:** NasaGeek · **CI:** green · **Mergeable:** behind · **Head:** `8f53d99d`
 
 **Summary**
 
-A Sendspin display on its own now accepts Play and forwards it to the single enabled, available static group it belongs to. Play is only advertised when there is exactly one such target, refreshed on player add/update/remove/config events; a display following an audio leader is left alone.
-The new commit fixes everything from maximmaxim345's review and the earlier triage problem (Play advertised on every display, warning level, private attribute in tests). The one-line edit to an existing test only adds a mock for the new subscription.
-Two optional minors remain. Not auto-approved: sendspin is excluded and Copilot has not reviewed the head.
+Stops collapsing same-named artists in CommandCenter and MediaSearch results, with a regression test for each. The CommandCenter change is correct: it shows provider icons, and the server already drops provider items that are in the library, so the remaining namesakes are different artists. In MediaSearch (party guest search, music quiz) the rows show no provider info, so the same artist from Spotify and Tidal now looks like a duplicate. stvncode raised this on 2026-10-15 and the author has not replied yet. Copilot found nothing, and CI is green.
 
-**Next move:** a maintainer review and merge once Copilot has covered the head. The PR body ticks "New feature" but it is a bugfix; the box drives the label and release notes.
+**Next move:** stvncode asked the author on 2026-10-15 how to handle the cross-provider duplicates in MediaSearch (collapse or label). There is no reply or new push yet.
 
-**Copilot** (on head: false, blocking: False): reviewed 3f25de15 (approval recommended, 0 findings). Not on head `003c4370`; a re-request was sent but did not show up on the timeline.
+**Copilot** (on head: true, blocking: False): One Copilot review on head 8f53d99: 'Approval recommended', 0 open findings, no inline comments.
 
 **Claude review**
 
-- **minor**: Class attribute declared between methods ([music_assistant/providers/sendspin/player.py:2647](https://github.com/music-assistant/server/blob/003c4370fc7509633f756161da56216041a06be6/music_assistant/providers/sendspin/player.py#L2647)). `_unsub_player_events` sits between two methods while other instance state is set in `__init__`.
+- **problem**: Same artist from two providers now shows as two identical rows ([src/components/MediaSearch.vue:229](https://github.com/music-assistant/frontend/blob/8f53d99d1ba7b699bd78afea8bc42c893fe4009d/src/components/MediaSearch.vue#L229)). MediaSearch rows show only name and type, with no provider icon, so the same artist from two streaming providers now appears twice with nothing to tell the rows apart. The comment above dedupeKey still says results 'show no provider information', which is why collapsing was there. The maintainer (stvncode) raised the same point and it is still open.
 
 ````
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-Small style nit: `_unsub_player_events` is declared as a class attribute between `group_event_cb` and `_subscribe_client_callbacks`. Could you move it to the top of the class (or set it in `__init__` like `unsub_event_cb`) so the instance state is in one place?
+In MediaSearch the result rows carry no provider info, so the same artist from Spotify and Tidal now shows as two identical "Genesis" rows. That's the point stvncode raised as well. Could you either keep collapsing artists there (CommandCenter alone already fixes the namesake case, since it shows provider icons) or add a provider icon to the MediaSearch rows like CommandCenter has? Either way the comment above dedupeKey should match the result.
 ````
 
-- **minor**: Subscription is never released for a disabled display ([music_assistant/providers/sendspin/player.py:2653](https://github.com/music-assistant/server/blob/003c4370fc7509633f756161da56216041a06be6/music_assistant/providers/sendspin/player.py#L2653)). `mass.subscribe` runs from the constructor, and `players.register()` skips a disabled player without unsubscribing, so each reconnect leaves a subscribed object behind. Low impact.
+Suggested fix:
+
+```diff
+Either keep collapsing artists in MediaSearch (drop the MediaSearch.vue hunk and its test), or label the rows the way CommandCenter does, e.g. render <ProviderIcon :domain="getListItemProviderIconDomain(item)" :size="16" /> in each result row and update the comment above dedupeKey.
+```
+
+Prompt for a new Claude Code session:
 
 ````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The new `mass.subscribe` runs from the constructor. When `players.register()` skips a disabled display, nothing ever unsubscribes it, so each reconnect of a disabled display leaves a subscribed player object behind. Could the provider call `_unsubscribe_client_callbacks()` when register skips the player, or could the subscription move to a hook that only runs for registered players?
+Repo music-assistant/frontend, PR #2999 (branch show-dupe-artists on fork NasaGeek/mass-frontend, base main). The PR exempts MediaType.ARTIST from name-based dedupe in src/components/CommandCenter.vue and src/components/MediaSearch.vue. CommandCenter is fine because its rows show a ProviderIcon. MediaSearch rows show only name and subtitle, so the same artist from two providers (e.g. Spotify and Tidal) now appears as two identical rows. Maintainer stvncode suggested collapsing or labelling them. Fix: in src/components/MediaSearch.vue, add a provider icon to each result row the way CommandCenter does (import ProviderIcon from '@/components/ProviderIcon.vue' and getListItemProviderIconDomain from '@/plugins/api/helpers', and render <ProviderIcon :domain="getListItemProviderIconDomain(item)" :size="16" /> in the row next to the name). Use Tailwind classes, no new Vuetify. Update the comment above dedupeKey, which still says the results show no provider information. If the maintainer prefers collapsing instead, revert the MediaSearch.vue hunk and its test in tests/components/MediaSearch.test.ts. Then run pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run, and add before/after screenshots of the MediaSearch results.
 ````
+
 </details>
 
-<details><summary>[aiosonos#190 Bump ruff from 0.15.17 to 0.17.1](https://github.com/music-assistant/aiosonos/pull/190) `S` · almost ready · needs maintainer attention</summary>
+<details><summary>[server#7068 implement set_favorite for Pandora provider to supply thumbs up/down for tracks](https://github.com/music-assistant/server/pull/7068) `L` `waiting for Copilot` · almost ready · waiting for author</summary>
 
-**Author:** dependabot[bot] · **Head:** `016656c5` · **Attention since:** 2026-10-19T20:31:58Z
+**Author:** drawsmcgraw (first-time contributor) · **CI:** green · **Mergeable:** blocked (needs approval) · **Head:** `3e92d690` · **Attention since:** 2026-10-19T19:27:46Z
+
+**Update (2026-10-20T01:31Z):** OzGav requested changes on head `3e92d690`: a like on a Pandora track outside the retained fragment errors after MA already stored the like; a stale thumb reference is kept and fails again on every clear; concurrent like/dislike on one track can store the wrong thumb. The PR title also has to become a user-facing sentence. Next move is the author's.
 
 **Summary**
 
-Dependabot bump of ruff to 0.17.1 (pyproject.toml only). The jump from 0.15.x to 0.17 is a pre-1.0 minor release line change and the lint check fails on the new version, so it is not auto-approved. Replaces closed #186.
+Adds `FAVORITE_TRACKS_EDIT` to the Pandora provider: a like sends thumbs up, a dislike thumbs down (`station/addFeedback`), and a clear sends `deleteFeedback` using feedback ids kept in the persistent cache. Copilot's three findings on an older commit are fixed in later commits, and OzGav's docstring comment is addressed. No maintainer has requested changes. Logic and tests look correct; only minor style points are left. Copilot has not reviewed the head yet. Not a bugfix, no backport. Does not touch manifest requirements.
 
-**Next move:** A maintainer should fix the new lint findings (or pin ruff) before merging.
+**Next move:** a maintainer review. The minor items are optional.
 
-**Copilot:** No Copilot gate for aiosonos.
+**Copilot** (on head: false, blocking: False): Only review is on adeb99d3, and its findings are fixed. Waiting for a review of the head.
 
-**Claude review** (0 critical, 1 problems, 0 minor)
+**Claude review** (0 critical, 0 problems, 6 minor)
 
-1. **problem**, [pyproject.toml](https://github.com/music-assistant/aiosonos/blob/016656c556040f43a9e2ca7e65bf4d3aab9ece2f/pyproject.toml): lint fails on ruff 0.17.1. The `lint` check is red on the head, so the new ruff version reports findings in current code.
+1. minor, [provider.py L341-346](https://github.com/music-assistant/server/pull/7068/files): a like on a track no longer in a retained fragment raises `MediaNotFoundError` after the like is already stored in MA.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Liking a Pandora track that's no longer in a retained fragment (e.g. after a restart, or from the library view) raises `MediaNotFoundError`, but the like is already stored in MA by then. Would logging a warning and returning be a better fit here?
+```
+
+2. minor, [provider.py L630-636, L661-666](https://github.com/music-assistant/server/pull/7068/files): private docstrings with `:param:` lists.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Small style point: private methods get a one-line docstring without a `:param:` list here. Could you trim `_remember_feedback`, `_clear_feedback` and `_set_kept_feedback`?
+```
+
+3. minor, [constants.py L12-14, provider.py L103, L152, L336-351, L453-455, L614-617, L669](https://github.com/music-assistant/server/pull/7068/files): long or obvious comments, one describing history.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Several comments are longer than they need to be, and some repeat each other (the feedback-id rationale appears in both constants.py and set_favorite). Could you cut them to a line or two, or drop the obvious ones? The `rated before feedback ids were kept` comment also describes history that never shipped.
+```
+
+4. minor, [tests/providers/pandora/test_fragments.py L150](https://github.com/music-assistant/server/pull/7068/files): an existing test docstring was rewritten and dropped its original purpose.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Small thing: the rewritten docstring drops the original purpose (pending withholds served tracks). Could you keep it and add the rating use next to it?
+```
+
+5. minor, [provider.py L656](https://github.com/music-assistant/server/pull/7068/files): `isPositive` is read back from Pandora's response instead of taken from `favorite`.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Nit: `isPositive` is read back from Pandora's response although we already know it from `favorite`. Storing `favorite` directly avoids a wrong delete flag if the response ever omits it.
+```
+
+6. minor, [tests/providers/pandora/test_throttle.py L795-797](https://github.com/music-assistant/server/pull/7068/files): `test_rate_covers_a_request_with_its_recovery_and_retry` only pins a constant.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+`test_rate_covers_a_request_with_its_recovery_and_retry` only pins a constant, and `test_a_relogin_and_retry_go_out_without_waiting` already checks the behaviour. It could be dropped.
+```
+
+**Suggested fix**
+
+```diff
+-        await self._remember_feedback(prov_item_id, result)
++        await self._remember_feedback(prov_item_id, result, favorite)
+...
+-                "isPositive": bool(result.get("isPositive")),
++                "isPositive": favorite,
+```
+(plus one-line docstrings for the three private helpers)
+
+```
+Repo: music-assistant/server. PR: #7068 (Pandora set_favorite). Check out the PR branch. Fix these minor findings in music_assistant/providers/pandora/provider.py and constants.py: (1) _remember_feedback should take the `favorite` flag and store it as isPositive instead of reading it from Pandora's response; (2) make the docstrings of _remember_feedback, _clear_feedback and _set_kept_feedback one line with no :param: list; (3) shorten the long comments to one or two lines and drop obvious ones such as "every request takes a slot"; (4) restore the original purpose in the docstring at tests/providers/pandora/test_fragments.py ~L150; (5) optionally drop test_rate_covers_a_request_with_its_recovery_and_retry in test_throttle.py. Test with `pytest tests/providers/pandora` and `pre-commit run --all-files`.
+```
+
+</details>
+
+<details><summary>[frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L` · not ready yet · waiting for author</summary>
+
+**Author:** trisweb · **CI:** green · **Mergeable:** dirty · **Head:** `a1dde528`
+
+**Summary**
+
+Redesigns player cards (stable title position, now-playing AudioLines indicator, inline 'Selected' badge, compact idle cards) and makes the player list strictly alphabetical by removing the selected/active-first ordering and its two preferences. The ordering removal contradicts marcelveldt's explicit direction (keep Sonos-style priority ordering with toggles, only freeze order while the panel is open); the author agreed to revert it on 2026-09-03 but has not pushed since. The visual changes look fine. Branch has merge conflicts (dirty). Marcel's ask about keeping the player icon consistently next to the name is still open.
+
+**Next move:** Author agreed on 2026-09-03 to restore the sort preferences and look at the player-icon feedback but has not pushed since; branch also has merge conflicts.
+
+**Copilot** (on head: true, blocking: True): One medium finding on head a1dde528: the global alphabetical ordering contradicts unresolved maintainer direction; keep priority-aware ordering and freeze the panel order on open instead.
+
+**Claude review**
+
+- **problem**: Priority ordering and preferences removed against maintainer direction ([src/composables/useOrderedPlayers.ts:21](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/composables/useOrderedPlayers.ts#L21)). useOrderedPlayers is now alphabetical-only for every consumer (PlayerSelect, CommandCenter, onboarding, AI radio, Discover), and the 'show selected/active players first' toggles are deleted. marcelveldt asked to keep the selected → playing → alphabetical default with toggles and only stop the list from jumping while the panel is open; the author agreed to that but the change is still in the PR.
 
 ````
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-The `lint` check fails with ruff 0.17.1. Could the new findings be fixed in this PR (or ruff held back) before it merges?
+The sorting change is still in here: useOrderedPlayers is now plain alphabetical everywhere and the two ordering toggles are gone. As discussed with Marcel, please restore the priority ordering and its preferences, and instead snapshot the order when the player panel opens so selecting a player doesn't make the list jump. That also lets you drop the separate prioritizeSelectedPlayer helper for the Discover shelf.
+````
+
+- **minor**: Orphaned translation keys ([src/translations/en.json:2674](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/translations/en.json#L2674)). With this PR, player_select.show_active_players_first, show_selected_player_first and player_tip.selected_player are no longer referenced. Moot once the ordering preferences are restored, but selected_player still becomes unused.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Small one: player_tip.selected_player is no longer used after this change (and the two ordering keys too, if they stay removed), so they can be dropped from en.json.
+````
+
+- **minor**: Duplicated indicator and badge markup ([src/components/PlayerCardTitle.vue:40](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/components/PlayerCardTitle.vue#L40)). The playback indicator span and Selected badge are copy-pasted in both the member-list and single-title branches; a small sub-component or shared template block would keep them in sync.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+The playing indicator and Selected badge are duplicated in both title layouts. Could you pull them into one small component so they can't drift apart?
+````
+
+- **minor**: Unrelated hardcoded footer shadow ([src/layouts/default/Footer.vue:118](https://github.com/music-assistant/frontend/blob/a1dde528976e1b31368069a39666443eda3a91ec/src/layouts/default/Footer.vue#L118)). Adds a scoped box-shadow with a hardcoded black color to the Vuetify footer, which is outside the player-card scope and not themed for light/dark.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+The footer box-shadow seems unrelated to the player card work and uses a hardcoded black. Could you drop it here, or use a themed Tailwind shadow in a separate PR?
+````
+
+</details>
+
+<details><summary>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L` · almost ready · waiting for author</summary>
+
+**Author:** thelad-dev · **CI:** green · **Mergeable:** blocked · **Head:** `306c090a`
+
+**Summary**
+
+Adds an opt-in 'Native player volume' (0-100) player setting. When volume_control is mapped to an external control, the value is written through player.volume_set on register, on reconnect and on config change. The code is tidy and well tested, but players that connect by becoming available (Chromecast registers while unavailable, Sonos reconnects without re-registering) never get the pin. Also, the setting shows on every player with native volume, even where it does nothing. Copilot's latest review on head repeats the availability gap as CRITICAL, and nobody has answered it yet. Question for a maintainer: is a new user-facing setting the approach we want (vs a sane default), given the 'prefer sane defaults over config options' precedent?
+
+**Next move:** Copilot's latest review on head (2026-10-16 06:20) raised a CRITICAL about availability-only reconnects, and the author has not answered or pushed since. No maintainer has reviewed yet.
+
+**Copilot** (on head: true, blocking: True): The latest Copilot review (306c090a = head) has 0 open inline findings, and its two earlier criticals are resolved (re-check under the lock, normalized volume_set errors). Its 'previously missed' section raises a CRITICAL: availability-only connects and reconnects (Chromecast, Sonos) never re-apply the pin, and neither does a pin saved while the player is offline. The author has not answered it yet.
+
+**Claude review**
+
+- **problem**: Pin skipped for players that come online via availability change ([music_assistant/controllers/players/controller.py:4388](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/players/controller.py#L4388)). _apply_native_volume_pin returns early when the player is unavailable, and it only runs from register/register_or_update/config-change. Chromecast registers while unavailable (chromecast/player.py sets _attr_available=False and flips it later in _handle_connection_status), and Sonos reconnects without re-registering, so on those players the pin is never applied. A pin saved while the player is offline is also lost. A Chromecast Audio wired into an AVR is exactly the target setup.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+The pin only runs on register/register_or_update, and `_apply_native_volume_pin` bails out while the player is unavailable. Chromecast registers unavailable and only flips `available` later in `_handle_connection_status`, and Sonos reconnects without re-registering, so on those players the pin never gets applied (same if you save it while the player is offline). Could you trigger it on the unavailable-to-available transition in the state-update handler instead (a task with a task_id is fine)? That may also let you drop the two register hooks.
+````
+
+Suggested fix:
+
+```diff
+--- a/music_assistant/controllers/players/controller.py
++++ b/music_assistant/controllers/players/controller.py
+@@ (in the player state-update handler, next to the existing `"available"` changed_values check)
++        if "available" in changed_values and player.available:
++            self.mass.create_task(
++                self._apply_native_volume_pin(player),
++                task_id=f"native_volume_pin_{player_id}",
++            )
+```
+
+- **problem**: Setting visible on every player even when it is a no-op ([music_assistant/constants.py:475](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/constants.py#L475)). depends_on without depends_on_value/depends_on_value_not is satisfied by any truthy value, and volume_control is always set, so the entry shows on every player with native volume, including the default 'native' case where it does nothing. The frontend does evaluate depends_on_value_not live against the draft value, so excluding native hides it in the common case and still shows it while a user switches to an external control.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+`depends_on` without a value is met by any truthy value, so this setting now shows on every player that supports volume_set, including the default native case where it does nothing. The frontend evaluates `depends_on_value_not` live against the unsaved value, so `depends_on_value_not=PLAYER_CONTROL_NATIVE` hides it for most players and still shows it as soon as you pick an external control. Keep `hidden` for players without VOLUME_SET.
+````
+
+Suggested fix:
+
+```diff
+--- a/music_assistant/constants.py
++++ b/music_assistant/constants.py
+@@
+     category="player_controls",
+     depends_on=CONF_VOLUME_CONTROL,
++    depends_on_value_not=PLAYER_CONTROL_NATIVE,
+ )
+```
+
+- **minor**: More defensive than needed ([music_assistant/controllers/players/controller.py:4414](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/players/controller.py#L4414)). The ConfigEntry range=(0, 100) already validates the value on save, so the int()/range re-checks with their own InvalidDataError paths add little. The extra try/except normalization layer also grows the code for a simple 'set volume once' feature. Consider trimming this to a plain read and volume_set.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+The config entry already has `range=(0, 100)`, so the stored value is validated on save and the int()/range re-checks (plus their tests) are mostly dead weight. Could this be trimmed to read the value, return if it is None, and call volume_set? Keeping it simple makes it easier to maintain.
+````
+
+- **minor**: Overlong comments and private-method docstrings ([music_assistant/controllers/players/controller.py:1723](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/players/controller.py#L1723)). Multi-line comments explain review history or caller behaviour (constants.py 464-467, config/players.py 935-939, controller.py 1723-1727, 4392-4395, 4407). The private helpers have multi-line docstrings with :param lists, and _apply_native_volume_pin's docstring describes what its callers do. Project style wants one-line private docstrings and comments only on complex blocks.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+A few comments here are long and read like review history: what the frontend does, what callers catch, and so on. Could you cut them to a line where one is needed? The two private helpers can use one-line docstrings without the `:param` lists, per AGENTS.md.
+````
+
+- **minor**: Unrelated churn: volume_control_default ([music_assistant/controllers/config/players.py:934](https://github.com/music-assistant/server/blob/306c090ad160207c6e6ce7ff887321c128c76ead/music_assistant/controllers/config/players.py#L934)). _first_enabled_control_value(volume_options) is moved into a local variable that is used only once, which has nothing to do with the feature. Revert it to keep the diff minimal.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+`volume_control_default` is only used once and isn't needed for this feature. Could you revert it to the inline call to keep the diff minimal?
+````
+
+Prompt for a new Claude Code session:
+
+````
+Repo music-assistant/server, PR #6944 (branch thelad-dev:native-volume-pin, base dev). The PR adds an opt-in CONF_NATIVE_VOLUME player setting that PlayerController._apply_native_volume_pin writes through player.volume_set when volume_control is mapped to an external control. Fix two issues. (1) The pin is never applied to players that come online through an availability change rather than re-registration: Chromecast registers while unavailable (music_assistant/providers/chromecast/player.py sets _attr_available=False and flips it in _handle_connection_status), and Sonos reconnects without re-registering. In music_assistant/controllers/players/controller.py, in the player state-update handler where changed_values is checked for 'available' (near the trigger_player_update loop for group_members/synced_to/available), schedule self._apply_native_volume_pin(player) via self.mass.create_task(..., task_id=f'native_volume_pin_{player_id}') when 'available' changed and player.available is True. Catch and log MusicAssistantError the same way the register path does. Consider whether the register/register_or_update hooks are still needed (keep the initial register call for players that are already available). Add a test in tests/controllers/players/test_native_volume_pin.py that flips available False->True and asserts volume_set is awaited. (2) In music_assistant/constants.py, add depends_on_value_not=PLAYER_CONTROL_NATIVE to CONF_ENTRY_NATIVE_VOLUME so the frontend hides it in the default native case (keep hidden for players without VOLUME_SET), and update tests/controllers/config/test_player_control_entries.py to match. Optionally trim the overlong comments and private-method docstrings to one line, and revert the unrelated volume_control_default local in controllers/config/players.py. Run `pytest tests/controllers/players/test_native_volume_pin.py tests/controllers/config/test_player_control_entries.py` and `pre-commit run --all-files`. Do not post anything to GitHub.
+````
+
+</details>
+
+<details><summary>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` · not ready yet · waiting for author</summary>
+
+**Author:** pierosavi · **CI:** green · **Mergeable:** dirty · **Head:** `790ccaaa`
+
+**Summary**
+
+Removes the compact thumbs view (PanelviewItemCompact) so there is one thumbs view. It keeps the grid-size slider and uses a container query to hide the card actions on narrow tiles. Saved 'panel_compact' prefs are migrated to 'panel' in ItemsListing and GenreDetails, with a test. stvncode's desktop view-mode menu bug is real: close_on_click:false sends the snapshot menu into multi-select toggling. marcelveldt prefers the compact view and suggested a poll or an extra toggle, so the direction is still open. The branch also needs a rebase (mergeable_state dirty).
+
+**Next move:** marcelveldt (owner) prefers the compact thumbs and suggested a poll or an extra show-actions toggle. The author needs to settle the direction, fix stvncode's desktop menu bug and rebase the conflicting branch.
+
+**Copilot** (on head: false, blocking: False): Copilot's real reviews ran on e4022b3b and a367fe13. Its two high-severity findings (migrating the persisted panel_compact pref in ItemsListing and GenreDetails) are fixed in a367fe13. Its last overview flagged stale selection and slider visibility in the desktop context menu, the same bug stvncode reported. Both reviews on head 790ccaaa failed with a quota-limit error.
+
+**Claude review**
+
+- **problem**: close_on_click:false breaks the desktop view-mode menu ([src/components/ItemsListing.vue:1562](https://github.com/music-assistant/frontend/blob/790ccaaa3b3e2bf763bac4ca88b622b9675734bf/src/components/ItemsListing.vue#L1562)). On wide screens the view-mode item is a direct toolbar button. It opens ItemContextMenu with a snapshot of the subItems, and that menu treats close_on_click:false as multi-select: it flips `selected` on the clicked row only and never recomputes the others. Switching thumbs to list leaves two checkmarks, and the slider's `hide` flag stays stale until the menu is reopened. The overflow DropdownMenu path (mobile, or the demo's width) re-renders from the reactive menuItems, which is likely why the author couldn't reproduce it.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+I can reproduce stvncode's report on a wide window, where the view-mode button opens the global ItemContextMenu and not the toolbar dropdown. That menu treats `close_on_click: false` as multi-select and toggles `selected` on its snapshot, so you get two checkmarks, and the size slider doesn't appear until you reopen the menu. The simplest fix is to drop `close_on_click: false` from the two view-mode items. If you want the menu to stay open, ItemContextMenu needs a way to rebuild its items after the action.
+````
+
+- **minor**: Actions hidden on narrow tiles, including the menu button ([src/components/PanelviewItem.vue:17](https://github.com/music-assistant/frontend/blob/790ccaaa3b3e2bf763bac4ca88b622b9675734bf/src/components/PanelviewItem.vue#L17)). `@max-[150px]:hidden` also hides the three-dot button, so keyboard users lose the item menu at small grid sizes (stvncode asked about this too). Right-click and long-press still work for pointer users. Large tiles now always show the actions, and marcelveldt and a user prefer them hidden, which is a product decision for the maintainers.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+At small grid sizes the container query also hides the three-dot button, so keyboard users can't open the item menu any more. It would help to keep the menu button visible, or to make sure the card itself opens the context menu from the keyboard. Separately, marcelveldt suggested a toggle next to the size slider to show or hide the actions, which would also cover users who liked the clean compact look on large tiles.
+````
+
+</details>
+
+<details><summary>[server#7064 Add Subsonic API plugin provider](https://github.com/music-assistant/server/pull/7064) `XL` `waiting for Copilot` · almost ready · waiting for author</summary>
+
+**Author:** ndreno · **CI:** green · **Mergeable:** blocked · **Head:** `aecababc`
+
+**Summary**
+
+Adds an experimental subsonic_server plugin that serves the (Open)Subsonic API on /rest/* (browse, favorites, playlists, jukebox on an MA player; no stream/download, so it stays within the usage policy), plus a small core PlaylistController.edit_playlist_tracks that removes and adds right away. Auth uses a per-user app password derived by HMAC from a secret kept encrypted in setup data. Only USERS_MANAGE callers see other users' passwords. Each request sets the current user and checks scopes itself. The author's last 4 commits address all 17 Copilot findings from cb9910bc: access filters, player access, the jukebox lock, paging, error translation and bulk playlist edits. Remaining: library.py runs its own SQL against the library DB and repeats the visibility rules, and setGain skips the players.control scope.
+
+**Next move:** OzGav asked the author five product questions on 2026-10-20 (audience, value over MA apps, single speaker, client expectations, jukebox-only), so the next move is the author's. Copilot has not re-run on head.
+
+**Copilot** (on head: false, blocking: False): There is one Copilot review, on cb9910bc (head is aecababc). It was 'Changes recommended' with 17 findings, 8 high: password reveal without USERS_MANAGE, private playlist cover art, missing source filters in getArtists/byYear, missing player access in the jukebox, buffered-item delete, jukebox races and index misalignment, error translation, 500-item caps, raw-relation counts, playlist iteration and concurrency, one-by-one playlist mutations. Each one is addressed in the later commits a3adea85/0e4f5cb1/aed0fde3/818d7ee4 (I checked them against the head code). Copilot has not re-reviewed the head. A github-actions critical-gate comment had converted the PR to draft. The PR is no longer a draft, so the author marked it ready after the fixes.
+
+**Claude review**
+
+- **problem**: Provider runs raw SQL on the library DB and repeats the controllers' visibility rules ([music_assistant/providers/subsonic_server/library.py:25](https://github.com/music-assistant/server/blob/aecababcba6bc17b41483eed4dca2e6d12070e51/music_assistant/providers/subsonic_server/library.py#L25)). album_track_stats and artist_album_counts build their own queries on album_tracks/album_artists/provider_mappings through mass.music.database. _visible_conditions copies the source-visibility and in_library rules that the media controllers own. Project standards say providers must not touch the database directly. This also matters for security: if core visibility rules change, this copy silently drifts and the counts can leak hidden-source data again.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+library.py builds raw SQL on the library tables and repeats the controllers' source-visibility rules in `_visible_conditions`. Providers are supposed to go through the controller API, not the database. A copy of the access rules is also easy to miss when the core rules change. Could these two batch counts move into the album and artist controllers (next to `get_library_artist_albums` / `get_library_album_tracks`) so the plugin just calls them?
+````
+
+Suggested fix:
+
+```diff
+Move both aggregates into the core controllers, e.g. AlbumsController.get_library_track_stats(album_ids) and ArtistsController.get_library_album_counts(artist_ids), built on the controllers' own visibility/listing filters (as get_library_artist_albums and get_library_album_tracks already do). Then call those from browse.py and drop the raw SQL and _visible_conditions from the plugin.
+```
+
+- **minor**: setGain changes volume without checking players.control ([music_assistant/providers/subsonic_server/jukebox.py:124](https://github.com/music-assistant/server/blob/aecababcba6bc17b41483eed4dca2e6d12070e51/music_assistant/providers/subsonic_server/jukebox.py#L124)). The jukebox only checks queues.control, but setGain calls players.cmd_volume_set, which needs players.control (players/cmd/volume_set). A custom role with queues.control and without players.control could still change the speaker's volume through Subsonic.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+`setGain` ends up in `players.cmd_volume_set`, which needs `players.control` on the regular API, but the jukebox only checks `queues.control`. That only matters for a custom role that has one scope and not the other, but since this route does its own scope checks it would be good to match the API. A `has_scope(request.user, Scope.PLAYERS_CONTROL)` check in the `setGain` branch would do it.
+````
+
+- **minor**: Naive-datetime assertion only checks truthiness ([tests/providers/subsonic_server/test_mappers.py:158](https://github.com/music-assistant/server/blob/aecababcba6bc17b41483eed4dca2e6d12070e51/tests/providers/subsonic_server/test_mappers.py#L158)). The `== "2026-10-16T15:12:06Z"` part comes after the `# noqa: DTZ001` comment, so it is commented out. The assert passes for any non-empty string and never checks that naive datetimes are treated as UTC.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Small one in `test_iso_timestamp`: the expected value ended up after the `# noqa` comment, so this line only checks that the result is truthy. Moving the naive datetime into its own variable (with the noqa there) and comparing against `"2026-10-16T15:12:06Z"` makes the naive-as-UTC case tested.
+````
+
+Prompt for a new Claude Code session:
+
+````
+Repo music-assistant/server, PR #7064 (branch `subsonic-server` from contributor ndreno, base `dev`). Read CLAUDE.md/AGENTS.md first. Two fixes: (1) music_assistant/providers/subsonic_server/library.py has `album_track_stats` and `artist_album_counts`, which run raw SQL through `mass.music.database.get_rows_from_query`, and `_visible_conditions`, which re-implements the source-visibility rules. Providers must not touch the DB directly. Add caller-scoped batch methods to the core controllers instead, e.g. `AlbumsController.get_library_track_stats(album_ids) -> dict[str, tuple[int, int]]` (visible library track count and duration per album, matching what `get_library_album_tracks` lists for the current user) and `ArtistsController.get_library_album_counts(artist_ids) -> dict[str, int]` (matching `get_library_artist_albums`: in-library albums on sources visible to the current user). Reuse the controllers' existing visibility helpers (visible_music_sources / listing_filter). Switch browse.py to them, remove the SQL helpers from library.py (keep collect_pages), and move the tests from tests/providers/subsonic_server/test_library.py to controller tests under tests/controllers/music/. (2) In music_assistant/providers/subsonic_server/jukebox.py `_run_action`, the `setGain` branch must check `has_scope(request.user, Scope.PLAYERS_CONTROL)` and raise `SubsonicError(ErrorCode.NOT_AUTHORIZED, ...)` otherwise, because players/cmd/volume_set requires that scope. Add a test in tests/providers/subsonic_server/test_jukebox.py. Run `pytest tests/providers/subsonic_server tests/controllers/music -n auto --dist loadfile` and `pre-commit run --all-files`. Use Sphinx-style docstrings, and put private methods at the bottom of the file.
+````
+
+</details>
+
+<details><summary>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL` · almost ready · waiting for author</summary>
+
+**Author:** netmindz · **Head:** `46ce632a` · **Attention since:** None · **Mergeable:** blocked
+
+**Summary**
+
+WLED Audio Sync plugin provider. Whole diff read this run. No correctness or security issues, 5 minors (duplicate port guard, long private docstring, magic numbers). OzGav has a changes-requested review outstanding, so this is at best almost ready.
+
+**Next move:** Author to address OzGav's review.
+
+**Copilot:** Copilot reviewed the head (comments only).
+
+**Claude review** (0 critical, 0 problems, 5 minor)
+
+1. **minor**, [music_assistant/providers/wled_audio_sync/bridge.py:206](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/bridge.py#L206): Duplicate port guard. WledProvider.handle_async_init already rejects a sibling instance on the same port with a translated error, so _ensure_client_unclaimed is a second, untranslated check for the same condition. This is more machinery than needed (KISS).
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+handle_async_init already rejects a second instance on the same port (with a translated error), so this second guard in the bridge looks redundant. Could we drop one of the two to keep the startup path simpler?
+````
+
+2. **minor**, [music_assistant/providers/wled_audio_sync/bridge.py:206](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/bridge.py#L206): Private method docstring too long. _ensure_client_unclaimed has a multi-line docstring with a :raises: section; the project style wants private-method docstrings as a single line. The inline comment below it is also longer than needed.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Small style nit: private methods get a one-line docstring, so this could be just `"""Refuse to start when this port's Sendspin client is already registered."""`. The inline comment could also be shortened to one or two lines.
+````
+
+3. **minor**, [music_assistant/providers/wled_audio_sync/packet.py:170](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/packet.py#L170): Magic numbers in conversion helpers. The 60 dB range (also 65535) in _amplitude_from_dbu16, and the 0.85 offset in _band_multiplier, are unnamed literals while the rest of the module names its constants.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Could the 60 dB range and the 0.85 base multiplier get named constants like the others in this file? It would make the Sendspin dB mapping easier to follow.
+````
+
+4. **minor**, [music_assistant/providers/wled_audio_sync/bridge.py:80](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/bridge.py#L80): Unexplained buffer_capacity literal. buffer_capacity=2048 is an inline literal with no name or explanation of why that many frames.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Maybe move `2048` to a named constant in constants.py (and say briefly how it was chosen)?
+````
+
+5. **minor**, [music_assistant/providers/wled_audio_sync/provider.py:78](https://github.com/music-assistant/server/blob/46ce632a01f43c62df3633f5037ec9b6e53634a2/music_assistant/providers/wled_audio_sync/provider.py#L78): Sibling port may be unset. Sibling port is read with get_provider_setup_value and compared without a default, while own port falls back to DEFAULT_PORT. A sibling without a stored port would never collide even though it would run on the default. Unlikely since the setup flow always stores a port.
+
+````
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Minor: the sibling's port is compared without the DEFAULT_PORT fallback you use for this instance, so a sibling without a stored port would slip past the check. Probably never happens via the setup flow, but a default would make it consistent.
 ````
 
 **Suggested fix**
@@ -3112,7 +2865,8 @@ The `lint` check fails with ruff 0.17.1. Could the new findings be fixed in this
 No single patch; the minor findings above can be handled in one commit.
 
 ````
-Repo: music-assistant/aiosonos. PR: #190 (Bump ruff from 0.15.17 to 0.17.1). Check out the PR branch. Fix these findings: (1) pyproject.toml: lint fails on ruff 0.17.1. Keep the change minimal and follow the repo's CLAUDE.md. Test with the repo's test suite and linters (server: `pytest` and `pre-commit run --all-files`; frontend: `pnpm exec vue-tsc --noEmit`, `pnpm lint:check`, `pnpm test:run`).
+Repo: music-assistant/server. PR: #5537 (Add WLED Audio Sync plugin provider). Check out the PR branch. Fix these findings: (1) music_assistant/providers/wled_audio_sync/bridge.py: Duplicate port guard; (2) music_assistant/providers/wled_audio_sync/bridge.py: Private method docstring too long; (3) music_assistant/providers/wled_audio_sync/packet.py: Magic numbers in conversion helpers; (4) music_assistant/providers/wled_audio_sync/bridge.py: Unexplained buffer_capacity literal; (5) music_assistant/providers/wled_audio_sync/provider.py: Sibling port may be unset. Keep the change minimal and follow the repo's CLAUDE.md. Test with the repo's test suite and linters (server: `pytest` and `pre-commit run --all-files`; frontend: `pnpm exec vue-tsc --noEmit`, `pnpm lint:check`, `pnpm test:run`).
 ````
 
 </details>
+
