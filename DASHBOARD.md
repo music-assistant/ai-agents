@@ -2,20 +2,20 @@
 
 ## Run summary
 
-**Run:** 2026-10-20T14:58:23Z (incremental: about 26 minutes after the previous run)
-- **Newly needs maintainer attention:** none.
+**Run:** 2026-10-20T15:32:08Z (incremental: about 34 minutes after the previous run)
+- **Newly needs maintainer attention:** server#7121 (Hide plugin and metadata results on music sources a user may not see, almost ready, waiting for Copilot on the new head), server#7120 (see auto-approved).
 - **🔴 SLA breaches (>7 days):** unchanged: aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#6767. 🟡: server#3611, server#6959.
-- **Auto-approved this run:** none. server#6882 stays approved; the earlier queue request failed (unresolved Copilot conversation), so it still needs a maintainer to queue.
-- **Closed/merged since last run:** frontend#3016 (merged 14:48Z).
+- **Auto-approved this run:** server#7120 (Cast default back to the HTTP profile without Content-Length; Claude and Copilot both green, lint/test green); approved and enqueued in the merge queue. Backport recommended. server#6882 stays approved and still needs a maintainer to queue.
+- **Closed/merged since last run:** server#7021 (closed 15:18Z).
 - **Reporter replies:** unchanged: frontend#3004 (dentedbread on support#6739 unanswered), server#6912/support#6709 (draft). No 7-day test reminders.
-- **Copilot:** frontend#3033 head moved by a merge of main (CI green, diff unchanged), so I requested Copilot again; no review_requested event shows on the timeline, so it may not have taken effect. Still no Copilot review on head for server#3611 and server#7101 (requested earlier, not repeated).
-- **Failures / caveats:** server#7101 CI has never run (workflow needs approval). Many drafts new to state (e.g. server#7120, server#7118, frontend#3011) were not reviewed.
+- **Copilot:** no Copilot review yet on the current head for server#3611, server#7101, frontend#3033 (all requested earlier, not repeated). server#7121 has a Copilot review in progress.
+- **Failures / caveats:** server#7101 CI has never run (workflow needs approval). server#7068 (draft) got a new head, not reviewed. Drafts such as server#6324, server#6901 changed, not reviewed.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🟡 6d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S`<br>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` (reporter confirmed the fix)<br>[server#7021 Show Apple Music stations under Radio](https://github.com/music-assistant/server/pull/7021) `L` `behind dev` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L`<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (6 backported tests fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` `waiting for Copilot` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 21d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🟡 7d |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🟡 6d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S`<br>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` (reporter confirmed the fix) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L`<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (6 backported tests fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` `waiting for Copilot`<br>[server#7121 Hide plugin and metadata results on music sources a user may not see](https://github.com/music-assistant/server/pull/7121) `M` `waiting for Copilot` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 21d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🟡 7d<br>[server#7120 Fix newer Google Cast speakers stopping after about 24 MiB](https://github.com/music-assistant/server/pull/7120) `S` `backport` `queued` |
 | **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `draft` `behind dev` (OzGav's changes-requested still open) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL` | - |
 
 ### Drafts with reporter activity (not reviewed)
@@ -53,6 +53,37 @@ In /home/user/frontend, check out PR music-assistant/frontend#3004 (head 9f55d7f
 
 </details>
 
+<details><summary>[server#7120 Fix newer Google Cast speakers stopping after about 24 MiB](https://github.com/music-assistant/server/pull/7120) `S` `backport` · ready to merge · auto approved</summary>
+
+**Author:** MarvinSchenkel · **CI:** green (lint, test, pytest) · **Head:** `45f72cc` · **Auto-approved:** 2026-10-20T15:33Z, enqueued in the merge queue
+
+Restores the Chromecast default to the HTTP profile without Content-Length (profile 2), because newer Android-based Cast receivers cut every stream at about 24 MiB when a Content-Length is sent. Adds a regression test for the default. No migration needed: only non-default values are stored. Backport recommended: bugfix, two-line change that cherry-picks cleanly onto stable. A stale PR Checks "Verify" failure from 14:56Z was superseded by later passing runs.
+
+- **Claude:** no findings.
+- **Copilot:** approval recommended on the head commit, no open issues.
+
+</details>
+
+<details><summary>[server#7121 Hide plugin and metadata results on music sources a user may not see](https://github.com/music-assistant/server/pull/7121) `M` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
+
+**Author:** MarvinSchenkel · **CI:** pytest still running, lint green · **Head:** `471273d` · **Attention since:** 2026-10-20T15:31Z
+
+Adds `visible_items` in `helpers/provider_access.py` and applies it to plugin/metadata search results (cache hits included), artist top tracks, similar artists, similar tracks and recommendation rows, so items on a music source the user may not see are left out. Tests cover each path. It is almost ready only because Copilot has not yet reviewed this head (a review on the previous head fe9e98c ended "Approval recommended") and CI is still running.
+
+- **Claude:** no criticals or problems, one minor: `visible_items` keeps `ItemMapping` entries unconditionally (not `MediaItem`). The author's reply that no current plugin returns compact items is plausible, so I do not treat it as blocking.
+  [`provider_access.py`](https://github.com/music-assistant/server/pull/7121/files)
+  ```
+  > [!NOTE]
+  > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+  Minor: `visible_items` passes `ItemMapping` entries through unfiltered. That is fine while no plugin returns compact items, but a one-line docstring note would make the assumption explicit.
+  ```
+- **Copilot:** earlier two critical findings (combined search cache, `ItemMapping`) were answered by the author and the follow-up review recommended approval; review of the current head is in progress.
+
+**Suggested fix:** none needed; re-check next run once Copilot and pytest finish.
+
+</details>
+
 <details><summary>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` · ready to merge · needs maintainer attention</summary>
 
 **Author:** MarvinSchenkel · **CI:** green · **Head:** `0a399d8d` · **Attention since:** 2026-10-19T12:49:59Z · **Linked support issues:** support#6807
@@ -66,35 +97,6 @@ One-line veto in `_identifiers_match`: differing AIRPLAY_IDs on both players now
 **Claude review:** 0 critical, 0 problems, 0 minor. Bugfix but no `backport-to-stable` label; a maintainer decides whether to backport.
 
 **Next move:** a maintainer merges (it is behind dev by 2 commits).
-
-</details>
-
-<details><summary>[server#7021 Show Apple Music stations under Radio](https://github.com/music-assistant/server/pull/7021) `L` `behind dev` · ready to merge · needs maintainer attention</summary>
-
-**Author:** MarvinSchenkel · **CI:** green · **Head:** `70229892` · **Attention since:** 2026-10-20T12:18Z
-
-Apple Music stations become dynamic `Radio` items instead of dynamic playlists. Schema 69 to 70 adds an idempotent library migration (stations move to radios; sidebar shortcuts to them are dropped). Merges cleanly onto dev (45 behind, no conflicts). Not eligible for auto-approval (core files and a migration). A maintainer only has to decide on the `breaking-change` label.
-
-**Copilot:** reviewed the head: 0 open findings.
-
-**Claude review** (0 critical, 0 problems, 2 minor)
-
-1. Maintainer call: old `apple_music://playlist/ra.…` URIs and pinned station shortcuts stop working, but the PR is labelled `enhancement`.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This PR stops old `apple_music://playlist/ra.…` URIs in HA automations and smart-playlist seeds from resolving, and drops sidebar shortcuts to migrated stations. Should it carry the `breaking-change` label so the release notes tell users to pick their stations again?
-```
-
-2. [`apple_music/provider.py` ~L224](https://github.com/music-assistant/server/pull/7021/files): comment describes history, not the current code.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small nit: this comment describes the history rather than the current code. Something like `# station ids are radios; a playlist token for one cannot resolve` would read better.
-```
-
 
 </details>
 
