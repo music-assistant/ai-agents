@@ -2,31 +2,56 @@
 
 ## Run summary
 
-**Run:** 2026-10-20T03:32:04Z (incremental: about 1 hour after the previous run)
-- **Newly needs maintainer attention:** server#7110 (aiohttp 3.14.4 patch bump, ready to merge) and server#7111 (Lokalise translations update, ready to merge).
-- **🔴 SLA breaches (>7 days):** unchanged from the last run: aioslimproto#558 (19d); frontend#2146 (84d); frontend#2539 (12d); frontend#2617 (10d); frontend#2809 (21d); frontend#2942 (10d); frontend#2943 (10d); server#6767 (11d); server#6882 and server#6959 at the 7d line. 🟡 server#3611, server#7008.
-- **Auto-approved this run:** none. server#7110 is not eligible (not a single-provider change, aiohttp is not our package). aiosonos#189 stays in the column until 2026-10-26.
-- **Closed since last run:** server#7109 (frontend bump, merged via the queue).
-- **Copilot:** requests for server#7110 and #7111 were not accepted (no review_requested event appeared). The earlier requests still stand and are not repeated for the same head.
-- **Reporter replies:** nothing new. Still open: frontend#3004 (support#6739), server#6959 (support#6731), server#6912 (support#6709), server#6506 (support#6500).
-- **7-day test reminder:** server#6706: Marvin asked the reporter (support#6102) to test on 2026-10-05, no reply in 15 days.
-- **Failures / caveats:** none. Drafts are not reviewed. The aiohttp release notes were not readable from this environment.
+**Run:** 2026-10-20T04:31:45Z (incremental: about 1 hour after the previous run)
+- **Newly needs maintainer attention:** server#7082 (Tidal stream limit, ready to merge; jozefKruszynski marked it ready again, waits on MarvinSchenkel's re-review), frontend#3020 and frontend#3029 (dependabot bumps whose release notes list breaking changes), frontend#3021 (reka-ui bump, Test and Lint failing).
+- **🔴 SLA breaches (>7 days):** unchanged: aioslimproto#558; frontend#2146; frontend#2539; frontend#2617; frontend#2809; frontend#2942; frontend#2943; server#6767; server#6882; server#6959. 🟡 server#3611, server#7008.
+- **Auto-approved this run:** frontend#3019 (merged), and approved but not yet merged because main moved (behind main, retried next run): frontend#3022, #3023, #3024, #3025, #3026, #3027, #3028. aiosonos#189 stays in the column until 2026-10-26.
+- **Review updates:** server#7009 has a new head (`f3db80fd`): still almost ready / waiting for author, now with 3 problems (the `_sync_library_audiobooks` override, the fingerprint seeding marks failed books as applied, the monochrome icon) and OzGav's changes-requested review. server#7106 went back to draft after Copilot's critical comment (its finding is real, problem level). Copilot reviews on frontend#2809, #2926 and #3017 heads all failed on quota, so those verdicts are unchanged.
+- **Reporter replies:** nothing new. Open: frontend#3004 (support#6739), server#6959 (support#6731), server#6912 (support#6709), server#6506 (support#6500).
+- **7-day test reminder:** none. support#6102 (server#6706) was auto-closed by the support bot today after 15 days without a reply.
+- **Copilot requests:** none made this run; the requests for the current heads were already made in earlier runs.
+- **Failures / caveats:** the merge requests for frontend#3022 to #3028 were rejected by the repository rules (behind main) and will be retried. Drafts are not reviewed. Release notes were read from the dependabot PR bodies.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L` `waiting for Copilot`<br>[server#7110 Bump aiohttp from 3.14.3 to 3.14.4](https://github.com/music-assistant/server/pull/7110) `S` `waiting for Copilot`<br>[server#7111 Lokalise translations update](https://github.com/music-assistant/server/pull/7111) `L` `waiting for Copilot`<br>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot`<br>[server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `L` `waiting for Copilot`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 11d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🔴 7d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7008 Release sync group members when an idle group dissolves](https://github.com/music-assistant/server/pull/7008) `S` `backport` 🟡 5d<br>[frontend#3003 updated PWA and touch icons](https://github.com/music-assistant/frontend/pull/3003) `S`<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[frontend#3006 Keep the active sidebar colour on visited links](https://github.com/music-assistant/frontend/pull/3006) `S` `backport`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL`<br>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `draft` `backport` `waiting for Copilot`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `waiting for Copilot`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` `waiting for Copilot`<br>[server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `M` `draft` `waiting for Copilot`<br>[server#7108 Bump CodSpeedHQ/action from 5.4.2 to 5.5.0](https://github.com/music-assistant/server/pull/7108) `S` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 19d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[server#7031 Add a command to move a track within a playlist](https://github.com/music-assistant/server/pull/7031) `L`<br>[client#316 Add typed listing support to the Python client](https://github.com/music-assistant/client/pull/316) `XL`<br>[aiosonos#190 Bump ruff from 0.15.17 to 0.17.1](https://github.com/music-assistant/aiosonos/pull/190) `S` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 84d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `waiting for Copilot` 🔴 21d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[aiosonos#188 Report coordinator moves, session evictions and audio clip status](https://github.com/music-assistant/aiosonos/pull/188) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL` | [aiosonos#189 Bump pre-commit from 4.6.2 to 4.7.0](https://github.com/music-assistant/aiosonos/pull/189) `S` (merged by MArk-BotMA) |
+| **needs maintainer attention** | [frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L` `waiting for Copilot`<br>[server#7110 Bump aiohttp from 3.14.3 to 3.14.4](https://github.com/music-assistant/server/pull/7110) `S` `waiting for Copilot`<br>[server#7111 Lokalise translations update](https://github.com/music-assistant/server/pull/7111) `L` `waiting for Copilot`<br>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot`<br>[server#7015 Fix Sendspin display Play routing to static groups](https://github.com/music-assistant/server/pull/7015) `L` `waiting for Copilot`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 11d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🔴 7d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7008 Release sync group members when an idle group dissolves](https://github.com/music-assistant/server/pull/7008) `S` `backport` 🟡 5d<br>[frontend#3003 updated PWA and touch icons](https://github.com/music-assistant/frontend/pull/3003) `S`<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[frontend#3006 Keep the active sidebar colour on visited links](https://github.com/music-assistant/frontend/pull/3006) `S` `backport`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL`<br>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `backport`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL` `waiting for Copilot`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` `waiting for Copilot`<br>[server#7108 Bump CodSpeedHQ/action from 5.4.2 to 5.5.0](https://github.com/music-assistant/server/pull/7108) `S` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 19d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[server#7031 Add a command to move a track within a playlist](https://github.com/music-assistant/server/pull/7031) `L`<br>[client#316 Add typed listing support to the Python client](https://github.com/music-assistant/client/pull/316) `XL`<br>[aiosonos#190 Bump ruff from 0.15.17 to 0.17.1](https://github.com/music-assistant/aiosonos/pull/190) `S`<br>[frontend#3020 Bump oxlint and eslint-plugin-oxlint](https://github.com/music-assistant/frontend/pull/3020) `S` (release notes list breaking changes; needs a human)<br>[frontend#3029 Bump vue-router from 5.2.0 to 5.4.0](https://github.com/music-assistant/frontend/pull/3029) `S` (release notes list a breaking change in experimental API; needs a human) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 84d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `waiting for Copilot` 🔴 21d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[aiosonos#188 Report coordinator moves, session evictions and audio clip status](https://github.com/music-assistant/aiosonos/pull/188) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` (Test and Lint failing) | [aiosonos#189 Bump pre-commit from 4.6.2 to 4.7.0](https://github.com/music-assistant/aiosonos/pull/189) `S` (merged by MArk-BotMA)<br>[frontend#3022 Bump vue-i18n from 11.4.12 to 11.4.14](https://github.com/music-assistant/frontend/pull/3022) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3023 Bump vite from 8.3.2 to 8.3.4](https://github.com/music-assistant/frontend/pull/3023) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3024 Bump vue from 3.5.43 to 3.5.44](https://github.com/music-assistant/frontend/pull/3024) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3025 Bump @vitejs/plugin-vue from 6.0.9 to 6.0.10](https://github.com/music-assistant/frontend/pull/3025) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3026 Bump swiper from 14.2.0 to 14.3.0](https://github.com/music-assistant/frontend/pull/3026) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3027 Bump @types/node from 26.6.4 to 26.6.5](https://github.com/music-assistant/frontend/pull/3027) `S` approved 2026-10-20, `behind main` (merges next run)<br>[frontend#3028 Bump prettier from 3.9.9 to 3.9.10](https://github.com/music-assistant/frontend/pull/3028) `S` approved 2026-10-20, `behind main` (merges next run) |
 | **waiting for author** | - | [server#7064 Add Subsonic API plugin provider](https://github.com/music-assistant/server/pull/7064) `XL` `waiting for Copilot`<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `backport`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7009 Add BookOrbit audiobook music provider](https://github.com/music-assistant/server/pull/7009) `XL` `waiting for Copilot`<br>[server#7068 implement set_favorite for Pandora provider to supply thumbs up/down for tracks](https://github.com/music-assistant/server/pull/7068) `L` `waiting for Copilot` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
+- [server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `draft` `backport`: fmunkes' PR; the critical gate made it a draft after Copilot's [CRITICAL] comment (a reset reported by a provider skips `invalidate_listings`, so the cached episode listing can keep stale progress). Waiting for the author, not reviewed as a draft
 - [frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `draft`: reporter dentedbread replied on support#6739 asking whether the fix is global (Playlists view); PR author has not answered yet
 - [server#6506 Fix a blank album cover after renaming an album folder on a filesystem share](https://github.com/music-assistant/server/pull/6506) `draft` 🔴 11d: another user (mzaufl) on support#6500 says the cause matches the stale-mapping scenario in this PR
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft` 🟡 5d: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- [server#6706 Show track artwork on Cast devices in a Universal Group](https://github.com/music-assistant/server/pull/6706) `draft`: waiting for reporter to test since 2026-10-05
+- [server#6706 Show track artwork on Cast devices in a Universal Group](https://github.com/music-assistant/server/pull/6706) `draft`: support#6102 was auto-closed today after no reporter reply since 2026-10-05
 
 ## Details per PR
+
+<details><summary>[frontend#3020 Bump oxlint and eslint-plugin-oxlint](https://github.com/music-assistant/frontend/pull/3020) `S` · almost ready · needs maintainer attention</summary>
+
+Dependabot bump, `package.json` and lockfile only, CI green. Not auto-approved: the oxlint release notes list `[BREAKING]` AST comment-attachment changes. They look internal (JS plugin API), but the rule is no breaking changes in the notes, so a maintainer should decide.
+
+</details>
+
+<details><summary>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` · not ready yet · needs maintainer attention</summary>
+
+Dependabot minor bump, `package.json` and lockfile only. Not approved because **Test and Lint fails** on the head. A maintainer should check whether the new reka-ui version breaks something or whether it is a flake.
+
+</details>
+
+<details><summary>[frontend#3029 Bump vue-router from 5.2.0 to 5.4.0](https://github.com/music-assistant/frontend/pull/3029) `S` · almost ready · needs maintainer attention</summary>
+
+Dependabot minor bump, CI green. Not auto-approved: the release notes have a "Breaking Changes" entry (experimental API: normalize query values to arrays). Probably irrelevant to us if the experimental API is unused, but a maintainer should confirm.
+
+</details>
+
+<details><summary>Auto-approved frontend dependabot bumps #3022 to #3028 (behind main, merge next run)</summary>
+
+Approved by MArk-BotMA on 2026-10-20 (patch/minor, no breaking changes in the notes, CI green): vue-i18n 11.4.14, vite 8.3.4, vue 3.5.44, @vitejs/plugin-vue 6.0.10, swiper 14.3.0, @types/node 26.6.5, prettier 3.9.10. After #3019 (actions/create-github-app-token 3.3.0) merged, main moved and the merge requests were rejected ("2 of 2 required status checks are expected": the branches are behind main). Retry next run once Dependabot has rebased and checks are green.
+
+</details>
 
 <details><summary>[server#7110 Bump aiohttp from 3.14.3 to 3.14.4](https://github.com/music-assistant/server/pull/7110) `S` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
 
@@ -1931,21 +1956,29 @@ Optional, non-blocking. Repo music-assistant/client, PR #316, branch feat/listin
 
 </details>
 
-<details><summary>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `backport` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
+<details><summary>[server#7082 Limit Tidal to one concurrent stream per account](https://github.com/music-assistant/server/pull/7082) `M` `backport` · ready to merge · needs maintainer attention</summary>
 
-**Author:** jozefKruszynski · **CI:** failed · **Mergeable:** blocked · **Head:** `cba9df6b` · **Attention since:** 2026-10-19T16:36:38Z
+**Author:** jozefKruszynski (maintainer) · **CI:** green · **Merge:** clean, 42 commits behind dev · **Head:** `cba9df6b` · **Attention since:** 2026-10-20T04:08:07Z (marked ready again after the critical gate had made it a draft); waits on MarvinSchenkel's re-review and approval.
 
 **Summary**
 
-Sets Tidal max_concurrent_streams to 1 (Tidal allows one stream per account) and makes setup/reconfigure refuse an account already held by another Tidal instance, mirroring Spotify's _account_in_use check. After MarvinSchenkel asked why so much code was needed, the author cut the PR back to these two parts; the earlier accounts.py and handover logic is gone. The remaining diff is small and correct, with tests for setup, reconfigure, a different account and a missing stored id. Copilot's earlier criticals were all about code that has since been removed. CI: pytest (3/3) and test failed only because a pip download from download.pytorch.org timed out, so a re-run should clear them.
+This PR sets Tidal's max_concurrent_streams to 1 and makes setup and reconfigure refuse an account that another Tidal instance already holds, the same as Spotify's _account_in_use. I read the whole diff (7 files). Tests cover setup, reconfigure, a different account, a missing stored id and the stream limit.
+Copilot's one new CRITICAL (cross-user filtering) does not hold: only CONFIG_PROVIDERS_WRITE users can run this flow, and they get the unfiltered config list. The author has already replied to say so.
+The only Claude finding is an optional docstring nit. CI is green on the head, it merges cleanly onto dev (42 commits behind), and no maintainer has CHANGES_REQUESTED.
+Next move: MarvinSchenkel re-reviews and approves. Someone should also resolve the answered Copilot thread so the critical-gate does not convert it to a draft again.
 
-**Next move:** Author (a maintainer) cut the PR back to the minimal fix after MarvinSchenkel's question, so it now waits on Marvin's re-review. CI needs a re-run because of an infra timeout.
+**Copilot** (on head: true, blocking: false): {"on_head": true, "blocking": false, "review": "COMMENTED on cba9df6b at 2026-10-19T22:10:02Z, 'Changes recommended', 1 open issue", "findings": [{"file": "music_assistant/providers/tidal/setup_flow.py", "line": 92, "copilot_severity": "CRITICAL", "summary": "get_provider_configs() hides other members' private sources, so setup or reconfigure could accept an account that a hidden Tidal instance already holds.", "assessment": "Not realistic, and the author's rebuttal holds. Tidal's manifest has no self_service flag, so _check_provider_setup_permission (controllers/config/providers.py:913-928) refuses setup for anyone without CONFIG_PROVIDERS_WRITE. Reconfigure applies the same check for non-self-service providers (flows.py:243). A caller with CONFIG_PROVIDERS_WRITE gets manages_all_sources=True, so _visible_sources_for_caller returns None and the list is unfiltered. An internal caller (no
 
-**Copilot** (on head: false, blocking: False): Copilot's review on head cba9df6b failed (quota limit). Its last real review was on 74a69e56 and had no open issues. Two 'previously missed' items there (persisting the user id before the duplicate check at provider.py:177, and task lifecycle) and all earlier criticals (filtered configs in accounts.py, runtime handover, unloading the wrong instance, active audio on unload) were about the duplicate-instance handover code, which the head commit removed. None apply to the current diff.
+**Claude review** (0 critical, 0 problems, 1 minor)
 
-**Claude review**
+1. minor, [music_assistant/providers/tidal/setup_flow.py:81](https://github.com/music-assistant/server/pull/7082/files): The private helper _account_in_use has a multi-line docstring with a :param list. Our triage style asks private helpers to keep a one-line docstring. It copies Spotify's identical helper, so this is optional.
 
-No findings.
+```
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Tiny style nit, optional: `_account_in_use` is a private helper, so a one-line docstring is enough here. Something like "Return whether another Tidal instance already holds this account." works. No need to hold the merge for it.
+```
 
 </details>
 
@@ -2008,23 +2041,18 @@ Nit: `_check_queue_read_permission` is private, so a one-line docstring is enoug
 
 </details>
 
-<details><summary>[server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `M` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
+<details><summary>[server#7106 Keep a provider's progress sync on its own account](https://github.com/music-assistant/server/pull/7106) `M` `draft` `backport` · waiting for author</summary>
 
-**Author:** fmunkes · **CI:** green · **Mergeable:** blocked · **Head:** `16ff77b5` · **Attention since:** 2026-10-19T17:11:14Z
+**Author:** fmunkes (maintainer) · **Head:** `16ff77b5` · draft again since 2026-10-19T22:16:38Z (critical gate after Copilot's [CRITICAL] comment); CI green; merges cleanly. Not reviewed as a draft, no verdict.
 
 **Summary**
 
-mark_item_played/mark_item_unplayed now skip _forward_play_report when a provider_instance_id is given, so a provider's own sync (Audiobookshelf, gPodder, Overcast) no longer pushes progress onto other accounts' music sources. Small, targeted change; the only callers passing provider_instance_id are those sync providers, so normal user playback forwarding is unaffected. New parametrized test covers the unassigned-instance and shared-instance cases and would fail without the fix (create_task starts eagerly). No findings.
+This draft makes mark_item_played and mark_item_unplayed skip _forward_play_report when a provider's own sync passes provider_instance_id (Audiobookshelf, gPodder, Overcast). That keeps one account's progress off the item's other music sources (support#6820).
+The critical-gate converted it to a draft because of Copilot's [CRITICAL] on the head. Skipping the forward also skips the podcast listing invalidation, so a provider-reported reset can leave stale progress in the cached episode listing.
+I checked it. It is real but low impact (stale display until the cache expires, mainly for Audiobookshelf resets), and the fix is one call to invalidate_listings.
+CI is green, it merges cleanly onto dev (5 behind), and nobody has CHANGES_REQUESTED. It is draft, so I give no verdict and it waits on fmunkes.
 
-**Next move:** Opened by maintainer fmunkes, CI green, no reviews yet; needs an approving review (mergeable_state blocked).
-
-**Linked support issues:** support#6820
-
-**Copilot** (on head: none, blocking: False): No Copilot review on this PR (reviews.json and review_comments.json are empty).
-
-**Claude review**
-
-No findings.
+**Copilot** (on head: true, blocks for now): {"on_head": true, "blocking": true, "review": "COMMENTED on 16ff77b5 at 2026-10-19T22:08:49Z, 'Changes recommended', 1 open issue", "findings": [{"file": "music_assistant/controllers/music/controller.py", "line": 2149, "copilot_severity": "CRITICAL", "summary": "When a provider reports an episode reset through mark_item_unplayed(provider_instance_id=...), the call now skips _forward_play_report. That also skips the invalidate_listings(podcast) call inside it, so the cached podcast listing can keep the old progress.", "assessment": "Valid, but problem level, not critical. invalidate_listings for the podcast only runs at the end of _forward_play_report (controller.py:3802), which the new guard now skips. The cached episode listing keeps provider-native progress (_list_provider_podcast), and _apply_resume_row leaves it alone when no playlog row exists (podcasts.py:649-656). So an Audiobooks
 
 </details>
 
@@ -2804,162 +2832,220 @@ Repo music-assistant/server, PR #6944 (branch thelad-dev:native-volume-pin, base
 
 <details><summary>[server#7009 Add BookOrbit audiobook music provider](https://github.com/music-assistant/server/pull/7009) `XL` `waiting for Copilot` · almost ready · waiting for author</summary>
 
-**Author:** justinwoodland · **Head:** `3d61ff57` · **Attention since:** None · **Mergeable:** blocked
-
-**Update (2026-10-20T01:31Z):** OzGav's review (head `3d61ff57`) lists 4 open medium findings: empty metadata does not clear an author's last field, uncached non-audio search hits are fetched sequentially, matching artists are not merged after metadata search responses, and production parsing ignores the manifest playback order. OzGav also asks for a simple monochrome variant of the icon (MA uses the existing monochrome one for endless mixes). Not independently verified by this run; the head is unchanged.
+**Author:** justinwoodland · **CI:** green · **Merge:** clean, 4 commits behind dev · **Head:** `f3db80fd` (reviewed; previously `3d61ff57`) · OzGav has a CHANGES_REQUESTED review on this head (2026-10-20 04:24Z); the author replied he will rework the icon, no new commit yet.
 
 **Summary**
 
-BookOrbit audiobook provider. Whole diff read (icon.png binary skipped). No usage-policy issues: audio URL and token stay server-side, grants are per-stream and expire, catalog fetches are capped and cached. 15 minors. OzGav has a changes-requested review outstanding, so this is at best almost ready.
+BookOrbit audiobook provider (XL, provider folder, tests and en.json only). CI is green; it merges cleanly onto dev and is 4 commits behind.
+Since the last run the author narrowed the per-book except clause, iterated on icons, and added a provider-side updatedAt fingerprint cache plus an override of core _sync_library_audiobooks that re-saves books with overwrite=True.
+That override replaces whole metadata blobs, and the fingerprint seeding marks failed books as applied. Both are problems, and OzGav already asked for changes on them.
+The monochrome icon is still a shaded grayscale PNG at 10.8 KB (limit 5 KB, must be flat). The author says he is reworking it.
+No usage-policy or migration concerns. The 15 earlier minors remain.
+Waiting for author. A maintainer should decide whether the fingerprint cache stays at all.
 
-**Next move:** Author to address OzGav's review.
+**Copilot** (on head: false): Last Copilot review was on 3240bed0 (2026-10-18): 'Needs a closer look', no open issues. Its 45 inline comments over earlier commits were all resolved per its overview. It has not reviewed 3d61ff57 or f3db80fd.
 
-**Copilot:** No Copilot review on the head.
+**Claude review** (0 critical, 3 problems, 2 minor, plus the 15 earlier minors still present)
 
-**Claude review** (0 critical, 0 problems, 15 minor) · skipped: music_assistant/providers/bookorbit/icon.png (binary)
+1. problem, [music_assistant/providers/bookorbit/__init__.py:1230](https://github.com/music-assistant/server/pull/7009/files): Override of core _sync_library_audiobooks re-saves books with overwrite=True
 
-1. **minor**, [music_assistant/providers/bookorbit/__init__.py:560](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/__init__.py#L560): Three BookOrbit requests per progress report, manifest not cached. Each on_played does GET manifest + GET playback-state + PUT. The manifest rarely changes during playback, yet is re-fetched on every report; get_resume_position fetches it too.
-
-````
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-on_played costs three BookOrbit calls per progress report, and the manifest is fetched every time. Could you reuse the manifest from get_stream_details (or cache it briefly, retrying on the 412) so periodic progress reports stay at one or two calls?
-````
+This override hooks into core's private sync loop and re-saves changed books with `overwrite=True`, which replaces the whole metadata blob (images and anything metadata providers added), not just the title. Could you remove `_sync_library_audiobooks` and `_apply_sole_provider_titles`? If titles should follow the provider, that's a core change for a separate issue.
+```
 
-2. **minor**, [music_assistant/providers/bookorbit/__init__.py:765](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/__init__.py#L765): Browse/search fail when TTL refresh hits a transient error. After the 15 min TTL, _ensure_catalog refetches everything and raises if BookOrbit is briefly unavailable, even though a usable stale catalog is in memory.
+2. problem, [music_assistant/providers/bookorbit/__init__.py:288](https://github.com/music-assistant/server/pull/7009/files): Fingerprints recorded for every catalog book, even when its library update failed
 
-````
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-Once the 15 minute TTL passes, browse and search do a full catalog refresh and raise if BookOrbit hiccups, although the old catalog is still in memory. Consider keeping the stale catalog for non-forced refreshes and only raising when there is none.
-````
+`_seed_applied_mapping_details_from_catalog` marks every catalog book as applied after the sync, including books whose update failed (core catches those per item), so they won't be retried until they change again. If there's no clean way to record only successful updates without hooking the core loop, dropping the fingerprint cache and raising the missing sync `details` as a core issue may be the simpler route.
+```
 
-3. **minor**, [music_assistant/providers/bookorbit/__init__.py:761](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/__init__.py#L761): _ensure_catalog is a trivial wrapper. _ensure_catalog only calls _refresh_catalog() with defaults.
+3. problem, [music_assistant/providers/bookorbit/icon_monochrome.png:None](https://github.com/music-assistant/server/pull/7009/files): Monochrome icon is a shaded grayscale copy and 10.8 KB
 
-````
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-_ensure_catalog just forwards to _refresh_catalog(); calling _refresh_catalog() directly would remove a layer.
-````
+The monochrome icon is still a shaded grayscale copy of the colour icon and is about 10.8 KB, over the 5 KB limit. It needs to be a flat, single-colour shape, ideally an `icon_monochrome.svg` like most other providers ship, so the apps can tint it.
+```
 
-4. **minor**, [music_assistant/providers/bookorbit/__init__.py:508](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/__init__.py#L508): _library_item_needs_update is heavy and over-commented. The override has several branches and 3 to 4 line comments that restate the code (including a reference to core internals). Per the project style comments should be short and only where needed.
+4. minor, [music_assistant/providers/bookorbit/__init__.py:895](https://github.com/music-assistant/server/pull/7009/files): Per-book exception tuple is partly redundant
 
-````
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-This override is quite involved for a provider hook, and the multi-line comments mostly restate the code. Could it be reduced to the mapping-details comparison with one short comment? The name/image catch-up branches look defensive rather than needed.
-````
+`ClientResponseError` is already a `ClientError`, and the manifest ordering errors reach this point as `ProviderUnavailableError` through `_book_with_playback_order`. So `(ClientError, TimeoutError, ProviderUnavailableError)` should be enough, and dropping `TypeError`/`ValueError` keeps real bugs from being logged as a skipped book.
+```
 
-5. **minor**, [music_assistant/providers/bookorbit/__init__.py:383](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/__init__.py#L383): on_streamed docstring explains internals. Docstring describes how streamdetails expiry/seek/reconnect work instead of what a caller needs; long comments elsewhere (e.g. _book_with_playback_order, _stream_duration) are similar.
+5. minor, [music_assistant/providers/bookorbit/constants.py:40](https://github.com/music-assistant/server/pull/7009/files): Comment describes history instead of current code
 
-````
+```
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-The on_streamed docstring explains internals (expiry, seek, reconnect). A one-line docstring plus the existing short inline comment would match the project style; several other comments in this file could be trimmed the same way.
-````
-
-6. **minor**, [music_assistant/providers/bookorbit/client.py:83](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/client.py#L83): Unused session-creation fallback in the client. The provider always injects a session with owns_session=True, so the lazy create_clientsession path via the mass argument is never exercised, and refresh() public is unused here.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The provider always passes a session, so the lazy session creation via mass (and the RuntimeError branch) looks like dead code. Dropping it would simplify the client.
-````
-
-7. **minor**, [music_assistant/providers/bookorbit/client.py:421](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/client.py#L421): Private helper docstrings too long. _paginate_all and _require_page_items (private) carry multi-line docstrings with prose, against the one-line rule for private methods.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Private helpers like _paginate_all and _require_page_items have multi-paragraph docstrings; a single line is enough, with an inline comment where the logic needs explaining.
-````
-
-8. **minor**, [music_assistant/providers/bookorbit/helpers.py:115](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/helpers.py#L115): Duplicate series-index ordering and trivial alias. compare_series_indices and series_index_sort_key implement the same ordering twice, and collection_sequence_key just wraps parse_series_index. Private helpers are also interleaved between public ones instead of at the bottom. Usage in the other parts of the PR was not checked.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-compare_series_indices and series_index_sort_key encode the same ordering twice; if only the sort key is used by the provider, the comparator can go. collection_sequence_key is just parse_series_index under another name, and the private _normalized_integer_segment/_compare_integer_segments helpers should sit at the bottom of the file.
-````
-
-9. **minor**, [music_assistant/providers/bookorbit/parsers.py:196](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/parsers.py#L196): File-wide ruff noqa placed inside a function. `# ruff: noqa: DTZ001` is a file-level directive, so it silences DTZ001 for the whole module, not just this fallback line.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`# ruff: noqa: DTZ001` disables the rule for the entire file, not just this line. A line-level `# noqa: DTZ001` on the `datetime(...)` call would keep the suppression scoped.
-````
-
-10. **minor**, [music_assistant/providers/bookorbit/setup_flow.py:96](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/music_assistant/providers/bookorbit/setup_flow.py#L96): Duplicated error mapping in _check_login. Login and list_libraries each repeat the same two except blocks raising near-identical SetupFlowErrors; this could be one try block around both calls.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The two try/except blocks map the same two exception types to the same two SetupFlowErrors. Wrapping `login()` and `list_libraries()` in a single try would halve this function.
-````
-
-11. **minor**, [tests/providers/bookorbit/test_client.py:168](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/tests/providers/bookorbit/test_client.py#L168): Overly broad pytest.raises. `pytest.raises(Exception, match="401")` would pass on any exception whose message contains 401.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`pytest.raises(Exception, ...)` is very broad here. Asserting the concrete type (`ClientResponseError` or `BookOrbitAuthError`, whichever the client raises) makes the test meaningful.
-````
-
-12. **minor**, [tests/providers/bookorbit/conftest.py:12](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/tests/providers/bookorbit/conftest.py#L12): Tests import private helpers. conftest imports `_audio_files` and test_parsers imports `_parse_chapters`, coupling tests to private internals.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-conftest imports the private `_audio_files` (and test_parsers `_parse_chapters`). Consider testing via the public `parse_audiobook` or exposing a public helper so tests do not break on internal renames.
-````
-
-13. **minor**, [tests/providers/bookorbit/test_sync.py:375](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/tests/providers/bookorbit/test_sync.py#L375): Overly broad pytest.raises in unload test. test_unload_cancels_in_flight_detail_fetches accepts CancelledError, TimeoutError or ProviderUnavailableError, so it passes whichever way the refresh dies. The real assertions are the cancelled flag and close() being awaited.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This `pytest.raises` accepts three unrelated exceptions, so it would pass on almost any failure mode of the refresh. Could you pin it to the one exception `unload()` is expected to cause? The `cancelled` and `close` asserts are the useful part here.
-````
-
-14. **minor**, [tests/providers/bookorbit/test_sync.py:145](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/tests/providers/bookorbit/test_sync.py#L145): Test name/docstring do not match what is asserted. The test is named 'filters_libraries_and_ebooks' and its docstring says podcast libraries are excluded 'elsewhere', but it asserts all three libraries (including the epub/pdf one) are queried and nothing is filtered. test_library_filter's docstring is similarly loose.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The name says this filters libraries and ebooks, but the assertion is that all three libraries (including the ebook-only one) are queried. Maybe rename it to say what it actually checks, and drop the 'excluded elsewhere' wording from the docstring.
-````
-
-15. **minor**, [tests/providers/bookorbit/test_setup_flow.py:211](https://github.com/music-assistant/server/blob/3d61ff57db51d432a87e81992242bd49c37b983b/tests/providers/bookorbit/test_setup_flow.py#L211): Unreachable-host tests depend on real local ports. The unreachable and empty-password tests use http://127.0.0.1:1 and :9 and rely on the connection being refused. This is normally fine but can be slow or flaky in sandboxed CI where connects hang rather than refuse.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-These two tests rely on 127.0.0.1:1 / :9 refusing connections. Patching `BookOrbitClient.login` to raise `ClientConnectorError` (as you already do for the timeout case) would keep them hermetic.
-````
+The `# v2: bump when sole-provider overwrite is required…` comment explains the key's history rather than the constant, and it goes stale once the overwrite override is removed. Could you drop it?
+```
 
 **Suggested fix**
 
-No single patch; the minor findings above can be handled in one commit.
+```diff
+diff --git a/music_assistant/providers/bookorbit/__init__.py b/music_assistant/providers/bookorbit/__init__.py
+index 7b30f9f00..348703d12 100644
+--- a/music_assistant/providers/bookorbit/__init__.py
++++ b/music_assistant/providers/bookorbit/__init__.py
+@@ -886,15 +886,8 @@ class BookOrbitProvider(MusicProvider):
+         ) -> tuple[str, dict[str, Any] | None, Exception | None]:
+             try:
+                 book = await self._get_book_detail(book_id, card, semaphore)
+-            except (
+-                ClientResponseError,
+-                ClientError,
+-                TimeoutError,
+-                ProviderUnavailableError,
+-                TypeError,
+-                ValueError,
+-            ) as err:
+-                # Per-book HTTP/network errors, missing audio, or a bad multipart file list.
++            except (ClientError, TimeoutError, ProviderUnavailableError) as err:
++                # HTTP/network errors, or a multipart file list the manifest cannot order.
+                 self.logger.warning("BookOrbit book detail %s failed: %s", book_id, err)
+                 # Only record skips inside an active library sync (deletion protection).
+                 if SYNC_RUN_STATE.get() is not None:
+@@ -1220,47 +1213,3 @@ class BookOrbitProvider(MusicProvider):
+             if artist not in found:
+                 found.append(artist)
+         return found[:limit]
+-
+-    async def _sync_library_audiobooks(self) -> set[int]:
+-        """
+-        Sync audiobooks, then overwrite sole-provider titles core otherwise keeps.
+-
+-        Core ``AudiobooksController._update_library_item`` keeps ``cur_item.name`` unless
+-        ``overwrite=True``, so a normal sync update can refresh mappings/metadata while
+-        leaving a stale title. Repair titles for books whose ``updatedAt`` fingerprint
+-        changed (or was missing) on this run.
+-        """
+-        fingerprints_before = dict(self._applied_mapping_details)
+-        cur_db_ids = await super()._sync_library_audiobooks()
+-        changed_ids = {
+-            book_id
+-            for book_id, book in self._catalog.items()
+-            if fingerprints_before.get(book_id) != str(book.get("updatedAt") or "")
+-        }
+-        await self._apply_sole_provider_titles(changed_ids)
+-        return cur_db_ids
+-
+-    async def _apply_sole_provider_titles(self, book_ids: set[str]) -> None:
+-        """Overwrite library titles for sole-provider books whose fingerprint changed."""
+-        if not book_ids:
+-            return
+-        controller = self.mass.music.audiobooks
+-        for book_id in book_ids:
+-            book = self._catalog.get(book_id)
+-            if book is None:
+-                continue
+-            prov_item = parse_audiobook(
+-                book, provider_instance_id=self.instance_id, base_url=self.base_url
+-            )
+-            library_item = await controller.get_library_item_by_prov_mappings(
+-                prov_item.provider_mappings
+-            )
+-            if library_item is None:
+-                continue
+-            if {x.provider_instance for x in library_item.provider_mappings} != {self.instance_id}:
+-                continue
+-            if library_item.name == prov_item.name and (library_item.sort_name or "") == (
+-                prov_item.sort_name or ""
+-            ):
+-                continue
+-            await controller.update_item_in_library(library_item.item_id, prov_item, overwrite=True)
+diff --git a/music_assistant/providers/bookorbit/constants.py b/music_assistant/providers/bookorbit/constants.py
+index 80a9d2deb..35a63e817 100644
+--- a/music_assistant/providers/bookorbit/constants.py
++++ b/music_assistant/providers/bookorbit/constants.py
+@@ -37,7 +37,6 @@ CACHE_EXPIRATION_BOOK = 24 * 3600
+ # Last-applied audiobook ProviderMapping.details (updatedAt) per book id for library sync.
+ # Sync-details rows omit mapping.details, so the provider remembers what it last wrote.
+ CACHE_CATEGORY_LIBRARY_FINGERPRINTS = 1
+-# v2: bump when sole-provider overwrite is required so stale titles are force-refreshed once.
+ CACHE_KEY_LIBRARY_FINGERPRINTS = "audiobook_mapping_details_v2"
+ CACHE_EXPIRATION_LIBRARY_FINGERPRINTS = 86400 * 365
+ # Batch size for browse-time library lookups by provider item id.
+diff --git a/tests/providers/bookorbit/test_sync.py b/tests/providers/bookorbit/test_sync.py
+index 6602f8508..2be4b2c9c 100644
+--- a/tests/providers/bookorbit/test_sync.py
++++ b/tests/providers/bookorbit/test_sync.py
+@@ -725,46 +725,6 @@ async def test_sync_library_forces_catalog_refresh(provider: BookOrbitProvider)
+     fetch.assert_awaited_once()
+ 
+ 
+-@pytest.mark.asyncio
+-async def test_apply_sole_provider_titles_overwrites_stale_name(
+-    provider: BookOrbitProvider, book_audiobook: dict[str, Any]
+-) -> None:
+-    """Fingerprint-changed sole-provider books must update with overwrite=True for titles."""
+-    book_id = str(book_audiobook["id"])
+-    provider.base_url = "http://bo"
+-    provider._catalog = {book_id: {**book_audiobook, "title": "New Title", "subtitle": None}}
+-    mapping = ProviderMapping(
+-        item_id=book_id,
+-        provider_domain="bookorbit",
+-        provider_instance=provider.instance_id,
+-        in_library=True,
+-        is_unique=True,
+-    )
+-    library_item = Audiobook(
+-        item_id="10",
+-        provider="library",
+-        name="Old Title",
+-        provider_mappings={mapping},
+-        duration=1,
+-    )
+-    update = AsyncMock(return_value=library_item)
+-    with (
+-        patch.object(
+-            provider.mass.music.audiobooks,
+-            "get_library_item_by_prov_mappings",
+-            AsyncMock(return_value=library_item),
+-        ),
+-        patch.object(provider.mass.music.audiobooks, "update_item_in_library", update),
+-    ):
+-        await provider._apply_sole_provider_titles({book_id})
+-
+-    update.assert_awaited_once()
+-    assert update.await_args is not None
+-    assert update.await_args.args[0] == "10"
+-    assert update.await_args.kwargs["overwrite"] is True
+-    assert update.await_args.args[1].name == "New Title"
+-
+-
+ @pytest.mark.asyncio
+ async def test_sync_library_persists_applied_mapping_details(
+     provider: BookOrbitProvider, book_audiobook: dict[str, Any]
 
-````
-Repo: music-assistant/server. PR: #7009 (Add BookOrbit audiobook music provider). Check out the PR branch. Fix these findings: (1) music_assistant/providers/bookorbit/__init__.py: Three BookOrbit requests per progress report, manifest not cached; (2) music_assistant/providers/bookorbit/__init__.py: Browse/search fail when TTL refresh hits a transient error; (3) music_assistant/providers/bookorbit/__init__.py: _ensure_catalog is a trivial wrapper; (4) music_assistant/providers/bookorbit/__init__.py: _library_item_needs_update is heavy and over-commented; (5) music_assistant/providers/bookorbit/__init__.py: on_streamed docstring explains internals; (6) music_assistant/providers/bookorbit/client.py: Unused session-creation fallback in the client. Keep the change minimal and follow the repo's CLAUDE.md. Test with the repo's test suite and linters (server: `pytest` and `pre-commit run --all-files`; frontend: `pnpm exec vue-tsc --noEmit`, `pnpm lint:check`, `pnpm test:run`).
-````
+```
+
+```
+Repo: music-assistant/server. PR #7009 "Add BookOrbit audiobook music provider" (head branch of justinwoodland's fork; fetch with `git fetch origin pull/7009/head:bookorbit-7009 && git checkout bookorbit-7009`). Base branch: dev.
+
+Read CLAUDE.md first (it covers the docstring/comment style and the rule that a new-provider PR only touches its own folder, tests and en.json).
+
+Fix these review findings (OzGav, CHANGES_REQUESTED on f3db80fd):
+1. Remove the override `BookOrbitProvider._sync_library_audiobooks` and the helper `_apply_sole_provider_titles` in music_assistant/providers/bookorbit/__init__.py. They hook core's private sync loop and call `update_item_in_library(..., overwrite=True)`, which replaces the whole metadata blob. Remove the test `test_apply_sole_provider_titles_overwrites_stale_name` in tests/providers/bookorbit/test_sync.py and the `# v2: bump when sole-provider overwrite…` comment in constants.py.
+2. In `_load_catalog_books._load_book`, narrow the except tuple to `(ClientError, TimeoutError, ProviderUnavailableError)`. ClientResponseError is a ClientError, and TypeError/ValueError from manifest ordering already arrive as ProviderUnavailableError through `_book_with_playback_order`.
+3. Do NOT decide alone on the fingerprint cache (`_applied_mapping_details`, which records every catalog book as applied even when its update failed). Ask the developer whether to drop the cache entirely or keep it. If it stays, find a way to keep failed books out of the recorded fingerprints without overriding core sync methods.
+4. The monochrome icon must be a flat single-colour shape under 5 KB, preferably `icon_monochrome.svg` (delete icon_monochrome.png). This needs a human-made asset; leave a TODO for the author if you can't produce a faithful flat glyph.
+
+A unified diff for items 1 and 2 is in the triage result (`suggested_fix.diff`).
+
+Test: `pytest tests/providers/bookorbit` and `pre-commit run --all-files` (needs Python 3.14 via scripts/setup.sh). Don't post anything on GitHub.
+```
 
 </details>
 
