@@ -2,29 +2,103 @@
 
 ## Run summary
 
-**Run:** 2026-10-20T12:31:46Z (incremental: about 1 hour after the previous run)
-- **Newly needs maintainer attention:** server#7100 (ready to merge, chrisuthe approved, reporter confirmed), server#7021 (almost ready, migration decision), server#7068 (almost ready, OzGav's changes-requested still open), frontend#3021 (Build fails after the rebase).
+**Run:** 2026-10-20T13:32:26Z (incremental: about 1 hour after the previous run)
+- **Newly needs maintainer attention:** server#4576 (almost ready, Plex id question; Marvin marked it ready), server#7021 (now ready to merge, Copilot clean on head), frontend#3004 (almost ready; reporter question on support#6739 unanswered).
+- **Moved to waiting for author:** server#7068 (converted back to draft by the critical-issue gate; one fix left), server#5700 (not ready yet: cache needs a benchmark).
 - **🔴 SLA breaches (>7 days):** unchanged: aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#6767. 🟡: server#3611, server#6882, server#6959.
-- **Auto-approved this run:** none. server#7100 is not eligible (AirPlay, not a single provider directory).
-- **Closed/merged since last run:** frontend#3003, #3022 to #3030 (merged by pierosavi), models#441 and aiosonos#189 (earlier, merged).
-- **Reporter replies:** server#7100: reporter iVolt1 confirmed the fix on the PR (2026-10-19T12:49Z), so the PR needs maintainer attention. Others unchanged (server#6912/support#6709, frontend#3004/support#6739 still wait for the PR authors). No 7-day test reminders.
-- **Copilot requests:** server#7068 (head `5e65e1bf`): requested, but it did not show on the timeline, so it may not have taken effect; not retried. server#7021 already has a Copilot check running on its head. frontend#3017, #2809, #2926, server#3611 and #7101 unchanged.
-- **Failures / caveats:** none. Drafts server#7009 and frontend#2999 were not reviewed.
+- **Auto-approved this run:** none. server#7021 is not eligible (core files and a migration, not a single provider directory). frontend#3021 (dependabot minor bump) waits for green CI: Build and Lint pass, 3 of 4 test shards were cancelled.
+- **Closed/merged since last run:** frontend#3017.
+- **Reporter replies:** frontend#3004: reporter dentedbread's question on support#6739 (is the fix global?) is still unanswered (since 2026-10-16). server#6912/support#6709 unchanged (reporter bdeprez tested, half works). server#7116/support#6816: reporter's last comment predates the PR, not a reply. No 7-day test reminders.
+- **Copilot:** now on head for server#7068, #7021, #5700, #4576, frontend#2809 and #2926. Still waiting: server#3611 and #7101 (requested earlier, not repeated).
+- **Failures / caveats:** none. New drafts on the open list (server#7117, #7116, #7115 and others) were not reviewed.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🟡 7d<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🟡 6d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S`<br>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` (reporter confirmed the fix) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L`<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (6 backported tests fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot`<br>[server#7021 Show Apple Music stations under Radio](https://github.com/music-assistant/server/pull/7021) `L` `waiting for Copilot` `behind dev`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `waiting for Copilot` `behind dev` (OzGav's changes-requested still open) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S`<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `waiting for Copilot` `merge conflict` 🔴 21d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` (Build fails: TS2345 in ConfigEntryField.vue) | - |
-| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `waiting for Copilot` `merge conflict` | - |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M`<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M`<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 12d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 10d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport`<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3013 Hide shuffle and artist radio for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[frontend#3016 Give collection pages the detail page hero](https://github.com/music-assistant/frontend/pull/3016) `M`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` 🟡 7d<br>[server#6940 Add a whole-albums Autoplay mode](https://github.com/music-assistant/server/pull/6940) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🟡 6d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S`<br>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` (reporter confirmed the fix)<br>[server#7021 Show Apple Music stations under Radio](https://github.com/music-assistant/server/pull/7021) `L` `behind dev` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L`<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 10d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 10d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🟡 6d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (6 backported tests fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[server#4576 AudioMuse-AI provider](https://github.com/music-assistant/server/pull/4576) `L` (Plex id question for a maintainer)<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` (CI incomplete: test shards cancelled) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S`<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 21d | - |
+| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `draft` `behind dev` (OzGav's changes-requested still open) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark)<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
-- [frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `draft`: reporter dentedbread asked on support#6739 whether the fix is global (Playlists view); PR author has not answered yet
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft` 🟡 7d: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
 - Still in draft (not reviewed): server#7009 BookOrbit, frontend#2999 same-named artists in search.
 
 ## Details per PR
+
+<details><summary>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` · almost ready · needs maintainer attention</summary>
+
+**Author:** MarvinSchenkel · **CI:** green · **Head:** `9f55d7f` · **Attention since:** 2026-10-16T12:45Z (reporter reply)
+
+New `useHistoryScrollRestore` composable (colocated test) used by `ArtistDetails`; restores the scroll position on history back. Merges cleanly, 21 behind main. Copilot on head: no open issues apart from the missing screenshots. No CHANGES_REQUESTED.
+
+**Reporter reply:** dentedbread on support#6739 asked whether the fix is global (e.g. Playlists view); unanswered. The PR only covers the artist page; Playlists uses a separate restore path in `ItemsListing`, not checked.
+
+**Claude review** (0 critical, 1 problem, 1 minor)
+
+1. Problem (process): before/after screenshots are still "to be added", and the frontend guidelines require them.
+```markdown
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+The restore logic and tests look solid. The PR still says the before/after screenshots are to be added, and the frontend guidelines require them for UI changes. Could you attach a before/after pair or a short recording of going back from an album to an artist?
+```
+
+2. Minor: the composable is generic but only `ArtistDetails` uses it; Album, Playlist and Track details still scroll to the top. Fine as a scoped bugfix, note only.
+
+**Prompt for a new Claude Code session**
+```text
+In /home/user/frontend, check out PR music-assistant/frontend#3004 (head 9f55d7f). Run `pnpm dev` against a test server, open an artist with many albums at 1440x600, scroll down, open an album and go back. Capture a screenshot on main (lands at the top) and on the PR branch (keeps the position) for the maintainer to add to the PR description.
+```
+
+
+</details>
+
+<details><summary>[server#4576 AudioMuse-AI provider](https://github.com/music-assistant/server/pull/4576) `L` · almost ready · needs maintainer attention</summary>
+
+**Author:** NeptuneHub (Marvin pushed the latest commits) · **CI:** green · **Head:** `f104cf6` · **Attention since:** 2026-10-20T13:20Z
+
+New plugin provider that fetches similar and inspired-by tracks from the user's self-hosted AudioMuse-AI server (12 files, +1393). Merges cleanly, up to date with dev, `requirements: []`, no migration, no usage-policy concerns. No CHANGES_REQUESTED. Open: Plex id format question (nobody replied).
+
+**Copilot (on head):** recommends approval, no open issues.
+
+**Claude review** (0 critical, 1 problem, 1 minor)
+
+1. Problem, [`audiomuse_ai/provider.py:252`](https://github.com/music-assistant/server/pull/4576/files) (`_seed_item_id` / `_resolve_tracks`): MA's Plex provider stores `/library/metadata/42` while AudioMuse's Plex adapter appears to use the bare ratingKey, so seeds and results would not match. Not verified upstream.
+```markdown
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+If a Plex provider is picked as the media provider, MA's mapping ids look like `/library/metadata/42`, while AudioMuse-AI's Plex adapter appears to key on the bare ratingKey. Seeds and results would then never match, and the plugin would silently return nothing. Could you confirm, and either translate the ids for Plex or limit the picker/docs to Jellyfin and Navidrome for now?
+```
+
+2. Minor, `provider.py` L252, 264, 295, 410: private-method docstrings are multi-line with `:param:` lists.
+```markdown
+> [!NOTE]
+> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+
+Per the server style guide, docstrings on private methods should be a single line without parameter lists. `_seed_item_id`, `_resolve_tracks`, `_get_inspired_recommendations` and `_handle_similar` could each be cut to one line.
+```
+
+**Suggested fix**
+```diff
+-        """
+-        Build the 'Inspired by recently played' folder with its items, or None when empty.
+-
+-        :param user_id: Only shapes the cache key: the query reads the calling user's own
+-            recently played tracks.
+-        """
++        """Build the 'Inspired by recently played' folder, cached per user_id."""
+```
+(the other three become one-line docstrings as well)
+
+**Prompt for a new Claude Code session**
+```text
+In music-assistant/server, check out PR #4576 (branch NeptuneHub:audiomuse-ai-official). In music_assistant/providers/audiomuse_ai/provider.py: 1) make the docstrings of _seed_item_id, _resolve_tracks, _get_inspired_recommendations and _handle_similar single-line, with no :param: lists. 2) Check whether AudioMuse-AI's Plex adapter (NeptuneHub/AudioMuse-AI tasks/mediaserver/plex.py) keys tracks on the bare ratingKey while MA's Plex provider stores /library/metadata/<key>; if so translate ids both ways when the configured media provider's domain is plex, and add a round-trip test in tests/providers/audiomuse_ai/test_provider.py. Run `pre-commit run --all-files` and `pytest tests/providers/audiomuse_ai`.
+```
+
+
+</details>
 
 <details><summary>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` · ready to merge · needs maintainer attention</summary>
 
@@ -42,135 +116,97 @@ One-line veto in `_identifiers_match`: differing AIRPLAY_IDs on both players now
 
 </details>
 
-<details><summary>[server#7021 Show Apple Music stations under Radio](https://github.com/music-assistant/server/pull/7021) `L` `waiting for Copilot` `behind dev` · almost ready · needs maintainer attention</summary>
+<details><summary>[server#7021 Show Apple Music stations under Radio](https://github.com/music-assistant/server/pull/7021) `L` `behind dev` · ready to merge · needs maintainer attention</summary>
 
-**Author:** MarvinSchenkel · **CI:** running (lint, pytest) · **Head:** `70229892` · **Attention since:** 2026-10-20T12:18Z
+**Author:** MarvinSchenkel · **CI:** green · **Head:** `70229892` · **Attention since:** 2026-10-20T12:18Z
 
-Apple Music stations become dynamic `Radio` items instead of dynamic playlists (recommendations, browse, search, share links, `get_radio`). Schema 69 to 70 adds a library migration moving station playlists to radios with mappings, favorites, progress and history. The latest push trimmed the PR (no shortcut rewrite, no per-station commit). No usage-policy concerns. Merges cleanly onto dev (behind by 8). Enhancement, so no backport.
+Apple Music stations become dynamic `Radio` items instead of dynamic playlists. Schema 69 to 70 adds an idempotent library migration (stations move to radios; sidebar shortcuts to them are dropped). Merges cleanly onto dev (45 behind, no conflicts). Not eligible for auto-approval (core files and a migration). A maintainer only has to decide on the `breaking-change` label.
 
-**Copilot:** latest review covers eef1846, not the head: 0 open findings, asks for human validation of the migration. A check on the head is in progress.
+**Copilot:** reviewed the head: 0 open findings.
 
-**Claude review** (0 critical, 0 problems, 4 minor)
+**Claude review** (0 critical, 0 problems, 2 minor)
 
-1. Maintainer call: [`migrations.py` `_move_apple_music_stations_to_radios`](https://github.com/music-assistant/server/pull/7021/files) deletes the station's library playlist row, so a saved sidebar shortcut `library://playlist/<id>` stops resolving and is cleaned up. Marvin chose this on purpose.
+1. Maintainer call: old `apple_music://playlist/ra.…` URIs and pinned station shortcuts stop working, but the PR is labelled `enhancement`.
 ```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-The migration drops the sidebar shortcut of any Apple Music station that was pinned as a playlist, and users have to pin it again under Radio. Can you mention that in the PR description so it ends up in the release notes? A maintainer should also confirm the loss is acceptable.
+This PR stops old `apple_music://playlist/ra.…` URIs in HA automations and smart-playlist seeds from resolving, and drops sidebar shortcuts to migrated stations. Should it carry the `breaking-change` label so the release notes tell users to pick their stations again?
 ```
 
-2. The per-station moves are not wrapped in a try/except; the CLAUDE.md migration rule says a step must never raise. Looks safe (column checks, `UPDATE OR IGNORE`), optional hardening.
+2. [`apple_music/provider.py` ~L224](https://github.com/music-assistant/server/pull/7021/files): comment describes history, not the current code.
 ```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-The CLAUDE.md migration rule says a step must never raise, because a failed one resets the library. This one checks the columns and uses `UPDATE OR IGNORE`, which looks safe. Would you consider wrapping the per-station move in a try/except that logs and continues?
+Small nit: this comment describes the history rather than the current code. Something like `# station ids are radios; a playlist token for one cannot resolve` would read better.
 ```
 
-3. Comments that describe what changed: `apple_music/provider.py` (~L224, in `resolve_image`) and `migrations.py` (~L1402).
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small style nit: the comment in `resolve_image` and the one above the step 70 call describe what changed. Please reword them to say what the code does now, for example 'station ids are radios and never resolve as playlists'.
-```
-
-4. A docstring in `tests/providers/apple_music/test_parsers.py:594` is over 100 characters; check the lint job.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Some new docstrings and lines are slightly over 100 characters (for example test_parsers.py:594). Please make sure the lint job is green.
-```
-
-Changed existing tests (station test replaced, URI expectations PLAYLIST to RADIO) follow the intended behaviour and do not hide a regression.
-
-**Suggested fix:** none blocking; wait for CI and Copilot on the head, then a maintainer reviews the migration.
-
-```
-Repo music-assistant/server, PR #7021, branch of MarvinSchenkel's PR (Apple Music stations under Radio). Address the minor findings: reword the two history-describing comments (apple_music/provider.py resolve_image and migrations.py step 70 call), shorten over-long lines in tests/providers/apple_music/test_parsers.py:594, optionally wrap the per-station move in _move_apple_music_stations_to_radios in try/except with logging. Test: pytest tests/providers/apple_music tests/controllers/music/test_music_migrations.py, then pre-commit run --all-files.
-```
 
 </details>
 
-<details><summary>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `waiting for Copilot` `behind dev` · almost ready · needs maintainer attention</summary>
+<details><summary>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `draft` `behind dev` · almost ready · waiting for author</summary>
 
-**Author:** drawsmcgraw (first-time contributor) · **CI:** green · **Head:** `5e65e1bf` · **Attention since:** 2026-10-20T12:16:59Z
+**Author:** drawsmcgraw · **CI:** green · **Head:** `5e65e1b` · **Last human activity:** OzGav 2026-10-20T13:07Z
 
-Adds `ProviderFeature.FAVORITE_TRACKS_EDIT` and `PandoraProvider.set_favorite` (like/dislike sent as addFeedback, clearing calls deleteFeedback), a persistent per-station feedback-id cache and a lock serialising ratings. All Pandora requests now go through a throttler. No usage-policy concerns, no stored data changed. Functionally sound but heavier than needed (about 230 lines of code, 770 of tests). Merges cleanly onto dev (behind by 13). New feature, no backport.
+Pandora thumbs up/down on favorite/dislike, with throttling and a feedback lock. The critical-issue gate converted the PR back to draft at 13:34Z because of Copilot's CRITICAL thread. Merges cleanly. OzGav's CHANGES_REQUESTED on 3e92d69 is still open although its three points are fixed; his new SOCKS comment on the head is not. No migration needed.
 
-**Maintainer review:** OzGav's CHANGES_REQUESTED (2026-10-20T01:31Z, on 3e92d690) is still open, although the author fixed all three threads in later commits and renamed the PR as asked. OzGav needs to re-review or dismiss.
+**Copilot (on head):** SOCKS session closed before `FEEDBACK_DOES_NOT_EXIST` is handled: valid. Stationless entries replacing each other: not realistic (`addFeedback` returns a `stationId`).
 
-**Copilot:** latest review covers 3e92d690 (not the head) with one open CRITICAL (serialize like and clear), addressed by 87b1cab. I requested a review of the head, but the request did not appear on the timeline, so it may not have taken effect.
+**Claude review** (0 critical, 1 problem, 1 minor)
 
-**Claude review** (0 critical, 0 problems, 5 minor)
-
-1. KISS: size of the change.
+1. Problem, [`pandora/provider.py:537-543`](https://github.com/music-assistant/server/pull/7068/files): `close()` runs before the `FEEDBACK_DOES_NOT_EXIST` check, so with a SOCKS proxy one ordinary unlike kills the session until reload; `test_favorite.py:578` asserts the wrong behavior.
 ```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-Thanks for the thorough work here. The feature is solid, but the amount of machinery (per-station persistent feedback store, SOCKS-specific body handling) and about 770 lines of tests is more than this needs. If you can, trim the tests to the behaviours users hit (like, dislike, clear, not-found, overlapping like/clear) and drop the ones that only pin internals.
+When Pandora answers `FEEDBACK_DOES_NOT_EXIST`, the session is closed before that case is handled, so SOCKS users lose all Pandora requests until a reload after one ordinary unlike. Could you raise the `MediaNotFoundError` before `await self.close()` and have the proxy test assert the session stays open?
 ```
 
-2. [`tests/providers/pandora/test_throttle.py:85`](https://github.com/music-assistant/server/pull/7068/files): `test_rate_covers_a_request_with_its_recovery_and_retry` only asserts a constant against a literal.
+2. Minor, `provider.py` (`set_favorite`, `_find_rated_track`) and `constants.py:33-36`: comments of 4-5 lines, one describing history.
 ```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-test_rate_covers_a_request_with_its_recovery_and_retry only asserts a constant against a literal, so it never exercises behaviour. test_a_relogin_and_retry_go_out_without_waiting already covers the same intent, so I'd drop it.
+A few comments are much longer than the code they explain, e.g. the two blocks in `set_favorite` and the rate-limit note in constants.py. Could you trim them to a line or two each?
 ```
-
-3. Long comments, one describing what changed, and a rewritten existing comment: `provider.py` ~L346-362, ~L475, ~L530, ~L703, `constants.py` ~L33 and ~L46, and the `SUPPORTED_FEATURES` comment in `__init__.py`.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Some of the comments are longer than they need to be, e.g. the two blocks in set_favorite (about 8 lines each) and the ones in constants.py. One or two lines each is enough. Please also leave the existing SUPPORTED_FEATURES comment as it was, and reword 'rated before feedback ids were kept' so it describes the current behaviour.
-```
-
-4. `_remember_feedback` and `_clear_feedback` (`provider.py` ~L672 and ~L703) have multi-line docstrings with `:param:` lists; private methods get one line.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Private helpers like _remember_feedback and _clear_feedback only need a one-line docstring, without the :param: list.
-```
-
-5. Cosmetic: public `throttler` attribute (`provider.py:106`), stray fragment at the start of the PR body.
-
-Changed existing tests (`test_fragments.py`, `test_provider.py`) only follow the `served` set to dict type change; no hidden regression.
 
 **Suggested fix**
-
 ```diff
---- a/tests/providers/pandora/test_throttle.py
-+++ b/tests/providers/pandora/test_throttle.py
--def test_rate_covers_a_request_with_its_recovery_and_retry() -> None:
--    """A request answered 401, the CSRF fetch and login after it, and the retry all go at once."""
--    assert API_RATE_LIMIT >= 4
---- a/music_assistant/providers/pandora/__init__.py
--# Supported Features - stations are exposed as dynamic radio stations; a like or dislike on a
--# station track is sent to Pandora as thumbs up/down
-+# Supported Features - stations are exposed as dynamic radio stations
 --- a/music_assistant/providers/pandora/provider.py
--        """
--        Keep the feedback Pandora recorded for a track, so a later clear can delete it.
--
--        :param prov_track_id: The track's Pandora id.
--        :param result: Pandora's addFeedback response.
--        """
-+        """Keep the feedback id Pandora recorded for a track, so a later clear can delete it."""
++++ b/music_assistant/providers/pandora/provider.py
+@@ -527,19 +527,16 @@
+                 if response.status >= 400:
+-                    # (3-line comment about close() ordering)
++                    # a thumb already removed on Pandora is expected and must not end the session
+                     try:
+                         body = await response.json()
+                     except aiohttp.ContentTypeError, json.JSONDecodeError:
+                         body = None
+-                    await self.close()
+                     error = body.get("errorString") if isinstance(body, dict) else None
+                     if error == FEEDBACK_NOT_FOUND_ERROR:
+                         raise MediaNotFoundError(f"Pandora feedback not found: {body.get('message')}")
++                    await self.close()
+                     raise InvalidDataError(f"Pandora API error: HTTP {response.status}")
+--- a/tests/providers/pandora/test_favorite.py
++++ b/tests/providers/pandora/test_favorite.py
+@@ -575,4 +575,4 @@
+-    assert session.closed
++    assert not session.closed
 ```
 
+**Prompt for a new Claude Code session**
+```text
+In music-assistant/server, check out PR #7068 (pull/7068/head). In music_assistant/providers/pandora/provider.py, _api_request, the response.status >= 400 branch: move `await self.close()` so it runs after the FEEDBACK_DOES_NOT_EXIST check, so the MediaNotFoundError path never closes the SOCKS proxy session. Shorten the comment above it to one line. In tests/providers/pandora/test_favorite.py, the SOCKS-proxy missing-feedback test, assert `not session.closed` and update its name/docstring. Keep the change minimal, then run `pytest tests/providers/pandora` and `pre-commit run --all-files`.
 ```
-Repo music-assistant/server, PR #7068 (drawsmcgraw, Pandora set_favorite thumbs up/down). Branch: the PR head, 5e65e1bf. Findings: drop the constant-only test test_rate_covers_a_request_with_its_recovery_and_retry in tests/providers/pandora/test_throttle.py, shorten the long comments in provider.py set_favorite and constants.py, restore the original SUPPORTED_FEATURES comment in __init__.py, reduce _remember_feedback and _clear_feedback to one-line docstrings. Test: pytest tests/providers/pandora, then pre-commit run --all-files.
-```
+
 
 </details>
 
 <details><summary>[frontend#3021 Bump reka-ui from 2.10.5 to 2.11.0](https://github.com/music-assistant/frontend/pull/3021) `S` · not ready yet · needs maintainer attention</summary>
+
+**Update 2026-10-20T13:32Z:** Dependabot rebased to `0ddb408`. Build and Lint pass now (the earlier TS2345 is gone), but 3 of 4 test shards were cancelled, so CI is not green; re-check next run. Not auto-approved yet.
 
 Dependabot minor bump, `package.json` and lockfile only. Not approved: the Build job fails on head `44e29707` with `src/views/settings/ConfigEntryField.vue(121,56): error TS2345: Argument of type 'number | undefined' is not assignable to parameter of type 'ConfigValueType'`. Lint and all 4 test shards pass. Needs a small code fix in the same PR (or a hold on the bump) from a maintainer.
 
@@ -224,57 +260,6 @@ Work on the PR branch, run the repo's lint/tests before pushing. Do not open a n
 
 </details>
 
-<details><summary>[frontend#3017 Show the in library icon on artist and album pages](https://github.com/music-assistant/frontend/pull/3017) `M` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
-
-**Attention since:** 2026-10-20T09:29:08Z
-
-Shared in-library badge on artist and album heroes. The author's latest push (10c3a5eb) fixes the library-URI problem (with a test) and moves the CSS to Tailwind. The aria-label still does not mention the copy action; the author declined that, which is a minor. Copilot's review of the new head failed on quota, and my re-request did not take effect. CI is still running. The PR body has only an after screenshot.
-
-**Next move:** Wait for Copilot and CI on the head, then a maintainer reviews.
-
-The problem and CSS findings below were fixed in 10c3a5eb; only the aria-label minor is still open.
-
-**Findings and ready-to-post comments:**
-
-- **problem** [src/components/ItemSourceBadge.vue:51](https://github.com/music-assistant/frontend/pull/3017/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The library icon shows whenever `isItemInLibrary()` is true, including provider items with an in_library mapping or favorite=true. For those, `copyUri` copies e.g. `spotify://...` instead of the library URI. Could you resolve the library item first when `item.provider !== 'library'`, like `clearFavorite()` does, and add a test?
-```
-
-- **minor** [src/components/ItemSourceBadge.vue:64](https://github.com/music-assistant/frontend/pull/3017/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The rules in the scoped style block can all be Tailwind utilities, and the frontend guidelines keep scoped CSS for what utilities can't express. Could you move them into the class attributes and drop the block?
-```
-
-- **minor** [src/components/ItemSourceBadge.vue:8](https://github.com/music-assistant/frontend/pull/3017/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The button's title and aria-label only say 'In your library', so nothing says clicking copies the URI. `$t('tooltip.copy_uri')` already exists.
-```
-
-Suggested fix: see the fix diff in the PR review thread suggestion (resolve the library item via `api.getLibraryItem` when `item.provider !== 'library'`, Tailwind classes, `copyLabel` computed).
-
-```text
-Repo: music-assistant/frontend, PR #3017 (branch: (OzGav's branch)).
-Finding: provider items copy the provider URI; scoped CSS; aria-label
-Fix: resolve library item before copying, move CSS to Tailwind, add copy-aware label, update tests
-How to test: pnpm test:run, pnpm lint:check, pnpm exec vue-tsc --noEmit
-Work on the PR branch, run the repo's lint/tests before pushing. Do not open a new PR.
-```
-
-</details>
-
 <details><summary>[frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 84d · not ready yet · needs maintainer attention</summary>
 
 **Author:** dmoo500 · **CI:** failed · **Mergeable:** behind · **Head:** `cb8c883f` · **Attention since:** 2026-07-27T12:20:12Z
@@ -319,6 +304,8 @@ The description still describes the old backward-seek behavior (0 to hover at mi
 </details>
 
 <details><summary>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` · not ready yet · needs maintainer attention</summary>
+
+**Update 2026-10-20T13:32Z:** Copilot has now reviewed the head (3 findings: `play_media.shuffle` needs schema 51, enqueue option `ADD`/`NEXT` ignores `shuffle: false`, no test for the new menu action). PR has a merge conflict, no new commits.
 
 **Attention since:** 2026-09-28T15:38:20Z
 
@@ -1251,144 +1238,40 @@ Small style nit: the new private helpers (`_get_voter_id`, `_get_playing_item`, 
 
 </details>
 
-<details><summary>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` · almost ready · waiting for author</summary>
+<details><summary>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` · not ready yet · waiting for author</summary>
 
-**Attention since:** n/a (next move is the author's)
+**Author:** dmoo500 · **CI:** green · **Head:** `395fab0` · **Last activity:** 2026-10-20T13:16Z
 
-Statistics API for play history, head 9821d777 (split review: production code and tests). CI green, merges cleanly into dev (22 behind), 169 tests pass locally, no usage-policy or migration concerns. 9821d777 resolves Marvin's timezone-helper ask only. Open: the cutoff helper (author declined, Marvin to decide), whether the cache is needed, and four inline asks from 10:44Z (albums credited from enqueue rows, `artist_distribution` duplicate, unused `played_item_ids`, `get_current_user` import/test style).
+Statistics controller and API for play history (22 files, +2746/-15, ~1150 production lines). Merges cleanly onto dev. No migration needed. Marvin's earlier requests are fixed at the head (album rankings from track plays, two endpoints removed, `get_current_user` import). Open: Marvin and Marcel asked whether the cache is needed at all if indexes exist; the author has not measured it. Marvin also has to answer the author's pushback on moving `_get_period_cutoff` to `helpers/datetime.py`. No CHANGES_REQUESTED.
 
-**Next move:** Author answers Marvin's open asks; Marvin decides on the cutoff helper and the cache.
+**Copilot (on head):** 1 problem, the benchmark request is unanswered.
 
-**Claude:** 0 critical, 2 problems, 12 minor. **Copilot (head 9821d777):** needs a closer look: cutoff move (same as Marvin) and dead `get_diagnostics` (verified valid).
+**Claude review** (0 critical, 1 problem, 2 minor)
 
-**Findings and ready-to-post comments:**
-
-- **problem** [statistics/cache.py:1](https://github.com/music-assistant/server/pull/5700/files)
-
+1. Problem, [`controllers/statistics/cache.py:1`](https://github.com/music-assistant/server/pull/5700/files): the generation-keyed cache adds a layer (cache.py, invalidation hooks, ~5 tests) with no measurements.
 ```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-I'd go with Marvin here: every completed track invalidates the user's generation, so the cache mostly misses for anyone actually listening, yet it adds DB writes on every miss plus invalidation plumbing in `mark_item_played` and the merge code. Could you measure a few endpoints against a realistically sized history without `cache_statistics`? If they're fast enough with the existing `play_history` indexes, please drop cache.py and the invalidation hooks.
+The cache layer adds a generation map, invalidation hooks in the music controller and the merge code, and several tests, but there are no numbers yet to show it is needed. `play_history` already has `(userid, media_type, timestamp)` and `(userid, timestamp)` indexes, so please time the uncached queries on a realistic history (for example 50k plays). If they are fast enough, drop the cache to keep this simpler.
 ```
 
-- **problem** [Marvin's open asks (rankings.py:89, :218, history.py:102)](https://github.com/music-assistant/server/pull/5700/files)
-
+2. Minor, [`controllers/statistics/controller.py:48`](https://github.com/music-assistant/server/pull/5700/files): `get_diagnostics` never runs because `statistics` is missing from `CORE_CONTROLLER_ATTRS` in `controllers/diagnostics/__init__.py:55`.
 ```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-Marvin's four inline requests from 10:44Z are still open (album counts from track plays, drop `artist_distribution`, drop unused `played_item_ids`, import `get_current_user` directly). Could you answer or address each one?
+This diagnostics hook is never called because `statistics` is missing from `CORE_CONTROLLER_ATTRS` in the diagnostics controller. Either add it there or drop the hook.
 ```
 
-- **minor** [statistics/controller.py:48](https://github.com/music-assistant/server/pull/5700/files)
-
+3. Minor, `base.py:91-101`, `cache.py:13`, `time_series.py:64`: comments that repeat the code (`# 7 days ago`, `# Beginning of time (0)`).
 ```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
 
-`get_diagnostics()` is never called: the diagnostics report only visits `CORE_CONTROLLER_ATTRS` (controllers/diagnostics/__init__.py:55), which doesn't include `statistics`. Either add it there or drop the method.
+These comments only restate the code next to them; please remove them, as the project's comment guidelines ask.
 ```
 
-- **minor** [music/controller.py:2000](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The two new helpers in `mark_item_played` aren't needed: the user-ids helper duplicates what `mark_item_unplayed` still does inline, and it drops the existing NOTE comment. Could you keep the original block and just call the invalidation after `commit()` when history was written?
-```
-
-- **minor** [statistics/history.py:53](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`get_play_history` can use `validate_statistics_limit(limit)` like the other endpoints instead of repeating the check and the cap.
-```
-
-- **minor** [constants.py:57](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Dev is already at `API_SCHEMA_VERSION = 99` (#7031), so this line merges as a no-op. Since these commands only serve the bundled frontend, the constant's comment says no bump is needed. Please drop the change when you rebase.
-```
-
-- **minor** [constants.py:357](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Is `statistics` meant to be in `CONFIGURABLE_CORE_CONTROLLERS`? It has no config entries, so it would only add a settings page with the default log-level entry. If that isn't intended, drop it (plus strings.json and the en.json keys).
-```
-
-- **minor** [statistics/base.py:91](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-A few comments just restate the code (`# 7 days ago`, `# Beginning of time (0)`, `# Parse image from DB…`); please drop them.
-```
-
-- **minor** [music/media/base.py:3786](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The artist-credit rewrite on merge scans all of `play_history` (and `media_progress`, which statistics doesn't read) with `json_each` on every artist merge. Could you limit it to `play_history` and add a cheap prefilter so bulk MusicBrainz merges stay fast?
-```
-
-- **minor** [tests/controllers/statistics/test_controller.py](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The test coverage is solid. Could you pull the repeated `get_current_user` patch and play-history/track inserts into small helpers (e.g. an `as_user()` context manager and `_insert_play()`), and move `mass.cache._setup_database()` into the `music_mass` fixture instead of calling private setup inside tests?
-```
-
-- **minor** [tests/controllers/statistics/test_controller.py:894](https://github.com/music-assistant/server/pull/5700/files)
-
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`_wait_for_statistics_cache_entry` polls for up to ~1s for a background cache write. Could the test await the pending task or use a more generous timeout, so it can't flake on a slow CI runner? (Moot if the cache is dropped.)
-```
-
-Changed existing tests (`test_library_item_merge.py`, `test_datetime.py`): checked, they only add coverage; every original assertion is kept. Also minor, not posted: `test_statistics_api_registration_is_unchanged` reads like a refactor note; the play-history checks in the track-merge test could be their own test.
-
-Suggested fix for the small items:
-
-```diff
---- a/music_assistant/controllers/diagnostics/__init__.py
-+++ b/music_assistant/controllers/diagnostics/__init__.py
-@@ CORE_CONTROLLER_ATTRS = (
-     "players",
-+    "statistics",
-     "storage",
---- a/music_assistant/controllers/statistics/history.py
-+++ b/music_assistant/controllers/statistics/history.py
--        if limit < 1:
--            raise InvalidDataError("Play history limit must be at least 1")
-         if offset < 0:
-             raise InvalidDataError("Play history offset cannot be negative")
--        limit = min(limit, MAX_STATISTICS_RESULT_LIMIT)
-+        limit = validate_statistics_limit(limit)
-```
-
-```text
-Repo: music-assistant/server, PR #5700 (branch: author dmoo500's PR branch, base dev).
-Findings: Marvin's open asks (cache, album credit from track plays, artist_distribution, played_item_ids, get_current_user import), get_diagnostics never collected (add "statistics" to CORE_CONTROLLER_ATTRS in controllers/diagnostics/__init__.py or drop it), get_play_history should use validate_statistics_limit, drop the API_SCHEMA_VERSION bump (dev is already 99), remove obvious comments.
-How to test: pytest tests/controllers/statistics tests/helpers/test_datetime.py tests/controllers/music/test_library_item_merge.py; pre-commit run --all-files.
-Work on the PR branch; do not open a new PR.
-```
 
 </details>
 
@@ -2009,6 +1892,8 @@ Repo music-assistant/frontend, PR #2859 (branch feature/rss-feed-ui on fork Fran
 
 <details><summary>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` · not ready yet · waiting for author</summary>
 
+**Update 2026-10-20T13:32Z:** Copilot has now reviewed the head (2 findings: persisted `panel_compact` view mode renders blank listings in ItemsListing and GenreDetails; normalise it). PR has a merge conflict, no new commits.
+
 **Attention since:** n/a (next move is the author's)
 
 Merges compact thumbs view into thumbs view. Conflicts with main (89 behind). stvncode's desktop view-mode menu bug is real (close_on_click:false with the toolbar snapshot), and marcelveldt would rather keep compact mode. Copilot reviews of the head failed on quota.
@@ -2034,7 +1919,6 @@ Merges compact thumbs view into thumbs view. Conflicts with main (89 behind). st
 
 Hiding the whole action row below 150px also removes the three-dot menu, so keyboard and touch users lose item actions at small cover sizes. Could the menu button stay visible?
 ```
-
 
 </details>
 
