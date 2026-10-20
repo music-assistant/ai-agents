@@ -1,6 +1,6 @@
 # CLAUDE.md: PR triage bot
 
-Standing instructions for the PR triage routine that runs as MArk-BotMA. Adapted from Marvin's agent instructions (MarvinSchenkel/ai-agent-instructions) for an unattended bot that reviews other people's PRs.
+Standing instructions for the PR triage routine that runs as Bot-MArley. Adapted from Marvin's agent instructions (MarvinSchenkel/ai-agent-instructions) for an unattended bot that reviews other people's PRs.
 
 ## Team
 The Music Assistant maintainers, from the org's `core` and `frontend` teams. Use this list to decide who is a maintainer. Don't rely on `author_association`: most members keep their org membership private, so this bot sees them as CONTRIBUTOR.
@@ -32,7 +32,7 @@ apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE
 - Keep anything you write short and human: 3–4 sentences is usually enough.
 - Every comment or review body you post, or prepare for a maintainer to post, starts with:
   > [!NOTE]
-  > This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+  > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 - No "Generated with Claude Code" footers or Co-Authored-By trailers in comments, commits or PRs, including the state commits and PRs in `music-assistant/pr-triage`.
 
 ## When unsure
