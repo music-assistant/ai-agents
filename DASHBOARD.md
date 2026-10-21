@@ -2,28 +2,27 @@
 
 ## Run summary
 
-**Run:** 2026-10-21T09:32:16Z (incremental, 1 hour after the previous run)
-- **Newly needs maintainer attention:** server#6940 (szsolt, L, almost ready): back out of draft with the enqueue-seed fix; a maintainer needs to resolve the Copilot name-filter thread (or add `override-critical`) and approve. No Copilot review on the new head (see failures).
-- **Moved to waiting for author:** server#7081 (martinbuergi): MarvinSchenkel's 08:51Z review asks for a `queue_item_id` on `party/skip`; downgraded from ready to merge to almost ready.
-- **Dropped (merged):** server#6767 (09:13Z) and server#7134 (08:37Z). server#7124 went back to draft.
+**Run:** 2026-10-21T10:32:03Z (incremental, 1 hour after the previous run)
+- **Newly needs maintainer attention:** server#7124 (OzGav, L, almost ready): out of draft at 09:51Z, MarvinSchenkel's review requested. Copilot has no open issues on the head; only minor wording and style findings remain. No SLA breach.
+- **Dropped (merged/closed):** none.
 - **SLA:** 🔴 breaches (>7 days): aioslimproto#558 (20d), frontend#2146 (85d), frontend#2539 (13d), frontend#2617 (11d), frontend#2809 (22d), frontend#2942 (11d), frontend#2943 (11d), server#6882 (8d). 🟡 (5-7 days): aioslimproto#580 (5d), aioslimproto#581 (5d), frontend#2944 (5d), server#3611 (7d), server#6959 (7d).
 - **Auto-approved this run:** none. server#6882 is still approved and needs a maintainer to queue.
 - **Reporter replies and 7-day test reminders:** nothing new since the last run (support#6739 question on frontend#3004 still unanswered; drafts server#7115 and server#6912 have older reporter activity). No 7-day test reminders.
-- **Reviewed this run:** server#6940 and server#7081. Drafts server#7132 (new), #7124, #7079, #6918 and frontend#2526 not reviewed.
-- **Failures / caveats:** the Copilot request for server#6940's head 8fe7fdf was not accepted (empty reviewer list, no timeline event). Carried over: server#3611 has no Copilot review on its head; server#7101 CI never ran and 6 backported tests fail on stable. Tests were not run locally (no Python 3.14 env).
+- **Reviewed this run:** server#7124 only. All other open PRs are unchanged since the last run.
+- **Failures / caveats:** server#3611 and server#7101 still have no Copilot review on their heads; a request was already made for each head (once per head rule), so they stay "waiting for Copilot". server#7101 CI never ran and 6 backported tests fail on stable. Tests were not run locally (no Python 3.14 env).
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head 94e5101 adds #7117 and #7131; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `waiting for Copilot` `behind dev` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
-| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `draft` `behind dev`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev`<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `draft` `behind dev`<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `draft` `behind dev`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict` | - |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head daa80fb adds #7117, #7131 and #7100; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main`<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` (out of draft, Copilot has no open issues on the head)<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `waiting for Copilot` `behind dev` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
+| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `draft` `behind dev`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev`<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `draft` `behind dev`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
 - [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and, after testing, posted logs showing the problem still happens on the skill-service add-on 1.3.7-beta.2 (support#6828, 2026-10-21T00:18Z).
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft`: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- Still in draft (not reviewed): server#7009 BookOrbit, server#7132, server#7124, server#7079, server#6918, frontend#2526.
+- Still in draft (not reviewed): server#7009 BookOrbit, server#7132, server#7079, server#6918, frontend#2526.
 
 ## Details per PR
 
@@ -483,39 +482,21 @@ Repository music-assistant/server, PR #7123 (branch fix/transfer-resume-position
 </details>
 
 
-<details><summary>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `draft` `behind dev` · almost ready · waiting for author</summary>
+<details><summary>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` · almost ready · needs maintainer attention</summary>
 
-**Author:** OzGav · **Head:** `0f135881` · **CI:** green (lint, pytest 1-3, CodeQL, codecov, CodSpeed) · **Attention since:** n/a
+**Author:** OzGav · **Head:** `aa969ea6` · **CI:** green (lint, pytest 1-3, CodeQL, codecov, CodSpeed) · **Attention since:** 2026-10-21T09:51Z (out of draft; MarvinSchenkel's review requested 10:01Z)
 
 **Summary**
 
-When a same-name artist already holds a different id on the same streaming provider, the PR looks up each side's MBID by provider URL and rejects the match only if MusicBrainz names different artists. Lookup errors fall back to the old name match. The earlier mbid-mutation problem is fixed (regression test added). Merges cleanly, 3 commits behind dev, whole diff read, no migration or usage-policy concern. Claude could not run the tests locally (no Python 3.14 env); CI is green.
+When a same-name artist already holds a different id on the same streaming provider, the PR looks up each side's MBID by provider URL and rejects the match only if MusicBrainz names different artists. Lookup errors fall back to the old name match. All earlier problems are fixed: only found MBIDs are cached for 30 days (unknown URLs for a day), the lookup no longer depends on the linking setting, and a found MBID also rejects later candidates. Merges cleanly, 10 commits behind dev, whole diff read, no migration or usage-policy concern (lookups are cached and respect the MusicBrainz rate limit). Claude could not run the tests locally (no Python 3.14 env); CI is green.
 
-**Next move:** Author caches only positive MBID lookups; maintainers decide whether the lookup should depend on the cross-service linking setting.
+**Next move:** a maintainer reviews; the author rewords the hint and trims docstrings.
 
-**Copilot:** Reviewed 0f13588 at 07:27Z, changes recommended: 1 open High (stale `None` lookups) plus two items on older code (cross-service setting skips the lookup, flagged CRITICAL by Copilot; ambiguous URL reported as missing link). I rate the CRITICAL as a minor design question, since it falls back to the pre-PR behaviour.
+**Copilot:** reviewed aa969ea at 10:06Z ("Needs a closer look"): no open issues, 1 medium on unchanged code (ambiguous URL reported as a missing link). Earlier CRITICALs and the None-caching High are resolved.
 
-**Review** (Claude: 0 critical, 1 problem, 3 minor)
+**Review** (Claude: 0 critical, 0 problems, 3 minor)
 
-1. **problem** (Copilot, verified), [artists.py](https://github.com/music-assistant/server/blob/0f135881877c67933c37bd0c10d5122b82dfe196/music_assistant/controllers/music/media/artists.py#L2051): `_url_mbids` caches `None` results until restart, so after a user adds the missing MusicBrainz link (as the INFO hint tells them to) the next match still merges on name. Copilot says failed lookups are cached; that's wrong (errors return early), only genuine `None` results are.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-A `None` result is cached in `_url_mbids`, so once a user adds the link the hint asks for, later matches still merge on name until restart. Cache only found MBIDs and log the hint when the lookup returns nothing.
-```
-
-2. **minor** (Copilot, rated down from CRITICAL), [artists.py](https://github.com/music-assistant/server/blob/0f135881877c67933c37bd0c10d5122b82dfe196/music_assistant/controllers/music/media/artists.py#L1956): with cross-service linking disabled the lookup is skipped, so same-name artists merge as before. Maintainers may prefer to keep it tied to the setting; if not, use `self.mass.get_provider("musicbrainz")` and update the test harness.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-`_musicbrainz_link_provider()` returns `None` when "Link items to your other music services" is off, so the same-name check is silently skipped. Is that intended? If not, fetch the MusicBrainz provider directly here.
-```
-
-3. **minor** (Copilot), [artists.py](https://github.com/music-assistant/server/blob/0f135881877c67933c37bd0c10d5122b82dfe196/music_assistant/controllers/music/media/artists.py#L2084): `get_mbid_by_url` also returns `None` for a URL linked to several artists, so the INFO hint wrongly says the link is missing.
+1. **minor** (Copilot, verified), [artists.py](https://github.com/music-assistant/server/blob/aa969ea6f60c114d20b7fc19ba0c21c18378de03/music_assistant/controllers/music/media/artists.py#L2089): `get_mbid_by_url` returns `None` for a URL linked to several artists too, so the INFO hint wrongly says the link is missing. Rare in practice, and it is only a log line.
 
 ```
 > [!NOTE]
@@ -524,29 +505,35 @@ A `None` result is cached in `_url_mbids`, so once a user adds the link the hint
 The hint also fires when the URL is linked to several artists, where "add a link" is misleading. Consider rewording to "no single MusicBrainz artist is linked to <url>, please check the links".
 ```
 
-4. **minor**: `_same_provider_other_ids` and `_mbid_by_mapping` are private methods with `:param:` lists / multi-line docstrings, and the `_confirm_library_candidate` docstring describes internals instead of what the caller gets.
+2. **minor**, [artists.py](https://github.com/music-assistant/server/blob/aa969ea6f60c114d20b7fc19ba0c21c18378de03/music_assistant/controllers/music/media/artists.py#L115): per-artist lookups are kept in a dict keyed by `id(item)` with a `weakref.finalize` cleanup, plus a separate `_ArtistLookups` dataclass. That is a lot of machinery for a name-match tiebreaker; a lookup scoped to the add call would be simpler (the MusicBrainz cache already absorbs repeats).
 
 ```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-Style nit: private-method docstrings should be one line without `:param:` lists, and the `_confirm_library_candidate` docstring should say what the caller gets rather than how it decides.
+`_match_lookups` keyed by `id(item)` with `weakref.finalize` is heavy for this. Could the lookups live in a local object passed through the add call instead? The MusicBrainz cache already covers repeated lookups.
+```
+
+3. **minor**: `_same_provider_other_ids` and `_mbid_by_mapping` are private methods with `:param:` lists / multi-line docstrings, and the `_confirm_library_candidate` docstring describes internals; the `__init__` comment above `_match_lookups` is four lines.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Style nit: private-method docstrings should be one line without `:param:` lists, `_confirm_library_candidate` should say what the caller gets rather than how it decides, and the `_match_lookups` comment can shrink to one or two lines.
 ```
 
 **Suggested fix (finding 1)**
 
 ```diff
--        self._url_mbids[url] = mbid
--        if mbid is None:
--            self._log_missing_musicbrainz_link(mapping, url, name, other_mbid)
-+        if mbid is None:
-+            self._log_missing_musicbrainz_link(mapping, url, name, other_mbid)
-+        else:
-+            self._url_mbids[url] = mbid
+-        'Artist "%s" is not on MusicBrainz through %s, so it cannot be told apart from the '
+-        'other "%s" on %s; add %s to their MusicBrainz page: %s'
++        'Artist "%s" has no single MusicBrainz artist linked to %s, so it cannot be told apart '
++        'from the other "%s" on %s; add or check that link on their MusicBrainz page: %s'
 ```
 
 ```
-Repo: music-assistant/server, PR #7124, branch of OzGav's PR (head 0f13588). In music_assistant/controllers/music/media/artists.py, around line 2051, `_url_mbids` caches `None` MusicBrainz lookups, so after a user adds the missing link later matches still merge on name. Change it to cache only found MBIDs and still log the missing-link hint when the lookup returns None. Check the MusicBrainz API client cache absorbs the repeated lookups, add a test that a second match succeeds in splitting after the link appears, then run `pytest tests/controllers/music/test_artists_same_name.py` and `pre-commit run --all-files`.
+Repo: music-assistant/server, PR #7124 (OzGav), branch of the PR (head aa969ea6). In music_assistant/controllers/music/media/artists.py, `_log_missing_musicbrainz_link` (around line 2089) says the artist link is missing, but `get_mbid_by_url` also returns None for a URL linked to several artists. Reword the INFO hint to cover both cases ("no single MusicBrainz artist is linked to <url>; add or check the link"), update the hint assertions in tests/controllers/music/test_artists_same_name.py, then trim the private-method docstrings (_same_provider_other_ids, _mbid_by_mapping) to one line. Test: pytest tests/controllers/music/test_artists_same_name.py and pre-commit run --all-files.
 ```
 
 </details>
