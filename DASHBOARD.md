@@ -2,22 +2,22 @@
 
 ## Run summary
 
-**Run:** 2026-10-21T04:31:44Z (incremental, 1 hour after the previous run)
-- **Newly needs maintainer attention:** server#7129 (teancom, sync_group radio metadata fix, almost ready, waiting for Copilot), server#6940 (rescoped to a Similar artists Autoplay mode as Marvin asked; Claude found nothing, a maintainer should confirm the rescope), server#6901 (AI playlist covers, left draft, minor findings only; maintainer decisions needed on `AI_QUERY` gating and on splitting out descriptions).
-- **Now waiting for author:** server#7076 (OIDC login, left draft): not ready yet. `models` is pinned to the author's fork (also the cause of the merge conflict in `pyproject.toml` and `requirements_all.txt`), Copilot's open websocket re-auth finding is valid, an existing redirect test was changed for a cross-cutting rule, and the PR is far too broad. The author's question whether to wait for the auth-provider framework (backlog#185/#189) is still for the maintainers to answer.
-- **SLA:** 🔴 breaches (>7 days): aioslimproto#558 (20d), frontend#2146 (85d), frontend#2539 (13d), frontend#2617 (11d), frontend#2809 (22d), frontend#2942 (11d), frontend#2943 (11d), server#3611 (7d), server#6767 (12d), server#6882 (8d), server#6959 (7d). 🟡 (5–7 days): aioslimproto#580, aioslimproto#581, frontend#2944.
-- **Auto-approved this run:** none. server#7129 is the only candidate (single provider, team author, ready on my review), but Copilot has no review on its head yet. server#6882 is still approved and needs a maintainer to queue.
+**Run:** 2026-10-21T05:31:49Z (incremental, 1 hour after the previous run)
+- **Newly needs maintainer attention:** server#7130 (OzGav, Kodi artist NFO parsing; ready to merge on my review, Copilot's 2 findings are minor, one precedence question about NFO vs MusicBrainz life span), frontend#2999 (NasaGeek, same-named artists in search; green, only minor findings, Copilot has not reviewed the new head), server#7123 (Copilot's offset finding is valid but narrow, a one-line fix, a maintainer decides whether to ask for it). server#6901 is unchanged: still needs the maintainers' design decisions.
+- **Moved to waiting for author:** server#6779 (3 new Copilot [CRITICAL] threads, assessed as minor/unrealistic, author should reply; maintainer may add `override-critical`), server#6940 (2 new Copilot [CRITICAL] findings, two-line fixes), server#7068 (valid Copilot finding: SOCKS session leak on failed init; OzGav's changes-requested review still formally open), server#7124 (Copilot's finding is valid: a rejected candidate's MBID leaks onto the next same-name artist; the import conflict is resolved).
+- **SLA:** 🔴 breaches (>7 days): aioslimproto#558 (20d), frontend#2146 (85d), frontend#2539 (13d), frontend#2617 (11d), frontend#2809 (22d), frontend#2942 (11d), frontend#2943 (11d), server#6767 (13d), server#6882 (8d). 🟡 (5-7 days): aioslimproto#580 (5d), aioslimproto#581 (5d), frontend#2944 (5d), server#3611 (7d), server#6959 (7d).
+- **Auto-approved this run:** none. server#7130 is the only candidate (single provider `filesystem_local`, team author) but Copilot recommended changes on its head, so it is not green. server#6882 is still approved and needs a maintainer to queue.
 - **Reporter replies and 7-day test reminders:** nothing new since the last run. Still open from earlier: server#7117 and server#7100 reporters confirmed; support#6739 question on frontend#3004 unanswered; drafts server#7115 and server#6912 have reporter activity. No 7-day test reminders.
-- **Reviewed this run:** server#7129, #6940, #7124 (Claude review now on the current head, still a conflict in `artists.py` imports), #7076, #6901. server#7125, #7126 and client#321 were merged since the last run and stay in the auto approved column for 7 days after approval.
-- **Copilot:** my requests for server#7129 and #6940 returned an empty reviewer list and did not show up as `review_requested` events on the timeline, so I treat them as not accepted and will look again next run. server#7124's Copilot review is only a quota notice. server#3611, #7101, #7068, #6779 and #7123 still have no Copilot review on the head; requests were already sent per head, so I did not request again.
-- **Failures / caveats:** the two Copilot requests above. Carried over: server#7101 CI never ran (workflow `action_required`) and 6 backported tests fail on stable. The server clone is shallow; a review subagent had to deepen it to merge server#6901.
+- **Reviewed this run:** server#6779, #6901, #6940, #7068, #7123, #7124, #7130, frontend#2999. server#7129 was merged since the last run and is dropped.
+- **Copilot:** my request for frontend#2999 returned an empty reviewer list and no `review_requested` event appeared, so I treat it as not accepted and will look again next run. Copilot reviews arrived on the heads of server#6779, #6901 (Lite, partial), #6940, #7068, #7123, #7124 and #7130.
+- **Failures / caveats:** the Copilot request above. Review subagents could not run tests locally (no Python 3.14 or node_modules), so they relied on green CI. Carried over: server#7101 CI never ran and 6 backported tests fail on stable.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [server#7117 Pausing Spotify on the Soloist engine from the Spotify app no longer skips the track](https://github.com/music-assistant/server/pull/7117) `M` `behind dev` (reporter confirmed the fix)<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#7127 Bump certifi from 2025.11.12 to 2026.10.19](https://github.com/music-assistant/server/pull/7127) `S` (calendar-version CA bundle bump, maintainer decides)<br>[server#7128 Bump pillow from 12.3.0 to 13.0.0](https://github.com/music-assistant/server/pull/7128) `S` (major bump, needs a human)<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S`<br>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` (reporter confirmed the fix)<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev` `waiting for Copilot` (SOCKS fix done; OzGav's changes-requested still open)<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (6 backported tests fail on stable; head now includes the #7120 cherry-pick; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `waiting for Copilot`<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `S` `waiting for Copilot` `behind dev`<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `M` `merge conflict` `waiting for Copilot`<br>[server#7129 Fix radio metadata updates in groups with protocol-backed leaders](https://github.com/music-assistant/server/pull/7129) `S` `waiting for Copilot`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `waiting for Copilot`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d<br>[server#7125 Update music-assistant-models to 1.1.226](https://github.com/music-assistant/server/pull/7125) `S` (merged)<br>[server#7126 Update music-assistant-frontend to 2.17.347](https://github.com/music-assistant/server/pull/7126) `S` (merged)<br>[client#321 Update music-assistant-models to 1.1.226](https://github.com/music-assistant/client/pull/321) `S` (merged) |
-| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict` | - |
+| **needs maintainer attention** | [server#7117 Pausing Spotify on the Soloist engine from the Spotify app no longer skips the track](https://github.com/music-assistant/server/pull/7117) `M` `behind dev` (reporter confirmed the fix)<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[server#7127 Bump certifi from 2025.11.12 to 2026.10.19](https://github.com/music-assistant/server/pull/7127) `S` (calendar-version CA bundle bump, maintainer decides)<br>[server#7128 Bump pillow from 12.3.0 to 13.0.0](https://github.com/music-assistant/server/pull/7128) `S` (major bump, needs a human)<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S`<br>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` (reporter confirmed the fix)<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[server#7130 Read Kodi artist NFO tags case-insensitively and import type, style, mood and life span](https://github.com/music-assistant/server/pull/7130) `M` `behind dev` (Copilot's 2 findings are minor; one precedence question for a maintainer; not auto-approved because Copilot recommended changes) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (6 backported tests fail on stable; head now includes the #7120 cherry-pick; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev`<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `waiting for Copilot` `behind main` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d<br>[server#7125 Update music-assistant-models to 1.1.226](https://github.com/music-assistant/server/pull/7125) `S` (merged)<br>[server#7126 Update music-assistant-frontend to 2.17.347](https://github.com/music-assistant/server/pull/7126) `S` (merged)<br>[client#321 Update music-assistant-models to 1.1.226](https://github.com/music-assistant/client/pull/321) `S` (merged) |
+| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev`<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
@@ -27,113 +27,195 @@
 
 ## Details per PR
 
-<details><summary>[server#7129 Fix radio metadata updates in groups with protocol-backed leaders](https://github.com/music-assistant/server/pull/7129) `S` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
+<details><summary>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` · almost ready · waiting for author</summary>
 
-**Author:** teancom · **Head:** `babefc24` · **CI:** green · **Attention since:** 2026-10-21T04:09Z
+**Author:** mnestrud · **Head:** `7414c90c` · **CI:** green (All check runs on 7414c90 succeeded (lint, pytest 1-3/3, audit, provider-scope, CodSpeed); auto-approve/backsync jobs skipped.) · **Attention since:** n/a
 
 **Summary**
 
-Teammate (teancom) bugfix: SyncGroupPlayer._update_attributes now reads raw current_media from _active_session_player() (the protocol player carrying the stream, e.g. a SendSpin bridge) instead of the native leader, so radio stream metadata/artwork updates propagate when a permanent group has a protocol-backed leader. Raw attribute is still used (no state/active_group loop), and the helper mirrors how Player.__final_* already resolves active_output_protocol. The `or sync_leader` fallback is only for type narrowing (helper returns None only without a leader). Rewritten comment is justified since behaviour changed. New parametrized test covers None/native/protocol/missing protocol player. No migrations, no usage-policy concerns. Merge clean, lint and test green; only nit is a vacuous second test assertion. Copilot has not reviewed yet.
+Sonos-provider-only fix (per marcelveldt) for support#6670: when Sonos moves a group's coordinator outside MA, the queue is transferred to the new coordinator and resumed; session evictions release the queue; loads reuse the active session; announcements wait for the clip's end status; skip buttons use canSkipToPrevious; aiosonos bumped to 0.1.15 (on PyPI).
+Whole diff read (+1739/-90). It merges cleanly into dev (5 commits behind), CI is green, there are no migration or usage-policy concerns, and test changes match the intended behaviour change (skip buttons).
+Copilot's 3 new [CRITICAL] findings on the head are, in my assessment, non-blocking: one is a narrow but valid flow-mode timeout case with a small fix, and two are unrealistic races.
+No maintainer has reviewed this XL change yet, and it changes session handling (no more forced new session per play).
+My own findings are minor: next/previous presses the speaker refuses are ignored with only a debug log, and the new private methods have verbose docstrings.
 
-**Next move:** A maintainer reviews and merges once Copilot has reviewed the head; the only finding is an optional test nit.
+**Next move:** Author replies to/resolves the 3 new Copilot threads (optionally applying the small flow-mode CommandTimeout fix); then a maintainer reviews the XL change.
 
-**Copilot:** No Copilot review yet (PR opened 04:09Z). My request was sent once for this head but did not show up on the timeline; look again next run.
+**Copilot:** Copilot reviewed the head 7414c90 at 2026-10-21T05:21Z: 'Changes recommended' with 3 new [CRITICAL] threads (revalidate destination after readiness wait; take playback locks around transfer; flow-load settle discards a handed-back session). The 2 findings from the previous round are resolved. Assessment: #3 is valid but minor (only after a command timeout, small fix via CommandTimeout.command); #1 is a one-event-loop-turn window, so not realistic; #2 is an unlikely timing and matches core's own unlocked leader transfer. None blocking, but the repo's critical-gate bot keeps a PR with open [CRITICAL] threads as draft, so they need an author reply/resolve or the maintainer 'override-critical' label.
 
-**Claude review** (0 critical, 0 problem, 1 minor)
+**Questions for maintainers**
 
-1. **minor**, [tests/providers/sync_group/test_sync_group.py](https://github.com/music-assistant/server/blob/babefc242c1738f4d577e89eb959f8d9165ff73c/tests/providers/sync_group/test_sync_group.py#L2106): Second assertion `group.current_media is not expected.state.current_media` is always true: the mock players are MagicMocks, so `state.current_media` is an auto-created MagicMock that can never be the PlayerMedia. It does not guard the circular-routing concern it suggests; the first assertion already covers the behaviour. Optional cleanup only.
+- Copilot keeps raising new race-condition [CRITICAL]s each round (3rd round now) and the critical-gate keeps the PR as draft while they are open. Should a maintainer apply 'override-critical' once the author has answered, given these are assessed as non-blocking?
+- The PR drops the old 'always reset the active session' before each play and now loads into the held session. Does a maintainer (marcelveldt) agree with this behaviour change for all Sonos playback?
+
+**Review** (Claude: 0 critical, 0 problem, 2 minor)
+
+1. **minor** (Copilot), [music_assistant/providers/sonos/player.py](https://github.com/music-assistant/server/blob/7414c90cc7e1e05aa7d3cf59dedfb3ed280c7c30/music_assistant/providers/sonos/player.py#L1580): Valid but narrow: aiosonos 0.1.15 createSession can hand back the session already in use, so a flow-mode loadStreamUrl that times out leaves active_session_id equal to replaced_session_id and _settle_failed_load clears _flow_queue_id even though the stream may be playing. Effect is limited to losing eviction/coordinator-move handling for that queue after a command timeout; CommandTimeout.command tells createSession and loadStreamUrl apart, so the fix is small.
 
 ```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-This second assertion always passes because `state` on the mock players is an auto-created MagicMock, so it never matches a `PlayerMedia`. The first assertion already covers the behaviour, so this line could be dropped (or set `expected.state.current_media` explicitly if you want it to mean something).
+Copilot's point on the flow-mode load holds up: aiosonos 0.1.15 can hand back the session already in use from createSession, so a `loadStreamUrl` timeout leaves the session id unchanged and `_settle_failed_load` drops `_flow_queue_id` while the stream may be playing. It only bites after a command timeout, but then eviction and coordinator-move handling are lost for that queue. `CommandTimeout.command` tells `createSession` and `loadStreamUrl` apart, so a timed-out load could keep the queue whenever a session is held. See https://github.com/music-assistant/server/pull/6779/files (player.py, `_settle_failed_load`).
+```
+
+2. **minor** (Copilot), [music_assistant/providers/sonos/player.py](https://github.com/music-assistant/server/blob/7414c90cc7e1e05aa7d3cf59dedfb3ed280c7c30/music_assistant/providers/sonos/player.py#L1406): Not realistic enough to block: needs a user play stalled in stream preparation inside the <=5 s window right after an external coordinator move. Core's own _transfer_ad_hoc_leadership calls transfer_queue + resume the same way without playback locks, so the PR mirrors core. Taking group+player locks across transfer_queue/play_index would deadlock-risk (play_index takes them itself) and adds complexity.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+On the playback-lock finding: this needs an MA play stalled in stream preparation within the few seconds after Sonos moves the coordinator, which seems unlikely in normal use. Core's own leader transfer (`_transfer_ad_hoc_leadership`) calls `transfer_queue` and then resumes in the same way without holding those locks, so this follows core. Wrapping it in the group and player locks would also have to work around `play_index` taking them itself. We don't see this as a blocker. A short reply on the thread would be enough. https://github.com/music-assistant/server/pull/6779/files
+```
+
+3. **minor** (Copilot), [music_assistant/providers/sonos/player.py](https://github.com/music-assistant/server/blob/7414c90cc7e1e05aa7d3cf59dedfb3ed280c7c30/music_assistant/providers/sonos/player.py#L1365): Not realistic: the window is the single event-loop turn between ready.set() and the waiter resuming. After the wait the hand-over still re-checks both generations and that the new coordinator's group plays mass:<queue> (_plays_queue). Not a blocker.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+On the readiness re-check: the gap Copilot describes is the single event-loop turn between `ready.set()` and the waiter resuming. After the wait the hand-over still re-checks both play generations and that the new coordinator's group plays our queue. We don't think a speaker gains and then loses the coordinator role in that turn in practice, so we don't see this as blocking. https://github.com/music-assistant/server/pull/6779/files
+```
+
+4. **minor** (Claude), [music_assistant/providers/sonos/player.py](https://github.com/music-assistant/server/blob/7414c90cc7e1e05aa7d3cf59dedfb3ed280c7c30/music_assistant/providers/sonos/player.py#L440): next_track/previous_track now silently return (debug log only) when the speaker does not offer that direction, while the source keeps both buttons when either direction works. A user pressing previous on the first track of a Spotify/Qobuz source gets no feedback at all.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+With `can_next_previous` now true when either direction works, pressing the direction the speaker refuses (for example previous on the first track) is skipped with only a debug log, so the user sees nothing happen. Consider raising `PlayerCommandFailed` there so the frontend can show why, or confirm that silently ignoring it is intended. See https://github.com/music-assistant/server/pull/6779/files (player.py, `next_track` / `previous_track`).
+```
+
+5. **minor** (Claude), [music_assistant/providers/sonos/player.py](https://github.com/music-assistant/server/blob/7414c90cc7e1e05aa7d3cf59dedfb3ed280c7c30/music_assistant/providers/sonos/player.py#L1345): Style: eight new private methods (_hand_over_moved_group, _wait_for_moved_group, _active_service, _plays_queue, _bind_loaded_session, _settle_failed_load, _release_evicted_queue, _play_stream) carry multi-line docstrings with :param: lists; the routine's standard asks for one-line docstrings on private methods. Several inline comments are also long or hard to parse (e.g. 'waits the cancellations out without absorbing one of this call').
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Small style point: the new private helpers (`_hand_over_moved_group`, `_wait_for_moved_group`, `_settle_failed_load`, `_play_stream` and others) have multi-line docstrings with `:param:` lists, where a one-line docstring is enough for private methods. Some inline comments could also be shorter or clearer, for example "waits the cancellations out without absorbing one of this call". Not blocking. https://github.com/music-assistant/server/pull/6779/files
+```
+
+**Suggested fix**
+
+```diff
+--- a/music_assistant/providers/sonos/player.py
++++ b/music_assistant/providers/sonos/player.py
+@@ def _settle_failed_load(
+         group = self.client.player.group
+         session_id = group.active_session_id if group is not None else None
++        # an unanswered load went into the session held now, also one the speaker handed back
++        load_unanswered = isinstance(err, CommandTimeout) and not err.command.endswith(
++            ":createSession"
++        )
+         if (
+             isinstance(err, (CommandTimeout, asyncio.CancelledError))
+             and session_id
+-            and session_id != replaced_session_id
++            and (load_unanswered or session_id != replaced_session_id)
+         ):
+--- a/tests/providers/sonos/test_session_and_announcements.py
++++ b/tests/providers/sonos/test_session_and_announcements.py
+@@
+ @pytest.mark.parametrize(
+-    ("session_after", "flow_after"),
+-    [("stream-session", "new_queue"), ("session1", None)],
+-    ids=["new_session_unanswered", "create_unanswered"],
++    ("command", "session_after", "flow_after"),
++    [
++        ("playbackSession:createSession", "stream-session", "new_queue"),
++        ("playbackSession:createSession", "session1", None),
++        ("playbackSession:loadStreamUrl", "session1", "new_queue"),
++    ],
++    ids=["new_session_unanswered", "create_unanswered", "load_into_handed_back_session"],
+ )
+ async def test_an_unanswered_stream_keeps_the_queue_only_in_a_session_of_its_own(
+-    session_after: str, flow_after: str | None
++    command: str, session_after: str, flow_after: str | None
+ ) -> None:
+@@
+         client.player.group.active_session_id = session_after
+-        raise CommandTimeout("playbackSession:createSession", 10)
++        raise CommandTimeout(command, 10)
 ```
 
 **Prompt for a new Claude Code session**
 
 ```
-Optional nit in music-assistant/server PR 7129 (branch from teancom's fork, head babefc242c). In tests/providers/sync_group/test_sync_group.py, test_group_media_uses_active_session, remove the line `assert group.current_media is not expected.state.current_media` (it is vacuous because mock players are MagicMocks), or set `expected.state.current_media = PlayerMedia(uri='group-routed')` before calling `_update_attributes()` so it actually checks the raw attribute is used. Run `pytest tests/providers/sync_group/test_sync_group.py` and `pre-commit run --all-files`.
-```
+Repository: music-assistant/server (clone at /home/user/server). PR #6779 by mnestrud, head branch `follow-device-leader-change` on the fork mnestrud/server, base `dev`. Fetch it with `git fetch origin pull/6779/head:pr-6779 && git checkout pr-6779`.
 
+Finding (from Copilot, confirmed): in music_assistant/providers/sonos/player.py, `_settle_failed_load` decides whether an interrupted flow-mode stream load (`_play_stream`) still counts as ours by comparing the group's session id with the session held before the load (`replaced_session_id`). aiosonos 0.1.15 `createSession` can hand back the session already in use, so when the following `loadStreamUrl` times out the ids match and `_flow_queue_id` is cleared although the speaker may play the new stream; eviction and coordinator-move handling then stop working for that queue.
+
+Fix: aiosonos raises `CommandTimeout` with `err.command` set to "<namespace>:<command>" (e.g. "playbackSession:loadStreamUrl"). In `_settle_failed_load`, treat a `CommandTimeout` whose command is not ":createSession" as an unanswered load that went into the current session, keeping the queue whenever a session is held; keep the existing `session_id != replaced_session_id` comparison for createSession timeouts and for `asyncio.CancelledError`. Keep the comment short (one line). Extend `test_an_unanswered_stream_keeps_the_queue_only_in_a_session_of_its_own` in tests/providers/sonos/test_session_and_announcements.py with a parametrized case: CommandTimeout("playbackSession:loadStreamUrl", 10) while active_session_id stays "session1" keeps `_flow_queue_id == "new_queue"` and `_queue_session_id == "session1"`; the existing createSession cases must keep passing.
+
+Test: `scripts/setup.sh` if no venv, then `pytest tests/providers/sonos -q` and `pre-commit run --all-files`. Do not push or comment on GitHub; show the diff to the developer.
+```
 
 </details>
 
-<details><summary>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` · almost ready · needs maintainer attention</summary>
 
-**Author:** ryanmac8 · **Head:** `afccae4a` · **CI:** lint and test green · **Attention since:** 2026-10-21T04:14Z (left draft)
+<details><summary>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev` · almost ready · needs maintainer attention</summary>
+
+**Author:** ryanmac8 · **Head:** `afccae4a` · **CI:** green (All check runs on afccae4 succeeded (lint, test, pytest 1-3/3, audit, provider-scope, CodSpeed); auto-approve, re-cut and back-sync were skipped. mergeable_state is 'blocked' because a required review) · **Attention since:** 2026-10-21T04:14:15Z
 
 **Summary**
 
-Adds AI-generated playlist covers (and optional descriptions) to playlist_metadata, a new ImageEngine plugin type and image engines for the HA AI Task and OpenAI Compatible plugins: 18 files, +5544/-95. Merges cleanly, CI green, no config migration needed, usage policy not affected. Copilot's 3 last criticals (on 89f3b14) are fixed at head, but Copilot has not re-reviewed afccae4. No existing test assertion was changed. Only minor findings.
+The head is the same as at the last triage (afccae4). The author answered all of Copilot's 2026-10-20 CRITICALs on 10-20/10-21. The OpenAI image path now asks for inline b64_json and only downloads links on the exact configured origin, with no redirects followed, and I confirmed this in code. The author also dropped the tracks.py stats change, as MarvinSchenkel asked. Copilot's partial Lite review of the head has 2 findings, both not valid. CI is green, the PR merges cleanly into dev (41 commits behind), and no migration is needed: only new config keys with defaults. The previous verdict still holds: almost ready, with only minor findings, and the next move is the maintainers'.
 
-**Next move:** A maintainer decides whether to gate image engines on `ProviderFeature.AI_QUERY` or add a dedicated feature in models, and whether descriptions and the concept engine should be split out. The author also asked maintainers to choose between inline and link image downloads (later said it no longer applies); nobody has replied.
+**Next move:** MarvinSchenkel/maintainers: decide on the open design points (image engines gated on AI_QUERY with no feature of their own; whether to split the descriptions part out of this XL PR) and review. The optional _get_font dedup can go in as one commit.
 
-**Copilot:** Last Copilot review is on 89f3b14, not the head; 3 criticals there look fixed. Copilot does not review the new head yet.
+**Copilot:** Copilot's latest review (2026-10-21T05:32Z) covers the head afccae4, but at 'Lite' effort and with a warning that the full agentic review timed out, so it is a partial review. It resolves the 3 CRITICALs from the 2026-10-20 reviews of 89f3b14 (mDNS, scheme enforcement, preview cancel on unload). I checked those at head: the custom resolver is gone, links are only fetched from the exact configured scheme, host and port through mass.http_session with allow_redirects=False, and stop() cancels the preview renders while render() checks _stopped. It raises 2 new findings, both not valid: (1, High) the in-place AI cover might not be saved, but the enrichment caller stores the whole mutated playlist with overwrite=True; (2, Medium) the test read mock switches between body and b"" on purpose so one response can be reused. Neither is tagged CRITICAL, so the critical-gate left the PR ready for review.
 
-**Claude review** (0 critical, 0 problem, 7 minor)
+**Questions for maintainers**
 
-1. **minor**, [music_assistant/providers/playlist_metadata/ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/music_assistant/providers/playlist_metadata/ai.py#L1720): _get_font is a verbatim copy of _get_font in playlist_metadata/__init__.py:1077. __init__ already imports from .ai, so keep one copy (in ai.py) and import it in __init__.
+- Image engines have no ProviderFeature of their own and are collected from AI_QUERY plugins (helpers/plugin_engines.py get_image_engines; models/plugin.py). Should the models package get a separate image feature first, or is this OK for now?
+- This XL PR (+5544) bundles AI covers, AI descriptions, a preview UI and image engines in two plugins. Should descriptions, or the hass/openai image engines, go in a separate PR?
+- The author's 2026-10-20 question (inline-only vs link download) is answered by the author's own 10-21 change, which supports both with a strict same-origin download. A maintainer may still want to confirm that LiteLLM in front of BFL/fal.ai (CDN links) failing with a clear error is acceptable.
 
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+**Review** (Claude: 0 critical, 0 problem, 3 minor)
 
-`_get_font` here is an exact copy of the one in `playlist_metadata/__init__.py`. Since `__init__.py` already imports from `.ai`, could you keep a single copy and import it there instead?
-```
-
-2. **minor**, [music_assistant/providers/playlist_metadata/ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/music_assistant/providers/playlist_metadata/ai.py#L1227): _smart_playlist_rules adds a second way to read smart-playlist rules next to the existing PlaylistMetadataProvider._get_smart_playlist_rules (__init__.py:502). Two paths to the same data in one provider can drift apart.
+1. **minor** (Copilot), [music_assistant/providers/playlist_metadata/__init__.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/music_assistant/providers/playlist_metadata/__init__.py#L238): Copilot (High, on afccae4): the AI cover is set on playlist.metadata.images in place and may not be returned, so it might not be saved. Assessed as not valid: the only caller, MetadataController._update_playlist_metadata (controllers/metadata/enrichment.py:~483), mutates the same Playlist object and stores it with update_item_in_library(..., overwrite=True), so in-place changes are persisted. The worker path goes through the same update_metadata(force_refresh=True). No change needed; the thread can be resolved.
 
 ```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-This provider now has two ways to read smart playlist rules: this `_smart_playlist_rules` and the existing `_get_smart_playlist_rules` in `__init__.py`. Could both use one of them, so they can't drift apart?
+I checked this one against the only caller. `_update_playlist_metadata` in `controllers/metadata/enrichment.py` passes in the library playlist, applies any returned metadata to it, and then stores that whole playlist with `update_item_in_library(..., overwrite=True)`, so the in-place cover is saved. No change is needed here and the thread can be resolved. (https://github.com/music-assistant/server/pull/6901/files)
 ```
 
-3. **minor**, [music_assistant/providers/playlist_metadata/ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/music_assistant/providers/playlist_metadata/ai.py#L901): Many private methods have multi-line docstrings with :param: lists (ai.py _backing_off, _failed, _record_failure, _reserve, _record, _throttle_delay, _available, _check_paused, _blocked_for, _fit_title, _touch, _build_prompt; openai helpers _download, _read_limited; hass _fetch_image; openai _configured_models; playlist_metadata _config_entries). Per the project style, private-method docstrings should be one line.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Small style point: the project keeps private-method docstrings to a single line without `:param:` lists. Many of the new private helpers here (`_backing_off`, `_record_failure`, `_reserve`, `_download`, `_read_limited`, `_fetch_image` and others) have full Sphinx blocks that could be shortened to one line.
-```
-
-4. **minor**, [music_assistant/providers/playlist_metadata/ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/music_assistant/providers/playlist_metadata/ai.py#L184): Scope/KISS: ai.py is 1735 lines and bundles covers, AI descriptions, an optional text-engine visual concept, a multi-style preview, outage-vs-failure backoff with separate counters, Retry-After handling and a title-overlay renderer. The descriptions (off by default) and the concept engine are separable features and could be follow-up PRs, which would make this much easier to review and maintain. Maintainer decision.
+2. **minor** (Copilot), [tests/providers/openai_compatible/test_provider.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/tests/providers/openai_compatible/test_provider.py#L1046): Copilot (Medium, on afccae4): the `_json_response` read mock switches between body and b"" on each call. Assessed as not a real issue: the switching is on purpose (the inline comment says so), because some tests reuse one mock response for several requests, and `_read_limited` reads each response until b"" once. It can't hide a bug in the current code.
 
 ```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-This is a lot of machinery for one PR: `ai.py` alone is about 1700 lines. AI descriptions are off by default and the text-engine visual concept is optional, so would you be open to moving those two into a follow-up PR? That would keep this one focused on covers.
+The switching in `_json_response` is on purpose: some tests reuse one fake response for several requests, and `_read_limited` reads each response once until it gets `b""`. A mock that returned the body only once would break those tests without catching anything new. No change needed here. (https://github.com/music-assistant/server/pull/6901/files)
 ```
 
-5. **minor**, [tests/providers/playlist_metadata/test_ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/tests/providers/playlist_metadata/test_ai.py#L1452): Comment describes history ('no style (anymore)') rather than the current code; test passes 'type_cutout' as an unknown style.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-This comment describes history ("anymore") rather than what the test checks. Something like `# an unknown style is skipped, so only Bold and Gouache are generated` reads better without the backstory.
-```
-
-6. **minor**, [tests/providers/playlist_metadata/test_ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/tests/providers/playlist_metadata/test_ai.py#L143): Test name and docstring refer to 'the cronicle script' / 'the original prompt', which means nothing to other readers of the repo.
+3. **minor** (Claude), [music_assistant/providers/playlist_metadata/ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/music_assistant/providers/playlist_metadata/ai.py#L1720): `_get_font` in ai.py copies the existing `_get_font` in playlist_metadata/__init__.py line for line (same font paths and fallback). Keep one copy, for example by importing it from .ai in __init__.py, which already imports from .ai.
 
 ```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-The "cronicle script" in this test name refers to something outside the repo, so it won't mean anything to other contributors. Maybe rename it to something like `test_bold_prompt_with_engine_drawn_title`.
+`_get_font` in `ai.py` is a copy of the `_get_font` that already exists in `playlist_metadata/__init__.py`, with the same font paths and fallback. Could you keep only one? `__init__.py` already imports from `.ai`, so it can import the helper from there and drop its own copy. (https://github.com/music-assistant/server/pull/6901/files)
 ```
 
-7. **minor**, [tests/providers/playlist_metadata/test_ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/tests/providers/playlist_metadata/test_ai.py#L1): 2026-line test file that drives much of its coverage through private state (_ai._pending, _paused_until, _wakeup, _generation, _record_failure, _file_name) and polls real time in _settle (up to 10s, covers rendered in threads). It is thorough and CI passes, but it is tightly coupled to ai.py internals and mirrors the size/complexity of the feature itself.
+4. **minor** (Claude), [tests/providers/playlist_metadata/test_ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/tests/providers/playlist_metadata/test_ai.py#L143): Test name `test_bold_prompt_matches_the_cronicle_script` (docstring: 'reproduces the original prompt') points at the author's private Cronicle script, which means nothing in this repo.
 
 ```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-The coverage here is thorough, but many tests reach into private worker state (`_pending`, `_paused_until`, `_wakeup`, `_generation`), so any refactor of `ai.py` will break them. Where you can, assert through public behaviour (the playlist's metadata and engine call counts), as most tests here already do.
+`test_bold_prompt_matches_the_cronicle_script` refers to a script that isn't part of this repo, so future readers won't know what it means. A name like `test_bold_prompt_is_built_from_the_preset` would say what the test checks. (https://github.com/music-assistant/server/pull/6901/files)
+```
+
+5. **minor** (Claude), [music_assistant/providers/playlist_metadata/ai.py](https://github.com/music-assistant/server/blob/afccae4a2887a51d87c45e0014ad8ad51e8cf242/music_assistant/providers/playlist_metadata/ai.py#L1293): Many private methods carry multi-line docstrings with :param: lists, and some describe internals, e.g. `_record` ('recorded before anything is awaited, so a check ... happen as one step'), `_backing_off`, `_failed`, `_record_failure`, `_reserve`, `_throttle_delay`, `_available`, `_process`, plus `_download`/`_read_limited` in openai_compatible/helpers.py and `_fetch_image` in hass. The house style asks for one-line docstrings on private methods, with internals in inline comments.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Several private methods in `ai.py`, such as `_record`, `_backing_off`, `_failed` and `_reserve`, have multi-line docstrings with `:param:` lists, and some explain how they work inside. The project style keeps docstrings on private methods to one line and puts details about internals in inline comments where they are needed. Trimming these would make the new module read more like the rest of the codebase. (https://github.com/music-assistant/server/pull/6901/files)
 ```
 
 **Suggested fix**
@@ -148,21 +230,438 @@ The coverage here is thorough, but many tests reach into private worker state (`
 -def _get_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
 -    """Return a TrueType font at the given size, falling back to Pillow's built-in."""
 -    font_search_paths = [
--        ...
+-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+-        "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+-        "/System/Library/Fonts/Helvetica.ttc",
+-        "/Library/Fonts/Arial Bold.ttf",
+-        "/Windows/Fonts/arialbd.ttf",
 -    ]
--    ...
+-    for path in font_search_paths:
+-        if Path(path).exists():
+-            try:
+-                return ImageFont.truetype(path, size)
+-            except OSError:
+-                pass
+-    try:
+-        return ImageFont.load_default(size=size)
+-    except TypeError:
 -        return ImageFont.load_default()
-
+--- a/tests/providers/playlist_metadata/test_ai.py
++++ b/tests/providers/playlist_metadata/test_ai.py
+@@
+-async def test_bold_prompt_matches_the_cronicle_script(
++async def test_bold_prompt_is_built_from_the_preset(
 ```
 
 **Prompt for a new Claude Code session**
 
 ```
-Repo music-assistant/server, PR #6901 (branch ryanmac8:feature/ai-artwork-provider-862, head afccae4). Make these small cleanups in music_assistant/providers/playlist_metadata: (1) ai.py:1720 `_get_font` is a verbatim copy of `_get_font` in __init__.py:1077. Delete the copy in __init__.py and import it from .ai (`from .ai import PREVIEW_KEYS, AIArtwork, _get_font`), because __init__ already imports from .ai and a reverse import would be circular. (2) Shorten the docstrings of private methods/functions to one line, without :param: lists, as the server CLAUDE.md asks. These are in ai.py (_backing_off, _failed, _record_failure, _reserve, _record, _throttle_delay, _available, _check_paused, _blocked_for, _fit_title, _touch, _build_prompt), openai_compatible/helpers.py (_download, _read_limited), hass/__init__.py (_fetch_image), openai_compatible/__init__.py (_configured_models) and playlist_metadata/__init__.py (_config_entries). Keep the meaning, and don't change behaviour. Test with: pytest tests/providers/playlist_metadata tests/providers/hass tests/providers/openai_compatible -n auto, then pre-commit run --all-files.
+Repository: music-assistant/server, PR #6901 (branch feature/ai-artwork-provider-862 on the fork ryanmac8/server, base dev). Title: "Add AI generated covers and descriptions to the Playlist Metadata provider".
 
-Also, in tests/providers/playlist_metadata/test_ai.py: (1) rename test_bold_prompt_matches_the_cronicle_script (line ~143) to test_bold_prompt_with_engine_drawn_title; (2) at line ~1452 replace the comment '"type_cutout" is no style (anymore), ...' with '# an unknown style is skipped, so only Bold and Gouache are generated'. Optionally, where a test asserts on private worker state (_pending, _paused_until, _wakeup, _generation), prefer asserting on playlist metadata and engine call counts. Verify with: pytest tests/providers/playlist_metadata -n auto --dist loadfile && pre-commit run --all-files.
+Two small cleanups, no behaviour change:
+1. `music_assistant/providers/playlist_metadata/ai.py` adds a `_get_font(size)` helper that is a line-for-line copy of the existing `_get_font` in `music_assistant/providers/playlist_metadata/__init__.py` (same font paths, same fallback). Keep only one copy. Because `__init__.py` already imports from `.ai`, keep the helper in `ai.py`, delete the copy in `__init__.py`, and import it there (`from .ai import PREVIEW_KEYS, AIArtwork, _get_font`). Check that no import cycle is introduced and that every `_get_font` call site in `__init__.py` still resolves. If you prefer, rename it to a public `get_font` instead.
+2. In `tests/providers/playlist_metadata/test_ai.py`, rename `test_bold_prompt_matches_the_cronicle_script` to something that does not point at a private script, for example `test_bold_prompt_is_built_from_the_preset`, and update its docstring ("reproduces the original prompt") to match.
+
+Test it: `pytest tests/providers/playlist_metadata -q`, then `pre-commit run --all-files`. Do not push or comment on GitHub without the developer's explicit consent.
 ```
 
+</details>
+
+
+<details><summary>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` · almost ready · waiting for author</summary>
+
+**Author:** szsolt · **Head:** `70e4cdee` · **CI:** green (lint, pytest 1-3/3, test, provider-scope all success; auto-merge/backport jobs skipped. mergeable_state=blocked (no approving review yet).) · **Attention since:** n/a
+
+**Summary**
+
+Rescoped as Marvin asked on 2026-10-20: the PR now only adds a 'Similar artists' Autoplay mode; the whole-albums logic and schema bump are gone. When the queue runs low it picks the first similar artist of the last track's artist with no track in the queue and queues it through MediaResolver.get_artist_tracks, so the existing artist selection and order settings apply, with disliked tracks left out and pin=False origins as when playing an artist. The code is small, follows the existing autoplay patterns, has focused tests and a docs PR (music-assistant.io#1123). No migration is needed (just a new select option value) and there are no usage-policy concerns. Copilot's 2 [CRITICAL] findings on the head are really minor and easy to fix, but they still trip the critical gate. Merges cleanly; 1 commit behind dev; CI green.
+
+**Next move:** Author: answer/fix the two fresh Copilot findings (move seed guard below the dispatch, use compare_artist); then Marvin re-reviews the rescoped PR.
+
+**Copilot:** Copilot review of 2026-10-21T05:21Z on 70e4cdee: 2 open [CRITICAL] findings (name-only artist filtering; enqueue-seed guard blocks the new mode). Both valid in substance but minor in impact: neither is a regression and both are easy fixes. Because they are tagged [CRITICAL], the critical-gate workflow may move the PR back to draft until they are resolved or a maintainer adds override-critical. Author has not replied yet.
+
+**Questions for maintainers**
+
+- Copilot tagged both findings [CRITICAL], but they look minor (not regressions). Should a maintainer add override-critical, or should the author fix them first (both are ~2-line changes)?
+
+**Review** (Claude: 0 critical, 0 problem, 1 minor)
+
+1. **minor** (Copilot), [music_assistant/controllers/player_queues/queue_loader.py](https://github.com/music-assistant/server/blob/70e4cdeea0be03f0f45d9d2b21bfb6579873dcec/music_assistant/controllers/player_queues/queue_loader.py#L686): Copilot [CRITICAL] 'Allow similar-artists dispatch without enqueue seeds': valid but minor. The empty enqueued_media_items guard returns before the SIMILAR_ARTISTS dispatch, so a queue started from a genre or browse folder (GENRE/BrowseFolder are not recorded as seeds) gets nothing, though this mode only needs the last queued track. The same guard already blocks every existing mode in that case, so this is not a regression; easy to fix by moving the guard below the dispatch.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+The seed guard in `_fill_autoplay_music_tracks` returns before the similar artists dispatch, so a queue started from a genre or a browse folder never gets a similar artist, even though this mode only needs the queue's last track. The other modes behave the same today, so it's not a regression, but moving the guard below the `SIMILAR_ARTISTS` branch is a two-line fix. A test with `enqueued_media_items=[]` would cover it. https://github.com/music-assistant/server/pull/6940/files
+```
+
+2. **minor** (Copilot), [music_assistant/controllers/player_queues/autoplay.py](https://github.com/music-assistant/server/blob/70e4cdeea0be03f0f45d9d2b21bfb6579873dcec/music_assistant/controllers/player_queues/autoplay.py#L177): Copilot [CRITICAL] 'Compare queued artists by identity, not name alone': overstated. Name matching is a reasonable cross-provider check (provider IDs differ anyway), and same-name distinct artists or renamed credits are rare; worst case an already-queued artist is played again or one is skipped. Still, the codebase has compare_artist (helpers/compare.py, already used to dedupe library similar artists) which checks IDs and MB/Discogs ids before names, so using it is cheap and consistent.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Queued artists are filtered by casefolded name only. `compare_artist` in `helpers/compare.py` (already used to dedupe the library similar artists) checks IDs and external IDs before falling back to the name, so it would also catch spellings like "Beyoncé" vs "Beyonce". It's a small swap and keeps this consistent with the rest of the artist code. https://github.com/music-assistant/server/pull/6940/files
+```
+
+3. **minor** (Claude), [music_assistant/controllers/player_queues/config.py](https://github.com/music-assistant/server/blob/70e4cdeea0be03f0f45d9d2b21bfb6579873dcec/music_assistant/controllers/player_queues/config.py#L380): The 'similar artists' option is greyed out unless a MUSIC provider has SIMILAR_ARTISTS, but similar_artists() for a library artist falls back to metadata providers (lastfm_recommendations supports SIMILAR_ARTISTS). A local-files user with Last.fm recommendations cannot pick the mode even though it would work. This copies the existing similar-tracks gating (whose disabled reason even says 'music or metadata provider'), so it can be a follow-up.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+The new option is only enabled when a music provider supports `SIMILAR_ARTISTS`, but a library artist's similar artists also fall back to metadata providers such as Last.fm recommendations. So a user with only local files plus Last.fm can't choose this mode, although it would work for them. This mirrors the existing similar-tracks check, so fine as a follow-up; `mass.get_providers_supporting_feature` would cover both. https://github.com/music-assistant/server/pull/6940/files
+```
+
+**Suggested fix**
+
+```diff
+--- a/music_assistant/controllers/player_queues/queue_loader.py
++++ b/music_assistant/controllers/player_queues/queue_loader.py
+@@ async def _fill_autoplay_music_tracks(self, queue_id: str) -> None:
+         queue_data = self._queue_data[queue_id]
+-        if not queue_data.enqueued_media_items:
+-            # the music refill needs what the user enqueued as its seed
+-            return
+         mode = self._autoplay.resolve_mode(queue_id)
+         self.logger.debug(
+             "Filling autoplay tracks (mode: %s) for queue %s", mode.value, queue.display_name
+         )
+         if mode == AutoplayMode.SIMILAR_ARTISTS:
+             await self._fill_autoplay_similar_artist(queue_id)
+             return
++        if not queue_data.enqueued_media_items:
++            # the music refill needs what the user enqueued as its seed
++            return
+--- a/music_assistant/controllers/player_queues/autoplay.py
++++ b/music_assistant/controllers/player_queues/autoplay.py
+@@ async def get_similar_artists(self, queue: PlayerQueue) -> list[Artist]:
+-        queued = {item.name.casefold() for track in tracks for item in track.artists}
++        queued = [item for track in tracks for item in track.artists]
+         similar = await self.mass.music.artists.similar_artists(
+             artist.item_id, artist.provider, limit=0
+         )
+-        return [item for item in similar if item.name.casefold() not in queued]
++        return [
++            item for item in similar if not any(compare_artist(item, other) for other in queued)
++        ]
+```
+(plus `from music_assistant.helpers.compare import compare_artist` in autoplay.py)
+
+**Prompt for a new Claude Code session**
+
+```
+Repo: music-assistant/server (clone at /home/user/server), PR #6940 'Add a similar artists Autoplay mode' by szsolt, head branch szsolt/server:autoplay-whole-albums, base dev. Two small follow-ups from review, both in music_assistant/controllers/player_queues/:
+1) queue_loader.py `_fill_autoplay_music_tracks`: the `if not queue_data.enqueued_media_items: return` guard runs before the SIMILAR_ARTISTS dispatch, so a queue started from a genre or a browse folder (not recorded as enqueue seeds) never gets a similar artist although this mode only needs the queue's last track. Move the guard below the `if mode == AutoplayMode.SIMILAR_ARTISTS:` dispatch (keep its comment). Add a test in tests/controllers/player_queues/test_autoplay_similar_artists.py where `enqueued_media_items=[]` and assert `loader.load` is still awaited.
+2) autoplay.py `get_similar_artists`: replace the casefolded-name set with `compare_artist` from music_assistant/helpers/compare.py (the same helper get_library_artist_similar_artists uses to dedupe), i.e. keep a similar artist only if `not any(compare_artist(item, queued) for queued in queued_artists)`. Existing tests should still pass; optionally add one where the queued artist and the similar artist share an MB id but differ in spelling.
+Follow /home/user/server/CLAUDE.md (Sphinx docstrings, private methods at the bottom, minimal comments). Test with `pytest tests/controllers/player_queues/test_autoplay_similar_artists.py tests/controllers/player_queues/test_config_entries.py` and run `pre-commit run --all-files`. Do not push or comment on GitHub without the developer's consent.
+```
+
+</details>
+
+
+<details><summary>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev` · almost ready · waiting for author</summary>
+
+**Author:** drawsmcgraw · **Head:** `4bb2edc0` · **CI:** green (All check runs on 4bb2edc succeeded (Verify, test, pytest, lint, provider-scope, changes, init, Apply); the rest skipped. Merges cleanly into dev (16 commits behind, none touch pandora).) · **Attention since:** n/a
+
+**Summary**
+
+Adds FAVORITE_TRACKS_EDIT to Pandora: like/dislike sends addFeedback using the trackToken of the fragment that last served the track, and clear deletes the kept feedback ids (persistent cache, per station). It also throttles every Pandora request (4/s) and removes all close() calls outside unload(), at OzGav's request. Concurrency is serialised with a lock, an unrateable track logs a warning, and a FEEDBACK_DOES_NOT_EXIST answer drops the id. There are extensive tests and CI is green. No migration is needed (new cache category only) and there is no usage-policy concern, since throttling was added and no audio URLs are exposed. Remaining items: the valid Copilot problem (SOCKS session leak on failed init, an easy fix) and minor comment/docstring verbosity. OzGav's CHANGES_REQUESTED review (on 3e92d69) is still formally open, though every point in it appears addressed.
+
+**Next move:** Author wraps the initial _authenticate() in handle_async_init with close-on-failure; then OzGav re-reviews and clears his changes-requested review.
+
+**Copilot:** Latest review (2026-10-21T05:22Z, on 4bb2edc) has one open [PROBLEM], which is valid: with a SOCKS proxy a failed initial login now leaks the provider's own ClientSession, because the PR removed the close() calls from _authenticate and unload() never runs for a provider that failed to load. Failed loads are retried indefinitely, so each retry leaks another session. It also has a 'previously missed' [PROBLEM] about `except Exception` in _clear_feedback. That one is weak: the handler re-raises the first failure after trying the remaining deletes, and the KeyError it cites cannot happen because every kept entry is written by _remember_feedback with a feedbackId. Narrowing it is optional. All earlier Copilot findings (wrong station token, clear leaving feedback, throttling, serialize, SOCKS close on missing feedback, stationless entries) are marked resolved and the code bears that out.
+
+**Questions for maintainers**
+
+- OzGav's CHANGES_REQUESTED review (2026-10-20, on 3e92d69) is still formally open. Its points (warn instead of error for unplayed tracks, forget feedback Pandora no longer has, serialise ratings, user-facing title) all look addressed in later commits, and the title was renamed. Only OzGav can clear it, so he needs to re-review. chrisuthe is currently the requested reviewer.
+
+**Review** (Claude: 0 critical, 0 problem, 2 minor)
+
+1. **problem** (Copilot), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L174): With a SOCKS proxy, a failed initial _authenticate() leaves the provider-owned ClientSession open: the PR removed close() from _authenticate, and mass only registers (and later unloads) a provider after handle_async_init succeeds. Failed loads are retried indefinitely, leaking one session per retry. Valid.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Agree with Copilot here: now that `_authenticate()` no longer closes the session, a failed first login behind a SOCKS proxy leaves that session open. `unload()` never runs for a provider whose `handle_async_init()` raised, and failed loads are retried, so each retry leaks another session. Could you wrap the `_authenticate()` call in `handle_async_init()` with `try/except Exception: await self.close(); raise`, plus a small test for it? See https://github.com/music-assistant/server/pull/7068/files (provider.py line 174).
+```
+
+2. **minor** (Copilot), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L724): Copilot asks to narrow `except Exception` in _clear_feedback. The error is not swallowed (first failure is re-raised after the other deletes are tried) and the KeyError path Copilot cites cannot occur. Optional tidy-up, not blocking.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Optional: the `except Exception` in `_clear_feedback` could catch only what `_api_request` raises (e.g. `ProviderUnavailableError`, `InvalidDataError`, `LoginFailed`). The current code re-raises the first failure, so nothing is lost, and this is not blocking. See https://github.com/music-assistant/server/pull/7068/files (provider.py line 724).
+```
+
+3. **minor** (Claude), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L346): Many new comments are long multi-line explanations where one or two lines would do (set_favorite lines 346-369, _find_rated_track, the throttle comment in _api_request, constants.py API_RATE_LIMIT and CACHE_CATEGORY_FEEDBACK). The repo's CLAUDE.md asks for comments only on complex blocks.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Small style point: several new comments run to four or five lines, for example in `set_favorite`, `_find_rated_track` and the rate-limit constants. Our guideline keeps comments short and only on non-obvious blocks, so could you trim these to a line or two each? See https://github.com/music-assistant/server/pull/7068/files (provider.py around line 346).
+```
+
+4. **minor** (Claude), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L657): Private methods _remember_feedback (657) and _clear_feedback (689) carry multi-line docstrings with :param: lists; the review standard keeps private-method docstrings to one line.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Nit: `_remember_feedback` and `_clear_feedback` are private but have multi-line docstrings with `:param:` lists. For private helpers we keep the docstring to one line. See https://github.com/music-assistant/server/pull/7068/files (provider.py lines 657 and 689).
+```
+
+**Suggested fix**
+
+```diff
+--- a/music_assistant/providers/pandora/provider.py
++++ b/music_assistant/providers/pandora/provider.py
+@@ async def handle_async_init(self) -> None:
+         else:
+             self.http_session = self.mass.http_session
+-        await self._authenticate(username, password)
++        try:
++            await self._authenticate(username, password)
++        except Exception:
++            # unload() never runs for a provider that failed to load
++            await self.close()
++            raise
+```
+
+**Prompt for a new Claude Code session**
+
+```
+Repo music-assistant/server, PR #7068 (branch drawsmcgraw:pandora-track-feedback, base dev). In music_assistant/providers/pandora/provider.py, handle_async_init() creates its own aiohttp ClientSession when a SOCKS proxy is configured (self._socks_proxy = True) and then calls self._authenticate(). The PR removed every close() call from _authenticate, so if this first login fails the session is never closed: mass only registers a provider (and later calls unload()) after handle_async_init succeeds, and failed loads are retried, leaking one session each time. Fix: wrap the _authenticate(username, password) call at the end of handle_async_init in `try: ... except Exception: await self.close(); raise` with a one-line comment. Keep runtime re-authentication (inside _api_request) unchanged, so the session stays open there. Add a test in tests/providers/pandora/test_favorite.py (or a new test file) next to test_a_failed_login_leaves_the_socks_proxy_session_open: build the provider with _real_provider, patch get_csrf_token and get_setup_value/config so handle_async_init takes the SOCKS branch with a _ProxySession whose login answers 403, assert handle_async_init raises LoginFailed and session.closed is True. Run `pytest tests/providers/pandora` and `pre-commit run --all-files`. Do not push or comment on GitHub without the developer's consent.
+```
+
+</details>
+
+
+<details><summary>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` · almost ready · needs maintainer attention</summary>
+
+**Author:** mnestrud · **Head:** `3073fb3a` · **CI:** green (lint, pytest 1-3, test, provider-scope all pass. Two earlier 'Verify' (PR Checks) failures came before the PR body was edited and were superseded by a passing run at 01:53Z. mergeable_state=blocked on) · **Attention since:** 2026-10-21T01:53:35Z
+
+**Summary**
+
+Fixes transfer_queue with auto_play starting the item at the target's old position instead of the source's. The PR calls play_index with the source position (0 for radio), falling back to resume() for an ended queue or a missing current item. It also copies the source's ended flag and clock to the target, so a later resume() reads the source's state. The change is small and focused. It adds 8 new tests, edits no existing tests, has no migration or usage-policy impact and follows CLAUDE.md docstring style. I read the whole diff and the surrounding resume/play_index/load/update_items/_resync_position code in the merged tree. CI is green and the branch merges cleanly. Copilot's single finding is valid but narrow (see the copilot section), and the fix is one line.
+
+**Next move:** Maintainer: decide whether to ask the author for the one-line guard fix on source_current_item (Copilot finding), then approve and merge. Also decide whether to backport (stable needs a hand-resolved test-file conflict).
+
+**Copilot:** One finding on the head commit (05:20Z), labelled CRITICAL. The logic is correct: transfer_queue never resets the target's index_in_buffer, so if the source's current item is missing from its items, update_items() -> _resync_position() moves the target onto a replacement item. The new guard accepts that item and play_index starts it at the missing item's source_resume_pos. Before this PR, resume() started the replacement at 0, so this is a small regression the PR introduces. The path is narrow, though. index_in_buffer is not persisted, so the source must have been restored after a restart, had its parked current item deleted, then been transferred with explicit auto_play to a target that has played since the restart. The consequence is that one track starts at an offset, not a crash. I rate it minor, not critical, but the fix is one line (guard on the captured source_current_item).
+
+**Review** (Claude: 0 critical, 0 problem, 0 minor)
+
+1. **minor** (Copilot), [music_assistant/controllers/player_queues/controller.py](https://github.com/music-assistant/server/blob/3073fb3ab7221a36b62c509c99e9749f4177528c/music_assistant/controllers/player_queues/controller.py#L1344): Copilot's finding is valid but narrow (Copilot calls it CRITICAL). The guard checks target_queue.current_item after load(). When the source's current item is missing from its items and the target still has index_in_buffer set, _resync_position() has already swapped in a replacement item. That item is then started at the missing item's source_resume_pos instead of 0, where resume() started it before this PR. It needs a source restored after a restart, with its parked current item deleted, transferred with auto_play to a target that has played since the restart. Fix: guard on the captured source_current_item.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Copilot's point on [controller.py L1344](https://github.com/music-assistant/server/pull/7123/files) holds up: if the source's current item is no longer in its items and the target still has `index_in_buffer` set, `load()` resyncs the target onto a replacement item, and this guard then starts that item at the missing item's `source_resume_pos`. It's a narrow path, but it's a small regression against the old `resume()` behaviour (which started the replacement at 0). Could you check the captured `source_current_item` instead of `target_queue.current_item`, so that case falls back to `resume()`? A test where `index_by_id` returns `None` for the source item while the target has a different current item would cover it.
+```
+
+**Suggested fix**
+
+```diff
+--- a/music_assistant/controllers/player_queues/controller.py
++++ b/music_assistant/controllers/player_queues/controller.py
+@@ -1341,13 +1341,15 @@
+         if (
+             auto_play
+             and not target_queue.ended
+-            and (current_item := target_queue.current_item)
+-            and self.index_by_id(target_queue_id, current_item.queue_item_id) is not None
++            and source_current_item is not None
++            and self.index_by_id(target_queue_id, source_current_item.queue_item_id) is not None
+         ):
+             # the target's player can still report the media it played before, which resume()
+             # would read as this item's position: start the item where the source was instead
+-            position = 0 if current_item.media_type == MediaType.RADIO else source_resume_pos
+-            await self.play_index(target_queue_id, current_item.queue_item_id, position)
++            position = 0 if source_current_item.media_type == MediaType.RADIO else source_resume_pos
++            await self.play_index(
++                target_queue_id, source_current_item.queue_item_id, position
++            )
+         elif auto_play:
+             await self.resume(target_queue_id)
+```
+
+**Prompt for a new Claude Code session**
+
+```
+Repository music-assistant/server, PR #7123 (branch fix/transfer-resume-position from mnestrud's fork, base dev). In music_assistant/controllers/player_queues/controller.py, at the end of transfer_queue(), the new auto_play guard reads target_queue.current_item after load(). If the source's current item is missing from the transferred items and the target still has index_in_buffer set, update_items() -> _resync_position() has already replaced target_queue.current_item with the item at current_index. The guard then starts that replacement at the missing item's source_resume_pos. Fix it by guarding on the captured local source_current_item instead: require source_current_item is not None and self.index_by_id(target_queue_id, source_current_item.queue_item_id) is not None, and use source_current_item for the radio check and the play_index call. Otherwise fall through to resume(). Add a test in tests/controllers/player_queues/test_transfer_queue.py using the existing _playing_transfer helper: make index_by_id return None for the source item, set the target's current_item to a different QueueItem (simulating the resync), call transfer_queue(..., auto_play=True), and assert resume was awaited and play_index was not. Run `pytest tests/controllers/player_queues/test_transfer_queue.py` and `pre-commit run --all-files`. Keep the change minimal and follow the repo CLAUDE.md (Sphinx docstrings, no comments describing what changed).
+```
+
+</details>
+
+
+<details><summary>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` · almost ready · waiting for author</summary>
+
+**Author:** OzGav · **Head:** `3440df3a` · **CI:** green (All checks pass on 3440df3a: lint, pytest 1-3, CodeQL, codecov patch and project, CodSpeed. GitHub mergeable_state is 'blocked', meaning it still needs an approving review.) · **Attention since:** n/a
+
+**Summary**
+
+When a same-name artist already holds a different id on the same streaming provider and neither side has an MBID, the PR looks up each side's MBID by its provider URL and rejects the match only when MusicBrainz names different artists. If the lookup fails or MusicBrainz is disabled, it falls back to the old name match. It also adds a log_once helper for a 'please link this on MusicBrainz' INFO hint, and 18 focused tests. The earlier import conflict in artists.py is resolved, the PR merges cleanly, and CI is green. Copilot's finding is valid. _confirm_library_candidate writes the MBID onto the incoming item when it rejects a candidate, but _get_library_item_by_match keeps scanning with that item. A later same-name library artist without an MBID (for example a local-file or other-provider one) is then accepted on name and stores the wrong MBID. No migration is needed, and there are no usage-policy concerns.
+
+**Next move:** Author: stop mutating item.mbid in _confirm_library_candidate (or apply it only on insert), add a regression test, then re-review.
+
+**Copilot:** Copilot review at 05:20Z on 3440df3a (earlier attempts hit the quota limit). It has 1 open high-severity finding: the MBID found for a rejected candidate is set on the incoming item and can carry over to a later same-name candidate, which then stores it. I checked it and it is valid, but it is a problem rather than a critical.
+
+**Questions for maintainers**
+
+- The previous state key 'server#7124' does not exist in /home/user/pr-triage/state.json (the lookup returned null), so this review was done without the earlier findings. Check whether the state was saved under a different key.
+- Tests were not run locally because the sandbox only has Python 3.11 and the project needs 3.14+. The review relies on CI, which is green.
+
+**Review** (Claude: 0 critical, 0 problem, 1 minor)
+
+1. **problem** (Copilot), [music_assistant/controllers/music/media/artists.py](https://github.com/music-assistant/server/blob/3440df3a55bf6b6e568e9661724cdb1bb866bda3/music_assistant/controllers/music/media/artists.py#L1973): Copilot rated this high/critical; I rate it a problem. When _confirm_library_candidate rejects a candidate it sets item.mbid, and the name-candidate loop in base._get_library_item_by_match keeps using the same item. A later same-name library artist with no MBID and no same-provider id conflict passes compare_artist (an MBID on only one side falls back to name) and is accepted, and _update_library_item then saves the rejected artist's MBID onto it. It is plausible for anyone with two library artists of the same name, such as one from local files, one from another provider, or the extra one this PR itself creates. The lookup is cached for 30 days, so the stated reason for the mutation (skipping a second lookup) costs almost nothing to drop.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+I think Copilot's point here is real. Once a candidate is rejected, `item.mbid` stays set while `_get_library_item_by_match` moves on to the next same-name candidate. A John Williams from local files or another provider with no MBID is then accepted on name, and `_update_library_item` saves the guitarist's MBID onto it. URL lookups are cached by `get_data`, so the simplest fix is to drop the `item.mbid = item_mbid` assignment, or to apply the MBID only in `_add_library_item`, and to add a regression test with a rejected candidate followed by an unrelated same-name one. https://github.com/music-assistant/server/pull/7124/files (artists.py, around line 1973)
+```
+
+2. **minor** (Claude), [music_assistant/controllers/music/media/artists.py](https://github.com/music-assistant/server/blob/3440df3a55bf6b6e568e9661724cdb1bb866bda3/music_assistant/controllers/music/media/artists.py#L1987): Under the triage style rules, private-method docstrings should be one line. _same_provider_other_ids and _mbid_by_mapping have multi-line docstrings with :param: lists, and the _confirm_library_candidate override has a second paragraph. The base class's _confirm_library_candidate does use :param:, so the existing code is inconsistent too. This is a style nit only.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Small style nit: the new private helpers `_same_provider_other_ids` and `_mbid_by_mapping` have multi-line docstrings with `:param:` lists. For private methods we usually keep the docstring to one line. Not blocking at all. https://github.com/music-assistant/server/pull/7124/files
+```
+
+**Suggested fix**
+
+```diff
+--- a/music_assistant/controllers/music/media/artists.py
++++ b/music_assistant/controllers/music/media/artists.py
+@@ _confirm_library_candidate @@
+             is not False
+         ):
+             return True
+-        # only a rejected artist keeps the id: it becomes its own library artist with it, and
+-        # the match repeated under the add lock needs no second lookup for it
+-        item.mbid = item_mbid
+         return False
+--- a/tests/controllers/music/test_artists_same_name.py
++++ b/tests/controllers/music/test_artists_same_name.py
+@@ test_artists_musicbrainz_tells_apart_are_kept_apart @@
+-    assert guitarist.mbid == GUITARIST_MBID
++    assert guitarist.mbid is None
+@@ test_track_credit_musicbrainz_tells_apart_is_kept_apart @@
+-    assert credit.mbid == GUITARIST_MBID
++    assert credit.mbid is None
++
++
++async def test_rejected_mbid_does_not_leak_to_next_candidate(music_mass: MusicAssistant) -> None:
++    """A later same-name candidate accepted on name does not get the rejected artist's MBID."""
++    await _add_composer(music_mass)
++    other = await music_mass.music.artists.add_item_to_library(
++        _artist("John Williams/artist.nfo", "filesystem_1", "filesystem_local")
++    )
++    mbids = {_url(COMPOSER_ID): COMPOSER_MBID, _url(GUITARIST_ID): GUITARIST_MBID}
++    with _harness(music_mass, mbids):
++        await music_mass.music.artists.add_item_to_library(_artist(GUITARIST_ID))
++    assert (await music_mass.music.artists.get_library_item(other.item_id)).mbid != GUITARIST_MBID
+```
+
+**Prompt for a new Claude Code session**
+
+```
+Repo music-assistant/server, PR #7124 (branch claude/upbeat-babbage-z0of77, base dev). In music_assistant/controllers/music/media/artists.py, ArtistsController._confirm_library_candidate sets item.mbid = item_mbid when it rejects a same-name candidate. base._get_library_item_by_match keeps scanning name candidates with that same item, so a later same-name library artist with no MBID and no same-provider id conflict (e.g. a local-file or other-provider 'John Williams') is accepted on name and _update_library_item then persists the rejected artist's MBID onto it. Fix: stop mutating item in _confirm_library_candidate (delete the assignment and its two-line comment; MusicBrainz URL lookups are cached 30 days in api_client.get_data, so repeating them in the second scan under _db_add_lock costs nothing). If keeping the MBID on a newly inserted artist matters, instead remember it in a dict keyed by (provider_instance, item_id) and apply it only in ArtistsController._add_library_item. Update tests/controllers/music/test_artists_same_name.py: the two tests that assert the MBID is set on the item, and add a regression where the library holds the Deezer composer plus a same-name filesystem artist without MBID, then adding the Deezer guitarist must not give the filesystem artist the guitarist MBID. Run pytest tests/controllers/music/test_artists_same_name.py and pre-commit run --all-files.
+```
+
+</details>
+
+
+<details><summary>[server#7130 Read Kodi artist NFO tags case-insensitively and import type, style, mood and life span](https://github.com/music-assistant/server/pull/7130) `M` `behind dev` · ready to merge · needs maintainer attention</summary>
+
+**Author:** OzGav · **Head:** `d55f2615` · **CI:** green (lint, pytest, test, CodeQL, codecov, provider-scope all pass. Two 'Verify' runs from the PR Checks workflow (pull_request_target) failed at 04:34 and 04:37 on title/description checks. A later Verify ) · **Attention since:** 2026-10-21T04:34:01Z
+
+**Summary**
+
+Lowercases NFO tag and attribute names through an xmltodict postprocessor, so Kodi's camelCase <musicBrainzArtistID>/<musicBrainzAlbumID>/<musicBrainzReleaseGroupID> are no longer dropped. It also imports artist <style>, <mood>, <type> and born/formed/died/disbanded into existing MediaItemMetadata fields (style, mood, artist_entity_type, life_span). The new fields are added to _ARTIST_NFO_FIELDS, so the scalar check for folder identity covers them; style and mood may be lists. There is no schema, config or stored-data change, so no migration is needed, and there is nothing that touches the usage policy. Tests extend the existing artist NFO test without weakening it and add a case-insensitivity test and a life span test. The whole diff was read. It merges cleanly onto dev, and CI tests and lint are green. Neither Copilot finding blocks; one is a maintainer question about whether NFO or MusicBrainz should win for life span.
+
+**Next move:** Maintainer: decide whether NFO life span should win over MusicBrainz (Copilot #1), then approve and merge (re-run the stale PR Checks 'Verify' if it blocks).
+
+**Copilot:** Copilot reviewed d55f261 at 2026-10-21T05:20:20Z and recommended changes, with 2 findings marked high. (1) An NFO that only has a partial life span blocks MusicBrainz enrichment from filling in the missing parts. This is valid, but it follows from MediaItemMetadata.update keeping the first non-None value. It only affects artists added to the library for the first time, so I rate it minor and a precedence question for a maintainer. (2) The regex accepts impossible dates such as 2023-02-29 or 1958-13. That is technically true but unrealistic for Kodi-written NFOs, and the damage is limited to a bad date string, so it is minor. An earlier Copilot review at 04:34 ran out of quota and does not count.
+
+**Questions for maintainers**
+
+- Precedence: should a partial or year-only life span from artist.nfo (for example a <born>1958</born> from Kodi's TheAudioDB scraper) block MusicBrainz's full date for newly added artists? That loses the birthday/death 'Artist Events' recommendation, which needs a full YYYY-MM-DD. Merging per member would need a change to MediaItemMetadata.update in music-assistant/models or to enrichment, which is outside this PR's scope.
+
+**Review** (Claude: 0 critical, 0 problem, 0 minor)
+
+1. **minor** (Copilot), [music_assistant/providers/filesystem_local/parsers.py](https://github.com/music-assistant/server/blob/d55f26151b98ba9582cf022329792cc0c8bbb8cb/music_assistant/providers/filesystem_local/parsers.py#L92): This is valid but narrow. A partial NFO life span (born only, or year only) is set before MusicBrainz enrichment. Because MediaItemMetadata.update only fills fields that are None, the more precise MB life span never fills in the gaps. It affects newly added artists only, since existing library artists keep their MB life span. The cost is lost precision and missed 'Artist Events' recommendations, which need a full date. Fixing it properly means merging per member in models or enrichment, not in this PR. Maintainer question.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+About Copilot's life span point: if an artist.nfo has only a partial life span (for example `<born>1958</born>` from Kodi's TheAudioDB scraper), it is set before MusicBrainz runs. `MediaItemMetadata.update` then never fills in MB's full date or death date. This only affects artists added for the first time, but they drop out of the 'Artist Events' recommendations, which need a full date. Are we fine with the NFO winning here, or should we only take the NFO life span when it is complete? See https://github.com/music-assistant/server/pull/7130/files#diff-parsers.py (parsers.py L92).
+```
+
+2. **minor** (Copilot), [music_assistant/providers/filesystem_local/parsers.py](https://github.com/music-assistant/server/blob/d55f26151b98ba9582cf022329792cc0c8bbb8cb/music_assistant/providers/filesystem_local/parsers.py#L98): This is technically true: the regex accepts 2023-02-29, 1958-13 and 0000-00-00. Kodi and other NFO writers don't produce such dates in normal use, and the only effect is a wrong date string. The recommendations code compares MM-DD to real calendar days, so a bad date simply never matches. It does not block. A date.fromisoformat check would be cheap if the author wants one.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Copilot's note about impossible dates (such as `2023-02-29` or `1958-13`) passing `_ISO_PARTIAL_DATE` is technically right. Kodi doesn't write those, though, and the worst outcome is a wrong date string. We don't consider it blocking. If you want to tighten it anyway, checking the full YYYY-MM-DD form with `date.fromisoformat` would be enough. See https://github.com/music-assistant/server/pull/7130/files (parsers.py L98).
+```
+
+</details>
+
+
+<details><summary>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `waiting for Copilot` `behind main` · almost ready · needs maintainer attention</summary>
+
+**Author:** NasaGeek · **Head:** `b08d457c` · **CI:** green (Verify, Lint, Test (4 shards), Build and Test and Lint all pass on b08d457. auto-approve was skipped.) · **Attention since:** 2026-10-21T04:57:19Z
+
+**Summary**
+
+Artists are now exempt from name-based dedupe in CommandCenter and MediaSearch, so same-named artists show as separate results. Library and provider copies of the same artist are still merged by provider mapping in useProgressiveSearch. In the second commit, MediaSearch (party guest search and music quiz) now shows a provider icon on each row, which answers stvncode's review comment about telling rows apart. This matches what CommandCenter already does. Tests cover both components, and the quiz tests only gained a ProviderIcon mock. CI is green and the PR merges cleanly into main. The remaining findings are minor: a stale comment, a <div> inside <button> with new scoped CSS, and duplicated dedupe logic.
+
+**Next move:** Maintainer (stvncode) checks that the provider-icon follow-up resolves his comment and merges. The minor findings are optional.
+
+**Copilot:** Copilot's only review (ccr-overview, 'Approval recommended', 0 findings) covers 8f53d99, the first commit. The provider-icon commit b08d457 was force-pushed later and Copilot has not reviewed it.
+
+**Questions for maintainers**
+
+- The PR body has a single image labeled 'Before/After', and a later comment shows only the after state of the provider icons. frontend CLAUDE.md requires both before and after screenshots. Is that enough, or should we ask for a separate before screenshot?
+
+**Review** (Claude: 0 critical, 0 problem, 3 minor)
+
+1. **minor** (Claude), [src/components/MediaSearch.vue](https://github.com/music-assistant/frontend/blob/b08d457c4080015e5cff1e965554113ab31ead24/src/components/MediaSearch.vue#L231): The comment above dedupeKey still says 'The results show no provider information', but this PR now adds a provider icon to every row, so the stated reason for collapsing is out of date.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+The comment above `dedupeKey` still says the results show no provider information. Since rows now show a provider icon, that is no longer true. Could you reword it so it explains why tracks and albums are still collapsed by name? https://github.com/music-assistant/frontend/pull/2999/files
+```
+
+2. **minor** (Claude), [src/components/MediaSearch.vue](https://github.com/music-assistant/frontend/blob/b08d457c4080015e5cff1e965554113ab31ead24/src/components/MediaSearch.vue#L65): The new provider-icon wrapper is a <div> inside a <button>, and a button allows only phrasing content. It is also styled through a new scoped CSS class, where the CLAUDE.md rule is Tailwind first. CommandCenter uses `flex shrink-0 items-center` for the same thing.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Small one: the provider-icon wrapper is a `<div>` inside a `<button>`, which is not valid HTML. A `<span class="flex shrink-0 items-center justify-center">` would fix that. It would also replace the new `.media-search-result-provider` scoped CSS, since our guidelines prefer Tailwind utilities. https://github.com/music-assistant/frontend/pull/2999/files
+```
+
+3. **minor** (Claude), [src/components/CommandCenter.vue](https://github.com/music-assistant/frontend/blob/b08d457c4080015e5cff1e965554113ab31ead24/src/components/CommandCenter.vue#L594): NAME_DEDUPE_EXEMPT_TYPES and dedupeKey are now defined identically in CommandCenter.vue and MediaSearch.vue, apart from the version suffix. The duplication was there before this PR, but CLAUDE.md asks for pure functions in src/helpers/ with a colocated test. This is optional and could be a follow-up.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+`NAME_DEDUPE_EXEMPT_TYPES` and `dedupeKey` are now copied into both CommandCenter and MediaSearch. The duplication was already there, so this is not blocking. A shared helper in `src/helpers/` with a small test would keep the two searches from drifting apart, and that could be a follow-up. https://github.com/music-assistant/frontend/pull/2999/files
+```
 
 </details>
 
@@ -304,113 +803,6 @@ No findings. **Question for a maintainer:** is a certifi calendar-version bump f
 </details>
 
 
-<details><summary>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `M` `merge conflict` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
-
-**Author:** OzGav · **Head:** `08e443fe` · **CI:** green · **Attention since:** 2026-10-21T02:31Z · **Merge conflict:** `music_assistant/controllers/music/media/artists.py` (imports)
-
-**Summary**
-
-Adds a MusicBrainz URL check in ArtistsController._confirm_library_candidate. A name match is rejected when the library artist already holds another id of the same streaming provider and MusicBrainz maps the two ids to different artists. It also logs a once-per-id INFO hint when the MB link is missing. The logic is sound: lookups go through the cached (30d), throttled MB client and skip when the client is rate-limited; errors fall back to the old merge; there are no DB or config changes, so no migration is needed. 18 focused new tests. CI lint/test green. The only blocker is an import-only merge conflict with dev (#7121 added a `visible_items` import), and Copilot could not review because of the quota. Findings are 3 minor style points.
-
-**Next move:** OzGav merges dev into the branch (keep both import sets); then a maintainer reviews. Copilot needs to be requested again once quota allows.
-
-**Copilot:** The only Copilot review on the head is a quota notice, so there is no real review.
-
-**Claude review** (0 critical, 0 problem, 3 minor)
-
-1. **minor**, [music_assistant/helpers/logging.py](https://github.com/music-assistant/server/blob/08e443fef4049325d123695208e47e0b7a72f2b6/music_assistant/helpers/logging.py#L99): New generic log_once helper (plus a _logged_hints set on the controller) has a single caller. A local set check in _log_missing_musicbrainz_link would be simpler (KISS). This is optional.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-`log_once` is a new shared helper with only one caller. A plain `if key in self._logged_hints: return` inside `_log_missing_musicbrainz_link` would do the same with less surface. This is optional.
-```
-
-2. **minor**, [music_assistant/controllers/music/media/artists.py](https://github.com/music-assistant/server/blob/08e443fef4049325d123695208e47e0b7a72f2b6/music_assistant/controllers/music/media/artists.py#L1980): Private-method docstrings carry :param: lists (_same_provider_other_ids, _mbid_by_mapping) or multiple lines (_confirm_library_candidate, which also explains internals). The triage standard asks for one-line docstrings on private methods, although base.py's private hooks already use :param: lists.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Small style point: the new private helpers (`_same_provider_other_ids`, `_mbid_by_mapping`) have full `:param:` docstrings. A one-line summary is enough for private methods.
-```
-
-3. **minor**, [music_assistant/controllers/music/media/artists.py](https://github.com/music-assistant/server/blob/08e443fef4049325d123695208e47e0b7a72f2b6/music_assistant/controllers/music/media/artists.py#L1965): The two-line comment before `item.mbid = item_mbid` is hard to parse. It could be one line, e.g. 'keep the found mbid so the new library artist gets it and the locked re-match skips the lookup'.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The comment above `item.mbid = item_mbid` is hard to follow. Maybe one line like "keep the mbid so the new library artist gets it and the re-match under the add lock skips the lookup".
-```
-
-**Suggested fix**
-
-```diff
-Resolve the conflict in music_assistant/controllers/music/media/artists.py by keeping both import sets:
-```diff
- from music_assistant.helpers.json import serialize_to_json
--<<<<<<< HEAD
--from music_assistant.helpers.provider_access import visible_items
--=======
--from music_assistant.helpers.logging import log_once
--from music_assistant.helpers.uri import apple_storefront_from_url, canonical_provider_url
-->>>>>>> triage-7124
-+from music_assistant.helpers.logging import log_once
-+from music_assistant.helpers.provider_access import visible_items
-+from music_assistant.helpers.uri import apple_storefront_from_url, canonical_provider_url
-```
-(The `get_current_user` import from dev merges in automatically.)
-```
-
-**Prompt for a new Claude Code session**
-
-```
-In the music-assistant/server repo, check out the branch of PR #7124 ('Keep same-name artists on one streaming provider apart via MusicBrainz', head branch claude/upbeat-babbage-z0of77, base dev). Merge origin/dev into it. The only conflict is in the import block of music_assistant/controllers/music/media/artists.py: keep both sides, i.e. `from music_assistant.helpers.logging import log_once`, `from music_assistant.helpers.provider_access import visible_items` and `from music_assistant.helpers.uri import apple_storefront_from_url, canonical_provider_url`, in sorted order. Optionally also shorten the two-line comment above `item.mbid = item_mbid` in `_confirm_library_candidate` to one line. Then run `pytest tests/controllers/music/test_artists_same_name.py tests/controllers/music -n auto --dist loadfile` and `pre-commit run --all-files`, and commit the merge. Do not post anything on GitHub.
-```
-
-
-</details>
-
-<details><summary>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `S` `waiting for Copilot` `behind dev` · almost ready · needs maintainer attention</summary>
-
-**Author:** mnestrud · **CI:** green · **Head:** `3073fb3` · **Attention since:** 2026-10-21T02:31Z
-
-Fixes support#6834. `transfer_queue(auto_play=True)` now calls `play_index(target, current_item, source_resume_pos)` so the target starts at the source's position; radio starts at 0; an ended queue still goes via `resume()`. The source's `ended` flag and clock are copied to the target. Real change is +18/-2 in player_queues/controller.py, plus 187 lines of tests. Merges cleanly onto dev (3 behind). No human or Copilot review yet.
-
-**Claude review** (0 critical, 0 problem, 2 minor)
-
-1. Minor (KISS): two mechanisms for the same thing. The state carry-over alone may already make `resume()` use `source_resume_pos`; the new `play_index` branch repeats `resume()`'s radio-to-0 rule and drops its fade-in-after-idle.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Thanks for the fix! Since `transfer_queue` now carries the source's elapsed time over to the target, is the extra `play_index` branch still needed, or does `resume()` already do the right thing? It would be nicer to keep one mechanism (note `resume()` also does the fade-in after idle).
-```
-[controller.py:1328](https://github.com/music-assistant/server/pull/7123/files)
-
-2. Minor: `_playing_transfer` test helper has a multi-line docstring listing params; a private helper should have a one-line docstring.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Minor: could you cut the `_playing_transfer` docstring down to one line? Private helpers don't need parameter lists.
-```
-[test_transfer_queue.py:308](https://github.com/music-assistant/server/pull/7123/files)
-
-**Suggested fix:**
-```diff
--    """Build a playing transfer ... :param ..."""
-+    """Build a transfer where the target is already playing."""
-```
-
-```markdown
-Repo: music-assistant/server, PR #7123 (author mnestrud). In music_assistant/controllers/player_queues/controller.py (~line 1328) check whether the `play_index` branch in `transfer_queue` is redundant given the elapsed_time/ended carry-over; keep one mechanism. Shorten the `_playing_transfer` docstring in tests/controllers/player_queues/test_transfer_queue.py. Test with `pytest tests/controllers/player_queues -n auto --dist loadfile` and `pre-commit run --all-files`.
-```
-
-</details>
-
 <details><summary>[server#7117 Pausing Spotify on the Soloist engine from the Spotify app no longer skips the track](https://github.com/music-assistant/server/pull/7117) `M` `behind dev` · ready to merge · needs maintainer attention</summary>
 
 **Author:** MarvinSchenkel · **CI:** green (lint, test, pytest) · **Head:** `9faf9c4` · **Attention since:** 2026-10-20T22:33Z
@@ -432,49 +824,6 @@ Minor: if the pause lands while the engine is `buffering`, `_engine_playing` is 
 
 </details>
 
-
-<details><summary>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
-
-**Author:** mnestrud · **CI:** green · **Head:** `7414c90` · **Attention since:** 2026-10-20T19:43Z
-
-Sonos provider only (player.py, 5 test files, aiosonos 0.1.14 to 0.1.15, which exists on PyPI). Adds hand-over of a moved group's queue to the new coordinator, release of the queue on session eviction, waiting for announcement clips to finish, and canSkip/canSkipToPrevious handling. Merges cleanly onto dev, not behind. Copilot last reviewed ac8c4567, not the head; my request was probably not accepted.
-
-**Claude review** (0 critical, 1 problem, 3 minor)
-
-1. Problem (KISS): about 350 added lines of player.py state machine (`_evicted_cloud_queue`, `_flow_queue_id`, `_queue_session_id`, hand-over tasks, grace timers) plus a racing `asyncio.wait` in `play_announcement`. Hard to verify without hardware; a maintainer should confirm the scope is wanted in one PR.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The coordinator-move, session-eviction and announcement changes add a lot of new state to `SonosPlayer` in one PR. Could the announcement-clip wait and the canSkip change be split from the hand-over logic, so each can be reviewed and tested on real hardware separately?
-```
-[player.py](https://github.com/music-assistant/server/pull/6779/files)
-
-2. Minor: existing tests in `test_player.py` were edited (the `canSkip`/`canSkipBack` expectations were removed or changed) to match the new `can_next_previous` rule (either direction instead of both). That is an intended behavior change, but worth a maintainer's look.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-`test_player.py` changes the existing assertion that skipping is only offered when the speaker allows both directions. Please confirm the new "either direction" rule is intended, since it changes what an existing test covered.
-```
-[test_player.py](https://github.com/music-assistant/server/pull/6779/files)
-
-3. Minor: private-method docstrings are long with `:param:` lists (`_hand_over_moved_group`, `_wait_for_moved_group`, `_settle_failed_load`, `_release_evicted_queue`, `_bind_loaded_session`, `_active_service`, `_plays_queue`); the project style is a one-line docstring for private methods.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Small style point: the private helpers added here have multi-line docstrings with parameter lists. Private methods only need a one-line docstring.
-```
-[player.py](https://github.com/music-assistant/server/pull/6779/files)
-
-4. Minor: several comments are 3-4 lines and some explain what happened rather than the current code.
-
-**Copilot review:** none on the current head (last review on ac8c4567).
-
-**Suggested next step:** wait for Copilot on the head, then a Sonos maintainer decides on the split. No diff suggested.
-
-</details>
 
 
 <details><summary>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` · almost ready · needs maintainer attention</summary>
@@ -518,33 +867,6 @@ One-line veto in `_identifiers_match`: differing AIRPLAY_IDs on both players now
 **Claude review:** 0 critical, 0 problems, 0 minor. Bugfix but no `backport-to-stable` label; a maintainer decides whether to backport.
 
 **Next move:** a maintainer merges (it is behind dev by 2 commits).
-
-</details>
-
-<details><summary>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
-
-**Author:** drawsmcgraw · **CI:** green · **Head:** `4bb2edc` · **Attention since:** 2026-10-20T17:30Z (marked ready for review)
-
-Pandora thumbs up/down on favorite/dislike, with throttling and a feedback lock. Since the last review the author removed every `close()` call from `_api_request`, `_authenticate` and `_fetch_fragment` (only `unload()` closes the SOCKS session), kept stationless feedback entries, and added tests for each. That resolves the earlier SOCKS problem. Merges cleanly, 75 behind dev. OzGav's CHANGES_REQUESTED on 3e92d69 is still formally open. No migration needed.
-
-**Copilot:** no review on the current head yet (requested this run). Its earlier CRITICAL is fixed in the code.
-
-**Claude review** (0 critical, 0 problems, 1 minor)
-
-1. Minor, [`pandora/provider.py` `set_favorite` and `_find_rated_track`](https://github.com/music-assistant/server/pull/7068/files): comments of 4-5 lines, longer than the code they explain.
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-A few comments are much longer than the code they explain, e.g. the blocks in `set_favorite` about the lock and the trackToken. Could you trim them to a line or two each?
-```
-
-**Suggested fix:** trim the long comments in `set_favorite` to one or two lines each (no behavior change).
-
-**Prompt for a new Claude Code session**
-```text
-In music-assistant/server, check out PR #7068 (pull/7068/head). In music_assistant/providers/pandora/provider.py, shorten the 4-5 line comments in set_favorite (the lock comment, the trackToken comment and the kept-feedback-id comment) to one or two lines each. No behavior change. Run `pytest tests/providers/pandora` and `pre-commit run --all-files`.
-```
 
 </details>
 
@@ -1234,25 +1556,6 @@ Lets an application register extra routes on the CLI web server. Whole diff read
 
 The extra_routes docstring is quite long and goes into how aiohttp's router works. Could you cut it down to what a caller needs: {path: handler}, passed at construction, needs cli_port_json, and the handlers must do their own auth? The rest is aiohttp behavior.
 ````
-
-</details>
-
-<details><summary>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
-
-**Author:** szsolt · **Head:** `70e4cdee` · **CI:** green · **Attention since:** 2026-10-21T02:49Z · **Mergeable:** clean
-
-**Summary**
-
-Force-pushed and rescoped as Marvin asked: the whole-albums / same-artist / Auto-fallback logic is gone, and the PR now only adds a 'Similar artists' Autoplay mode. When the queue runs low it picks the first similar artist (of the last track's artist, library copy preferred) with no track in the queue yet, and enqueues it through MediaResolver.get_artist_tracks with origin_for(artist, pin=False), the same path as playing an artist, so the #6690 artist settings decide which tracks and in what order. Disliked tracks are dropped, a failing artist falls through to the next one (at most SIMILAR_ITEMS_LIMIT=25), and the option is disabled when no provider has SIMILAR_ARTISTS. The 4 minors from the previous review were all in code that has now been removed. Adding a new enum value needs no migration. Tests are new, no existing test was changed, and CI (lint, test) is green. Copilot has not reviewed the new head yet, and Marvin may want to confirm that the rescope matches what he asked for.
-
-**Next move:** MarvinSchenkel confirms the rescoped PR matches what he asked for (he asked the author to drop the whole-albums scope); then it can merge once Copilot has seen the new head.
-
-**Copilot:** The only Copilot review covers the old head (2e7d0f5, no open issues). My request for the new head 70e4cde was sent but did not show up on the timeline; look again next run.
-
-**Claude review** (0 critical, 0 problem, 0 minor)
-
-No findings.
-
 
 </details>
 
