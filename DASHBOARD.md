@@ -2,47 +2,104 @@
 
 ## Run summary
 
-**Run:** 2026-10-21T08:31:44Z (incremental, 1 hour after the previous run)
-- **Newly needs maintainer attention:** server#7134 (MarvinSchenkel, S, ready to merge): Endless Mix seeded by a dynamic radio station; a maintainer other than the author needs to approve and merge. It is not eligible for auto-approval (touches `controllers/player_queues/`).
-- **Dropped (merged):** client#319, server#7100 and server#7130 were merged since the last run.
-- **SLA:** 🔴 breaches (>7 days): aioslimproto#558 (20d), frontend#2146 (85d), frontend#2539 (13d), frontend#2617 (11d), frontend#2809 (22d), frontend#2942 (11d), frontend#2943 (11d), server#6767 (13d), server#6882 (8d). 🟡 (5-7 days): aioslimproto#580 (5d), aioslimproto#581 (5d), frontend#2944 (5d), server#3611 (7d), server#6959 (7d).
+**Run:** 2026-10-21T09:32:16Z (incremental, 1 hour after the previous run)
+- **Newly needs maintainer attention:** server#6940 (szsolt, L, almost ready): back out of draft with the enqueue-seed fix; a maintainer needs to resolve the Copilot name-filter thread (or add `override-critical`) and approve. No Copilot review on the new head (see failures).
+- **Moved to waiting for author:** server#7081 (martinbuergi): MarvinSchenkel's 08:51Z review asks for a `queue_item_id` on `party/skip`; downgraded from ready to merge to almost ready.
+- **Dropped (merged):** server#6767 (09:13Z) and server#7134 (08:37Z). server#7124 went back to draft.
+- **SLA:** 🔴 breaches (>7 days): aioslimproto#558 (20d), frontend#2146 (85d), frontend#2539 (13d), frontend#2617 (11d), frontend#2809 (22d), frontend#2942 (11d), frontend#2943 (11d), server#6882 (8d). 🟡 (5-7 days): aioslimproto#580 (5d), aioslimproto#581 (5d), frontend#2944 (5d), server#3611 (7d), server#6959 (7d).
 - **Auto-approved this run:** none. server#6882 is still approved and needs a maintainer to queue.
-- **Reporter replies and 7-day test reminders:** nothing new since the last run. Still open from earlier: support#6739 question on frontend#3004 unanswered; drafts server#7115 (profLewis) and server#6912 (bdeprez) have reporter activity. No 7-day test reminders.
-- **Reviewed this run:** server#7134 (new, no findings), server#7101 (new head daa80fb adds #7100, patch-identical to dev), frontend#2999 (Copilot now reviewed b08d457: 1 low-severity scoped-CSS finding, same as my minor finding; stays almost ready). Drafts server#7132 (new), #7124, #7079, #6940 and frontend#2526 not reviewed.
-- **Failures / caveats:** the Copilot request for server#7101's new head was not accepted (empty reviewer list, no timeline event); server#3611 still has no Copilot review on its head (request already made for that head, not repeated). Carried over: server#7101 CI never ran and 6 backported tests fail on stable. Tests were not run locally (no Python 3.14 env).
+- **Reporter replies and 7-day test reminders:** nothing new since the last run (support#6739 question on frontend#3004 still unanswered; drafts server#7115 and server#6912 have older reporter activity). No 7-day test reminders.
+- **Reviewed this run:** server#6940 and server#7081. Drafts server#7132 (new), #7124, #7079, #6918 and frontend#2526 not reviewed.
+- **Failures / caveats:** the Copilot request for server#6940's head 8fe7fdf was not accepted (empty reviewer list, no timeline event). Carried over: server#3611 has no Copilot review on its head; server#7101 CI never ran and 6 backported tests fail on stable. Tests were not run locally (no Python 3.14 env).
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` (reporter confirmed the fix)<br>[server#7134 Fix Endless Mix not playing when seeded by a radio station](https://github.com/music-assistant/server/pull/7134) `S` `behind dev`<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head 94e5101 adds #7117 and #7131; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
-| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `draft` `behind dev`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `draft` `behind dev`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev`<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev`<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `draft` `behind dev` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict` | - |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head 94e5101 adds #7117 and #7131; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `waiting for Copilot` `behind dev` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
+| **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `draft` `behind dev`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev`<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `draft` `behind dev`<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `draft` `behind dev`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
 - [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and, after testing, posted logs showing the problem still happens on the skill-service add-on 1.3.7-beta.2 (support#6828, 2026-10-21T00:18Z).
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft`: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- Still in draft (not reviewed): server#7009 BookOrbit, server#7132, server#7124, server#7079, server#6940, frontend#2526.
+- Still in draft (not reviewed): server#7009 BookOrbit, server#7132, server#7124, server#7079, server#6918, frontend#2526.
 
 ## Details per PR
 
-<details><summary>[server#7134 Fix Endless Mix not playing when seeded by a radio station](https://github.com/music-assistant/server/pull/7134) `S` `behind dev` · ready to merge · needs maintainer attention</summary>
+<details><summary>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `waiting for Copilot` `behind dev` · almost ready · needs maintainer attention</summary>
 
-**Author:** MarvinSchenkel · **Head:** `afc9ab81` · **CI:** green (lint, pytest 1-3/3, CodeQL, provider-scope, codecov all pass) · **Attention since:** 2026-10-21T07:45:27Z
+**Author:** szsolt · **Head:** `8fe7fdf7` · **CI:** green (lint, test, pytest 1-3/3) · **Attention since:** 2026-10-21T09:04:57Z
 
 **Summary**
 
-Since #7021 Apple Music stations are dynamic radio items, and `get_tracks_for_playback` returned an empty list for them, so an Endless Mix seeded by a station had no base tracks. A dynamic radio now resolves to the playable tracks of its next batch through `radio.dynamic_tracks`; finite and live radios are unchanged.
-Whole diff read (+27/-11, 2 files), merges cleanly into dev (3 commits behind), no migration and no usage-policy concerns. The only callers are the Endless Mix seed path and the managed pool's finite-source fetch; dynamic sources use `get_dynamic_source_tracks` and are unaffected. The changed existing test only drops the dynamic-radio assertion, which is replaced by a new regression test for exactly that case, so it does not hide a regression.
-Not auto-approved: the diff touches `controllers/player_queues/`, not a single provider directory.
+Rescoped as Marvin asked: the PR only adds a 'Similar artists' Autoplay mode that queues a similar artist through the existing artist resolver (351 lines, about 235 of them new tests). The enqueue-seed guard is now below the dispatch, with a test. The name-only artist filter was kept on purpose; library and provider copies have different IDs, so that is reasonable. Merges cleanly into dev (2 commits behind), no migration needed. The critical gate moved it to draft at 05:35Z and the author marked it ready at 09:04Z.
 
-**Next move:** A maintainer other than MarvinSchenkel approves and merges.
+**Next move:** A maintainer resolves the Copilot name-filter thread (or adds `override-critical`) and approves. Copilot has no review on this head; Bot-MArley's request at 09:34Z was not accepted (empty reviewer list, no timeline event), so it is retried only after the next push.
 
-**Review** (Claude: 0 critical, 0 problem, 0 minor)
+**Copilot:** last review on 70e4cdee (2 [CRITICAL]); none on 8fe7fdf7.
 
-No findings.
+**Review** (Claude: 0 critical, 0 problem, 1 minor)
 
-**Copilot:** review on afc9ab8 (07:47Z) is "Approval recommended, no open issues".
+1. **minor**, [config.py:380](https://github.com/music-assistant/server/blob/8fe7fdf72cee696b16fa1f4e585d6a85c1a16bd0/music_assistant/controllers/player_queues/config.py#L380): the option is enabled only when a music provider has `SIMILAR_ARTISTS`, but library artists fall back to metadata providers such as Last.fm Recommendations, so a local-files plus Last.fm setup sees it greyed out. The existing `similar` option has the same gap, so it could be a follow-up.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+The option is disabled unless a music provider has `SIMILAR_ARTISTS`, but library artists fall back to metadata providers such as Last.fm Recommendations. A local-files plus Last.fm setup would work with this mode but sees it greyed out. Could the check also look at `self.mass.get_providers(ProviderType.METADATA)`? The disabled-reason text would need a matching update. https://github.com/music-assistant/server/pull/6940
+```
+
+**Suggested fix (optional)**
+
+```diff
+--- a/music_assistant/controllers/player_queues/config.py
++++ b/music_assistant/controllers/player_queues/config.py
+@@ def _autoplay_entries(
+     similar_artists_available = any(
+         ProviderFeature.SIMILAR_ARTISTS in provider.supported_features
+-        for provider in mass.music.providers
++        for provider in (*mass.music.providers, *mass.get_providers(ProviderType.METADATA))
+     )
+```
+
+```
+In /home/user/server, check out PR #6940 (music-assistant/server, branch from pull/6940/head). In music_assistant/controllers/player_queues/config.py `_autoplay_entries`, make `similar_artists_available` also count metadata providers (mass.get_providers(ProviderType.METADATA)) with ProviderFeature.SIMILAR_ARTISTS, because library artists fall back to those in artists.similar_artists. Update the `similar_artists` disabled reason in controllers/player_queues/strings.json and music_assistant/translations/en.json to 'No music or metadata provider that can supply similar artists is currently available.' In tests/controllers/player_queues/test_config_entries.py set mass.get_providers = Mock(return_value=[]) in _mass() and add a case where only a metadata provider has SIMILAR_ARTISTS. Leave the existing `similar` option alone. Run pytest tests/controllers/player_queues and pre-commit run --all-files.
+```
+
+</details>
+
+<details><summary>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` · almost ready · waiting for author</summary>
+
+**Author:** martinbuergi · **Head:** `33c048aa` · **CI:** green · **Mergeable:** blocked (no approval yet)
+
+**Summary**
+
+Adds a 'Votes Required to Skip' setting (1-50, default 1) to the Party plugin; `party/skip` records one vote per guest and skips at the threshold. Well tested, no migration needed (new key, default keeps behaviour), merges cleanly into dev (3 commits behind). At 08:51Z MarvinSchenkel left a review (COMMENTED) asking for an optional `queue_item_id` on `party/skip`, so late votes for a song that is no longer playing are rejected instead of counting toward the next one. That is a realistic case with N>1 and covers the race Copilot raised.
+
+**Next move:** The author answers Marvin's request; then a maintainer approves.
+
+**Copilot** (on head: true, blocking: false): review on 33c048aa reports no open issues; the natural-track-end race was left to a maintainer.
+
+**Claude review** (0 critical, 0 problem, 2 minor)
+
+1. **minor**, [party/__init__.py:979](https://github.com/music-assistant/server/blob/33c048aa29a9d883f135f5a3a08389253a9acc35/music_assistant/providers/party/__init__.py#L979): the live tally is stored in the queue item's `extra_attributes`, so temporary vote state lands in the queue cache and needs the stale-tally cleanup on load, on every `QUEUE_UPDATED` and on unload.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Storing the live tally in the queue item's `extra_attributes` puts temporary vote state into the queue cache, which is why the stale-tally cleanup on load, `QUEUE_UPDATED` and unload is needed. Could the tally come back in the `party/skip` response or go out as an event instead, so nothing is persisted? Fine to leave for a follow-up. https://github.com/music-assistant/server/pull/7081
+```
+
+2. **minor**, [party/__init__.py:1112](https://github.com/music-assistant/server/blob/33c048aa29a9d883f135f5a3a08389253a9acc35/music_assistant/providers/party/__init__.py#L1112): private helpers `_get_voter_id`, `_get_playing_item`, `_on_queue_updated`, `_remove_stale_skip_tally` have multi-line docstrings with `:param:` lists, some explaining internals.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Small style nit: the new private helpers (`_get_voter_id`, `_get_playing_item`, `_on_queue_updated`, `_remove_stale_skip_tally`) have multi-line docstrings with param lists. We keep private-method docstrings to one line, so could you shorten them and move the why into a short inline comment where it's needed? https://github.com/music-assistant/server/pull/7081
+```
 
 </details>
 
@@ -287,97 +344,6 @@ Test it: `pytest tests/providers/playlist_metadata -q`, then `pre-commit run --a
 </details>
 
 
-<details><summary>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` `draft` · almost ready · waiting for author</summary>
-
-**Author:** szsolt · **Head:** `70e4cdee` · **CI:** green (lint, pytest 1-3/3, test, provider-scope all success; auto-merge/backport jobs skipped. mergeable_state=blocked (no approving review yet).) · **Attention since:** n/a
-
-**Summary**
-
-Rescoped as Marvin asked on 2026-10-20: the PR now only adds a 'Similar artists' Autoplay mode; the whole-albums logic and schema bump are gone. When the queue runs low it picks the first similar artist of the last track's artist with no track in the queue and queues it through MediaResolver.get_artist_tracks, so the existing artist selection and order settings apply, with disliked tracks left out and pin=False origins as when playing an artist. The code is small, follows the existing autoplay patterns, has focused tests and a docs PR (music-assistant.io#1123). No migration is needed (just a new select option value) and there are no usage-policy concerns. Copilot's 2 [CRITICAL] findings on the head are really minor and easy to fix, but they still trip the critical gate. Merges cleanly; 1 commit behind dev; CI green.
-
-**Next move:** Author: answer/fix the two fresh Copilot findings (move seed guard below the dispatch, use compare_artist); then Marvin re-reviews the rescoped PR.
-
-**Copilot:** Copilot review of 2026-10-21T05:21Z on 70e4cdee: 2 open [CRITICAL] findings (name-only artist filtering; enqueue-seed guard blocks the new mode). Both valid in substance but minor in impact: neither is a regression and both are easy fixes. Because they are tagged [CRITICAL], the critical-gate workflow may move the PR back to draft until they are resolved or a maintainer adds override-critical. Author has not replied yet.
-
-**Questions for maintainers**
-
-- Copilot tagged both findings [CRITICAL], but they look minor (not regressions). Should a maintainer add override-critical, or should the author fix them first (both are ~2-line changes)?
-
-**Review** (Claude: 0 critical, 0 problem, 1 minor)
-
-1. **minor** (Copilot), [music_assistant/controllers/player_queues/queue_loader.py](https://github.com/music-assistant/server/blob/70e4cdeea0be03f0f45d9d2b21bfb6579873dcec/music_assistant/controllers/player_queues/queue_loader.py#L686): Copilot [CRITICAL] 'Allow similar-artists dispatch without enqueue seeds': valid but minor. The empty enqueued_media_items guard returns before the SIMILAR_ARTISTS dispatch, so a queue started from a genre or browse folder (GENRE/BrowseFolder are not recorded as seeds) gets nothing, though this mode only needs the last queued track. The same guard already blocks every existing mode in that case, so this is not a regression; easy to fix by moving the guard below the dispatch.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The seed guard in `_fill_autoplay_music_tracks` returns before the similar artists dispatch, so a queue started from a genre or a browse folder never gets a similar artist, even though this mode only needs the queue's last track. The other modes behave the same today, so it's not a regression, but moving the guard below the `SIMILAR_ARTISTS` branch is a two-line fix. A test with `enqueued_media_items=[]` would cover it. https://github.com/music-assistant/server/pull/6940/files
-```
-
-2. **minor** (Copilot), [music_assistant/controllers/player_queues/autoplay.py](https://github.com/music-assistant/server/blob/70e4cdeea0be03f0f45d9d2b21bfb6579873dcec/music_assistant/controllers/player_queues/autoplay.py#L177): Copilot [CRITICAL] 'Compare queued artists by identity, not name alone': overstated. Name matching is a reasonable cross-provider check (provider IDs differ anyway), and same-name distinct artists or renamed credits are rare; worst case an already-queued artist is played again or one is skipped. Still, the codebase has compare_artist (helpers/compare.py, already used to dedupe library similar artists) which checks IDs and MB/Discogs ids before names, so using it is cheap and consistent.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Queued artists are filtered by casefolded name only. `compare_artist` in `helpers/compare.py` (already used to dedupe the library similar artists) checks IDs and external IDs before falling back to the name, so it would also catch spellings like "Beyoncé" vs "Beyonce". It's a small swap and keeps this consistent with the rest of the artist code. https://github.com/music-assistant/server/pull/6940/files
-```
-
-3. **minor** (Claude), [music_assistant/controllers/player_queues/config.py](https://github.com/music-assistant/server/blob/70e4cdeea0be03f0f45d9d2b21bfb6579873dcec/music_assistant/controllers/player_queues/config.py#L380): The 'similar artists' option is greyed out unless a MUSIC provider has SIMILAR_ARTISTS, but similar_artists() for a library artist falls back to metadata providers (lastfm_recommendations supports SIMILAR_ARTISTS). A local-files user with Last.fm recommendations cannot pick the mode even though it would work. This copies the existing similar-tracks gating (whose disabled reason even says 'music or metadata provider'), so it can be a follow-up.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The new option is only enabled when a music provider supports `SIMILAR_ARTISTS`, but a library artist's similar artists also fall back to metadata providers such as Last.fm recommendations. So a user with only local files plus Last.fm can't choose this mode, although it would work for them. This mirrors the existing similar-tracks check, so fine as a follow-up; `mass.get_providers_supporting_feature` would cover both. https://github.com/music-assistant/server/pull/6940/files
-```
-
-**Suggested fix**
-
-```diff
---- a/music_assistant/controllers/player_queues/queue_loader.py
-+++ b/music_assistant/controllers/player_queues/queue_loader.py
-@@ async def _fill_autoplay_music_tracks(self, queue_id: str) -> None:
-         queue_data = self._queue_data[queue_id]
--        if not queue_data.enqueued_media_items:
--            # the music refill needs what the user enqueued as its seed
--            return
-         mode = self._autoplay.resolve_mode(queue_id)
-         self.logger.debug(
-             "Filling autoplay tracks (mode: %s) for queue %s", mode.value, queue.display_name
-         )
-         if mode == AutoplayMode.SIMILAR_ARTISTS:
-             await self._fill_autoplay_similar_artist(queue_id)
-             return
-+        if not queue_data.enqueued_media_items:
-+            # the music refill needs what the user enqueued as its seed
-+            return
---- a/music_assistant/controllers/player_queues/autoplay.py
-+++ b/music_assistant/controllers/player_queues/autoplay.py
-@@ async def get_similar_artists(self, queue: PlayerQueue) -> list[Artist]:
--        queued = {item.name.casefold() for track in tracks for item in track.artists}
-+        queued = [item for track in tracks for item in track.artists]
-         similar = await self.mass.music.artists.similar_artists(
-             artist.item_id, artist.provider, limit=0
-         )
--        return [item for item in similar if item.name.casefold() not in queued]
-+        return [
-+            item for item in similar if not any(compare_artist(item, other) for other in queued)
-+        ]
-```
-(plus `from music_assistant.helpers.compare import compare_artist` in autoplay.py)
-
-**Prompt for a new Claude Code session**
-
-```
-Repo: music-assistant/server (clone at /home/user/server), PR #6940 'Add a similar artists Autoplay mode' by szsolt, head branch szsolt/server:autoplay-whole-albums, base dev. Two small follow-ups from review, both in music_assistant/controllers/player_queues/:
-1) queue_loader.py `_fill_autoplay_music_tracks`: the `if not queue_data.enqueued_media_items: return` guard runs before the SIMILAR_ARTISTS dispatch, so a queue started from a genre or a browse folder (not recorded as enqueue seeds) never gets a similar artist although this mode only needs the queue's last track. Move the guard below the `if mode == AutoplayMode.SIMILAR_ARTISTS:` dispatch (keep its comment). Add a test in tests/controllers/player_queues/test_autoplay_similar_artists.py where `enqueued_media_items=[]` and assert `loader.load` is still awaited.
-2) autoplay.py `get_similar_artists`: replace the casefolded-name set with `compare_artist` from music_assistant/helpers/compare.py (the same helper get_library_artist_similar_artists uses to dedupe), i.e. keep a similar artist only if `not any(compare_artist(item, queued) for queued in queued_artists)`. Existing tests should still pass; optionally add one where the queued artist and the similar artist share an MB id but differ in spelling.
-Follow /home/user/server/CLAUDE.md (Sphinx docstrings, private methods at the bottom, minimal comments). Test with `pytest tests/controllers/player_queues/test_autoplay_similar_artists.py tests/controllers/player_queues/test_config_entries.py` and run `pre-commit run --all-files`. Do not push or comment on GitHub without the developer's consent.
-```
-
-</details>
-
 
 <details><summary>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev` · almost ready · waiting for author</summary>
 
@@ -517,7 +483,7 @@ Repository music-assistant/server, PR #7123 (branch fix/transfer-resume-position
 </details>
 
 
-<details><summary>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` · almost ready · waiting for author</summary>
+<details><summary>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `draft` `behind dev` · almost ready · waiting for author</summary>
 
 **Author:** OzGav · **Head:** `0f135881` · **CI:** green (lint, pytest 1-3, CodeQL, codecov, CodSpeed) · **Attention since:** n/a
 
@@ -1019,24 +985,6 @@ Nit: customImage.ts re-exports readFileAsBase64 from helpers/dspIR, so genre ima
 
 Just noting for the record: large uploads over remote access may still fail until the client-to-server chunking you mentioned lands. Fine to handle in the follow-up PR pair, the DSP IR upload has the same limitation today.
 ````
-
-</details>
-
-<details><summary>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d · ready to merge · needs maintainer attention</summary>
-
-**Author:** ryanmac8 · **CI:** green · **Mergeable:** blocked · **Head:** `c5dec46f` · **Attention since:** 2026-10-08T04:51:37Z
-
-**Summary**
-
-Adds a broad `except Exception` to the HA provider's `_hass_listener` so unexpected hass-client errors (e.g. the 1.3.1 heartbeat AttributeError) log a traceback and fall through to the existing 5s load_provider reconnect instead of leaving the provider permanently disconnected. Adds a regression test mirroring the existing BaseHassClientError reconnect test. Small, correct, CancelledError still propagates, startup path unaffected (_startup_complete gate). Copilot asked to narrow the catch to AttributeError; author's reasoning (callbacks are dispatched off-task, several unwrapped client/aiohttp errors exist, same retry cadence, traceback logged) holds up. Clean cherry-pick onto stable.
-
-**Next move:** No maintainer review yet; author answered Copilot's narrowing comment (2026-10-08T13:22Z), CI green, waiting on maintainer review/approval (mergeable_state blocked = needs approval).
-
-**Copilot** (on head: true, blocking: False): Two Copilot reviews on head c5dec46: (1) PROBLEM on the PR description (condense root cause, drop testing note/Claude attribution, untick full pytest) - the current body is concise, has no attribution, and the PR-checks bot accepts it, so this looks addressed; (2) PROBLEM/medium: narrow `except Exception` to the known AttributeError. Author replied with a reasoned rebuttal (MA callbacks run via call_soon/tasks so cannot reach this handler, hass-client/aiohttp leave several error types unwrapped, reuses the existing 5s retry, traceback logged, CancelledError not caught). I agree with the author; not blocking, but a maintainer may want to acknowledge the thread.
-
-**Claude review**
-
-No findings.
 
 </details>
 
@@ -1728,33 +1676,6 @@ Fix: cherry-pick 1ce4a04ad3 and add the import in tests/providers/spotify/test_a
 How to test: pytest tests/controllers/player_queues tests/providers/spotify (Python 3.14)
 Work on the PR branch, run the repo's lint/tests before pushing. Do not open a new PR.
 ```
-
-</details>
-
-<details><summary>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` · ready to merge · needs maintainer attention</summary>
-
-**Author:** martinbuergi · **CI:** green · **Mergeable:** blocked · **Head:** `33c048aa` · **Attention since:** 2026-10-19T08:22:18Z
-
-**Summary**
-
-Adds a 'Votes Required to Skip' setting (1-50, default 1) to the Party plugin. party/skip now records one vote per guest token for the current queue item, skips once the threshold is reached, and shows the tally on the item as extra_attributes['party_skip_votes'].
-The vote logic holds up: it checks player access, re-checks the target item under the player's playback lock (which is re-entrant, so next() does not deadlock), resets votes on track change via QUEUE_UPDATED, and cleans up stale tallies on load and unload. It has good test coverage, and the default keeps current behaviour, so no migration is needed.
-Findings are minor docstring style only. Open maintainer question: the author acknowledges a tiny race where a natural track end between the check and next() could skip the following song. Fixing it would need a conditional skip in the queue controller core, and the author offers to add one. Copilot flags the same point for a maintainer decision.
-
-**Next move:** The author fixed every Copilot finding and pushed 33c048a. Copilot is clean on head and no maintainer has reviewed yet. A maintainer needs to decide whether the remaining natural-track-end race is acceptable or needs a conditional skip in the queue controller.
-
-**Copilot** (on head: true, blocking: False): The latest Copilot review (33c048aa = head) reports no open issues. Every earlier CRITICAL/PROBLEM thread is resolved by the author's fixes: re-checking the queue under the lock, resetting votes on track change, the player access check, signalling items_changed when the tally is removed, the item-id target under the playback lock, and stale tally cleanup. Copilot marks the PR 'Needs a closer look' only because the acknowledged race with natural track transitions needs a maintainer's decision.
-
-**Claude review**
-
-- **minor**: Private-method docstrings too long ([music_assistant/providers/party/__init__.py:1112](https://github.com/music-assistant/server/blob/33c048aa29a9d883f135f5a3a08389253a9acc35/music_assistant/providers/party/__init__.py#L1112)). _get_voter_id, _get_playing_item, _on_queue_updated and _remove_stale_skip_tally have multi-line docstrings with :param: lists, and some explain internals (shared guest user and per-guest tokens, cache restore). Project style for private methods is a single-line docstring; move any needed explanation into a short inline comment.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Small style nit: the new private helpers (`_get_voter_id`, `_get_playing_item`, `_on_queue_updated`, `_remove_stale_skip_tally`) have multi-line docstrings with param lists. We keep private-method docstrings to one line, so could you shorten them and move the why (per-guest tokens, tallies restored from the cache) into a short inline comment where it's really needed?
-````
 
 </details>
 
