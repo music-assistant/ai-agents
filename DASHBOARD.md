@@ -2,29 +2,49 @@
 
 ## Run summary
 
-**Run:** 2026-10-21T07:32:02Z (incremental, 1 hour after the previous run)
-- **Newly needs maintainer attention:** nothing new. server#7124 (OzGav) has a new head that fixes the earlier mbid problem; it is back in review and waits for the author (Copilot: changes recommended).
-- **Moved to waiting for author:** server#7124 (almost ready, 1 verified problem: caching `None` MusicBrainz lookups; plus minor findings).
+**Run:** 2026-10-21T08:31:44Z (incremental, 1 hour after the previous run)
+- **Newly needs maintainer attention:** server#7134 (MarvinSchenkel, S, ready to merge): Endless Mix seeded by a dynamic radio station; a maintainer other than the author needs to approve and merge. It is not eligible for auto-approval (touches `controllers/player_queues/`).
+- **Dropped (merged):** client#319, server#7100 and server#7130 were merged since the last run.
 - **SLA:** 🔴 breaches (>7 days): aioslimproto#558 (20d), frontend#2146 (85d), frontend#2539 (13d), frontend#2617 (11d), frontend#2809 (22d), frontend#2942 (11d), frontend#2943 (11d), server#6767 (13d), server#6882 (8d). 🟡 (5-7 days): aioslimproto#580 (5d), aioslimproto#581 (5d), frontend#2944 (5d), server#3611 (7d), server#6959 (7d).
-- **Auto-approved this run:** none. server#7131 (approved last run) was merged by the queue and dropped, as were server#7125, #7126, #7127, #7128 and client#321 (all merged). server#6882 is still approved and needs a maintainer to queue.
-- **Reporter replies and 7-day test reminders:** nothing new since the last run. Still open from earlier: support#6739 question on frontend#3004 unanswered; drafts server#7115 and server#6912 have reporter activity. server#7132's reporter has not replied after Marvin's comment. No 7-day test reminders.
-- **Reviewed this run:** server#7124 (new head). server#7101 had no new head, server#3611 and frontend#2999 still have no Copilot review on their heads (requests already made for these heads, not repeated); drafts server#7132 (new), #7079, #6940, frontend#2526 not reviewed.
-- **Failures / caveats:** the server#7124 reviewer could not run the tests locally (no Python 3.14 env); CI is green. Carried over: server#7101 CI never ran and 6 backported tests fail on stable; Copilot requests for server#7101, server#3611 and frontend#2999 have not produced a review.
+- **Auto-approved this run:** none. server#6882 is still approved and needs a maintainer to queue.
+- **Reporter replies and 7-day test reminders:** nothing new since the last run. Still open from earlier: support#6739 question on frontend#3004 unanswered; drafts server#7115 (profLewis) and server#6912 (bdeprez) have reporter activity. No 7-day test reminders.
+- **Reviewed this run:** server#7134 (new, no findings), server#7101 (new head daa80fb adds #7100, patch-identical to dev), frontend#2999 (Copilot now reviewed b08d457: 1 low-severity scoped-CSS finding, same as my minor finding; stays almost ready). Drafts server#7132 (new), #7124, #7079, #6940 and frontend#2526 not reviewed.
+- **Failures / caveats:** the Copilot request for server#7101's new head was not accepted (empty reviewer list, no timeline event); server#3611 still has no Copilot review on its head (request already made for that head, not repeated). Carried over: server#7101 CI never ran and 6 backported tests fail on stable. Tests were not run locally (no Python 3.14 env).
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L`<br>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S`<br>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` (reporter confirmed the fix)<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M`<br>[server#7130 Read Kodi artist NFO tags case-insensitively and import type, style, mood and life span](https://github.com/music-assistant/server/pull/7130) `M` `behind dev` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head 94e5101 adds #7117 and #7131; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `waiting for Copilot` `behind main` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 13d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 11d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 5d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6767 Reconnect Home Assistant after an unexpected listener error](https://github.com/music-assistant/server/pull/6767) `S` `backport` 🔴 12d<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 7d<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` (reporter confirmed the fix)<br>[server#7134 Fix Endless Mix not playing when seeded by a radio station](https://github.com/music-assistant/server/pull/7134) `S` `behind dev`<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 11d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 7d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head 94e5101 adds #7117 and #7131; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 85d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 22d<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (cache needs a benchmark) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
 | **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `draft` `behind dev`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `draft` `behind dev`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev`<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev`<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `draft` `behind dev` | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict` | - |
 
 ### Drafts with reporter activity (not reviewed)
 
 - [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and, after testing, posted logs showing the problem still happens on the skill-service add-on 1.3.7-beta.2 (support#6828, 2026-10-21T00:18Z).
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft`: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- Still in draft (not reviewed): server#7009 BookOrbit, frontend#2999 same-named artists in search.
+- Still in draft (not reviewed): server#7009 BookOrbit, server#7132, server#7124, server#7079, server#6940, frontend#2526.
 
 ## Details per PR
+
+<details><summary>[server#7134 Fix Endless Mix not playing when seeded by a radio station](https://github.com/music-assistant/server/pull/7134) `S` `behind dev` · ready to merge · needs maintainer attention</summary>
+
+**Author:** MarvinSchenkel · **Head:** `afc9ab81` · **CI:** green (lint, pytest 1-3/3, CodeQL, provider-scope, codecov all pass) · **Attention since:** 2026-10-21T07:45:27Z
+
+**Summary**
+
+Since #7021 Apple Music stations are dynamic radio items, and `get_tracks_for_playback` returned an empty list for them, so an Endless Mix seeded by a station had no base tracks. A dynamic radio now resolves to the playable tracks of its next batch through `radio.dynamic_tracks`; finite and live radios are unchanged.
+Whole diff read (+27/-11, 2 files), merges cleanly into dev (3 commits behind), no migration and no usage-policy concerns. The only callers are the Endless Mix seed path and the managed pool's finite-source fetch; dynamic sources use `get_dynamic_source_tracks` and are unaffected. The changed existing test only drops the dynamic-radio assertion, which is replaced by a new regression test for exactly that case, so it does not hide a regression.
+Not auto-approved: the diff touches `controllers/player_queues/`, not a single provider directory.
+
+**Next move:** A maintainer other than MarvinSchenkel approves and merges.
+
+**Review** (Claude: 0 critical, 0 problem, 0 minor)
+
+No findings.
+
+**Copilot:** review on afc9ab8 (07:47Z) is "Approval recommended, no open issues".
+
+</details>
 
 <details><summary>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` `draft` · almost ready · waiting for author</summary>
 
@@ -566,28 +586,7 @@ Repo: music-assistant/server, PR #7124, branch of OzGav's PR (head 0f13588). In 
 </details>
 
 
-<details><summary>[server#7130 Read Kodi artist NFO tags case-insensitively and import type, style, mood and life span](https://github.com/music-assistant/server/pull/7130) `M` `behind dev` · ready to merge · needs maintainer attention</summary>
-
-**Author:** OzGav · **Head:** `c0313f26` · **CI:** green (lint, test, pytest 1-3/3, CodeQL, codecov, provider-scope, PR Checks all pass) · **Attention since:** 2026-10-21T04:34:01Z
-
-**Summary**
-
-Lowercases NFO tag names so Kodi's camelCase `<musicBrainzArtistID>` tags are no longer dropped, and imports artist style, mood, type and born/formed/died/disbanded into existing metadata fields.
-The follow-up commit c0313f2 fixes both valid Copilot findings from d55f261: a new `merge_metadata()` fills a partial NFO life span from MusicBrainz, and impossible dates (2023-02-29, 1958-13) are rejected, both with tests.
-Whole diff read (+183/-12), clean merge into dev (2 commits behind), no migration (existing model fields) and no usage-policy concerns. The changed existing test only gains assertions.
-Not auto-approved: the diff touches `controllers/music/`, not a single provider directory.
-
-**Next move:** A maintainer other than OzGav approves and merges.
-
-**Review** (Claude: 0 critical, 0 problem, 0 minor)
-
-No findings.
-
-**Copilot:** latest review on c0313f2 (06:18Z) is "Approval recommended, no open issues"; the 05:36Z review hit the quota limit and has no content. Both [CRITICAL] threads on d55f261 were valid and are fixed.
-
-</details>
-
-<details><summary>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `waiting for Copilot` `behind main` · almost ready · needs maintainer attention</summary>
+<details><summary>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` · almost ready · needs maintainer attention</summary>
 
 **Author:** NasaGeek · **Head:** `b08d457c` · **CI:** green (Verify, Lint, Test (4 shards), Build and Test and Lint all pass on b08d457. auto-approve was skipped.) · **Attention since:** 2026-10-21T04:57:19Z
 
@@ -597,7 +596,7 @@ Artists are now exempt from name-based dedupe in CommandCenter and MediaSearch, 
 
 **Next move:** Maintainer (stvncode) checks that the provider-icon follow-up resolves his comment and merges. The minor findings are optional.
 
-**Copilot:** Copilot's only review (ccr-overview, 'Approval recommended', 0 findings) covers 8f53d99, the first commit. The provider-icon commit b08d457 was force-pushed later and Copilot has not reviewed it.
+**Copilot:** review on b08d457 (07:46Z) is "Changes recommended" with one low-severity finding: the new scoped `.media-search-result-provider` rule should be Tailwind utilities (`flex shrink-0 items-center justify-center`), per the frontend CLAUDE.md. It matches my own minor finding on the same CSS. The earlier review on 8f53d99 had no findings.
 
 **Questions for maintainers**
 
@@ -772,22 +771,6 @@ The restore logic and tests look solid. The PR still says the before/after scree
 In /home/user/frontend, check out PR music-assistant/frontend#3004 (head 9f55d7f). Run `pnpm dev` against a test server, open an artist with many albums at 1440x600, scroll down, open an album and go back. Capture a screenshot on main (lands at the top) and on the PR branch (keeps the position) for the maintainer to add to the PR description.
 ```
 
-
-</details>
-
-<details><summary>[server#7100 Keep AirPlay receivers that share one IP on their own Universal Player](https://github.com/music-assistant/server/pull/7100) `M` `behind dev` · ready to merge · needs maintainer attention</summary>
-
-**Author:** MarvinSchenkel · **CI:** green · **Head:** `0a399d8d` · **Attention since:** 2026-10-19T12:49:59Z · **Linked support issues:** support#6807
-
-One-line veto in `_identifiers_match`: differing AIRPLAY_IDs on both players now return False before any MAC/serial/UUID/IP comparison, so receivers sharing an IP stay on their own Universal Player. README note plus two tests. Merges cleanly onto dev. chrisuthe approved the head; no changes requested.
-
-**Reporter:** iVolt1 confirmed on the PR that the fix works (re-added many AP2 players and moved them in and out of the sync group). Not auto-approved: AirPlay-related and not scoped to one provider directory.
-
-**Copilot** (on head: true): approval recommended, earlier high finding (shared host MAC) resolved in 0a399d8.
-
-**Claude review:** 0 critical, 0 problems, 0 minor. Bugfix but no `backport-to-stable` label; a maintainer decides whether to backport.
-
-**Next move:** a maintainer merges (it is behind dev by 2 commits).
 
 </details>
 
@@ -1701,7 +1684,7 @@ Small thing: the .post notes and the 'already on stable' check rely on the backp
 
 **Attention since:** 2026-10-19T06:40:36Z
 
-Updated at head 94e5101 (8 commits): the 6 earlier fixes plus #7117 (Spotify Soloist pause) and #7131 (HA setup cancel), both patch-identical to dev and clean on stable. The 6 backported tests that fail on stable are unchanged (5 queue tests need dev follow-up #7104, 1 Spotify test lacks the CONF_ACCOUNT_ID import). The Test workflow is still action_required, so CI has never run. My Copilot request for this head returned an empty reviewer list and no event, so it was not accepted.
+Updated at head daa80fb (9 commits): the 6 earlier fixes plus #7117 (Spotify Soloist pause), #7131 (HA setup cancel) and #7100 (AirPlay receivers sharing one IP keep their own Universal Player, +102 lines across protocol_linking.py, its README and tests), all patch-identical to dev and clean on stable. The 6 backported tests that fail on stable are unchanged (5 queue tests need dev follow-up #7104, 1 Spotify test lacks the CONF_ACCOUNT_ID import). The Test workflow is still action_required, so CI has never run on this head. My Copilot request for this head returned an empty reviewer list and no event, so it was not accepted.
 
 **Next move:** A maintainer adds the two test fixes, approves the Test run and merges.
 
@@ -2644,16 +2627,3 @@ Repo music-assistant/server, PR #6944 (branch thelad-dev:native-volume-pin, base
 
 </details>
 
-<details><summary>[client#319 chore(main): release 1.7.0](https://github.com/music-assistant/client/pull/319) `S` · ready to merge · needs maintainer attention</summary>
-
-**Attention since:** 2026-10-20T07:01:05Z
-
-release-please PR for client 1.7.0, branch regenerated at `c82ce6e` after #320 and #321 landed on main. Seven added lines in CHANGELOG.md only: one changelog entry (typed listing support, #316). CI green, merges cleanly.
-
-**Next move:** A maintainer merges to cut 1.7.0.
-
-**Findings and ready-to-post comments:**
-
-No findings. Note: #320 (listing schema grouping, merged after this PR was generated) has no conventional prefix so it is not in the changelog; a maintainer call.
-
-</details>
