@@ -2,13 +2,12 @@
 
 ## Run summary
 
-**Run:** 2026-10-21T16:32:27Z (incremental, 1 hour after the previous run)
-- **Newly needs maintainer attention:** none. No open PR changed since the last run (no new commits, comments or reviews).
-- **Merged since last run (dropped from the report):** [models#442](https://github.com/music-assistant/models/pull/442) (merged 16:12Z) and [server#7137](https://github.com/music-assistant/server/pull/7137) (merged 16:15Z).
+**Run:** 2026-10-21T17:18:38Z (incremental, 46 minutes after the previous run)
+- **Newly needs maintainer attention:** none. No open non-draft PR changed since the last run (no new commits, comments or reviews). Two new drafts appeared: [server#7139](https://github.com/music-assistant/server/pull/7139) (HLS radio dropouts) and [frontend#3034](https://github.com/music-assistant/frontend/pull/3034) (audiobook collection played state); drafts are not reviewed.
 - **SLA:** unchanged from the previous run: 🔴 breaches (>7 days): aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959. 🟡 (5-7 days): aioslimproto#580, aioslimproto#581, frontend#2944, frontend#3004. Day counts in the matrix are as of the previous run.
-- **Auto-approved this run:** none. No PR qualified (no GPT review possible, and no changed PR is a single-provider or version-bump PR). server#6882 is still approved and needs a maintainer to queue.
-- **Reporter replies and 7-day test reminders:** nothing new (checked support issues of all open team PRs; the drafts server#7115 / support#6828 and server#6912 / support#6709 are unchanged, frontend#3004 / support#6739 still has no answer). No 7-day test reminders.
-- **Failures / caveats:** the GPT second opinion still cannot run (Copilot CLI not installed, `COPILOT_GITHUB_TOKEN` not set), so existing PRs keep their `no GPT review` caveat. Copilot still has no review on the head of server#5700, server#3611 and server#7101; requests were already made for those heads, so none were repeated. Unchanged PRs were not re-reviewed.
+- **Auto-approved this run:** none. No PR qualified. server#6882 is still approved and needs a maintainer to queue (the queue request failed earlier: a conversation must be resolved).
+- **Reporter replies and 7-day test reminders:** nothing new. Checked the support issues of all open team PRs; the replies on server#7115 / support#6828 and server#6912 / support#6709 (both drafts) were already known, and frontend#3004 / support#6739 has no reply after the PR. No 7-day test reminders.
+- **Failures / caveats:** the GPT second opinion still cannot run. The Copilot CLI is now installed and `COPILOT_GITHUB_TOKEN` is set, but `GH_TOKEN` is a classic PAT, which the CLI rejects, and with it unset the CLI cannot validate its token because this environment's proxy blocks the `/user` API path. Existing PRs keep their `no GPT review` caveat, so nothing is auto-approved. Copilot still has no review on the head of server#5700, server#3611 and server#7101; requests were already made for those heads, so none were repeated. Unchanged PRs were not re-reviewed.
 
 ## Matrix
 
@@ -21,7 +20,7 @@
 
 - [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and, after testing, posted logs showing the problem still happens on the skill-service add-on 1.3.7-beta.2 (support#6828, 2026-10-21T00:18Z).
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft`: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- Still in draft (not reviewed): server#7009 BookOrbit, server#7135, server#7132, server#6918, frontend#2526.
+- Still in draft (not reviewed): server#7139, frontend#3034, server#7009 BookOrbit, server#7135, server#7132, server#6918, frontend#2526.
 
 ## Details per PR
 
