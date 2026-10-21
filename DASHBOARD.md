@@ -2,12 +2,12 @@
 
 ## Run summary
 
-**Run:** 2026-10-21T00:32:13Z (incremental: about 1 hour after the previous run)
+**Run:** 2026-10-21T01:31:43Z (incremental: about 1 hour after the previous run)
 - **Newly needs maintainer attention:** none.
 - **SLA:** day counts refreshed. 🔴 breaches (>7 days): aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6767, server#6882, server#6959. 🟡 (5–7 days): aioslimproto#580, aioslimproto#581, frontend#2944.
 - **Auto-approved this run:** none. server#6882 is still approved and needs a maintainer to queue.
-- **Reporter replies:** no new ones. Still open: frontend#3004, server#7100, server#7117 (reporter confirmed), server#6912, server#7115. No 7-day test reminders.
-- **Changed since the last run:** no non-draft PR changed. One new draft, server#7123 (mnestrud), not reviewed.
+- **Reporter replies:** one new on a draft: profLewis posted logs on support#6828 (2026-10-21T00:18Z), the Alexa issue still happens on the skill-service add-on 1.3.7-beta.2 (server#7115). Still open: frontend#3004, server#7100, server#7117 (reporter confirmed), server#6912, server#7115. No 7-day test reminders.
+- **Changed since the last run:** no non-draft PR changed and no new PRs. Nothing was re-reviewed.
 - **Copilot:** server#3611, #7101, #7068, #6779 and #7122 are still waiting for a Copilot review on the current head. Requests were already made for those heads, so no new request was sent.
 - **Failures / caveats:** server#7101 CI has never run (workflow `action_required`) and 6 backported tests fail on stable.
 
@@ -20,7 +20,7 @@
 
 ### Drafts with reporter activity (not reviewed)
 
-- [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and will test pr-7115 (support#6828).
+- [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and, after testing, posted logs showing the problem still happens on the skill-service add-on 1.3.7-beta.2 (support#6828, 2026-10-21T00:18Z).
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft` 🟡 7d: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
 - [server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `draft`: new, not reviewed.
 - Still in draft (not reviewed): server#7009 BookOrbit, frontend#2999 same-named artists in search.
