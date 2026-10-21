@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-10-21T20:31:41Z",
+ "last_run_at": "2026-10-21T21:32:09Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -1011,9 +1011,9 @@
    "number": 6940,
    "title": "Add a similar artists Autoplay mode",
    "author": "szsolt",
-   "draft": true,
+   "draft": false,
    "head_sha": "8fe7fdf72cee696b16fa1f4e585d6a85c1a16bd0",
-   "last_activity": "2026-10-21T10:19:33Z",
+   "last_activity": "2026-10-21T21:28:47Z",
    "size": "L",
    "verdict": "not ready yet",
    "status": "waiting for author",
@@ -1025,7 +1025,7 @@
    "review_incomplete": false,
    "support_issues": [],
    "reviewed_head_sha": "8fe7fdf72cee696b16fa1f4e585d6a85c1a16bd0",
-   "last_activity_seen": "2026-10-21T10:19:33Z",
+   "last_activity_seen": "2026-10-21T21:28:47Z",
    "findings": {
     "claude": {
      "critical": 0,
@@ -1042,11 +1042,11 @@
    "next": "Maintainer: resolve the name-filter thread / override-critical, approve.",
    "skipped_files": [],
    "incomplete_retry_head": "2e7d0f5511b43fd0ae6996a40e3fc8c169ec0b03",
-   "last_run_reviewed": "2026-10-21T13:32:00Z",
+   "last_run_reviewed": "2026-10-21T21:32:09Z",
    "copilot_requested_head": "8fe7fdf72cee696b16fa1f4e585d6a85c1a16bd0",
    "merge_conflict": false,
    "behind": true,
-   "note": "Converted to draft by github-actions at 10:19:33Z after Copilot's 10:08Z review (CRITICAL: plays_albums dropped at queue_loader.py:768). Marvin's use-case doubt (Oct 20) is unsettled."
+   "note": "Author marked ready for review at 21:28Z without a new push (head unchanged, Copilot CRITICAL unresolved, Marvin's use-case question answered on Oct 20 by scoping down); earlier verdict stands, the critical gate will likely redraft."
   },
   "server#6944": {
    "repo": "server",
@@ -2536,18 +2536,18 @@
    "title": "Offer the station buttons of a Raumfeld speaker as sources",
    "author": "Simanias",
    "draft": false,
-   "head_sha": "92de06ac61c897fd7a0ac56d56ec3822265d8db1",
-   "reviewed_head_sha": "92de06ac61c897fd7a0ac56d56ec3822265d8db1",
-   "last_activity": "2026-10-21T20:02:10Z",
-   "last_activity_seen": "2026-10-21T20:02:10Z",
+   "head_sha": "945d3e23d7dff5d668dc9fc5a03cfe4ee4d94fb3",
+   "reviewed_head_sha": "945d3e23d7dff5d668dc9fc5a03cfe4ee4d94fb3",
+   "last_activity": "2026-10-21T20:44:27Z",
+   "last_activity_seen": "2026-10-21T20:44:27Z",
    "size": "L",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
-   "attention_since": "2026-10-21T20:02:04Z",
+   "attention_since": "2026-10-21T20:44:27Z",
    "backport": false,
    "auto_approved_at": null,
    "waiting_for_copilot": true,
-   "copilot_requested_head": "92de06ac61c897fd7a0ac56d56ec3822265d8db1",
+   "copilot_requested_head": "945d3e23d7dff5d668dc9fc5a03cfe4ee4d94fb3",
    "copilot_on_head": false,
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -2556,8 +2556,8 @@
    "support_issues": [],
    "skipped_files": [],
    "backlog_links": [],
-   "last_run_reviewed": "2026-10-21T20:31:41Z",
-   "summary": "New head 92de06a adds _resume_source so an announcement resumes the interrupted button instead of restarting the container; this fixes the single Copilot CRITICAL on 9206bca (verified against the core announcement/resume flow). CI green, merges cleanly, not behind dev. Left: minors only (a failed button read clears the buttons, a dead parameter, docstring churn). Waits for Copilot on the new head.",
+   "last_run_reviewed": "2026-10-21T21:32:09Z",
+   "summary": "New head 945d3e2 fixes the two issues Copilot raised on 92de06a (a removed playing button is kept as a passive source; a chosen button stays shown when buttons share a station), with tests. CI green, merges cleanly, not behind dev. Left: minors only (a failed button read clears the buttons until the next refresh, a dead `children` parameter, docstring churn). Waits for Copilot on the new head.",
    "findings": {
     "claude": {
      "critical": 0,
@@ -2567,12 +2567,12 @@
     "gpt": {
      "critical": 0,
      "problem": 0,
-     "minor": 1
+     "minor": 2
     },
     "copilot": {
      "on_head": false,
      "blocking": false,
-     "summary": "Review of 9206bca had one CRITICAL (announcement resume restarts album/playlist buttons); the author fixed it in 92de06a and I verified the fix. Re-requested for 92de06a at 20:34Z (accepted)."
+     "summary": "Reviewed 92de06a (20:40Z): no open issues, 2 previously-missed problems, both fixed in 945d3e2. Requested for 945d3e2 at 21:33Z (accepted)."
     }
    },
    "gpt": {
@@ -2580,33 +2580,40 @@
     "model": "gpt-6.1-sol",
     "findings": [
      {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 293,
+      "verdict": "confirmed (downgraded to minor)",
+      "reason": "a failed read returns [] and clears the buttons until the next 5-minute refresh; self-healing, and already my minor finding 1"
+     },
+     {
       "severity": "minor",
       "file": "music_assistant/providers/raumfeld/provider.py",
-      "line": 299,
+      "line": 296,
       "verdict": "confirmed",
       "reason": "private methods have multi-line docstrings with :param: lists"
      }
     ]
    },
-   "next": "Maintainer: wait for Copilot on 92de06a, then review; author may tidy the minors."
+   "next": "Maintainer: wait for Copilot on 945d3e2, then review; author may tidy the minors."
   },
   "server#7142": {
    "repo": "server",
    "number": 7142,
    "title": "Auracast Provider",
    "author": "Yagoor",
-   "draft": false,
+   "draft": true,
    "head_sha": "829b144e18117701e91a460f06a83b454b123c61",
-   "last_activity": "2026-10-21T19:41:02Z",
-   "last_activity_seen": "2026-10-21T19:41:02Z",
+   "last_activity": "2026-10-21T20:48:17Z",
+   "last_activity_seen": "2026-10-21T20:48:17Z",
    "size": "XL",
    "verdict": "not ready yet",
    "status": "waiting for author",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
-   "copilot_on_head": false,
-   "waiting_for_copilot": true,
+   "copilot_on_head": true,
+   "waiting_for_copilot": false,
    "review_incomplete": false,
    "support_issues": [],
    "reviewed_head_sha": "829b144e18117701e91a460f06a83b454b123c61",
@@ -2614,7 +2621,7 @@
    "merge_conflict": false,
    "no_gpt_review": false,
    "copilot_requested_head": "829b144e18117701e91a460f06a83b454b123c61",
-   "last_run_reviewed": "2026-10-21T20:31:41Z",
+   "last_run_reviewed": "2026-10-21T21:32:09Z",
    "backlog_links": [],
    "skipped_files": [],
    "findings": {
@@ -2629,9 +2636,9 @@
      "minor": 0
     },
     "copilot": {
-     "on_head": false,
-     "blocking": false,
-     "summary": "Requested by Bot-MArley 2026-10-21T20:34Z (accepted); not reviewed yet."
+     "on_head": true,
+     "blocking": true,
+     "summary": "Reviewed 829b144 (20:43Z): 8 CRITICAL, 3 PROBLEM (validators missing, resume before player registered, ISO broadcaster feature, no elapsed anchor, teardown race, EOF drain, probe of the busy UART, baud rate before discovery). The critical gate converted the PR to draft at 20:48Z."
     }
    },
    "gpt": {
@@ -2655,7 +2662,8 @@
     ]
    },
    "summary": "New Auracast (LE Audio broadcast) provider from a first-time contributor: 15 files, +1595, using bumble and lc3py (git requirement). 25 tests pass, CI green, no usage-policy issue. Problems: update_config resumes before the player is back, setup probes all serial ports (also in-use Zigbee sticks), duplicated config storage, every play_media rebuilds the broadcast, wrong PR type ticked. The lc3py git dependency needs a maintainer decision. Not auto-approvable (first-time contributor, new requirements).",
-   "next": "Author addresses the problems; a maintainer decides on the git-sourced lc3py requirement."
+   "next": "Author addresses the problems; a maintainer decides on the git-sourced lc3py requirement.",
+   "note": "Converted to draft by the critical gate at 20:48Z; Copilot critical findings overlap with my problems (validators, reload resume, ISO feature check, probe of busy port). Author must address them."
   }
  }
 }
