@@ -7,19 +7,25 @@
       "severity": "problem",
       "file": "music_assistant/providers/raumfeld/player.py",
       "line": 945,
-      "explanation": "Album and playlist buttons store a container ID, whereas meta[\"item_id\"] identifies the currently playing track, so container buttons cannot match here and revert to the underlying service on the next poll. Identify container playback from the transport's loaded container URI as well as matching individual track IDs."
+      "explanation": "For an album or playlist assignment, TrackMetaData identifies the current track, not the assigned container, so this comparison cannot recognize the button and the next poll replaces it with the underlying service. Resolve container assignments against the zone's transport URI/container ID and cover this with a polling test."
     },
     {
-      "severity": "minor",
+      "severity": "problem",
       "file": "music_assistant/providers/raumfeld/player.py",
       "line": 329,
-      "explanation": "The refresh comparison ignores source names, so renaming an assigned playlist without changing its object ID leaves the button's displayed title stale indefinitely. Compare the source names too before skipping the update."
+      "explanation": "This early return ignores source names, so renaming an assigned playlist while keeping its object ID leaves the button's displayed title stale indefinitely despite periodic refreshes. Include the source names in the change detection."
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/raumfeld/player.py",
       "line": 1070,
-      "explanation": "The new private methods have multiline docstrings with parameter lists, contrary to the review guidelines' one-line private-method docstring requirement. Shorten these docstrings, including those on _zone_command, _stop_before_switching, _read_station_buttons, and _browse."
+      "explanation": "The new private helpers _play_library_item, _zone_command, and _stop_before_switching have multiline docstrings with parameter lists, contrary to the review guidelines. Use single-line private-method docstrings."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 296,
+      "explanation": "The new private methods _read_station_buttons and _browse have multiline docstrings with parameter lists, contrary to the review guidelines. Reduce each to a single-line docstring."
     }
   ]
 }
