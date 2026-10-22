@@ -2,30 +2,31 @@
 
 ## Run summary
 
-**Run:** 2026-10-22T13:45:31Z (incremental, about 11 minutes after the previous run)
-- **Newly needs maintainer attention / changed:** nothing. The only PR updated since the last run is [server#7157](https://github.com/music-assistant/server/pull/7157), still a draft (not reviewed). No new PRs, no new head commits, no linked backlog issue edited.
+**Run:** 2026-10-22T14:32:26Z (incremental, about 47 minutes after the previous run)
+- **Newly needs maintainer attention / changed:** [frontend#3035](https://github.com/music-assistant/frontend/pull/3035) (new, share links for provider URLs, ready to merge, waiting for Copilot) and [server#7158](https://github.com/music-assistant/server/pull/7158) (new, YouTube Music album link fix, Marvin approved and queued it at 14:28Z). [server#7147](https://github.com/music-assistant/server/pull/7147) moved to waiting for author: Marvin does not want the per-player opt-in and asks the author to test ICY metadata "basic"/"disabled" on dev first (open maintainer point, verdict now almost ready). [frontend#2926](https://github.com/music-assistant/frontend/pull/2926) got a new head (eye toggle to hide card actions), still not ready yet.
 - **SLA:** 🔴 breaches (>7 days): aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959. 🟡 (5-7 days): aioslimproto#580, aioslimproto#581, frontend#2944, frontend#3004. server#6912 (draft, reporter reply since 2026-10-13) is past 7 days.
-- **Auto-approved this run:** none.
-- **Reporter replies and 7-day test reminders:** unchanged since the last run: server#7155 (tylernolf on support#6756, 2026-10-21T00:49Z), server#7132 (janoj on support#6831), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709; over 7 days). frontend#3004 (dentedbread, support#6739) reaches 7 days tomorrow.
-- **Feedback posted this session (backfill, first posts ever):** [frontend#2146](https://github.com/music-assistant/frontend/pull/2146#pullrequestreview-5615491103), [frontend#2809](https://github.com/music-assistant/frontend/pull/2809#pullrequestreview-5615494557), [frontend#2526](https://github.com/music-assistant/frontend/pull/2526#pullrequestreview-5615505205), [server#7076](https://github.com/music-assistant/server/pull/7076#pullrequestreview-5615524979), [server#3611](https://github.com/music-assistant/server/pull/3611#pullrequestreview-5615533778), [server#7101](https://github.com/music-assistant/server/pull/7101#pullrequestreview-5615570593). Another 12 PRs with earlier "problem" findings needed no post: every point was already raised by a person or Copilot, or did not hold up on re-check (server#7148, #7124, #6944, #6809, #6948; frontend#3004, #2926, #2688, #3018, #2859, #2710; aioslimproto#558). The other 24 non-draft PRs without a Bot-MArley review had no confirmed problems and were not posted.
+- **Auto-approved this run:** none. server#7158 already carries Marvin's approval and is in the merge queue, so no bot approval was needed.
+- **Feedback posted this run:** [frontend#2926](https://github.com/music-assistant/frontend/pull/2926#pullrequestreview-5615945385) (genre-page migration problem, missing before screenshot). No post on frontend#3035, server#7158 or server#7147 (nothing to request; for #7147 the maintainer's comment is already on the PR). Copilot review on frontend#3035 and server#7158 was already requested by the author at 13:53Z and is pending, so I did not request it again.
+- **Closed since the last run:** server#7132 (merged 14:17Z) and server#7153 (merged 13:52Z) left the report.
+- **Reporter replies and 7-day test reminders:** server#7132's reporter thread is done (merged, Marvin answered on support#6831). Unchanged: server#7155 (tylernolf on support#6756, 2026-10-21T00:49Z), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709; over 7 days). frontend#3004 (dentedbread, support#6739, 2026-10-16) reaches 7 days tomorrow.
 - **Failures:** none. Carried over: the temporary `aiolibdatachannel` pin in server#7101's stable `pyproject.toml` needs a maintainer to confirm; server#3611 has no Copilot review of its head after its one retry.
-- Other open PRs had no activity since the last run and were not re-reviewed.
+- Other open PRs had no activity since the last run and were not re-reviewed. Drafts with new activity (server#7157, #7159) were not reviewed.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `M` (head 41cc78e; Copilot approval recommended, no open issues; 3 minor; touches controllers/, not auto-approvable; per-player opt-in vs central tuning is a maintainer call)<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` (new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain)<br>[server#7153 Keep the library when a migration runs out of disk space](https://github.com/music-assistant/server/pull/7153) `M` (head 95380a1; Claude, Copilot and GPT found nothing; touches controllers/, not auto-approvable; 2 disk-full cases left for a maintainer to decide)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` (1 minor test nit; author declined screenshots ("Not needed"), maintainer call; needs a non-author approval) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` (Copilot reviewed head efa0e18 at 09:40Z, no open issues, 'needs a closer look'; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) `L` `waiting for Copilot` `no GPT review` (now ready for review; 4 minor; changes shared player_queues controller, needs a maintainer look; not auto-approvable)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` `open maintainer point` (OzGav replied 12:24Z to MarvinSchenkel's layering point; waiting on Marvin; 3 minor; Copilot approval recommended)<br>[server#7148 Play a Raumfeld group at a sample rate each of its rooms plays](https://github.com/music-assistant/server/pull/7148) `L` (head 3ac087b: CI green, Copilot and GPT on head; 1 problem (restart-on-join complexity) and 1 open Copilot point (`strict=False` lock); 6 minor; maintainer decision needed) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` `unresolved conversations` 🔴 8d |
-| **waiting for author** | - | [frontend#2526 Add statistics and charts to discover page](https://github.com/music-assistant/frontend/pull/2526) `XL` `spec 1/1` (1 problem: raw `<select>`; Copilot recommends approval; MIN_SERVER_SCHEMA_VERSION question for a maintainer)<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` (conflict resolved; desktop view-mode menu bug confirmed and unfixed; maintainer decision on compact mode open; no before screenshot)<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision) | - |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` (new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` (1 minor test nit; author declined screenshots ("Not needed"), maintainer call; needs a non-author approval)<br>[server#7158 Fix YouTube Music album links without a playlist ID](https://github.com/music-assistant/server/pull/7158) `S` `backport` `behind dev` `maintainer approved` (Marvin approved and queued it at 14:28Z; ytmusic-only, CI green; Copilot review pending)<br>[frontend#3035 Add sharing for public music provider links](https://github.com/music-assistant/frontend/pull/3035) `L` `waiting for Copilot` (new; first-time contributor; no confirmed problems, 3 minor; CI green; before/after screenshots present; needs a maintainer review) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` (Copilot reviewed head efa0e18 at 09:40Z, no open issues, 'needs a closer look'; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) `L` `waiting for Copilot` `no GPT review` (now ready for review; 4 minor; changes shared player_queues controller, needs a maintainer look; not auto-approvable)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` `open maintainer point` (OzGav replied 12:24Z to MarvinSchenkel's layering point; waiting on Marvin; 3 minor; Copilot approval recommended)<br>[server#7148 Play a Raumfeld group at a sample rate each of its rooms plays](https://github.com/music-assistant/server/pull/7148) `L` (head 3ac087b: CI green, Copilot and GPT on head; 1 problem (restart-on-join complexity) and 1 open Copilot point (`strict=False` lock); 6 minor; maintainer decision needed) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` `unresolved conversations` 🔴 8d |
+| **waiting for author** | - | [frontend#2526 Add statistics and charts to discover page](https://github.com/music-assistant/frontend/pull/2526) `XL` `spec 1/1` (1 problem: raw `<select>`; Copilot recommends approval; MIN_SERVER_SCHEMA_VERSION question for a maintainer)<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`)<br>[server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `M` `open maintainer point` `behind dev` (Marvin does not want the per-player opt-in; asked the author to test ICY metadata "basic"/"disabled" on dev and share the renderer log) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` `waiting for Copilot` (new head 103fd85: eye toggle to hide card actions; merges cleanly; desktop view-mode menu bug still open; new problem: migrated compact genre view shows actions and cannot toggle them; before screenshot missing; compact-mode decision open)<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision) | - |
 
 ### Drafts with reporter activity (not reviewed)
 
 - [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and, after testing, posted logs showing the problem still happens on the skill-service add-on 1.3.7-beta.2 (support#6828, 2026-10-21T00:18Z).
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft`: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- [server#7132 Fix flow streams holding back FLAC audio on quiet passages](https://github.com/music-assistant/server/pull/7132) `draft`: reporter janoj replied on support#6831 (2026-10-21T17:44Z), needs maintainer attention.
 - [frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `draft`: converted to draft at 19:24Z by its author; earlier review (not ready yet) stands.
 - [server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) `draft`: converted to draft by its author at 23:07Z (nyakaspeter); earlier review (almost ready, 3 minor) stands.
 - [server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `draft`: converted to draft with new head 05ea062 (05:07Z); not reviewed. The earlier review of 839144b (almost ready, GPT 1 minor) stands; chrisuthe's question on the HA "use for AI services" scope is still open.
+- [server#7159 Fix Bluesound multi-zone players missing on routed networks](https://github.com/music-assistant/server/pull/7159) `draft`: new draft by MarvinSchenkel (not reviewed).
 - [server#7152 Fix Home Assistant player updates failing on non-text media_content_id](https://github.com/music-assistant/server/pull/7152) `draft`: new draft by MarvinSchenkel (not reviewed).
 - [server#7154 Skip to the next track right away on a single next/previous press](https://github.com/music-assistant/server/pull/7154) `draft`: new draft by MarvinSchenkel (not reviewed); reporter tylernolf commented on support#6756 after the author (2026-10-21T00:49Z), needs maintainer attention.
 - Still in draft (not reviewed): frontend#3034, server#7009 BookOrbit, server#6918, server#7155, server#7156, server#7157.
@@ -34,39 +35,82 @@
 
 
 
-<details><summary>[server#7153 Keep the library when a migration runs out of disk space](https://github.com/music-assistant/server/pull/7153) `M` · ready to merge · needs maintainer attention</summary>
 
-**Author:** MarvinSchenkel (maintainer) · **Head:** `95380a1` · **CI:** green · **Attention since:** 2026-10-22T10:49:23Z · merges cleanly, behind dev by 4 · touches `controllers/music/`, not auto-approvable · no linked backlog item
+<details><summary>[server#7158 Fix YouTube Music album links without a playlist ID](https://github.com/music-assistant/server/pull/7158) `S` · ready to merge · needs maintainer attention · `backport` · `behind dev` · `maintainer approved`</summary>
+
+**Author:** jetersen (CONTRIBUTOR) · **Head:** `9f7ae9b2` · **CI:** green · **Attention since:** 2026-10-22T14:28Z · merges cleanly, 2 behind dev
 
 **Summary**
 
-Fixes a data-loss bug: on a full disk the cache clear after a migration failed and the catch-all handler reset `library.db`. The cache clear is now wrapped and only warns. The audio-analysis move runs whenever the legacy tables exist, after a free-space check (dbstat, whole-file size as fallback); a failing check logs and skips the move. The earlier backup-restore approach was dropped (a2be3fa). 3 tests, 230 lines.
+Falls back to the album's `/browse/<id>` URL when a YouTube Music album response has no `audioPlaylistId`, instead of producing `playlist?list=None`; the playlist URL is kept when an id is present. Confined to `providers/ytmusic` and its tests, which cover missing, null and empty ids. Marvin approved head 9f7ae9b at 14:28Z (his earlier scope request on 37e25fa was addressed) and put it in the merge queue, so the note is "maintainer approved, ready to merge". Labelled bugfix + backport-to-stable. Copilot review was requested by the author at 13:53Z and has not arrived. Companion frontend#3035.
 
-**Human reviews:** no maintainer review, no open points, no approval; 0 addressed points.
+**Human reviews:** MarvinSchenkel approved the current head. 1 addressed point.
 
 **Review: Claude**
 
-No findings (the two minor findings on the previous head no longer apply: the backup code was removed).
+No findings. `_parse_album` already guarantees `album_id` is set, so the browse URL is always valid.
 
 **Review: Copilot**
 
-Reviewed the current head 95380a1: approval recommended, no open issues. Its last CRITICAL (uncaught dbstat error) is fixed in this head.
+Pending (requested by the author).
 
 **Review: GPT (gpt-6.1-sol)**
 
 No findings.
 
-**For a maintainer:** two disk-full cases remain outside this PR: a migration step other than the analysis move that fails on a full disk still deletes `library.db`, and the pre-migration backup copy has no space check. Acceptable for now, or a follow-up PR?
-
 </details>
 
-<details><summary>[server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `M` · ready to merge · needs maintainer attention</summary>
+<details><summary>[frontend#3035 Add sharing for public music provider links](https://github.com/music-assistant/frontend/pull/3035) `L` · ready to merge · needs maintainer attention · `waiting for Copilot`</summary>
 
-**Author:** Simanias · **Head:** `41cc78e6` (was 8dad78c5) · **CI:** green · **Attention since:** 2026-10-22T07:53:00Z · merges cleanly, 4 behind dev · touches `controllers/`, not auto-approvable
+**Author:** jetersen (first-time contributor) · **Head:** `86e4ffbe` · **CI:** green · **Attention since:** 2026-10-22T13:53Z · merges cleanly, 0 behind main
 
 **Summary**
 
-Adds an advanced boolean player config `flow_stream_lead` (off by default, on for Raumfeld) that paces the flow stream at 1.03x with a 3 s burst. The new head fixes Copilot's CRITICAL on 8dad78c: with `forced_content_length` the larger lead left more audio buffered than the 8 s drain allows, so `_flow_pacing` now keeps the normal pace there, with a test. Only minor nits remain. New key with a default, so no migration; the readrate guard stays. Copilot re-requested for this head at 10:34Z (accepted). Open for a maintainer: the author asked marcelveldt whether he prefers tuning the flow pace centrally instead of a per-player opt-in. Not a backport (stable still has the 1.03 pace).
+Adds a share/copy-link button for provider website URLs on media details, provider details, the desktop player bar and the fullscreen player. One distinct link shares natively on mobile or copies on desktop; several links show a source picker; filesystem mappings are excluded and links deduplicated across accounts. Every outcome gives a toast, "Open on <provider>" replaces the old tooltip, strings are in `en.json` only, icon buttons have aria-labels, helpers have colocated tests, and the description has before/after screenshots and a video. No confirmed problems. Depends on server#7158 only for YouTube Music album links. Copilot review requested by the author at 13:53Z, not delivered yet. Not a backport.
+
+**Human reviews:** none yet.
+
+**Review: Claude**
+
+- **minor**, `src/translations/en.json:1027`: `tooltip.open_provider_link` is no longer used by any component after the switch to `provider_links.open_on`; the unused key could be removed.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+`tooltip.open_provider_link` has no users left now that both places use `provider_links.open_on`; it can be removed from `en.json`.
+```
+
+- **minor**, `src/helpers/provider_links.ts:20`: the `list=None` filter works around the server bug fixed by server#7158; once that is released it is dead code, and CLAUDE.md prefers fixing this in the server.
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+The `list=None` check only hides links produced by the server bug that server#7158 fixes. Since the frontend ships in lockstep with the server, this can probably be dropped once that PR lands.
+```
+
+- **minor**, `src/components/ProviderLinkButton.vue`: `nativeShareAvailable` is computed once at module setup per component instance, which is fine, but the two dropdown items are mutually exclusive `v-if`s on the same flag; a single `v-if`/`v-else` pair would read better.
+
+**Review: Copilot**
+
+Pending (requested by the author).
+
+**Review: GPT (gpt-6.1-sol)**
+
+No findings.
+
+</details>
+
+<details><summary>[server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `M` · almost ready · waiting for author · `open maintainer point` · `behind dev`</summary>
+
+**Author:** Simanias · **Head:** `41cc78e6` (was 8dad78c5) · **CI:** green · **Waiting on the author since:** 2026-10-22T13:47Z · merges cleanly, 4 behind dev · touches `controllers/`, not auto-approvable
+
+**Summary**
+
+Adds an advanced boolean player config `flow_stream_lead` (off by default, on for Raumfeld) that paces the flow stream at 1.03x with a 3 s burst. The new head fixes Copilot's CRITICAL on 8dad78c: with `forced_content_length` the larger lead left more audio buffered than the 8 s drain allows, so `_flow_pacing` now keeps the normal pace there, with a test. Only minor nits remain. New key with a default, so no migration; the readrate guard stays. Copilot re-requested for this head at 10:34Z (accepted). **Update 13:47Z:** MarvinSchenkel does not want a per-player knob on top of the pacing profile. His own test on dev shows the server never stalls at the boundary at 1.01x; what shows up is the 256 KB write size with ICY "full" (about 1.5 s of FLAC per write). He asks the author to try ICY metadata "basic", then "disabled", through a few boundaries on dev and share the renderer log; if "basic" fixes it, the write size will be decoupled centrally. Open maintainer point, waiting on Simanias. Not a backport (stable still has the 1.03 pace).
+
+**Human reviews:** MarvinSchenkel commented 13:47Z (open point, addressed to the author, [comment](https://github.com/music-assistant/server/pull/7147#issuecomment-6342355782)). No approvals.
 
 **Review: Claude**
 
@@ -2620,63 +2664,46 @@ Repo music-assistant/frontend, PR #2859 (branch feature/rss-feed-ui on fork Fran
 
 </details>
 
-<details><summary>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` · not ready yet · waiting for author</summary>
+<details><summary>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` · not ready yet · waiting for author · `waiting for Copilot`</summary>
 
-**Author:** pierosavi (a maintainer) · **Head:** `9e794540` (was 790ccaaa; only a merge of main) · **CI:** green · merges cleanly (conflict gone), 0 behind main
+**Author:** pierosavi (a maintainer) · **Head:** `103fd854` (was 9e794540) · **CI:** running · merges cleanly, 0 behind main · **Feedback posted:** [review](https://github.com/music-assistant/frontend/pull/2926#pullrequestreview-5615945385)
 
 **Summary**
 
-Removes the separate compact thumbs mode and `PanelviewItemCompact`, keeps the size slider, hides card actions on tiles narrower than 150px and migrates a saved `panel_compact` to `panel`. The new head only merges main, so the earlier conflict is resolved but none of the PR's own lines changed. stvncode's desktop menu bug is still there: `close_on_click: false` on the List/Thumbs choices makes the global context menu show two checkmarks and a stale slider (the author could not reproduce it because the mobile dropdown re-renders). Marcel and a user prefer the compact look without actions, a poll or an actions toggle was suggested, nothing is decided. Before screenshot missing. Not a backport.
+Removes the separate compact thumbs mode and `PanelviewItemCompact`, keeps the size slider and hides card actions on tiles narrower than 150px. The new commit adds an eye toggle to the cover-size menu that shows or hides the card actions (saved as `showActions`, carried over from a saved `panel_compact`), which answers the request to keep clean large grids. Open: stvncode's and Copilot's desktop view-mode menu bug (`close_on_click: false`, untouched by the new commit; the author could not reproduce it), Marcel's poll on compact mode (author posted it on Discord at 11:22Z), and a new problem on the genre page. Before screenshot still missing. Not a backport.
+
+**Human reviews:** stvncode (commented on 790ccaa, 2 points open: desktop menu, keyboard access to item actions at small sizes), remon1496 (request to keep the clean grids, now addressed by the eye toggle), marcelveldt (compact preferred, poll pending). 2 addressed.
 
 **Review: Claude**
 
-- **problem**, `src/components/ItemsListing.vue:1640`
+- **problem**, `src/views/GenreDetails.vue:241-245` (posted)
+
+```
+A saved `panel_compact` genre view is migrated to `panel` here, but its hidden-actions setting isn't carried over, so these users now get the action buttons. The listing's submenu with the eye toggle isn't shown while `forced-view-mode` is set, so they can't turn them off again. Either keep the actions hidden for a migrated compact view (e.g. save `showActions: false` with the migration) or offer the toggle on this page.
+```
+
+- **problem (already raised by @stvncode and Copilot)**, `src/components/ItemsListing.vue:1675` still has `close_on_click: false` on the List and Thumbs choices; not posted again. Dropping it fixes the double checkmark on the desktop menu.
+
+- **minor**, `src/components/ItemsListing.vue` is now 2359 lines and this PR adds ~60 more (grid-actions fit logic and `gridControlProps`). CLAUDE.md asks to keep components under 300-400 lines; the new logic would fit a `useGridActions` composable. Not posted.
 
 ```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-This reproduces on desktop widths, where the view-mode button opens the global `ItemContextMenu` instead of the overflow dropdown. That menu treats `close_on_click: false` as a multi-select toggle on a snapshot of the items, so switching modes leaves two checkmarks and the size slider keeps its old visibility until you reopen the menu. Dropping `close_on_click: false` from the List and Thumbs choices fixes it; otherwise the global menu needs single-select handling that refreshes the open menu.
-```
-[src/components/ItemsListing.vue:1640](https://github.com/music-assistant/frontend/pull/2926/files)
-
-- **problem**, `src/components/PanelviewItem.vue:17`
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Before this goes in, can we settle Marcel's point about the compact thumbs? Right now large tiles always show the actions, which was the main reason people picked compact view. A small 'show actions' toggle next to the size slider would keep that option without bringing back a second view mode. (Product decision for a maintainer.)
-```
-[src/components/PanelviewItem.vue:17](https://github.com/music-assistant/frontend/pull/2926/files)
-
-- **minor**, `src/components/PanelviewItem.vue:19`
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The `150px` breakpoint that hides the actions could use a short note on why that width, or a named constant. Hiding the menu button looks fine, since the card is focusable and still opens the context menu from the keyboard.
-```
-[src/components/PanelviewItem.vue:19](https://github.com/music-assistant/frontend/pull/2926/files)
-
-- **minor**, `PR description:-`
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Could you add a before screenshot of the old compact thumbs next to the video? Reviewers can then compare the two directly.
+The grid-actions logic (`gridActionsFit`, `gridControlProps`, the resize observer) could live in a small composable so ItemsListing doesn't grow further; it is already far above the 300 to 400 line guideline.
 ```
 
+- **minor**, `src/components/GridSizeSlider.vue`: the disabled eye button sits in a focusable span that carries the same `aria-label`, so a screen reader reads the label twice; one label on the span (when disabled) is enough. Not posted.
+
+- **minor**, the `150px` breakpoint is now a named constant, which resolves the earlier nit.
 
 **Review: Copilot**
 
-Reviewed the head at 10:03Z and flagged the same menu issue again.
+Review of 103fd85 in progress. Its review of 9e79454 (10:03Z) flagged the desktop menu issue.
 
 **Review: GPT (gpt-6.1-sol)**
 
-One finding, confirmed: `ItemsListing.vue:1637`, the desktop menu keeps a snapshot and toggles checkmarks independently (same as my first problem).
+One finding, **confirmed**: `GenreDetails.vue:243`, a migrated compact genre view loses its hidden-actions preference and cannot toggle it under `forced-view-mode` (verified: line 242-245 maps the saved value to `panel` and the listing's submenu is hidden while the mode is forced). Posted as the problem above.
 
 </details>
 
