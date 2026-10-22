@@ -2,11 +2,11 @@
 
 ## Run summary
 
-**Run:** 2026-10-22T05:31:38Z (incremental, 1 hour after the previous run)
-- **Newly needs maintainer attention:** frontend#2999 is now ready to merge: Copilot reviewed head c15df94 with no open issues (04:38Z), GPT found nothing, and only minor Claude findings remain. server#7132 (draft): reporter janoj replied on support#6831 (2026-10-21T17:44Z).
+**Run:** 2026-10-22T06:31:53Z (incremental, 1 hour after the previous run)
+- **Newly needs maintainer attention:** none. No open PR changed since the last run (no new heads, comments or reviews), and the reporter replies already listed below are unchanged.
 - **SLA:** unchanged. 🔴 breaches (>7 days): aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959. 🟡 (5-7 days): aioslimproto#580, aioslimproto#581, frontend#2944, frontend#3004. server#6912 (draft, reporter reply since 2026-10-13) is past 7 days.
-- **Reviewed this run:** only frontend#2999 changed (new Copilot review, verdict raised to ready to merge). server#6901 got a new head (05ea062) but was converted to a draft, so it was not reviewed. Copilot is still pending on server#3611 and #7101 (already requested for the current heads, no new review since).
-- **Auto-approved this run:** none. No PR qualified (frontend#2999 is outside the auto-approval scope). server#6882 is still approved and needs a maintainer to queue.
+- **Reviewed this run:** none. server#7079 was merged at 06:16Z and dropped from the report. Copilot is still pending on server#3611 and #7101 (already requested for the current heads, no new review since).
+- **Auto-approved this run:** none. server#6882 is still approved and needs a maintainer to queue.
 - **Reporter replies and 7-day test reminders:** server#7132 (janoj, support#6831), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709) and frontend#3004 (dentedbread, support#6739, unanswered) still need a maintainer. No 7-day test reminders.
 - **Failures:** none.
 
@@ -14,7 +14,7 @@
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` (Copilot approval recommended on head 3ac44a4, no open issues; declined MBID-duplicate CRITICAL is minor in my view; no GPT review)<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` (Copilot approval recommended on head b22cc7e, earlier CRITICAL fixed; no GPT review)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` (new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head daa80fb adds #7117, #7131 and #7100; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#7079 Follow Raumfeld zone changes and speed up regrouping](https://github.com/music-assistant/server/pull/7079) `XL` `behind dev` (Copilot reviewed head a60205a: no open issues; `_watch_zones` exception handling still open; GPT confirmed 1 minor)<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (CI green; Copilot reviewed the head, 1 open issue; 2 problems: period filter and user isolation untested; open Copilot CRITICAL on album attribution needs a maintainer; spec 2/4, 2 partly met) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` (Copilot approval recommended on head 3ac44a4, no open issues; declined MBID-duplicate CRITICAL is minor in my view; no GPT review)<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` (Copilot approval recommended on head b22cc7e, earlier CRITICAL fixed; no GPT review)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` (new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head daa80fb adds #7117, #7131 and #7100; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (CI green; Copilot reviewed the head, 1 open issue; 2 problems: period filter and user isolation untested; open Copilot CRITICAL on album attribution needs a maintainer; spec 2/4, 2 partly met) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
 | **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision) | [server#7144 ⬆️ Update music-assistant-models to 1.1.227](https://github.com/music-assistant/server/pull/7144) `S` `merged` |
 
 ### Drafts with reporter activity (not reviewed)
@@ -621,120 +621,6 @@ Repository music-assistant/server, PR #7123 (branch fix/transfer-resume-position
 
 </details>
 
-
-<details><summary>[server#7079 Follow Raumfeld zone changes and speed up regrouping](https://github.com/music-assistant/server/pull/7079) `XL` `behind dev` · almost ready · needs maintainer attention</summary>
-
-**Update 00:35Z:** Copilot reviewed head a60205a at 23:37Z: no open issues, "needs a closer look"; it repeats the two flow-mode-off CRITICALs the author already declined (maintainer call). Nothing else changed, so it stays almost ready.
-
-**Update 14:32Z:** Copilot reviewed head 2cf720d at 14:07Z: no open issues, 2 resolved, "needs a closer look" at concurrent zone reconciliation. My two problems (including `_watch_zones` exception handling) are unchanged, so it stays almost ready. No GPT review this run.
-
-**Update 13:32Z:** head is now 2cf720d (+54/-1). `_poll_zone()` drops readings when the active zone changed (stale STOPPED after a split) and the new `drop_next_item()` runs for every room that becomes a follower (merge then split); both Copilot CRITICALs from 1131ac7 are fixed, with tests. CI green, merges cleanly (6 behind dev), no maintainer changes-requested. No Copilot review of the head yet.
-
-Open items:
-
-1. **problem** [providers/raumfeld/provider.py:656-659](https://github.com/music-assistant/server/pull/7079/files): `_watch_zones` only catches HOST_ERRORS, so a UpnpError (or anything unexpected) ends the watcher until the next reconnect.
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-`_watch_zones` only catches HOST_ERRORS, so a UpnpError from a zone read (or anything unexpected from hassfeld) ends the watcher, and zones stop being followed until the next reconnect. Could it handle errors the way the supervisor loop does, with `UpnpError` added and a final `except Exception` that logs with `logger.exception`?
-```
-
-```diff
-             try:
-                 await self._follow_zones()
--            except HOST_ERRORS as err:
-+            except (*HOST_ERRORS, UpnpError) as err:
-                 self.logger.debug("Failed to compare Raumfeld zones: %r", err)
-+            except Exception:
-+                self.logger.exception("Unexpected error while following Raumfeld zones")
-```
-
-2. **KISS** (maintainer to judge): every review round adds another stale-read guard (generations, `_pending_zones`, `_undecided_since`, `_group_changes`, `_held_for_watcher`).
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The zone following now has many layers of stale-read guards, and each review round adds one more. Could the watcher be the single place that acts on a split or merge (polls only report state), so most per-poll guards can go?
-```
-
-3. **Declined Copilot CRITICAL** ([providers/raumfeld/player.py:1172](https://github.com/music-assistant/server/pull/7079/files)): with flow mode off, the remaining rooms finish their track before the watcher reconciles; STOPPED is read as not playing the queue and the hand-over is skipped. The author explains STOPPED with the last TrackURI is indistinguishable from a deliberate stop. The window is the last seconds of a track with flow off and a removal that does not switch the room off, so the decline is reasonable; a maintainer should accept it explicitly (or add `override-critical`).
-4. **minor** private-method docstrings in `player.py` (`_create_zone`, `_wait_for_zone`, `_follows_or_held`).
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Small style point: CLAUDE.md asks for one-line docstrings on private methods. Could `_create_zone`, `_wait_for_zone` and `_follows_or_held` drop their param lists and internal explanation?
-```
-
-Prompt for a new Claude Code session:
-
-```
-Repo music-assistant/server, PR #7079 (Simanias, base dev, Raumfeld provider). In providers/raumfeld/provider.py _watch_zones, catch (*HOST_ERRORS, UpnpError) and add a final `except Exception` that calls self.logger.exception(...), mirroring the supervisor loop. Trim private docstrings in player.py to one line. Test: pre-commit run --all-files, pytest tests/providers/raumfeld.
-```
-
-
-Simanias (provider codeowner), head 1131ac7, +1252/-117 over 5 files (about 745 lines are tests). Out of draft at 11:55Z. No linked backlog issue (spec check not applicable). CI green, merges cleanly into dev, 5 commits behind.
-
-- Adds a zone watcher (`_watch_zones`, every 2 s) that mirrors groups changed in the Raumfeld app into Music Assistant groups, once a layout held for two looks and not while an MA-made group change settles.
-- Hands the queue to the part that plays on when a playing leader leaves; zones are created directly through `async_connect_rooms_to_zone` and polled every 0.1 s instead of the fixed 5 s wait. Removes the old resync when a room joins a playing group.
-- A playing leader switched off outside MA now leaves its zone.
-- Tests: only harmless changes to existing ones.
-
-**Claude (0 critical, 2 problems, 2 minor)**
-
-1. Problem, `providers/raumfeld/provider.py:361`: the watcher only catches `HOST_ERRORS`, so any other exception silently ends zone following until reconnect (the supervisor at :248 guards against this).
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-`_watch_zones()` only catches `HOST_ERRORS`, so any other exception (an `AttributeError` from a hassfeld change, say) ends the task and zones stop being followed until the next reconnect, with nothing in the log at info level. The connection supervisor in this file already guards against exactly that with a `CancelledError` re-raise plus a broad `except Exception` + `logger.exception`; could the watcher do the same?
-```
-2. Problem (maintainer question, KISS), `player.py:602-700, 1109-1170`, `provider.py:355-530`: much of the new code is race handling added over 8 Copilot rounds; several cases are hard to hit (`_pending_zones`, `_undecided_since`, `_group_changes`, generations, owners).
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The core idea (watch zones, follow a layout once it held, stay off while MA's own change settles) is clear, but the queue-handover race guards added since have roughly doubled the change. Several of them cover sequences that are hard to hit in practice. Would you consider keeping the watcher plus the plain leader-removal handover, and dropping guards such as the merge-ownership probes (`_queue_owners`) unless they fixed something you actually saw on hardware? That would make this much easier to review and maintain.
-```
-3. Minor, `player.py:685`: `await self._leave_zone()` in `poll()` can wait up to 6 s and the controller polls players in turn.
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Minor: the players controller polls every player in turn, so `_leave_zone()` waiting up to 6 s inside `poll()` stalls polling for every player in MA meanwhile. It's rare and usually about 1 s, but a shorter bound here (or running the leave plus handover in a task) would avoid it.
-```
-4. Minor, `player.py:1141, 1526, 1540`, `provider.py:444, 478, 504`: long private docstrings; `_follows_or_held` clears the next item as a side effect.
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Small style point from AGENTS.md: private methods should have a one-line docstring without parameter lists (`_create_zone`, `_wait_for_zone`, `_follows_or_held`, `_queue_owners`, `_sync_groups`, `_pick_leader`). Also, `_follows_or_held()` clears the pending next item as a side effect, which its name doesn't suggest.
-```
-
-**Copilot:** latest review (12:08Z) is on 7eb892f, not the head. Two CRITICALs: (1) partial split skips handover, fixed in 1131ac7 with a test; (2) `player.py:1163`, a natural track end clears ownership with flow mode off: the author declined (a natural end and a deliberate stop look the same; the Raumfeld app powers off a removed leader, which hands over first). Reasoning looks sound and the case unlikely, but a maintainer has to accept the decline (`override-critical` label) or ask for a change. The critical-gate bot has moved the PR back to draft four times. No Copilot review on the current head yet.
-
-**Suggested fix** (problem 1):
-```diff
---- a/music_assistant/providers/raumfeld/provider.py
-+++ b/music_assistant/providers/raumfeld/provider.py
-@@ async def _watch_zones(self) -> None:
-         while True:
-             await asyncio.sleep(ZONE_WATCH_INTERVAL)
-             try:
-                 await self._follow_zones()
-+            except asyncio.CancelledError:
-+                raise
-             except HOST_ERRORS as err:
-                 self.logger.debug("Failed to compare Raumfeld zones: %r", err)
-+            except Exception:
-+                self.logger.exception("Unexpected error while following Raumfeld zones")
-```
-```
-Repo: music-assistant/server, PR 7079 (branch of Simanias, Raumfeld provider). Finding: music_assistant/providers/raumfeld/provider.py _watch_zones only catches HOST_ERRORS, so any other exception silently ends zone following. Fix: re-raise CancelledError and add `except Exception: self.logger.exception(...)` like the connection supervisor (~line 248). Test: add a test in tests/providers/raumfeld/ where _follow_zones raises RuntimeError once and the watcher keeps running; run pytest tests/providers/raumfeld and pre-commit run --all-files.
-```
-
-</details>
 
 <details><summary>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` · ready to merge · needs maintainer attention</summary>
 
