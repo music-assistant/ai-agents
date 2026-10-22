@@ -1,22 +1,26 @@
 #!/bin/bash
 # Post a PR review as Bot-MArley in the team's format: the attribution note at the top,
-# then the message, and no tool-generated footer.
+# then the message, optional inline comments, and no tool-generated footer anywhere.
 #
-# Usage: scripts/post-review.sh <repo> <pr> <APPROVE|COMMENT> <head-sha> <message-file>
-#   repo          a music-assistant repository, e.g. server
-#   message-file  the message only, without the note or any footer
+# Usage: scripts/post-review.sh <repo> <pr> <APPROVE|COMMENT> <head-sha> <message-file> [comments-file]
+#   repo           a music-assistant repository, e.g. server
+#   message-file   the review body only, without the note or any footer
+#   comments-file  optional JSON array of inline comments on the PR's diff:
+#                  [{"path": "...", "line": 12, "start_line": 10, "body": "..."}]
+#                  line (and start_line for a range) are line numbers in the new version of the file.
 # Set DRY_RUN=1 to print the request body instead of posting it.
 set -euo pipefail
 
-if [ $# -ne 5 ]; then
-  echo "usage: $0 <repo> <pr> <APPROVE|COMMENT> <head-sha> <message-file>" >&2
+if [ $# -lt 5 ] || [ $# -gt 6 ]; then
+  echo "usage: $0 <repo> <pr> <APPROVE|COMMENT> <head-sha> <message-file> [comments-file]" >&2
   exit 2
 fi
 
 payload=$(python3 - "$@" <<'PY'
 import json, re, sys
 
-repo, pr, event, sha, path = sys.argv[1:]
+repo, pr, event, sha, path = sys.argv[1:6]
+comments_path = sys.argv[6] if len(sys.argv) > 6 else None
 if event not in ("APPROVE", "COMMENT"):
     sys.exit("event must be APPROVE or COMMENT")
 if not pr.isdigit():
@@ -29,20 +33,44 @@ note = (
     "> This comment was written by Claude and posted by Bot-MArley "
     "on behalf of the Music Assistant maintainers."
 )
-
-text = open(path, encoding="utf-8").read()
-# Drop any note the message already carries; the script adds the one true note itself
-text = re.sub(r"(?m)^>\s*\[!NOTE\]\s*\n(?:>.*(?:\n|$))*", "", text)
-# Drop trailing attribution footers, separators and blank lines
 footer = re.compile(r"generated (by|with)\s.*claude|co-authored-by:|🤖", re.IGNORECASE)
-lines = text.rstrip().splitlines()
-while lines and (not lines[-1].strip() or footer.search(lines[-1]) or lines[-1].strip() in ("---", "***", "___")):
-    lines.pop()
-message = "\n".join(lines).strip()
+
+
+def clean(text):
+    """Remove any attribution note and trailing footer, separators and blank lines."""
+    text = re.sub(r"(?m)^>\s*\[!NOTE\]\s*\n(?:>.*(?:\n|$))*", "", text)
+    lines = text.rstrip().splitlines()
+    while lines and (not lines[-1].strip() or footer.search(lines[-1]) or lines[-1].strip() in ("---", "***", "___")):
+        lines.pop()
+    return "\n".join(lines).strip()
+
+
+message = clean(open(path, encoding="utf-8").read())
 if not message:
     sys.exit("message is empty after cleanup")
+review = {"event": event, "commit_id": sha, "body": f"{note}\n\n{message}"}
 
-print(json.dumps({"event": event, "commit_id": sha, "body": f"{note}\n\n{message}"}))
+if comments_path:
+    raw = json.load(open(comments_path, encoding="utf-8"))
+    if not isinstance(raw, list):
+        sys.exit("comments-file must hold a JSON array")
+    comments = []
+    for i, c in enumerate(raw):
+        if not isinstance(c.get("path"), str) or not isinstance(c.get("line"), int) or not isinstance(c.get("body"), str):
+            sys.exit(f"comment {i} needs a string path, an integer line and a string body")
+        body = clean(c["body"])
+        if not body:
+            sys.exit(f"comment {i} is empty after cleanup")
+        comment = {"path": c["path"], "line": c["line"], "side": "RIGHT", "body": body}
+        if c.get("start_line") is not None:
+            if not isinstance(c["start_line"], int) or c["start_line"] >= c["line"]:
+                sys.exit(f"comment {i}: start_line must be an integer below line")
+            comment.update(start_line=c["start_line"], start_side="RIGHT")
+        comments.append(comment)
+    if comments:
+        review["comments"] = comments
+
+print(json.dumps(review))
 PY
 )
 
