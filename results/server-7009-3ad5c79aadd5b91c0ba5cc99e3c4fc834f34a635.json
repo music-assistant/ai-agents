@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "3ad5c79aadd5b91c0ba5cc99e3c4fc834f34a635",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 304,
+      "explanation": "If audiobook sync waits behind a browse-triggered catalog refresh, it can reuse that refresh's partial catalog without recording its failed book IDs in the sync state, allowing existing audiobooks to be deleted. Re-report _catalog_detail_failed_ids inside get_library_audiobooks before yielding, including when the refresh was coalesced."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 569,
+      "explanation": "Core artist sync supplies lightweight snapshots without mapping.details, name, or metadata, but the missing-fingerprint fallback only handles Audiobook instances. Consequently, subsequent author/narrator renames, biography edits, and photo changes never trigger updates; extend change detection to artist snapshots."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 601,
+      "explanation": "Changed audiobook fingerprints trigger core's default non-overwriting update, which preserves the existing title and nonzero duration, yet this method records the new fingerprint as applied. Remote title or duration corrections therefore remain stale permanently; ensure those fields are actually replaced for solely owned items before committing the fingerprint."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 1013,
+      "explanation": "The private _book_with_playback_order docstring spans several lines and describes caching/error-handling internals, contrary to the review guidelines. Reduce private-method docstrings to one caller-facing line and move necessary implementation explanations into concise comments."
+    }
+  ]
+}
