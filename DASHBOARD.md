@@ -2,11 +2,11 @@
 
 ## Run summary
 
-**Run:** 2026-10-22T03:32:24Z (incremental, 1 hour after the previous run)
+**Run:** 2026-10-22T04:31:46Z (incremental, 1 hour after the previous run)
 - **Newly needs maintainer attention:** none.
 - **SLA:** unchanged. 🔴 breaches (>7 days): aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959. 🟡 (5-7 days): aioslimproto#580, aioslimproto#581, frontend#2944, frontend#3004. server#6912 (draft, reporter reply since 2026-10-13) is past 7 days.
-- **Reviewed this run:** nothing. No open PR changed (no new head, comment or update) and no linked backlog issue was edited since the last run. Copilot reviews are still pending on server#3611, #5700 and #7101 (already requested for the current heads).
-- **Auto-approved this run:** none. server#7144 (approved last run) and client#322 have since merged. server#6882 is still approved and needs a maintainer to queue.
+- **Reviewed this run:** server#6901 (new head 839144b, almost ready, GPT 1 minor confirmed) and frontend#2999 (new head c15df94, almost ready, GPT no findings). Copilot was requested on both new heads at 04:35Z (accepted, on the timeline), so both show `waiting for Copilot`. server#5700 now has a Copilot review on its head (1 open issue, album attribution; already noted). Copilot is still pending on server#3611 and #7101 (already requested for the current heads).
+- **Auto-approved this run:** none. server#7068 merged at 04:32Z (removed from the report). server#6882 is still approved and needs a maintainer to queue.
 - **Reporter replies and 7-day test reminders:** no new replies. server#7132, server#7115, server#6912 and frontend#3004 (see earlier entries) still need a maintainer. No 7-day test reminders.
 - **Failures:** none.
 
@@ -14,7 +14,7 @@
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` (Copilot approval recommended on head 3ac44a4, no open issues; declined MBID-duplicate CRITICAL is minor in my view; no GPT review)<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` (Copilot approval recommended on head b22cc7e, earlier CRITICAL fixed; no GPT review)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head daa80fb adds #7117, #7131 and #7100; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main`<br>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev` (Copilot reviewed f7acc5c, no open issues; OzGav's changes-requested still stands)<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev` (head 38e8b7a fixes the last Copilot CRITICAL; Copilot reviewed it, no open issues; chrisuthe asked at 12:47Z whether to also support the HA "use for AI services" option)<br>[server#7079 Follow Raumfeld zone changes and speed up regrouping](https://github.com/music-assistant/server/pull/7079) `XL` `behind dev` (Copilot reviewed head a60205a: no open issues; `_watch_zones` exception handling still open; GPT confirmed 1 minor)<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` `waiting for Copilot` (CI green; 2 problems: period filter and user isolation untested; open Copilot CRITICAL on album attribution needs a maintainer; spec 2/4, 2 partly met) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` (Copilot approval recommended on head 3ac44a4, no open issues; declined MBID-duplicate CRITICAL is minor in my view; no GPT review)<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` (Copilot approval recommended on head b22cc7e, earlier CRITICAL fixed; no GPT review)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` (head daa80fb adds #7117, #7131 and #7100; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S`<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` `waiting for Copilot` (new head c15df94 moves the icon wrapper to Tailwind; GPT no findings)<br>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev` `waiting for Copilot` (new head 839144b: text-engine pause and quota-free restore, GPT 1 minor confirmed; chrisuthe's HA "use for AI services" scope question still open)<br>[server#7079 Follow Raumfeld zone changes and speed up regrouping](https://github.com/music-assistant/server/pull/7079) `XL` `behind dev` (Copilot reviewed head a60205a: no open issues; `_watch_zones` exception handling still open; GPT confirmed 1 minor)<br>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` (CI green; Copilot reviewed the head, 1 open issue; 2 problems: period filter and user isolation untested; open Copilot CRITICAL on album attribution needs a maintainer; spec 2/4, 2 partly met) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
 | **waiting for author** | - | [frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision) | [server#7144 ⬆️ Update music-assistant-models to 1.1.227](https://github.com/music-assistant/server/pull/7144) `S` `merged` |
 
 ### Drafts with reporter activity (not reviewed)
@@ -414,7 +414,18 @@ Test: `scripts/setup.sh` if no venv, then `pytest tests/providers/sonos -q` and 
 </details>
 
 
-<details><summary>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev` · almost ready · needs maintainer attention</summary>
+<details><summary>[server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `XL` `behind dev` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
+
+**Update 04:35Z:** new head 839144b (one commit, +193/-35 in `ai.py` and its tests). A rate-limited or unreachable text engine is now paused per engine (`image`/`text`) and also holds covers that need a concept (`_paused_for`), previews skip a paused text engine, and a cover or description already made is put back at once without using a slot of the hourly limit. This answers the two "previously missed" items in Copilot's review of 38e8b7a. No new problems found. GPT: 1 minor, confirmed (multi-line docstrings with param lists on private helpers; the three it cites predate this commit but the new `_pause_if_unreachable` and `_paused_for` do the same). Copilot requested on the new head at 04:35Z (accepted, on the timeline). CI not re-checked. Verdict unchanged: almost ready.
+
+Optional comment for the minor finding:
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+The new private helpers `_pause_if_unreachable` and `_paused_for` (and `_queue_missing_cover` / `_queue_missing_description`) have multi-line docstrings with `:param:` lists or return notes. For private methods a one-line docstring is enough.
+```
 
 **Update 00:35Z:** new head 38e8b7a (one commit). A preview that is storing its reservation when the provider unloads now asks no text engine (checks `_stopped` after the reservation, and the description and renders are cancelled together on unload); this fixes the CRITICAL Copilot raised on 30be262, with a parametrized test. CI green. Copilot requested on the new head at 00:33Z (accepted, confirmed on timeline). GPT: 1 minor, confirmed (multi-line docstrings with param lists on private helpers such as `_record_failure`, `ai.py:978`). Verdict unchanged: almost ready (open design points for the maintainers).
 
@@ -535,96 +546,6 @@ Test it: `pytest tests/providers/playlist_metadata -q`, then `pre-commit run --a
 
 </details>
 
-
-
-<details><summary>[server#7068 Send Thumbs up/down to Pandora stations when clicking favorite/dislike on a track](https://github.com/music-assistant/server/pull/7068) `XL` `behind dev` · almost ready · needs maintainer attention</summary>
-
-**Update 12:31Z:** Copilot reviewed f7acc5c (12:06Z): no open issues, one medium on unchanged code (removing a disabled Pandora instance leaves persistent feedback rows, since `unload()` is not called). Not an issue for this PR: the normal removal path already cleans up, and the gap is core-wide for every provider's persistent cache. CI green. OzGav's changes-requested review (and his ask for a user-facing title) still stands, so this is not ready to merge.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-The normal removal path already deletes the feedback records in `unload()`. Removing a disabled instance leaves only a few unused rows, the same gap other providers' persistent caches have. Purging persistent cache rows for removed instances belongs in a separate core change, so this doesn't block the PR.
-```
-
-
-**Author:** drawsmcgraw · **Head:** `f7acc5c6` (delta 4bb2edc..f7acc5c reviewed: closes the proxy session when the first login fails, narrows `except Exception` to `(MusicAssistantError, TimeoutError)`, adds tests; both Copilot findings addressed, no new findings; CI not yet checked on the new head) · **CI:** green (All check runs on 4bb2edc succeeded (Verify, test, pytest, lint, provider-scope, changes, init, Apply); the rest skipped. Merges cleanly into dev (16 commits behind, none touch pandora).) · **Attention since:** n/a
-
-**Summary**
-
-Adds FAVORITE_TRACKS_EDIT to Pandora: like/dislike sends addFeedback using the trackToken of the fragment that last served the track, and clear deletes the kept feedback ids (persistent cache, per station). It also throttles every Pandora request (4/s) and removes all close() calls outside unload(), at OzGav's request. Concurrency is serialised with a lock, an unrateable track logs a warning, and a FEEDBACK_DOES_NOT_EXIST answer drops the id. There are extensive tests and CI is green. No migration is needed (new cache category only) and there is no usage-policy concern, since throttling was added and no audio URLs are exposed. Remaining items: the valid Copilot problem (SOCKS session leak on failed init, an easy fix) and minor comment/docstring verbosity. OzGav's CHANGES_REQUESTED review (on 3e92d69) is still formally open, though every point in it appears addressed.
-
-**Next move:** Author wraps the initial _authenticate() in handle_async_init with close-on-failure; then OzGav re-reviews and clears his changes-requested review.
-
-**Copilot:** Latest review (2026-10-21T05:22Z, on 4bb2edc) has one open [PROBLEM], which is valid: with a SOCKS proxy a failed initial login now leaks the provider's own ClientSession, because the PR removed the close() calls from _authenticate and unload() never runs for a provider that failed to load. Failed loads are retried indefinitely, so each retry leaks another session. It also has a 'previously missed' [PROBLEM] about `except Exception` in _clear_feedback. That one is weak: the handler re-raises the first failure after trying the remaining deletes, and the KeyError it cites cannot happen because every kept entry is written by _remember_feedback with a feedbackId. Narrowing it is optional. All earlier Copilot findings (wrong station token, clear leaving feedback, throttling, serialize, SOCKS close on missing feedback, stationless entries) are marked resolved and the code bears that out.
-
-**Questions for maintainers**
-
-- OzGav's CHANGES_REQUESTED review (2026-10-20, on 3e92d69) is still formally open. Its points (warn instead of error for unplayed tracks, forget feedback Pandora no longer has, serialise ratings, user-facing title) all look addressed in later commits, and the title was renamed. Only OzGav can clear it, so he needs to re-review. chrisuthe is currently the requested reviewer.
-
-**Review** (Claude: 0 critical, 0 problem, 2 minor)
-
-1. **problem** (Copilot), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L174): With a SOCKS proxy, a failed initial _authenticate() leaves the provider-owned ClientSession open: the PR removed close() from _authenticate, and mass only registers (and later unloads) a provider after handle_async_init succeeds. Failed loads are retried indefinitely, leaking one session per retry. Valid.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Agree with Copilot here: now that `_authenticate()` no longer closes the session, a failed first login behind a SOCKS proxy leaves that session open. `unload()` never runs for a provider whose `handle_async_init()` raised, and failed loads are retried, so each retry leaks another session. Could you wrap the `_authenticate()` call in `handle_async_init()` with `try/except Exception: await self.close(); raise`, plus a small test for it? See https://github.com/music-assistant/server/pull/7068/files (provider.py line 174).
-```
-
-2. **minor** (Copilot), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L724): Copilot asks to narrow `except Exception` in _clear_feedback. The error is not swallowed (first failure is re-raised after the other deletes are tried) and the KeyError path Copilot cites cannot occur. Optional tidy-up, not blocking.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Optional: the `except Exception` in `_clear_feedback` could catch only what `_api_request` raises (e.g. `ProviderUnavailableError`, `InvalidDataError`, `LoginFailed`). The current code re-raises the first failure, so nothing is lost, and this is not blocking. See https://github.com/music-assistant/server/pull/7068/files (provider.py line 724).
-```
-
-3. **minor** (Claude), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L346): Many new comments are long multi-line explanations where one or two lines would do (set_favorite lines 346-369, _find_rated_track, the throttle comment in _api_request, constants.py API_RATE_LIMIT and CACHE_CATEGORY_FEEDBACK). The repo's CLAUDE.md asks for comments only on complex blocks.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Small style point: several new comments run to four or five lines, for example in `set_favorite`, `_find_rated_track` and the rate-limit constants. Our guideline keeps comments short and only on non-obvious blocks, so could you trim these to a line or two each? See https://github.com/music-assistant/server/pull/7068/files (provider.py around line 346).
-```
-
-4. **minor** (Claude), [music_assistant/providers/pandora/provider.py](https://github.com/music-assistant/server/blob/4bb2edc0c26674a132cf6f9ecf634616c7c57b8c/music_assistant/providers/pandora/provider.py#L657): Private methods _remember_feedback (657) and _clear_feedback (689) carry multi-line docstrings with :param: lists; the review standard keeps private-method docstrings to one line.
-
-```
-> [!NOTE]
-> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
-
-Nit: `_remember_feedback` and `_clear_feedback` are private but have multi-line docstrings with `:param:` lists. For private helpers we keep the docstring to one line. See https://github.com/music-assistant/server/pull/7068/files (provider.py lines 657 and 689).
-```
-
-**Suggested fix**
-
-```diff
---- a/music_assistant/providers/pandora/provider.py
-+++ b/music_assistant/providers/pandora/provider.py
-@@ async def handle_async_init(self) -> None:
-         else:
-             self.http_session = self.mass.http_session
--        await self._authenticate(username, password)
-+        try:
-+            await self._authenticate(username, password)
-+        except Exception:
-+            # unload() never runs for a provider that failed to load
-+            await self.close()
-+            raise
-```
-
-**Prompt for a new Claude Code session**
-
-```
-Repo music-assistant/server, PR #7068 (branch drawsmcgraw:pandora-track-feedback, base dev). In music_assistant/providers/pandora/provider.py, handle_async_init() creates its own aiohttp ClientSession when a SOCKS proxy is configured (self._socks_proxy = True) and then calls self._authenticate(). The PR removed every close() call from _authenticate, so if this first login fails the session is never closed: mass only registers a provider (and later calls unload()) after handle_async_init succeeds, and failed loads are retried, leaking one session each time. Fix: wrap the _authenticate(username, password) call at the end of handle_async_init in `try: ... except Exception: await self.close(); raise` with a one-line comment. Keep runtime re-authentication (inside _api_request) unchanged, so the session stays open there. Add a test in tests/providers/pandora/test_favorite.py (or a new test file) next to test_a_failed_login_leaves_the_socks_proxy_session_open: build the provider with _real_provider, patch get_csrf_token and get_setup_value/config so handle_async_init takes the SOCKS branch with a _ProxySession whose login answers 403, assert handle_async_init raises LoginFailed and session.closed is True. Run `pytest tests/providers/pandora` and `pre-commit run --all-files`. Do not push or comment on GitHub without the developer's consent.
-```
-
-</details>
 
 
 <details><summary>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` · ready to merge · needs maintainer attention</summary>
@@ -943,7 +864,9 @@ Repo: music-assistant/server, PR #7124 (OzGav), branch of the PR (head aa969ea6)
 </details>
 
 
-<details><summary>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` · almost ready · needs maintainer attention</summary>
+<details><summary>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
+
+**Update 04:35Z:** new head c15df94 (one commit): the provider icon wrapper is now Tailwind (`flex shrink-0 items-center justify-center`), which resolves Copilot's only finding on b08d457; the grid keeps one scoped column rule. New test for the icons in MediaSearch, ProviderIcon mocks in the quiz setup tests. Minor leftover: a `<div>` inside a `<button>` is invalid HTML (use a `<span>`). GPT: no findings. Copilot requested on the new head at 04:35Z (accepted). Verdict unchanged: almost ready.
 
 **Author:** NasaGeek · **Head:** `b08d457c` · **CI:** green (Verify, Lint, Test (4 shards), Build and Test and Lint all pass on b08d457. auto-approve was skipped.) · **Attention since:** 2026-10-21T04:57:19Z
 
@@ -2070,7 +1993,7 @@ Work on the PR branch, run the repo's lint/tests before pushing. Do not open a n
 
 </details>
 
-<details><summary>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
+<details><summary>[server#5700 Add statistics API for play history](https://github.com/music-assistant/server/pull/5700) `XL` `behind dev` · almost ready · needs maintainer attention</summary>
 
 **Author:** dmoo500 · **Head:** `8071325c` · **CI:** green · **Attention since:** 2026-10-21T14:46:25Z · merges cleanly onto dev (1 commit behind)
 
