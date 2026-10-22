@@ -8,6 +8,7 @@
 - **Auto-approved this run:** none. server#7148 is provider-scoped but its head has no clean CI, Copilot or GPT yet; #7153 and #7124 touch `controllers/`. server#6882 is already approved by Bot-MArley; it still needs a maintainer to queue, and its Copilot review of the new head is pending.
 - **Reporter replies and 7-day test reminders:** new: [server#7154](https://github.com/music-assistant/server/pull/7154) (MarvinSchenkel, draft): reporter tylernolf commented on support#6756 on 2026-10-21T00:49Z after the author's last comment; this needs a maintainer. Unchanged: server#7132 (janoj, support#6831), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709; over 7 days) and frontend#3004 (dentedbread, support#6739, unanswered).
 - **Failures / for a maintainer:** the GPT review failed with an empty error for server#7143 and server#7148 (badge `no GPT review`; 7148 was re-dispatched for its new head, result not yet seen). Bot-MArley Copilot review requests appear on the timelines of #7143 (12:37:38Z), #7148 (12:37:47Z) and #6882 (12:39:09Z), and a branch update by the Bot-MArley account on #6882 at 12:16Z; the main agent did not issue these, so they may have come from the review subagents, which were told to stay read-only. Please confirm. The earlier approval on #6882 used the header "MArk-BotMA" and a Generated-by footer. Carried over: the temporary `aiolibdatachannel` pin in server#7101's stable `pyproject.toml` needs a maintainer to confirm it; server#3611 still has no Copilot review of its head.
+- **Second run, same hour (12:33:45Z, merged after the 12:35Z run):** the Copilot review requests on #7143 (12:37:38Z), #7148 (12:37:47Z; its head has since moved to 1285d3d, so it needs a fresh review and request) and #6882 (12:39:09Z) were issued by this run, not by a subagent. The #6882 branch update at 12:16Z was not. GPT retried: #7143 now has a result (1 problem confirmed and downgraded to minor, 1 minor); #7148 failed again with unparseable output whose two problems refer to code that is not in the PR (rejected). This run's review of #7143 found **1 problem** (below); the other run counted 4 minor.
 - Other open PRs had no activity since the last run and were not re-reviewed.
 
 ## Matrix
@@ -2839,6 +2840,17 @@ Repo music-assistant/server, PR #6944 (branch thelad-dev:native-volume-pin, base
 </details>
 
 <details><summary>[server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) `L` · almost ready · needs maintainer attention · `waiting for Copilot` · `no GPT review`</summary>
+
+**Update (second run, 12:33:45Z):** one problem in addition to the minors listed: `alexa/__init__.py:620` `_correct_position` fakes PLAYING and then PAUSED when the Echo reports a pause, so HA and automations see a PLAYING to PAUSED flicker on every voice request. The PR already touches the controller, so it should accept an authoritative paused position there (`on_player_elapsed_time_corrected` / `_get_flow_queue_stream_index`). GPT (gpt-6.1-sol, ok): stale STOPPED report overwriting an MA resume `:603` **confirmed, downgraded to minor**; `_correct_position` multi-line docstring **confirmed**. Copilot requested for d194f4c at 12:37Z (accepted).
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Thanks for the thorough work here. One thing: when the Echo reports STOPPED or PAUSED, `_correct_position` briefly sets the player to PLAYING and then back to PAUSED so the flow queue follows the position. That shows up as a real PLAYING to PAUSED flicker for HA and automations on every voice request. Since this PR already touches the queue controller, could the controller accept an authoritative paused position (e.g. in `on_player_elapsed_time_corrected` / `_get_flow_queue_stream_index`) so the provider can drop the fake PLAYING step?
+```
+[music_assistant/providers/alexa/__init__.py:620](https://github.com/music-assistant/server/pull/7143/files)
+
 
 **Author:** nyakaspeter (first-time contributor) · **Head:** `d194f4c` · marked ready again at 12:16Z (the critical gate had redrafted it twice) · **CI:** green · merges cleanly, behind dev by 12 · not auto-approvable (also changes `controllers/player_queues/`) · no linked backlog item (companion PR timlaing/music-assistant-alexa-skill#38)
 
