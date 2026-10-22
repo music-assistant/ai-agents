@@ -2,22 +2,21 @@
 
 ## Run summary
 
-**Run:** 2026-10-22T09:32:17Z (incremental, 1 hour after the previous run)
-- **Newly needs maintainer attention / changed:** none new. [server#7124](https://github.com/music-assistant/server/pull/7124) moves from ready to merge to **almost ready, waiting for author**: MarvinSchenkel's review says the generic artists controller must not branch on a provider (valid, see its entry). **Open question for a maintainer:** does Marvin want the provider-boundary refactor before merge, or is a follow-up acceptable?
-- **Re-reviewed with new heads:** [server#7148](https://github.com/music-assistant/server/pull/7148) (4dcaf63, earlier Copilot findings fixed, ready to merge, 3 minor), [server#7147](https://github.com/music-assistant/server/pull/7147) (8dad78c, Copilot's point fixed, ready to merge, 2 minor) and [server#7101](https://github.com/music-assistant/server/pull/7101) (efa0e18, adds the WiiM seek backport #7149; still almost ready: 6 backported tests fail on stable and CI has not run). Copilot re-requested for #7148, #7147 and #7101 (accepted, review_requested events by Bot-MArley; for #7101 Copilot had already reviewed the head). GPT ran on all four (no confirmed problems; docstring/comment minors confirmed).
+**Run:** 2026-10-22T10:31:48Z (incremental, 1 hour after the previous run)
+- **Newly needs maintainer attention / changed:** [server#7151](https://github.com/music-assistant/server/pull/7151) (new, Raumfeld shuffle/repeat, almost ready, 5 minor; maintainer call on repeat-one silently becoming OFF). [frontend#2926](https://github.com/music-assistant/frontend/pull/2926) is out of merge conflict but still **not ready yet, waiting for author**: the desktop view-mode menu bug is confirmed and unfixed, and Marcel's question on keeping compact thumbs is still open.
+- **Re-reviewed with new heads:** [server#7148](https://github.com/music-assistant/server/pull/7148) (469da15, ready to merge, 3 minor; GPT's problem rejected because Raumfeld has its own sample-rate config entry), [server#7147](https://github.com/music-assistant/server/pull/7147) (41cc78e, fixes Copilot's CRITICAL, ready to merge, 3 minor). Copilot was requested for #7151, #7148 and #7147 at 10:34Z (accepted, review_requested events by Bot-MArley). [server#7101](https://github.com/music-assistant/server/pull/7101): Copilot reviewed the head with no open issues; still almost ready (backported tests fail on stable, CI not run).
 - **SLA:** unchanged. 🔴 breaches (>7 days): aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959. 🟡 (5-7 days): aioslimproto#580, aioslimproto#581, frontend#2944, frontend#3004. server#6912 (draft, reporter reply since 2026-10-13) is past 7 days.
-- **Closed since last run:** server#7146 was merged and dropped from the report.
-- **Auto-approved this run:** none. #7148 is provider-scoped but has no Copilot review of the current head yet; #7147 touches `controllers/`. server#6882 is already approved by Bot-MArley (merge queue refused earlier: a conversation must be resolved) and still needs a maintainer to queue.
-- **Reporter replies and 7-day test reminders:** unchanged: server#7132 (janoj, support#6831), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709) and frontend#3004 (dentedbread, support#6739, unanswered) still need a maintainer. No new reporter replies on tracked PRs; no 7-day test reminders.
-- **Failures:** none. Note: server#7101's stable `pyproject.toml` carries a temporary `aiolibdatachannel` test-drive pin; a maintainer should confirm it is meant for 2.10.8. The stale "critical gate" comment is still on server#7148 though it is not a draft.
+- **Auto-approved this run:** none. #7148 and #7151 are provider-scoped, but Copilot has not yet reviewed their current heads; #7147 touches `controllers/`. server#6882 is already approved by Bot-MArley and still needs a maintainer to queue.
+- **Reporter replies and 7-day test reminders:** unchanged: server#7132 (janoj, support#6831), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709) and frontend#3004 (dentedbread, support#6739, unanswered) still need a maintainer. No new replies; no 7-day reminders.
+- **Failures:** none. server#3611 still has no Copilot review of its head (requested earlier, not retried). Carried over: the temporary `aiolibdatachannel` pin in server#7101's stable `pyproject.toml` should be confirmed by a maintainer.
 - Other open PRs had no activity since the last run and were not re-reviewed.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [server#7148 Play a Raumfeld group at a sample rate each of its rooms play](https://github.com/music-assistant/server/pull/7148) `M` `waiting for Copilot` (new head 4dcaf63: earlier Copilot findings fixed, 3 minor; Copilot re-requested 09:35Z; single provider, eligible for auto-approval once Copilot has reviewed the head)<br>[server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `S` `waiting for Copilot` (new head 8dad78c: Copilot's point fixed, 2 minor; Copilot re-requested 09:35Z; the faster default flow pace for Raumfeld is a maintainer call; touches controllers/, not auto-approvable)<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` (Copilot approval recommended on head b22cc7e, earlier CRITICAL fixed; no GPT review)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` (new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain) | [aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` (head efa0e18 adds #7149 (WiiM seek); Copilot on head, no open issues; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
-| **waiting for author** | - | [server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` (MarvinSchenkel's review, 09:24Z: generic artists controller must not know provider specifics; open question for a maintainer: refactor before merge or follow-up? Copilot approval recommended; 3 minor)<br>[frontend#2526 Add statistics and charts to discover page](https://github.com/music-assistant/frontend/pull/2526) `XL` `spec 1/1` (1 problem: raw `<select>`; Copilot recommends approval; MIN_SERVER_SCHEMA_VERSION question for a maintainer)<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` `merge conflict`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision) | - |
+| **needs maintainer attention** | [server#7148 Play a Raumfeld group at a sample rate each of its rooms plays](https://github.com/music-assistant/server/pull/7148) `L` `waiting for Copilot` (head 469da15, 3 minor; GPT's problem rejected; Copilot re-requested 10:34Z; single provider, eligible for auto-approval once Copilot has reviewed the head)<br>[server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `M` `waiting for Copilot` (head 41cc78e fixes Copilot's CRITICAL on 8dad78c, 3 minor; Copilot re-requested 10:34Z; touches controllers/, not auto-approvable; per-player opt-in vs central tuning is a maintainer call)<br>[aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🟡 5d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🟡 5d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 14d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 12d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🟡 6d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M`<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 8d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7123 Start a transferred queue at the source's position](https://github.com/music-assistant/server/pull/7123) `M` `behind dev` (Copilot approval recommended on head b22cc7e, earlier CRITICAL fixed; no GPT review)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` (Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` `behind main` (new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain) | [server#7151 Offer shuffle and repeat for Raumfeld playback started outside Music Assistant](https://github.com/music-assistant/server/pull/7151) `M` `waiting for Copilot` `behind dev` (new; 5 minor; maintainer call on repeat-one silently becoming OFF)<br>[aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 20d<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 11d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 12d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 8d<br>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` (Copilot reviewed head efa0e18 at 09:40Z, no open issues, 'needs a closer look'; the 6 backported tests still fail on stable; CI not run (workflow needs approval))<br>[frontend#3018 Lokalise translations update](https://github.com/music-assistant/frontend/pull/3018) `L`<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 5d (reporter question on support#6739 unanswered)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` 🔴 86d<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL`<br>[server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `merge conflict` 🔴 23d | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` 🔴 8d |
+| **waiting for author** | - | [server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` (MarvinSchenkel's review, 09:24Z: generic artists controller must not know provider specifics; open question for a maintainer: refactor before merge or follow-up? Copilot approval recommended; 3 minor)<br>[frontend#2526 Add statistics and charts to discover page](https://github.com/music-assistant/frontend/pull/2526) `XL` `spec 1/1` (1 problem: raw `<select>`; Copilot recommends approval; MIN_SERVER_SCHEMA_VERSION question for a maintainer)<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M`<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L`<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `behind dev` (Marvin asked for a `queue_item_id` on `party/skip`) | [frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` (conflict resolved; desktop view-mode menu bug confirmed and unfixed; maintainer decision on compact mode open; no before screenshot)<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision) | - |
 
 ### Drafts with reporter activity (not reviewed)
 
@@ -31,85 +30,176 @@
 
 ## Details per PR
 
-<details><summary>[server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `S` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
+<details><summary>[server#7151 Offer shuffle and repeat for Raumfeld playback started outside Music Assistant](https://github.com/music-assistant/server/pull/7151) `M` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
 
-**Author:** Simanias · **Head:** `8dad78c5` · **CI:** lint, test, pytest green · **Attention since:** 2026-10-22T07:53:00Z · merges cleanly, 3 behind dev
+**Author:** Simanias · **Head:** `1ef4ec25` · **CI:** green · **Attention since:** 2026-10-22T10:04:55Z · merges cleanly, 1 behind dev · single provider (raumfeld), no linked backlog item
 
 **Summary**
 
-Adds an advanced boolean player config `flow_stream_lead` (default off). When on, the flow stream is paced at `FLOW_LEAD` (readrate 1.03, burst 3) instead of `NEAR_REALTIME` (1.01); Raumfeld enables it by default so its renderer stops re-requesting the flow and restarting at the first item. Copilot's one point (the setting needs `requires_reload` so an active stream restarts) is fixed on the head and tested. New key with a default, so no migration; no usage-policy impact. Not auto-approvable (touches `controllers/`). Open for a maintainer who knows Raumfeld: the new default changes the pace of every existing Raumfeld player; the PR says it is measured. Copilot re-requested for the new head at 09:35Z (accepted).
+Adds shuffle and repeat for Raumfeld playback started outside MA (Spotify Connect, Raumfeld app). Capabilities come from the host's allowed transport actions; state from `CurrentPlayMode` (room) or `GetTransportSettings` (zone); changes go through `SetPlayMode`. Small, provider-scoped and well tested; no migration or usage-policy impact. Open design question for a maintainer: a repeat-one request silently becomes OFF when the source has no `RepeatTrack`. Copilot requested for the head at 10:34Z (accepted, no answer yet), so not auto-approvable this run.
 
-**Claude:** 2 minor.
+**Review: Claude**
 
-1. `controller.py:2743` `_flow_pacing` is private with a multi-line docstring and `:param:` list (also found by GPT, confirmed).
-```markdown
+- **minor**, `music_assistant/providers/raumfeld/player.py:512`
+
+```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-Minor: `_flow_pacing` is private, so a one-line docstring without the `:param:` list is enough, per CLAUDE.md.
-
-https://github.com/music-assistant/server/blob/8dad78c58999ee4a26561e35cfcc7a72001e5e7c/music_assistant/controllers/streams/controller.py#L2743
+`set_repeat` maps a `RepeatMode.ONE` request to OFF when the host doesn't allow `RepeatTrack`. That keeps the frontend button from getting stuck, but every other API caller (e.g. Home Assistant) asking for repeat one silently gets repeat off. Would a maintainer prefer this, or raising `PlayerCommandFailed` until sources can declare which repeat modes they support?
 ```
+[music_assistant/providers/raumfeld/player.py:512](https://github.com/music-assistant/server/pull/7151/files)
 
-2. `constants.py:409-419` the `flow_stream_lead` entry has no `depends_on=CONF_FLOW_MODE`, so it can be toggled when flow mode is off and then does nothing; the sibling sample-rate entry has it.
-```markdown
+- **minor**, `music_assistant/providers/raumfeld/player.py:491`
+
+```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-Minor: `CONF_ENTRY_FLOW_STREAM_LEAD` has no `depends_on=CONF_FLOW_MODE`, so it is offered when flow mode is off and then has no effect. `CONF_ENTRY_FLOW_MODE_SAMPLE_RATE` uses it; the same would fit here (with a copy that drops it for `requires_flow_mode` players, as the sample-rate entry does).
-
-https://github.com/music-assistant/server/blob/8dad78c58999ee4a26561e35cfcc7a72001e5e7c/music_assistant/constants.py#L409
+`set_shuffle`/`set_repeat` set the source's state optimistically, but a poll that started before the command can still write the old play mode back and the button briefly flips back. Wrapping them (or `_set_play_mode`) in `@_changes_playback` makes that poll discard its reading, as it does for pause and seek.
 ```
+[music_assistant/providers/raumfeld/player.py:491](https://github.com/music-assistant/server/pull/7151/files)
+
+- **minor**, `music_assistant/providers/raumfeld/player.py:1037`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+`GetTransportSettings` is read on every poll as soon as any action is allowed. Reading it only when the actions include `Shuffle`, `Repeat` or `RepeatTrack` avoids an extra request per poll for sources such as radio.
+```
+[music_assistant/providers/raumfeld/player.py:1037](https://github.com/music-assistant/server/pull/7151/files)
+
+- **minor**, `music_assistant/providers/raumfeld/player.py:1503`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Private-method docstrings are kept to one line without `:param` lists, e.g. `"""Set the external source's play mode and show it right away."""` (GPT confirmed too).
+```
+[music_assistant/providers/raumfeld/player.py:1503](https://github.com/music-assistant/server/pull/7151/files)
+
+- **minor**, `music_assistant/providers/raumfeld/player.py:186`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Nit: storing `self._external_actions = frozenset(allowed)` lets this be typed as just `frozenset[str]`.
+```
+[music_assistant/providers/raumfeld/player.py:186](https://github.com/music-assistant/server/pull/7151/files)
 
 
-**Copilot:** latest review on 6ccc3007, none on the current head yet.
+**Review: Copilot**
 
-**GPT (gpt-6.1-sol, ok):** minor at `controller.py:2744`, the same docstring finding. **Confirmed.**
+No Copilot review of the current head yet (requested by Bot-MArley at 10:34Z, accepted).
+
+**Review: GPT (gpt-6.1-sol)**
+
+One finding, confirmed: private `_set_play_mode` docstring has a parameter list (minor, `player.py:1503`). No other findings.
+
 </details>
 
-<details><summary>[server#7148 Play a Raumfeld group at a sample rate each of its rooms play](https://github.com/music-assistant/server/pull/7148) `M` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
+<details><summary>[server#7147 Let a player ask for a larger lead on the flow stream](https://github.com/music-assistant/server/pull/7147) `M` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
 
-**Author:** Simanias · **Head:** `4dcaf632` · **CI:** lint, test, pytest green · **Attention since:** 2026-10-22T08:15:03Z · merges cleanly, not behind dev
+**Author:** Simanias · **Head:** `41cc78e6` (was 8dad78c5) · **CI:** green · **Attention since:** 2026-10-22T07:53:00Z · merges cleanly, 4 behind dev · touches `controllers/`, not auto-approvable
 
 **Summary**
 
-A Raumfeld group leader offers the intersection of its rooms' sample-rate settings and, when a room joins that cannot play the rates the stream was started with, restarts the stream (seek, or resume for radio) under the PLAYBACK lock. Joins made in MA and in the Raumfeld app are both covered. 3 files, 254 lines, tests added only. Copilot's earlier findings (flow mode, app-driven joins, durationless items, playback lock) are resolved on the head; I checked the lock handling and found no deadlock. Copilot has not reviewed 0c7ea8d or 4dcaf63 (re-requested 09:35Z, accepted), so it is not auto-approved this run. The stale "critical gate" comment is still on the PR although it is not a draft.
+Adds an advanced boolean player config `flow_stream_lead` (off by default, on for Raumfeld) that paces the flow stream at 1.03x with a 3 s burst. The new head fixes Copilot's CRITICAL on 8dad78c: with `forced_content_length` the larger lead left more audio buffered than the 8 s drain allows, so `_flow_pacing` now keeps the normal pace there, with a test. Only minor nits remain. New key with a default, so no migration; the readrate guard stays. Copilot re-requested for this head at 10:34Z (accepted). Open for a maintainer: the author asked marcelveldt whether he prefers tuning the flow pace centrally instead of a per-player opt-in. Not a backport (stable still has the 1.03 pace).
 
-**Claude:** 3 minor, no problems.
+**Review: Claude**
 
-1. `player.py:1245` `_configured_sample_rates` repeats the parsing of `Player.get_supported_sample_rates`.
-```markdown
+- **minor**, `music_assistant/constants.py:411`
+
+```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-Minor: [`_configured_sample_rates`](https://github.com/music-assistant/server/blob/4dcaf632f7f21a99b2474b3eef5a91174fb8d3bb/music_assistant/providers/raumfeld/player.py#L1245) repeats the CONF_SAMPLE_RATES parsing of `Player.get_supported_sample_rates`; for members `member.get_supported_sample_rates()` would do. Take it or leave it.
+Since this setting only affects the flow stream, could it get `depends_on=CONF_FLOW_MODE` like the ICY metadata entry, so it isn't offered when flow mode is off? For players that enforce flow mode the dependency can be cleared as `CONF_ENTRY_FLOW_MODE_SAMPLE_RATE` is in `config/players.py`.
+```
+[music_assistant/constants.py:411](https://github.com/music-assistant/server/pull/7147/files)
 
+- **minor**, `tests/controllers/streams/test_output_pacing.py:207-240`
 
 ```
-
-2. `player.py:1285` a failed restart is only logged at debug, so a room silently drops out of the group.
-```markdown
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-Minor: if the restart fails the joined room quietly drops out of the group and the reason is only logged at debug. A `logger.warning` would tell the user why.
-
-https://github.com/music-assistant/server/blob/4dcaf632f7f21a99b2474b3eef5a91174fb8d3bb/music_assistant/providers/raumfeld/player.py#L1285
+`test_the_flow_lead_pacing_is_the_measured_one` and `test_changing_the_flow_lead_restarts_a_playing_queue` mostly restate constants that other tests cover; they could go. Not blocking.
 ```
+[tests/controllers/streams/test_output_pacing.py:207-240](https://github.com/music-assistant/server/pull/7147/files)
 
-3. `player.py:1256` the five-line comment at the top of `_restart_for_group_rates` could be two (the Raumfeld-app task and the lock are the useful part). Same point as GPT below.
+- **minor**, `music_assistant/controllers/streams/controller.py:2752`
 
-**Copilot:** latest review is on 01d2034f (1 CRITICAL: playback lock, fixed by the author in 0c7ea8d). Not on the current head; re-requested 09:35Z.
-
-**GPT (gpt-6.1-sol, ok):** minor at `player.py:1257`, the six-line comment repeats the rationale already next to `_stream_rates`. **Confirmed.**
-```markdown
+```
 > [!NOTE]
 > This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-Minor: the comment at the top of `_restart_for_group_rates` repeats the stream-format rationale that already sits next to `_stream_rates`. One or two lines about the playback lock would be enough.
-
-https://github.com/music-assistant/server/blob/4dcaf632f7f21a99b2474b3eef5a91174fb8d3bb/music_assistant/providers/raumfeld/player.py#L1257
+The inline comment above `get_config_value` in `_flow_pacing` can go; the call is self-explanatory. (GPT's minor about the `_flow_pacing` docstring was on a docstring that I did not find to be wrong in style; see GPT review.)
 ```
+[music_assistant/controllers/streams/controller.py:2752](https://github.com/music-assistant/server/pull/7147/files)
+
+
+**Review: Copilot**
+
+No review of the current head yet (requested 10:34Z). Copilot's two earlier findings (`requires_reload`, forced-content-length drain) are fixed.
+
+**Review: GPT (gpt-6.1-sol)**
+
+One finding, rejected: `_flow_pacing` has a multi-line docstring with `:param:`, which GPT says breaks the private-method rule. The docstring is Sphinx style and describes the return for the caller; I count it as at most a nit, not a confirmed finding. (Recorded as rejected.)
+
+</details>
+
+<details><summary>[server#7148 Play a Raumfeld group at a sample rate each of its rooms plays](https://github.com/music-assistant/server/pull/7148) `L` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
+
+**Author:** Simanias · **Head:** `469da153` (was 4dcaf632) · **CI:** green · **Attention since:** 2026-10-22T08:15:03Z · merges cleanly, 0 behind dev · single provider (raumfeld)
+
+**Summary**
+
+A Raumfeld group leader offers only the sample rates every room of its group plays, and restarts the stream when a room joins that cannot play the offered format (joins from MA or the Raumfeld app, under the playback lock). Copilot's nine earlier CRITICAL findings are fixed with tests, one declined with a sound reason. Only a merge of dev and the last fixes came since my previous review. Three minors remain. Copilot has not reviewed this head (re-requested 10:34Z, accepted), so it is not auto-approvable this run. Not a backport: the raumfeld provider is not on stable.
+
+**Review: Claude**
+
+- **minor**, `music_assistant/providers/raumfeld/player.py:1257`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+`_configured_sample_rates` repeats the `CONF_SAMPLE_RATES` parsing of `Player.get_supported_sample_rates()`. Since `supported_sample_rates` returns `None` for a room that doesn't lead a group, could members use `member.get_supported_sample_rates()`, with only the leader's own setting read here? One parser, and malformed entries still get logged.
+```
+[music_assistant/providers/raumfeld/player.py:1257](https://github.com/music-assistant/server/pull/7148/files)
+
+- **minor**, `music_assistant/providers/raumfeld/player.py:1268`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+This comment block is long for a method whose docstring already says what it does, and it repeats the rationale next to `_stream_rates`. One or two lines would do (GPT confirmed too).
+```
+[music_assistant/providers/raumfeld/player.py:1268](https://github.com/music-assistant/server/pull/7148/files)
+
+- **minor**, `music_assistant/providers/raumfeld/player.py:1299`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+If this restart fails, the room that joined drops out of the stream, so it would help to log at warning level rather than debug.
+```
+[music_assistant/providers/raumfeld/player.py:1299](https://github.com/music-assistant/server/pull/7148/files)
+
+
+**Review: Copilot**
+
+No review of the current head (last review on 80542493 at 10:09Z; its findings are fixed).
+
+**Review: GPT (gpt-6.1-sol)**
+
+Two findings. **Rejected:** *problem*, `player.py:401`: overriding `supported_sample_rates` makes `declares_supported_sample_rates` true, so the config controller drops the generic sample-rate entry and saving another setting loses `CONF_SAMPLE_RATES`. Raumfeld supplies its own sample-rate entry through `PLAYER_CONFIG_ENTRIES` (`constants.py:94`), so the entry is always present and the value is kept. **Confirmed:** *minor*, `player.py:1268`, comment repeats the rationale (comment above).
 
 </details>
 
@@ -2037,7 +2127,7 @@ Small thing: the .post notes and the 'already on stable' check rely on the backp
 
 </details>
 
-<details><summary>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` `waiting for Copilot` · almost ready · needs maintainer attention</summary>
+<details><summary>[server#7101 [Backport to stable] 2.10.8](https://github.com/music-assistant/server/pull/7101) `XL` · almost ready · needs maintainer attention</summary>
 
 
 **Update 09:32Z 2026-10-22:** head is now `efa0e18` (10 commits). The new commit backports #7149 (WiiM seek no longer moves the queue to the end of the item, +44/-2 in `providers/wiim/player.py` and one test). It is patch-identical to the merged dev change, applies cleanly on stable, and the 221 wiim tests pass on stable; the new test fails against the old code. No findings on it. Copilot has reviewed the head (no open issues, human review needed). Still open: the same 2 problems below (6 backported tests fail on stable; the Test workflow is `action_required`, so CI has never run). Side note for a maintainer: `pyproject.toml` on stable still carries a "TEMPORARY test-drive pin" for `aiolibdatachannel @ git+...@feat/certpem-testdrive`; please confirm that is intended to ship in 2.10.8. GPT (gpt-6.1-sol, ok) on the head: 1 problem **rejected** (`providers/tidal/provider.py:101`: the per-instance stream limit does not cover installs that already hold the same Tidal account twice; the backport matches dev and the guard is a setup-time check, a design call outside this backport) and 2 minor **confirmed** (private `_wait_for_cast_app` in `sendspin/player.py:2222` and `_account_in_use` in `tidal/setup_flow.py:81` have multi-line `:param:` docstrings; they are patch-identical to dev, so a fix belongs on dev first).
@@ -2706,35 +2796,63 @@ Repo music-assistant/frontend, PR #2859 (branch feature/rss-feed-ui on fork Fran
 
 </details>
 
-<details><summary>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `M` · not ready yet · waiting for author</summary>
+<details><summary>[frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` · not ready yet · waiting for author</summary>
 
-**Update 2026-10-20T13:32Z:** Copilot has now reviewed the head (2 findings: persisted `panel_compact` view mode renders blank listings in ItemsListing and GenreDetails; normalise it). PR has a merge conflict, no new commits.
+**Author:** pierosavi (a maintainer) · **Head:** `9e794540` (was 790ccaaa; only a merge of main) · **CI:** green · merges cleanly (conflict gone), 0 behind main
 
-**Attention since:** n/a (next move is the author's)
+**Summary**
 
-Merges compact thumbs view into thumbs view. Conflicts with main (89 behind). stvncode's desktop view-mode menu bug is real (close_on_click:false with the toolbar snapshot), and marcelveldt would rather keep compact mode. Copilot reviews of the head failed on quota.
+Removes the separate compact thumbs mode and `PanelviewItemCompact`, keeps the size slider, hides card actions on tiles narrower than 150px and migrates a saved `panel_compact` to `panel`. The new head only merges main, so the earlier conflict is resolved but none of the PR's own lines changed. stvncode's desktop menu bug is still there: `close_on_click: false` on the List/Thumbs choices makes the global context menu show two checkmarks and a stale slider (the author could not reproduce it because the mobile dropdown re-renders). Marcel and a user prefer the compact look without actions, a poll or an actions toggle was suggested, nothing is decided. Before screenshot missing. Not a backport.
 
-**Next move:** Author rebases and fixes the menu; maintainers decide on keeping compact mode.
+**Review: Claude**
 
-**Findings and ready-to-post comments:**
+- **problem**, `src/components/ItemsListing.vue:1640`
 
-- **problem** [src/components/ItemsListing.vue:1562](https://github.com/music-assistant/frontend/pull/2926/files)
-
-```markdown
+```
 > [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
 
-`close_on_click: false` on the view-mode subitems breaks when the menu is opened from the visible toolbar button: the toolbar sends a snapshot to `ItemContextMenu`, whose `onSelect` toggles `selected` instead of making it exclusive and never re-evaluates `hide` on the grid-size entry. Dropping `close_on_click: false` on the two view options (or closing the menu after a mode switch) avoids it.
+This reproduces on desktop widths, where the view-mode button opens the global `ItemContextMenu` instead of the overflow dropdown. That menu treats `close_on_click: false` as a multi-select toggle on a snapshot of the items, so switching modes leaves two checkmarks and the size slider keeps its old visibility until you reopen the menu. Dropping `close_on_click: false` from the List and Thumbs choices fixes it; otherwise the global menu needs single-select handling that refreshes the open menu.
+```
+[src/components/ItemsListing.vue:1640](https://github.com/music-assistant/frontend/pull/2926/files)
+
+- **problem**, `src/components/PanelviewItem.vue:17`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Before this goes in, can we settle Marcel's point about the compact thumbs? Right now large tiles always show the actions, which was the main reason people picked compact view. A small 'show actions' toggle next to the size slider would keep that option without bringing back a second view mode. (Product decision for a maintainer.)
+```
+[src/components/PanelviewItem.vue:17](https://github.com/music-assistant/frontend/pull/2926/files)
+
+- **minor**, `src/components/PanelviewItem.vue:19`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+The `150px` breakpoint that hides the actions could use a short note on why that width, or a named constant. Hiding the menu button looks fine, since the card is focusable and still opens the context menu from the keyboard.
+```
+[src/components/PanelviewItem.vue:19](https://github.com/music-assistant/frontend/pull/2926/files)
+
+- **minor**, `PR description:-`
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Could you add a before screenshot of the old compact thumbs next to the video? Reviewers can then compare the two directly.
 ```
 
-- **minor** [src/components/PanelviewItem.vue:17](https://github.com/music-assistant/frontend/pull/2926/files)
 
-```markdown
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
+**Review: Copilot**
 
-Hiding the whole action row below 150px also removes the three-dot menu, so keyboard and touch users lose item actions at small cover sizes. Could the menu button stay visible?
-```
+Reviewed the head at 10:03Z and flagged the same menu issue again.
+
+**Review: GPT (gpt-6.1-sol)**
+
+One finding, confirmed: `ItemsListing.vue:1637`, the desktop menu keeps a snapshot and toggles checkmarks independently (same as my first problem).
 
 </details>
 
