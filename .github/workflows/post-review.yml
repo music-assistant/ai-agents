@@ -1,0 +1,88 @@
+# Post a review prepared by the triage routine as Bot-MArley.
+# The routine can't post itself without Claude's GitHub proxy appending a footer, so it builds the
+# request with `DRY_RUN=1 scripts/post-review.sh` and dispatches this workflow to post it.
+
+name: Post review
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repository in music-assistant"
+        required: true
+        type: choice
+        options: [server, frontend, models, client, home-assistant-addon, aioslimproto, aiosonos]
+      pr:
+        description: "PR number"
+        required: true
+        type: number
+      head_sha:
+        description: "Head commit the review is for"
+        required: true
+        type: string
+      review:
+        description: "Base64 of the request body printed by DRY_RUN=1 scripts/post-review.sh"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: post-review-${{ inputs.repo }}-${{ inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  post:
+    name: Post
+    runs-on: ubuntu-latest
+    if: github.actor == 'Bot-MArley'
+    permissions: {}
+    env:
+      REPO: ${{ inputs.repo }}
+      PR: ${{ inputs.pr }}
+      HEAD_SHA: ${{ inputs.head_sha }}
+      REVIEW_B64: ${{ inputs.review }}
+    steps:
+      - name: Check the request
+        run: |
+          set -euo pipefail
+          [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head_sha must be a full commit SHA"; exit 1; }
+          echo "$REVIEW_B64" | base64 -d > review.json
+          python3 - <<'PY'
+          import json, os, re, sys
+          r = json.load(open("review.json"))
+          problems = []
+          if r.get("event") not in ("APPROVE", "COMMENT"):
+              problems.append("event must be APPROVE or COMMENT")
+          if r.get("commit_id") != os.environ["HEAD_SHA"]:
+              problems.append("commit_id doesn't match head_sha")
+          if not str(r.get("body", "")).startswith("> [!NOTE]"):
+              problems.append("body must start with the attribution note")
+          if set(r) - {"event", "commit_id", "body", "comments"}:
+              problems.append("unexpected fields")
+          footer = re.compile(r"generated (by|with)\s.*claude|co-authored-by:", re.IGNORECASE)
+          texts = [r.get("body", "")] + [c.get("body", "") for c in r.get("comments", [])]
+          if any(footer.search(t) for t in texts):
+              problems.append("a footer slipped through")
+          if problems:
+              sys.exit("::error::" + "; ".join(problems))
+          PY
+
+      - name: Post it if the PR hasn't moved on
+        env:
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          current=$(gh api "repos/music-assistant/$REPO/pulls/$PR" --jq .head.sha)
+          if [ "$current" != "$HEAD_SHA" ]; then
+            echo "::error::PR head moved from $HEAD_SHA to $current; not posting a stale review"
+            exit 1
+          fi
+          state=$(python3 -c 'import json; print({"APPROVE": "APPROVED", "COMMENT": "COMMENTED"}[json.load(open("review.json"))["event"]])')
+          already=$(gh api "repos/music-assistant/$REPO/pulls/$PR/reviews?per_page=100" \
+            --jq "[.[] | select(.user.id == 344840164 and .commit_id == \"$HEAD_SHA\" and .state == \"$state\")] | length")
+          if [ "$already" != 0 ]; then
+            echo "Bot-MArley already posted this kind of review on this head; nothing to do"
+            exit 0
+          fi
+          gh api -X POST "repos/music-assistant/$REPO/pulls/$PR/reviews" --input review.json --jq '.html_url'
