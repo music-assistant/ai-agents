@@ -2,12 +2,12 @@
 
 ## Run summary
 
-**Run:** 2026-10-22T13:34:08Z (incremental, about 1 hour after the previous run)
-- **Newly needs maintainer attention / changed:** [server#7148](https://github.com/music-assistant/server/pull/7148) (new head 3ac087b; now **almost ready**: 1 problem on the restart-on-join complexity, 1 open Copilot point about `strict=False`, 6 minor; maintainer decision needed). [server#6882](https://github.com/music-assistant/server/pull/6882) (Copilot reviewed the head: one low open point about the PR description; approval stands, queue still needs a maintainer). server#3611 had no change and has no Copilot review of its head after its one retry. New drafts, not reviewed: server#7155, #7156, #7157; server#7154, #6949 have new pushes.
+**Run:** 2026-10-22T13:45:31Z (incremental, about 11 minutes after the previous run)
+- **Newly needs maintainer attention / changed:** nothing. The only PR updated since the last run is [server#7157](https://github.com/music-assistant/server/pull/7157), still a draft (not reviewed). No new PRs, no new head commits, no linked backlog issue edited.
 - **SLA:** 🔴 breaches (>7 days): aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959. 🟡 (5-7 days): aioslimproto#580, aioslimproto#581, frontend#2944, frontend#3004. server#6912 (draft, reporter reply since 2026-10-13) is past 7 days.
-- **Auto-approved this run:** none. server#7148 is provider-scoped but has a problem and an open Copilot point. server#6882 is already approved by Bot-MArley on the current head; not re-queued because the unresolved Copilot description thread would fail it again.
-- **Reporter replies and 7-day test reminders:** new: server#7155 (MarvinSchenkel, draft) links support#6756, where reporter tylernolf commented at 2026-10-21T00:49Z after the author's last comment (same issue as server#7154). Unchanged: server#7132 (janoj, support#6831), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709; over 7 days). frontend#3004 (dentedbread, support#6739) is unanswered since 2026-10-16 and reaches 7 days tomorrow.
-- **Failures:** none this run. GPT for server#7148 succeeded (1 minor, confirmed). The Copilot review request on server#7148 at 12:37Z was answered; the review on 3ac087b exists. Carried over: the temporary `aiolibdatachannel` pin in server#7101's stable `pyproject.toml` needs a maintainer to confirm.
+- **Auto-approved this run:** none.
+- **Reporter replies and 7-day test reminders:** unchanged since the last run: server#7155 (tylernolf on support#6756, 2026-10-21T00:49Z), server#7132 (janoj on support#6831), server#7115 (profLewis, support#6828), server#6912 (bdeprez, support#6709; over 7 days). frontend#3004 (dentedbread, support#6739) reaches 7 days tomorrow.
+- **Failures:** none. Carried over: the temporary `aiolibdatachannel` pin in server#7101's stable `pyproject.toml` needs a maintainer to confirm; server#3611 has no Copilot review of its head after its one retry.
 - Other open PRs had no activity since the last run and were not re-reviewed.
 
 ## Matrix
