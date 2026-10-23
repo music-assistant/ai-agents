@@ -2,21 +2,21 @@
 
 ## Run summary
 
-**Run:** 2026-10-23T15:31:52Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-23T16:31:45Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** [server#6345](https://github.com/music-assistant/server/pull/6345) is out of draft and maintainer approved (maximmaxim345, 15:17Z), ready to merge; the review found no problems (3 minor). [server#7169](https://github.com/music-assistant/server/pull/7169): Copilot reviewed the head, its one point (PR description) was addressed by the author. [server#6762](https://github.com/music-assistant/server/pull/6762) (draft, new head) and new draft [models#444](https://github.com/music-assistant/models/pull/444) not reviewed.
-- **SLA:** unchanged; day counts as in the matrix. 🔴 (7 days or more): aioslimproto#558, aioslimproto#580, aioslimproto#581, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, frontend#2944, server#3611, server#6882, server#6959. 🟡: frontend#3004.
+- **Newly needs maintainer attention / changed:** [server#7171](https://github.com/music-assistant/server/pull/7171) (new, Raumfeld host check; Copilot approves, no findings, ready to merge). [frontend#3037](https://github.com/music-assistant/frontend/pull/3037) has a new head (two comments removed); still ready to merge, waiting for Copilot. [frontend#2691](https://github.com/music-assistant/frontend/pull/2691) is out of draft with new commits and was re-reviewed: not ready yet, 10 requested changes, waiting for author. server#7162 only got a label (head unchanged, review stands). server#6345 was merged. Draft changes only: server#7163, server#7009, server#7166, frontend#3034, #3038, #3039, models#444; new draft server#7170.
+- **SLA:** 🔴 (7 days or more): aioslimproto#558, aioslimproto#580, aioslimproto#581, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, frontend#2944, frontend#3004, server#3611, server#6882, server#6959. 🟡: frontend#3013, frontend#3014, frontend#3015.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** [server#6345](https://github.com/music-assistant/server/pull/6345#pullrequestreview-5630633020) (summary only, no requested changes).
-- **Reporter replies and 7-day test reminders:** nothing new (support#6738's latest comment is from MarvinSchenkel; frontend#3004 still unanswered).
-- **Failures:** GPT review failed again for server#6345 and the server#7169 retry with "Bad credentials (401)"; the `COPILOT_GITHUB_TOKEN` secret in pr-triage still needs a maintainer. Both carry `no GPT review`; none can be auto-approved. Copilot requested on server#6345 (accepted, on the timeline). Copilot still has not reviewed server#3611 (requested earlier on this head) and frontend#3035.
+- **Feedback posted this run:** [server#7171](https://github.com/music-assistant/server/pull/7171#pullrequestreview-5631459998) and [frontend#3037](https://github.com/music-assistant/frontend/pull/3037#pullrequestreview-5631460724) (summary only, no requested changes); [frontend#2691](https://github.com/music-assistant/frontend/pull/2691#pullrequestreview-5631561959) (10 requested changes, 3 inline).
+- **Reporter replies and 7-day test reminders:** nothing new (frontend#3004: dentedbread's 2026-10-16 question on support#6739 is still unanswered).
+- **Failures:** GPT review failed for all 4 PRs dispatched (server#7171, server#7162, frontend#3037, frontend#2691) with "Bad credentials (401)"; the `COPILOT_GITHUB_TOKEN` secret in pr-triage needs a maintainer. All carry `no GPT review`; none can be auto-approved. Copilot requested on frontend#2691 and frontend#3037 (both accepted, on the timeline). Copilot still has not reviewed server#3611.
 
 ## Matrix
 
 | status \ verdict | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🔴 7d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🔴 7d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 15d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 13d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🔴 7d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M` `behind main` `no GPT review` (Copilot: approval recommended; new head 100ec2a sends the voted queue_item_id and handles `song_changed`, as Marvin asked on server#7081; CI green; no findings beyond 1 minor)<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 9d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` (Copilot reviewed head df91f8c: approval recommended, no open issues; head is a clean merge of main, content unchanged; earlier: new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` (1 minor test nit; author declined screenshots ("Not needed"), maintainer call; needs a non-author approval)<br>[frontend#3036 Move the delete and disable user dialogs to shadcn-vue](https://github.com/music-assistant/frontend/pull/3036) `M` `spec 3/3` (new; ready to merge, no findings from Claude, Copilot or GPT, CI green, screenshots present; maintainer-authored, needs another maintainer)<br>[frontend#3035 Add sharing for public music provider links](https://github.com/music-assistant/frontend/pull/3035) `L` `waiting for Copilot` `behind main` (new; first-time contributor; no confirmed problems, 3 minor; CI green; before/after screenshots present; needs a maintainer review)<br>[server#7162 Add playlist reorder to the Tidal provider](https://github.com/music-assistant/server/pull/7162) `M` `no GPT review` `spec 3/3` (new; Copilot approval recommended, no findings from me, CI green; not auto-approved: GPT review failed; maintainer-authored, needs another maintainer; repo PR check wants two template checkboxes ticked)<br>[frontend#3037 Select a range of items with shift-click](https://github.com/music-assistant/frontend/pull/3037) `M` `no GPT review` (screenshots and Copilot points addressed on head 6c7f855; Copilot recommends approval; review posted, no requested changes)<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M` `no GPT review` (rebased, not behind, CI green, earlier points fixed; review posted, no requested changes; server#6268 still open)<br>[server#7168 Stop pushing metadata to legacy AirPlay receivers that advertise none](https://github.com/music-assistant/server/pull/7168) `S` `backport` `no GPT review` (new; ready to merge, Copilot approval recommended, CI green; not auto-approvable: airplay; maintainer-authored, needs another maintainer)<br>[server#7156 Keep a Universal Player's id when a stale native player claims its protocol](https://github.com/music-assistant/server/pull/7156) `L` `no GPT review` (second maintainer needed; Copilot approved, no findings)<br>[server#7169 Play radio on Sonos as a stream url, not as a cloud queue track](https://github.com/music-assistant/server/pull/7169) `S` `backport` `no GPT review` (new; first-time contributor; no problems, CI green; not auto-approvable: sonos)<br>[server#6345 Stop a Sendspin player reporting a position ahead of what it is playing](https://github.com/music-assistant/server/pull/6345) `L` `maintainer approved` `waiting for Copilot` `no GPT review` (maintainer approved, ready to merge; not auto-approvable: sendspin) | [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` `no GPT review` 🔴 87d (new head is a merge of main; template fixed; open product question from Marvin)<br>[aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 22d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `no GPT review` `open maintainer point` 🔴 24d (rebased, clean; failure toast missing, raised by Copilot; marcelveldt's direction question open)<br>[frontend#2526 Add statistics and charts to discover page](https://github.com/music-assistant/frontend/pull/2526) `XL` `spec 1/1` (new head 4a1b02c only adds an aria-label; Copilot has no open issues; maintainer decision on MIN_SERVER_SCHEMA_VERSION open; 8 minor)<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 13d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 13d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 10d<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 6d (reporter question on support#6739 unanswered)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` `open maintainer point` (OzGav replied 12:24Z to MarvinSchenkel's layering point; waiting on Marvin; 3 minor; Copilot approval recommended)<br>[server#7148 Play a Raumfeld group at a sample rate each of its rooms plays](https://github.com/music-assistant/server/pull/7148) `L` (head 5862281: strict lock fix; Copilot: approval recommended; CI green; no confirmed problems; question for a maintainer: is the restart-on-join machinery (~130 lines, 430 test lines) worth keeping or should it be simpler/split; minor: private docstrings with param lists, long comment)<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `no GPT review` (head 9357d1e: Copilot reviewed it, changes recommended; confirmed problem: on the last queue item a skip vote reports success without skipping; Marvin has not come back after the author replied; CI green; 3 minor)<br>[server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) `L` `no GPT review` (head 45c6ed1: Copilot reviewed, needs a closer look; one unconfirmed point on non-flow track changes; my problem left: PLAYING to PAUSED flicker) | [server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL` `open maintainer point` `no GPT review` (head unchanged; author answered at 09:00Z, waiting on a maintainer; MarvinSchenkel asked at 06:50Z why the provider is needed given Sendspin and the dashboard; waiting for the author's answer) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` `unresolved conversations` 🔴 10d |
-| **waiting for author** | - | [frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` (new head bcb18e6 fixes the posted genre-page problem; Copilot has 1 open point, declined by the author; still open: stvncode's keyboard-access question, before screenshot, compact-mode poll; 3 minor)<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L` |[frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` `open maintainer point` (MarvinSchenkel 14:04Z: private-method docstrings should be one line; 14:08Z: transfer_queue lock gap, to be fixed in a separate core PR, no change needed here; Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review) | - |
+| **needs maintainer attention** | [aioslimproto#580 Fix the Now Playing progress bar and elapsed/remaining time on JiveLite](https://github.com/music-assistant/aioslimproto/pull/580) `M` 🔴 7d<br>[aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` 🔴 7d<br>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` 🔴 15d<br>[frontend#2943 Add a volume control for Music Quiz players in Remote mode](https://github.com/music-assistant/frontend/pull/2943) `M` 🔴 13d<br>[frontend#2944 Avoid background refresh to clear the name field in MusicQuiz](https://github.com/music-assistant/frontend/pull/2944) `M` `backport` 🔴 7d<br>[frontend#3010 Automate frontend backports for the stable server release](https://github.com/music-assistant/frontend/pull/3010) `L`<br>[frontend#3014 Party: show skip vote progress on the guest page and dashboard](https://github.com/music-assistant/frontend/pull/3014) `M` `behind main` `no GPT review` (Copilot: approval recommended; new head 100ec2a sends the voted queue_item_id and handles `song_changed`, as Marvin asked on server#7081; CI green; no findings beyond 1 minor)<br>[frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) `XL`<br>[server#6959 Keep radio playing when its stream url expires](https://github.com/music-assistant/server/pull/6959) `M` 🔴 9d<br>[frontend#3013 Hide the artist endless mix for authors and narrators](https://github.com/music-assistant/frontend/pull/3013) `M` (Copilot recommends approval on the new head; needs a maintainer other than OzGav; not auto-approved: touches `controllers/music/`)<br>[server#7139 Fix short dropouts on SiriusXM and other HLS radio](https://github.com/music-assistant/server/pull/7139) `S` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[server#7136 Keep a track's length after its queue moves to another player](https://github.com/music-assistant/server/pull/7136) `M` `backport` `behind dev` (ready to merge, Copilot recommends approval; not auto-approvable: touches controllers/, not a provider)<br>[frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) `M` (Copilot reviewed head df91f8c: approval recommended, no open issues; head is a clean merge of main, content unchanged; earlier: new head c15df94: Copilot reviewed it with no open issues, GPT no findings; 3 minor Claude findings remain)<br>[frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) `S` (1 minor test nit; author declined screenshots ("Not needed"), maintainer call; needs a non-author approval)<br>[frontend#3036 Move the delete and disable user dialogs to shadcn-vue](https://github.com/music-assistant/frontend/pull/3036) `M` `spec 3/3` (new; ready to merge, no findings from Claude, Copilot or GPT, CI green, screenshots present; maintainer-authored, needs another maintainer)<br>[frontend#3035 Add sharing for public music provider links](https://github.com/music-assistant/frontend/pull/3035) `L` `waiting for Copilot` `behind main` (new; first-time contributor; no confirmed problems, 3 minor; CI green; before/after screenshots present; needs a maintainer review)<br>[server#7162 Add playlist reorder to the Tidal provider](https://github.com/music-assistant/server/pull/7162) `M` `no GPT review` `spec 3/3` (new; Copilot approval recommended, no findings from me, CI green; not auto-approved: GPT review failed; maintainer-authored, needs another maintainer; repo PR check wants two template checkboxes ticked)<br>[frontend#3037 Select a range of items with shift-click](https://github.com/music-assistant/frontend/pull/3037) `M` `no GPT review` `waiting for Copilot` (new head 66d05ef only removes two comments; CI green; review posted, no requested changes)<br>[frontend#2710 Add optional copy text button in setup dialog](https://github.com/music-assistant/frontend/pull/2710) `M` `no GPT review` (rebased, not behind, CI green, earlier points fixed; review posted, no requested changes; server#6268 still open)<br>[server#7168 Stop pushing metadata to legacy AirPlay receivers that advertise none](https://github.com/music-assistant/server/pull/7168) `S` `backport` `no GPT review` (new; ready to merge, Copilot approval recommended, CI green; not auto-approvable: airplay; maintainer-authored, needs another maintainer)<br>[server#7156 Keep a Universal Player's id when a stale native player claims its protocol](https://github.com/music-assistant/server/pull/7156) `L` `no GPT review` (second maintainer needed; Copilot approved, no findings)<br>[server#7169 Play radio on Sonos as a stream url, not as a cloud queue track](https://github.com/music-assistant/server/pull/7169) `S` `backport` `no GPT review` (new; first-time contributor; no problems, CI green; not auto-approvable: sonos)<br>[server#7171 Give the Raumfeld host 10 s and three tries before dropping the connection](https://github.com/music-assistant/server/pull/7171) `M` `no GPT review` (new; Copilot approval recommended, CI green, no findings; first-time contributor so not auto-approvable; review posted, no requested changes)| [frontend#2146 Improve waveform seek preview with 3-level brightness](https://github.com/music-assistant/frontend/pull/2146) `S` `no GPT review` 🔴 87d (new head is a merge of main; template fixed; open product question from Marvin)<br>[aioslimproto#558 Add LMS logic for player synchronisation](https://github.com/music-assistant/aioslimproto/pull/558) `L` 🔴 22d<br>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `no GPT review` `open maintainer point` 🔴 24d (rebased, clean; failure toast missing, raised by Copilot; marcelveldt's direction question open)<br>[frontend#2526 Add statistics and charts to discover page](https://github.com/music-assistant/frontend/pull/2526) `XL` `spec 1/1` (new head 4a1b02c only adds an aria-label; Copilot has no open issues; maintainer decision on MIN_SERVER_SCHEMA_VERSION open; 8 minor)<br>[frontend#2617 MilkDrop visualizer on cast dashboards](https://github.com/music-assistant/frontend/pull/2617) `XL` 🔴 13d<br>[frontend#2942 Always show the banner for start to listen also in game](https://github.com/music-assistant/frontend/pull/2942) `M` 🔴 13d<br>[server#3611 Add DLNA Receiver plugin provider](https://github.com/music-assistant/server/pull/3611) `XL` `waiting for Copilot` 🔴 10d<br>[frontend#3004 Keep the scroll position when going back to an artist page](https://github.com/music-assistant/frontend/pull/3004) `M` `behind main` 🟡 6d (reporter question on support#6739 unanswered)<br>[server#7124 Keep same-name artists on one streaming provider apart via MusicBrainz](https://github.com/music-assistant/server/pull/7124) `L` `behind dev` `open maintainer point` (OzGav replied 12:24Z to MarvinSchenkel's layering point; waiting on Marvin; 3 minor; Copilot approval recommended)<br>[server#7148 Play a Raumfeld group at a sample rate each of its rooms plays](https://github.com/music-assistant/server/pull/7148) `L` (head 5862281: strict lock fix; Copilot: approval recommended; CI green; no confirmed problems; question for a maintainer: is the restart-on-join machinery (~130 lines, 430 test lines) worth keeping or should it be simpler/split; minor: private docstrings with param lists, long comment)<br>[server#7081 Party: add configurable number of votes required to skip a song](https://github.com/music-assistant/server/pull/7081) `L` `no GPT review` (head 9357d1e: Copilot reviewed it, changes recommended; confirmed problem: on the last queue item a skip vote reports success without skipping; Marvin has not come back after the author replied; CI green; 3 minor)<br>[server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) `L` `no GPT review` (head 45c6ed1: Copilot reviewed, needs a closer look; one unconfirmed point on non-flow track changes; my problem left: PLAYING to PAUSED flicker) | [server#7044 Let a Sendspin web/app player be shared with other devices](https://github.com/music-assistant/server/pull/7044) `L` (author agreed to close in favour of a custom Sendspin role design)<br>[server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) `XL` `open maintainer point` `no GPT review` (head unchanged; author answered at 09:00Z, waiting on a maintainer; MarvinSchenkel asked at 06:50Z why the provider is needed given Sendspin and the dashboard; waiting for the author's answer) | [server#6882 Let synced lyrics lead the AI Radio post onset](https://github.com/music-assistant/server/pull/6882) `M` `needs a maintainer to queue` `unresolved conversations` 🔴 10d |
+| **waiting for author** | - | [frontend#2926 Merge thumbs view compact into thumbs view](https://github.com/music-assistant/frontend/pull/2926) `L` (new head bcb18e6 fixes the posted genre-page problem; Copilot has 1 open point, declined by the author; still open: stvncode's keyboard-access question, before screenshot, compact-mode poll; 3 minor)<br>[frontend#2859 AI Radio: Add RSS feed support for sections (#6565)](https://github.com/music-assistant/frontend/pull/2859) `M`<br>[server#5537 Add WLED Audio Sync plugin provider](https://github.com/music-assistant/server/pull/5537) `XL`<br>[server#6802 Allow impersonation on item reads and recommendations](https://github.com/music-assistant/server/pull/6802) `XL`<br>[server#6809 Allow impersonation on playlist edits, queue commands and lyrics](https://github.com/music-assistant/server/pull/6809) `L` (stacked on #6802)<br>[server#6944 Add optional native volume pin when UI volume is external](https://github.com/music-assistant/server/pull/6944) `L` |[frontend#2688 Improve player card hierarchy and playback status](https://github.com/music-assistant/frontend/pull/2688) `L`<br>[server#7076 Add optional OpenID Connect authentication](https://github.com/music-assistant/server/pull/7076) `XL` `merge conflict`<br>[server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) `L` `behind dev` (author marked it ready again at 21:28Z without a new push; Copilot CRITICAL unresolved, so the gate will likely redraft; use-case doubt unsettled)<br>[server#7142 Auracast Provider](https://github.com/music-assistant/server/pull/7142) `XL` `draft` (new provider, first-time contributor; critical gate made it a draft; Copilot: 8 CRITICAL, 3 PROBLEM; 8 problems of mine; lc3py git requirement needs a maintainer decision)<br>[server#6779 Handle Sonos coordinator moves, session takeovers and announcement clip status](https://github.com/music-assistant/server/pull/6779) `XL` `behind dev` `open maintainer point` (MarvinSchenkel 14:04Z: private-method docstrings should be one line; 14:08Z: transfer_queue lock gap, to be fixed in a separate core PR, no change needed here; Copilot: no open issues, "needs a closer look" at timing-sensitive handovers; declined CRITICALs are a maintainer call; no GPT review)<br>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL` `no GPT review` `waiting for Copilot` (out of draft; 10 problems posted, e.g. lost reorder lookup, Space hotkey regression, unrelated hotkeys dependency; type check, lint and tests pass)| - |
 
 ### Drafts with reporter activity (not reviewed)
 
@@ -24,7 +24,6 @@
 - [server#6901 Add AI generated covers and descriptions to the Playlist Metadata provider](https://github.com/music-assistant/server/pull/6901) `draft`: back in draft at 20:47Z; the review of head 055f1c1 (almost ready) stands.
 - [server#7115 Fix Alexa failing the first play after an idle gap](https://github.com/music-assistant/server/pull/7115) `draft`: reporter profLewis answered the form and, after testing, posted logs showing the problem still happens on the skill-service add-on 1.3.7-beta.2 (support#6828, 2026-10-21T00:18Z).
 - [server#6912 Keep album artwork on AirPlay when the next track shares the cover](https://github.com/music-assistant/server/pull/6912) `draft`: reporter bdeprez tested the PR build on support#6709 and reports it only half works, attached AirPlay verbose logs
-- [frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `draft`: converted to draft at 19:24Z by its author; earlier review (not ready yet) stands.
 - [frontend#3038 Feat/playlist move multiple](https://github.com/music-assistant/frontend/pull/3038) `draft`: new draft by apophisnow (not reviewed).
 - [frontend#3039 Feat/playlist drag reorder](https://github.com/music-assistant/frontend/pull/3039) `draft`: new draft by apophisnow (not reviewed).
 - [server#7159 Fix Bluesound multi-zone players missing on routed networks](https://github.com/music-assistant/server/pull/7159) `draft`: new draft by MarvinSchenkel (not reviewed).
@@ -34,29 +33,6 @@
 - Still in draft (not reviewed): frontend#3034, server#6918; new head on server#6762; new draft models#444.
 
 ## Details per PR
-
-<details><summary>[server#6345 Stop a Sendspin player reporting a position ahead of what it is playing](https://github.com/music-assistant/server/pull/6345) `L` `maintainer approved` `waiting for Copilot` `no GPT review` · ready to merge · needs maintainer attention</summary>
-
-**Author:** caraar12345 (contributor) · **Head:** `54a560d` (a merge of dev into the reviewed code) · **Attention since:** 2026-10-23T15:17Z · merges cleanly
-
-The Sendspin session anchor is recomputed on every commit, so the reported position stays right after aiosendspin rebases its schedule after a producer stall. History pruning uses the push-stream clock, elapsed time is published on the rebasing commit and the beat schedule is re-published when the anchor moves. New tests cover the rebase paths; edits to three existing tests only follow the new anchor logic. Not auto-approvable (sendspin).
-
-Posted feedback: [review on 54a560d](https://github.com/music-assistant/server/pull/6345#pullrequestreview-5630633020) (no requested changes).
-
-**Human reviews:** maximmaxim345 approved the current head (maintainer approved, ready to merge). 0 open points; 10 addressed (Copilot threads answered or fixed by maximmaxim345; two deferred with reasons).
-
-**Review per model:** Claude: no problems, 3 minor (not posted). Copilot: last review on d454fe4 left no new findings, re-requested on the head (accepted). GPT: failed (Copilot CLI 401).
-
-- **minor** [playback.py:990](https://github.com/music-assistant/server/pull/6345/files): the pending queued-move timer is cancelled only after several awaits in the `finally` block; cancel it at the top. Comment to post:
-```
-Small one: the queued-move timer is cancelled only after the awaits in the `finally` block. If the playback task is cancelled during the snapshot or sentinel loop, it could survive into the next session. Cancelling it at the top of the `finally` avoids that.
-```
-- **minor** [player.py:2695](https://github.com/music-assistant/server/pull/6345/files): `flow_track_anchor_us(0)` is used only to read the raw timeline start; a small `timeline_start_us` property would read better.
-- **minor** [player.py:2627](https://github.com/music-assistant/server/pull/6345/files): the private `_flow_track_offset_us` docstring grew another paragraph; one line plus an inline comment above the loop would match the style rules.
-
-Tests were not run in the review environment (no venv).
-
-</details>
 
 <details><summary>[server#7169 Play radio on Sonos as a stream url, not as a cloud queue track](https://github.com/music-assistant/server/pull/7169) `S` `backport` `no GPT review` · ready to merge · needs maintainer attention</summary>
 
@@ -151,6 +127,23 @@ Nit: `_get_reorderable_playlist`, `_count_provider_playlist_tracks` and `_valida
 
 </details>
 
+<details><summary>[server#7171 Give the Raumfeld host 10 s and three tries before dropping the connection](https://github.com/music-assistant/server/pull/7171) `M` `no GPT review` · ready to merge · needs maintainer attention</summary>
+
+**Author:** culmat (first-time contributor) · **Head:** `37f07a7` · **CI:** green · merges cleanly · 6 files, +160/−23 · all under `providers/raumfeld`
+
+**Summary**
+The Raumfeld provider checked the host with hassfeld's `async_host_is_valid` (own session, 3 s), and one miss dropped the whole connection. A new `host_is_valid` helper uses MA's shared session with a 10 s timeout, the host counts as lost after three misses in a row, and an ended update loop still drops at once. Same validity test as hassfeld (a host name in the reply). Tests cover the helper and the supervisor. No findings.
+
+**Human reviews:** none, no open points. Copilot: approval recommended, no open issues.
+
+**Feedback posted:** [review](https://github.com/music-assistant/server/pull/7171#pullrequestreview-5631459998), no requested changes.
+
+**Auto-approval:** not eligible (first-time contributor; GPT review failed).
+
+**Team only:** Claude: 0 problems, 0 minor. GPT: failed (token 401).
+
+</details>
+
 <details><summary>[server#7162 Add playlist reorder to the Tidal provider](https://github.com/music-assistant/server/pull/7162) `M` `no GPT review` `spec 3/3` · ready to merge · needs maintainer attention</summary>
 
 **Author:** apophisnow (maintainer) · **Head:** `349079f` · **CI:** green (the repo's "Verify" check fails on two unticked template boxes) · merges cleanly · 4 files, +210/−3, all under `providers/tidal/` and `tests/providers/tidal/` · no data migration
@@ -178,9 +171,9 @@ Beyond the spec: `move_playlist_tracks` override for server#7163 (disclosed). "O
 
 </details>
 
-<details><summary>[frontend#3037 Select a range of items with shift-click](https://github.com/music-assistant/frontend/pull/3037) `M` `no GPT review` · ready to merge · needs maintainer attention</summary>
+<details><summary>[frontend#3037 Select a range of items with shift-click](https://github.com/music-assistant/frontend/pull/3037) `M` `no GPT review` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
 
-**Author:** apophisnow (maintainer) · **Head:** `6c7f855` · **CI:** green · merges cleanly (2 behind main) · 4 files, +189/−1 · before/after screenshots now in the description
+**Author:** apophisnow (maintainer) · **Head:** `66d05ef` (only removes two comments since the reviewed 6c7f855) · **CI:** green · merges cleanly (2 behind main) · 4 files, +189/−1 · before/after screenshots now in the description
 
 **Summary**
 In selection mode, shift-clicking a checkbox gives every item between it and the previously clicked one the same state, in all listing views. The range is a pure helper (`selection_range.ts`, tested) and `ItemsListing.vue` merges it into the selection in listing order. The earlier points (screenshots, upward order, component tests) are all addressed on this head. Copilot has not yet reviewed the new head (requested at 03:34Z).
@@ -189,7 +182,7 @@ In selection mode, shift-clicking a checkbox gives every item between it and the
 
 **Spec check:** [backlog#221](https://github.com/music-assistant/backlog/issues/221): the Team thread suggests shift-click for selecting a block; not a formal requirement. Met.
 
-**Feedback posted:** [review](https://github.com/music-assistant/frontend/pull/3037#pullrequestreview-5623597613), no requested changes.
+**Feedback posted:** [review on 66d05ef](https://github.com/music-assistant/frontend/pull/3037#pullrequestreview-5631460724), no requested changes.
 
 **Team only:** Claude: 0 problems, 0 minor. Copilot: its two earlier points are addressed (author replied "Addressed in commit 6c7f8557"). GPT: failed (token 401).
 
@@ -2272,361 +2265,27 @@ The footer box-shadow seems unrelated to the player card work and uses a hardcod
 
 </details>
 
-<details><summary>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL` `draft` (converted to draft 19:24Z; review kept from 2026-10-05) · not ready yet · waiting for author</summary>
+<details><summary>[frontend#2691 Enhance sidebar navigation, account menus, and customisation](https://github.com/music-assistant/frontend/pull/2691) `XL` `no GPT review` `waiting for Copilot` · not ready yet · waiting for author</summary>
 
-**Author:** phiychai · **Head:** `542f7f1b` · **Attention since:** None · **Mergeable:** dirty
+**Author:** phiychai · **Head:** `774db4b` · back out of draft, merges cleanly · 84 files, +4406/−924 (pnpm-lock.yaml skipped as lockfile; the rest read in four parts)
 
 **Summary**
+Sidebar, account-menu and customisation rework. Most of the earlier problems are fixed (type-to-search, Ctrl+A, avatar clearing, duplicate toast, label hiding, safe-area class). Still open: the drag-reorder regression, the Space hotkey duplicate, the unrelated `@tanstack/vue-hotkeys` dependency and rewrites, logout leaving a revoked token in saved accounts, restyled shared dropdown primitives, frontend-side scrobbling detection, duplicate mute key, hard-coded English and a preference-write race. `vue-tsc`, lint and the full test suite (5675 tests) pass on the merged tree.
 
-Sidebar, account menu and customisation overhaul. Whole diff read (pnpm-lock.yaml skipped as lockfile). 9 problems: type-to-search only handles A-Z/0-9, Ctrl/Cmd+A lost preventDefault, important `p-0` overrides safe-area padding, removed `sidebar-mobile-sheet--side` class leaves dead CSS, hard-coded English strings, duplicate `shortcut_mute` key, no toast on setPreference, hand-edited en_GB.json, unguarded localStorage write for up to 8 tokens. Branch has conflicts.
+**Human reviews:** none besides Copilot; author replied at 16:01Z that the earlier recommendations were implemented. Copilot has not yet reviewed the new head (requested 16:33Z, accepted).
 
-**Next move:** The author should address the problems and resolve conflicts.
+**Feedback posted:** [review on 774db4b](https://github.com/music-assistant/frontend/pull/2691#pullrequestreview-5631561959) with 10 requested changes and 3 inline comments.
 
-**Copilot:** Copilot reviewed the head (comments only).
+**Team only:** Claude: 0 critical, 10 problems (all posted), ~25 minor. GPT: failed (token 401, no review).
 
-**Claude review** (0 critical, 9 problems, 29 minor) · skipped: pnpm-lock.yaml (lockfile)
-
-1. **problem**, [src/components/ItemsListing.vue:1768](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/ItemsListing.vue#L1768): Search-as-you-type now only handles A-Z and 0-9. The old handler reacted to any single-character key (e.key.length == 1). The new hotkey list only registers Latin letters, digits, Backspace and Escape, so accented/non-Latin characters, punctuation and Shift+letter no longer start a search. Library names often contain those.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The old listener started search for any single-character key. This list only covers A-Z/0-9, so typing something like "é", "ö", a Cyrillic or CJK letter, or an apostrophe no longer opens the search. Could this keep a plain keydown listener, or use a hotkey option that matches any printable key?
-````
-
-2. **problem**, [src/components/ItemsListing.vue:1753](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/ItemsListing.vue#L1753): Ctrl/Cmd+A no longer prevents the browser default. e.preventDefault() was removed from the select-all branch and the hotkey is registered with preventDefault:false, so the browser's native select-all of page text runs together with selectAll().
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`e.preventDefault()` was dropped from the Ctrl/Cmd+A branch and the hotkey is registered with `preventDefault: false`, so the browser will also select all the page text next to selecting the items. Please keep the preventDefault in that branch.
-````
-
-3. **problem**, [src/components/navigation/AccountSwitcherDialog.vue:58](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/AccountSwitcherDialog.vue#L58): Scoped safe-area padding is overridden by p-0. The mobile panel has both the Tailwind class p-0 and a scoped .account-switcher-mobile-panel rule setting padding from --device-inset-*. All Tailwind utilities are !important in this repo, so the scoped padding never applies and device insets are ignored.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Every Tailwind utility is `!important` here, so `p-0` wins over the scoped `padding: var(--device-inset-*)` rule and the safe-area insets never apply. Drop `p-0` and use utilities such as `pt-[var(--device-inset-top)]` instead, which also lets you remove the scoped style block.
-````
-
-4. **problem**, [src/components/navigation/AppSidebar.vue:254](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/AppSidebar.vue#L254): Hard-coded English labels on new buttons. title/aria-label on the sidebar toggle ("Toggle sidebar") and sign-out ("Sign out") buttons are literal English strings, repeated twice for the toggle. User-facing strings must go through en.json.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-"Toggle sidebar" and "Sign out" are hard-coded in title and aria-label, so they stay English in other locales. Please add keys to `en.json` and use `t(...)`. The toggle button is also rendered twice with identical props, so a single computed label would keep them in sync.
-````
-
-5. **problem**, [src/components/navigation/KeyboardShortcutsDialog.vue:51](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/KeyboardShortcutsDialog.vue#L51): Duplicate shortcut_mute label causes duplicate v-for key. Two entries use t('shortcut_mute') (Mod+M and Mod+Shift+M) and the rows are keyed by shortcut.label, giving duplicate keys and a Vue warning. The second entry also looks mislabeled or redundant.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`shortcut_mute` is listed twice (Mod+M and Mod+Shift+M) and rows are keyed by `shortcut.label`, so Vue gets duplicate keys. Is the second one a real shortcut? If so it needs its own label (or merge both into one row with two key combos, which `keys: string[][]` already supports).
-````
-
-6. **problem**, [src/components/navigation/NavLanguageMenu.vue:39](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/NavLanguageMenu.vue#L39): Language change has no error handling or feedback. setPreference awaits an API call; a failure rejects unhandled and the locale is not changed, with no toast. CLAUDE.md requires toast.success/toast.error on user-triggered API calls.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`setPreference` is a server call and nothing here catches a failure or tells the user. Please wrap it in try/catch with `toast.error(...)` (and a success toast if that matches the other preference menus).
-````
-
-7. **problem**, [src/components/ui/sidebar/Sidebar.vue:52](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/ui/sidebar/Sidebar.vue#L52): Mobile sheet side class removed but CSS still targets it. The `sidebar-mobile-sheet--${side}` class binding was dropped, but the style block still defines `.sidebar-mobile-sheet--left` and `--right` (the inset padding and widened width). Those rules can never match now, so the device-inset padding and width are lost on mobile.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The `sidebar-mobile-sheet--left/--right` class binding was removed from the template, but the `<style>` block below still relies on those selectors for the safe-area padding and width. As written those rules never apply on mobile. Either keep the binding or move the rules onto `.sidebar-mobile-sheet`.
-````
-
-8. **problem**, [src/translations/en_GB.json:610](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/translations/en_GB.json#L610): Non-English locale edited by hand. CLAUDE.md says user-facing strings go in en.json only and other locales are synced from Lokalise. This PR adds many keys to en_GB.json and removes the no-newline-at-EOF marker.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Per the frontend guidelines only en.json should be edited, the other locales come from Lokalise. Could you drop the en_GB.json changes from this PR?
-````
-
-9. **problem**, [src/plugins/auth.ts:244](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/plugins/auth.ts#L244): Multiple long-lived tokens stored in localStorage; unguarded write. rememberAccount keeps up to 8 accounts' tokens in plain localStorage under ma_saved_accounts, widening exposure beyond the single current token. It is not visible in this part that logout or token revocation clears them, so stale or revoked tokens can stay. localStorage.setItem is also not wrapped in try/catch and runs inside setCurrentUser, so a quota or blocked-storage error would break user setup.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This stores up to 8 access tokens in localStorage. Does logout clear the saved entries (and what happens with tokens that were revoked server side)? Also the setItem in rememberAccount can throw (quota/blocked storage) and it runs inside setCurrentUser, so I would wrap it in try/catch like getSavedAccounts does.
-````
-
-10. **minor**, [src/components/navigation/AccountSwitcherDialog.vue:142](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/AccountSwitcherDialog.vue#L142): Inline z-index styles with !important. Static z-index values are set through :style and overlay-style instead of Tailwind utilities (the overlay-class already uses one); the magic numbers 100003/100004 are repeated.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-These z-index values are static, so they can be Tailwind utilities (`z-[100004]`) instead of `:style` strings, and the numbers could live in one constant.
-````
-
-11. **minor**, [src/components/navigation/AppSidebar.vue:195](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/AppSidebar.vue#L195): Leftover placeholder comment. `<!-- Search goes here. -->` is a TODO-style placeholder with no code.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This `<!-- Search goes here. -->` placeholder can be removed.
-````
-
-12. **minor**, [src/components/navigation/AppSidebar.vue:308](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/AppSidebar.vue#L308): Scoped menu-button rules likely no longer match. The previous rules used :deep(); the new ones are plain scoped selectors, so they only match elements rendered directly in AppSidebar's template, while menu-button elements live in NavMain/NavShortcuts. They are also placed against !important Tailwind utilities.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-These `[data-sidebar="menu-button"]` rules lost their `:deep()`, so scoped CSS won't reach the buttons rendered in NavMain/NavShortcuts. Is this still doing anything? If it is, it probably needs `:deep()` or utilities on the buttons; if not, it can go.
-````
-
-13. **minor**, [src/components/navigation/KeyboardShortcutsDialog.vue:44](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/KeyboardShortcutsDialog.vue#L44): Shortcut list is duplicated from where shortcuts are registered. Key combos are hard-coded for display and can drift from the real registrations (only Mod+/ is registered here).
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The key combos here are typed in by hand and can drift from the actual hotkey registrations. Maybe define them once next to the registrations and render from that.
-````
-
-14. **minor**, [src/components/navigation/NavHeaderMenu.vue:153](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/NavHeaderMenu.vue#L153): Redundant ternary. `isMobile ? 'bottom' : 'bottom'` has identical branches.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Both branches of `:side="isMobile ? 'bottom' : 'bottom'"` are the same, so this can just be `side="bottom"`.
-````
-
-15. **minor**, [src/components/navigation/NavHeaderMenu.vue:139](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/NavHeaderMenu.vue#L139): Scoped margin conflicts with Tailwind margin utilities; dead branches. The button has `mr-0 mt-0 mb-0` and a scoped .sidebar-header-menu margin rule, which the important utilities override. currentVersion falls back to "0.0.0" so the `currentVersion ? ... : releases` and `!currentVersion` guards never trigger.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The scoped `.sidebar-header-menu` margin is overridden by `mr-0 mt-0 mb-0` (Tailwind is `!important`), so it can be removed. Also `currentVersion` always has a value because of the "0.0.0" fallback, so the other branches/guards are dead code.
-````
-
-16. **minor**, [src/components/navigation/NavHeaderMenu.vue:101](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/NavHeaderMenu.vue#L101): Magic strings and unconfirmed reset action. Help URLs, localStorage keys and z-index (z-[100001]) are inline literals; resetLocalUi removes a hard-coded key list with no feedback. File is ~350 lines, near the size limit.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The help URLs and the localStorage key list could be constants (the key list should ideally come from where those keys are defined so it can't go stale). The component is also getting long, so the help/developer submenus could be split out.
-````
-
-17. **minor**, [src/components/CommandCenter.vue:543](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/CommandCenter.vue#L543): Two handlers and a long comment for Ctrl/Cmd+K. Both Mod+K handlers are registered with different `platform` values to emulate 'either modifier'. This is more machinery (and a 5-line comment) than the original 10-line check, and the old guards (no alt/shift/repeat) are now left to the library.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This registers two `Mod+K` handlers with fake platforms just to accept both Ctrl and Meta, which is harder to follow than the original check. Registering `Control+K` and `Meta+K` explicitly would be simpler, and the comment could be a line or two.
-````
-
-18. **minor**, [src/components/navigation/NavShortcuts.vue:414](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/NavShortcuts.vue#L414): Dead CSS and commented-out code added. New `.shortcuts-group-heading/-title/-icon/-chevron` rules are unused (template uses Tailwind), and `<!-- <div ref="navEl" ...> -->` is commented-out code. Collapse-section markup is also copy-pasted between NavMain and NavShortcuts.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The `.shortcuts-group-*` styles added here aren't used by the template, and the commented-out `navEl` div (line 211) should be deleted rather than left in (or removed along with the ref if unused). The collapsible heading markup is also duplicated with NavMain, so a small shared component would help.
-````
-
-19. **minor**, [package.json:33](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/package.json#L33): New pre-1.0 dependency for key handling. @tanstack/vue-hotkeys ^0.10.0 (and @tanstack/hotkeys 0.8.0) is a pre-1.0 library added to replace a few small keydown listeners, with the behavior regressions above.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This adds a pre-1.0 dependency (`@tanstack/vue-hotkeys` 0.10) for a few key handlers. Worth confirming it is needed here, and ideally split into its own PR from the sidebar redesign.
-````
-
-20. **minor**, [src/components/navigation/NavUser.vue:97](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/NavUser.vue#L97): Avatar editor dialog never shows its error. handleAvatarUpdate catches every error and toasts, so the handler passed through useProfileAvatarEditor never throws. The dialog closes on failure and its avatarEditorError Alert is unreachable from this caller.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-handleAvatarUpdate swallows the error (toast only), so saveAvatar in the dialog always closes it as if the save worked, and the dialog's error Alert is never used. Consider rethrowing after the toast so the dialog stays open on failure.
-````
-
-21. **minor**, [src/components/navigation/NavUser.vue:1](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/NavUser.vue#L1): NavUser is ~400 lines with a lot of inline state. The component is about 400 lines, with scrobbling glow, profile header, and switcher submenu all in one file, against the 300-400 line guideline. Some template parts have a bespoke scoped style block.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-NavUser is around 400 lines now. The profile card header (avatar, scrobbling badge, name, server badge) and the account switcher submenu would be good candidates to split into sub-components.
-````
-
-22. **minor**, [src/components/navigation/accountMenu.ts:1](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/navigation/accountMenu.ts#L1): Five parallel 8-entry class arrays for one accent index. Five near-identical arrays of Tailwind classes are kept in sync by index to produce per-user accents. `accountSwitcherAccentClass` and `accountAccentButtonClass` look unused in this part, and `bg-primary/100` is redundant.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This is a lot of duplicated class tables to get a per-user colour. A single array of colour names with one lookup would be simpler. Also check whether `accountSwitcherAccentClass` and `accountAccentButtonClass` are used anywhere, otherwise drop them. There is no colocated test for this helper either.
-````
-
-23. **minor**, [src/composables/useScrobblingStatus.ts:12](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/composables/useScrobblingStatus.ts#L12): Scrobbling detection is heuristic and over-built. Scrobbling is detected by regexing provider domain, names and config labels, and a ScrobblingState type has one value. playerScrobblingEnabled ignores most of its params. Fetching all provider and player configs on every sidebar mount may also fail for non-admin users.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Detecting scrobblers by regex over provider names and labels is fragile, and `ScrobblingState = "ready"` plus `playerScrobblingEnabled` add indirection for little. If the server can expose which providers scrobble for this user/player, that logic belongs there per the server-boundary rule. Also confirm non-admin users don't just hit silent failures on getProviderConfigs.
-````
-
-24. **minor**, [src/composables/useScrobblingStatus.ts:149](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/composables/useScrobblingStatus.ts#L149): Hardcoded English string and silent catch. `${names.length} services` is user-facing and not translated; also refresh() swallows errors without any signal.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-`${names.length} services` is a user-facing string that should go through en.json / `t()` with a count.
-````
-
-25. **minor**, [src/composables/useAccountSwitcher.ts:46](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/composables/useAccountSwitcher.ts#L46): Comment does not match the code. The catch comment talks about non-admin users, but non-admins already return early via isAdmin(). The catch silently hides real API failures for admins.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This comment says non-admins hit this catch, but they return earlier through the `isAdmin()` check. The catch actually hides genuine failures for admins, so a toast or removing the misleading comment would be better.
-````
-
-26. **minor**, [src/components/ui/dropdown-menu/DropdownMenuItem.vue:36](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/ui/dropdown-menu/DropdownMenuItem.vue#L36): Global dropdown restyle in a feature PR. DropdownMenuItem, RadioItem, CheckboxItem, SubTrigger, Content and SubContent get h-10, gap-4, larger radius and shadow, which changes every dropdown in the app. DropdownMenuItem also sets size-[18px] twice.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-These edits restyle every dropdown menu in the app (h-10 rows, gap-4, new shadows) as part of a sidebar PR, which widens the review and screenshot surface. Consider scoping them to the account menu via classes, or splitting this into its own PR. `[&_svg:not([class*='size-'])]:size-[18px]` and `[&>svg]:size-[18px]` are redundant.
-````
-
-27. **minor**, [src/components/profile/ProfileAvatarEditorDialog.vue:57](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/profile/ProfileAvatarEditorDialog.vue#L57): Magic z-index values and inline !important style. z-index 100003/100004 are repeated as strings and applied via style with !important, plus a duplicated hint text as placeholder and description.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The z-index values (100003/100004) are magic numbers scattered across inline styles; a shared constant or a utility class would be cleaner. `auth.avatar_url_hint` is also used for both the placeholder and the field description.
-````
-
-28. **minor**, [src/components/ui/sidebar/SidebarProvider.vue:71](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/ui/sidebar/SidebarProvider.vue#L71): New hotkey dependency in a feature PR. The keydown listener is replaced with useHotkey from @tanstack/vue-hotkeys, which adds a dependency and may change behaviour (e.g. firing while typing in inputs).
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Swapping the small keydown listener for `@tanstack/vue-hotkeys` adds a dependency in a feature PR, which the guidelines ask to avoid. If it is already used elsewhere that is fine; otherwise the old listener was only a few lines.
-````
-
-29. **minor**, [src/components/ui/sidebar/SidebarTrigger.vue:69](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/components/ui/sidebar/SidebarTrigger.vue#L69): Leftover `- 0px` in calc. The margin-left calc contains a no-op `- 0px`.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Nit: `- 0px` in this calc does nothing and can be removed.
-````
-
-30. **minor**, [src/composables/usePwaUpdate.ts:8](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/composables/usePwaUpdate.ts#L8): Docstring explains internals. The docstring describes how the registration works internally rather than what a caller needs.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The docstring explains why module scope is used. A one-line description for callers (shared SW registration) is enough.
-````
-
-31. **minor**, [src/layouts/default/PlayerOSD/Player.vue:232](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/layouts/default/PlayerOSD/Player.vue#L232): Ternary with identical branches and duplicate mute hotkey. The enabled option is globalPlayerHotkeysEnabled in both branches of the ternary, so the .map adds nothing beyond the cast. Mod+M and Mod+Shift+M register the same mute command. The 10 second seek and the hotkey strings are inline magic values.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The ternary on Mod+Shift+F / Mod+P returns globalPlayerHotkeysEnabled on both sides, so it can go and the map can just add the shared enabled option. Also Mod+M and Mod+Shift+M both toggle mute, is that intended? The 10s seek step could be a named constant.
-````
-
-32. **minor**, [src/plugins/auth.ts:258](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/plugins/auth.ts#L258): Magic number for saved account limit. slice(0, 8) is an unnamed limit.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-Please pull the 8 into a named constant (e.g. MAX_SAVED_ACCOUNTS).
-````
-
-33. **minor**, [src/composables/useSidebarPressFeedback.ts:36](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/composables/useSidebarPressFeedback.ts#L36): Magic number and missing return types. The 100ms debounce between pointerdown, keydown and click is unnamed while the 650ms duration is a constant.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The 100 ms de-dupe window could be a named constant next to PRESS_FEEDBACK_DURATION_MS.
-````
-
-34. **minor**, [src/styles/style.css:122](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/styles/style.css#L122): Unused or speculative CSS in a sidebar PR. The shimmer utility is documented as for future-facing AI status markers, and the scroll-fade copy plus seek-waveform and overlay keyframes are added here in bulk. Unused CSS is unrelated churn for this PR unless used elsewhere in the PR.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The shimmer utility says it is for future AI markers, and the scroll-fade copy plus the extra keyframes are big blocks of CSS. If they are not used by this PR, I would drop them and add them where needed.
-````
-
-35. **minor**, [src/styles/global.css:142](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/src/styles/global.css#L142): Existing z-index comment reindented, near-duplicate entries. Existing lines 100001 and 999999 were reindented, which is needless churn, and the new 100003 and 100004 entries have nearly identical descriptions.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-The z-index comment block got whitespace changes on existing lines, and the 100003 and 100004 descriptions read the same. Could you keep the existing lines untouched and make the difference between the two explicit?
-````
-
-36. **minor**, [tests/composables/useShortcuts.test.ts:229](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/tests/composables/useShortcuts.test.ts#L229): Added test scaffolding unused in this diff. shortcutState, the getShortcutUri import and mockGetItemByUri are added but no test in this diff uses them, which may trip lint (unused vars) or be leftover.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-shortcutState, getShortcutUri and mockGetItemByUri don't seem to be used by any test here. Leftovers? Lint may complain.
-````
-
-37. **minor**, [tests/composables/ai-radio/prefetchGating.test.ts:84](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/tests/composables/ai-radio/prefetchGating.test.ts#L84): Existing test rewritten, initial-load case no longer covered. The tests now import the modules once and set the provider afterwards, so they only exercise the provider-changed watcher. The old tests covered the provider already present at module load. The assertions look equivalent otherwise, but coverage narrowed.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-This test was restructured to import the modules once and add the provider afterwards. That no longer covers the case where the ai_radio provider already exists when the module loads. Is that covered elsewhere?
-````
-
-38. **minor**, [tests/components/navigation/accountMenu.test.ts:1](https://github.com/music-assistant/frontend/blob/542f7f1b1c1eb27948ee0ed37fa4963c42fcf5a7/tests/components/navigation/accountMenu.test.ts#L1): Source-string tests are brittle. Most tests assert on ?raw component source containing class strings and snippets, so they break on harmless refactors and verify no behavior. Same pattern in sidebarUpdateIndicator and collapsedSidebarAlignment tests.
-
-````
-> [!NOTE]
-> This comment was written by Claude and posted by MArk-BotMA on behalf of the Music Assistant maintainers.
-
-These tests mostly check that the raw .vue source contains certain strings, which fails on any refactor and doesn't check behavior. Mounting the component and asserting on rendered output would be sturdier.
-````
+Minor items, not posted:
+- `accountMenu.ts`: pure functions belong in `src/helpers/` with a colocated test; `accountAccentButtonClass` and `ACCOUNT_BUTTON_ACCENT_CLASSES` are unused; `getConnectionStatusKey` switches on states `transportState` never holds.
+- `AccountSwitcherDialog.vue` / `ProfileAvatarEditorDialog.vue`: z-index set three ways (inline `!important` style, `overlay-class`, `overlay-style`); use one Tailwind class. `avatar_url_hint` renders three times.
+- `NavHeaderMenu.vue`: no-op ternary `isMobile ? 'bottom' : 'bottom'` (l.168), `"0.0.0"` version fallback makes the no-version branches unreachable, hard-coded localStorage keys in `resetLocalUi`, help URLs inline in the template, scoped margin rule overridden by utilities.
+- `NavUser.vue`: submenu and dialog both offer account switching; `aria-label` on the server badge hides its text.
+- `NavShortcuts.vue` / `style.css`: unused `.shortcuts-group-*` rules, no-op `.shortcut-thumb--collapsed`, unused keyframes and `shimmer`; `AppSidebar.vue` scoped menu-button rules lack `:deep`; `NavSectionHeader.vue` icon buttons lack `aria-label`; `NavMobile.vue` and `SidebarTrigger.vue` left orphaned; sidebar bottom uses `--desktop-footer-height` not `--bottom-bars-height`; `utils.ts` comment/value mismatch; placeholder comment `<!-- Search goes here. -->`; several explanatory comments removed.
+- `useAccountSwitcher.ts`: `getAllUsers()` failure swallowed silently. `vite.config.ts` drops the vuetify `optimizeDeps` include (unrelated). `userPreferences.ts` rollback guard has no test. `PlayerFullscreen.vue` lyrics hotkey toggles instead of setting. Unused en.json keys (`auth.accounts`, `auth.scrobbling_attention`, `command_center.open_full_search`).
+- Tests: about 25 tests assert on `.vue?raw` source strings instead of behaviour; `NavUser` has no behaviour tests left; one no-op test. Three `NavUser` tests were moved to `NavHeaderMenu.test.ts` (a move, not a regression); the `ItemsListing` Escape matrix was widened.
 
 </details>
 
