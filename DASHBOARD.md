@@ -2,9 +2,9 @@
 
 ## Run summary
 
-**Run:** 2026-10-23T10:31:49Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-23T11:32:22Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** nothing new for review. Only drafts changed since the last run (server#7143, server#7142, server#6345 with a new head), so none were reviewed. [models#443](https://github.com/music-assistant/models/pull/443) was merged by MarvinSchenkel at 10:00Z and dropped off.
+- **Newly needs maintainer attention / changed:** nothing new for review. Only drafts changed since the last run (server#7143 and server#7142 with new activity, server#6345 now a draft again), so none were reviewed. No PRs were merged or closed.
 - **SLA:** day counts recomputed from `attention_since`. 🔴 (7 days or more): aioslimproto#558 (22d), aioslimproto#580 (7d), aioslimproto#581 (7d), frontend#2146 (87d), frontend#2539 (15d), frontend#2617 (13d), frontend#2809 (24d), frontend#2942 (13d), frontend#2943 (13d), frontend#2944 (7d), server#3611 (10d), server#6882 (10d), server#6959 (9d). 🟡: frontend#3004 (6d).
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
