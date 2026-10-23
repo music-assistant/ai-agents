@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-23T04:32:09Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-23T05:32:02Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** [frontend#2710](https://github.com/music-assistant/frontend/pull/2710) was rebased again (not behind main, CI green); the unused `openLink` and the icon change are fixed, so it moves to ready to merge and needs a maintainer review. [frontend#3037](https://github.com/music-assistant/frontend/pull/3037) now has a Copilot review of the latest head recommending approval. [frontend#2526](https://github.com/music-assistant/frontend/pull/2526): the author says it is ready for review, but there is no new commit, so the earlier review stands. [server#7163](https://github.com/music-assistant/server/pull/7163) went back to draft with a new head; frontend#3038 and #3039 (drafts) got new heads. None of the drafts were re-reviewed.
+- **Newly needs maintainer attention / changed:** nothing. The only non-draft activity since the last run was Bot-MArley's own review on [frontend#2710](https://github.com/music-assistant/frontend/pull/2710); two drafts (server#6458, server#6345) got updates and stay unreviewed.
 - **SLA:** unchanged (🔴 list: aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959).
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** [frontend#2710](https://github.com/music-assistant/frontend/pull/2710#pullrequestreview-5623927232) (head 68a323b, no requested changes).
+- **Feedback posted this run:** none.
 - **Copilot requests:** none needed. frontend#3035 and server#3611 are still waiting for Copilot (already requested for their heads).
-- **Reporter replies and 7-day test reminders:** nothing new. frontend#3004 (support#6739, question unanswered since 2026-10-16T12:45Z) passes 7 days at 12:45Z today.
-- **Failures:** the GPT review failed again for frontend#2710, #3037 and #2526 (Copilot CLI token returns 401 "Bad credentials", still not fixed). The first two carry `no GPT review`, so none can be auto-approved. A maintainer needs to renew the Copilot token used by the `gpt-review` workflow.
+- **Reporter replies and 7-day test reminders:** nothing new (all existing replies were already recorded). frontend#3004 (support#6739, unanswered since 2026-10-16T12:45Z) passes 7 days at 12:45Z today.
+- **Failures:** none new. The GPT review workflow still fails with a Copilot CLI 401 (frontend#2710, #3037, #2526 carry `no GPT review`); a maintainer needs to renew its Copilot token.
 - Other open PRs had no activity since the last run and were not re-reviewed.
 
 ## Matrix
