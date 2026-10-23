@@ -2,14 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-10-22T23:32:04Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-23T00:31:41Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** nothing new. [frontend#3014](https://github.com/music-assistant/frontend/pull/3014) now has a Copilot review on its head (100ec2a): approval recommended, no open issues. Still ready to merge, but only after [server#7081](https://github.com/music-assistant/server/pull/7081).
+- **Newly needs maintainer attention / changed:** nothing. No open PR got a new head, comment, review or update since the last run, and there are no new PRs.
 - **SLA:** unchanged (🔴 list: aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959).
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
-- **Reporter replies and 7-day test reminders:** nothing new; known: server#7154/#7155, server#7115, server#6912; frontend#3004 reaches 7 days tomorrow at 12:45Z.
-- **Failures:** the GPT review retry for frontend#3014 failed again (Copilot CLI token returns 401, "Bad credentials"): the GPT workflow's token still needs replacing, and until then no PR can be auto-approved. Copilot still has not reviewed server#3611 (head 0d64308) or frontend#3035 (requested once per head, not re-requested).
+- **Reporter replies and 7-day test reminders:** nothing new; known: server#7154/#7155, server#7115, server#6912; frontend#3004 reaches 7 days today at 12:45Z.
+- **Failures:** none new. The GPT review workflow's Copilot CLI token was failing (401) in the previous run, so no PR can be auto-approved until it is replaced. Copilot still has not reviewed server#3611 (head 0d64308) or frontend#3035 (requested once per head, not re-requested).
 - Other open PRs had no activity since the last run and were not re-reviewed.
 
 ## Matrix
