@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-23T05:32:02Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-23T06:32:09Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** nothing. The only non-draft activity since the last run was Bot-MArley's own review on [frontend#2710](https://github.com/music-assistant/frontend/pull/2710); two drafts (server#6458, server#6345) got updates and stay unreviewed.
+- **Newly needs maintainer attention / changed:** nothing. The only update since the last run was a new push to draft [server#6345](https://github.com/music-assistant/server/pull/6345), which stays unreviewed while it is a draft.
 - **SLA:** unchanged (🔴 list: aioslimproto#558, frontend#2146, frontend#2539, frontend#2617, frontend#2809, frontend#2942, frontend#2943, server#3611, server#6882, server#6959).
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
 - **Copilot requests:** none needed. frontend#3035 and server#3611 are still waiting for Copilot (already requested for their heads).
 - **Reporter replies and 7-day test reminders:** nothing new (all existing replies were already recorded). frontend#3004 (support#6739, unanswered since 2026-10-16T12:45Z) passes 7 days at 12:45Z today.
-- **Failures:** none new. The GPT review workflow still fails with a Copilot CLI 401 (frontend#2710, #3037, #2526 carry `no GPT review`); a maintainer needs to renew its Copilot token.
+- **Failures:** none new. The GPT review workflow still fails with a Copilot CLI 401 (frontend#2146, #2710, #3014, server#7081 carry `no GPT review`); a maintainer needs to renew its Copilot token.
 - Other open PRs had no activity since the last run and were not re-reviewed.
 
 ## Matrix
