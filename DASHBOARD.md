@@ -2,14 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-10-24T09:32:06Z (incremental, 1 hour after the previous run)
+**Run:** 2026-10-24T10:32:14Z (incremental, 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** nothing new. frontend#3038 got a new Copilot review on head f42ec4e (one point on usePlaylistTrackReorder.ts:117, see its entry; rejected as an unrealistic race, verdict stays ready to merge). frontend#3039 was closed without merging and drops off. server#7171 only got comments (OzGav pinged Simanias, who says they will look today); verdict unchanged. server#7172 and frontend#3040 are new heads on drafts (not reviewed). server#7009, #6901 and #7163 are drafts again.
+- **Newly needs maintainer attention / changed:** nothing new. The only non-draft PR with activity was server#6779: author mnestrud replied "beat me to it!" on MarvinSchenkel's transfer_queue lock-gap comment (no new commit, head 05cc0ae unchanged); verdict and status unchanged. Everything else that moved is a draft (not reviewed).
 - **SLA:** unchanged, day counts one hour older: aioslimproto#558, #580, #581, frontend#2146, #2539, #2617, #2809, #2942, #2943, #2944, #3004, server#3611, #6882, #6959 are 🔴; frontend#3010, #3013, #3014, #3015 are 🟡.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none (no new head on a non-draft PR).
-- **Reporter replies and 7-day test reminders:** nothing new; only bot reminders on support#6731, #6737. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16. No backlog spec changes.
-- **Failures:** the GPT review workflow fails on every run with "Bad credentials (401)" (Copilot CLI token on the Bot-MArley seat). I retried frontend#3038 and server#7171 once on their current heads and both failed again, so every PR still carries `no GPT review`, which blocks auto-approval. The token needs renewing by a maintainer.
+- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16. No backlog spec changes.
+- **Failures:** the GPT review workflow has failed on every run with "Bad credentials (401)" (Copilot CLI token on the Bot-MArley seat), so it was not dispatched this run (no PR needed a review). Every PR still carries `no GPT review`, which blocks auto-approval. The token needs renewing by a maintainer.
 
 ## Matrix
 
