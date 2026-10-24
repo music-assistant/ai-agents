@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-24T19:32:08Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-24T20:31:52Z (incremental, about 1 hour after the previous run)
 
 - **Newly needs maintainer attention / changed:** none. No open PR got a new head or any update since the last run, and none were opened or closed (109 open).
 - **SLA:** unchanged: aioslimproto#558, #580, #581, frontend#2146, #2539, #2617, #2809, #2942, #2943, #2944, #3004, server#3611, #6882, #6959 are 🔴; frontend#3010, #3013, #3014, #3015 are 🟡.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none (no new head on a non-draft PR).
-- **Copilot:** no change; no new requests (each head was already requested once).
+- **Copilot:** requested a review on server#7179 for its current head (the earlier request was for an older head); accepted, shows as a review_requested event by Bot-MArley at 20:32Z. server#3611 and frontend#3035 were already requested for their heads and are still waiting.
 - **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16.
 - **Failures:** the GPT review workflow still fails with "Bad credentials (401)" (not re-run this run, nothing changed), so `no GPT review` stays on every PR and blocks auto-approval. The Copilot CLI token on the Bot-MArley seat needs renewing by a maintainer.
 
