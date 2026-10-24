@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-24T12:31:51Z (incremental, 1 hour after the previous run)
+**Run:** 2026-10-24T13:31:46Z (incremental, 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** server#7181 (new, arturpragacz, Sendspin auto pairing via Home Assistant) is almost ready but waiting for author: lint is red (method order, 2 mypy errors) and the PR checklist is unticked. server#7179 has new heads (generation guard answering Copilot's finding) and frontend#3035 has a new head (stale-request invalidation); both are still ready to merge. server#7171 was merged and dropped. server#7180 is a new draft (not reviewed). server#6779 and models#447 only changed through our own reviews, so not re-reviewed.
+- **Newly needs maintainer attention / changed:** nothing new. server#7179 has a new head (500a2c4): the author answered Copilot's three points (overlapping joins restart once after the last room plays; no restart when every joined room left); verified, still ready to merge. server#7181 got Copilot's review (changes recommended, 3 points): two are narrow races I rate minor, one (reconnects not triggering pairing) I rejected because the add-event handler runs on every connection; head unchanged, still waiting for the author on lint. server#7173, server#7180 and frontend#3041 are drafts with new heads (not reviewed). frontend#3035 only changed through our own review.
 - **SLA:** unchanged, day counts one hour older: aioslimproto#558, #580, #581, frontend#2146, #2539, #2617, #2809, #2942, #2943, #2944, #3004, server#3611, #6882, #6959 are 🔴; frontend#3010, #3013, #3014, #3015 are 🟡.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** server#7181 (3 requested changes), server#7179 and frontend#3035 (no requested changes).
-- **Copilot:** re-requested on server#7179 (timeline confirmed) and frontend#3035 (did not show on the timeline). server#7181's Copilot check is still running. server#7009, #6901 and #7163 (drafts) now have Copilot reviews on their heads. server#3611 still waits for Copilot (already requested on this head).
-- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16. support#6731 and #6737 only got the triage bot's reminder. No backlog spec changes.
-- **Failures:** the GPT review workflow failed again on all three dispatches ("Bad credentials (401)", Copilot CLI token on the Bot-MArley seat). Every PR still carries `no GPT review`, which blocks auto-approval. The token needs renewing by a maintainer.
+- **Feedback posted this run:** server#7179 (head 500a2c4, no requested changes). No new post on server#7181 (head unchanged, its review stands).
+- **Copilot:** re-requested on server#7179 for head 500a2c4 (timeline confirmed). server#7181 now has a Copilot review on its head.
+- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16. support#6731 and #6737 only got the triage bot's reminder; no 7-day reminders due.
+- **Failures:** the GPT review workflow failed again on both dispatches (server#7179, server#7181: "Bad credentials (401)", Copilot CLI token on the Bot-MArley seat). Every PR still carries `no GPT review`, which blocks auto-approval. The token needs renewing by a maintainer.
 
 ## Matrix
 
@@ -48,7 +48,7 @@ Adds 3.15 to the test matrix, the classifiers and the release workflow's `PYTHON
 <details><summary>[server#7181 Auto pair Sendspin clients through Home Assistant](https://github.com/music-assistant/server/pull/7181) `L` `no GPT review` `waiting for Copilot` `spec 2/2` · almost ready · waiting for author</summary>
 
 New `HassAutoPairer` follows the Sendspin clients Home Assistant announces and pairs a connected, encrypted, unpaired client with the HA-supplied token; two new hass provider methods; tests on both sides. Author arturpragacz (maintainer), head `b3e6323`, 5 files, +463/−1, merges cleanly. Needs home-assistant/core#188351.
-- **Human reviews:** none. Copilot: check still running on the head. GPT: failed (401).
+- **Human reviews:** none. Copilot (13:31Z run): changes recommended, 3 open points, all checked: pairing done-callback can pop a replacement task (`hass_auto_pair.py:80`, narrow race, minor; fix: pop only if `self._tasks.get(client_id) is task`); a subscription racing teardown (`hass_auto_pair.py:49`, narrow, minor); reconnects not triggering pairing (`provider.py:1729`, rejected: `on_client_connected` runs in the add-event handler, which fires on every connection). GPT: failed (401).
 - **Feedback posted:** [review](https://github.com/music-assistant/server/pull/7181#pullrequestreview-5638263230) with 3 requested changes: method order (`check_method_order`), 2 mypy errors in tests, unticked PR checklist.
 - **Spec** ([backlog#357](https://github.com/music-assistant/backlog/issues/357), one-line body, no comments): auto pair HA-announced Sendspin clients: met (server side). Manual pairing unaffected: met.
 - **Minor, for the team (not posted):** (1) `providers/hass/__init__.py:549,563` only catch `FailedCommand`; `NotConnected`/`OSError` would fail Sendspin setup and never retry, catch `BaseHassClientError`; (2) `hass_auto_pair.py:61-101` a rejected token could loop reconnect/pair, remember failed client ids until re-announced; (3) `hass/__init__.py:554-560` docstring lacks `:param client_id:` and describes internals, redundant `cast` at :552; (4) no timeout on the token fetch (`hass_auto_pair.py:86`).
@@ -65,7 +65,7 @@ New `HassAutoPairer` follows the Sendspin clients Home Assistant announces and p
 <details><summary>[server#7179 Let a Raumfeld group restart its stream when a room joins](https://github.com/music-assistant/server/pull/7179) `M` `no GPT review` `waiting for Copilot` · ready to merge · needs maintainer attention</summary>
 
 Adds an advanced, off-by-default per-room Raumfeld setting "Restart playback when a room joins": a join makes the leader restart its queue in place so rooms are in sync; off keeps behaviour unchanged. Author Simanias (contributor), head `8c8f3cf` (earlier `14bb89d`), 5 files, +115/−9, all under `providers/raumfeld` and its tests plus `en.json`, merges cleanly, not behind dev, CI green. New config key with default False, no migration needed.
-- **Human reviews:** none. Copilot: requested 11:34Z, pending. GPT: failed (401). Not auto-approvable this run (no GPT review).
+- **Human reviews:** none (Simanias, the author, answered Copilot's points). Copilot: re-requested for 500a2c4 at 13:32Z, pending. GPT: failed (401). Not auto-approvable this run (no GPT review).
 - **Feedback posted:** [review](https://github.com/music-assistant/server/pull/7179#pullrequestreview-5638097020), no requested changes.
 - **Minor, for the team (not posted):** (1) `constants.py` ~L80-83: the comment above `CONF_RESTART_ON_JOIN` is 4 lines, one or two would do; (2) `player.py` `_restart_for_group_rates` docstring (~L1376) only mentions the rate case; (3) `player.py` `_group_restarts_on_join` (~L1423) inline comment repeats the docstring.
 ```
@@ -74,6 +74,7 @@ Adds an advanced, off-by-default per-room Raumfeld setting "Restart playback whe
 
 The docstring of `_restart_for_group_rates` only mentions the rate case. It now also restarts when restart on join is set, so it could say "if a room that joined cannot play its stream, or the group asks for a restart on join".
 ```
+- **Update 13:33Z:** new head 500a2c4 (author's answers to Copilot's 3 points on 8c8f3cf: overlapping joins restart once after the last joining room plays via `_rooms_settling`/`_rooms_to_restart_for`; no sync-only restart when every joined room left; tests for both). Verified, no new problems; CI green; [review](https://github.com/music-assistant/server/pull/7179) posted on this head, no requested changes. Minor (not posted): if the other join's check is cancelled mid-wait, parked rooms wait for the next join to be restarted.
 - **Update 12:39Z:** new heads 9e43ad6 and 8c8f3cf (generation guard for overlapping join checks, answering Copilot's finding; plus a dev merge). Fix verified, no new findings; CI green; [new review](https://github.com/music-assistant/server/pull/7179#pullrequestreview-5638263269), no requested changes. Copilot re-requested on the new head (timeline confirmed). Minor: `tests/providers/raumfeld/test_provider.py:1127` assertion loosened to `assert_awaited_once()` (could be `assert_awaited_once_with(joined_generation=bar._playback_generation)`); the new tests patch `_config` inline instead of using the `_restart_on_join` helper defined below them.
 
 </details>
