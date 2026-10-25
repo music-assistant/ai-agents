@@ -2,14 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-10-25T21:32:05Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-25T22:31:40Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / moved:** [server#7209](https://github.com/music-assistant/server/pull/7209) (sleep timer end of item/chapter, fmunkes) came out of draft with a new head and was reviewed: ready to merge, no requested changes. CI is red only because the server pins the released models; merge [models#448](https://github.com/music-assistant/models/pull/448) first, bump the pin, then server#7209 and [frontend#3050](https://github.com/music-assistant/frontend/pull/3050). It needs a maintainer other than fmunkes. [server#7204](https://github.com/music-assistant/server/pull/7204) was converted to draft by the critical gate (unresolved Copilot CRITICAL) at 17:49Z, so it moved to waiting for author. The 🔴 SLA breaches are marked in the matrix.
-- **Auto-approved this run:** none (no PR qualified; GPT reviews are unavailable).
-- **Feedback posted this run:** [server#7209](https://github.com/music-assistant/server/pull/7209#pullrequestreview-5645432800), without requested changes.
-- **Copilot:** no new requests needed (server#3611, frontend#3035 and server#7194 still wait for Copilot, already requested for their heads).
-- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16 (9 days).
-- **Failures:** the Copilot CLI token for GPT reviews is still expired (401), so server#7209 has no GPT review and nothing could be auto-approved. I could not run server#7209's tests locally: the auto mode classifier denied installing the unreleased models branch, so that review is by reading the diff, and CI (red on the missing `SleepTimerMode`) is the only test signal.
+- **Newly needs maintainer attention / moved:** nothing. No open PR has a new head or new activity since the previous run; the only update, on [server#7209](https://github.com/music-assistant/server/pull/7209), is our own review plus an author reply on a Copilot thread (repeat handling stays in the queue), which changes nothing. The 🔴 SLA breaches are marked in the matrix.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Copilot:** no new requests needed (server#3611 and frontend#3035 still wait for Copilot, already requested for their heads; server#7195 is a draft).
+- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16 (9 days). No backlog specs changed.
+- **Failures:** the Copilot CLI token for GPT reviews was still expired (401) on the last attempt, so no GPT review was dispatched again (retry already used for server#7209's head).
 
 ## Matrix
 
