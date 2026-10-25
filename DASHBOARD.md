@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-25T01:31:49Z (incremental, about 2 hours after the previous run)
+**Run:** 2026-10-25T02:32:24Z (incremental, 1 hour after the previous run)
 
-- **Newly needs maintainer attention / changed:** server#7189 (new, S, OzGav, MusicBrainz manifest documentation link) is ready to merge. server#7188 and server#7182 only had my own review posts as activity (heads unchanged). Drafts server#7190 (new, Copilot critical gate) and server#7163 were not reviewed. No PRs merged or closed since the last run.
+- **Newly needs maintainer attention / changed:** nothing. No PR got new commits, reviews or comments except my own review post on server#7189 (head unchanged). No PRs merged or closed since the last run; no backlog spec changed.
 - **SLA:** unchanged: aioslimproto#558, #580, #581, frontend#2146, #2539, #2617, #2809, #2942, #2943, #2944, #3004, server#3611, #6882, #6959 are 🔴; frontend#3010, #3013, #3014, #3015 are 🟡.
-- **Auto-approved this run:** none. server#7189 would qualify (single provider, S, team author, CI green, Copilot clean) but has no GPT review.
-- **Feedback posted this run:** server#7189 ([review](https://github.com/music-assistant/server/pull/7189#pullrequestreview-5640946854)), no requested changes.
-- **Copilot:** server#7189 already had a review on its head. server#3611, server#6901 and frontend#3035 are still waiting for Copilot.
+- **Auto-approved this run:** none. server#7189 (musicbrainz manifest) and server#7114 (heos) would qualify but have no GPT review.
+- **Feedback posted this run:** none (no new heads).
+- **Copilot:** no new requests. server#6901 is a draft and already has a review on its head; server#3611, frontend#3035 and server#7163 were requested earlier for their current heads and are still waiting.
 - **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16 (9 days).
-- **Failures:** the GPT review workflow still fails with "Bad credentials (401)" (dispatched for server#7189, failed), so `no GPT review` stays on every PR and blocks auto-approval. The Copilot CLI token on the Bot-MArley seat needs renewing by a maintainer.
+- **Failures:** I retried the GPT review once for all 27 PRs without a result on their head (heads recorded as `incomplete_retry_head`). Every run failed again with "Bad credentials (401)", so `no GPT review` stays and blocks auto-approval. The Copilot CLI token on the Bot-MArley seat needs renewing by a maintainer.
 
 ## Matrix
 
