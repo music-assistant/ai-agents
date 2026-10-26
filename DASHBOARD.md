@@ -2,14 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-10-26T03:31:55Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-26T04:32:12Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / moved:** nothing new. The only PR that changed since the last run is the new [server#7213](https://github.com/music-assistant/server/pull/7213) (automated frontend version bump). The 🔴 SLA breaches listed in the matrix are unchanged.
-- **Auto-approved this run:** [server#7213 Update music-assistant-frontend to 2.17.349](https://github.com/music-assistant/server/pull/7213): only bumps a package we own (`pyproject.toml` and `requirements_all.txt`), CI green. Approved; it was already in the merge queue.
-- **Feedback posted this run:** none besides that approval.
-- **Copilot:** no new requests needed (server#3611 and frontend#3035 still wait for Copilot, already requested for their heads).
-- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16 (10 days).
-- **Failures:** the Copilot CLI token for GPT reviews is still invalid (401 Bad credentials), so the PRs from earlier runs keep their `no GPT review` badge and none is auto-approvable. GPT was not re-dispatched since no reviewed head changed. A maintainer needs to refresh the token.
+- **Newly needs maintainer attention / moved:** nothing new. No open PR changed since the last run (no new commits, comments or reviews). [server#7213](https://github.com/music-assistant/server/pull/7213) (auto-approved last run) was merged by the queue and is no longer tracked. The 🔴 SLA breaches listed in the matrix are unchanged.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Copilot:** no new requests needed.
+- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter message from 2026-10-16 (10 days).
+- **Failures:** GPT reviews still fail with an invalid Copilot CLI token ("Authentication token found but could not be validated"). I retried the 11 PRs that hadn't had their one retry for the current head (frontend#3014, #3047, #3048, #3049, #3050, server#7081, #7163, #7201, #7203, #7211, models#448); all failed again, so they keep the `no GPT review` badge and none is auto-approvable. A maintainer needs to refresh the token.
 
 ## Matrix
 
