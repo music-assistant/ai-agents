@@ -2,15 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-10-25T23:32:14Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-26T00:32:06Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / moved:** nothing. The only non-draft PR with new activity is [server#7209](https://github.com/music-assistant/server/pull/7209): OzGav commented that it satisfies discussion 830 (informational, not a point), and the head is unchanged, so the posted review stands. The 🔴 SLA breaches are marked in the matrix.
-- **Merged / closed:** [server#7194](https://github.com/music-assistant/server/pull/7194) was merged at 23:14Z and dropped from the report.
+- **Newly needs maintainer attention / moved:** nothing. All 121 open PRs are unchanged since the last run (no new heads, comments or updates), none were merged or closed, and no linked backlog spec changed. The 🔴 SLA breaches are marked in the matrix.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
 - **Copilot:** no new requests needed (server#3611 and frontend#3035 still wait for Copilot, already requested for their heads).
-- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16 (9 days). No backlog specs changed.
-- **Failures:** the Copilot CLI token for GPT reviews was still expired (401) on the last attempt, so no GPT review was dispatched again (retry already used for server#7209's head). New heads on drafts server#7195 and server#7180 were not reviewed.
+- **Reporter replies and 7-day test reminders:** nothing new. support#6739 (frontend#3004) still has the unanswered reporter question from 2026-10-16 (10 days).
+- **Failures:** none new. The Copilot CLI token for GPT reviews was still expired on the last attempt, so no GPT review was dispatched (no PR needed a review this run).
 
 ## Matrix
 
