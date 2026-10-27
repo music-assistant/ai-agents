@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-27T00:32:22Z (incremental, about 1 hour after the previous run)
+**Run:** 2026-10-27T01:31:41Z (incremental, about 1 hour after the previous run)
 
-- **Newly needs maintainer attention / moved:** none. No PR changed, appeared or closed since the previous run, so nothing was re-reviewed. SLA badges are updated for the new day (🔴 for all PRs older than 7 days; server#7136 and frontend#3033 are now 🟡).
+- **Newly needs maintainer attention / moved:** none. No PR changed, appeared or closed since the previous run, so nothing was re-reviewed. SLA badges unchanged from the previous run.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none (heads unchanged).
-- **Reporter replies and 7-day test reminders:** no new reporter replies on team PRs. support#6737 (server#7156) and support#6731 (server#6959) reach 7 days without a reporter reply later today (2026-10-27).
-- **Failures:** 🔴 the GPT workflow still fails on every dispatch with an invalid Copilot CLI token (401 Bad credentials), so every PR keeps `no GPT review` and nothing can be auto-approved. I did not re-dispatch because the error is the credential, not the PR. A maintainer needs to refresh the token. server#3611 still has no Copilot review on its head (requested earlier, not retried for this head).
+- **Reporter replies and 7-day test reminders:** no new reporter replies on team PRs. support#6737 (server#7156) and support#6731 (server#6959) reach 7 days without a reporter reply later today (2026-10-27, around 11:00 to 12:40Z).
+- **Failures:** 🔴 the GPT workflow still fails on every dispatch with an invalid Copilot CLI token (401 Bad credentials), so every PR keeps `no GPT review` and nothing can be auto-approved. I did not re-dispatch because the error is the credential, not the PR. A maintainer needs to refresh the token. Copilot has still not reviewed server#3611, server#7232 and frontend#3035 on their current heads (requests already made earlier, Bot-MArley's request on server#7232 is on the timeline).
 
 ## Matrix
 
