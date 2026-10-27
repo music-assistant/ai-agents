@@ -1,0 +1,49 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "d79f50193a12eca4d00051413300aac92251ead3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 917,
+      "explanation": "`_fetch_catalog` only catches `ClientError` when mapping transport failures to `ProviderUnavailableError`, unlike the rest of the provider which catches `(ClientError, TimeoutError)`. When aiohttp's `total` timeout expires during `list_libraries`, `query_audiobooks`, or `list_authors`, `TimeoutError` will escape unhandled instead of raising `ProviderUnavailableError`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/helpers.py",
+      "line": 115,
+      "explanation": "`compare_series_indices` and `_compare_integer_segments` are dead code in production (only `series_index_sort_key` is used), and `collection_sequence_key` on line 166 is a redundant wrapper around `parse_series_index`. Remove the unused comparison helpers and call `parse_series_index` directly."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 57,
+      "explanation": "`BookOrbitClient` accepts a `mass` argument and implements lazy session creation in `BookOrbitClient.session`, but `BookOrbitProvider.handle_async_init` always creates and injects `http_session` directly so `mass` is never passed anywhere. Either pass `mass` and let the client own session creation or drop the unused fallback."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 356,
+      "explanation": "Private methods `_refresh`, `_paginate_all` (line 435), and `_require_page_items` (line 501) use multi-line docstrings that explain internal behavior instead of single-line docstrings, and `_require_page_items` duplicates the extraction loop in `_extract_items`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/parsers.py",
+      "line": 27,
+      "explanation": "Private helper functions (`_build_cover_url`, `_absolute_url`, `_person_image_path`, `_audio_files`, `_chapters_from_embedded`, `_chapters_from_playback_parts`, `_parse_chapters`, and `_parse_person`) are defined above the public `parse_*` functions, `_parse_chapters` has a multi-line docstring, and `_audio_files` is imported across modules so it should be public."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 105,
+      "explanation": "Private helper functions (`_people`, `_session_id_from_streamdetails`, `_book_series`, `_series_index`, `_book_haystack`) are placed above the public `setup` function and `BookOrbitProvider` class; private helpers are similarly placed above public functions in `progress.py` (line 32), `helpers.py` (line 110), and `setup_flow.py` (line 48)."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/constants.py",
+      "line": 37,
+      "explanation": "The comment and `_v2` suffix on `CACHE_KEY_LIBRARY_FINGERPRINTS` describe an iteration during PR development rather than current behavior in a new provider."
+    }
+  ]
+}
