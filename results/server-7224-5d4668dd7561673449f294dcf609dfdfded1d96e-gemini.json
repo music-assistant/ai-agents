@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "5d4668dd7561673449f294dcf609dfdfded1d96e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2253,
+      "explanation": "Instead of clamping `details.seek_position` in place before sending the stream URL to the renderer, `_start_flow_earlier` and `_restart_flow` abort `play_media`, report a fake `PlaybackState.PLAYING` state to release MA's playback lock early, and spawn a task that inspects private core state (`mass._tracked_timers` and `queue_play_index_*` task IDs) to call `play_index` again. Adjusting `seek_position` directly before the speaker requests the flow stream avoids the extra `play_index` cycle, false `PLAYING` state, and tight coupling to queue lock/timer internals."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2210,
+      "explanation": "Private methods `_start_flow_earlier` and `_restart_flow` (and `_flow_start` in `tests/providers/raumfeld/test_player.py`) have multi-line docstrings with `:param`/`:return` lists instead of single-line docstrings without parameter lists."
+    }
+  ]
+}
