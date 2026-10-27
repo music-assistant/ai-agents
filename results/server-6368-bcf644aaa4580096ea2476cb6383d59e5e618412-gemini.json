@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "bcf644aaa4580096ea2476cb6383d59e5e618412",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 215,
+      "explanation": "When `CONF_ACCESS_TOKEN` is set, `handle_async_init` only instantiates `JellyfinConnection` in memory without making any request to Jellyfin to validate the token. If the Quick Connect session was revoked or the token is invalid, provider initialization still succeeds instead of raising `LoginFailed` to trigger re-authentication."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 95,
+      "explanation": "`JellyfinConnection` and the custom `authenticate_by_name` reimplement `aiojellyfin` solely to set `ApiKey` in `_build_url`, which `_normalize_jellyfin_media_url` and `set_api_key` already handle (and which turns `_normalize_jellyfin_media_url` into a no-op). Use `aiojellyfin.Connection` and `aiojellyfin.authenticate_by_name` directly."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/setup_flow.py",
+      "line": 137,
+      "explanation": "Assigning `errors = {\"base\": err.translation_key or str(err)}` discards the `SetupFlowError` instance's `translation_owner` and `translation_args` metadata needed to localize the error for the client. Pass the exception instance directly (`errors = {\"base\": err}`) as done in `run_setup`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/setup_flow.py",
+      "line": 70,
+      "explanation": "Reconfiguring from Quick Connect to password authentication clears `CONF_ACCESS_TOKEN` and `CONF_USER_ID` but leaves `CONF_DEVICE_ID` set in `setup_data`, preventing `handle_async_init` from using the per-username hashed device ID. Also set `setup_data[CONF_DEVICE_ID] = None` when switching to password authentication."
+    },
+    {
+      "severity": "minor",
+      "file": "tests/test_webserver_auth.py",
+      "line": 243,
+      "explanation": "`test_authenticate_with_password` and `test_authenticate_with_password_refuses_a_disabled_user` test the built-in webserver `AuthenticationManager` and were accidentally renamed to `test_authenticate_by_name*`. Revert the unrelated changes in this file."
+    }
+  ]
+}
