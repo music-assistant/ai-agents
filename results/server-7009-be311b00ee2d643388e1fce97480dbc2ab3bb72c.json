@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "be311b00ee2d643388e1fce97480dbc2ab3bb72c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 449,
+      "explanation": "MA calls on_streamed when a playback consumer ends, including during seeks/reconnects, while its audio buffer can remain active and reuse the same streamdetails regardless of expiration. Revoking the grant here makes subsequent multipart requests return 404; retain it until the source buffer is finished or cancelled."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 584,
+      "explanation": "The superclass checks mapping membership and date_added, not mapping.details, so restricting fingerprint detection to Audiobook prevents existing authors/narrators from refreshing their photos or biographies. Add artist change detection and cover it with an existing-library sync test."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 620,
+      "explanation": "Default audiobook sync updates use overwrite=False, which preserves the existing title and nonzero duration, but this code still records the new fingerprint as applied. Apply changed fields for solely owned books before committing the fingerprint, otherwise BookOrbit renames and duration corrections remain stale and subsequent syncs stop retrying."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 438,
+      "explanation": "Private methods such as _paginate_all and _require_page_items have multi-line docstrings explaining implementation details, contrary to the review guidelines. Reduce these to single-line summaries."
+    }
+  ]
+}
