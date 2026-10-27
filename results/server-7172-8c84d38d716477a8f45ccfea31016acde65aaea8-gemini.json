@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "8c84d38d716477a8f45ccfea31016acde65aaea8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 161,
+      "explanation": "`_resolve_by_search` only deduplicates album and artist search hits by `MB_ALBUM`/`MB_ARTIST` and returns `None` when `len(unique_albums) != 1` or `len(unique_artists) != 1`. Because streaming providers (Spotify, Apple Music, Tidal, Qobuz, YouTube Music, Deezer) do not populate MusicBrainz IDs on search results, any setup where two or more providers return the matching album or artist will produce multiple `(\"item\", ...)` keys and fail to resolve."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 229,
+      "explanation": "`_isrc_candidate_corroborated` duplicates the title and artist checks already handled by `_core_isrc_candidate_corroborated` (`compare_track_title` and `compare_track_artist_credits`), except it requires `len(base_track.artists) == len(unmatched_candidates)`. Direct external-ID ISRC lookups therefore reject valid matches when one provider omits a featured artist credit (failing completely when `allow_search=False` and forcing an unnecessary fallback to Core search when `allow_search=True`)."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 443,
+      "explanation": "`ShareProvider` defines a block of private pass-through methods (`_searchable_music_provider_instances`, `_track_from_payload`, `_playlist_item_from_payload`, `_album_reference`, `_matches_album_reference`, `_artist_reference`) that just forward to `ShareLinkResolver`, four of which are never called by `ShareProvider` itself and only exist for tests."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 71,
+      "explanation": "Leftover comment `# Provider links are optional, so third-party outages must not hold up share generation.` above `LOGGER` no longer refers to any code, and `_build_playlist_tracks`'s docstring on line 399 states `(no provider links)` even though line 419 populates `provider_refs`."
+    }
+  ]
+}
