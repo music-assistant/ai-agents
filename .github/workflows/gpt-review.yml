@@ -116,8 +116,26 @@ jobs:
         run: |
           set -euo pipefail
           cd review
-          if jq -e 'type == "array"' findings.raw > /dev/null 2>&1; then
-            jq -n --arg model "$MODEL" --arg sha "$HEAD_SHA" --slurpfile f findings.raw \
+          # Models sometimes wrap the array in a sentence or a code fence; keep the largest JSON array of
+          # findings printed (so a "[]" quoted inside an explanation can't replace the real list)
+          python3 - <<'PY'
+          import json
+          text = open("findings.raw", encoding="utf-8", errors="replace").read()
+          decoder, found, span = json.JSONDecoder(), None, -1
+          for i, ch in enumerate(text):
+              if ch != "[":
+                  continue
+              try:
+                  value, end = decoder.raw_decode(text, i)
+              except ValueError:
+                  continue
+              if isinstance(value, list) and all(isinstance(f, dict) for f in value) and end - i >= span:
+                  found, span = value, end - i
+          if found is not None:
+              json.dump(found, open("findings.json", "w"))
+          PY
+          if [ -f findings.json ]; then
+            jq -n --arg model "$MODEL" --arg sha "$HEAD_SHA" --slurpfile f findings.json \
               '{status: "ok", model: $model, head_sha: $sha, findings: $f[0]}' > result.json
           else
             jq -n --arg model "$MODEL" --arg sha "$HEAD_SHA" --rawfile err error.log --rawfile out findings.raw \
