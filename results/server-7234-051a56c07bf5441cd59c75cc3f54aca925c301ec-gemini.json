@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "051a56c07bf5441cd59c75cc3f54aca925c301ec",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 158,
+      "explanation": "`on_queue_start` emits `QUEUE_ITEMS_UPDATED` via `update_items` and sets `state.ready = True` before `play_index` updates `queue.current_index` to `start_index` (yielding during `_write_queue_dj` and `_load_item`). When `_replan_queue` runs during that window against the stale `queue.current_index`, a `PLAY` with `start_index > 0` or a `REPLACE` from a non-zero `current_index` computes wrong window offsets, triggers `_rebase_dj_history` (collapsing `state.history` to `(0, 0.0)`), and can splice an extra transition before `items[start_index]` because `tracks[0]` is omitted from `state.decided_gap_ids`."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 160,
+      "explanation": "`on_queue_start` arms the show's DJ state directly (so `_ensure_show_dj` later short-circuits without calling `_set_queue_dj`) and `_maybe_detach_show_dj` now inlines state removal instead of calling `set_queue_dj(queue_id, None)`, but neither emits `self.signal_provider_event({\"event\": EVENT_QUEUE_DJ_UPDATED})`. Clients are therefore no longer notified to refresh `ai_radio/queue_dj_status` when a show DJ is armed at playback start or detached when the show ends."
+    }
+  ]
+}
