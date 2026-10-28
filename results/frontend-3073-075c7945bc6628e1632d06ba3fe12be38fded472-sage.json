@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "075c7945bc6628e1632d06ba3fe12be38fded472",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/settings/Players.vue",
+      "line": 30,
+      "explanation": "In the old code, Container's scoped `.container-default`/`.container-panel { padding: 10px }` overrode the caller's Tailwind `px-5`, so `px-5` had no effect. The new plain div now applies `px-5`, which widens the horizontal padding from 10px to 20px on Players, Providers and BackgroundTasks. This PR is labelled a refactor with no behaviour change and claims callers keep the same padding.",
+      "principle": "MUST keep UI consistent with the equivalent existing views: same spacing and paddings, not one-off variants. A refactor must not change these.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/About.vue",
+      "line": 2,
+      "explanation": "In the old code, Container's scoped padding (10px default, 20px comfortable) overrode `px-4 py-6` here and `max-md:px-3 max-md:py-4` in Settings.vue, so those classes had no effect. They now apply, which changes the About page padding and the Settings overview padding on mobile. That contradicts the PR's claim that nothing changes visually.",
+      "principle": "MUST keep UI consistent with the equivalent existing views: same spacing and paddings, not one-off variants.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useDetailAdminCard.ts",
+      "line": 1,
+      "explanation": "The PR adds a provide/inject composable and wires it into three components only to swap one padding value. Before, a single `:deep()` rule in DetailAdminCard did this, and a `:deep()` rule on a plain class would still work.",
+      "principle": "Prefer the simplest solution that works. A scoped style with `:deep()` into child components is the accepted way to restyle children.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useDetailAdminCard.ts",
+      "line": 10,
+      "explanation": "The new composable has no Vitest test for its two branches: inside the admin card versus the default padding. The PR also deletes the only test for the composable it replaces.",
+      "principle": "MUST ship Vitest unit tests with new composables and helpers, covering edge cases.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+  ]
+}
