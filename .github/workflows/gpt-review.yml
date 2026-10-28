@@ -30,7 +30,7 @@ permissions: {}
 
 concurrency:
   group: gpt-review-${{ inputs.repo }}-${{ inputs.pr }}
-  cancel-in-progress: true
+  cancel-in-progress: false  # a responder review must not cancel the hourly run's (or the other way round)
 
 jobs:
   review:
@@ -115,7 +115,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          cd review
+          mkdir -p review && cd review
+          # An earlier step may have failed before the review ran; still record a result
+          [ -f findings.raw ] || : > findings.raw
+          [ -f error.log ] || echo "The review didn't run: an earlier step failed (see the workflow log)." > error.log
           # Models sometimes wrap the array in a sentence or a code fence; keep the largest JSON array of
           # findings printed (so a "[]" quoted inside an explanation can't replace the real list)
           python3 - <<'PY'
