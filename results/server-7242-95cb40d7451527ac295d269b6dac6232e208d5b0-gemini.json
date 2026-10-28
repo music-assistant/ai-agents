@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "95cb40d7451527ac295d269b6dac6232e208d5b0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 1422,
+      "explanation": "When an MA stream finishes, stops, or is interrupted by Alice (or emits late `id=\"\"` reports after `stop()`), `_update_playback_state` clears `_external_playing` before metadata handling runs. Because `player_state` still carries the stream's `title` with `stream_reported is True`, the `else` branch publishes `PlayerMedia(uri=\"\", source_id=STATION_SOURCE_ID)` and clobbers the MA media metadata with a bogus native Station item."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_station/voice.py",
+      "line": 18,
+      "explanation": "`RunningResume` and `_stream_dropped` add significant state-machine complexity solely for events occurring while `cmd_resume()` is in flight, and `play_media()` assumes any call arriving while `self._voice.resuming` is true belongs to that resume (skipping `_resolving_play` and potentially dropping an unrelated play request)."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 697,
+      "explanation": "Private helpers `_reports_handed_stream`, `_finish_voice_interruption`, `_unmute_station_for_alice`, `_publish_media`, and `_station_track_uri` have multi-line docstrings (and `_finish_voice_interruption` includes a `:param:` list) instead of single-line docstrings without parameter lists."
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/yandex_station/test_player_state.py",
+      "line": 1285,
+      "explanation": "Test section headers reference PR review iterations and spec numbers (`Copilot round 6` through `Copilot round 12`, `spec 0004`) instead of describing the behavior under test."
+    }
+  ]
+}
