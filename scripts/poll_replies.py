@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+"""Find new PR comments aimed at Bot-MArley, handle the simple commands, and wake the responder routine.
+
+Runs every few minutes from the reply-poller workflow. No AI here: commands are matched exactly,
+and everything else is passed to the responder as comment IDs, never as text.
+
+Environment:
+  BOT_TOKEN              Bot-MArley's token: reads comments, adds reactions, posts help/stop/start replies
+  STATE_TOKEN            token with contents:write on this repo, for the poller-state branch
+  GITHUB_REPOSITORY      this repo (music-assistant/pr-triage)
+  RESPONDER_FIRE_URL     the responder routine's API trigger URL (optional: without it nothing is fired)
+  RESPONDER_FIRE_TOKEN   its token
+  DRY_RUN=1              print what would happen, change nothing
+  POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
+"""
+import base64
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+ORG = "music-assistant"
+REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos"]
+BOT_ID = 344840164
+STATE_BRANCH, STATE_PATH = "poller-state", "poller.json"
+MAX_FIRES_PER_HOUR = 20
+MAX_REPLY_FIRES_PER_HOUR = 10  # leaves room for maintainers' commands
+MAX_FIRES_PER_PR_PER_HOUR = 3
+MIN_GAP = timedelta(minutes=10)
+OVERLAP = timedelta(minutes=2)
+MAX_LOOKBACK = timedelta(hours=2)  # after an outage, don't act on old comments
+PENDING_TTL = timedelta(hours=1)
+
+# Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
+# so "@Bot-MArley start by fixing X" is a reply, not a command.
+COMMAND = re.compile(
+    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|stop|start|help)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
+    re.I | re.M)
+MENTION = re.compile(r"@bot-marley\b", re.I)
+FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
+AUTHOR_COMMANDS = {"review", "recheck", "help"}
+PRIORITY = {"review_again": 4, "review": 3, "recheck": 2, "reply": 1}
+
+NOTE = "> [!NOTE]\n> This comment was posted by Bot-MArley on behalf of the Music Assistant maintainers."
+HELP = """Commands (on a line of their own):
+
+- `@Bot-MArley review` runs a full review of this PR now.
+- `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
+- `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
+- `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
+- `@Bot-MArley help` shows this list.
+
+The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
+
+DRY = os.environ.get("DRY_RUN") == "1"
+NOW = datetime.now(timezone.utc)
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def api(method, path, token, body=None, accept="application/vnd.github+json", raw=False):
+    """Call the GitHub REST API. Returns None on 404; raises RuntimeError on other errors."""
+    url = path if path.startswith("http") else f"https://api.github.com/{path}"
+    data = json.dumps(body).encode() if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={
+        "Authorization": f"Bearer {token}",
+        "Accept": accept,
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "pr-triage-poller",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            payload = resp.read()
+    except urllib.error.HTTPError as err:
+        if err.code == 404:
+            return None
+        raise RuntimeError(f"{method} {url}: {err.code} {err.read()[:300]!r}") from err
+    except (urllib.error.URLError, TimeoutError) as err:
+        raise RuntimeError(f"{method} {url}: {err}") from err
+    if raw:
+        return payload.decode()
+    return json.loads(payload) if payload else {}
+
+
+def paged(path, token):
+    page = 1
+    while True:
+        sep = "&" if "?" in path else "?"
+        items = api("GET", f"{path}{sep}per_page=100&page={page}", token) or []
+        yield from items
+        if len(items) < 100:
+            return
+        page += 1
+
+
+def parse_time(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+
+
+def is_bot(user):
+    if not user:
+        return True  # deleted account
+    return user.get("id") == BOT_ID or user.get("type") == "Bot" or user.get("login", "").endswith("[bot]")
+
+
+def find_command(body):
+    """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help."""
+    match = COMMAND.search(FENCED.sub("", body))
+    if not match:
+        return None
+    return re.sub(r"\s+", "_", (match.group(1) or match.group(2)).lower())
+
+
+# --- state on the poller-state branch -------------------------------------------------------------
+
+def load_state(repo, token):
+    first_run = {"last_seen": (NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
+                 "pending": {}, "seen": [], "author_reviews": []}
+    if not api("GET", f"repos/{repo}/branches/{STATE_BRANCH}", token):
+        return first_run, None
+    meta = api("GET", f"repos/{repo}/contents/{STATE_PATH}?ref={STATE_BRANCH}", token)
+    if not meta:
+        raise RuntimeError(f"{STATE_BRANCH} exists but {STATE_PATH} can't be read; not starting from scratch")
+    return json.loads(base64.b64decode(meta["content"])), meta["sha"]
+
+
+class StateStore:
+    def __init__(self, repo, token):
+        self.repo, self.token = repo, token
+        self.state, self.sha = load_state(repo, token)
+
+    def save(self):
+        if DRY:
+            return
+        if not self.sha and not api("GET", f"repos/{self.repo}/branches/{STATE_BRANCH}", self.token):
+            main = api("GET", f"repos/{self.repo}/git/ref/heads/main", self.token)["object"]["sha"]
+            api("POST", f"repos/{self.repo}/git/refs", self.token, {"ref": f"refs/heads/{STATE_BRANCH}", "sha": main})
+        body = {"message": "Update poller state", "branch": STATE_BRANCH,
+                "content": base64.b64encode(json.dumps(self.state, indent=1).encode()).decode()}
+        if self.sha:
+            body["sha"] = self.sha
+        self.sha = api("PUT", f"repos/{self.repo}/contents/{STATE_PATH}", self.token, body)["content"]["sha"]
+
+
+def team_list(repo, token):
+    text = api("GET", f"repos/{repo}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
+    section = text.split("## Team", 1)[1].split("\n## ", 1)[0] if "## Team" in text else ""
+    lines = [line for line in section.splitlines() if "," in line and not line.lstrip().startswith(("The ", "-"))]
+    return {name.strip().lower() for line in lines for name in line.split(",") if name.strip()}
+
+
+# --- GitHub writes (skipped in dry runs) ---------------------------------------------------------
+
+def react(token, repo, comment, kind):
+    path = (f"repos/{ORG}/{repo}/pulls/comments/{comment['id']}/reactions" if kind == "review"
+            else f"repos/{ORG}/{repo}/issues/comments/{comment['id']}/reactions")
+    if DRY:
+        log(f"[dry run] would react 👀 to {comment['html_url']}")
+        return
+    try:
+        api("POST", path, token, {"content": "eyes"})
+    except RuntimeError as err:
+        log(f"warning: reaction failed: {err}")
+
+
+def answer(token, repo, pr, comment, kind, text):
+    body = {"body": f"{NOTE}\n\n{text}"}
+    path = (f"repos/{ORG}/{repo}/pulls/{pr}/comments/{comment.get('in_reply_to_id') or comment['id']}/replies"
+            if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments")
+    if DRY:
+        log(f"[dry run] would answer {comment['html_url']}: {text.splitlines()[0]}")
+        return
+    try:
+        api("POST", path, token, body)
+    except RuntimeError as err:
+        log(f"warning: answering {comment['html_url']} failed: {err}")
+
+
+def fire(payload):
+    url, token = os.environ.get("RESPONDER_FIRE_URL"), os.environ.get("RESPONDER_FIRE_TOKEN")
+    if DRY:
+        log(f"[dry run] would wake the responder: {json.dumps(payload)}")
+        return True
+    if not url or not token:
+        log("RESPONDER_FIRE_URL / RESPONDER_FIRE_TOKEN not set; keeping the event pending")
+        return False
+    req = urllib.request.Request(url, method="POST", data=json.dumps({"text": json.dumps(payload)}).encode(), headers={
+        "Authorization": f"Bearer {token}",
+        "anthropic-beta": "experimental-cc-routine-2026-04-01",
+        "anthropic-version": "2023-06-01",
+        "Content-Type": "application/json",
+    })
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            log(f"woke the responder for {payload['repo']}#{payload['pr']} ({payload['action']}): {resp.read()[:200]!r}")
+        return True
+    except urllib.error.HTTPError as err:
+        log(f"warning: firing the responder failed: {err.code} {err.read()[:300]!r}")
+    except (urllib.error.URLError, TimeoutError) as err:
+        log(f"warning: firing the responder failed: {err}")
+    return False
+
+
+# --- main ----------------------------------------------------------------------------------------
+
+def main():
+    triage_repo = os.environ["GITHUB_REPOSITORY"]
+    bot_token, state_token = os.environ["BOT_TOKEN"], os.environ["STATE_TOKEN"]
+    store = StateStore(triage_repo, state_token)
+    state = store.state
+    since = max(parse_time(os.environ.get("POLL_SINCE") or state["last_seen"]), NOW - MAX_LOOKBACK)
+    if os.environ.get("POLL_SINCE"):
+        since = parse_time(os.environ["POLL_SINCE"])
+    seen_order = list(state["seen"])
+    seen = set(seen_order)
+    muted = set(state["muted"])
+    team = team_list(triage_repo, state_token)
+    if not team:
+        log("warning: no Team list found in CLAUDE.md; only PR authors can use commands")
+    prs, bot_review_times = {}, {}
+
+    def pr_info(repo, number, fresh=False):
+        key = (repo, number)
+        if fresh or key not in prs:
+            prs[key] = api("GET", f"repos/{ORG}/{repo}/pulls/{number}", bot_token)
+        return prs[key]
+
+    def last_bot_review(repo, number):
+        key = (repo, number)
+        if key not in bot_review_times:
+            times = [parse_time(r["submitted_at"]) for r in paged(f"repos/{ORG}/{repo}/pulls/{number}/reviews", bot_token)
+                     if (r.get("user") or {}).get("id") == BOT_ID and r.get("submitted_at")]
+            bot_review_times[key] = max(times) if times else None
+        return bot_review_times[key]
+
+    def queue(repo, number, action, comment, login, kind, thread, head, author_review=False):
+        """Add a comment to the PR's pending wake-up, keeping the most important action."""
+        key = f"{repo}#{number}"
+        entry = {"kind": kind, "id": comment["id"], "thread": thread, "by": login}
+        current = state["pending"].get(key)
+        if current:
+            current["comments"].append(entry)
+            current["head_sha"] = head
+            if PRIORITY[action] > PRIORITY[current["action"]]:
+                current.update(action=action, requested_by=login, author_review=author_review)
+            return
+        state["pending"][key] = {"repo": repo, "pr": number, "action": action, "head_sha": head,
+                                 "requested_by": login, "comments": [entry], "author_review": author_review,
+                                 "queued_at": NOW.isoformat()}
+
+    def handle(repo, kind, comment):
+        if kind == "issue":
+            match = re.search(r"/pull/(\d+)", comment["html_url"])
+            if not match:
+                return  # a comment on an issue, not a PR
+            number = int(match.group(1))
+        else:
+            number = int(comment["pull_request_url"].rsplit("/", 1)[1])
+        pr = pr_info(repo, number)
+        if not pr or pr["state"] != "open":
+            return
+        key, login, body = f"{repo}#{number}", comment["user"]["login"], comment.get("body") or ""
+        is_maintainer = login.lower() in team
+        is_author = login.lower() == pr["user"]["login"].lower()
+        thread_root = comment.get("in_reply_to_id") if kind == "review" else None
+        head = pr["head"]["sha"]
+
+        name = find_command(body)
+        if name:
+            if not (is_maintainer or (is_author and name in AUTHOR_COMMANDS)):
+                log(f"ignoring {name} from {login} on {key} (not allowed)")
+                return
+            react(bot_token, repo, comment, kind)
+            if name == "stop":
+                muted.add(key)
+                state["pending"].pop(key, None)
+                answer(bot_token, repo, number, comment, kind, "Muted on this PR. `@Bot-MArley start` turns me back on.")
+            elif name == "start":
+                muted.discard(key)
+                answer(bot_token, repo, number, comment, kind, "Unmuted on this PR.")
+            elif name == "help":
+                answer(bot_token, repo, number, comment, kind, HELP)
+            elif key in muted:
+                answer(bot_token, repo, number, comment, kind,
+                       "I'm muted on this PR. A maintainer can turn me back on with `@Bot-MArley start`.")
+            elif name == "review" and not is_maintainer and any(
+                    r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
+                answer(bot_token, repo, number, comment, kind,
+                       "This commit has already been reviewed on request. Push a new commit, or ask a maintainer.")
+            else:
+                queue(repo, number, name, comment, login, kind,
+                      thread_root or (comment["id"] if kind == "review" else None), head,
+                      author_review=(name == "review" and not is_maintainer))
+            return
+
+        # Only the PR's author and maintainers get answers; anyone else's comments wake nothing
+        if key in muted or not (is_maintainer or is_author):
+            return
+        aimed_at_bot = bool(MENTION.search(body))
+        if kind == "review" and thread_root and not aimed_at_bot:
+            root = api("GET", f"repos/{ORG}/{repo}/pulls/comments/{thread_root}", bot_token)
+            aimed_at_bot = bool(root) and (root.get("user") or {}).get("id") == BOT_ID
+        if not aimed_at_bot and kind == "issue" and is_author:
+            last = last_bot_review(repo, number)
+            aimed_at_bot = last is not None and parse_time(comment["created_at"]) > last
+        if aimed_at_bot:
+            queue(repo, number, "reply", comment, login, kind,
+                  thread_root or (comment["id"] if kind == "review" else None), head)
+
+    # 1. Read new comments; one bad comment or API error never stops the rest
+    since_param = (since - OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for repo in REPOS:
+        try:
+            sources = [("issue", c) for c in paged(f"repos/{ORG}/{repo}/issues/comments?since={since_param}&sort=created&direction=asc", bot_token)]
+            sources += [("review", c) for c in paged(f"repos/{ORG}/{repo}/pulls/comments?since={since_param}&sort=created&direction=asc", bot_token)]
+        except RuntimeError as err:
+            log(f"warning: couldn't list comments in {repo}: {err}")
+            continue
+        for kind, comment in sources:
+            uid = f"{kind}:{comment['id']}"
+            if uid in seen or parse_time(comment["created_at"]) <= since - OVERLAP or is_bot(comment.get("user")):
+                continue
+            seen.add(uid)  # marked seen before acting, so a failure is never retried into a duplicate
+            seen_order.append(uid)
+            try:
+                handle(repo, kind, comment)
+            except (RuntimeError, KeyError, ValueError, TypeError) as err:
+                log(f"warning: skipped {comment.get('html_url')}: {err}")
+
+    state["last_seen"] = NOW.isoformat()
+    state["seen"] = seen_order[-2000:]
+    state["muted"] = sorted(muted)
+    store.save()
+
+    # 2. Wake the responder, within the limits; record each wake-up straight away
+    state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]
+    recent = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=1)]
+    for key in sorted(state["pending"], key=lambda k: -PRIORITY[state["pending"][k]["action"]]):
+        event = state["pending"][key]
+        if key in muted or parse_time(event.get("queued_at", NOW.isoformat())) < NOW - PENDING_TTL:
+            log(f"dropping {key} ({'muted' if key in muted else 'too old'})")
+            del state["pending"][key]
+            continue
+        mine = [f for f in recent if f["key"] == key]
+        replies = [f for f in recent if f["action"] == "reply"]
+        if (len(recent) >= MAX_FIRES_PER_HOUR or len(mine) >= MAX_FIRES_PER_PR_PER_HOUR
+                or (event["action"] == "reply" and len(replies) >= MAX_REPLY_FIRES_PER_HOUR)):
+            log(f"rate limit: keeping {key} pending")
+            continue
+        if mine and NOW - max(parse_time(f["time"]) for f in mine) < MIN_GAP:
+            log(f"{key} was woken less than {MIN_GAP} ago; keeping it pending")
+            continue
+        try:
+            pr = pr_info(event["repo"], event["pr"], fresh=True)
+        except RuntimeError as err:
+            log(f"warning: couldn't check {key}: {err}")
+            continue
+        if not pr or pr["state"] != "open":
+            log(f"dropping {key} (PR closed)")
+            del state["pending"][key]
+            continue
+        event["head_sha"] = pr["head"]["sha"]
+        payload = {k: event[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
+        if fire(payload):
+            entry = {"key": key, "time": NOW.isoformat(), "action": event["action"], "head_sha": event["head_sha"]}
+            state["fires"].append(entry)
+            recent.append(entry)
+            if event.get("author_review"):
+                state["author_reviews"].append({"key": key, "head_sha": event["head_sha"], "time": NOW.isoformat()})
+            del state["pending"][key]
+            store.save()
+
+    state["author_reviews"] = [r for r in state["author_reviews"] if parse_time(r["time"]) > NOW - timedelta(days=30)]
+    store.save()
+    if DRY:
+        log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")
+
+
+if __name__ == "__main__":
+    main()
