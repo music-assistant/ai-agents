@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "4a1b02ce14f59d491474b2e7d90a34f04c319070",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/statistics/BarChartCard.vue",
+      "line": 117,
+      "explanation": "The x-axis tick formatter floors `minutes / 60` and discards `minutes % 60` whenever `minutes >= 60`. Ticks that are not exact multiples of 60 (e.g. 80, 90, 100 minutes) are mislabeled as whole hours and produce duplicate axis labels like repeated `1 h` ticks."
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/discover/ChartItem.vue",
+      "line": 105,
+      "explanation": "`artistName` checks for `artists` on `props.item`, but `statistics/top_items` returns `ItemMapping` instances (`StatisticsTopItemResult.item`), which do not include an `artists` field on either the server or frontend models. As a result, this branch is dead code and track cards never display an artist subtitle."
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useStatistics.ts",
+      "line": 44,
+      "explanation": "Coupling `loadStatistics` and `loadCharts` via `artistDistributionRequests`, `artistDistributionNeedsRetry`, and `retryArtistDistribution` just to reuse the artist request when the Artists tab is active adds unnecessary state complexity (and triggers a redundant `retryArtistDistribution` call when switching onto and off the Artists tab before `loadStatistics` settles). Line 139 also logs `console.error` alongside the error toast."
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/statistics/ListeningClockCard.vue",
+      "line": 74,
+      "explanation": "The comments describe two-color gradients per time-of-day quadrant, but each branch uses a single fixed RGB color and passes the full-day `ratio` (`0..1`) into `0.6 + ratio`, which clamps every afternoon bar (`ratio >= 0.5`) to an identical alpha of `1`."
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/interfaces.ts",
+      "line": 1290,
+      "explanation": "`DailyStats` and `ListeningSummary` (along with the `statistics_overview` and `genre_distribution` keys in `src/translations/en.json` and the unrelated import change in `src/composables/useItemsListing.ts`) are unused in this PR."
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/statistics/BarChartCard.vue",
+      "line": 152,
+      "explanation": "`BarChartCard.vue`, `DecadeBarChartCard.vue`, `LineChartCard.vue`, and `ListeningClockCard.vue` include empty `<style scoped></style>` blocks, whereas the project guidelines specify adding scoped `<style>` blocks only when Tailwind utilities cannot express the styling."
+    }
+  ]
+}
