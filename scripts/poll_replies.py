@@ -261,8 +261,9 @@ def main():
         else:
             number = int(comment["pull_request_url"].rsplit("/", 1)[1])
         pr = pr_info(repo, number)
-        if not pr or pr["state"] != "open":
+        if not pr:
             return
+        is_open = pr["state"] == "open"
         key, login, body = f"{repo}#{number}", comment["user"]["login"], comment.get("body") or ""
         is_maintainer = login.lower() in team
         is_author = login.lower() == pr["user"]["login"].lower()
@@ -275,6 +276,15 @@ def main():
                 log(f"ignoring {name} from {login} on {key} (not allowed)")
                 return
             react(bot_token, repo, comment, kind)
+            if not is_open:
+                # Always acknowledge, even when the PR closed before this poll came round
+                if name == "help":
+                    answer(bot_token, repo, number, comment, kind, HELP)
+                else:
+                    how = "merged" if pr.get("merged_at") else "closed"
+                    answer(bot_token, repo, number, comment, kind,
+                           f"This PR was {how} before I got to your `{name.replace('_', ' ')}`, so there's nothing left to do.")
+                return
             if name == "stop":
                 muted.add(key)
                 state["pending"].pop(key, None)
@@ -297,8 +307,8 @@ def main():
                       author_review=(name == "review" and not is_maintainer))
             return
 
-        # Only the PR's author and maintainers get answers; anyone else's comments wake nothing
-        if key in muted or not (is_maintainer or is_author):
+        # Only the PR's author and maintainers get answers on open PRs; anything else wakes nothing
+        if not is_open or key in muted or not (is_maintainer or is_author):
             return
         aimed_at_bot = bool(MENTION.search(body))
         if kind == "review" and thread_root and not aimed_at_bot:
