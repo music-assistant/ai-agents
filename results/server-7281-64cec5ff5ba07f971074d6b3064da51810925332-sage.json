@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "64cec5ff5ba07f971074d6b3064da51810925332",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 760,
+      "explanation": "`_sync_playlog_from_bookorbit` and the poll loop catch bare `Exception` and only log it. The poll loop logs at debug level, so real bugs such as a broken controller call or an `AttributeError` will go unnoticed.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 331,
+      "explanation": "`_discard_cleared_playlog_entry` wraps the whole lookup/resolve/unplay path in `except Exception`, and `sync_playlog._one` does the same at line 378. Both already catch the expected transport and conversion errors, so these catch-alls only hide unexpected bugs.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 765,
+      "explanation": "The background poll is a hand-rolled `while True: await asyncio.sleep(...)` loop. The project uses its own task scheduler (`mass.call_later` with a `task_id`) for recurring work instead of custom sleep loops.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id`) over hand-rolled timers or sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": null,
+      "explanation": "Syncing progress into the playlog takes a new 410-line module with an outbound cool-down guard, persisted progress memory, remote fingerprints, repeated guard rechecks and a second resolve pass before unplaying. That is a lot of machinery for a progress pull and will be hard to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 336,
+      "explanation": "Every 10 minutes, each candidate book gets its own `get_playback_state` call (plus manifest/book fetches when it changed) and its own `get_library_item_by_prov_id` lookup. This sends up to 8 concurrent calls at a time against BookOrbit instead of batching the library lookups and reusing data that was already fetched.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data, and don't turn N+1 into an N-wide burst.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 574,
+      "explanation": "The new `on_played` comment is three lines long, refers to another provider ('same pattern as Audiobookshelf') and repeats what the guard call already says. One short line explaining why would do.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 269,
+      "explanation": "The private helper `_discard_cleared_playlog_entry` has a multi-line docstring with a `:returns:` section. Private helpers such as `_playback_state_fingerprint` (line 120) are also defined above the public `resolve_remote_progress_seconds`/`sync_playlog` functions.",
+      "principle": "MUST order contents public first, private/helper methods at the bottom; keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    }
+  ]
+}
