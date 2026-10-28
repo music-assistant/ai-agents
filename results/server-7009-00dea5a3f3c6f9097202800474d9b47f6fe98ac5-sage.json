@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "00dea5a3f3c6f9097202800474d9b47f6fe98ac5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 927,
+      "explanation": "The stream proxy adds about 150 lines of per-session grant state: idle pruning, active-transfer counters and on_stream_started/on_streamed tracking. It also decides grant lifetime by reading core's private `streamdetails.buffer` and `getattr(buffer, 'cancelled')`, so the provider will break quietly if core changes how it manages buffers.",
+      "principle": "Prefer the simplest solution that works and keep AI-assisted code simple and maintainable; keep provider logic inside the provider instead of depending on controller internals.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 279,
+      "explanation": "Several call sites (handle_async_init, get_audiobook, get_stream_details, _get_book, _fetch_catalog) use `except Exception` and pass the error to `_reraise_bookorbit_error`. Catching the expected errors (ClientError, TimeoutError) directly would be clearer than a broad catch followed by a re-raise of everything else.",
+      "principle": "MUST catch specific, expected exception types, with no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7009#discussion_r4320446649"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 350,
+      "explanation": "Several private functions have multi-line docstrings that describe how they work inside rather than what the caller gets: `_refresh`, `_paginate_all`, `_require_page_items`, `_reraise_bookorbit_error` and `_parse_chapters`. The public `on_streamed` docstring has the same problem.",
+      "principle": "Docstrings are for the caller and should not describe internals; private methods get single-line docstrings.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7009#issuecomment-6184617110"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/constants.py",
+      "line": 38,
+      "explanation": "The `_v2` key and its comment ('bump when sole-provider overwrite is required...') describe a sync-overwrite approach that was removed. In a brand-new provider that is leftover history, not a description of what the code does now.",
+      "principle": "Comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/strings.json",
+      "line": 35,
+      "explanation": "The `login_failed`, `connection_failed` and `password_required` error strings (also added to en.json) are never used by the provider. The provider raises errors with hardcoded English text instead.",
+      "principle": "Route user-facing labels and typed error messages through strings.json / translation_key, never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 55,
+      "explanation": "BookOrbitClient accepts an optional `mass` and creates its own session on first use. The provider always passes in a session, so this fallback path is never used in production.",
+      "principle": "Prefer not introducing abstractions or speculative flexibility for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/helpers.py",
+      "line": 112,
+      "explanation": "In helpers.py, private helpers (`_normalized_integer_segment`, `_compare_integer_segments`) sit between public functions. In parsers.py, the private builders come before `parse_audiobook`.",
+      "principle": "Order file/class contents with public methods first and private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": null,
+      "explanation": "All of the provider logic, about 1,370 lines, is in `__init__.py`. The provider class and its private helpers should go in a `provider.py`, leaving `__init__.py` with just setup.",
+      "principle": "Prefer splitting a large provider into __init__.py, constants.py, helpers.py, provider.py instead of one big file.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3429#issuecomment-4095335341"
+    }
+  ]
+}
