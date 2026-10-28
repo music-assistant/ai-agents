@@ -1,0 +1,42 @@
+# Every 5 minutes, look for new PR comments aimed at Bot-MArley: handle stop/start/help directly,
+# and wake the responder routine for reviews, rechecks and replies. See scripts/poll_replies.py.
+
+name: Reply poller
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would happen"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: reply-poller
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    name: Poll
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the poller
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          sparse-checkout: scripts
+
+      - name: Poll for replies and commands
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          RESPONDER_FIRE_URL: ${{ secrets.RESPONDER_FIRE_URL }}
+          RESPONDER_FIRE_TOKEN: ${{ secrets.RESPONDER_FIRE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: python3 scripts/poll_replies.py
