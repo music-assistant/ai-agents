@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8560bb00a1ca93e9a1617d22fa90b796e44740e1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna/player.py",
+      "line": 689,
+      "explanation": "The fix for a single LinkPlay quirk adds eight new pieces of state, two timing constants and about 180 lines of connected guesses: stuck-position detection, the clock at pause, the age of the last pause command, seek-while-paused flags and fresh-report timestamps. The PR also says it was not tested on LinkPlay hardware. That much logic is hard to maintain and could easily break position reporting for DLNA renderers that work today. A much simpler fix would be to keep MA's own clock whenever the device reports 0 or no position while playing.",
+      "principle": "Prefer the simplest solution that works and avoid overengineered code. DLNA quirks are handled on a best-effort basis only, and the project won't support fully fixing every quirk of the protocol.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna/player.py",
+      "line": 689,
+      "explanation": "The multi-line docstring on the private `_update_elapsed_time` explains its internals, such as LinkPlay behaviour and how the own clock is anchored, instead of saying in one line what it does. The new code also has many long inline comments that repeat what the code does. Some of them are parenthetical asides, for example `# (also on a device without a position, ...)`.",
+      "principle": "Docstrings should tell the caller what a method does, not how it works inside. Comment only complex blocks, and keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/dlna/test_device_state.py",
+      "line": 141,
+      "explanation": "Private test helpers such as `_mock_clock`, `_stamp`, `_start` and `_set_state` have multi-line docstrings with `:param:` lists. Private-helper docstrings should be a single line.",
+      "principle": "Keep private-method docstrings to one line, without parameter lists. Docstrings should tell the caller what a method does.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
