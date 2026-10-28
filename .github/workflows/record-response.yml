@@ -1,0 +1,80 @@
+# Append one entry to responses/{repo}-{pr}.json on the responses branch, for the responder routine.
+# The responder can't write files here itself (Claude's GitHub proxy refuses it), so it dispatches this.
+
+name: Record response
+run-name: Record ${{ inputs.repo }}#${{ inputs.pr }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repository in music-assistant"
+        required: true
+        type: choice
+        options: [server, frontend, models, client, home-assistant-addon, aioslimproto, aiosonos]
+      pr:
+        description: "PR number"
+        required: true
+        type: number
+      entry:
+        description: "Base64 of one JSON entry: {time, action, requested_by, head_sha, posted, summary, still_open}"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: record-response-${{ inputs.repo }}-${{ inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  record:
+    name: Record
+    runs-on: ubuntu-latest
+    if: github.actor == 'Bot-MArley'
+    permissions:
+      contents: write
+    env:
+      REPO: ${{ inputs.repo }}
+      PR: ${{ inputs.pr }}
+      ENTRY_B64: ${{ inputs.entry }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Append the entry
+        run: |
+          set -euo pipefail
+          case "$REPO" in server|frontend|models|client|home-assistant-addon|aioslimproto|aiosonos) ;; *) echo "::error::unknown repo"; exit 1 ;; esac
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr must be a number"; exit 1; }
+          echo "$ENTRY_B64" | base64 -d > entry.json
+          python3 - <<'PY'
+          import json, sys
+          entry = json.load(open("entry.json"))
+          allowed = {"time", "action", "requested_by", "head_sha", "posted", "summary", "still_open"}
+          if not isinstance(entry, dict) or set(entry) - allowed:
+              sys.exit("::error::entry must be an object with only: " + ", ".join(sorted(allowed)))
+          if len(json.dumps(entry)) > 20000:
+              sys.exit("::error::entry is too long")
+          PY
+
+          path="responses/$REPO-$PR.json"
+          if ! gh api "repos/$GITHUB_REPOSITORY/branches/responses" > /dev/null 2>&1; then
+            main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/responses -f sha="$main_sha" > /dev/null || true
+          fi
+          # Another record for the same PR can land in between, so re-read and retry
+          for attempt in 1 2 3 4 5; do
+            sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=responses" --jq .sha 2>/dev/null || true)
+            if [ -n "$sha" ]; then
+              gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=responses" -H "Accept: application/vnd.github.raw" > current.json
+            else
+              echo "[]" > current.json
+            fi
+            python3 -c 'import json; log = json.load(open("current.json")); log.append(json.load(open("entry.json"))); json.dump(log[-20:], open("new.json", "w"), indent=1)'
+            if gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$path" -f branch=responses -f message="Record response $REPO#$PR" \
+                 -f content="$(base64 -w0 new.json)" ${sha:+-f sha="$sha"} > /dev/null; then
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "::error::Could not write $path"
+          exit 1
