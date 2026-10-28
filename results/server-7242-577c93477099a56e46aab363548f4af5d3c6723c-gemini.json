@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "577c93477099a56e46aab363548f4af5d3c6723c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 1435,
+      "explanation": "When an MA stream stops, finishes, is paused for Alice, or emits late post-stop reports, `self._external_playing` is `False` while `playerState` still carries the stream's `title` and `id: \"\"` (`stream_reported is True`). The `else` branch then publishes `PlayerMedia(uri=\"\", source_id=STATION_SOURCE_ID)` with `clear_all=True`, wiping out the MA item's metadata and marking the player's media as native Station playback."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 519,
+      "explanation": "`play_media` checks `self._alice.activity == AliceActivity.REQUEST` only after awaiting `resolve_stream_url`, which both resolves and discards a stream URL when Alice is already active and misses requests that started before `play_media` and finish (`IDLE`) while `resolve_stream_url` is awaiting (since `_hold_resolving_play_for_request` only triggers on `alice.started`)."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 700,
+      "explanation": "Private helpers (`_finish_voice_interruption`, `_reports_handed_stream`, `_unmute_station_for_alice`, `_publish_media`, and `_station_track_uri`) use multi-line docstrings and `:param:` lists instead of single-line docstrings."
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/yandex_station/test_player_state.py",
+      "line": 1286,
+      "explanation": "Section header comments reference review history (`Copilot round 6` through `Copilot round 13` and `spec 0004`) instead of describing the behavior under test."
+    }
+  ]
+}
