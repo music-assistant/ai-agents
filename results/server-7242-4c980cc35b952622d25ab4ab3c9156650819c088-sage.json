@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4c980cc35b952622d25ab4ab3c9156650819c088",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/provider.py",
+      "line": 319,
+      "explanation": "The PR adds two client-facing API commands, `yandex_station/say` and `yandex_station/command`, for integrations (Home Assistant, third-party API users), but it does not bump `API_SCHEMA_VERSION`. Without the bump, those clients cannot check whether the server supports the commands.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a backwards-incompatible client-facing addition, such as a new API command, so non-bundled clients can gate on the server's schema_version.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/provider.py",
+      "line": 86,
+      "explanation": "`linked_music_instance` looks up the Yandex Music provider instance and checks its availability. `_station_track_uri` in player.py then builds `{instance}://track/...` URIs that belong to that other provider. This ties the player provider to another provider's ID format and its loaded state.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": null,
+      "explanation": "One PR syncs a standalone provider from v1.5.24 to v1.7.9. It bundles new API commands with a new config option, a rewrite of the playback-state and voice-resume logic, a new PlayerSource, Yandex Music cover and URI attribution, and an unrelated exception change in protobuf.py. Each of these should be reviewable on its own.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/voice.py",
+      "line": 30,
+      "explanation": "Resuming after an Alice request now uses two enums (`VoiceRecoveryPhase`, `RunningResume`), a `_stream_dropped` flag and many cross-checks in player.py (`holds_playback`, `awaits_resumed_stream`, `drops_resumed_stream`, `resuming`). It also adds `_stops_in_flight` and `_station_playback_starts` counters. That is hard to maintain for the job of resuming the queue after Alice answers.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 891,
+      "explanation": "The new helper `_unmute_station_for_alice` catches `except Exception` and only logs at debug level. The remute branch keeps the same pattern. This hides unexpected errors; catch the specific errors that `glagol.send`/`_raise_if_failed` raise (for example `PlayerCommandFailed`) instead.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 1214,
+      "explanation": "Several private-method docstrings run to several lines and describe internals rather than what the caller gets. Examples are `_publish_media` (how the core setter merges), `_reports_handed_stream`, `_station_track_uri`, `_unmute_station_for_alice` and `_finish_voice_interruption` (which also has a :param: list). `VoiceRecovery.request_ended` has the same problem.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
