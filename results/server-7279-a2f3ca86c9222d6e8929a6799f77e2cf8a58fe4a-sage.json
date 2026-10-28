@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a2f3ca86c9222d6e8929a6799f77e2cf8a58fe4a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz_scrobble/__init__.py",
+      "line": 118,
+      "explanation": "Any HTTP 401 or 403 now raises `InvalidToken`, which marks setup as needing new credentials so it is not retried. That conflicts with the comment a few lines below, which says only an explicit boolean `valid=false` proves the token is bad. A 401/403 from a reverse proxy or auth layer in front of a self-hosted Maloja or Koito server would be wrongly reported as a bad token. The PR description also does not mention this change.",
+      "principle": "Prior project decision: only an explicit `valid: false` raises `InvalidToken`; any other response raises `SetupFailedError` so setup stays retryable. Also: fix a problem at its root and keep PRs single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6289#discussion_r3997825672"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz_scrobble/__init__.py",
+      "line": 150,
+      "explanation": "The PR aims to replace the generic untranslated `SetupFailedError`, but two paths still hardcode English text: the `ClientError`/`ValueError` fallback and the 'Unexpected response' error at line 160. A wrong base URL that returns an HTML page with status 200 raises `ContentTypeError` and lands in the fallback, which is a likely case with a misconfigured Maloja or Koito server.",
+      "principle": "Route all user-facing labels, descriptions, and typed error messages through `strings.json` / a `translation_key`; never hardcode display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz_scrobble/__init__.py",
+      "line": 144,
+      "explanation": "The two `except` blocks repeat the same `error = str(err) or ...` and `logger.warning` code; only the raised exception differs. One handler that picks the translation key would be simpler.",
+      "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
