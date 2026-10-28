@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8d5e0a719c51f710494bca59c816da1f9822d015",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 581,
+      "explanation": "`on_played` records the new position in memory before the BookOrbit write runs. If that write fails, BookOrbit keeps the old position, and after the 8 s cool-down the poll or sync sees it as different from memory. It then writes that older position into the playlog, moving the user's newer MA resume point backwards.",
+      "principle": "MUST never silently swallow errors or anomalous data. Prior project decision: synced remote state must not overwrite a newer position the user reached in MA itself.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5151#discussion_r3687593622"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 760,
+      "explanation": "`_sync_playlog_from_bookorbit` and the poll loop catch bare `Exception` and only log a warning or debug message. `sync_playlog` and `_discard_cleared_playlog_entry` do the same, so real bugs in the playlog write path are hidden.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 331,
+      "explanation": "`except Exception:` wraps the whole discard path, including `mark_item_unplayed`, and only logs a warning, so failed library or playlog writes are swallowed. The `_one` worker in `sync_playlog` (line 378) does the same.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 765,
+      "explanation": "Every 10 minutes, a hand-written `while True: await asyncio.sleep(...)` loop polls BookOrbit, even when nothing is playing. This should use the built-in scheduler (`mass.call_later` with a task_id), or the poll should be dropped in favour of the library sync and event-driven reports.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`) over hand-rolled timers or sleep loops; stay event-driven rather than polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 28,
+      "explanation": "The feature adds a new 410-line module with a cool-down guard, a persisted progress memory, remote-payload fingerprints, repeated guard rechecks and a second remote fetch before each clear. That is a lot of machinery for copying remote progress into the playlog, and it will be hard to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 576,
+      "explanation": "This three-line comment refers to another provider ('same pattern as Audiobookshelf') and explains the race at length. One short line about what the code does now would be enough.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 269,
+      "explanation": "The docstring for the private `_discard_cleared_playlog_entry` runs to several lines with a `:returns:` block. The public `resolve_remote_progress_seconds` lists eight `:raises:` entries that describe its internals instead of what a caller needs.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
