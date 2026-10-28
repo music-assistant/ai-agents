@@ -1,0 +1,61 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "392634a0b7baa26c8c2efe764a88b8d7d50044e1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 401,
+      "explanation": "`on_streamed` unconditionally ends the BookOrbit playback session and deletes `session_id` from `_session_books`, `_playback_sessions`, and `_active_stream_sessions`. However, Music Assistant calls `on_streamed` whenever a stream generator closes on seek or reconnect while reusing the same `StreamDetails` (without calling `get_stream_details` or `on_stream_started` again), causing subsequent `/part` requests for that session to fail with HTTP 404 and breaking active session progress updates."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/setup_flow.py",
+      "line": 72,
+      "explanation": "`CONF_PASSWORD` is configured with `required=False` so reconfiguring can reuse a stored password, and changing the username clears `setup_data[CONF_PASSWORD] = None`, but `run_setup` never validates that a password was provided on initial setup or after a username change. As a result, the `password_required` error defined in `strings.json` is never used and `handle_async_init` attempts to log in with an empty password."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 274,
+      "explanation": "`handle_async_init` and `_reraise_bookorbit_error` raise `LoginFailed` and `ProviderUnavailableError` without setting `translation_key`, `translation_owner`, or `translation_args`. Consequently, the `login_failed` and `connection_failed` error translations defined in `strings.json` are dead code and never displayed during setup or reconfiguration."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 110,
+      "explanation": "Private module-level helper functions (`_people`, `_session_id_from_streamdetails`, `_playback_captured_at_ts`, `_remote_playback_supersedes`, `_reraise_bookorbit_error`, `_book_series`, `_series_index`, `_book_haystack`) are placed at the top of the file above `setup` and `BookOrbitProvider` instead of at the bottom, and `_reraise_bookorbit_error` uses a multi-line docstring."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/parsers.py",
+      "line": 27,
+      "explanation": "Private helper functions (`_build_cover_url`, `_absolute_url`, `_person_image_path`, `_audio_files`, `_chapters_from_embedded`, `_chapters_from_playback_parts`, `_parse_chapters`, and `_parse_person`) are defined above public parser functions instead of at the bottom of the module, and `_parse_chapters` uses a multi-line docstring."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/progress.py",
+      "line": 32,
+      "explanation": "Private helper functions (`_duration`, `_require_known_file_durations`, and `_manifest_assets`) are defined at the top of the file above the public functions instead of at the bottom."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/helpers.py",
+      "line": 112,
+      "explanation": "Private helpers `_normalized_integer_segment` and `_compare_integer_segments` are placed above public functions instead of at the bottom of the file, and `collection_sequence_key` (line 168) is a redundant one-line wrapper around `parse_series_index`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/setup_flow.py",
+      "line": 48,
+      "explanation": "The private helper `_same_username` is defined above the public `run_setup` function instead of at the bottom of the file."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 352,
+      "explanation": "Private methods `_refresh`, `_paginate_all` (line 439), and `_require_page_items` (line 500) have multi-line docstrings detailing internal behavior instead of single-line summaries."
+    }
+  ]
+}
