@@ -6,49 +6,41 @@
     {
       "severity": "problem",
       "file": "music_assistant/providers/yandex_station/provider.py",
-      "line": 319,
-      "explanation": "This PR adds the client-facing API commands `yandex_station/say` and `yandex_station/command` for integrations, but `API_SCHEMA_VERSION` is not bumped. Clients that are not bundled with the server, such as the Home Assistant integration, have no way to check whether a server supports these commands.",
-      "principle": "MUST bump API_SCHEMA_VERSION for a backwards-incompatible client-facing addition, such as a new API command, so that non-bundled clients can check the server's schema_version.",
+      "line": null,
+      "explanation": "`loaded_in_mass` registers two new API commands, `yandex_station/say` and `yandex_station/command`, for outside integrations to call, but the PR does not bump `API_SCHEMA_VERSION`. Clients that are not bundled with the server therefore cannot check whether the server has these commands.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a backwards-incompatible client-facing addition such as a new API command, so non-bundled clients can gate on the server's schema_version.",
       "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
     },
     {
       "severity": "problem",
-      "file": "music_assistant/providers/yandex_station/provider.py",
-      "line": 87,
-      "explanation": "`linked_music_instance` looks up another provider instance through `mass.get_provider` and reads its availability. `_station_track_uri` then creates item URIs in that provider's namespace (`{instance}://track/...`). This lets the player provider reach into a music provider and name items that provider owns.",
-      "principle": "MUST treat providers as isolated units: never reference another provider or reach into it; coordinate through the controller API or a generic feature flag.",
-      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
-    },
-    {
-      "severity": "problem",
-      "file": "music_assistant/providers/yandex_station/VERSION",
-      "line": 1,
-      "explanation": "One PR bundles several unrelated changes: two new API commands with an opt-in setting, a rework of playback and voice state, linking Station tracks to Yandex Music for favorites, narrower protobuf exceptions, extra Glagol logging, and lint suppressions. Each should be reviewed on its own.",
-      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": null,
+      "explanation": "The PR mixes several separate changes: new Alice speech and text API commands with a config gate, a rewrite of how playback state and voice resume work, Yandex Music cover and favorites linking, and narrower exception handling in protobuf.py. Each would be easier to review and revert in its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
       "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
     },
     {
       "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": null,
+      "explanation": "The new `_unmute_station_for_alice` helper uses `except Exception` and only logs at debug level. `_raise_if_failed` raises a specific `PlayerCommandFailed`, so that is the exception to catch here; catching everything also hides real bugs.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
       "file": "music_assistant/providers/yandex_station/voice.py",
-      "line": 30,
-      "explanation": "Resuming playback after Alice now relies on a lot of interacting state. This includes a two-enum state machine (phase plus a running resume that can be NONE, ACTIVE, HELD or CANCELLED), a stream-dropped flag, generation counters, `_stops_in_flight`, `_station_playback_starts` and `_resolving_play`. That is hard for a human maintainer to follow for a feature that only resumes the queue after a voice request.",
-      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "line": null,
+      "explanation": "Recovering after Alice is spread across a two-enum state machine (`VoiceRecoveryPhase` and `RunningResume` with HELD/CANCELLED, plus `_stream_dropped`) and several counters in player.py (`_stops_in_flight`, `_station_playback_starts`, generation checks). That is hard to maintain for what is essentially resuming the queue after Alice speaks. Consider whether a simpler design would cover the cases that really happen.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
       "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/yandex_station/player.py",
-      "line": 893,
-      "explanation": "The new `_unmute_station_for_alice` helper, and the re-mute branch, catch a bare `Exception` and only log it at debug level. `_raise_if_failed` raises a known error type, so the catch can be narrowed to that type.",
-      "principle": "MUST catch specific, expected exception types; no broad except, which hides real bugs.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
-    },
-    {
-      "severity": "minor",
-      "file": "music_assistant/providers/yandex_station/player.py",
-      "line": 1214,
-      "explanation": "Several private helpers have multi-line docstrings that explain internals rather than what a caller needs, for example `_publish_media`, `_station_track_uri`, `_reports_handed_stream` and `_finish_voice_interruption` (which also has a `:param` list). The new code also adds many long explanatory comments.",
-      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "line": null,
+      "explanation": "Several new private helpers have multi-line docstrings that explain internals or list parameters, for example `_publish_media`, `_station_track_uri`, `_reports_handed_stream`, `_finish_voice_interruption` and `_unmute_station_for_alice`. Private helpers should have a one-line docstring that tells the caller what the method does.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
       "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
     }
   ]
