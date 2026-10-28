@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "8bada73c53d0b227bae576d71190a59f4c0b33d3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 79,
+      "explanation": "`_album_reference` and `_artist_reference` populate `external_ids` with unvalidated `payload.mbid` values, whereas `ItemMapping.__post_init__` (via `_MediaItemBase`) validates `external_ids` with `is_valid_uuid` and raises `InvalidDataError` if any MusicBrainz ID is not a valid UUID. A share payload containing a malformed `mbid` for an album or artist will therefore crash `resolve_share_link` with an unhandled `InvalidDataError` instead of ignoring the invalid ID or returning `None`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 71,
+      "explanation": "The comment `# Provider links are optional, so third-party outages must not hold up share generation.` above `LOGGER = logging.getLogger(__name__)` is an orphaned leftover that does not describe the code it precedes."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 163,
+      "explanation": "`base_url` is interpolated directly as `f\"{base_url}/#{encoded_payload}\"`, so configuring `share_base_url` with a trailing slash (e.g. `https://share.music-assistant.io/`) produces a malformed `//#` URL; strip trailing slashes with `str(base_url).rstrip(\"/\")`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 152,
+      "explanation": "`_resolve_by_search` builds the search query from `payload.artist` only (`f\"{payload.artist} {payload.title}\" if payload.artist else payload.title`), ignoring `payload.artists` when `payload.artist` is omitted even though `_album_reference` and `_matches_album_reference` enforce strict artist matching whenever `payload.artists` is set."
+    }
+  ]
+}
