@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bf13a9c34ede457ccff88069ffe04f237861c7ef",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 684,
+      "explanation": "`_handle_sleep_timer` stops the queue on every update that reports IDLE. It does not check that the state just changed, and it has no guard for transitions. Many players report IDLE for a moment while Music Assistant switches or reloads an item, for example during `play_index`, which repins the timer. That moment would end playback early, even though the PR says a skip from Music Assistant moves the timer.",
+      "principle": "A brief IDLE report while the player switches items must not be treated as a real stop (prior project decision on transient IDLE states)",
+      "citation_url": "https://github.com/music-assistant/server/pull/4815#discussion_r3585856796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2318,
+      "explanation": "Clearing goes back and forth between the two controllers. The queue controller calls the players controller's private `_clear_sleep_timer`, which calls back into the queue's `drop_sleep_timer_target`. That call only works because the target was already cleared, so it does nothing. Making one controller own the clear would be simpler.",
+      "principle": "Prefer the simplest solution that works; calling private methods on another component from a different file ties the two closely together without making things simpler (prior project decision)",
+      "citation_url": "https://github.com/music-assistant/server/pull/6791#discussion_r4230259896"
+    }
+  ]
+}
