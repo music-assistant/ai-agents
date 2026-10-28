@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1f5b2241377bedfea27dfa3d0efe88742fb2556d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_ynison/provider.py",
+      "line": null,
+      "explanation": "The fix the PR is named for, honouring the Ynison go-away directive, comes bundled with many unrelated changes. These include a new PlaybackSession state object, moving queue edits into queue_model, status dedup and interception types, RADIO window trimming, device-header changes, `is_shadow` removal and task tracking on unload. Together they rewrite most of the provider and its tests, so the go-away fix should be split into its own PR and the alignment/refactor work sent separately.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+      "line": 488,
+      "explanation": "`wait_connected` checks `_channel_ready()` every 50 ms with `asyncio.sleep`. It is now called by every strict send and every player command. The client already knows when it connects and disconnects, so an `asyncio.Event` set on connect would be simpler and would not need to poll.",
+      "principle": "Prefer the built-in scheduler/debouncer and wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses; stay event-driven instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+      "line": 441,
+      "explanation": "The PR adds `ma-allow: MA001` suppressions to keep the `aiohttp.ClientSession()` fallback (also in `_reconnect`), but its own comment says the provider always passes `mass.http_session`. That makes the fallback dead code. Removing it is better than silencing the check.",
+      "principle": "MUST reuse the shared global aiohttp session (`self.mass.http_session`); never create a new `ClientSession` per request or per provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1817#discussion_r1903244819"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_ynison/provider.py",
+      "line": 1548,
+      "explanation": "New private helpers such as `_spawn`, `_apply_error_frame`, `_accept_queue` and `_wait_for_track_change` have multi-line docstrings with `:param:` lists or explanations of internals. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
