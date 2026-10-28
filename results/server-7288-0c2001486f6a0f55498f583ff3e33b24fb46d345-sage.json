@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0c2001486f6a0f55498f583ff3e33b24fb46d345",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2504,
+      "explanation": "The new lead-out is a custom `while`/`asyncio.sleep(1)` loop. It checks `flow_queue_exhausted` and `mass.closing` every second instead of reacting to the session change or shutdown event. The project prefers its scheduler and wait helpers, or an event, over hand-written sleep loops.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`) and the controller's wait helpers over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses; stay event-driven rather than polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2518,
+      "explanation": "The docstring of the new private `_get_flow_stream_lead_out` explains internals (pacing above playback speed, how far behind the player falls) and lists parameters. For a private helper, a one-line description of what it returns is enough.",
+      "principle": "Write caller-facing docstrings that say what the method does, not its internals; keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
