@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cdff463ec58337d3ef0c69e8959399d618aeff25",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/config/flows.py",
+      "line": 584,
+      "explanation": "The config controller now manages music-provider cache details itself: it restores library snapshots in `CACHE_CATEGORY_PREV_LIBRARY_IDS`, drops listings and deletes the recommendations payload key. That logic belongs to the music controller or provider, for example through an unload or reset hook, and the setup flow should only trigger it.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; don't special-case core controllers, extract shared logic to a helper module.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/flows.py",
+      "line": 37,
+      "explanation": "`flows.py` imports the private `_PAYLOAD_CACHE_KEY` from `recommendation_payload`, which ties the config controller to that module's internals. Expose a public constant or method that deletes the payload instead.",
+      "principle": "A prior project decision treats importing a private function from another module as something to design away.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117417643"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/cache/helpers.py",
+      "line": 247,
+      "explanation": "`cancel_cache_tasks` finds tasks by scanning `asyncio.all_tasks()` for names built from strings, and marks them in a module-level WeakSet. This is fragile: `recommendation_payload` must copy the `cache_store_{instance_id}` naming convention to be found. Keeping references to the provider's cache tasks and cancelling them on unload would be simpler and more robust.",
+      "principle": "MUST manage background asyncio tasks: keep a reference to create_task, track and cancel them on unload. Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/cache/helpers.py",
+      "line": 108,
+      "explanation": "Many new comments run 2–3 lines and restate nearby logic, such as the repeated `unloading` guard comments in `use_cache`, `recommendation_payload.py` and `flows.py`. One short line each, or none where the code is obvious, would do.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/cache/helpers.py",
+      "line": 270,
+      "explanation": "The private helper `_join_flight` has a multi-line docstring with a `:param:` list. Private-method docstrings should be a single line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description goes beyond the template with a long \"Tested locally\" narrative and a detailed list of test scenarios. A few sentences on the problem and the fix are expected.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
