@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b841f4e43a786680be05802200d423eb36e43f3e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 143,
+      "explanation": "Every poll calls mark_item_played even when progress is unchanged; that method unconditionally updates the playlog timestamp, making inactive books appear freshly played. Compare against the provider-scoped user's stored progress before writing, rather than relying on hydrated library fields."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 136,
+      "explanation": "The candidate API includes provider-keyed playlog entries, but both update and clear paths require a library item and operate on its library-keyed identity. Books outside the library are skipped entirely, while existing provider-keyed rows are never cleared; preserve the recorded identity and support provider-item resolution."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 163,
+      "explanation": "The private _discard_cleared_playlog_entry helper has a multiline docstring with return-value details, contrary to the review guidelines' one-line limit for private helpers. Shorten it to a single-line description."
+    }
+  ]
+}
