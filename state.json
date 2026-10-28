@@ -1,5 +1,5 @@
 {
-  "last_run_at": "2026-10-28T18:45:18Z",
+  "last_run_at": "2026-10-28T19:46:23Z",
   "prs": {
     "aioslimproto#558": {
       "repo": "aioslimproto",
@@ -879,7 +879,6 @@
       "backport": false,
       "auto_approved_at": null,
       "copilot_on_head": false,
-      "waiting_for_copilot": true,
       "review_incomplete": false,
       "support_issues": [],
       "reviewed_head_sha": "0d643083b8b68f7722e19cb3bc8b2c82c8a86ae4",
@@ -2212,7 +2211,6 @@
       "support_issues": [],
       "size": "XL",
       "copilot_on_head": false,
-      "waiting_for_copilot": true,
       "review_incomplete": false,
       "merge_conflict": false,
       "behind": "29 commits behind main (42 ahead)",
@@ -2667,7 +2665,6 @@
       "backport": false,
       "auto_approved_at": null,
       "copilot_on_head": false,
-      "waiting_for_copilot": true,
       "copilot_requested_head": "aa7a82b12c72d84c325224c6e8873bc9d78def4f",
       "review_incomplete": false,
       "merge_conflict": false,
@@ -3518,7 +3515,6 @@
         }
       },
       "copilot_on_head": false,
-      "waiting_for_copilot": true,
       "copilot_requested_head": "592dd59de04b6672f76efa2df033b9fb81c04d14",
       "next": "Author agrees the approach with Marcel/Marvin and moves it to core.",
       "human_reviews": {
@@ -4184,7 +4180,6 @@
       "merge_conflict": false,
       "skipped_files": [],
       "copilot_on_head": false,
-      "waiting_for_copilot": true,
       "no_gpt_review": true,
       "gpt": {
         "status": "failed",
@@ -4601,7 +4596,6 @@
       "backport": false,
       "auto_approved_at": null,
       "copilot_on_head": false,
-      "waiting_for_copilot": true,
       "copilot_requested_head": "4c980cc35b952622d25ab4ab3c9156650819c088",
       "review_incomplete": false,
       "merge_conflict": false,
@@ -4672,7 +4666,6 @@
       "last_run_reviewed": "2026-10-27T15:48:24Z",
       "last_activity_seen": "2026-10-27T20:32:09Z",
       "copilot_on_head": "false",
-      "waiting_for_copilot": true,
       "posted_review": {
         "head_sha": "b18f46b03a141f8db469256ed98fefddb2beecbe",
         "url": "https://github.com/music-assistant/server/pull/7247#pullrequestreview-5671688169",
@@ -5591,11 +5584,11 @@
       "attention_since": "2026-10-28T17:47:10Z",
       "backport": false,
       "auto_approved_at": null,
-      "head_sha": "8d5e0a719c51f710494bca59c816da1f9822d015",
-      "reviewed_head_sha": "8d5e0a719c51f710494bca59c816da1f9822d015",
-      "last_run_reviewed": "2026-10-28T17:47:10Z",
-      "last_activity_seen": "2026-10-28T17:47:10Z",
-      "summary": "Earlier points (re-stamping, heavy poll) addressed; a follow-up on this head already said nothing is open. Remaining, for a maintainer to decide (not posted, contradicts that comment): playlog_sync.py is 410 lines vs ~140 for Audiobookshelf (KISS); on_played records progress in memory before the BookOrbit write, so a failed write can later roll the MA resume point back; cache write every 30s while playing.",
+      "head_sha": "64cec5ff5ba07f971074d6b3064da51810925332",
+      "reviewed_head_sha": "64cec5ff5ba07f971074d6b3064da51810925332",
+      "last_run_reviewed": "2026-10-28T19:46:23Z",
+      "last_activity_seen": "2026-10-28T19:31:11Z",
+      "summary": "Earlier points (re-stamping, heavy poll) addressed; a follow-up on this head already said nothing is open. Remaining, for a maintainer to decide (not posted, contradicts that comment): playlog_sync.py is 410 lines vs ~140 for Audiobookshelf (KISS); on_played records progress in memory before the BookOrbit write, so a failed write can later roll the MA resume point back; cache write every 30s while playing. Head 64cec5f is a merge of dev only (snapcast files); the PR's own diff is unchanged, CI green, so the earlier review stands.",
       "posted_review": {
         "url": "https://github.com/music-assistant/server/pull/7281#pullrequestreview-5686503273",
         "head_sha": "b841f4e43a786680be05802200d423eb36e43f3e",
@@ -5768,60 +5761,6 @@
       "no_sage_review": false,
       "merge_conflict": false,
       "support_issues": []
-    },
-    "server#7284": {
-      "repo": "server",
-      "number": 7284,
-      "title": "Stop the Snapcast queue when its player goes unavailable",
-      "author": "MarvinSchenkel",
-      "draft": false,
-      "head_sha": "3a6b4ba3390364da3a171e12f896bbec0b9d3206",
-      "reviewed_head_sha": "3a6b4ba3390364da3a171e12f896bbec0b9d3206",
-      "last_run_reviewed": "2026-10-28T18:45:18Z",
-      "last_activity_seen": "2026-10-28T18:33:00Z",
-      "size": "M",
-      "verdict": "ready to merge",
-      "status": "needs maintainer attention",
-      "attention_since": "2026-10-28T18:16:13Z",
-      "backport": true,
-      "auto_approved_at": "2026-10-28T18:50:00Z",
-      "summary": "Snapcast: when a snapclient goes unavailable while its own queue plays on the native output, the player stops that queue (via player_queues.stop) before publishing the unavailable state, so the queue ends idle with a resume position instead of playing on to nobody.\nupdate_state() calls in set_members and the update worker are routed through a new _publish_state(), which now runs outside the state lock to respect the playback-lock -> state-lock order.\nGroup members (no active own queue) and non-native output protocols are left alone. Errors are caught as MusicAssistantError so the worker survives.\nThree new unit tests in tests/providers/snapcast/test_player_disconnect.py. Whole diff read; merges cleanly; CI green; no reviews yet.",
-      "review_incomplete": false,
-      "no_gpt_review": false,
-      "no_sage_review": false,
-      "merge_conflict": false,
-      "human_reviews": {
-        "reviewers": [],
-        "open_points": [],
-        "addressed_count": 0,
-        "maintainer_changes_requested": false,
-        "maintainer_approved_head": false
-      },
-      "support_issues": [],
-      "backlog_links": [],
-      "spec_result": "n/a",
-      "posted_review": {
-        "url": "https://github.com/music-assistant/server/pull/7284#pullrequestreview-5688029297",
-        "head_sha": "3a6b4ba3390364da3a171e12f896bbec0b9d3206",
-        "at": "2026-10-28T18:50:00Z"
-      },
-      "queue": "needs a maintainer to queue: merge-queue request denied by the permission classifier",
-      "findings": {
-        "claude": {
-          "critical": 0,
-          "problem": 0,
-          "minor": 2
-        },
-        "gpt": {
-          "status": "ok",
-          "findings": 0
-        },
-        "sage": {
-          "status": "ok",
-          "confirmed": 0,
-          "note": "1 problem (leader drop silences members) rejected: stated as intended in the PR, kept as a minor question"
-        }
-      }
     },
     "server#7285": {
       "repo": "server",
