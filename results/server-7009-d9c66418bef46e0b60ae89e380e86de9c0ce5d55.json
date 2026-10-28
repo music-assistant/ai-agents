@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "d9c66418bef46e0b60ae89e380e86de9c0ce5d55",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 656,
+      "explanation": "Artist fingerprints never trigger updates: the parent comparison ignores mapping.details, and this fallback explicitly handles only Audiobook instances. Compare artist fingerprints too, otherwise author and narrator metadata changes remain stale after their initial import."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 351,
+      "explanation": "Delegating updates to the default library sync preserves existing audiobook titles and nonzero durations, even when updatedAt changes. Apply provider-owned field replacements before recording the new fingerprint as applied, otherwise remote title and duration corrections never reach the library."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 104,
+      "explanation": "Absent or zero remote progress returns False before checking the outbound guard, so a poll overlapping an outstanding progress write can delete the newly saved MA resume position. Honor the guard for deletions too, including immediately before mark_item_unplayed."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 120,
+      "explanation": "Remote timestamps are discarded and every poll stamps the fetched position into MA as current without checking freshness. If an outbound stop report fails, the next successful poll can overwrite the newer local resume position with older BookOrbit progress; preserve and compare the remote timestamp before applying it."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 76,
+      "explanation": "Conversion failures are returned as None, which callers interpret as confirmed absence and use to delete local progress. An unknown preceding asset duration or an unmatched saved asset should leave MA's resume position intact, not mark the book unplayed."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 375,
+      "explanation": "Private methods such as _refresh, _paginate_all, and _require_page_items have lengthy docstrings explaining implementation details. Follow the project convention of one-line private-method docstrings, retaining only necessary implementation comments."
+    }
+  ]
+}
