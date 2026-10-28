@@ -2,15 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-10-28T14:46:53Z (incremental, after the 13:38Z run)
+**Run:** 2026-10-28T14:58:47Z (quiet incremental run, 12 minutes after the 14:46Z run)
 
-- **Newly needs maintainer attention / SLA:** [frontend#2526](https://github.com/music-assistant/frontend/pull/2526) is now almost ready after stvncode's rebuild (🟡 6d). server#7270 and #7209 move to waiting for author (OzGav and MarvinSchenkel asked for a real-device test and a simpler mechanism). server#7271, #6268 and #7234 were converted to draft. The 🔴 SLA breaches listed in the entries below are unchanged.
+- **Newly needs maintainer attention / SLA:** nothing new. The 🔴/🟡 SLA entries below are unchanged. chrisuthe asked for `@Bot-MArley recheck` on [server#7262](https://github.com/music-assistant/server/pull/7262) at 14:57Z; that is for the responder, which handles it, so no review was started here.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** [frontend#2526](https://github.com/music-assistant/frontend/pull/2526#pullrequestreview-5684723475) (2 problems plus description), [frontend#2926](https://github.com/music-assistant/frontend/pull/2926#pullrequestreview-5684725825) (nothing requested). server#7242 (new head 577c934): nothing to request, no review posted. server#7270 and #7209 only got comments, no new post.
-- **Changes seen:** new heads server#7242, frontend#2926, frontend#2526; comments on server#7270 (OzGav) and #7209 (MarvinSchenkel); drafts server#7277 and #7278 are new, #7256 and #7009 have new heads (not reviewed); new release PR client#331 (automated release-please, not reviewed); server#7200 (automated backport) has a new head. client#330 and server#7272, #7274, #7275, #7276 left the open list.
-- **Reporter replies and 7-day test reminders:** not re-checked in this incremental run; the 13:38Z results stand (support#6739 for frontend#3004 still unanswered).
-- **Failures / badges:** Copilot's review of frontend#2526 head 1bd9f88 and a second one on frontend#2926 head failed on Copilot's side. Copilot is still pending on server#7242 (577c934). The waiting-for-Copilot badges on server#3611, #7195, #7247, #7009 and frontend#3035 were not refreshed this run.
-- **Maintainer questions:** server#7209 (is 'not ready yet' right after Marvin's rework request?), server#7242 (accept `yandex_station/command` and the `API_SCHEMA_VERSION` choice?), plus those of the earlier run for server#7235 and #7224.
+- **Feedback posted this run:** none. No reviewable PR had new non-bot activity or a new head since the last run.
+- **Changes seen:** only bot or already-handled activity (Bot-MArley's own reviews on frontend#2526 and #2926, Copilot errors on both, trudenboy's reply on server#7242 before the last run). New head on automated backport server#7200 and release PR client#331 (not reviewed); drafts server#7256 and #7009 have new heads (not reviewed).
+- **Reporter replies and 7-day test reminders:** checked. No new reporter replies. [support#6739](https://github.com/music-assistant/support/issues/6739) for [frontend#3004](https://github.com/music-assistant/frontend/pull/3004) still has no reply from the PR author or a request to test (reporter comment from 2026-10-16), still worth a look.
+- **Failures / badges:** requested a Copilot review for [server#7242](https://github.com/music-assistant/server/pull/7242) head 577c934 (the API returned success but no `review_requested` event appeared on the timeline, so it may not have taken effect; the badge stays and it is not retried on this head). Copilot is still waiting on server#3611 and frontend#3035 (already requested for those heads). Copilot errored on frontend#2526 and #2926 earlier today.
 
 ## Matrix
 
