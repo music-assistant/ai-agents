@@ -25,9 +25,9 @@ The run's payload, in the `<routine-fire-payload>` block, is JSON written by the
 ## Actions
 
 ### `review` and `review_again`
-Review this PR now, as the hourly run would: `TRIAGE.md`'s "Review workflow (per PR)" steps 2–10 for this PR only (local merge onto the latest base, your review, the GPT and Gemini second opinions, spec check, human reviews, verdict), then post per "Posting feedback on PRs" with event `COMMENT`. Differences from the hourly run:
+Review this PR now, as the hourly run would: `TRIAGE.md`'s "Review workflow (per PR)" steps 2–10 for this PR only (local merge onto the latest base, your review, the GPT and OHF-Sage second opinions, spec check, human reviews, verdict), then post per "Posting feedback on PRs" with event `COMMENT`. Differences from the hourly run:
 - **Skip step 1:** don't request a Copilot review; just use Copilot's review of the current head if there is one.
-- **Step 4:** reuse GPT and Gemini results for this head if they're already on `gpt-results`. Otherwise dispatch once and wait at most 15 minutes; post without them if they don't arrive, and say so in your record.
+- **Step 4:** reuse GPT and OHF-Sage results for this head if they're already on `gpt-results`. Otherwise dispatch once and wait at most 15 minutes; post without them if they don't arrive, and say so in your record.
 - **Anything `TRIAGE.md` records in `state.json`** goes into your `responses/` record instead. There's no "next run" for you: do what you can now.
 - **`review`:** if Bot-MArley already posted a review on the current head, don't post another; reply in the PR conversation with one line linking it.
 - **`review_again`:** post even if one exists (dispatch with `allow_repeat`).
