@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f90ca64d854b6a697d97f1bde41c66567f6802e6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/PlayerOSD/PlayerArtworkOnly.vue",
+      "line": 26,
+      "explanation": "The scoped `animation:` shorthand on `.artwork-only__bg` and `.artwork-only__scrim` resets `animation-play-state` to running. Because this unlayered scoped CSS overrides Tailwind v4's layered utilities, the `group-[.artwork-only--paused]:[animation-play-state:paused]` and `motion-reduce:animate-none` classes have no effect. The backdrop keeps animating while paused and under reduced motion, which contradicts the PR description. The tests only check that the class is present, so they don't catch this.",
+      "principle": "MUST avoid needless background work: timers and animations stop while playback is paused or the element is hidden.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2147#issuecomment-5004643808"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/PlayerOSD/PlayerArtworkOnly.vue",
+      "line": 17,
+      "explanation": "Three comment blocks are stacked above the backdrop. The first one describes the root element's click, focus and panning behaviour but sits in the wrong place. The line 'a still backdrop says the music is too' is unclear. Other comments only repeat what the code shows, such as the cross-fade notes, 'the modifier alone is not a shortcut yet', and the `inert`/VisualizerCanvas/PlayerTimeline notes in PlayerFullscreen.vue. Cut them down to a line or two of rationale where it isn't obvious.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
