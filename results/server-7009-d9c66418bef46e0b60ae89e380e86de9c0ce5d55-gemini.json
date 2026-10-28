@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "d9c66418bef46e0b60ae89e380e86de9c0ce5d55",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 644,
+      "explanation": "`_library_item_needs_update` only checks `ProviderMapping.details` fingerprints for `Audiobook` items (and `_applied_mapping_details` only tracks audiobooks), even though `_parse_person` in `parsers.py` sets `details` on authors and narrators specifically so name, bio, and image changes trigger a library refresh during artist sync."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 74,
+      "explanation": "`resolve_remote_progress_seconds` calls `book_with_manifest_playback_order(book, manifest)` inside a `try` block that only catches `(TypeError, ValueError, KeyError)`, so `InvalidDataError` from a mismatched or empty manifest escapes `apply_book_progress` as an unhandled exception instead of returning `None`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 109,
+      "explanation": "Private helper class `_StreamGrant` and private functions (`_people`, `_session_id_from_streamdetails`, `_playback_captured_at_ts`, `_remote_playback_supersedes`, `_reraise_bookorbit_error`, `_book_series`, `_series_index`, `_book_haystack`) are placed at the top of the module above public `setup` and `BookOrbitProvider`, and `_reraise_bookorbit_error` has a multi-line docstring; project conventions require public definitions at the top, private ones at the bottom, and single-line docstrings on private functions."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 495,
+      "explanation": "The docstring on `on_streamed` explains internal stream-grant retention and buffer details rather than just what callers need to know."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 1336,
+      "explanation": "In `_search_audiobooks`, the `or card_may_contain_audio(card)` branch (and `card_may_contain_audio` in `helpers.py`) is dead code because the loop immediately skips any `book_id` not present in `self._catalog`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 374,
+      "explanation": "Private methods `_refresh`, `_paginate_all` (line 451), and `_require_page_items` (line 516) have multi-line docstrings explaining internal behavior, violating the project rule that private-method docstrings must fit on a single line."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/constants.py",
+      "line": 37,
+      "explanation": "The comment on `CACHE_KEY_LIBRARY_FINGERPRINTS` (`# v2: bump when sole-provider overwrite is required...`) describes a revision history rather than how the code works now."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/helpers.py",
+      "line": 112,
+      "explanation": "Private helpers `_normalized_integer_segment` and `_compare_integer_segments` (line 144) are placed above public functions instead of at the bottom of the file, `compare_series_indices` (line 117) is unused in provider code, and `collection_sequence_key` (line 168) is a redundant alias for `parse_series_index`."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/parsers.py",
+      "line": 27,
+      "explanation": "Private helper functions (`_build_cover_url` through `_parse_chapters`, and `_parse_person` at line 261) are placed above the public `parse_audiobook`, `parse_author`, and `parse_narrator` functions instead of at the bottom of the module, and `_parse_chapters` (line 112) has a multi-line docstring."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/progress.py",
+      "line": 32,
+      "explanation": "Private helper functions `_duration`, `_require_known_file_durations`, and `_manifest_assets` are defined at the top of the file above the public functions instead of at the bottom."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/setup_flow.py",
+      "line": 48,
+      "explanation": "Private helper `_same_username` is placed above the public `run_setup` function instead of at the bottom of the file."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/strings.json",
+      "line": 35,
+      "explanation": "The `errors` block (`login_failed`, `connection_failed`, `password_required`) is unused because `setup_flow.py` relies on the core `SetupFlow` error translations and never raises a provider-scoped `SetupFlowError`."
+    }
+  ]
+}
