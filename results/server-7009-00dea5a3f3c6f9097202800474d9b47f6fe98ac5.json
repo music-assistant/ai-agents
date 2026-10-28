@@ -7,19 +7,25 @@
       "severity": "problem",
       "file": "music_assistant/providers/bookorbit/__init__.py",
       "line": 649,
-      "explanation": "Artist fingerprints are generated but never checked: core's sync change detector ignores mapping.details, and this fallback only handles Audiobook. Consequently, existing authors and narrators retain stale names, biographies, and artwork after synchronization; include artists in fingerprint-based change detection."
+      "explanation": "Artist sync snapshots omit mapping.details, but this fallback only handles Audiobook, so subsequent author/narrator name, biography, and image changes never trigger library updates. Add artist fingerprint tracking and test updates through the actual library sync path."
     },
     {
       "severity": "problem",
       "file": "music_assistant/providers/bookorbit/__init__.py",
-      "line": 685,
-      "explanation": "Fingerprints are marked applied even though inherited audiobook sync performs a non-overwriting update, which preserves the existing title and nonzero duration. Apply authoritative updates for books owned solely by this provider before committing their fingerprints, otherwise renamed books and replaced audio remain stale indefinitely."
+      "line": 338,
+      "explanation": "The parent sync updates audiobooks without overwrite, which preserves existing titles and nonzero durations even when the fingerprint changes; this provider then records the new fingerprint as applied. Ensure provider-owned fields actually update before committing the fingerprint, with appropriate ownership checks."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/client.py",
+      "line": 410,
+      "explanation": "API requests bypass the project's shared throttling helpers; the catalog semaphore limits concurrency but does not pace requests or back off after HTTP 429. Use shared throttling and retry handling so large catalog refreshes do not produce unbounded request bursts."
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/bookorbit/client.py",
-      "line": 433,
-      "explanation": "Private helpers such as _paginate_all and _require_page_items have multi-line docstrings describing implementation details. Shorten these to single-line caller-facing descriptions, as required by the review guidelines."
+      "line": 351,
+      "explanation": "Private helpers such as _refresh, _paginate_all, and _require_page_items have multiline docstrings, contrary to the review guidelines' one-line limit. Shorten these docstrings and place necessary implementation explanations beside the relevant code."
     }
   ]
 }
