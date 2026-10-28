@@ -7,23 +7,31 @@
       "severity": "problem",
       "file": "music_assistant/providers/yandex_ynison/provider.py",
       "line": null,
-      "explanation": "The go-away fix comes bundled with several other changes. These include a new reconnect ladder, status de-duplication, RADIO window trimming, new interception types and device-info header fields, removal of `is_shadow`, a full PlaybackSession refactor and new task tracking, across more than 7,000 diff lines. That makes it hard to review the go-away fix or to backport it on its own; it should go in its own PR, with the other changes split out.",
+      "explanation": "The PR's stated fix is honoring Ynison's go-away directive. It also bundles a large refactor that moves provider state into a new PlaybackSession, moves queue edits into queue_model/ynison_client and adds reconnect_policy. On top of that it makes several unrelated behavior changes: a new reconnect ladder without jitter, status dedup, RADIO window trimming, unload task tracking and command wait-on-reconnect. Together these touch thousands of lines and make it hard to review or bisect a regression.",
       "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
       "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
-      "line": 489,
-      "explanation": "`wait_connected` checks the connection every 50 ms with `asyncio.sleep(0.05)`, and every strict send and player command can go through it. An `asyncio.Event` set when the channel connects and cleared when it drops would wake the waiter directly, without polling.",
-      "principle": "Prefer the built-in scheduler/debouncer and wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses.",
+      "line": 487,
+      "explanation": "wait_connected checks _channel_ready() every 50 ms in a sleep loop. Both _require_connected_ynison and strict _send call it. Setting an asyncio.Event when the connection succeeds and waiting on that event with a timeout would avoid the hand-rolled timer.",
+      "principle": "Prefer the built-in scheduler/debouncer and wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses; stay event-driven instead of polling.",
       "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/yandex_ynison/provider.py",
-      "line": 1289,
-      "explanation": "Several comments and a log message still name attributes this PR removed. Examples: \"Use `_active_player_id`\" here, \"`_externally_paused` survives a stray stop-event clear\" in `_activate_playback` (line 1141), the `_clear_active_player` comment, and the log text \"(_in_use_by_player is None)\" at line 1341. They should be updated to the PlaybackSession fields.",
+      "line": 1141,
+      "explanation": "The retained comment above `needs_reselect = self._playback.resume()` still refers to `_externally_paused` and a stop event. Both were removed in favor of PlaybackSession. The comments in _update_metadata_from_stream and _clear_active_player that mention `_active_player_id` are stale in the same way.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_ynison/provider.py",
+      "line": 1341,
+      "explanation": "The log message still says `_in_use_by_player is None`, but that attribute no longer exists. The check now reads `self._playback.owner_player_id`, so the message points readers at a field that is gone.",
       "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
