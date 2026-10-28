@@ -5,15 +5,21 @@
   "findings": [
     {
       "severity": "problem",
+      "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+      "line": 580,
+      "explanation": "While Next awaits its queue echo, the old track can still publish periodic progress, which overwrites `_navigation_status` with the old track's position and duration. A queue-only navigation echo then starts the next track at that offset; suppress best-effort progress during pending navigation or bind reports to the item they describe."
+    },
+    {
+      "severity": "problem",
       "file": "music_assistant/providers/yandex_ynison/queue_model.py",
       "line": 204,
-      "explanation": "Shuffled RADIO queues bypass trimming entirely, so repeated replenishment grows them beyond the advertised 200-track limit; the new shuffled-queue test explicitly preserves this behavior. Trim the playable list and remap its shuffle indices together."
+      "explanation": "Shuffled RADIO queues bypass trimming entirely, so repeated replenishment grows them indefinitely instead of enforcing the advertised 200-track limit. Trim in logical shuffle order and remap indices while preserving the playing occurrence; the new test explicitly expecting 201 items currently enshrines this gap."
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/yandex_ynison/provider.py",
       "line": 1555,
-      "explanation": "The new `_spawn` docstring contains multiple lines and parameter documentation, contrary to the review guideline requiring one-line private-method docstrings. The new private helpers in `ynison_client.py` have the same issue."
+      "explanation": "The new private `_spawn` method has a multiline docstring with parameter documentation, contrary to the review guidelines' explicit one-line limit for private methods. Shorten it, along with the other newly added multiline private-method docstrings."
     }
   ]
 }
