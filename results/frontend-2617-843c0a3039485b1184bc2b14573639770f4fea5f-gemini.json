@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "843c0a3039485b1184bc2b14573639770f4fea5f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+      "line": 152,
+      "explanation": "`createEngine()` calls `options.applyPreset(0)` on every engine rebuild, which in `random` or `favorites` mode picks a new random preset instead of keeping `currentVisualizerPreset.value`. On adaptive displays, stepping to or from the final ladder level (`needsRebuild === true`) will abruptly switch the active preset and trigger the `sample.preset !== lastPreset` reset in `adaptiveQuality.ts`, wiping `ceiling`, `levelFailures`, and `awaitingStepDownVerdict`."
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+      "line": 160,
+      "explanation": "`initialize()` treats `engine === null` after `await createEngine()` as an initialization failure, but `createEngine()` also leaves `engine` null when superseded or torn down while awaiting async bundle or preset loading (e.g. if the canvas is covered or uncovered mid-load). In that case `initialize()` falsely reports `\"visualizer engine failed to start\"`, closes any newly reconnected relay, and resets `initialized = false`."
+    },
+    {
+      "severity": "problem",
+      "file": "src/helpers/visualizer/adaptiveQuality.ts",
+      "line": 117,
+      "explanation": "`stepDown()` advances `ceiling = next` on the second failure of a level before the next sample verifies that stepping down actually helped. If that step down fails the payoff check (`sample.fps < payoffBar`), `applyLevel(Math.max(level - 1, ceiling))` is clamped to `ceiling` (`next`) and fails to revert to the previous level."
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/visualizer/adaptiveQuality.ts",
+      "line": 11,
+      "explanation": "This comment describes prior history and removed code (\"used to live here... so they were removed\") rather than the current code; similar \"used to\" / old-behavior comments appear in `src/composables/visualizer/useVisualizerPalette.ts` (line 7) and `src/composables/visualizer/useVisualizerPalette.test.ts` (line 2)."
+    }
+  ]
+}
