@@ -48,7 +48,12 @@ Answer the comments in `comments`. For each one, read its thread or the surround
 Use event `REPLY`, short and human, one voice, never naming models or reviewers (`CLAUDE.md`, and "Posting feedback on PRs" in `TRIAGE.md`).
 
 ## Record
-Write `responses/{repo}-{pr}.json` on the `responses` branch of `pr-triage`: a JSON list, newest last, of at most 20 entries, each `{time, action, requested_by, head_sha, posted: [URLs], summary, still_open: [points]}`. Use one contents-API call, not a branch or PR: read the file (and its `sha`) with `gh api "repos/music-assistant/pr-triage/contents/responses/{repo}-{pr}.json?ref=responses"`, add your entry, and write it back with `gh api -X PUT repos/music-assistant/pr-triage/contents/responses/{repo}-{pr}.json` with `branch=responses`, the `sha`, and the base64 content. If the PUT fails with 409 or 422 (someone wrote in between), read again and retry, up to 3 times. If the `responses` branch doesn't exist yet, create it from `main` first. The hourly run shows the latest entry on the dashboard.
+Record what you did as one entry, `{time, action, requested_by, head_sha, posted: [URLs], summary, still_open: [points]}`, and nothing else. You can't write files in `pr-triage` from this session (the proxy refuses it), so the `Record response` workflow appends it to `responses/{repo}-{pr}.json` on the `responses` branch for you:
+1. Write the entry to `/tmp/triage/{repo}-{pr}/entry.json`.
+2. `gh api -X POST repos/music-assistant/pr-triage/actions/workflows/record-response.yml/dispatches -f ref=main -f 'inputs[repo]={repo}' -f 'inputs[pr]={pr}' -f "inputs[entry]=$(base64 -w0 /tmp/triage/{repo}-{pr}/entry.json)"`
+3. Within a couple of minutes, `gh api "repos/music-assistant/pr-triage/contents/responses/{repo}-{pr}.json?ref=responses"` should include it. If not, mention it in your final lines; don't retry more than once.
+
+The hourly run shows the latest entry on the dashboard.
 
 ## Finish
 End with two or three lines: what was asked, what you posted (links), and anything you couldn't do.
