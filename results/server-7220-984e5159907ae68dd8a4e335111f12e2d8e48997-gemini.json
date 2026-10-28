@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "model": "gemini-4-argon",
+  "head_sha": "984e5159907ae68dd8a4e335111f12e2d8e48997",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+      "line": 1230,
+      "explanation": "In `_message_loop`, `server_directive = True` is set on every error frame even when `_apply_error_frame` returns `False` for a non-fatal error, and is never cleared on subsequent state frames. If the socket later drops, `finally` skips `self._policy.on_transport_failure()`, which can leave a non-retryable error policy active (waiting the 300s idle delay on a normal disconnect) or leave `_key` as `None` after `on_healthy()` so the first 1.0s backoff step is repeated."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+      "line": 443,
+      "explanation": "When the initial `connect()` fails with a transport error, it calls `_schedule_reconnect()` without calling `self._policy.on_transport_failure()`. Because `_policy._key` remains `None`, the first `_reconnect()` attempt consumes step 0 (1.0s) and its subsequent failure calls `on_transport_failure()`, which sees a key change (`None -> ('transport', '')`) and resets `_index` to 0, repeating the 1.0s delay before escalating."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_ynison/ynison_client.py",
+      "line": 1395,
+      "explanation": "In `_parse_state`, `_is_known_status` and `_remember_server_status` run before `item_changed` is evaluated, and `_status_baseline` is only cleared when `'status' not in incoming_ps`. When a track or queue index changes in a frame that also includes a `status` matching the previous item's baseline (such as `(0, duration_ms, False)` on an unversioned or own-device status), `status_is_relay` is marked `True` and `_status_baseline` retains the old track's monotonic time anchor."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_ynison/playback_session.py",
+      "line": 25,
+      "explanation": "Extracting `PlaybackSession`, `StopReason`, `RestartReason`, and `ClaimToken` into a separate module causes broad churn across `provider.py` and `test_provider.py` for state that was already local to the provider, and the `StopReason` enum values are never inspected in production code (only `stop_reason is not None` is checked)."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_ynison/provider.py",
+      "line": 1948,
+      "explanation": "Several private methods added or updated in `provider.py` (such as `_spawn`, `_require_connected_ynison`, `_signal_track_completion`, and `_complete_track`) and `ynison_client.py` (`_message_meta`, `_apply_error_frame`, `_accept_queue`) use multi-line docstrings with `:param:`/`:return:` lists, and numerous existing comments were rewritten without any behavior change."
+    }
+  ]
+}
