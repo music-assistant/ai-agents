@@ -1,8 +1,11 @@
-# Post a review prepared by the triage routine as Bot-MArley.
-# The routine can't post itself without Claude's GitHub proxy appending a footer, so it builds the
-# request with `DRY_RUN=1 scripts/post-review.sh` and dispatches this workflow to post it.
+# Post a review or reply prepared by the triage or responder routine, as Bot-MArley.
+# The routines can't post themselves without Claude's GitHub proxy appending a footer, so they build
+# the request with `DRY_RUN=1 scripts/post-review.sh` and dispatch this workflow to post it.
+# It is also the code-level backstop: it refuses posts on muted PRs and approvals outside the rules,
+# whatever the routine was told.
 
 name: Post review
+run-name: Post ${{ inputs.repo }}#${{ inputs.pr }} ${{ inputs.head_sha }}
 
 on:
   workflow_dispatch:
@@ -24,6 +27,15 @@ on:
         description: "Base64 of the request body printed by DRY_RUN=1 scripts/post-review.sh"
         required: true
         type: string
+      reply_to:
+        description: "For a REPLY: the review comment that starts the thread; empty to reply in the PR conversation"
+        required: false
+        type: string
+      allow_repeat:
+        description: "Post a review even if Bot-MArley already posted one of this kind on this head"
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -36,52 +48,135 @@ jobs:
     name: Post
     runs-on: ubuntu-latest
     if: github.actor == 'Bot-MArley'
-    permissions: {}
+    permissions:
+      contents: read  # for the muted list on this repo's poller-state branch
     env:
       REPO: ${{ inputs.repo }}
       PR: ${{ inputs.pr }}
       HEAD_SHA: ${{ inputs.head_sha }}
       REVIEW_B64: ${{ inputs.review }}
+      REPLY_TO: ${{ inputs.reply_to }}
+      ALLOW_REPEAT: ${{ inputs.allow_repeat }}
     steps:
       - name: Check the request
         run: |
           set -euo pipefail
+          case "$REPO" in server|frontend|models|client|home-assistant-addon|aioslimproto|aiosonos) ;; *) echo "::error::unknown repo"; exit 1 ;; esac
+          [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr must be a number"; exit 1; }
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head_sha must be a full commit SHA"; exit 1; }
+          [[ -z "$REPLY_TO" || "$REPLY_TO" =~ ^[0-9]+$ ]] || { echo "::error::reply_to must be a comment ID"; exit 1; }
           echo "$REVIEW_B64" | base64 -d > review.json
           python3 - <<'PY'
           import json, os, re, sys
           r = json.load(open("review.json"))
           problems = []
-          if r.get("event") not in ("APPROVE", "COMMENT"):
-              problems.append("event must be APPROVE or COMMENT")
+          if r.get("event") not in ("APPROVE", "COMMENT", "REPLY"):
+              problems.append("event must be APPROVE, COMMENT or REPLY")
           if r.get("commit_id") != os.environ["HEAD_SHA"]:
               problems.append("commit_id doesn't match head_sha")
           if not str(r.get("body", "")).startswith("> [!NOTE]"):
               problems.append("body must start with the attribution note")
           if set(r) - {"event", "commit_id", "body", "comments"}:
               problems.append("unexpected fields")
-          footer = re.compile(r"generated (by|with)\s.*claude|co-authored-by:", re.IGNORECASE)
+          if r.get("event") == "REPLY" and r.get("comments"):
+              problems.append("a REPLY can't have inline comments")
+          if r.get("event") != "REPLY" and os.environ.get("REPLY_TO"):
+              problems.append("reply_to is only for a REPLY")
+          # A footer is a trailing attribution line, not a mention somewhere in the text
+          footer = re.compile(r"(generated (by|with)\s.*claude|^co-authored-by:)", re.IGNORECASE | re.MULTILINE)
           texts = [r.get("body", "")] + [c.get("body", "") for c in r.get("comments", [])]
-          if any(footer.search(t) for t in texts):
+          if any(footer.search("\n".join(t.rstrip().splitlines()[-3:])) for t in texts):
               problems.append("a footer slipped through")
           if problems:
               sys.exit("::error::" + "; ".join(problems))
           PY
 
-      - name: Post it if the PR hasn't moved on
+      - name: Refuse muted PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          muted=$(gh api "repos/$GITHUB_REPOSITORY/contents/poller.json?ref=poller-state" -H "Accept: application/vnd.github.raw" 2>/dev/null \
+            | python3 -c 'import json, sys; print("\n".join(json.load(sys.stdin).get("muted", [])))' || true)
+          if grep -qxF "$REPO#$PR" <<<"$muted"; then
+            echo "::error::$REPO#$PR is muted (@Bot-MArley stop); not posting"
+            exit 1
+          fi
+
+      - name: Check an approval against the rules
         env:
           GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           set -euo pipefail
+          event=$(python3 -c 'import json; print(json.load(open("review.json"))["event"])')
+          [ "$event" = APPROVE ] || exit 0
+          gh api "repos/music-assistant/$REPO/pulls/$PR" > pr.json
+          gh api --paginate "repos/music-assistant/$REPO/pulls/$PR/files?per_page=100" --jq '.[]' > files.jsonl
+          python3 - <<'PY'
+          import json, os, re, sys
+          pr = json.load(open("pr.json"))
+          files = [json.loads(line) for line in open("files.jsonl") if line.strip()]
+          repo, problems = os.environ["REPO"], []
+          bump_authors = {"dependabot[bot]", "renovate[bot]", "musicassistant-bot[bot]"}
+          if pr["state"] != "open" or pr.get("draft"):
+              problems.append("PR must be open and not a draft")
+          if pr["head"]["sha"] != os.environ["HEAD_SHA"]:
+              problems.append("PR head moved")
+          if pr["user"]["login"] in bump_authors:
+              pass  # a dependency bump by a known bot; the routine checks the version change itself
+          elif repo != "server":
+              problems.append("outside server, only dependency bumps by dependabot/renovate/musicassistant-bot are approved")
+          else:
+              if pr["base"]["ref"] != "dev":
+                  problems.append("base must be dev")
+              if pr["author_association"] in ("FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"):
+                  problems.append("first-time contributors are never auto-approved")
+              if pr["additions"] + pr["deletions"] >= 1000:
+                  problems.append("XL PRs are never auto-approved")
+              names = set()
+              for f in files:
+                  m = re.match(r"(?:music_assistant|tests)/providers/([^/]+)/", f["filename"])
+                  if not m:
+                      problems.append(f"{f['filename']} is outside providers")
+                      continue
+                  names.add(m.group(1))
+                  if f["filename"].endswith("manifest.json") and (f["status"] == "added" or re.search(r"^[+-].*\"requirements\"", f.get("patch", ""), re.M)):
+                      problems.append(f"{f['filename']} adds or changes requirements")
+              if len(names) != 1:
+                  problems.append(f"must touch exactly one provider, touches {sorted(names)}")
+              for name in names:
+                  if re.search(r"sonos|airplay|spotify|sendspin|squeezelite", name, re.I):
+                      problems.append(f"provider {name} is excluded from auto-approval")
+          if problems:
+              sys.exit("::error::approval refused: " + "; ".join(problems))
+          PY
+
+      - name: Post it
+        env:
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          event=$(python3 -c 'import json; print(json.load(open("review.json"))["event"])')
+
+          if [ "$event" = REPLY ]; then
+            python3 -c 'import json; print(json.dumps({"body": json.load(open("review.json"))["body"]}))' > reply.json
+            if [ -n "$REPLY_TO" ]; then
+              gh api -X POST "repos/music-assistant/$REPO/pulls/$PR/comments/$REPLY_TO/replies" --input reply.json --jq '.html_url'
+            else
+              gh api -X POST "repos/music-assistant/$REPO/issues/$PR/comments" --input reply.json --jq '.html_url'
+            fi
+            exit 0
+          fi
+
           current=$(gh api "repos/music-assistant/$REPO/pulls/$PR" --jq .head.sha)
           if [ "$current" != "$HEAD_SHA" ]; then
             echo "::error::PR head moved from $HEAD_SHA to $current; not posting a stale review"
             exit 1
           fi
           state=$(python3 -c 'import json; print({"APPROVE": "APPROVED", "COMMENT": "COMMENTED"}[json.load(open("review.json"))["event"]])')
-          already=$(gh api "repos/music-assistant/$REPO/pulls/$PR/reviews?per_page=100" \
-            --jq "[.[] | select(.user.id == 344840164 and .commit_id == \"$HEAD_SHA\" and .state == \"$state\")] | length")
-          if [ "$already" != 0 ]; then
+          already=$(gh api --paginate "repos/music-assistant/$REPO/pulls/$PR/reviews?per_page=100" \
+            --jq ".[] | select(.user.id == 344840164 and .commit_id == \"$HEAD_SHA\" and .state == \"$state\") | .id" | wc -l)
+          if [ "$already" != 0 ] && [ "$ALLOW_REPEAT" != true ]; then
             echo "Bot-MArley already posted this kind of review on this head; nothing to do"
             exit 0
           fi
