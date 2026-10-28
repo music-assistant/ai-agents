@@ -2,7 +2,9 @@
 # Post a PR review as Bot-MArley in the team's format: the attribution note at the top,
 # then the message, optional inline comments, and no tool-generated footer anywhere.
 #
-# Usage: scripts/post-review.sh <repo> <pr> <APPROVE|COMMENT> <head-sha> <message-file> [comments-file]
+# Usage: scripts/post-review.sh <repo> <pr> <APPROVE|COMMENT|REPLY> <head-sha> <message-file> [comments-file]
+#   REPLY          a reply in a thread or the PR conversation (no comments-file); the Post review
+#                  workflow decides where it goes from its reply_to input
 #   repo           a music-assistant repository, e.g. server
 #   message-file   the review body only, without the note or any footer
 #   comments-file  optional JSON array of inline comments on the PR's diff:
@@ -12,7 +14,7 @@
 set -euo pipefail
 
 if [ $# -lt 5 ] || [ $# -gt 6 ]; then
-  echo "usage: $0 <repo> <pr> <APPROVE|COMMENT> <head-sha> <message-file> [comments-file]" >&2
+  echo "usage: $0 <repo> <pr> <APPROVE|COMMENT|REPLY> <head-sha> <message-file> [comments-file]" >&2
   exit 2
 fi
 
@@ -21,8 +23,10 @@ import json, re, sys
 
 repo, pr, event, sha, path = sys.argv[1:6]
 comments_path = sys.argv[6] if len(sys.argv) > 6 else None
-if event not in ("APPROVE", "COMMENT"):
-    sys.exit("event must be APPROVE or COMMENT")
+if event not in ("APPROVE", "COMMENT", "REPLY"):
+    sys.exit("event must be APPROVE, COMMENT or REPLY")
+if event == "REPLY" and comments_path:
+    sys.exit("a REPLY can't have inline comments")
 if not pr.isdigit():
     sys.exit("pr must be a number")
 if not re.fullmatch(r"[0-9a-f]{40}", sha):
@@ -38,7 +42,8 @@ footer = re.compile(r"generated (by|with)\s.*claude|co-authored-by:|🤖", re.IG
 
 def clean(text):
     """Remove any attribution note and trailing footer, separators and blank lines."""
-    text = re.sub(r"(?m)^>\s*\[!NOTE\]\s*\n(?:>.*(?:\n|$))*", "", text)
+    # only a note at the very top is ours; a [!NOTE] callout further down is content
+    text = re.sub(r"\A\s*>\s*\[!NOTE\]\s*\n(?:>.*(?:\n|$))*", "", text)
     lines = text.rstrip().splitlines()
     while lines and (not lines[-1].strip() or footer.search(lines[-1]) or lines[-1].strip() in ("---", "***", "___")):
         lines.pop()
