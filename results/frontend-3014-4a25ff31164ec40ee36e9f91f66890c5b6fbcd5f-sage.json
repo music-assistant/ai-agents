@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4a25ff31164ec40ee36e9f91f66890c5b6fbcd5f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/PartyGuestView.vue",
+      "line": 487,
+      "explanation": "`party/skip` now always sends `queue_item_id` and relies on the new `vote_counted`, `song_changed` and `skipped` fields. A previous-stable server, which the public web app still serves, may reject the extra argument. If it accepts the call and returns only `{success}`, `!result.vote_counted` makes the guest page show \"already voted\" after the song was actually skipped. Either raise `MIN_SERVER_SCHEMA_VERSION` together with the server PR or make sure the old response is handled correctly.",
+      "principle": "The frontend ships in lockstep with the server. When a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/PartyGuestView.vue",
+      "line": 433,
+      "explanation": "The skip-vote state is added directly to the already large view: the required-votes and tally computeds, the voted-item ref, two reset watchers and the response branching. `skipVotesRequired` is also duplicated in PartyTrackCard.vue. Moving this into a guest composable would keep the view focused on rendering and make the logic testable on its own.",
+      "principle": "Extract shared or heavy logic into composables under src/composables/ so components stay focused on rendering.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/PartyGuestView.vue",
+      "line": 466,
+      "explanation": "The comment \"a vote is for the track the guest sees, so wait until it is known\" appears almost word for word here and in PartyQueueSection.vue. Several other new comments restate what the next line already says, such as \"Skip votes are tallied by the server on the currently playing queue item\".",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions. Verbose comments that restate what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/party/PartyTrackCard.vue",
+      "line": 67,
+      "explanation": "The SkipForward icon in the new skip-vote badge is decorative because the text next to it already says \"Skip 1/3\", but it is not marked `aria-hidden`.",
+      "principle": "Make custom interactive elements accessible and mark decorative icons aria-hidden.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+    }
+  ]
+}
