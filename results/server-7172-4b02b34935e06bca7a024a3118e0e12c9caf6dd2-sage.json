@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4b02b34935e06bca7a024a3118e0e12c9caf6dd2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/links.py",
+      "line": 11,
+      "explanation": "The plugin hardcodes other providers' domains (spotify, tidal, qobuz, ytmusic, deezer, apple_music), along with their URL hosts and CDN artwork hosts, so it depends on how those providers are implemented. It should use generic data from the provider mappings, such as `mapping.url`, instead of a per-provider name table that has to be kept up to date.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 255,
+      "explanation": "The plugin makes preview tracks that claim `provider=\"builtin\"`, and it detects re-shared tracks with `track.provider == \"builtin\"` (line 414). It also filters `config.domain != \"builtin\"` in resolver.py. All three tie it to the builtin provider by name and depend on that provider's internal `share://` item-id format.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/compare.py",
+      "line": 1245,
+      "explanation": "`_track_artist_credits_match` is renamed to the public `compare_track_artist_credits`, but no new code in this PR calls it. That makes it unrelated churn to a shared helper.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 178,
+      "explanation": "`share/resolve` logs a decode failure at debug level and returns None. It also returns None for playlist payloads. Callers therefore can't tell a malformed link from 'no match'. `preview_shared_playlist` and `import_shared_playlist` raise `InvalidDataError` for the same input.",
+      "principle": "MUST never silently swallow errors or collapse failures into None; raise from MA's typed exception hierarchy instead of returning None as an error signal.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 198,
+      "explanation": "The playlist preview creates one task per track, keeps a second map of deduplicating tasks keyed by re-encoded base64, adds a semaphore, and cancels everything by hand in `finally`. A single bounded `gather` over the page would do the same job and be much easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 474,
+      "explanation": "The private wrappers create a new `ShareLinkResolver` on every call and reach into its private `_searchable_music_provider_instances` and `_playlist_item_from_payload`. This adds indirection, and it breaks the resolver's encapsulation.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative indirection.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 190,
+      "explanation": "`preview_shared_playlist` raises `InvalidDataError` with hardcoded English messages and no `translation_key`. Elsewhere in the same file the import, too-large and browse-folder paths are inconsistent: the first two use `strings.json` keys, while the browse-folder path also hardcodes its message.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 71,
+      "explanation": "The comment about provider links and third-party outages sits above `LOGGER` and has nothing to do with the code next to it. It reads as a stale leftover.",
+      "principle": "Comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 232,
+      "explanation": "The same field-by-field conversion from `TrackStub` to `SharePayload` appears twice, in the preview and import paths. A single helper, such as a method on `TrackStub`, would remove the duplication.",
+      "principle": "Prefer extracting duplicated logic into a helper over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
