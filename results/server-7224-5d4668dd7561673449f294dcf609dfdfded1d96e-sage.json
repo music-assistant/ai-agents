@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5d4668dd7561673449f294dcf609dfdfded1d96e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2224,
+      "explanation": "The player provider reads the queue's current item and its streamdetails. It then calls `player_queues.play_index` itself to change the seek position. This means the provider is driving queue state that the queue controller owns.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2258,
+      "explanation": "The player is reported as PLAYING before anything plays, only so MA releases its playback lock early, and the flow is then restarted in a background task. This works around the core's lock and state handling. It doesn't address the device's need for a minimum first-track length where that need is handled.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a restart/reconnect workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2284,
+      "explanation": "`self.mass._tracked_timers` is a private attribute, and the `queue_play_index_{queue_id}` task-id format is a core internal. The skip detection depends on both, so it will break without warning when the core changes them.",
+      "principle": "Prior project decision: providers should not access private attributes of core objects directly.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255769015"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2210,
+      "explanation": "The fix adds a lot of machinery for one device quirk: URL parsing, a speed-scaled threshold, a separate restart task, cancellation in the decorator, taking the lock again and racing against skips. This will be hard to maintain; a simpler approach should be considered.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
