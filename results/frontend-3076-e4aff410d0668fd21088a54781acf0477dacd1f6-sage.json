@@ -6,26 +6,26 @@
     {
       "severity": "problem",
       "file": "src/components/genre/GenreHero.vue",
-      "line": 103,
-      "explanation": "The new component adds a scoped `<style>` block for flex layout, gap, margin, font size and weight, line height, and text shadow. Tailwind utility classes can express all of these, and the template already uses them, for example on `ItemSourceBadge`.",
-      "principle": "MUST style with Tailwind utility classes first; a scoped `<style>` block is for what utilities cannot express (keyframes, `:deep()` into child components).",
+      "line": 102,
+      "explanation": "The new scoped `<style>` block sets font size, margin, flex layout, gap and the phone overrides. Tailwind utilities can express all of these, so the block isn't needed for keyframes or `:deep()` cases.",
+      "principle": "MUST style with Tailwind utility classes first; a scoped `<style>` block is only for what utilities cannot express (keyframes, `:deep()` into child components).",
       "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/README.md"
     },
     {
-      "severity": "minor",
+      "severity": "problem",
       "file": "src/components/details/DetailHero.vue",
-      "line": 206,
-      "explanation": "The `buildMenu` docstring still says it adds \"Edit rows\" last on an editable page. That now happens in the `menuItems` computed, and `buildMenu` only loads the item's base context-menu items.",
-      "principle": "MUST write caller-facing docstrings that describe current behavior.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+      "line": 139,
+      "explanation": "The overflow menu that every detail page shares is now built from `baseMenuItems`, `additionalMenuItems` and `editableRows`, and the new genre rows registry decides which rows are visible. Neither change has tests, even though the PR checklist says tests were added. Add Vitest coverage for the item order, the case where `editableRows` is off, and the empty-item state.",
+      "principle": "MUST ship Vitest unit tests with new composables/helpers, covering edge cases.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
     },
     {
       "severity": "minor",
-      "file": "src/components/genre/GenreHero.vue",
-      "line": 11,
-      "explanation": "`GenreHero` passes through a `toolbar-append` slot, but its only caller, `GenreDetails.vue`, never fills it. This is unused flexibility added just in case.",
-      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/2073#discussion_r3564091236"
+      "file": "src/views/GenreDetails.vue",
+      "line": 178,
+      "explanation": "`availableRows` is a computed property that only copies the constant `GENRE_ROW_IDS`. Nothing reactive feeds it, so the constant can be used directly.",
+      "principle": "Prefer the simplest solution that works; avoid overengineering.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     }
   ]
 }
