@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-29T06:44:54Z
+**Run:** 2026-10-29T07:44:57Z
 
-- **Newly needs maintainer attention / SLA:** models#451 (fmunkes) is out of draft and ready to merge together with the companion server#7292 (still draft). No new SLA breaches; earlier markers stand.
-- **Auto-approved this run:** none. client#332 (approved last run) was merged at 06:05Z and drops off.
-- **Merged / closed since last run:** client#332 (merged).
-- **Feedback posted this run:** models#451 (looks-good review). client#331 got a new head with the same CHANGELOG-only diff, so the earlier review stands. server#7293 and server#7170 only got replies to Copilot threads by their authors; no new human open points.
-- **Reporter replies / 7-day reminders:** checked the support issues linked from Team PRs; nothing new.
+- **Newly needs maintainer attention / SLA:** none new. Earlier SLA markers stand.
+- **Auto-approved this run:** none.
+- **Merged / closed since last run:** none.
+- **Feedback posted this run:** none. Only server#7287 (pr-checks bot comment about title/description) and models#451 (our own review) were updated since last run, both by bots, so nothing was re-reviewed. No new PRs, no new heads.
+- **Reporter replies / 7-day reminders:** checked the support issues linked from Team PRs; nothing new. No backlog spec changes.
 - **Failures:** none.
 
 
