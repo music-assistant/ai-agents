@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ba4cd6c21e184ee8975a69a93e229904505089a6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1475,
+      "explanation": "This PR adds `allow_impersonation=True` to about fourteen existing commands, which gives each of them a new `user` parameter, but it does not bump `API_SCHEMA_VERSION`. The bump is left to a later PR in the stack (#6809), so the dev branch would carry the new parameters with no version the Home Assistant integration can check for.",
+      "principle": "MUST bump API_SCHEMA_VERSION when a client-facing change adds a new or changed parameter on an existing command. The bump belongs in the PR that actually puts the change on the wire.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5937#discussion_r3839542421"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/podcasts.py",
+      "line": 83,
+      "explanation": "`episode_transcript` now checks the user's visible sources, but `music/podcasts/podcast_episode_transcript` is still registered without `allow_impersonation=True`. The `podcast_episode` command right next to it does get the flag, so Home Assistant can't fetch transcripts for an impersonated user, even though which account serves the call decides whether a transcript is available.",
+      "principle": "Prior project decision: `podcast_episode_transcript` should get the same impersonation and visible-provider treatment as `podcast_episode`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6670#issuecomment-6033054956"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonic_similarity/provider.py",
+      "line": 44,
+      "explanation": "The sonic_similarity provider now imports the webserver auth middleware's `get_current_user` and the access helpers so it can work out the caller's visible sources by itself. That puts user-scoping logic inside a provider instead of having the recommendations controller pass in the user and sources it has already resolved.",
+      "principle": "MUST treat providers as isolated units: a provider must not reach into an unrelated controller and should coordinate through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    }
+  ]
+}
