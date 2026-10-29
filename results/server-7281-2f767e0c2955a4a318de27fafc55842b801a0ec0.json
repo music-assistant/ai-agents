@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "2f767e0c2955a4a318de27fafc55842b801a0ec0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 177,
+      "explanation": "The remote fingerprint is recorded before its resolved progress is applied, while subsequent fingerprint hits return the independently stored last-applied/outbound progress. If a cooldown blocks a new remote position, later polls reuse the old local position indefinitely; cache the resolved remote progress alongside its fingerprint instead."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 718,
+      "explanation": "Polling only continue-listening IDs misses books completed or reset remotely, because those books disappear from that list. Include existing playlog audiobook IDs in polling candidates so completion and clearing propagate without waiting for another library sync."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 325,
+      "explanation": "For existing provider-keyed playlog entries, passing the resolved library item to mark_item_unplayed deletes only the library-keyed entry and leaves the original resume row intact. Preserve the existing playlog identity when clearing and updating progress rather than always using the library item."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 266,
+      "explanation": "The new private discard helper precedes the public sync_playlog function and has a multiline docstring, contrary to the project's file-order and private-docstring conventions. Move it below the public functions and shorten its docstring to one line."
+    }
+  ]
+}
