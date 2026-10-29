@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7ae0e8d511cf1de8305deb5137ae9f050b172017",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/hass_auto_pair.py",
+      "line": 1,
+      "explanation": "This stable backport includes #7181, which adds a new feature: automatic Sendspin pairing through Home Assistant. It is not a fix for a bug that already exists in stable. The feature also depends on new Home Assistant websocket commands, which adds risk to a patch release.",
+      "principle": "MUST reserve the bugfix + backport-to-stable labels for bugs that also exist in stable (they auto-backport there).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/hass_auto_pair.py",
+      "line": 76,
+      "explanation": "The Sendspin provider looks up the `hass` provider by name, casts it to `HomeAssistantProvider`, and calls that provider's own methods directly. This ties the two providers together instead of going through a controller API or a generic feature.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/snapcast/player.py",
+      "line": 411,
+      "explanation": "After an announcement, the Snapcast player reads the queue's current item, its streamdetails and its elapsed time, then calls `player_queues.play_index` to restart the queue. The provider is changing queue state directly instead of leaving resume-after-announcement to the controllers.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    }
+  ]
+}
