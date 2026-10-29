@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6442a50711bd69aa178185a7dce2e94a8668e540",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 313,
+      "explanation": "`get_playback_locks` adds a lot of locking machinery: a global turn lock that queues every multi-player command, even ones on unrelated players; a loop that re-takes the locks when grouping changes; a callback that releases locks early; and a skip of the turn lock when the caller already holds a playback lock. The turn lock is shared, so one transfer stuck on an unresponsive player can make unrelated transfers fail with `ResourceBusyError` after up to 120 s. Consider a simpler approach, such as taking the source and target locks in a fixed order through the existing `get_group_and_player_lock`.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 316,
+      "explanation": "The `get_playback_locks` docstring explains internals (the turn lock, deadlock reasoning, lock order, re-acquiring after a regroup, nested calls) instead of telling a caller briefly what the method does and what it yields.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 4175,
+      "explanation": "The new comments in `_transfer_ad_hoc_leadership` and in `transfer_queue` (before `release_lock` and around the lock) are long, hard-to-follow explanations of deadlocks. One or two lines would be enough.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and keep comments concise, describing current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the README paragraph was recommended by an AI tool, but that AI-derived content is not disclosed in a quote block. The text is also addressed conversationally to a reviewer instead of describing the change.",
+      "principle": "AI-derived context must be disclosed in a quote block; keep the PR description short, specific and in your own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
