@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8a837e241e2f5a01b227c268421e4e4b3658dc1f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_models/media_items/metadata.py",
+      "line": 126,
+      "explanation": "`stored_by_music_assistant` describes where the server keeps the bookmark, so it is server-side storage detail. It becomes part of the serialized API contract that every client receives. Keep it in the server, or make it a server-only field with `field_options(serialize=\"omit\", deserialize=pass_through)`.",
+      "principle": "MUST keep server-internal state out of the serialized API contract: either it lives in the server repo, or it goes on the model as a server-side-only field via mashumaro `field_options(serialize=\"omit\", deserialize=pass_through)`.",
+      "citation_url": "https://github.com/music-assistant/models/pull/356#discussion_r3745612848"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant_models/media_items/metadata.py",
+      "line": 124,
+      "explanation": "The bookmark adds new `provider_instance_id`/`provider_item_id` fields to name the provider copy. The new `BOOKMARKS_UPDATED` event names the same copy by its uri, and the uri already encodes provider and item id. Reuse the uri, or the canonical provider-mapping field names, so the model and its event identify the copy the same way.",
+      "principle": "MUST reuse or extend an existing model/enum/field before introducing a new one (e.g. the `uri` already encodes provider + item id), and follow existing naming conventions across the codebase.",
+      "citation_url": "https://github.com/music-assistant/models/pull/169#discussion_r2837773585"
+    }
+  ]
+}
