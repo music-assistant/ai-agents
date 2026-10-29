@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "45c6ed175b96535ac8ed96d32c2057f59f37ce7d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 388,
+      "explanation": "A paused Alexa player is now polled every 5 s, and each poll calls the skill API over HTTP for every Echo. The companion skill already sees each AudioPlayer event, so it could push the position to MA instead of MA polling for it.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling; poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 628,
+      "explanation": "When the Echo reports a pause, the player briefly reports PLAYING with the new offset and then switches to PAUSED. That fake state works around the flow-mode rule in the queue controller, which only follows a playing player's position. It also sends a misleading PLAYING update. The paused-position handling should be fixed in the controller.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround; shared player/queue logic belongs in its controller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1424,
+      "explanation": "The PR is described as an Alexa bugfix, but it also changes core queue behaviour for every player. It adds an announcement guard, changes the current track on flow-mode position jumps, rewrites resume_pos and prev_state, and changes resume handling in playback_tracker. These core changes have a wide blast radius and should be reviewed in their own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 257,
+      "explanation": "get_playback_state turns every connection error, timeout, non-200 status and JSON decode error into a silent None. Nothing is logged, so a misconfigured or broken skill API looks the same as an older skill. At least log at debug level before returning None.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into None or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 338,
+      "explanation": "Each command bumps _playback_generation twice, and the same explanatory comment is repeated in stop, play, pause and play_media. The guard bookkeeping is spread over many places and is more complex than needed. A small helper or context manager around the command would be simpler.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 598,
+      "explanation": "The private method _correct_position has a multi-paragraph docstring about flow-mode internals. get_playback_state's docstring also describes implementation details, such as 'unlike api_request this is quiet'. Both should be short, caller-facing docstrings.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
