@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "81bc06169cdef66f271e2c7c1bea352220bf2d78",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 178,
+      "explanation": "The PR registers a new public API command, `music/playlists/move_playlist_tracks`, but does not bump `API_SCHEMA_VERSION`. Clients that are not bundled with the server, such as the Home Assistant integration and the companion apps, then have no way to tell whether a server supports block moves.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a backwards-incompatible client-facing addition, including a new API command.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 494,
+      "explanation": "The new busy check also changes two existing commands: `remove_playlist_tracks` and `move_playlist_track` now raise `ResourceBusyError`. For example, a second removal sent while the first is still pending was previously queued and is now refused. This concurrency change is separate from the block move, adds hand-rolled state (an in-memory set plus a scan of the task list), and belongs in its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or behaviour changes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 579,
+      "explanation": "The `finally` block refreshes and announces the playlist even when the provider rejected the move before changing anything, for example with `InvalidDataError` for a block that does not fit. If that refresh then fails, its exception replaces the original error, so the caller never sees the real cause.",
+      "principle": "MUST never silently swallow errors; let the original failure propagate.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+  ]
+}
