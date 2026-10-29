@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "aa7a82b12c72d84c325224c6e8873bc9d78def4f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useItemSharing.ts",
+      "line": 93,
+      "explanation": "The reactive `disabled` and `hide` getters call `checkContext()`, which can change `state`, `prepareGeneration`, `menuItem.action` and `menuItem.subItems`. Changing reactive state inside a getter that runs during render makes the menu fragile and hard to reason about.",
+      "principle": "Prefer computed properties for derived state and keep watchers thin; derived state should not have side effects.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/376#discussion_r1491212728"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useItemSharing.ts",
+      "line": 66,
+      "explanation": "Generation counters, context snapshots, live-access getters and repeated invalidation checks add up to a lot of state for a Share action. A simpler design would fetch the share info when the menu opens and act on it, which would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered AI-generated code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useItemSharing.ts",
+      "line": 144,
+      "explanation": "The bare `catch` turns every `music/share_item` failure into a hidden menu entry. Real server bugs and broken wire contracts become indistinguishable from 'cannot share', so a failure the user never sees cannot be diagnosed.",
+      "principle": "Catch specific, expected errors and never silently swallow errors; surface API-call failures to the user through the shared toast.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "src/plugins/api/index.ts",
+      "line": 102,
+      "explanation": "Raising `MIN_SERVER_SCHEMA_VERSION` to 100 tells every public web app user on an older server to update. Sharing already hides itself silently when the lookup fails, so an older server would only lose the Share entry and nothing would break outright.",
+      "principle": "Raise MIN_SERVER_SCHEMA_VERSION only when a change would break the previous stable server outright; small differences on the public web app are accepted.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/ProviderDetails.vue",
+      "line": 61,
+      "explanation": "This changes the existing 'open provider link' tooltip and menu label to a per-provider 'Open on {provider}' string. That is a separate UI change unrelated to adding Share.",
+      "principle": "Keep PRs small and single-purpose, with one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/PlayerOSD/Player.vue",
+      "line": 156,
+      "explanation": "This removes a blank line in a file the feature does not otherwise touch, and `tests/layouts/Player.test.ts` gains `curQueueItem` handling that `Player.vue` does not need. Both are unrelated churn.",
+      "principle": "Keep PRs single-purpose, with no unrelated formatting churn mixed in.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/queue_item_menu_items.ts",
+      "line": 47,
+      "explanation": "The share block sits between the comment 'go to this item's radio' and the radio code that comment describes, so the comment now reads as if it explains the share code.",
+      "principle": "Comments should describe the current code they sit above and explain rationale, not mislead.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/translations/en.json",
+      "line": 1561,
+      "explanation": "`provider_links.load_failed` is added but nothing uses it, because failed lookups are hidden silently. A speculative string adds to the translation burden for nothing.",
+      "principle": "Prefer not introducing speculative additions without a real consumer.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2073#discussion_r3564091236"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useItemSharing.ts",
+      "line": 71,
+      "explanation": "`checkContext` compares `store.currentUser` by object identity. If the user object is replaced for any reason, the prepared share is invalidated and the user gets a 'Failed to copy' or 'Failed to share' error toast even though nothing relevant changed.",
+      "principle": "Prefer the simplest solution that works; extra state checks should not create failures the user would hit in normal use.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
