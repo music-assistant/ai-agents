@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5346fccda19fc9713e57965f53abd40fed66e31a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 3840,
+      "explanation": "`_get_playlog_aliases` finds the library item by querying `provider_mappings` directly with hand-built filters. The project's resolution helper (`get_library_item_by_prov_id`) already does this lookup and returns the library item with its provider mappings.",
+      "principle": "MUST resolve a provider item to its library equivalent via `mass.music.<mediatype>.get_library_item_by_prov_id(item_id, provider)` rather than hand-rolling the lookup.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 3824,
+      "explanation": "This private helper's docstring runs to several lines, explains internals (the order of the returned keys) and lists its parameters. A one-line summary is enough for a private method.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2147,
+      "explanation": "`mark_item_unplayed` now runs a separate DELETE for every user × alias pair. It also opens and closes a cursor by hand and tracks `rowcount` to decide which events to send, instead of using one DELETE over all aliases or the existing `database.delete` helper. This is more complex than the problem needs.",
+      "principle": "Prefer the simplest solution that works, and never make a per-item DB call inside a loop when the calls can be batched.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "Beyond the template, the description is a long narrative: several paragraphs of design reasoning plus a test-by-test account. A few sentences on the change and the problem it fixes would do.",
+      "principle": "MUST keep the PR description short, specific and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
