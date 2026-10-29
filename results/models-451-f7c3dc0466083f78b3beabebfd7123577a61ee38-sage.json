@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f7c3dc0466083f78b3beabebfd7123577a61ee38",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_models/media_items/metadata.py",
+      "line": 124,
+      "explanation": "`MediaItemBookmark` has separate `provider_instance` and `item_id` fields to identify the provider copy. A uri already encodes both, and `BOOKMARKS_UPDATED` already identifies the copy by its uri, so the model and event now identify the copy in two different ways.",
+      "principle": "MUST reuse or extend an existing model/enum/field before introducing a new one — check for an existing feature enum, media-item model, or field (e.g. the `uri` already encodes provider + item id) that already covers the need.",
+      "citation_url": "https://github.com/music-assistant/models/pull/215#issuecomment-4503557706"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant_models/media_items/metadata.py",
+      "line": 126,
+      "explanation": "`stored_by_music_assistant` records where the server stores the bookmark, which is server-internal state. As written, it becomes part of the serialized API contract that every client sees. Move it to the server repo, or make it server-side only with `field_options(serialize=\"omit\", deserialize=pass_through)`.",
+      "principle": "MUST keep server-internal state out of the serialized API contract — either it lives in the server repo, or it goes on the model as a server-side-only field via mashumaro field_options(serialize=\"omit\", deserialize=pass_through).",
+      "citation_url": "https://github.com/music-assistant/models/pull/356#discussion_r3745612848"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant_models/media_items/metadata.py",
+      "line": 122,
+      "explanation": "None of the new fields has a short comment, unlike the rest of the repo. For example, nothing says what unit `start` uses (seconds or milliseconds).",
+      "principle": "Prefer compact inline `#` comments above each field and short one-line docstrings, matching repo style.",
+      "citation_url": "https://github.com/music-assistant/models/pull/231#discussion_r3288001639"
+    }
+  ]
+}
