@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f5cc5b3bb76ed7e9f00f1151278fae691286cbeb",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2318,
+      "explanation": "The queue controller calls `self.mass.players._clear_sleep_timer(player)`, which is a private method of PlayerController. The two controllers also now call into each other's sleep-timer code, so each depends on the other. Add a public method on the players controller and call that instead.",
+      "principle": "Code outside a class must not call that class's private functions. If another controller needs the function, make it public. (Prior project decision.)",
+      "citation_url": "https://github.com/music-assistant/server/pull/3333#discussion_r2912346240"
+    },
+    {
+      "severity": "problem",
+      "file": "pyproject.toml",
+      "line": null,
+      "explanation": "The PR imports `SleepTimerMode` and sets `sleep_timer_mode` on player state, which both come from music-assistant/models#448. The description says the change \"Needs the models release\", but the diff does not bump the pinned `music-assistant-models` version. This PR depends on that version being released and pinned first.",
+      "principle": "Cross-repo changes MUST ship models-first: merge the models PR, release the package, then bump the pinned version in the consumer repo together with the companion PR that uses it.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    }
+  ]
+}
