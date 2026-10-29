@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f3b6141b8110b50d85d880ff514ce7f76f2a8b1a",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/bookmarks.py",
+      "line": 207,
+      "explanation": "The docstring on the private `_bookmark_storage` method runs to several lines and explains how storage is chosen internally. Private-method docstrings should be one line, and docstrings should describe what a caller gets rather than the internals.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior. Keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 1216,
+      "explanation": "When `start_position` is given for an episode, `get_next_podcast_episodes` still fetches the stored resume point through `get_resume_position`, and the result is then overwritten. That fetch can be a provider API call and is wasted here. The audiobook branch already skips this lookup when a start position is given.",
+      "principle": "Prior project decision: keep provider API calls to a minimum and drop resume-point or bookmark fetches whose result is never used.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4054#discussion_r3337621758"
+    }
+  ]
+}
