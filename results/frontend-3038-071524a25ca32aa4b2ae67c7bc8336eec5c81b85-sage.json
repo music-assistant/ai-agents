@@ -5,67 +5,43 @@
   "findings": [
     {
       "severity": "problem",
-      "file": "src/composables/usePlaylistTrackReorder.ts",
-      "line": 123,
-      "explanation": "The frontend now runs its own lock across listings for each playlist: module-global `outsideEdits`/`pendingEdits` counters, `untilTaskEnds`, task lookups after a reconnect, and `untilPlaylistRemovalsEnd`. This stops position-based moves and removals from racing each other, but only in this client. The mobile app, the HA integration and other open tabs can still send conflicting position edits. Serializing these edits is a server concern that every client needs.",
-      "principle": "MUST implement behavior that all API clients need (volume logic, queue handling, item filtering) in the server, not the frontend. Frontend-only workarounds for backend concerns are rejected.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
-    },
-    {
-      "severity": "problem",
-      "file": "src/composables/usePlaylistTrackReorder.ts",
-      "line": 89,
-      "explanation": "`untilPlaylistRemovalsEnd` swallows every `getTasks` failure and only retries on the next transition to INITIALIZED. If the lookup fails while the client stays connected, `sendPlaylistEdit` never releases its hold. Reordering, move and remove then stay hidden for that playlist until the page is reloaded, and the user gets no feedback.",
-      "principle": "MUST never silently swallow errors or anomalous data. Let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
-    },
-    {
-      "severity": "problem",
-      "file": "src/composables/usePlaylistTrackReorder.ts",
-      "line": null,
-      "explanation": "The feature is drag to reorder plus move to top/bottom, but it adds about 370 lines of hold/settle/reconnect/task-tracking state, generation counters and queued reloads in `useItemsListing`, and DOM slot hacks to keep focus on the moved track. A move followed by a reload would be far simpler and easier to maintain.",
-      "principle": "Prefer the simplest solution that works. Reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
-      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
-    },
-    {
-      "severity": "problem",
       "file": "src/components/ItemsListing.vue",
-      "line": 2182,
-      "explanation": "The PR also changes how every `refresh-on-parent-update` listing behaves, including the album and podcast episode pages. It adds `reloadLoadedItems` to `useItemsListing`, changes the shared `signalEvent` iteration and folds in #3039. These are separate changes from the playlist reorder feature and should be reviewed and merged on their own.",
+      "line": 2181,
+      "explanation": "Besides adding playlist reordering, this PR changes how every `refresh-on-parent-update` listing refreshes, including the album and podcast episode pages. It also folds in #3039 and changes `signalEvent` in the api plugin. The listing refresh fix is a separate behavior change with its own risk and should go in its own PR.",
       "principle": "MUST keep PRs small and single-purpose: one functional change per PR, with no unrelated changes mixed in.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
     },
     {
       "severity": "problem",
       "file": "src/components/ItemsListing.vue",
       "line": 1312,
-      "explanation": "About 160 lines of reorder logic go straight into the already large ItemsListing component: keyboard focus following, rAF retry loops, injecting temporary DOM slots for `scrollIntoView`, reselecting reloaded rows and resetting the infinite scroller. This logic belongs in a composable so the component stays focused on rendering.",
-      "principle": "MUST extract shared or heavy logic into composables under `src/composables/` so components stay focused on rendering.",
+      "explanation": "About 160 lines of reorder behavior were added straight into the ItemsListing component. This covers focus that follows a moved track (with requestAnimationFrame retries), a temporary DOM element used to scroll an unrendered row into view, selection remapping after a reload, and the drag classes and styles. This logic belongs in the reorder composable, so the component stays focused on rendering.",
+      "principle": "MUST extract shared or heavy logic into composables under src/composables/ so components stay focused on rendering.",
       "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
     },
     {
-      "severity": "minor",
-      "file": "src/composables/useListDragReorder.ts",
-      "line": 229,
-      "explanation": "The description says existing users of `useListDragReorder` are unchanged. In fact every consumer now swallows the click after a drag, and drags that moved less than 4px no longer commit. That changes behavior in a shared helper outside the feature's own scope.",
-      "principle": "MUST fix a problem at its root cause and in the location that owns it, not with a change to a broadly-shared helper with wide blast radius.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+      "severity": "problem",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 123,
+      "explanation": "The client tracks pending edits in global maps, watches background tasks, looks up tasks again after a reconnect and holds edits back, all so that position-based moves and removals don't run into each other. Every API client (mobile, HA) would need the same protection, so the server should serialize or check these edits. Doing it in one client adds a lot of complex state that is hard to maintain.",
+      "principle": "MUST implement behavior that all API clients need in the server, not the frontend. Frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 58,
+      "explanation": "`getTask` is called with `suppressGlobalError`, and `lookUp` drops every error except the invalid-data code without telling anyone. `untilPlaylistRemovalsEnd` also has a bare `catch {}`. When a lookup fails this way, the playlist's edits can stay held back with nothing shown to the user.",
+      "principle": "MUST surface API-call failures to the user via the shared toast instead of swallowing them; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
     },
     {
       "severity": "minor",
-      "file": "src/components/ItemsListing.vue",
-      "line": 1333,
-      "explanation": "Many new comments are long narrative restatements of control flow, for example \"a reload that finds the listing grew past its end pages on again; a load that starts over re-creates the scroller instead\". They are hard to read and add noise instead of explaining the reasoning.",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 1,
+      "explanation": "Many of the new comments here and in ItemsListing.vue and useItemsListing.ts are long, unusually worded explanations of what the code already shows. Most could be cut or reduced to one line.",
       "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
       "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
-    },
-    {
-      "severity": "minor",
-      "file": "tests/components/ItemsListing.test.ts",
-      "line": 2667,
-      "explanation": "`HTMLElement.prototype.scrollIntoView` is spied on and only restored at the end of the test body. If an assertion fails earlier, the prototype stays stubbed for later tests. Restore it in an `afterEach` instead.",
-      "principle": "MUST restore any stubbed or overridden global (localStorage, matchMedia, property descriptors) after each test to avoid cross-test pollution.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
     }
   ]
 }
