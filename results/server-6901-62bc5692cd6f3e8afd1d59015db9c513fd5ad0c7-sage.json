@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "62bc5692cd6f3e8afd1d59015db9c513fd5ad0c7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 1356,
+      "explanation": "The metadata provider finds the smart_playlist provider by domain, casts it to `SmartPlaylistProvider` and calls its `get_smart_playlist_rules` directly. That couples two providers by name. `_is_unservable` (line 1534) does the same with the builtin provider's `resolve_image`.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 633,
+      "explanation": "`playlist.metadata.description` is changed in place during `get_playlist_metadata`. The code comment says this is done because a returned description would not replace the current one. That works around the metadata controller's merge behaviour instead of fixing it where the merge happens.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/plugin_engines.py",
+      "line": 59,
+      "explanation": "Image generation has no `ProviderFeature` of its own, so it reuses `AI_QUERY`, and the comment gives the enum living in the models package as the reason. The capability should be added to the models package first rather than borrowing an unrelated feature flag.",
+      "principle": "MUST ship a cross-repo change models-first and reuse/extend the existing model enum (e.g. ProviderFeature) properly rather than working around it.",
+      "citation_url": "https://github.com/music-assistant/models/pull/169#discussion_r2837773585"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 1332,
+      "explanation": "Broad `except Exception` blocks log and carry on, so real bugs are hidden behind a warning. This happens in reading tracks (here), reading smart playlist rules, generating covers and descriptions, the playlist option lists and the worker loop. Catch the specific engine, network and data errors that are expected.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 190,
+      "explanation": "`ai.py` is about 1,860 lines. It builds its own worker queue, hourly throttle stored in the cache, per-engine pause state, a failure/outage backoff ladder, store and refresh locks, and refresh-ordering events. That is far more machinery than a cover/description feature should need, and it will be hard for maintainers to keep up.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 309,
+      "explanation": "The feature adds about 15 user-facing settings, including fallback template, style, custom prompt, title overlay, three preview settings, playlist scope, extra playlists, text engine, prompt-engine toggle and max per hour. Most could be fixed sensible defaults instead of options.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 799,
+      "explanation": "The background worker waits for throttle and pause windows with its own Event plus `asyncio.timeout` loop. Scheduling the retry with `mass.call_later` and a task_id would avoid the custom timer logic.",
+      "principle": "Prefer the built-in scheduler/debouncer (mass.call_later with a task_id) over hand-rolled timers or sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 458,
+      "explanation": "`ActionUnavailable` errors shown on the settings page use hardcoded English text, for example \"Pick a playlist to preview first\" and the hourly-limit message. They do not go through strings.json or a translation_key.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 190,
+      "explanation": "Many comments and docstrings are long or restate what the code already says, such as the class-level annotations comments and the multi-line private-method docstrings with parameter lists. One-line private docstrings and comments only on complex blocks would be enough.",
+      "principle": "MUST write caller-facing docstrings and comment only complex blocks; private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
