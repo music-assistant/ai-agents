@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "eb966e3e53ca7436dd2523c45cdf2ea13c001677",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useStatistics.ts",
+      "line": 33,
+      "explanation": "The genre card asks for up to 500 genres so it can work out the \"other\" share in the browser. That 500 is a copy of the server's cap. A user who played more genres in a period than that gets a smaller \"other\" share than they really have, and the card's percentages are off. The server should return the total or the \"other\" value.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/statistics_time_series.ts",
+      "line": 68,
+      "explanation": "groupLongHistoryByYear adds up the monthly all-time series into years in the frontend. The server already chooses the bucket size through `granularity`, so a year granularity on the server would let every API client get the same series.",
+      "principle": "MUST implement behavior that all API clients need in the server, not the frontend.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/StatisticsView.vue",
+      "line": 150,
+      "explanation": "The top artist's share is divided by totalPlays, which comes from the plays-over-time section. If only that section fails, the top artist card shows the artist at 0% of plays with no error, because the card only reflects a failure of topArtists.",
+      "principle": "MUST guard UI actions against disconnected/empty/missing state and never add a silent fallback default that masks a broken server wire-contract.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useStatistics.ts",
+      "line": 95,
+      "explanation": "useLatestLoad is a private helper, but its docstring runs to several lines and describes how it works inside (generations, when loading is set, when it toasts). One line on what it does would be enough.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useItemsListing.ts",
+      "line": 7,
+      "explanation": "This PR also removes an unused MediaType import from useItemsListing.ts, which has nothing to do with the statistics feature. That cleanup belongs in a separate PR.",
+      "principle": "MUST keep PRs small and single-purpose — one functional change per PR, with no unrelated lint/editor/formatting churn mixed in.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    }
+  ]
+}
