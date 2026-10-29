@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9acabb5dd578bb6cfe60e9c1a49cf34f5f3c61c2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/metadata/controller.py",
+      "line": 315,
+      "explanation": "`system_auth_context()` now wraps the whole `metadata/update_metadata` API command. That includes resolving the URI the caller supplies with `get_item_by_uri` and returning the item. A caller with LIBRARY_MANAGE scope can therefore pass `library://…` for an item that exists only on a hidden source and get the full item back, which breaks this PR's promise that a user never sees a source not assigned to them.",
+      "principle": "Prior project decision: run only the internal step under `system_auth_context()` and keep the caller's permission check at the API handler. Here the item should be resolved as the caller, and only the refresh should run as the server.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6809#discussion_r4313792396"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 949,
+      "explanation": "The docstring of the new public `get_visible_library_item_by_prov_id` explains an internal detail: streaming providers stamp their domain on items, so the plain lookup can find another account's copy. A caller only needs to know that it returns the library item when it is on one of the user's sources.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/recommendations/controller.py",
+      "line": 83,
+      "explanation": "This new four-line comment restates what the visibility check right below it does, including side notes about domain-named rows. One line would be enough.",
+      "principle": "MUST comment only complex blocks and keep comments concise; verbose comments restating the code are noise.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
