@@ -2,16 +2,17 @@
 
 ## Run summary
 
-**Run:** 2026-10-29T14:58:36Z
+**Run:** 2026-10-29T15:47:21Z
 
-- **Newly needs maintainer attention / SLA:** [server#7300](https://github.com/music-assistant/server/pull/7300) (new, ready to merge, waits for a maintainer). [frontend#2526](https://github.com/music-assistant/frontend/pull/2526) moved to ready to merge: every earlier request is fixed on the new head. [server#6948](https://github.com/music-assistant/server/pull/6948) is now almost ready (author confirmed hardware testing, three new problems posted) and Marvin's question whether the provider is needed is still waiting for a maintainer. No new 🔴 SLA breaches.
-- **Moved to waiting for author:** [server#7299](https://github.com/music-assistant/server/pull/7299) (title carries a `test:` prefix).
+- **Newly needs maintainer attention / SLA:** none new. [server#6948](https://github.com/music-assistant/server/pull/6948) (new head 405a26f): the three earlier requests are fixed and the hardware test is confirmed, but it is XL and Marvin's question about whether the project needs this provider is still open. Verdict not ready yet.
+- **Moved to waiting for author:** [frontend#3076](https://github.com/music-assistant/frontend/pull/3076) (pierosavi asked to keep the view switch in the header and to merge #2926 first; not ready yet) and [server#7193](https://github.com/music-assistant/server/pull/7193) (Marvin asked for a single `MASS_VERSION` source; almost ready).
 - **Auto-approved this run:** none.
-- **Merged / closed since last run:** server#7212, server#7258, server#7262, server#7283 and frontend#3075 are no longer open. server#7288 and server#7256 went back to draft.
-- **Feedback posted this run:** [server#7300](https://github.com/music-assistant/server/pull/7300), [server#7299](https://github.com/music-assistant/server/pull/7299), [server#7193](https://github.com/music-assistant/server/pull/7193), [server#6948](https://github.com/music-assistant/server/pull/6948). Nothing new for server#7293 (feedback already on its head) and frontend#2526 (the responder posted on this head at 14:45Z).
-- **Hardware testing:** server#6948 confirmed on a real tablet. No new asks.
+- **Feedback posted this run:** [frontend#3076](https://github.com/music-assistant/frontend/pull/3076) (1 problem), [server#6948](https://github.com/music-assistant/server/pull/6948) (2 problems; dispatched with allow_repeat because earlier thread replies already sat on this head). Nothing posted on server#7193 (Marvin's point is already raised).
+- **Hardware testing:** server#6948 confirmed (Lenovo TB-J606L on 1.1.1). No new asks.
 - **Reporter replies / 7-day reminders:** nothing new. Still standing: frontend#3004, server#6912, server#7115, server#7152.
-- **Failures:** none. Copilot reviews are off. GPT and OHF-Sage results arrived for every reviewed PR.
+- **Second opinions:** retried every PR whose head lacked a GPT or OHF-Sage result: 40 `GPT review` runs dispatched. Their verdicts are redone in the next runs (15-PR cap); until then the earlier verdicts stand, and PRs without both results are not auto-approved. frontend#3076 and server#6948 are waiting for GPT for their new head.
+- **Failures:** none. Copilot reviews are off.
+- Matrix rows and per-PR sections below were not rewritten for the three PRs above this run; the verdicts and statuses in this summary and in `state.json` are current.
 
 ## Matrix
 
