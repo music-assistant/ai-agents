@@ -1,6 +1,49 @@
 {
-  "status": "failed",
+  "status": "ok",
   "model": "gpt-6.1-sol",
   "head_sha": "0d643083b8b68f7722e19cb3bc8b2c82c8a86ae4",
-  "error": "Error: Authentication token found but could not be validated.\n\n  Failed to fetch PAT user login (401): GitHub returned: Bad credentials\n\nYour token may still be valid. Check your network connection and try again.\n\nTo authenticate, you can use any of the following methods:\n  • Start 'copilot' and run the '/login' command\n  • Set the COPILOT_GITHUB_TOKEN, GH_TOKEN, or GITHUB_TOKEN environment variable\n  • Run 'gh auth login' to authenticate with the GitHub CLI\ncopilot exited with 1\n\n"
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 729,
+      "explanation": "LastChange uses service URNs instead of the required metadata namespaces, so namespace-aware control points ignore transport and volume updates. Use urn:schemas-upnp-org:metadata-1-0/AVT/ and urn:schemas-upnp-org:metadata-1-0/RCS/ respectively."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/ssdp.py",
+      "line": 172,
+      "explanation": "An ssdp:all search receives a single response advertising ST: ssdp:all and an invalid corresponding USN instead of separate responses for the actual advertised targets. Control points that validate discovery targets can therefore miss these renderers until a subsequent alive announcement."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 475,
+      "explanation": "The renderer advertises audio/L16 support, but always declares UNKNOWN input and discards the upstream format parameters. Headerless LPCM cannot be reliably autodetected by ffmpeg; either supply its PCM format, sample rate and channels or stop advertising that format."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 395,
+      "explanation": "Stopping the previous consumer before replacing its claim allows its matching on_source_unselected callback to clear the renderer's playback metadata, elapsed tracking and transport state during takeover. Protect the incoming ownership before awaiting shutdown so the outgoing stream's teardown cannot reset it."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 428,
+      "explanation": "GetVolume and GetMute return locally cached defaults rather than the target player's actual state, and changes made through MA or hardware never update these values. Initialize and synchronize RenderingControl state from the target player so sender apps display and adjust the real volume and mute state."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 100,
+      "explanation": "The constructor synchronously reads three SCPD files while renderer creation runs on the event loop, repeating this for every player. Load the shared descriptions asynchronously or through a worker thread and reuse the resulting cache."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 520,
+      "explanation": "This private helper's lengthy docstring describes parsing internals rather than a concise caller-facing contract. Reduce it to one line, consistent with the review guidelines."
+    }
+  ]
 }
