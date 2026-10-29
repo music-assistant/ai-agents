@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2bd873832bcecdc99d9fbfb95060aea7ba6c7e1f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/customImage.ts",
+      "line": 18,
+      "explanation": "The frontend decides whether an image is a custom upload by matching the server's internal `custom_images/` path prefix and `builtin` provider. The size limit is also copied from the server. The server already has its own custom-image check, so this duplicates server logic. The Home Assistant integration and the companion apps would each have to copy it too, and it breaks without warning if the server changes its storage layout.",
+      "principle": "Behavior that all API clients need must be implemented in the server, not the frontend; frontend-only workarounds for backend concerns are rejected (prior project decision on the server-side `_is_custom_image` check: https://github.com/music-assistant/server/pull/5753#discussion_r4238724088).",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/discover/EditorialMediaCard.vue",
+      "line": 196,
+      "explanation": "The 'genre without a custom image gets the banner' check is written out again here instead of reusing the result `itemArtwork` already computes in `editorialArtwork.ts`. The two copies can drift apart.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing in several places.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
