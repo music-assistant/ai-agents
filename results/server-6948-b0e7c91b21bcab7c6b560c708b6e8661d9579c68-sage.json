@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b0e7c91b21bcab7c6b560c708b6e8661d9579c68",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/party.py",
+      "line": 62,
+      "explanation": "PartyAdapter looks up the Party plugin's `party/url` and `party/config` command handlers by name and calls their targets directly. This bypasses the API scopes and couples this provider to another provider's internals.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 249,
+      "explanation": "The bridge manager checks for a parent provider with domain `universal_player` and writes a UUID identifier into that player's device_info. That changes another provider's player state from outside its own domain.",
+      "principle": "Won't support a provider mutating state outside its own domain; use the official abstraction.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 140,
+      "explanation": "The provider starts its own unauthenticated aiohttp server on 0.0.0.0:8098. That server hosts an MA API proxy, an image proxy and a `/builder-auth` endpoint that takes MA usernames and passwords over plain HTTP. These routes could be registered as dynamic routes on MA's existing servers instead of running another webserver.",
+      "principle": "Prior project decision: register dynamic routes on the existing streamserver/webserver instead of hosting yet another webserver.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2608#discussion_r2506952542"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 799,
+      "explanation": "Both `_close_socket` (line 799) and `_prepare_page` (line 812) catch bare `Exception`, log it and carry on. This hides real bugs in the flow-rebuild and page-preparation paths.",
+      "principle": "MUST catch specific, expected exception types; no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 631,
+      "explanation": "Playback coordination uses PlaybackClaim, which reads the player's private fields, plus playback-generation tokens, `run_owned` shielding, per-player outbound locks and a three-level lock hierarchy. The result is a 14k-line provider that is hard to maintain for a browser player that plays an MA stream URL.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 458,
+      "explanation": "`run_owned` and `_spawn` (line 577) in provider.py, and `_own_socket_task` (http_server.py line 1074), contain branches that exist only because a test double for `mass.create_task` returns the coroutine. Production code should not be shaped around a mock.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 556,
+      "explanation": "The disconnect grace window uses `asyncio.sleep` debounce tasks, and the idle cleanup (line 810) is a `while` loop that sleeps 60 seconds. Both are hand-rolled timers where the built-in scheduler/debouncer would do.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 605,
+      "explanation": "`play_media` resolves the stream URL only to check whether it starts with `<base_url>/flow/`, and `_handle_stream` resolves it again later. This ties the provider to the streams controller's URL layout.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/web_kiosk/conftest.py",
+      "line": 23,
+      "explanation": "Code and test comments point to `CLAUDE.local.md`, 'spec 0009' (player.py line 159) and 'issue #44' (party.py line 41), none of which exist in this repository. A comment at http_server.py line 919 describes earlier behaviour ('used to skip') instead of what the code does now.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/sendspin/README.md",
+      "line": 12,
+      "explanation": "The README and build.mjs tell maintainers to run `scripts/vendor-sendspin-js.sh` and say CI runs `npm test`. The script is not in this PR and server CI does not run those tests, so the committed minified bundle cannot be rebuilt or checked as documented.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable (closest standard; no recorded standard covers vendored JS bundles).",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections the template does not have: a '1.1.1 hardening' changelog, a long testing narrative with external report links, and the history of the provider's origin. It should be a short summary of what changed.",
+      "principle": "MUST keep the PR description short, specific and in your own words, using the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
