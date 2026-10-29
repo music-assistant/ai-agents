@@ -1,6 +1,31 @@
 {
-  "status": "failed",
+  "status": "ok",
   "model": "gpt-6.1-sol",
   "head_sha": "257e3ae8b69c79795479cf3ad6c5e6f1a8650bb6",
-  "error": "Error: Authentication token found but could not be validated.\n\n  Failed to fetch PAT user login (401): GitHub returned: Bad credentials\n\nYour token may still be valid. Check your network connection and try again.\n\nTo authenticate, you can use any of the following methods:\n  • Start 'copilot' and run the '/login' command\n  • Set the COPILOT_GITHUB_TOKEN, GH_TOKEN, or GITHUB_TOKEN environment variable\n  • Run 'gh auth login' to authenticate with the GitHub CLI\ncopilot exited with 1\n\n"
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/static/web/web.js",
+      "line": 1391,
+      "explanation": "All tabs share the same localStorage-backed Sendspin identity, but each opens its own automatically reconnecting SDK connection; opening a second kiosk tab makes the connections repeatedly replace each other, interrupting playback. Coordinate a single Sendspin owner across tabs or give independently playing tabs distinct identities."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/static/web/web.js",
+      "line": 1546,
+      "explanation": "Sendspin uses stream/clear during seeks and track replacements without ending the active stream, so clearing sendspinStreaming permanently switches the page's clock and volume handling to the inactive HTML5 element while Sendspin continues playing. Preserve Sendspin ownership across buffer clears."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 901,
+      "explanation": "This comment describes a previous reconnect bug rather than the current behavior. Remove the historical explanation and retain only why reconnect snapshots need a seek offset."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 560,
+      "explanation": "The private _served_duration method has a multiline docstring explaining implementation details, contrary to the review guidelines. Reduce it to a single-line description and place any necessary implementation rationale beside the relevant logic."
+    }
+  ]
 }
