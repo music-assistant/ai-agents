@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "971eebbf0cb6947c4084c8e30ba18bfd74d9f2c8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 499,
+      "explanation": "`set_sleep_timer_target` stores the target, but it never recomputes `queue.next_item` and never calls `update_next_item_on_player`. A player that already received the next item will still play into it, and the queue only stops it after the next position report. `drop_sleep_timer_target` does refresh the player's next item, so the two paths don't match. Refresh the next item when the target is set, so the player gets no next item at the stop point to begin with.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2318,
+      "explanation": "The queue controller calls the players controller's private `_clear_sleep_timer` from outside that class, which ties the two controllers to each other's internals. Add a public method on the players controller that clears a specific player's timer without the sync-leader redirect, and call that instead.",
+      "principle": "Prior project decision: don't access a private function outside its class; promote it to a public one if another component needs it",
+      "citation_url": "https://github.com/music-assistant/server/pull/3333#discussion_r2912346240"
+    }
+  ]
+}
