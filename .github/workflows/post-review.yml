@@ -98,6 +98,8 @@ jobs:
           texts = [r.get("body", "")] + [c.get("body", "") for c in r.get("comments", [])]
           if any(footer.search("\n".join(t.rstrip().splitlines()[-3:])) for t in texts):
               problems.append("a footer slipped through")
+          if r.get("event") == "APPROVE" and any("[CRITICAL]" in t for t in texts):
+              problems.append("an approval can't carry a [CRITICAL] finding")
           if problems:
               sys.exit("::error::" + "; ".join(problems))
           PY

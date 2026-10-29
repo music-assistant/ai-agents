@@ -128,7 +128,7 @@ After reviewing a non-draft PR, post the feedback on it as **one review per head
 - **One voice.** This is the team's combined, final feedback. Never mention Claude, Copilot, GPT, OHF-Sage, Sage, models, "reviews" or who found what. Merge everything into a single assessment, and leave out anything you rejected.
 - **The review body** (the message file) holds:
   - a summary of at most 5–6 lines: what the PR does, and the overall assessment;
-  - **Requested changes**: a numbered list of every confirmed critical or problem and every unmet or partly met spec requirement, one or two sentences each, linking the file and line or the backlog item. If there are none, say it looks good and what happens next (e.g. waiting for checks, or for a maintainer to merge).
+  - **Requested changes**: a numbered list of every confirmed critical or problem and every unmet or partly met spec requirement, one or two sentences each, starting with its severity tag (`[CRITICAL]` or `[PROBLEM]`; an unmet or partly met spec requirement in scope is `[CRITICAL]`, like a linked issue left partly unaddressed in server's instructions) and linking the file and line or the backlog item. If there are none, say it looks good and what happens next (e.g. waiting for checks, or for a maintainer to merge).
 
   Minor items aren't posted; they stay on the dashboard.
 - **Inline comments, with suggested changes where it fits.** Each requested change that points at lines in the diff also becomes an inline comment on those lines (in the comments file: `path`, `line`, plus `start_line` for a range, in the new version of the file). When the fix is a small, exact replacement of exactly those lines, and you're confident it's correct, add a GitHub suggestion block with the replacement, keeping the file's indentation:
@@ -138,9 +138,10 @@ After reviewing a non-draft PR, post the feedback on it as **one review per head
   ```
   ````
   Otherwise, describe the fix in words. Never suggest a change you haven't checked against the merged code from step 2.
+- **Severity tags on inline comments.** Start each inline comment with its tag, `[CRITICAL]` or `[PROBLEM]`, exactly as written here. In server, an unresolved `[CRITICAL]` conversation moves the PR to draft (the repo's critical-review gate, which reads Bot-MArley's and Copilot's reviews), so tag only a confirmed critical as `[CRITICAL]`, and never write that tag for anything else. The gate only sees inline conversations, so every critical gets one: when its own line isn't in the diff, put it on the nearest changed line in the same file, or else on the PR's first changed line, and say in the comment which line you mean.
 - **Don't repeat what's already on the PR.** Leave out any point a person, Copilot or an earlier Bot-MArley review already raised, whether open or addressed.
 - **Post** it as described in "How to post a review", with event `COMMENT` and your message and comments files. Never use `REQUEST_CHANGES`: a bot's "changes requested" would block the merge until someone dismisses it. In server and frontend, every inline comment opens a conversation that has to be resolved before the PR can merge, so inline comments are for requested changes only.
-- If GitHub rejects an inline comment (usually a 422 because the line isn't in the diff), post again without it, and move that point into the body with its file and line.
+- If GitHub rejects an inline comment (usually a 422 because the line isn't in the diff), post again without it, and move that point into the body with its file and line. For a `[CRITICAL]`, move it to another changed line instead (see above), so it still gets a conversation.
 - Follow CLAUDE.md's tone: short and human.
 - Record the posted review's URL and head commit in `state.json` (`posted_review`), and list the PRs you posted on in the run summary.
 

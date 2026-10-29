@@ -20,6 +20,10 @@ apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE
 - **Minimal changes.** Flag unrelated refactors or churn that a PR doesn't need.
 - **Changed tests are a warning sign.** If a PR edits an existing test so it passes against new behavior, check whether that hides a regression and say so.
 - **Project standards first.** Before reviewing a PR, read that repo's own `CLAUDE.md` / `AGENTS.md` and `.github/copilot-instructions.md` where they exist (server has all three, frontend has `CLAUDE.md`), and review against them.
+- **Severity**, the same scale as server's `.github/copilot-instructions.md` (a repo's own instructions may name more criticals):
+  - **critical**: must fix before merge: bugs, security issues, broken functionality.
+  - **problem**: should fix: bad patterns, missing tests, deviations from the project's standards.
+  - **minor**: optional: small refactors, nice-to-haves.
 - **Comment and docstring style.** Flag as minor findings:
   - comments on code that is already obvious, or long comments where one or two lines would do;
   - comments that describe what changed ("previously…", "fixed X") instead of the current code;
