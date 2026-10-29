@@ -4,22 +4,22 @@
   "head_sha": "843c0a3039485b1184bc2b14573639770f4fea5f",
   "findings": [
     {
+      "severity": "critical",
+      "file": "src/composables/visualizer/useVisualizer.ts",
+      "line": null,
+      "explanation": "Viewer preferences are refreshed on connection readiness and session events, but not when the route's dashboard_id, viewer_key or player changes. Re-pinning an already-authenticated viewer can therefore leave it using the previous casting session's preferences; watch the route identity and refetch after navigation."
+    },
+    {
       "severity": "problem",
       "file": "src/helpers/visualizer/framePacing.ts",
-      "line": 47,
-      "explanation": "Subtracting a full tick from the target interval admits every third tick on a 120Hz panel, producing 40fps despite maxFps being 30. This exceeds the intended render budget by 33% on the TV panels explicitly targeted by this change; derive the divisor from the cap without allowing a faster cadence."
+      "line": 45,
+      "explanation": "Subtracting a full tick admits rendering every third tick on a 120Hz display, producing 40fps despite maxFps being 30. This increases rendering load by one third on the constrained displays this change targets; derive the divisor without exceeding the configured cap."
     },
     {
       "severity": "problem",
       "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
       "line": 276,
-      "explanation": "initialized remains true while the canvas is covered, so changing the active player in the fullscreen player reconnects the background canvas's relay after teardown deliberately closed it. Gate this watcher on !options.covered() as well, otherwise the hidden canvas keeps a second socket and processes duplicate waveform traffic until uncovered."
-    },
-    {
-      "severity": "minor",
-      "file": "src/helpers/visualizer/adaptiveQuality.ts",
-      "line": 12,
-      "explanation": "The paragraph describing remedies that 'used to live here' documents implementation history rather than the current controller, contrary to the review guidelines. Remove it; the preceding paragraph already explains the current mechanism."
+      "explanation": "Teardown leaves initialized true while the canvas is covered, so changing playerId opens another relay connection behind the fullscreen visualizer. Gate this watcher on !options.covered() as well, preserving the intended release of sockets and background processing while covered."
     }
   ]
 }
