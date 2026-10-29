@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5ea518ed4b0db639e56b7b421b179ecf3dc6d874",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/party.py",
+      "line": 62,
+      "explanation": "PartyAdapter gets the Party plugin's handlers from `mass.command_handlers` by name (`party/url`, `party/config`) and calls them directly. That ties this provider to another provider's internals. The docstring admits it is a stand-in for a core API that does not exist yet.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 249,
+      "explanation": "`prepare_player` checks `parent.provider.domain == \"universal_player\"` and then adds an identifier to that provider's player through `parent.device_info.add_identifier`. That changes state owned by another provider.",
+      "principle": "Won't support a provider mutating state outside its own domain; providers must never reference each other by name.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 799,
+      "explanation": "`_close_socket` and `_prepare_page` (line 812) catch bare `Exception` around flow rebuilds and page preparation, so real bugs end up only in the log. Catch the specific failures you expect instead.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/sendspin/compatibility.test.mjs",
+      "line": 8,
+      "explanation": "The JS tests and build script depend on things that only exist in the contributor's own repo: `../../provider/static/web/...` paths and `scripts/vendor-sendspin-js.sh`. The Python tests and docstrings point to `CLAUDE.local.md`, `spec 0009` and `issue #44`, and there is a VERSION file that nothing reads. None of these resolve in this repo.",
+      "principle": "Code and tests that only work against the contributor's own repo, and an unread VERSION file, should be removed (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/4828#issuecomment-5165074640"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": null,
+      "explanation": "For a browser player this is a very large and complex change: a 1,350-line HTTP server, an MA API proxy, a custom X25519 ownership handshake, playback claims and generations, and a vendored npm build. Much of it is defensive machinery that is hard for maintainers to keep up.",
+      "principle": "Prefer the simplest solution that works; reject overengineered AI slop and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 458,
+      "explanation": "Production code branches on test doubles in several places ('The test double for mass.create_task hands the coroutine back'; also `_spawn` and `http_server.py` `_own_socket_task`). The tests should behave like `mass.create_task`, not the provider.",
+      "principle": "Prefer the simplest solution that works and keep code human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 808,
+      "explanation": "Idle cleanup runs as a hand-written `while`/`asyncio.sleep(60)` polling loop. MA already has a scheduler for this.",
+      "principle": "Prefer the built-in scheduler/debouncer (mass.call_later) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 919,
+      "explanation": "The comment 'A paused reconnect used to skip it and open the track at 0:00' describes change history, not what the code does now.",
+      "principle": "Comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": null,
+      "explanation": "Several technical options (HTTP port, stop notification, Sendspin bridge, URL builder sign-in) are user-facing with no `category=\"advanced\"`. Check whether each one is really needed.",
+      "principle": "Prefer sane defaults over user-facing config options; hide genuinely technical ones under category=\"advanced\".",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description goes beyond the template. It adds 'hardening', Documentation and Testing sections with external reports and release-version notes instead of a short summary of what changed.",
+      "principle": "MUST keep the PR description short, specific, in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
