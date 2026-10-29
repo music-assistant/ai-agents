@@ -1,0 +1,119 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "257e3ae8b69c79795479cf3ad6c5e6f1a8650bb6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 249,
+      "explanation": "The bridge manager checks another provider's domain (`universal_player`) and adds an identifier to that provider's player `device_info`. It also looks up the `sendspin` provider by name and calls its internal bridge methods. This changes state the kiosk provider does not own.",
+      "principle": "Treat providers as isolated units. Never reference another provider by name or reach into it, and never mutate state outside your own domain. Coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/party.py",
+      "line": 55,
+      "explanation": "`PartyAdapter` finds the Party plugin's `party/url` and `party/config` handlers by name in `mass.command_handlers` and calls their targets directly. That ties this provider to another plugin's internals.",
+      "principle": "Providers must never reference each other by name. Coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 93,
+      "explanation": "The provider runs its own aiohttp server on another 0.0.0.0 port. It includes a same-origin `/api` and `/imageproxy` proxy that forwards to the MA webserver. A prior project decision asked for routes like these to be registered as dynamic routes on the existing server instead of adding another webserver. Clients that need MA data should use the normal MA API with a token.",
+      "principle": "Prior project decision: host provider routes through `mass.streams.register_dynamic_route` instead of running yet another webserver.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2608#discussion_r2506952542"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 74,
+      "explanation": "`rewrite_stream_host` replaces the stream server's host with whatever host the browser used to open the kiosk page. If the page was opened by a DNS name or through a reverse proxy, the audio is redirected to that name instead of the stream server's local IP.",
+      "principle": "Route audio through the streams controller and keep the stream server LAN-only on plain local-IP HTTP: no HTTPS, reverse proxy, DNS names, or overlay networks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3976#issuecomment-4814361185"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 545,
+      "explanation": "The player and provider read queue internals directly: `current_item`, `corrected_elapsed_time` and the queue item's `extra_attributes`. They also drive the queue from inside the provider through `play_index`, `resume` and `cmd_seek` to rebuild flow streams.",
+      "principle": "Don't read or change queue state directly from a provider. Report playback through the documented helpers and let the queue controller own that state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 781,
+      "explanation": "`_close_socket` and `_prepare_page` (line 794) catch bare `Exception`. Unexpected bugs in the flow rebuild or page preparation are only logged, not narrowed to the errors these blocks expect.",
+      "principle": "Catch specific, expected exception types. No broad or bare `except`, because it hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": null,
+      "explanation": "Several layers of machinery handle edge cases: `PlaybackClaim` with command counters, take-over/hand-back of outputs, `run_owned` with shields and abandoned-work reporting, and per-socket task ownership. Together with roughly 11k lines of code and tests, this is much more than a browser player needs and will be hard for maintainers to keep up.",
+      "principle": "Prefer the simplest solution that works. Reject overengineered code and keep AI-assisted code simple and maintainable by people.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 499,
+      "explanation": "`get_ma_stream_url` catches `MusicAssistantError` and returns `None`, so the real failure becomes an empty result. `media` is also typed as `Any`.",
+      "principle": "Raise from MA's typed exception hierarchy. Never return `None` as an error signal or collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 220,
+      "explanation": "The player sets `needs_poll`, with a 5-second interval while playing, only to push an extrapolated clock position. The browser already reports position over the WebSocket.",
+      "principle": "Stay event-driven. When state looks stale, add or fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 792,
+      "explanation": "The idle cleanup is a hand-rolled `while`/`asyncio.sleep(60)` loop. The disconnect grace period (`_unregister_if_browser_gone`, line 541) is a hand-rolled sleep-and-cancel debounce. Both duplicate the built-in scheduler.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 1032,
+      "explanation": "Production code contains branches and comments that exist only for a test double of `mass.create_task`. The same applies in `provider.py` at lines 446 and 565 (`_spawn`).",
+      "principle": "Prior project decision: don't mention tests in production code, and keep comments to one or two lines that explain why.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6429#issuecomment-5823842791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 1175,
+      "explanation": "The docstrings of `_reject_invalid_stream_token`, `_reject_cross_site` and `_get_prefix`, and of `get_stream_token` in `provider.py`, explain internal reasoning instead of what the caller gets. The same was flagged on these same methods in the earlier MSX Bridge review.",
+      "principle": "Write caller-facing docstrings. Explain internals in inline comments only where needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r4226429779"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 978,
+      "explanation": "`_ma_internal_base` and `_compose_kiosk_url` (`provider.py` line 735) use `getattr`, `isinstance` and `startswith('http')` guards on `mass.webserver`. `mass.webserver` always exists and exposes `base_url` as a string.",
+      "principle": "Prior project decision: don't guard against shapes that cannot occur. `mass.webserver`/`mass.streams` always expose `base_url` as a plain string.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r3908822439"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 90,
+      "explanation": "`show_stop_notification` adds a user-facing setting for a purely cosmetic choice that could simply have a fixed default.",
+      "principle": "Prefer sane defaults over user-facing config options, and question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ]
+}
