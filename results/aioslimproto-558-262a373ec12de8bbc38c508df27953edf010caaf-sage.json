@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "262a373ec12de8bbc38c508df27953edf010caaf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the PR was generated with AI and that the contributor does not fully understand the sync protocol it ports. The project requires a human contributor who can explain every line of the change in their own words.",
+      "principle": "Won't support autonomous-agent contributions or unreviewed AI output: a human who understands the change must be in the loop and able to explain every line in their own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/models.py",
+      "line": 70,
+      "explanation": "The PR copies LMS behaviour one quirk at a time: per-device deadbands for end-of-life hardware (SB2, Transporter, Receiver, Boom), reconciling the elapsed-seconds and elapsed-milliseconds fields, and the start_delay, play_delay and packet_latency preferences. The project's standard is the clean base protocol for the reference squeezelite client.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware — implement the protocol in its clean base form and support only the reference client (e.g. squeezelite).",
+      "citation_url": "https://github.com/music-assistant/support/issues/1490#issuecomment-2011834530"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 202,
+      "explanation": "can_skip_ahead and can_pause_for always return True, so the pause_for branch can never run; its own comment says it is kept only for LMS parity. const.py also adds commented-out constants for a code path that does not exist. This is speculative code that has no current use.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/client.py",
+      "line": 355,
+      "explanation": "Nothing in the PR uses song_elapsed_seconds. start_delay and play_delay are public tunables that always stay at 0, so this is more unused surface to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 53,
+      "explanation": "The SyncGroup.start and resume docstrings, and the pause_for comment, describe observed test results, LMS internals and Music Assistant server details such as group volume and the WiiM workaround. They should tell the caller what the method does.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay with extra 'Why' and 'Notes' sections and personal background. It should be a short summary, in the contributor's own words, of what changed.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
