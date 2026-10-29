@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e77b4d756a553150c161e99b728c53b262bd7136",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/VERSION",
+      "line": 1,
+      "explanation": "The provider ships a VERSION file that nothing in the server reads. It is left over from the standalone downstream repo.",
+      "principle": "Prior project decision: remove downstream-repo artifacts such as a VERSION file that nothing in the server reads.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4828#issuecomment-5165074640"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 468,
+      "explanation": "SetVolume and SetMute await the provider callbacks (`cmd_volume_set`/`cmd_volume_mute`) without handling MusicAssistantError. A failed player command therefore returns a bare aiohttp 500 instead of a UPnP fault, which contradicts the PR's claim that failed commands become faults. `self.volume`/`self.mute` are also changed before the command succeeds.",
+      "principle": "Prior project decision: wrap renderer callbacks so player-command failures become proper SOAP faults instead of non-SOAP 500s; MUST never silently swallow errors or leave state inconsistent.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3665162870"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/eventing.py",
+      "line": 284,
+      "explanation": "Background NOTIFY tasks and the cleanup loop still use bare `asyncio.create_task`, and so does the SSDP advertiser (ssdp.py `_periodic_alive` and delayed M-SEARCH responses). The server does not track these tasks, even though `mass.create_task` was requested earlier.",
+      "principle": "Use `self.mass.create_task` so the server tracks the tasks, and manage background tasks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3698841728"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 608,
+      "explanation": "Pause and resume call `output.pause()`/`output.play()` directly on the resolved Player object. This bypasses the players controller, which stop, volume and mute already go through via `cmd_stop`/`cmd_volume_set`. Queue and group state handling is skipped as a result.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; go through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/strings.json",
+      "line": 7,
+      "explanation": "The config now uses the shared `connected_players` entry, but strings.json, en.json and the `__init__.py` module docstring still describe a `target_players` option. That option no longer exists, so these strings are dead and the docs are misleading.",
+      "principle": "Prior project decision: remove the dead legacy target_players key; comments and docstrings must describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3611#pullrequestreview-4891109390"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/urls.py",
+      "line": 4,
+      "explanation": "Several pieces exist only so the code runs outside the MA runtime: the urls.py module docstring, EventingManager's private ClientSession fallback 'for standalone/test use', the SSDP 'no running loop (test)' branch and the 'standalone test bootstrap' test docstring. These are downstream-repo scaffolding.",
+      "principle": "Prior project decision: do not ship scaffolding that exists only to run the provider/tests in a standalone downstream repo; reuse `mass.http_session`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3946534972"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 692,
+      "explanation": "The metadata update runs as a hand-rolled `while True: await asyncio.sleep(2)` polling loop instead of using the built-in scheduler.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`) over hand-rolled timers and sleep loops; stay event-driven.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": null,
+      "explanation": "Bind IP and HTTP base port are technical options, but they appear as regular config entries rather than being hidden under the advanced category.",
+      "principle": "Prefer sane defaults over user-facing config options; hide genuinely technical ones under category=\"advanced\".",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/ssdp.py",
+      "line": null,
+      "explanation": "Many private-method docstrings and comments explain internals or past alternatives rather than what the code does for a caller. Examples: `_parse_mx_delay` explains why `secrets` was chosen over `random`, and the multi-paragraph docstrings on `_is_concrete_ipv4`, `_extract_xml_value`, `redact_url` and `EventingManager.__init__`.",
+      "principle": "MUST write caller-facing docstrings and comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description is a long essay with Features, Architecture, Files, Testing and Notes sections added beyond the PR template. It should be a few sentences in the author's own words.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
