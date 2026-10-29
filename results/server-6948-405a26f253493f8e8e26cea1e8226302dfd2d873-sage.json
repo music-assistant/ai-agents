@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "405a26f253493f8e8e26cea1e8226302dfd2d873",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/party.py",
+      "line": 61,
+      "explanation": "PartyAdapter looks up the Party plugin's `party/url` and `party/config` command handlers by name in `mass.command_handlers` and calls them directly. This skips the API scope, and the docstring admits a provider-neutral core API is still missing. The provider is reaching into another provider instead of going through a controller API or a generic feature.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 254,
+      "explanation": "The bridge checks for a player owned by `universal_player` by its domain name, then adds an identifier to that player's `device_info`. That changes state the kiosk provider doesn't own, in another provider's player.",
+      "principle": "Won't support a provider mutating state outside its own domain; use the official abstraction (config controller, provider mapping, controller API).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 412,
+      "explanation": "`fallback_sendspin` calls `set_members` directly on the Sendspin leader player to detach the client, which bypasses the players controller. It also uses a bare `assert` as a runtime guard, and `except BaseException` wraps the whole teardown.",
+      "principle": "MUST keep provider-specific quirks inside the provider and route group/sync commands through the controller; providers must not reach into another provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 799,
+      "explanation": "`_close_socket` (and `_prepare_page` at line 812) catch bare `Exception` and only log it. Real bugs in the flow-stream rebuild or page preparation are hidden this way.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": null,
+      "explanation": "For a browser player, the design is very complex. It has a PlaybackClaim object that reads the player's private counters, three ranked locks with a test harness that enforces their order, playback generations, run_owned/shield task ownership, and a 12k-line diff. That will be hard for the project to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds release-note sections that aren't in the template ('1.1.1 hardening', '1.1.2 fixes'). They describe the external repo's version history and test doubles instead of briefly saying what this PR adds.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 1214,
+      "explanation": "The docstrings of `_reject_invalid_stream_token`, `_reject_cross_site` and `_get_prefix` explain rationale and internals rather than what a caller needs. The same feedback was already given on these helpers in the MSX Bridge PR.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r4226429779"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 1004,
+      "explanation": "`_ma_internal_base` and `_compose_kiosk_url` (provider.py line 740) use `getattr`/`isinstance`/`startswith('http')` to guard `mass.webserver`. That attribute is always present and `base_url` is always a string.",
+      "principle": "Prior project decision: don't guard against shapes that cannot reach the code; `mass.webserver` and `mass.streams` always expose `base_url` as a plain string.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r3908822439"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 797,
+      "explanation": "Idle-player cleanup is a hand-written `while`/`asyncio.sleep(60)` loop. The disconnect grace period is another hand-rolled sleep task. The built-in scheduler would cover both.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a task_id) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/party.py",
+      "line": 21,
+      "explanation": "The provider adds its own TTL cache (`PARTY_CACHE_TTL` and `self.cache`) for party status instead of using MA's cache facilities.",
+      "principle": "MUST route lookups through MA's cache (`mass.cache` / `@use_cache`); providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/web_kiosk/conftest.py",
+      "line": 23,
+      "explanation": "Comments and docstrings point to sources that aren't in this repository: `CLAUDE.local.md`, 'spec 0009' (player.py line 159) and 'issue #44' (party.py). Readers of the server repo can't follow these references.",
+      "principle": "MUST comment only to explain current behavior in a way the reader can follow; describe current code, not external history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
