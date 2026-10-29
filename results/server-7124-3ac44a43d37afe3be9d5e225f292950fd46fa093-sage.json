@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3ac44a43d37afe3be9d5e225f292950fd46fa093",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 2397,
+      "explanation": "`_artist_url` is in the generic artists controller, but it checks for the `\"apple_music\"` provider domain to extract a storefront. This is the same issue already raised in an earlier review comment on this PR, and the code has not changed.",
+      "principle": "A generic controller cannot know about specific provider implementations. Keep provider-specific quirks inside the provider or a shared helper, and do not special-case core controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7124#discussion_r4346641063"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 86,
+      "explanation": "The core artists controller now imports a constant from `music_assistant.providers.musicbrainz.constants`. It also builds MusicBrainz-specific website URLs and user hints itself (`_log_missing_musicbrainz_link`, `_log_ambiguous_musicbrainz_link`). This MusicBrainz knowledge should be owned by the MusicBrainz provider or a shared helper, not by the controller.",
+      "principle": "Keep provider-specific logic inside the provider and shared logic in its controller or a helper module. Do not special-case core controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/musicbrainz/api_client.py",
+      "line": 48,
+      "explanation": "`get_url_data` stacks a `@use_cache` day-long cache on top of a hand-managed second \"settled\" cache entry (get/set/delete) just to vary the cache lifetime by result. This also changes the existing `get_mbid_by_url` linking path: unknown URLs used to be cached for 30 days and are now re-requested every day. A simpler single-cache approach would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works and avoid overengineered code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/musicbrainz/api_client.py",
+      "line": 50,
+      "explanation": "The docstring of the public method `get_url_data` describes its internal two-tier cache lifetimes instead of what a caller gets back.",
+      "principle": "Docstrings should tell the caller what the method does, not explain its internals.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 111,
+      "explanation": "The new `_match_lookups` state uses a four-line comment where one or two lines would do. It is also keyed by `id(item)` and cleaned up with `weakref.finalize`, which is subtle lifecycle machinery for a cache of a few lookups made during one add.",
+      "principle": "Comment only complex blocks, keep comments concise, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
