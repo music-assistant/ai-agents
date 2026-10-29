@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "57abc404cee15b1e5fe8fe7d619909229ff1f0b1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says sonic_similarity now caches its \"Inspired by recently played\" row per user and that FastMCP lists impersonable commands as \"confirm\". The diff changes neither sonic_similarity nor FastMCP, so reviewers are told about work this PR does not contain.",
+      "principle": "MUST keep the PR description short, specific, and in your own words: a few sentences on what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 3109,
+      "explanation": "`_select_provider_id` now skips mappings on down accounts and raises MediaNotFoundError for callers with no user. That changes behavior for internal callers and has nothing to do with impersonation. The PR description doesn't mention it, so it belongs in its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_playlist_migration.py",
+      "line": 382,
+      "explanation": "These existing tests were loosened from `assert_called_once_with` to `assert_called_with` so they pass with the new extra provider lookups. The test no longer catches repeated or unexpected `get_provider` calls. The same loosening is at line 485.",
+      "principle": "Changed tests are a warning sign: when a PR edits an existing test so it passes against new behavior, check whether that hides a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/recommendations/controller.py",
+      "line": 83,
+      "explanation": "The new four-line comment walks through the visibility rules that the condition right below it already expresses. One line would be enough.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior. Long comments where one or two lines would do should be trimmed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
