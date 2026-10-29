@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1cd4fc1c71a8fa66f98b9858a57ae736dbb336b1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/ai_radio.ts",
+      "line": 114,
+      "explanation": "This PR adds the exported helper `normalizeRssFeeds`, which trims URLs, drops empty entries and clamps article counts, but it has no unit tests. The only test change adds `rssFeeds: []` to an existing expectation, so the drop, trim, clamp and default paths are untested. The compile path that writes `rss_feeds` only when the list is non-empty is also untested.",
+      "principle": "New composables and helpers MUST ship with Vitest unit tests that cover edge cases.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/ai-radio/SegmentRow.vue",
+      "line": 159,
+      "explanation": "This PR adds a new editor to the UI: a list of RSS feeds with URL and article-count fields plus add and remove buttons. The PR description has no screenshot or video of the result.",
+      "principle": "Any PR that changes the UI MUST include screenshots or a short video of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/ai-radio/SegmentRow.vue",
+      "line": 403,
+      "explanation": "The 1–20 article-count limit is enforced in three places: the NumberField's `min`/`max`, `updateFeedMaxArticles` and `normalizeRssFeeds`. `updateFeedMaxArticles` repeats the rounding, clamping and default logic that is already in the helper. Keep one check, or reuse the helper, instead of duplicating it.",
+      "principle": "Prefer the simplest solution that works, and reuse existing shared helpers instead of reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
