@@ -7,16 +7,16 @@
       "severity": "problem",
       "file": "music_assistant/providers/dlna/player.py",
       "line": 327,
-      "explanation": "The handler stops playback on any `UpnpActionResponseError` and never checks for the 701 refusal that the comment and PR describe. Any other failed Pause action, or a failed forced Stop fallback, is treated as a refused pause: the player is stopped and the log wrongly says the device refused to pause. Check `err.error_code` for the refusal case and let other errors propagate as before.",
-      "principle": "MUST catch specific, expected exception types — no broad catch that hides real bugs; MUST never silently swallow errors.",
+      "explanation": "The new `except` catches every `UpnpActionResponseError` from the pause path, but the fix is only meant for renderers that refuse Pause with error 701. Any other action error, including one from the forced Stop fallback, now turns into a stop and a misleading \"refused to pause\" log. Check `err.error_code` for the refusal case and let other errors propagate as before.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
       "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
     },
     {
       "severity": "minor",
       "file": "tests/providers/dlna/test_pause_refused.py",
       "line": 14,
-      "explanation": "The private test helpers `_player` and `_device` have multi-line docstrings with `:param:` lists, where a one-line docstring would do.",
-      "principle": "MUST write caller-facing docstrings and keep comments minimal; private-method docstrings should be one line, without parameter lists.",
+      "explanation": "The private test helpers `_player` and `_device` have multi-line docstrings with `:param:` lists. Private helpers should have a one-line docstring.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks (private-method docstrings stay to one line without parameter lists).",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
