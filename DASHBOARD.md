@@ -2,14 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-29T00:45:32Z
+**Run:** 2026-10-29T01:44:44Z
 
-- **Newly needs maintainer attention / SLA:** none. No 🔴/🟡 changes since the previous run; the earlier SLA markers stand. [frontend#3004](https://github.com/music-assistant/frontend/pull/3004) still carries the unanswered question from the reporter on support#6739 (since 2026-10-16).
-- **Auto-approved this run:** none. [server#7293](https://github.com/music-assistant/server/pull/7293) is a single-provider change (ytmusic) but has requested changes.
-- **Feedback posted this run:** [server#7293](https://github.com/music-assistant/server/pull/7293#pullrequestreview-5691560749) (2 requested changes) and [frontend#3075](https://github.com/music-assistant/frontend/pull/3075#pullrequestreview-5691560856) (missing before/after screenshots).
-- **Reviewed:** server#7293 (new, OzGav, YouTube Music podcast progress, `L`) and frontend#3075 (new, OzGav, shared detail section title, `M`). Both almost ready, waiting for the author. server#7209 and server#7170 only had the bot's own review since the previous run, unchanged. New heads on drafts server#7282, #7280 and #7234 (not reviewed).
-- **Reporter replies / 7-day reminders:** none new; no backlog spec edits since the last run.
-- **Failures:** none. GPT and OHF-Sage both returned for both reviewed PRs.
+- **Newly needs maintainer attention / SLA:** none. No PR changed since the previous run (the only updates were Bot-MArley's own reviews on server#7293 and frontend#3075); earlier SLA markers stand.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new.
+- **Failures:** none.
 
 ## Matrix
 
