@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cb2936a6995f7d6147168a1596c76ed53f18b58c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": null,
+      "explanation": "The PR adds two separate features: artist-shelf counts and limits, and seeded random sorting across every library and genre listing. It also changes when the top-tracks fallback fetches artist tracks. These are independent changes and should be reviewed and merged in separate PRs.",
+      "principle": "MUST keep PRs small and single-purpose — one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": null,
+      "explanation": "Each album and singles/EP shelf already fetches its complete type-filtered list (`limit: 0`) before slicing it to 50, so the list length is the total. The extra `artist_albums_count` request is redundant. With the per-type split, a shared source now sends four requests where it used to send one, and the changed test ('requests one list…' → two lists) hides that regression.",
+      "principle": "MUST avoid needless background work — no extra fetch fan-out the UI does not need.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": null,
+      "explanation": "The new `disposed` flag and the per-request `mappingsIdentity`/`requestIsCurrent` checks in `fetchReleases` and `fetchTopTracks` repeat the stale-request guard that `useRowRequests` already applies before storing. The fallback is also triggered from two places (`loadRowData` and the top-tracks loader), which is hard to follow.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": null,
+      "explanation": "`...(random_seed === undefined ? {} : { random_seed })` differs from how every other optional argument is passed (directly, as `undefined`). JSON serialization already drops undefined keys, and `MIN_SERVER_SCHEMA_VERSION` is raised anyway, so the conditional spread adds no value.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
