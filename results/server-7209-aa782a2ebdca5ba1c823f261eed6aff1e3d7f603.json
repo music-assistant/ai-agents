@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "aa782a2ebdca5ba1c823f261eed6aff1e3d7f603",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2145,
+      "explanation": "Pausing through Music Assistant invokes stop after 30 seconds via _watch_pause, so this unconditional clear silently removes the item/chapter timer during an ordinary pause. Preserve the target across automatic paused-stream teardown so resuming still stops at the selected boundary."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 727,
+      "explanation": "Seeking backward on the speaker into an earlier chapter retains the old chapter's stop position because same-item position changes never repin the target. Detect backward chapter-changing seeks and repin them; otherwise playback continues through additional chapters even outside the documented five-second limitation."
+    }
+  ]
+}
