@@ -48,12 +48,16 @@ jobs:
           echo "$ENTRY_B64" | base64 -d > entry.json
           python3 - <<'PY'
           import json, sys
+          from datetime import datetime, timezone
           entry = json.load(open("entry.json"))
           allowed = {"time", "action", "requested_by", "head_sha", "posted", "summary", "still_open"}
           if not isinstance(entry, dict) or set(entry) - allowed:
               sys.exit("::error::entry must be an object with only: " + ", ".join(sorted(allowed)))
           if len(json.dumps(entry)) > 20000:
               sys.exit("::error::entry is too long")
+          # The responder leaves out time; entries replayed from older runs keep theirs
+          entry.setdefault("time", datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+          json.dump(entry, open("entry.json", "w"))
           PY
 
           path="responses/$REPO-$PR.json"
@@ -63,10 +67,11 @@ jobs:
           fi
           # Another record for the same PR can land in between, so re-read and retry
           for attempt in 1 2 3 4 5; do
-            sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=responses" --jq .sha 2>/dev/null || true)
-            if [ -n "$sha" ]; then
-              gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=responses" -H "Accept: application/vnd.github.raw" > current.json
+            # gh prints the error body to stdout on a 404, so go by the exit code, not the output
+            if sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=responses" --jq .sha 2>/dev/null); then
+              gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=responses" -H "Accept: application/vnd.github.raw" > current.json || { sleep $((attempt * 3)); continue; }
             else
+              sha=""
               echo "[]" > current.json
             fi
             python3 -c 'import json; log = json.load(open("current.json")); log.append(json.load(open("entry.json"))); json.dump(log[-20:], open("new.json", "w"), indent=1)'
