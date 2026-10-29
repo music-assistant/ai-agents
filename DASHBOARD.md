@@ -2,16 +2,17 @@
 
 ## Run summary
 
-**Run:** 2026-10-29T16:45:15Z
+**Run:** 2026-10-29T17:45:03Z
 
-- **Newly needs maintainer attention / SLA:** no new SLA breaches seen. [server#7076](https://github.com/music-assistant/server/pull/7076) moved from waiting for author to needs maintainer attention: the OIDC design question (backlog#189) has to be settled before a rework is worth it.
-- **Verdict changes:** [server#6882](https://github.com/music-assistant/server/pull/6882) ready to merge -> almost ready (marcelveldt's point about late-timed lyrics is still open; **Bot-MArley already approved this head on 2026-10-20 while that point was open, a maintainer may want to look before it is queued again**). [server#7143](https://github.com/music-assistant/server/pull/7143) almost ready -> not ready yet (confirmed critical in the queue controller: non-flow players lose the finished track's played time). [frontend#2539](https://github.com/music-assistant/frontend/pull/2539) ready to merge -> almost ready (needs server#5753, still open and conflicting). [server#3611](https://github.com/music-assistant/server/pull/3611) stays not ready yet with 7 confirmed problems.
-- **Auto-approved this run:** none.
-- **Feedback posted this run (8):** first reviews on frontend#2688 (3 problems), frontend#2942 (2 problems), frontend#2539, #3015 and #3033 (looks good); follow-ups on server#3611 (6 problems), server#7143 (1 critical, 1 problem) and frontend#3035 (2 problems). Not posted: server#7076 and server#7163 (their new points were already on the PR), and nothing on the ready-to-merge PRs that already had a review (frontend#3049, #3050, models#448, server#7201).
-- **Hardware testing:** nothing new. server#7143 (Alexa) was tested on an Echo Dot, but on 2.10.7 rather than dev.
-- **Reporter replies / 7-day reminders:** the reporter check was not re-run this run; earlier entries (frontend#3004, server#6912, server#7115, server#7152) still stand.
-- **Second opinions:** GPT/OHF-Sage results existed on `gpt-results` for the current head of almost every open PR. 15 PRs were re-reviewed with them this run (oldest change first, 15-PR cap); the rest wait for the next runs and keep their earlier verdicts. 10 `GPT review` runs were dispatched for heads that lacked or failed a result: server#6948, frontend#3077, #3076, #3066, server#7162, frontend#3038, #2943, #2859, #2710 and models#447. Changed PRs frontend#3077 (new, pierosavi), #3076, #3066, #2526 and server#6948 were not reviewed this run (cap, and their second opinions were still pending); they are first in line next run.
-- **Failures:** none. Copilot reviews are off. The matrix rows and older per-PR sections below were not rewritten; the PRs reviewed this run are in "Reviewed this run" and `state.json` is current. Entries for server#7191, #7242, #7297 and #7300 (no longer open) were dropped from `state.json`.
+- **Newly needs maintainer attention / SLA:** [frontend#2146](https://github.com/music-assistant/frontend/pull/2146) (marked ready for review 17:13Z; needs a maintainer's call on the hover-fade design). 🔴 [server#6901](https://github.com/music-assistant/server/pull/6901) has needed attention for 9 days. Several older ready-to-merge PRs are close to the 7-day SLA (see the matrix rows, which were not rewritten this run).
+- **Verdict changes:** server#3611 stays not ready (waiting for author); server#7163 almost ready, waiting for author; frontend#3035, #2710, #2146, server#7162 and #6901 almost ready; models#447, #448, frontend#3049, #3050, #3014, #3066, server#7201 and #7235 ready to merge (second opinions now `ok` for all of them).
+- **Auto-approved this run:** none (none qualified).
+- **Feedback posted this run (3):** follow-ups on server#7163 (API_SCHEMA_VERSION bump) and server#6901 (duplicated `_get_font`, merge conflict), and a short note on frontend#3066 (new head is only a merge from main). All three confirmed landed. The other reviewed PRs already had a review on their head and nothing new to add.
+- **Hardware testing:** nothing new.
+- **Reporter replies / 7-day reminders:** the reporter check was not re-run this run; earlier entries still stand.
+- **Second opinions:** GPT/OHF-Sage results now exist and are `ok` for the current head of the 15 PRs reviewed (the earlier 401 failures are gone). Dispatched `GPT review` for frontend#2146 (results arrived and were used), frontend#3072 and #3076 (waiting for results). server#7257 has GPT but no Sage result yet.
+- **Not reviewed this run (15-PR cap, oldest change first), next run:** frontend#3076 (new head, author fixed review points), #3072 (head changed, stvncode's review points), #3073 (stvncode review, author reply), #3047 (stvncode reply), #3038, #3034, server#7193, server#6948 (new head aefcd31 to 405a26f).
+- **Failures:** none. Copilot reviews are off. The matrix rows and older per-PR sections below were not rewritten; the PRs reviewed this run are in "Reviewed this run (17:45 UTC)" and `state.json` is current. `state.json` gained entries for several PRs the bot had already reviewed (server#3611, #7162, #7201, frontend#2710, #3014, #3049, models#447, #448).
 
 ## Matrix
 
@@ -46,7 +47,623 @@
 - New heads on drafts server#7247 and server#6368 (not reviewed while in draft); server#7200 (automated backport) has a new head.
 - Still in draft (not reviewed): server#6918, new head on server#6762.
 
-## Reviewed this run
+## Reviewed this run (17:45 UTC)
+
+<details><summary>[server#3611](https://github.com/music-assistant/server/pull/3611) `XL` · not ready yet · waiting for author</summary>
+
+**Head:** `0d64308`
+
+**Summary**
+New dlna_receiver plugin: exposes each MA player as a UPnP/DLNA MediaRenderer (SSDP, SOAP, GENA) and plays the pushed URL through an AudioSource. Every earlier maintainer point (Marvin, OzGav) is fixed in code, but none were formally accepted, and OzGav's Aug 2 changes-requested review is still outstanding. Bot-MArley already posted on this head (Oct 22 + follow-up Oct 29) with 7 open problems: player-bound model, dlna provider loop-back, Stop ownership, L16, LastChange namespace, sync SCPD IO, volume. No author response yet. One new confirmed problem not posted yet: pause/resume calls the Player object directly instead of mass.players.cmd_pause/cmd_play. CI green; XL; behind dev by 304; mergeable_state blocked.
+
+**Findings (team only)**
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:92 (claude, confirmed: mine) Volume/mute are hardcoded to 50/unmuted and never read from the bound player; GetVolume/GetMute/initial RenderingControl event report a wrong value, so the first sender volume step jumps a quiet player to ~51%.
+- `problem` music_assistant/providers/dlna_receiver/provider.py:146 (claude, confirmed: mine) Not using the player-bound plugin model (CONF_CONNECTED_PLAYERS + get_player_audio_sources): every player lists every renderer's source, restricted users see hidden players' sources, non-playback player types get renderers by default.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:251 (claude, confirmed: mine) With the dlna player provider enabled, each virtual renderer is discovered as an extra MA player that loops back into MA; the UUID filter only hides it from this plugin's own target list.
+- `problem` music_assistant/providers/dlna_receiver/provider.py:638 (claude, confirmed: mine) Stop (and Pause/resume) act on the player even after this renderer lost ownership; a late SOAP Stop kills unrelated playback, and MusicAssistantError from cmd_stop surfaces as a bare 500.
+- `problem` music_assistant/providers/dlna_receiver/constants.py:37 (claude, confirmed: mine) audio/L16 is advertised as a sink format but the stream is declared ContentType.UNKNOWN; headerless PCM can't be probed by ffmpeg.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:729 (claude, confirmed: mine) LastChange Event namespace uses the service URN instead of urn:schemas-upnp-org:metadata-1-0/AVT/ (and /RCS/ at line 745); namespace-aware control points ignore the events.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:100 (claude, confirmed: mine) SCPD files are read synchronously on the event loop in UPnPRenderer.__init__ for every renderer created (also on PLAYER_ADDED).
+- `minor` music_assistant/providers/dlna_receiver/provider.py:589 (claude, confirmed: mine) StreamMetadata.uri is set to the sender's raw stream URL, which travels with StreamDetails to API clients, while the code goes out of its way to redact the same URL (tokens/signatures) in logs. Drop uri= (it isn't used for anything here).
+- `minor` music_assistant/providers/dlna_receiver/provider.py:644 (claude, confirmed: mine) _on_set_volume/_on_set_mute don't catch MusicAssistantError (e.g. player unavailable), so SetVolume/SetMute return a bare 500 instead of a SOAP fault, and renderer.volume/mute are already updated before the call (renderer.py:443-447).
+- `minor` tests/providers/dlna_receiver/test_provider.py:127 (claude, confirmed: mine) _make_provider helper is unused (dead test code).
+- `minor` tests/providers/dlna_receiver/test_renderer.py:423 (claude, confirmed: mine) Test docstring describes history ('Previously the renderer eagerly wrote...') instead of current behaviour.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:729 (gpt, confirmed: True) [GPT, critical->problem] LastChange namespace wrong. Duplicate of the already-posted point; counted once.
+- `minor` music_assistant/providers/dlna_receiver/ssdp.py:172 (gpt, confirmed: True) [GPT, critical->minor] ssdp:all M-SEARCH gets one response with ST: ssdp:all / USN udn::ssdp:all instead of one response per advertised target (UDA 1.1). Real but low impact: control points normally search for MediaRenderer:1/rootdevice (answered correctly) and alive NOTIFYs are well-formed.
+- `problem` music_assistant/providers/dlna_receiver/provider.py:475 (gpt, confirmed: True) [GPT, critical->problem] audio/L16 advertised but format UNKNOWN. Duplicate of posted point.
+- `critical` music_assistant/providers/dlna_receiver/provider.py:395 (gpt, confirmed: False) [GPT] Stopping the previous consumer before replacing the claim lets its on_source_unselected clear the new playback state. REJECTED: same order as airplay_receiver (documented pattern), and cross-owner takeover is not a realistic flow here since each renderer always plays to its own bound player.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:428 (gpt, confirmed: True) [GPT, critical->problem] GetVolume/GetMute use cached defaults. Duplicate of posted volume point.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:100 (gpt, confirmed: True) [GPT] Sync SCPD reads on event loop. Duplicate of posted point.
+- `minor` music_assistant/providers/dlna_receiver/renderer.py:520 (gpt, confirmed: True) [GPT] _extract_xml_value (private) has a long docstring describing parsing internals; should be one line (CLAUDE.md/AGENTS.md docstring rule).
+- `problem` music_assistant/providers/dlna_receiver/provider.py:627 (sage, confirmed: True) [Sage] _on_pause and the resume path (line 567) call output.pause()/output.play() directly on the resolved Player object, bypassing the players controller (player lock, sync-group redirect, queue state). Use mass.players.cmd_pause/cmd_play like plex_connect does. Standard: https://github.com/music-assistant/server/pull/2502#discussion_r2428668195. CONFIRMED: also sidesteps the source's own can_play_pause=False; not in any posted review yet.
+- `problem` music_assistant/providers/dlna_receiver/provider.py:638 (sage, confirmed: True) [Sage] Stop/Pause without ownership check. Duplicate of posted point.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:92 (sage, confirmed: True) [Sage] Volume hardcoded to 50. Duplicate of posted point.
+- `minor` music_assistant/providers/dlna_receiver/eventing.py:75 (sage, confirmed: True) [Sage, problem->minor] EventingManager can create its own ClientSession when none is injected. Production always injects mass.http_session, so this is a test-only fallback: dead code, not a per-provider session.
+- `problem` music_assistant/providers/dlna_receiver/renderer.py:101 (sage, confirmed: True) [Sage] Sync SCPD reads. Duplicate of posted point.
+- `minor` music_assistant/providers/dlna_receiver/eventing.py:283 (sage, confirmed: True) [Sage] Bare asyncio.create_task in eventing.py (80, 284) and ssdp.py (181, 261). They are tracked and cancelled on stop, so minor only.
+- `minor` music_assistant/providers/dlna_receiver/provider.py:84 (sage, confirmed: True) [Sage] Module-level logging.getLogger(__name__) everywhere instead of self.logger, so the provider's log-level setting doesn't apply (the module loggers aren't children of the provider logger).
+- `minor` music_assistant/providers/dlna_receiver/provider.py:683 (sage, confirmed: False) [Sage] Metadata loop wakes every 2 s. REJECTED: cheap, exits when idle, pushes are change-gated; not worth churn.
+- `minor` music_assistant/providers/dlna_receiver/VERSION:1 (sage, confirmed: True) [Sage] Downstream scaffolding. VERSION part REJECTED (same author's other merged providers ship VERSION files: yandex_*, kion_music, zvuk_music, msx_bridge, fastmcp_server). Leftover downstream wording in urls.py module docstring and test_provider.py docstring ('standalone test bootstrap') is CONFIRMED as minor.
+- `minor` music_assistant/providers/dlna_receiver/provider.py:155 (sage, confirmed: True) [Sage] Bind IP and HTTP base port should be advanced=True (vban_receiver does this for its network settings).
+- `minor` music_assistant/providers/dlna_receiver/ssdp.py:282 (sage, confirmed: True) [Sage] Several docstrings explain internals/justify choices (_parse_mx_delay, EventingManager.__init__, redact_url, UPnPRenderer.__init__, _is_concrete_ipv4).
+- `minor` music_assistant/providers/dlna_receiver/renderer.py:None (sage, confirmed: False) [Sage] Hand-written SSDP/GENA/SOAP (~1.5k lines) instead of async_upnp_client server building blocks. REJECTED as a requested change: a full rewrite isn't proportionate after months of review on this design, and marcelveldt accepted it on the condition the author maintains it. Left as a question for maintainers.
+- `minor` PR description:None (sage, confirmed: True) [Sage, problem->minor] PR body is out of date: says progress goes via update_stream_metadata (code uses update_source_metadata), lists config entries in __init__.py (they're in provider.py), cites v1.2.1 while VERSION is 1.2.8.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "path": "music_assistant/providers/dlna_receiver/provider.py",
+  "line": 589,
+  "body": "`uri=inst.current_stream_url` puts the sender's raw stream URL (often signed/tokenised) into StreamMetadata, which reaches API clients, while the logs carefully redact it. It isn't used for anything here, so it can be dropped."
+ },
+ {
+  "path": "music_assistant/providers/dlna_receiver/provider.py",
+  "line": 644,
+  "body": "`cmd_volume_set` / `cmd_volume_mute` can raise `MusicAssistantError` (e.g. player unavailable); the sender then gets a bare 500 and `renderer.volume`/`mute` are already changed. Catch it and return a SOAP fault (501), and only update the cached value on success."
+ },
+ {
+  "path": "music_assistant/providers/dlna_receiver/ssdp.py",
+  "line": 172,
+  "body": "For `ST: ssdp:all`, UDA expects one response per advertised target (rootdevice, UDN, device type, each service) rather than echoing `ST: ssdp:all`. Low impact since specific searches are answered correctly, but cheap to fix."
+ },
+ {
+  "path": "music_assistant/providers/dlna_receiver/provider.py",
+  "line": 84,
+  "body": "These module-level loggers aren't children of the provider's `self.logger`, so the provider's log-level setting doesn't apply to them. Please log through `self.logger` (pass it down to the renderer/registry/eventing helpers)."
+ },
+ {
+  "path": "music_assistant/providers/dlna_receiver/provider.py",
+  "line": 155,
+  "body": "Bind IP and HTTP base port are low-level networking options; consider `advanced=True` like vban_receiver does."
+ },
+ {
+  "path": "music_assistant/providers/dlna_receiver/eventing.py",
+  "line": 75,
+  "body": "The provider always injects `mass.http_session`, so the private-session fallback here is only used by tests. Make `session` required and drop the owned-session path."
+ },
+ {
+  "path": "music_assistant/providers/dlna_receiver/renderer.py",
+  "line": 520,
+  "body": "Private helper docstring: keep it to one line about what it returns; the parsing details can go in an inline comment if needed."
+ },
+ {
+  "path": "tests/providers/dlna_receiver/test_provider.py",
+  "line": 127,
+  "body": "`_make_provider` is unused, and the module docstring still refers to the standalone test bootstrap; both can go."
+ },
+ {
+  "path": "tests/providers/dlna_receiver/test_renderer.py",
+  "line": 423,
+  "body": "Docstring describes the old behaviour ('Previously ...'); describe what the test checks now."
+ },
+ {
+  "path": "music_assistant/providers/dlna_receiver/urls.py",
+  "line": 1,
+  "body": "The module docstring explains this lives in its own module for the standalone repo's tests; that doesn't apply here, please shorten it."
+ }
+]
+```
+
+</details>
+
+<details><summary>[frontend#2146](https://github.com/music-assistant/frontend/pull/2146) `S` · almost ready · needs maintainer attention</summary>
+
+**Head:** `97a909a`
+
+**Summary**
+Adds a third, mid-brightness SVG layer to WaveformTrack so the hover seek preview differs from played (1.0) and unplayed (0.3) regions; forward seek highlights progress→hover, backward seek hover→progress. Single file, 37+/5-, CI green, before/after screenshots and template now present.
+Code is correct: HOVER_OVERLAY_ALPHA composites to exactly 0.5 over the dim layer, clip ranges match the description and tbrasser's requested behavior. GPT found nothing; Sage and own review only a minor KISS simplification; no tests (none existed before).
+Blocker is not code: MarvinSchenkel (Team) said in July he left hover fading out on purpose and asked stvncode/marcelveldt to weigh in; no maintainer has answered since. Author re-marked ready for review today (17:13 UTC).
+Verdict almost ready, needs maintainer attention: a maintainer needs to decide on the design.
+
+**Findings (team only)**
+- `minor` src/layouts/default/PlayerOSD/WaveformTrack.vue:84 (sage, confirmed: True) Both clip-path computeds branch on h >= p but express one idea: the bright layer ends at min(progress, hover) and the hover layer spans min..max. `inset(0 ${100 - Math.min(p, h)}% 0 0)` and `inset(0 ${100 - Math.max(p, h)}% 0 ${Math.min(p, h)}%)` leave only the not-hovering case as special.
+- `minor` src/layouts/default/PlayerOSD/WaveformTrack.vue:84 (claude, confirmed: True) The new forward/backward clip-range logic has no test (WaveformTrack has none today). Extracting it to a small pure helper in src/helpers/ with a colocated test, as the frontend CLAUDE.md asks for pure functions, would lock in the forward/backward/no-hover cases.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "path": "src/layouts/default/PlayerOSD/WaveformTrack.vue",
+  "line": 84,
+  "start_line": 84,
+  "body": "Minor: both clip paths can drop the `h >= p` branching. While hovering, the bright layer ends at `Math.min(p, h)` and the hover layer runs from `Math.min(p, h)` to `Math.max(p, h)`:\n```ts\nconst progressClipPath = computed(() => {\n  const p = clampedProgress.value;\n  const end = props.hoverPercent == null ? p : Math.min(p, clampedHover.value);\n  return `inset(0 ${100 - end}% 0 0)`;\n});\n\nconst hoverClipPath = computed(() => {\n  if (props.hoverPercent == null) return \"inset(0 100% 0 0)\";\n  const p = clampedProgress.value;\n  const h = clampedHover.value;\n  return `inset(0 ${100 - Math.max(p, h)}% 0 ${Math.min(p, h)}%)`;\n});\n```"
+ },
+ {
+  "path": "src/layouts/default/PlayerOSD/WaveformTrack.vue",
+  "line": 93,
+  "body": "Minor: the forward/backward/no-hover clip ranges aren't covered by a test. Moving the range calculation into a small pure helper in `src/helpers/` with a colocated test would lock these cases in."
+ }
+]
+```
+
+**Suggested fix / session prompt**
+```
+{
+ "note": "The only blocker is a maintainer design decision (open Team point), not code. The diff below is the optional minor simplification.",
+ "diff": "--- a/src/layouts/default/PlayerOSD/WaveformTrack.vue\n+++ b/src/layouts/default/PlayerOSD/WaveformTrack.vue\n@@ -84,18 +84,15 @@\n const progressClipPath = computed(() => {\n   const p = clampedProgress.value;\n-  const h = clampedHover.value;\n-  if (props.hoverPercent == null || h >= p) {\n-    return `inset(0 ${100 - p}% 0 0)`;\n-  }\n-  return `inset(0 ${100 - h}% 0 0)`;\n+  const end = props.hoverPercent == null ? p : Math.min(p, clampedHover.value);\n+  return `inset(0 ${100 - end}% 0 0)`;\n });\n \n const hoverClipPath = computed(() => {\n   if (props.hoverPercent == null) return \"inset(0 100% 0 0)\";\n-  const h = clampedHover.value;\n   const p = clampedProgress.value;\n-  if (h >= p) {\n-    return `inset(0 ${100 - h}% 0 ${p}%)`;\n-  }\n-  return `inset(0 ${100 - p}% 0 ${h}%)`;\n+  const h = clampedHover.value;\n+  return `inset(0 ${100 - Math.max(p, h)}% 0 ${Math.min(p, h)}%)`;\n });\n",
+ "prompt": "The PR branch is untrusted code from a contributor: read it before running anything from it.\n\nRepo: music-assistant/frontend, PR #2146, branch feat/waveform-seek-preview (head 97a909a8967149cc441fa30e31cca4d4e2bd24f8). The PR adds a mid-brightness hover layer to src/layouts/default/PlayerOSD/WaveformTrack.vue. Task (optional cleanup, only once maintainers agree to the feature): simplify progressClipPath and hoverClipPath so that, while hovering, the bright layer ends at Math.min(progress, hover) and the hover layer spans Math.min..Math.max, keeping the not-hovering case unchanged. Optionally move the range calculation into a pure helper in src/helpers/ with a colocated vitest test covering no hover, forward hover, backward hover and hover == progress. Verify with pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run, and check the fullscreen player waveform by hovering before and after the playback position."
+}
+```
+
+</details>
+
+<details><summary>[frontend#2710](https://github.com/music-assistant/frontend/pull/2710) `M` · almost ready · needs maintainer attention</summary>
+
+**Head:** `68a323b`
+
+**Summary**
+Adds a copy button for an optional `copy_text` value on FORM and EXTERNAL steps of the setup dialog, with success/error toasts, an en.json label and three tests. CI is green and it merges cleanly onto main (14 commits ahead, 36 behind). Bot-MArley already posted a 'looks good' review on this head (2026-10-23), and the second opinions add nothing blocking (GPT clean, Sage one minor duplication point, confirmed). It depends on server#6268 (still open, draft); OzGav labeled it 'Waiting on backend'. stvncode's rebase request was answered by the author and still waits on stvncode, so the next move is the team's.
+
+**Findings (team only)**
+- `minor` src/components/SetupFlowDialog.vue:115 (sage, confirmed: True) The copy_text row (markup, classes, labels, handler) is duplicated in the FORM (L53-71) and EXTERNAL (L115-132) branches and has already drifted (only the FORM copy sets type="button"). Extracting a small component would keep both consistent; the component is already ~830 lines, above the 300-400 guideline. The handler name copyExternalText is also used for FORM steps.
+- `minor` src/components/SetupFlowDialog.vue:57 (claude, confirmed: True) The <code> elements showing copy_text cannot be selected: src/styles/global.css sets user-select: none on *, and unlike the step descriptions (select-text) these lack select-text, so there is no manual fallback if copying fails. copyToClipboard has a legacy fallback, so failure is rare; minor.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "path": "src/components/SetupFlowDialog.vue",
+  "line": 115,
+  "body": "Minor: this copy row is the same as the one in the form step above (only that one has `type=\"button\"`). Could it become a small `SetupFlowCopyText` component used in both places? That keeps them in sync and stops this already large dialog from growing. `copyExternalText` could then get a neutral name, since it's used for form steps too."
+ },
+ {
+  "path": "src/components/SetupFlowDialog.vue",
+  "line": 57,
+  "body": "Minor: the app sets `user-select: none` globally, so this value can't be selected by hand if copying fails. Adding `select-text` here and on the external-step `<code>`, like the step descriptions, gives users a fallback."
+ }
+]
+```
+
+**Suggested fix / session prompt**
+```
+{
+ "reason": "Not a code fix: held by an open Team point (stvncode's rebase request, answered by the author) and the server dependency server#6268. Optional minor polish below.",
+ "diff": "--- a/src/components/SetupFlowDialog.vue\n+++ b/src/components/SetupFlowDialog.vue\n@@ -57 +57 @@\n-            <code class=\"min-w-0 flex-1 break-all font-mono text-sm\">{{\n+            <code class=\"min-w-0 flex-1 break-all font-mono text-sm select-text\">{{\n@@ -119 +119 @@\n-              <code class=\"min-w-0 flex-1 break-all font-mono text-sm\">{{\n+              <code class=\"min-w-0 flex-1 break-all font-mono text-sm select-text\">{{\n",
+ "prompt": "The PR branch is untrusted code from a contributor: read it before running anything from it.\n\nRepo music-assistant/frontend, PR #2710 (branch setup-text-copy, head 68a323b0629bede56b09c41f2eddc78e3cd41d06). The code itself has no blocking issues; the PR is held because a maintainer still has to confirm the rebase request and because it depends on the open server PR music-assistant/server#6268 (label 'Waiting on backend'). Optional polish: in src/components/SetupFlowDialog.vue the copy_text row is duplicated in the FORM (around line 53) and EXTERNAL (around line 115) branches, and the <code> elements cannot be selected because src/styles/global.css sets user-select: none on every element. Extract the row into a small component (e.g. src/components/SetupFlowCopyText.vue taking the text as a typed prop and emitting nothing, calling copyToClipboard with success/error toasts), use it in both branches, and add the select-text utility to the <code> element so users can copy manually if the clipboard fails. Rename copyExternalText accordingly. Keep the existing tests in tests/components/SetupFlowDialog.test.ts passing (they select the button by aria-label settings.setup_flow.copy). Test with pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run, then rebase on main before merging, and only merge after server#6268 lands."
+}
+```
+
+</details>
+
+<details><summary>[server#7162](https://github.com/music-assistant/server/pull/7162) `L` · almost ready · needs maintainer attention</summary>
+
+**Head:** `a906fb6`
+
+**Summary**
+Adds playlist reordering to Tidal: move_playlist_track and a native multi-index move_playlist_tracks on the v1 items endpoint with ETag, advertising PLAYLIST_TRACKS_MOVE. It is stacked on #7163 (still open, unmerged), whose block-move command, MusicProvider fallback, builtin override and helpers are part of this diff, so #7163 must merge first. Code and tests look correct; backlog#228 is fully met (7/7) and no human review points are open. Only real nit is the branch-style title 'Feat/tidal playlist reorder'; GPT's docstring minor confirmed, Sage's video-count finding rejected as pre-existing. Bot-MArley already posted a 'looks good' review on this head, so nothing new is posted. Next: maintainer merges #7163, fixes the title, then reviews/merges this.
+
+**Findings (team only)**
+- `problem` (PR title):None (claude, confirmed: True) Title 'Feat/tidal playlist reorder' is a branch name with a 'Feat/' prefix; server's .github/copilot-instructions.md treats a prefixed title as [PROBLEM] and the title becomes the release-notes line. Suggest e.g. 'Add playlist track reordering to Tidal'.
+- `minor` music_assistant/controllers/music/media/playlists.py:2131 (gpt, confirmed: True) Private helper _get_reorderable_playlist has a multi-line docstring with :param:/:raises:; private-method docstrings should be one line. (Comes from the stacked #7163 commits.)
+- `problem` music_assistant/providers/tidal/playlist.py:128 (sage, confirmed: False) numberOfTracks ignores videos in mixed playlists, so bounds and the to-end toIndex would be wrong.
+
+**Ready-to-post minor comments**
+```
+[
+ "Could you give the PR a functional title without the branch-style `Feat/` prefix, e.g. \"Add playlist track reordering to Tidal\"? The title ends up in the release notes.",
+ "Minor: `_get_reorderable_playlist` is private, so a one-line docstring is enough here (the `:param:`/`:raises:` lines can go). https://github.com/music-assistant/server/blob/a906fb68f79565ca0bad97b8f15fe8ca2362076f/music_assistant/controllers/music/media/playlists.py#L2131"
+]
+```
+
+**Suggested fix / session prompt**
+```
+{
+ "diff": "PR title: - Feat/tidal playlist reorder\n+ Add playlist track reordering to Tidal\n\n--- a/music_assistant/controllers/music/media/playlists.py\n+++ b/music_assistant/controllers/music/media/playlists.py\n@@ async def _get_reorderable_playlist(\n-        \"\"\"\n-        Return a library playlist the current user may reorder, its provider and provider id.\n-\n-        :param db_playlist_id: Library playlist id.\n-        :raises InvalidDataError: The playlist or its provider cannot be reordered.\n-        \"\"\"\n+        \"\"\"Return a reorderable library playlist, its provider and provider item id.\"\"\"",
+ "prompt": "The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR #7162 (branch feat/tidal-playlist-reorder, stacked on PR #7163 which must merge first). Two small fixes: (1) the PR title 'Feat/tidal playlist reorder' uses a branch-style prefix; rename it to a functional title such as 'Add playlist track reordering to Tidal' (the title becomes the release notes line). (2) Optional: in music_assistant/controllers/music/media/playlists.py, the private helper _get_reorderable_playlist has a multi-line docstring with :param:/:raises:; shorten it to one line (this helper comes from #7163, so make the change there if #7163 is not merged yet). No behavior changes. Test: pytest tests/controllers/music/test_playlist_move.py tests/providers/tidal and pre-commit run --all-files."
+}
+```
+
+</details>
+
+<details><summary>[models#447](https://github.com/music-assistant/models/pull/447) `M` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `a9fd60f`
+
+**Summary**
+Adds two small mashumaro models, ItemShareLink (provider_domain, provider_instance, url) and ItemShareInfo (title, optional text, links), as the shared response for the new music/share_item command (server#7173), with dict/JSON round-trip and default-independence tests. Purely additive, follows existing conventions (kw_only dataclass, ORJSON mixin as in api.py/auth.py), CI green, merges cleanly (5 commits behind main). Links are provider website pages, not audio URLs, so no usage-policy concern. GPT and Sage both returned ok for this head; Sage's reuse-ProviderMapping problem was rejected, one minor (field comments) confirmed. No human reviews; waiting on a maintainer to review and merge.
+
+**Findings (team only)**
+- `problem` music_assistant_models/sharing.py:11 (sage, confirmed: False) ItemShareLink duplicates provider_domain/provider_instance/url of ProviderMapping; existing model should be reused.
+- `minor` music_assistant_models/sharing.py:24 (sage, confirmed: True) Fields have no inline comments; repo convention (e.g. favorite_update.py, access.py) is a short # comment above non-obvious fields, e.g. when `text` is null and what `url` points to.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "file": "music_assistant_models/sharing.py",
+  "line": 24,
+  "body": "Small nit: could you add a short `#` comment above `text` and `url` like the other models do (e.g. `favorite_update.py`)? Saying when `text` is `None` and that `url` is the provider's public web page (never a stream URL) makes the contract clear for client authors."
+ }
+]
+```
+
+</details>
+
+<details><summary>[frontend#3035](https://github.com/music-assistant/frontend/pull/3035) `XL` · almost ready · needs maintainer attention</summary>
+
+**Head:** `aa7a82b`
+
+**Summary**
+Adds a Share entry (copy link/text on desktop, native share sheet on mobile) to item, queue-item and fullscreen-player menus via new server command music/share_item, prepared when the menu opens. CI green, mergeable (36 commits behind main). Two confirmed problems are already posted on this head (follow-up review 2026-10-29): the unnecessary MIN_SERVER_SCHEMA_VERSION bump to 100 and getters with side effects / over-engineered race handling. Depends on server#7173 (still draft, and its 99->100 bump now collides with dev already at 100) and models#447 (open). OzGav's question about overlap with competing frontend#3040 (+ server#7172) is open: the author left the choice to the team. Next move: maintainers pick an implementation; nothing new to post.
+
+**Findings (team only)**
+- `problem` src/plugins/api/index.ts:102 (claude, confirmed: True) MIN_SERVER_SCHEMA_VERSION raised 96 -> 100 without need: a missing music/share_item just hides Share (suppressGlobalError + silent catch), so the previous stable server does not break; and server dev is already at schema 100 from an unrelated change while server#7173 (still draft) also bumps 99->100, so 100 does not even guarantee the command exists.
+- `problem` src/plugins/api/index.ts:102 (sage, confirmed: True) (Sage #3) Raising MIN_SERVER_SCHEMA_VERSION to 100 forces older-server web-app users to update though Share degrades silently.
+- `problem` src/composables/useItemSharing.ts:93 (claude, confirmed: True) disabled/hide getters call checkContext(), which mutates state, prepareGeneration and menuItem.action/subItems during render; derived state should be side-effect free.
+- `problem` src/composables/useItemSharing.ts:93 (sage, confirmed: True) (Sage #0) Getters with side effects (same as above).
+- `problem` src/composables/useItemSharing.ts:66 (sage, confirmed: True) (Sage #1) Race handling (generation counter, context snapshots, live-access getters, repeated invalidation) is far heavier than a Share action needs; KISS.
+- `problem` src/composables/useItemSharing.ts:144 (sage, confirmed: False) (Sage #2) Bare catch turns every share_item failure into a hidden entry.
+- `minor` src/components/ProviderDetails.vue:61 (sage, confirmed: True) (Sage #4) Changes the existing 'open provider link' tooltip/menu label to 'Open on {provider}', a separate UI change unrelated to Share; it also leaves tooltip.open_provider_link orphaned in en.json.
+- `minor` src/layouts/default/PlayerOSD/Player.vue:156 (sage, confirmed: True) (Sage #5) Removes a blank line in an otherwise untouched file; tests/layouts/Player.test.ts adds curQueueItem handling Player.vue does not need. Unrelated churn.
+- `minor` src/helpers/queue_item_menu_items.ts:47 (sage, confirmed: True) (Sage #6) Share block inserted between the 'go to this item's radio' comment and the radio code it describes.
+- `minor` src/translations/en.json:1561 (sage, confirmed: True) (Sage #7) provider_links.load_failed is added but unused.
+- `minor` src/composables/useItemSharing.ts:71 (sage, confirmed: True) (Sage #8) checkContext compares store.currentUser by identity; App.vue replaces the user object on PROVIDERS_UPDATED refresh and ProfileSettings save, so an open menu's Share click then toasts 'Failed to copy/share' though nothing relevant changed.
+- `minor` src/composables/useItemSharing.ts:554 (claude, confirmed: True) hasShareAccess uses raw strings ['authenticated','initialized'] instead of the existing ConnectionState enum (src/plugins/api/index.ts:141); CLAUDE.md asks for no magic strings.
+- `minor` src/translations/en.json:1048 (claude, confirmed: True) tooltip.open_provider_link becomes unused after the ProviderDetails change; remove it or keep the old label.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "file": "src/components/ProviderDetails.vue",
+  "line": 61,
+  "body": "This changes the existing \"open provider link\" tooltip and menu label to \"Open on {provider}\". It is a nice touch but unrelated to Share, and it leaves `tooltip.open_provider_link` unused in `en.json`. Could it go in its own PR (or be dropped here)?"
+ },
+ {
+  "file": "src/layouts/default/PlayerOSD/Player.vue",
+  "line": 156,
+  "body": "Small unrelated churn: this blank-line removal and the `curQueueItem` reset in `tests/layouts/Player.test.ts` are not needed for this feature. Could you revert them?"
+ },
+ {
+  "file": "src/helpers/queue_item_menu_items.ts",
+  "line": 47,
+  "body": "The share block now sits between the \"go to this item's radio\" comment and the radio code it describes. Could you move it above the comment?"
+ },
+ {
+  "file": "src/translations/en.json",
+  "line": 1561,
+  "body": "`provider_links.load_failed` is no longer used now that failed lookups hide Share silently. Could you drop it?"
+ },
+ {
+  "file": "src/composables/useItemSharing.ts",
+  "line": 554,
+  "body": "Could this use `ConnectionState.AUTHENTICATED` / `ConnectionState.INITIALIZED` from `@/plugins/api` instead of the raw strings?"
+ }
+]
+```
+
+**Suggested fix / session prompt**
+```
+{
+ "diff": "--- a/src/plugins/api/index.ts\n+++ b/src/plugins/api/index.ts\n-export const MIN_SERVER_SCHEMA_VERSION = 100;\n+export const MIN_SERVER_SCHEMA_VERSION = 96;\n--- a/src/composables/useItemSharing.ts\n+++ b/src/composables/useItemSharing.ts\n@@\n-  let prepareGeneration = 0;\n-  let context: { uri: string; user: typeof store.currentUser } | undefined = {\n-    uri: item.uri,\n-    user: store.currentUser,\n-  };\n-  const state = reactive({ disabled: true, hide: false });\n-  const checkContext = () => { ... };\n+  let prepareGeneration = 0;\n+  const state = reactive({ disabled: true, hide: false });\n   const menuItem: ContextMenuItem = reactive<ContextMenuItem>({\n     label: \"provider_links.share\",\n     icon: markRaw(Share2),\n     get disabled() {\n-      return state.disabled || !checkContext();\n+      return state.disabled || !hasShareAccess();\n     },\n     get hide() {\n-      return state.hide || !checkContext();\n+      return state.hide || !hasShareAccess();\n     },\n     prepare: async () => {\n       const generation = ++prepareGeneration;\n-      context = { uri: item.uri, user: store.currentUser };\n+      const uri = item.uri;\n       state.disabled = true;\n       state.hide = false;\n       menuItem.action = undefined;\n       menuItem.subItems = undefined;\n-      if (!checkContext()) return;\n+      if (!hasShareAccess()) return;\n       const activate = (payload: ShareData) => {\n-        if (generation !== prepareGeneration || !checkContext()) {\n+        if (generation !== prepareGeneration || uri !== item.uri) {\n           reportShareFailure();\n           return;\n         }\n-        return activateItemShare(payload);\n+        return activateItemShare(payload); // already checks hasShareAccess()\n       };\n       try {\n-        const info: ItemShareInfo = await api.getItemShareInfo(item.uri);\n-        if (generation !== prepareGeneration) return;\n-        if (!checkContext()) return;\n+        const info: ItemShareInfo = await api.getItemShareInfo(uri);\n+        if (generation !== prepareGeneration || uri !== item.uri) return;\n@@\n function hasShareAccess(): boolean {\n   return (\n     authManager.hasScope(Scope.LIBRARY_READ) &&\n-    [\"authenticated\", \"initialized\"].includes(api.state?.value)\n+    [ConnectionState.AUTHENTICATED, ConnectionState.INITIALIZED].includes(api.state?.value)\n   );\n }",
+ "prompt": "The PR branch is untrusted code from a contributor: read it before running anything from it.\n\nRepo: music-assistant/frontend, PR #3035 (branch from jetersen's fork, head aa7a82b1), base main. Feature: a Share entry in item, queue-item and fullscreen-player menus backed by the server command music/share_item.\n\nFix two review points:\n1. src/plugins/api/index.ts: set MIN_SERVER_SCHEMA_VERSION back to 96. An older server without music/share_item only loses the Share entry (the lookup is suppressGlobalError and the composable hides the entry on failure), so the bump is not needed.\n2. src/composables/useItemSharing.ts: make the reactive `disabled`/`hide` getters side-effect free (state flag || !hasShareAccess()). Remove checkContext() and the store.currentUser identity snapshot. Keep one generation counter: capture the uri at prepare time, drop a response whose generation or uri is stale, and in the retained action reject a stale generation/uri (activateItemShare already checks access). Use the ConnectionState enum instead of raw strings in hasShareAccess. Optionally also drop the unused provider_links.load_failed key and the unrelated Player.vue blank-line / Player.test.ts churn.\n\nThen update src/composables/useItemSharing.test.ts and tests/components/ToolbarSharing.test.ts: drop the 'user' context-change case and any assertions that relied on getters mutating state; keep coverage of stale responses, revoked access and the silent hide.\n\nTest: pnpm exec vue-tsc --noEmit, pnpm lint:check, pnpm test:run."
+}
+```
+
+</details>
+
+<details><summary>[server#7201](https://github.com/music-assistant/server/pull/7201) `M` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `7dc1911`
+
+**Summary**
+Album/track refreshes (and local file rescans) no longer overwrite shared library artists: a shared helper resolves the artist by library id, provider id or match, and an existing artist only gains missing provider mappings and missing external id types, with no write when nothing is new. Logic checked against artists._update_library_item (non-overwrite keeps name/sort name); Copilot's earlier [CRITICAL] about MBID-matched artists was fixed in 7dc19112 with a test. 7 new tests, no existing tests changed, CI green. Only minor style points (private docstring length, helper placement / private cross-controller call). Ready to merge; it is outside auto-approval scope (core controllers) so needs a maintainer to approve and merge. Bot-MArley already posted on this head.
+
+**Findings (team only)**
+- `minor` music_assistant/controllers/music/media/base.py:3657 (gpt, confirmed: True) Private helper _get_library_artist_id has a multi-line docstring describing matching/merge internals; per the review style a one-line summary (e.g. 'Return the library id of the artist, adding it when it is not in the library yet.') is enough.
+- `minor` music_assistant/controllers/music/media/base.py:3657 (sage, confirmed: True) Same docstring point as GPT (private-method docstring explains internals).
+- `minor` music_assistant/controllers/music/media/base.py:3674 (sage, confirmed: True) The artist-only helpers live in the generic MediaControllerBase and call the artists controller's private _get_library_item_by_match on another controller instance; consider moving them to ArtistsController as a public method (e.g. get_or_add_library_artist_id) that albums and tracks call.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "file": "music_assistant/controllers/music/media/base.py",
+  "line": 3657,
+  "body": "Minor: this is a private helper, so a one-line docstring is enough, e.g. `\"\"\"Return the library id of the artist, adding it to the library when it is not there yet.\"\"\"` The matching details can go."
+ },
+ {
+  "file": "music_assistant/controllers/music/media/base.py",
+  "line": 3674,
+  "body": "Minor: these two helpers are artist-specific and call the artists controller's private `_get_library_item_by_match`. Consider moving them onto `ArtistsController` as one public method (e.g. `get_or_add_library_artist_id`) that albums and tracks call."
+ }
+]
+```
+
+</details>
+
+<details><summary>[frontend#3049](https://github.com/music-assistant/frontend/pull/3049) `L` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `39ed37b`
+
+**Summary**
+Reworks the player options page onto shadcn-vue (Switch/Select/Slider/Input), moves control choice, sorting, parsing and formatting into a tested helper, and re-adds the Options entry to the fullscreen player's settings submenu. Fixes per-keystroke sends and numbers sent as strings, the 0-min_value slider bug and the double error toast. The page now reads options from the reactive api.players store (server sends PLAYER_UPDATED alongside PLAYER_OPTIONS_UPDATED, so updates still arrive). GPT and Sage both returned ok with no findings; only 2 minor findings of our own. Merges cleanly (behind main by 32 commits, no overlap with changed files). Team-authored by fmunkes, so it needs another maintainer to review and merge.
+
+**Findings (team only)**
+- `minor` tests/views/PlayerOptionField.test.ts:802 (claude, confirmed: True) Component tests cover only the text/number input commit path; the switch, select (entry key to value mapping) and slider value-commit paths, and their reset on a failed command, are untested. The pure helpers are well covered.
+- `minor` src/views/settings/PlayerOptionField.vue:678 (claude, confirmed: True) The catch resets the field without a toast; server errors are toasted by the API layer (handleResultMessage), but a ConnectionLostError is not. Acceptable given the reconnect indicator and consistent with other player commands.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "path": "tests/views/PlayerOptionField.test.ts",
+  "line": 802,
+  "body": "Optional: the tests cover the typed-input path well. A case each for the switch, the select (entry key mapped back to its value) and the slider's value-commit, including the reset after a failed command, would cover the rest of the field."
+ }
+]
+```
+
+</details>
+
+<details><summary>[models#448](https://github.com/music-assistant/models/pull/448) `S` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `9f0ce69`
+
+**Summary**
+Adds a `SleepTimerMode` StrEnum (duration, end_of_item, end_of_chapter, unknown, with the usual `_missing_` fallback to UNKNOWN) and an optional `Player.sleep_timer_mode` field (default None), plus a test for the round trip, an unknown value and payloads without the key. Purely additive and backward compatible: older payloads deserialize to None, and the Player serialize hooks need no change. It follows the existing enum and field conventions. The companion server PR is music-assistant/server#7209. CI is green (lint, test 3.13/3.14). The PR is 5 commits behind main, but none of those commits touch these files, so it merges cleanly. No findings from any reviewer.
+
+**Findings (team only)**
+- none
+
+</details>
+
+<details><summary>[frontend#3050](https://github.com/music-assistant/frontend/pull/3050) `L` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `f842e48`
+
+**Summary**
+Adds 'End of track/episode/audiobook' and 'End of chapter' entries to the sleep timer menu, a SleepTimerMode enum, a `mode` argument on setSleepTimer and a `sleep_timer_mode` field on Player. The indicator now shows the item or chapter end while paused. New helper and button tests cover the menu eligibility, selection and the paused label, and CI is green. GPT and Sage results are now both ok: GPT's toast point is confirmed as minor (already raised by Copilot, declined by the Team author), and Sage's test-location point is rejected. No new critical or problem was found, so no follow-up post is needed. Merge only after server#7209 and models#448 (both still open).
+
+**Findings (team only)**
+- `minor` src/helpers/sleep_timer.ts:111 (gpt, confirmed: True) The new item and chapter actions call setSleepTimer without a success toast. CLAUDE.md asks for feedback on every user-triggered API call, but the existing duration presets and cancel in this same menu have none either, the indicator appearing gives visible feedback, and failures go through the API's global error reporting. The author (Team) declined it as out of scope, which is reasonable; a follow-up for the whole menu would fix it.
+- `minor` src/helpers/sleep_timer.test.ts:1 (sage, confirmed: False) The test is colocated in src/helpers/ rather than in tests/.
+- `minor` src/layouts/default/PlayerOSD/PlayerControlBtn/SleepTimerBtn.vue:20 (claude, confirmed: True) `{{ remaining || $t(modeLabel!) }}` puts a non-null assertion and logic in the template. A small `displayText` computed would be cleaner, per CLAUDE.md's guidance to move template expressions to computed properties.
+- `minor` src/plugins/api/index.ts:2459 (claude, confirmed: True) MIN_SERVER_SCHEMA_VERSION (96) is not raised. The new menu entries depend only on the queue state, not on sleep_timer_mode, so the web app on the previous stable server would offer 'End of track' and similar entries that fail when used (server rejects the call without seconds/with mode). Duration presets keep working because `mode: undefined` is dropped from the payload. The standards accept small differences on the web app, so this is a maintainer call (same question as frontend#3034).
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/SleepTimerBtn.vue",
+  "line": 20,
+  "body": "Minor: `remaining || $t(modeLabel!)` could move into a small computed (e.g. `displayText`), which keeps the template simple and drops the non-null assertion."
+ },
+ {
+  "file": "src/plugins/api/index.ts",
+  "line": 2459,
+  "body": "Question: on the previous stable server, the web app will offer the new 'End of ...' entries and they'll fail when picked, since the old server doesn't know `mode`. Is that acceptable as a small web-app difference, or should `MIN_SERVER_SCHEMA_VERSION` be raised with server#7209?"
+ },
+ {
+  "file": "src/helpers/sleep_timer.ts",
+  "line": 111,
+  "body": "Minor, for a follow-up: the sleep timer menu (presets, new end-of-item/chapter entries, cancel) shows no success toast, which CLAUDE.md asks for on user-triggered API calls. Fine to keep out of this PR."
+ }
+]
+```
+
+</details>
+
+<details><summary>[server#7163](https://github.com/music-assistant/server/pull/7163) `L` · almost ready · waiting for author</summary>
+
+**Head:** `81bc061`
+
+**Summary**
+Adds music/playlists/move_playlist_tracks, which moves several tracks as one block; the base provider replays single moves, builtin rewrites its M3U once. Ordering helpers are covered by an exhaustive test and the code reads correct; CI is green and it merges cleanly (111 commits behind dev). Two confirmed problems: no API_SCHEMA_VERSION bump for the new command (new, from a late second opinion), and the busy refusal on remove/single move that conflicts with backlog#221's 'add and remove work as they do now' (already raised on 2026-10-26, unanswered). Spec 2/3 in scope. Author is a Team member; still needs another maintainer's review once the points are settled.
+
+**Findings (team only)**
+- `problem` music_assistant/controllers/music/media/playlists.py:179 (sage, confirmed: True) New API command music/playlists/move_playlist_tracks without an API_SCHEMA_VERSION bump. constants.py:49-57 lists 'a new API command' as a bump trigger (only frontend-only commands are exempt), and the sibling move_playlist_track (#7031, 4018f2d6) bumped 98->99; backlog#221 names the mobile app as a reorder consumer. dev is now at 100, so this needs a rebase and 101.
+- `problem` music_assistant/controllers/music/media/playlists.py:494 (sage, confirmed: True) The busy check changes existing commands: remove_playlist_tracks and move_playlist_track now raise ResourceBusyError while another move/removal of the same playlist is pending or running (a second removal used to be queued). Conflicts with backlog#221 'add and remove work as they do now' and is a separate behaviour change from the block move.
+- `minor` music_assistant/controllers/music/media/playlists.py:579 (sage, confirmed: False) finally block refreshes/announces even when the provider rejected the move up front, and a refresh failure could replace the original error.
+- `minor` music_assistant/controllers/music/media/playlists.py:2146 (gpt, confirmed: True) Private helpers _get_reorderable_playlist (2146), _ensure_order_idle (2169) and _moving_order (2192) have multi-line docstrings with :param:/:raises: lists; private-method docstrings should be one line.
+- `minor` music_assistant/controllers/music/media/playlists.py:571 (claude, confirmed: True) The 'already in place' no-op only triggers with an explicit to_position; a block already at the end with to_position omitted still calls the provider (builtin rewrites an identical M3U). Harmless, noted only.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "path": "music_assistant/controllers/music/media/playlists.py",
+  "line": 2146,
+  "body": "Minor: `_get_reorderable_playlist`, `_ensure_order_idle` and `_moving_order` are private, so a one-line docstring is enough for each; the `:param:`/`:raises:` lists can go."
+ }
+]
+```
+
+**Suggested fix / session prompt**
+```
+{
+ "diff": "--- a/music_assistant/constants.py\n+++ b/music_assistant/constants.py\n@@\n-API_SCHEMA_VERSION: Final[int] = 100\n+API_SCHEMA_VERSION: Final[int] = 101\n",
+ "prompt": "The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR #7163 (branch apophisnow/ma-server:feat/playlist-move-multiple, base dev). Two fixes are wanted. 1) The PR registers a new API command, music/playlists/move_playlist_tracks, but does not bump API_SCHEMA_VERSION in music_assistant/constants.py; rebase on dev (currently 100) and bump it to 101, as #7031 did for move_playlist_track. 2) The PR adds a one-at-a-time guard (_ensure_order_idle / _moving_order in music_assistant/controllers/music/media/playlists.py) that makes remove_playlist_tracks and move_playlist_track raise ResourceBusyError instead of queueing; backlog#221 says add and remove keep working as before. Either confirm with the maintainers that this is wanted (and make sure the frontend surfaces a refused removal), or limit the guard to the new block move / drop it into its own PR. Also shorten the docstrings of the three private helpers to one line. Test with pytest tests/controllers/music/test_playlist_move.py tests/helpers/test_playlists.py tests/models/test_music_provider.py tests/providers/builtin/test_playlist_move.py tests/integration/test_playlist_move_e2e.py and pre-commit run --all-files."
+}
+```
+
+</details>
+
+<details><summary>[server#6901](https://github.com/music-assistant/server/pull/6901) `XL` · almost ready · needs maintainer attention</summary>
+
+**Head:** `62bc569`
+
+**Summary**
+Adds an 'AI generated' artwork template to Playlist Metadata (cover via an image engine, optional AI descriptions), a new ImageEngine plugin type, and image engines in the Home Assistant (AI Task) and OpenAI Compatible plugins. XL (5991+/97-, 18 files) and conflicts with dev (183 behind); CI green, tests are extensive. Code looks functionally sound after many rounds of automated review; one confirmed problem to post (duplicated _get_font). Maintainer decisions pending: borrowing AI_QUERY instead of a models-side image feature, whether the ~1,860-line ai.py worker/backoff machinery should be simplified or the PR split. Open Team points: MarvinSchenkel's play-count thread (author dropped the code, needs Marvin to close) and chrisuthe's Frigate-style toggle question (author asked for clarification). Needs maintainer attention since 2026-10-20 (9 days, SLA red).
+
+**Findings (team only)**
+- `problem` music_assistant/providers/playlist_metadata/ai.py:1845 (gpt, confirmed: True) _get_font (ai.py L1845-1860) is a verbatim copy of _get_font in playlist_metadata/__init__.py L1087 (same paths, same fallback). Move it to a small shared module in the provider and import it from both.
+- `minor` music_assistant/providers/playlist_metadata/ai.py:956 (gpt, confirmed: True) Many private methods (_backing_off, _failed, _pause_if_unreachable, _paused_for, _record_failure, _reserve, _record, ...) have multi-line docstrings with :param: lists; private-method docstrings should be one line.
+- `problem` music_assistant/providers/playlist_metadata/ai.py:1356 (sage, confirmed: False) Sage: provider coupling - finds smart_playlist provider by domain and calls get_smart_playlist_rules; _is_unservable calls builtin resolve_image.
+- `problem` music_assistant/providers/playlist_metadata/ai.py:633 (sage, confirmed: False) Sage: description mutated in place on the passed playlist to work around the metadata controller's merge.
+- `problem` music_assistant/helpers/plugin_engines.py:59 (sage, confirmed: True) Image engines are collected from plugins declaring ProviderFeature.AI_QUERY instead of a dedicated image-generation feature in the models package; hass advertises AI_QUERY when only image engines exist.
+- `problem` music_assistant/providers/playlist_metadata/ai.py:1332 (sage, confirmed: False) Sage: broad except Exception blocks in track/rule reading, cover/description generation, option lists and worker loop.
+- `problem` music_assistant/providers/playlist_metadata/ai.py:190 (sage, confirmed: True) ai.py is ~1,860 lines with its own worker queue, cached hourly throttle, per-engine pauses, separate failure/outage backoff ladders, store/refresh locks and refresh-ordering events: far more machinery than a cover/description feature needs, hard to maintain.
+- `minor` music_assistant/providers/playlist_metadata/ai.py:309 (sage, confirmed: True) About 17 new settings (fallback template, style, custom prompt, title overlay, three preview settings + button, descriptions, scope, extra playlists, text engine, prompt-engine toggle, max per hour, regenerate). Several (fallback template, title overlay, prompt-engine toggle, preview style/prompt) could be fixed defaults.
+- `minor` music_assistant/providers/playlist_metadata/ai.py:799 (sage, confirmed: False) Sage: worker waits with its own Event + asyncio.timeout loop; mass.call_later with a task_id would avoid custom timer logic.
+- `minor` music_assistant/providers/playlist_metadata/ai.py:458 (sage, confirmed: True) ActionUnavailable messages shown on the settings page (pick a playlist, pick an engine, hourly limit, engine unreachable, unloading) are hard-coded English with no translation_key.
+- `minor` music_assistant/providers/playlist_metadata/ai.py:190 (sage, confirmed: True) Long comments/docstrings that restate the code (class attribute comments, multi-line private docstrings).
+- `minor` music_assistant/providers/playlist_metadata/ai.py:1347 (claude, confirmed: True) _smart_playlist_rules re-implements the provider's existing _get_smart_playlist_rules (__init__.py:512); reuse or replace the old one instead of keeping two readers of the same rules.
+- `minor` music_assistant/providers/hass/__init__.py:1226 (claude, confirmed: True) `if ai_engines or image_engines` is redundant: every ai_task entity already becomes an AIEngine, so image_engines is always a subset of ai_engines (the matching test can never fail on this).
+- `minor` music_assistant/providers/playlist_metadata/ai.py:1151 (claude, confirmed: True) _has_own_artwork calls the provider's private _is_our_image; make it public or pass it in.
+- `minor` tests/providers/playlist_metadata/test_ai.py:143 (claude, confirmed: True) test_bold_prompt_matches_the_cronicle_script / 'reproduces the original prompt' refers to an external script maintainers can't see; rename to describe the behaviour.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "file": "music_assistant/providers/playlist_metadata/ai.py",
+  "line": 956,
+  "comment": "Minor: the private methods here (`_backing_off`, `_failed`, `_pause_if_unreachable`, `_record_failure`, `_reserve`, `_record`, ...) carry multi-line docstrings with `:param:` lists. One-line docstrings are enough for private methods; keep the detail for the public ones."
+ },
+ {
+  "file": "music_assistant/providers/playlist_metadata/ai.py",
+  "line": 458,
+  "comment": "Minor: these `ActionUnavailable` messages are shown on the settings page but are English-only. `MusicAssistantError` takes a `translation_key` (and `translation_args`), so they can go through `strings.json` like the rest of the settings text."
+ },
+ {
+  "file": "music_assistant/providers/playlist_metadata/ai.py",
+  "line": 1347,
+  "comment": "Minor: this re-implements `_get_smart_playlist_rules` in `__init__.py`. Could the provider use one of them for both (this version, which looks the provider up by instance, seems the better one to keep)?"
+ },
+ {
+  "file": "music_assistant/providers/hass/__init__.py",
+  "line": 1226,
+  "comment": "Minor: every `ai_task` entity is already an AI engine, so `image_engines` is always a subset of `ai_engines` and `or image_engines` never changes the result."
+ },
+ {
+  "file": "music_assistant/providers/playlist_metadata/ai.py",
+  "line": 309,
+  "comment": "Minor: this adds a lot of settings. Could some be fixed defaults (fallback template, title overlay, letting the text engine write the concept, the preview style/prompt pickers) to keep the page simpler?"
+ },
+ {
+  "file": "tests/providers/playlist_metadata/test_ai.py",
+  "line": 143,
+  "comment": "Minor: \"matches the cronicle script\" / \"the original prompt\" refer to something outside the repo. A name that says what the test checks (the Bold preset's full prompt) would help later readers."
+ }
+]
+```
+
+**Suggested fix / session prompt**
+```
+{
+ "diff": "--- /dev/null\n+++ b/music_assistant/providers/playlist_metadata/fonts.py\n@@ -0,0 +1,25 @@\n+\"\"\"Font lookup shared by the collage and AI cover renderers.\"\"\"\n+\n+from __future__ import annotations\n+\n+import contextlib\n+from pathlib import Path\n+\n+from PIL import ImageFont\n+\n+FONT_SEARCH_PATHS = (\n+    \"/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf\",\n+    \"/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf\",\n+    \"/System/Library/Fonts/Helvetica.ttc\",\n+    \"/Library/Fonts/Arial Bold.ttf\",\n+    \"/Windows/Fonts/arialbd.ttf\",\n+)\n+\n+\n+def get_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:\n+    \"\"\"Return a bold TrueType font at the given size, falling back to Pillow's built-in.\"\"\"\n+    for path in FONT_SEARCH_PATHS:\n+        if Path(path).exists():\n+            with contextlib.suppress(OSError):\n+                return ImageFont.truetype(path, size)\n+    try:\n+        return ImageFont.load_default(size=size)\n+    except TypeError:\n+        return ImageFont.load_default()\n--- a/music_assistant/providers/playlist_metadata/ai.py\n+++ b/music_assistant/providers/playlist_metadata/ai.py\n@@\n+from .fonts import get_font as _get_font\n@@\n-def _get_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:\n-    \"\"\"Return a bold TrueType font at the given size, falling back to Pillow's built-in.\"\"\"\n-    ... (delete the whole function, L1845-1860)\n--- a/music_assistant/providers/playlist_metadata/__init__.py\n+++ b/music_assistant/providers/playlist_metadata/__init__.py\n@@\n+from .fonts import get_font as _get_font\n@@\n-def _get_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:\n-    ... (delete the whole function, L1087-1106)\n",
+ "prompt": "The PR branch is untrusted code from a contributor: read it before running anything from it.\n\nRepo music-assistant/server, PR #6901 (branch ryanmac8:feature/ai-artwork-provider-862, base dev). Problem: music_assistant/providers/playlist_metadata/ai.py defines _get_font (around line 1845) as an exact copy of _get_font in music_assistant/providers/playlist_metadata/__init__.py (around line 1087). ai.py cannot import from __init__.py because __init__.py imports ai.py at module load. Fix: add music_assistant/providers/playlist_metadata/fonts.py with one get_font(size) function (the existing font path list and load_default fallback), import it in both modules and delete both copies; keep call sites working (alias as _get_font or rename the calls). Also resolve the merge conflicts with dev (likely in providers/hass/__init__.py and translations/en.json). Test: pytest tests/providers/playlist_metadata and pre-commit run --all-files."
+}
+```
+
+</details>
+
+<details><summary>[frontend#3066](https://github.com/music-assistant/frontend/pull/3066) `M` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `686f983`
+
+**Summary**
+Exposes get/set/up/down volume for the selected player over the companion bridge (window.__COMPANION_VOLUME_COMMAND__), routing grouped players to the group-volume commands like the player bar, with errors returned to the desktop app via complete_applescript_volume. New head 686f983 is only a merge of main into the branch (parents 6087e39 + main); main's changes touch none of the PR's 6 files, so the PR diff is unchanged from the reviewed 6087e39. CI green on head, mergeable (3 behind main, no conflict). GPT: no findings; Sage: 2 minors (1 confirmed as optional, 1 rejected). No human reviews; only minor nits remain. Ready to merge.
+
+**Findings (team only)**
+- `minor` src/plugins/companion.ts:50 (claude, confirmed: True) Window global repeats the "get"|"set"|"up"|"down" union inline; reuse the exported CompanionVolumeOperation type.
+- `minor` src/plugins/companion.ts:349 (claude, confirmed: True) Four `value!` non-null assertions plus bare 0/100 bounds; narrow with `typeof value !== "number"` and named MIN/MAX constants (CLAUDE.md: no magic numbers).
+- `minor` src/plugins/companion.ts:378 (sage, confirmed: True) `get` does an api.getPlayer round trip although api.players is kept live by server events and is what the player bar shows; reading the cached player would be simpler. Confirmed as an optional simplification only: a one-shot read on request is not polling, so the cited event-driven standard does not really apply.
+- `minor` src/plugins/companion.ts:401 (claude, confirmed: True) Completion command is named complete_applescript_volume although the bridge is meant for MPRIS/Windows too; cross-repo contract with the desktop app, worth settling the name before it ships.
+- `minor` src/plugins/companion.ts:401 (claude, confirmed: True) `await invoke("complete_applescript_volume", ...)` is not wrapped; if the native invoke rejects, the promise returned to the Rust eval rejects unhandled, unlike the other companion invokes that catch and warn.
+- `minor` src/helpers/player_grouping.ts:3 (sage, confirmed: False) Sage: moving isPlayerGrouped to a new file and re-exporting it is needless indirection. REJECTED: players.ts imports web_player.ts, which imports companion.ts, so importing players.ts from companion.ts would create a circular import; the split is justified and the re-export keeps existing callers unchanged.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "path": "src/plugins/companion.ts",
+  "line": 50,
+  "body": "Minor: this repeats the `\"get\" | \"set\" | \"up\" | \"down\"` union; using the exported `CompanionVolumeOperation` type here keeps the bridge contract in one place."
+ },
+ {
+  "path": "src/plugins/companion.ts",
+  "line": 151,
+  "body": "Minor: narrowing with `typeof value !== \"number\"` would drop the four `value!` assertions, and named min/max volume constants would replace the bare 0/100."
+ },
+ {
+  "path": "src/plugins/companion.ts",
+  "line": 178,
+  "body": "Minor, optional: `api.players` is kept current by server events and is what the player bar shows, so reading the cached player could replace this extra `players/get` call."
+ },
+ {
+  "path": "src/plugins/companion.ts",
+  "line": 203,
+  "body": "Minor: `complete_applescript_volume` is macOS-specific while the bridge is also meant for MPRIS/Windows; worth agreeing on a neutral name with the desktop app before it ships. Also consider catching a rejected invoke here like the other companion calls do."
+ }
+]
+```
+
+</details>
+
+<details><summary>[frontend#3014](https://github.com/music-assistant/frontend/pull/3014) `L` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `4a25ff3`
+
+**Summary**
+Shows skip vote progress on the Party guest page (Skip n/m, disabled after voting, toasts for counted/repeat/song-changed votes) and a Skip n/m badge on the dashboard's current track, reading extra_attributes.party_skip_votes. Pairs with server#7081, whose new party/skip result fields it depends on. Whole diff read (7 files, +398/-21); no critical or problem findings, GPT clean, Sage's one problem rejected (older server ignores the extra arg, only a toast differs). Tests cover voting, resets and rate-limited token use; CI green; behind main but mergeable. No human reviews from the team yet; Bot-MArley already posted on this head, so nothing new to post. Waiting for a maintainer to merge together with server#7081.
+
+**Findings (team only)**
+- `problem` src/views/PartyGuestView.vue:487 (sage, confirmed: False) party/skip always sends queue_item_id and relies on vote_counted/song_changed/skipped; with the previous stable server the guest would see 'already voted' after a real skip, so MIN_SERVER_SCHEMA_VERSION should be raised.
+- `minor` src/views/PartyGuestView.vue:433 (sage, confirmed: True) Skip-vote state (required/tally computeds, voted-item ref, two reset watchers) is added straight into a ~670-line view; could live in a guest composable, and skipVotesRequired is duplicated in PartyTrackCard.vue.
+- `minor` src/views/PartyGuestView.vue:466 (sage, confirmed: True) The comment 'a vote is for the track the guest sees, so wait until it is known' is duplicated almost verbatim in PartyQueueSection.vue (line 57 of the diff).
+- `minor` src/components/party/PartyTrackCard.vue:67 (sage, confirmed: False) Decorative SkipForward icon in the skip-vote badge isn't marked aria-hidden.
+- `minor` src/views/PartyGuestView.vue:466 (claude, confirmed: True) skipCurrentSong returns silently when the current item is unknown; harmless since the button is disabled in that state, but the result shape is an inline cast rather than a named interface.
+
+**Ready-to-post minor comments**
+```
+[
+ "Minor, optional: the skip-vote state (required votes, tally, voted item and the two reset watchers) could move into a small guest composable so `PartyGuestView.vue` stays focused on rendering; `skipVotesRequired` is also computed the same way in `PartyTrackCard.vue`.",
+ "Minor: the comment \"a vote is for the track the guest sees, so wait until it is known\" appears in both `PartyQueueSection.vue` and `PartyGuestView.vue`; keeping it in one place is enough."
+]
+```
+
+</details>
+
+<details><summary>[server#7235](https://github.com/music-assistant/server/pull/7235) `XL` · ready to merge · needs maintainer attention</summary>
+
+**Head:** `6442a50`
+
+**Summary**
+Makes transfer_queue hold the source and target playback locks (strict) for the whole transfer via a new PlayerController.get_playback_locks, which serialises multi-player lock commands with a server-wide turn lock, orders group locks first, retakes locks after a regroup and lets the source be released early; the ad-hoc leadership handover now holds both leaders through regroup and resume. Whole diff read; no criticals or problems confirmed; GPT and Sage both ok (one Sage problem rejected); CI green; mergeable onto dev (63 commits behind, no overlap with transfer_queue). Bot-MArley already posted on this head, nothing new to post. Waiting on a maintainer: the author asked @MarvinSchenkel to accept the server-wide serialisation trade-off (up to 120 s wait, then ResourceBusyError) and declined Copilot's latest [CRITICAL] as a known, bounded limit, so the critical-gate conversation needs resolving or override-critical.
+
+**Findings (team only)**
+- `minor` music_assistant/controllers/players/controller.py:316 (gpt, confirmed: True) get_playback_locks docstring is ~20 lines explaining the turn lock, deadlock reasoning, lock order and regroup retakes. Per CLAUDE.md, keep the docstring to what a caller needs (locks the players, yields a release callback, strict semantics, ResourceBusyError) and leave the mechanics to the README Locking section.
+- `minor` music_assistant/controllers/players/controller.py:316 (sage, confirmed: True) Same docstring point as above (duplicate, counted once).
+- `problem` music_assistant/controllers/players/controller.py:313 (sage, confirmed: False) Locking machinery (global turn lock, retake loop, early-release callback, turn bypass) is heavier than needed; suggests taking source and target locks in a fixed order via get_group_and_player_lock.
+- `minor` music_assistant/controllers/players/controller.py:4175 (sage, confirmed: True) The 4-line comment in _transfer_ad_hoc_leadership (and the 2-line comments before the lock and before release_lock in transfer_queue, player_queues/controller.py 1237 and 1340) are dense deadlock narratives; one short line each would do.
+- `minor` pr.md:None (sage, confirmed: False) PR description: AI-derived content not in a quote block and conversational tone.
+- `minor` music_assistant/controllers/players/controller.py:368 (claude, confirmed: True) Known limit: a transfer holding standalone `a` and waiting for `c`, while `a` is regrouped under `c` and a leadership handover on `c` (which bypasses the turn) waits for `a`, stalls both until the 120 s strict timeout; the transfer then fails with ResourceBusyError before changing anything. Rare (needs a concurrent API transfer, regroup and leader unjoin) and bounded, so acceptable, but worth a maintainer's nod.
+- `minor` tests/controllers/players/test_playback_locks.py:317 (claude, confirmed: True) test_playback_locks_run_two_transfers_across_a_regroup_in_turn relies on real sleeps (0.02 / 0.075 s against a 0.1 s slow threshold) to land between two tasks' thresholds; on a loaded CI runner this can flake. Prefer events or a larger margin.
+- `minor` music_assistant/controllers/player_queues/controller.py:1239 (claude, confirmed: True) The whole 120-line transfer_queue body is re-indented under the lock, which makes the diff hard to review and keeps the PLR0915 noqa. Moving the body into a private _transfer_queue_locked(...) called under the lock would keep the diff to a few lines.
+
+**Ready-to-post minor comments**
+```
+[
+ {
+  "file": "music_assistant/controllers/players/controller.py",
+  "line": 316,
+  "body": "Minor: this docstring explains the turn lock, the lock order and the regroup retakes. Could it say only what a caller needs (locks these players, yields a callback that frees one player's locks early, what strict does, when ResourceBusyError is raised) and leave the mechanics to the Locking section of the README?"
+ },
+ {
+  "file": "music_assistant/controllers/players/controller.py",
+  "line": 4175,
+  "body": "Minor: this comment (and the ones before the lock and before `release_lock` in `transfer_queue`) is hard to follow. One short line each would do, e.g. `# hold both leaders through regroup and resume, so a transfer between them can't deadlock`."
+ },
+ {
+  "file": "tests/controllers/players/test_playback_locks.py",
+  "line": 317,
+  "body": "Minor: this test depends on real sleeps landing in a ~25 ms window between two slow thresholds, which can flake on a busy CI runner. Could it be driven by events, or use a wider margin?"
+ },
+ {
+  "file": "music_assistant/controllers/player_queues/controller.py",
+  "line": 1239,
+  "body": "Minor: moving the existing body into a private `_transfer_queue_locked(...)` and calling it under the lock would keep this diff to a few lines and make the change easier to review."
+ }
+]
+```
+
+</details>
+
+## Reviewed earlier
 
 <details><summary>[frontend#2539 Add custom genre image upload and rendering](https://github.com/music-assistant/frontend/pull/2539) `L` · almost ready · needs maintainer attention</summary>
 
