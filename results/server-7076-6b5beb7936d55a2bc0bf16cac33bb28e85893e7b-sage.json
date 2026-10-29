@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6b5beb7936d55a2bc0bf16cac33bb28e85893e7b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a very long essay. It walks through race conditions, cancellation semantics, test counts and merge prerequisites instead of giving a few sentences on what changed, and it adds sections such as Validation, Companions, Merge prerequisites and Related that are not in the template.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/websocket_client.py",
+      "line": 503,
+      "explanation": "The description says this WebSocket re-validation loop fixes a race in the shared auth handler that predates OIDC and also affected manual revocation. That makes it an unrelated bugfix bundled into a feature PR. It should be its own PR so it can be reviewed and, if needed, backported on its own.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/redirect_validation.py",
+      "line": 64,
+      "explanation": "The shared redirect validator now blocks every HTTP return URL on HTTPS requests or HTTPS-configured hosts. This changes behaviour for all sign-in flows, Home Assistant included, and an existing test expectation was flipped from (True, \"external\") to (False, \"blocked\") to match. This change to a widely shared security helper belongs in its own PR.",
+      "principle": "MUST keep pull requests single-purpose, and avoid changing a broadly shared helper with wide blast radius as part of an unrelated change.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/auth.py",
+      "line": 1050,
+      "explanation": "This adds a new last-admin guard and role lock to the existing `disable_user` and `delete_user` API commands. That is a behaviour change to local user management, unrelated to adding OIDC sign-in, and it should go in a separate PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/auth.py",
+      "line": 2742,
+      "explanation": "Atomic user and link creation opens a second raw `aiosqlite` connection, bypassing the shared `DatabaseConnection` helper. To make that work, the PR also has to change the helper so auth.db no longer uses exclusive locking (line 208). This adds a second write path and changes locking for the whole auth database to serve one code path, instead of handling the transaction through the existing helper.",
+      "principle": "Prefer reusing existing shared helpers; fix at the owning location rather than working around it or changing a shared helper with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/controller.py",
+      "line": 231,
+      "explanation": "An environment-variable JSON file (`MASS_OIDC_CONFIG_FILE`) now overrides the webserver's core `base_url` and hides config entries in the UI. This creates a parallel configuration channel outside the config controller.",
+      "principle": "MUST drive all configuration through the UI/config controller; don't patch internals around a documented setting.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2928#discussion_r2683016235"
+    },
+    {
+      "severity": "problem",
+      "file": "pyproject.toml",
+      "line": 30,
+      "explanation": "The models dependency is pinned to a git commit in a personal fork, in both `pyproject.toml` and `requirements_all.txt`. The models companion PR must be merged and released, and the pin bumped to that released version, before this PR can land.",
+      "principle": "MUST ship a cross-repo change models-first: land the models PR, release the package, then bump the pinned version in the consumer repo.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/util.py",
+      "line": 2233,
+      "explanation": "The feature adds several new locks, a `run_to_completion` cancellation-shielding helper used at many boundaries, monotonic sign-in deadlines rechecked at each stage, logout receipts and session revision counters. The README even needs a cancellation-boundary table to explain it all. This is far more machinery than an optional OIDC login needs and will be hard for humans to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered solutions and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/webserver/helpers/oidc_provider.py",
+      "line": 52,
+      "explanation": "The PR adds eleven new user-facing OIDC settings, including token auth method, scopes, groups claim and a free-form JSON role mapping. Several of these could be sane defaults or derived from discovery.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ]
+}
