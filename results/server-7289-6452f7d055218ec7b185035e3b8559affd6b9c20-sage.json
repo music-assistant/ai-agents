@@ -7,17 +7,9 @@
       "severity": "problem",
       "file": "music_assistant/controllers/player_queues/controller.py",
       "line": 2153,
-      "explanation": "The queue controller now resolves the output-protocol target itself by calling the players controller's private `_get_control_target` helper. Deciding which player receives a play command is player-routing logic. It belongs in the players controller, for example a play command that resolves the target the same way pause does, so every play caller is fixed and not only this queue path.",
-      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; don't special-case core controllers.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
-    },
-    {
-      "severity": "minor",
-      "file": "pr.md",
-      "line": null,
-      "explanation": "The description runs to several long paragraphs of root-cause narrative and test anecdotes instead of a few sentences on what changed and the problem it fixes.",
-      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
-      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+      "explanation": "The queue controller calls the players controller's private `_get_control_target` and decides itself which output protocol player gets the play command. Pause already gets this routing inside the players controller, so play should go through that controller's public command path, or the routing should be fixed there, rather than copied into the queue controller.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; fix a problem at its root cause and correct owning location. A prior project decision also asks for the public method instead of calling another controller's private one.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6429#issuecomment-5786208386"
     }
   ]
 }
