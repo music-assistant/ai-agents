@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3ca53315fd32d7a7c37d8c4353b60addbb8fb865",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_models/bookmarks_update.py",
+      "line": 20,
+      "explanation": "`BOOKMARKS_UPDATED` already sends the copy's uri as `object_id`, and that uri already contains the media type, provider instance and item id. Repeating `media_type`, `provider_instance_id` and `provider_item_id` in the payload creates a second copy of the identity that can drift from the first. `user_id` is the only new information the payload carries.",
+      "principle": "MUST reuse or extend an existing model/enum/field before introducing a new one; for example, the `uri` already encodes provider + item id.",
+      "citation_url": "https://github.com/music-assistant/models/pull/215#issuecomment-4503557706"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant_models/media_items/metadata.py",
+      "line": 126,
+      "explanation": "`stored_by_music_assistant` describes where the server keeps the bookmark, which is a server storage detail. As written it becomes part of the client API. Unless clients need it, either keep it on the server or mark it omit-serialized.",
+      "principle": "MUST keep server-internal state out of the serialized API contract. Either it lives in the server repo, or it goes on the model as a server-side-only field via mashumaro `field_options(serialize=\"omit\", deserialize=pass_through)`.",
+      "citation_url": "https://github.com/music-assistant/models/pull/356#discussion_r3745612848"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/test_media_item_bookmark.py",
+      "line": 22,
+      "explanation": "The tests only round-trip the dataclasses. They don't check that the new `BOOKMARKS_UPDATED` event value round-trips, or that a `BookmarksUpdate` serializes as MassEvent data. The equivalent `FavoriteUpdate` event tests check both.",
+      "principle": "Prior project decision: tests for a new event payload check that the event value round-trips and that the payload serializes as MassEvent data, the same way the playlog and favorite events are tested.",
+      "citation_url": "https://github.com/music-assistant/models/pull/413#discussion_r4113342786"
+    }
+  ]
+}
