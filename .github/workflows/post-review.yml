@@ -36,6 +36,11 @@ on:
         required: false
         type: boolean
         default: false
+      mark_draft:
+        description: "After a REPLY in the PR conversation, move the PR to draft (untested hardware changes only)"
+        required: false
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -57,6 +62,10 @@ jobs:
       REVIEW_B64: ${{ inputs.review }}
       REPLY_TO: ${{ inputs.reply_to }}
       ALLOW_REPEAT: ${{ inputs.allow_repeat }}
+      MARK_DRAFT: ${{ inputs.mark_draft }}
+      # A PR text saying the change wasn't tried on a real device, e.g. "Not tested on a real BluOS device"
+      NOT_ON_HARDWARE: |-
+        \b(?:not|never|untested|haven'?t|hasn'?t|wasn'?t|isn'?t|don'?t|didn'?t|couldn'?t|without)\b[^.\n]{0,40}\b(?:real|actual|physical)\b[^.\n]{0,30}\b(?:hardware|device|speaker|player)s?\b
     steps:
       - name: Check the request
         run: |
@@ -82,6 +91,8 @@ jobs:
               problems.append("a REPLY can't have inline comments")
           if r.get("event") != "REPLY" and os.environ.get("REPLY_TO"):
               problems.append("reply_to is only for a REPLY")
+          if os.environ.get("MARK_DRAFT") == "true" and (r.get("event") != "REPLY" or os.environ.get("REPLY_TO")):
+              problems.append("mark_draft is only for a REPLY in the PR conversation")
           # A footer is a trailing attribution line, not a mention somewhere in the text
           footer = re.compile(r"(generated (by|with)\s.*claude|^co-authored-by:)", re.IGNORECASE | re.MULTILINE)
           texts = [r.get("body", "")] + [c.get("body", "") for c in r.get("comments", [])]
@@ -147,8 +158,48 @@ jobs:
               for name in names:
                   if re.search(r"sonos|airplay|spotify|sendspin|squeezelite", name, re.I):
                       problems.append(f"provider {name} is excluded from auto-approval")
+              # The routine checks that hardware testing was confirmed; this only catches a body that says it wasn't
+              if re.search(os.environ["NOT_ON_HARDWARE"], pr.get("body") or "", re.I):
+                  problems.append("the PR says it wasn't tested on real hardware")
           if problems:
               sys.exit("::error::approval refused: " + "; ".join(problems))
+          PY
+
+      - name: Check a draft request
+        if: inputs.mark_draft
+        env:
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/music-assistant/$REPO/pulls/$PR" > pr.json
+          gh api --paginate "repos/music-assistant/$REPO/issues/$PR/comments?per_page=100" --jq '.[]' > comments.jsonl
+          gh api --paginate "repos/music-assistant/$REPO/issues/$PR/timeline?per_page=100" \
+            --jq '.[] | select(.event == "convert_to_draft") | .actor.id' > drafted_by.txt
+          GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/CLAUDE.md" -H "Accept: application/vnd.github.raw" > team.md
+          python3 - <<'PY'
+          import json, os, re, sys
+          pr = json.load(open("pr.json"))
+          author, problems = pr["user"]["login"], []
+          # The Team list is the last line of CLAUDE.md's "## Team" section, comma-separated
+          section = open("team.md").read().split("## Team", 1)[-1].split("\n## ", 1)[0]
+          team = {n.strip().lower() for n in section.strip().splitlines()[-1].split(",")}
+          if len(team) < 5:
+              problems.append("couldn't read the Team list from CLAUDE.md")
+          if pr["state"] != "open" or pr.get("draft"):
+              problems.append("PR must be open and not a draft")
+          if pr["head"]["sha"] != os.environ["HEAD_SHA"]:
+              problems.append("PR head moved")
+          if author.lower() in team or author.endswith("[bot]"):
+              problems.append("Team members' and bots' PRs are never moved to draft")
+          if "344840164" in open("drafted_by.txt").read().split():
+              problems.append("Bot-MArley moved this PR to draft before")
+          comments = [json.loads(line) for line in open("comments.jsonl") if line.strip()]
+          texts = [pr.get("body") or ""] + [c["body"] or "" for c in comments if c["user"]["login"] == author]
+          if not any(re.search(os.environ["NOT_ON_HARDWARE"], t, re.I) for t in texts):
+              problems.append("the PR doesn't say it wasn't tested on real hardware")
+          if problems:
+              sys.exit("::error::draft refused: " + "; ".join(problems))
           PY
 
       - name: Post it
@@ -164,6 +215,12 @@ jobs:
               gh api -X POST "repos/music-assistant/$REPO/pulls/$PR/comments/$REPLY_TO/replies" --input reply.json --jq '.html_url'
             else
               gh api -X POST "repos/music-assistant/$REPO/issues/$PR/comments" --input reply.json --jq '.html_url'
+            fi
+            if [ "$MARK_DRAFT" = true ]; then
+              # Converting to draft is GraphQL-only; the reply above says why it's happening
+              node_id=$(python3 -c 'import json; print(json.load(open("pr.json"))["node_id"])')
+              gh api graphql -f query='mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { pullRequest { isDraft } } }' \
+                -f id="$node_id" --jq '"draft: \(.data.convertPullRequestToDraft.pullRequest.isDraft)"'
             fi
             exit 0
           fi
