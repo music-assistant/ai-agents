@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "843c0a3039485b1184bc2b14573639770f4fea5f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/visualizer/useVisualizerPalette.ts",
+      "line": 60,
+      "explanation": "The canvas used to pick its color through the same `paletteFromServer` helper as the OSD, so the two always matched. This PR flips the side: light theme now uses `on_light`, and `forceDarkPalette` now uses `on_dark`. The tests that checked the old behaviour ('tints with on_dark in the light theme, like the OSD gradient' and 'tints with on_light when the host forces the dark treatment') were deleted rather than updated, so the visualizer can now disagree with the OSD gradient around it.",
+      "principle": "MUST keep new UI consistent with equivalent existing views; edited or removed tests that hide a behaviour change are a warning sign.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/ReloadPrompt.vue",
+      "line": 13,
+      "explanation": "This PR bundles several unrelated changes with the visualizer feature: the butterchurn v3 and preset pack migration, an adaptive quality ladder, the palette ramp and colors settings, server-side viewer preferences, app-wide page-error forwarding, a Fully Kiosk URL-param repair in Login/App, and silent service-worker auto-update for dashboards. Each should be its own PR so it can be reviewed and reverted on its own.",
+      "principle": "MUST keep PRs small and single-purpose: one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/VisualizerConfig.vue",
+      "line": null,
+      "explanation": "The PR adds visible UI (a palette-ramp slider in the settings view and the OSD menu, and a palette-colors switch) and changes how recoloring looks on screen, but the description has no screenshots or video of the result.",
+      "principle": "MUST include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/visualizer/adaptiveQuality.ts",
+      "line": 12,
+      "explanation": "The header of this new file describes history: a chain of remedies 'used to live here' and 'were removed'. A comment should describe the current code, not how it changed.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/visualizer/framePacing.ts",
+      "line": null,
+      "explanation": "Adapting quality on cast displays now takes a tick estimator with standard-rate fitting and a global latch, a long-task perf sampler, a seven-step ladder with blocked levels, re-arming on preset changes, and minute-by-minute telemetry. This is a lot of hard-to-maintain machinery for picking a render size; consider a simpler fixed TV profile or a much smaller ladder.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/VisualizerCanvas.vue",
+      "line": null,
+      "explanation": "Many comments in this PR are multi-line explanations of straightforward code, for example in `useVisualizerCanvasEngine`, `useVisualizer` and `visualizer-relay`, where one line or none would do.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/PlayerOSD/VisualizerMenuControl.vue",
+      "line": null,
+      "explanation": "Two new user settings are added: a palette-ramp strength slider, exposed in both the OSD menu and settings, and a palette-colors toggle. Neither has a stated user demand. A sane fixed default would avoid the extra settings and the crowded OSD menu.",
+      "principle": "Prefer sane defaults over user-facing config options; no features or settings without a demonstrated use case.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1335#issuecomment-3705122613"
+    }
+  ]
+}
