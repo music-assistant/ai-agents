@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a1dde528976e1b31368069a39666443eda3a91ec",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useOrderedPlayers.ts",
+      "line": 21,
+      "explanation": "The PR replaces player ordering with a plain alphabetical sort. Selected, playing and 'this device' players no longer sort first, and nothing keeps them near the top, so users with many players lose a quick way to reach them. The jump while selecting could be fixed separately by capturing the sort order when the panel opens.",
+      "principle": "Prior project decision: player selection keeps Sonos-style default ordering (selected/active player first, then playing players, then the rest alphabetically) with toggles for users who disagree. The list should not jump live while a player is being selected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2688#discussion_r3925217049"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/PlayerSelect.vue",
+      "line": 76,
+      "explanation": "This removes the existing user settings 'show selected player first' and 'show active players first' along with their preference keys. Users who relied on that ordering can no longer get it back.",
+      "principle": "Prior project decision: the player ordering was already a user setting after a design discussion and should not be removed. Fix the jump instead of removing the ordering.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2688#issuecomment-5521329206"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/layouts/PlayerSelect.test.ts",
+      "line": 399,
+      "explanation": "Existing ordering tests were rewritten or deleted to match the new behaviour. The new expected order now puts the built-in 'this device' player last and drops the selected/playing priority. The edited tests hide a regression instead of guarding against it.",
+      "principle": "Changed tests are a warning sign. Player ordering must keep the relevant players (selected, playing) easy to find.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2688#discussion_r3925217049"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/HomeWidgetRows.vue",
+      "line": 463,
+      "explanation": "The Discover players shelf moves the selected player to the front with a new helper, while the Players panel now keeps a strict alphabetical order. The two player lists now behave differently, and ordering logic that `useOrderedPlayers` used to provide is reimplemented in a separate file.",
+      "principle": "MUST keep new UI consistent with equivalent existing views and interaction patterns. Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1564#issuecomment-4045693528"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/PlayerCard.vue",
+      "line": 73,
+      "explanation": "Idle stacked selector cards no longer show the player/speaker icon; the tests now assert that it is absent. As a result, icon plus name are not in the same place across states.",
+      "principle": "Prior project decision: player icons uniquely identify players, so the player icon and name should stay in a consistent location regardless of playback status.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2688#issuecomment-5526803923"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/Footer.vue",
+      "line": 118,
+      "explanation": "Adding a box-shadow to the global footer has nothing to do with the player card and panel redesign, and the PR description does not mention it. Together with the Discover shelf reordering, this widens the PR beyond a single change.",
+      "principle": "MUST keep PRs small and single-purpose, one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/PlayerCardTitle.vue",
+      "line": 40,
+      "explanation": "The playback-indicator span and 'Selected' badge markup is copied verbatim into both template branches. Extracting it once would stop the two copies from drifting apart.",
+      "principle": "Prefer extracting duplicated logic instead of reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/PlayerCardTitle.vue",
+      "line": 12,
+      "explanation": "The indicator uses Tailwind's `hidden` (display:none) when not playing, so no space is reserved for it, despite the test name 'reserves a title slot'. When playback starts, the name truncates and the 'Selected' badge shifts.",
+      "principle": "MUST keep layout stable: reserve space instead of letting the UI jump or reflow.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1500#issuecomment-4037486083"
+    }
+  ]
+}
