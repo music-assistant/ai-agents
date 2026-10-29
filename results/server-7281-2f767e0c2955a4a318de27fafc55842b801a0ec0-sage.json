@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2f767e0c2955a4a318de27fafc55842b801a0ec0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 325,
+      "explanation": "The sync unplays the local MA playlog entry whenever BookOrbit has no progress for a candidate. If an outbound `on_played` report fails, which is only logged as a warning, or a book is played in MA before BookOrbit records it, the user's local resume position gets wiped.",
+      "principle": "Music Assistant's own playlog is what counts; syncing played state with a provider is best effort and must not override local state (prior project decision)",
+      "citation_url": "https://github.com/music-assistant/server/pull/6932#discussion_r4270584284"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 760,
+      "explanation": "`_sync_playlog_from_bookorbit`, the poll loop (line 773) and `sync_playlog`/`_discard_cleared_playlog_entry` in playlog_sync.py (lines 328, 375) all catch bare `Exception`. This hides real bugs such as DB or controller errors behind a warning or debug log.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except; never silently swallow errors",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 766,
+      "explanation": "The background poll is a hand-rolled `while True: await asyncio.sleep(...)` loop, kept as a long-lived task. MA's task scheduler (`mass.call_later` with a `task_id`) is built for this kind of periodic work.",
+      "principle": "Prefer the built-in scheduler/debouncer (mass.call_later) over hand-rolled timers and sleep loops",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 1,
+      "explanation": "A 400-line module adds a cool-down guard, persisted progress memory, remote fingerprints, repeated guard rechecks and a second re-resolve pass to resolve conflicts between remote and local progress. The music controller already compares playlog timestamps for resume, so most of this provider-side machinery should not be needed.",
+      "principle": "Prefer the simplest solution that works and keep code human-maintainable; reuse the controller's existing playlog/resume handling instead of reimplementing it in a provider",
+      "citation_url": "https://github.com/music-assistant/server/pull/3893#discussion_r3255569549"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/playlog_sync.py",
+      "line": 18,
+      "explanation": "The new module imports the private `_audio_files` helper from `parsers`. If it is shared, it should be a public helper.",
+      "principle": "Do not access private attributes/helpers across modules (prior project decision)",
+      "citation_url": "https://github.com/music-assistant/server/pull/3893#discussion_r3255581349"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 574,
+      "explanation": "This multi-line comment in `on_played` names another provider's pattern and explains reasoning at length. One short line would be enough.",
+      "principle": "Comment only complex blocks, concisely, describing current behavior",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
