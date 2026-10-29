@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "aefcd311e890021414b14ba51cb15850b646ed1c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 256,
+      "explanation": "`prepare_player` checks for `parent.provider.domain == \"universal_player\"` and then adds an identifier to that player's `device_info`. That changes state owned by another provider, and the PR description admits there is no supported API for it yet.",
+      "principle": "Won't support a provider mutating state outside its own domain; providers must never reference each other by name or reach into another provider. Coordinate through the controller API instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/party.py",
+      "line": 62,
+      "explanation": "`PartyAdapter` takes the Party plugin's handlers straight from `mass.command_handlers` (`party/url`, `party/config`) and calls them, which skips the scoped API. It then serves the guest join URL on the kiosk port, which has no authentication.",
+      "principle": "Treat providers as isolated units: never reach into another provider by name. Coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 116,
+      "explanation": "The bridge imports internals from `music_assistant.providers.sendspin` and calls `mass.get_provider(\"sendspin\")`, then drives that provider's bridge-claim methods directly. This ties the kiosk to another provider's implementation.",
+      "principle": "Providers must never reference each other by name; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 360,
+      "explanation": "The provider runs its own HTTP server on another port and adds `/api` and `/imageproxy` proxies that forward to the Music Assistant webserver. This duplicates the MA API surface inside a player provider. A prior project decision says clients should call the regular MA API with a token instead.",
+      "principle": "Prior project decision: clients that need information from MA use the default MA API with a long-lived token. Providers should not register their own routes for this.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3398#issuecomment-4110119593"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 721,
+      "explanation": "The provider reads queue state (`corrected_elapsed_time`, `current_item`) and runs `player_queues.play_index` and `resume` itself to restart playback. In `player.py`, `refresh_stream` also issues `players.cmd_seek` against its own player. Queue progression is being managed from inside the provider.",
+      "principle": "Do not read or mutate queue/player state directly from a provider. Report playback through the documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 704,
+      "explanation": "`_hand_back_output` calls `stop()` directly on the Sendspin provider's player. It should send the command through the players controller.",
+      "principle": "Treat providers as isolated units: coordinate through the controller API, never by reaching into another provider's objects.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 631,
+      "explanation": "The concurrency machinery (`PlaybackClaim`, `run_owned`, generation tokens, command counters, take-over/hand-back logic and per-socket task ownership) makes this provider of more than 3,000 lines hard to maintain. It is far more complex than a browser player that plays MA's flow stream needs.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 799,
+      "explanation": "`_close_socket` (and `_prepare_page` at line 812) catch every exception with a bare `except Exception`. Unexpected bugs are reduced to a log line instead of catching the specific errors that are expected here.",
+      "principle": "Catch specific, expected exception types; no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 220,
+      "explanation": "The player sets `needs_poll` and polls every 5 seconds even though position and state already arrive over the page WebSocket. The poll only re-extrapolates a clock that MA already extrapolates itself.",
+      "principle": "Stay event-driven: when state looks stale, fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 795,
+      "explanation": "Delayed and periodic work is built with `asyncio.sleep` loops: the idle-timeout loop, the 5-second disconnect grace at line 551, and the Sendspin connect watchdog. The built-in scheduler with task IDs would replace them.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description includes extra version-history sections ('1.1.1 hardening', '1.1.2 fixes', '1.1.3') that describe changes between iterations rather than the change being merged. It also links an external test report and an internal issue tracker, which go beyond the template.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
