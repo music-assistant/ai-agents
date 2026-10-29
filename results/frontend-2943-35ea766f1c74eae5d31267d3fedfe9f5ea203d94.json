@@ -5,9 +5,15 @@
   "findings": [
     {
       "severity": "critical",
+      "file": "src/components/SendspinPlayer.vue",
+      "line": 385,
+      "explanation": "The preceding setVolume() synchronously invokes onStateChange, overwriting the shared muted value with the new SDK player's default false before setMuted() reads it. Consequently, a mute selected before connection or retained across player recreation is lost; snapshot the intended mute state before invoking either setter."
+    },
+    {
+      "severity": "critical",
       "file": "src/components/music-quiz/MusicQuizVolumeControl.vue",
       "line": 52,
-      "explanation": "Moving the slider while muted does not unmute playback: the volume watcher calls Sendspin's setVolume(), whose synchronous onStateChange callback restores muted=true before the queued mute watcher runs. Separate requested changes from reported player state, and cover this interaction with a mock that actually emits Sendspin state callbacks."
+      "explanation": "Moving the slider while muted does not actually unmute: the volume watcher runs first, and setVolume() synchronously reports the SDK's still-muted state back into webPlayerOutput, overwriting muted=false before the mute watcher applies it. Apply volume and mute together without allowing intermediate SDK callbacks to overwrite the pending UI state, and cover this with a callback-emitting player mock."
     }
   ]
 }
