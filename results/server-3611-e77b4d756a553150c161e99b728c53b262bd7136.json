@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "e77b4d756a553150c161e99b728c53b262bd7136",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/ssdp.py",
+      "line": 172,
+      "explanation": "An ssdp:all search receives a single response advertising ST: ssdp:all instead of separate responses for the root device, UUID, device type and services. Return the concrete advertised targets so control points filtering discovery responses can recognize the renderer."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 428,
+      "explanation": "When a pause-capable output closes its HTTP stream during Pause, on_source_unselected discards the claim, position and metadata and changes the transport to STOPPED. Preserve the paused playback session across stream teardown; otherwise subsequent Play restarts the track or rejects resume instead of continuing."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 622,
+      "explanation": "After this source is selected on another player, _has_claim still succeeds but Stop targets inst.player_id rather than the recorded owner, potentially stopping unrelated playback on the original player while leaving the actual consumer playing. Either reject cross-player claims or route transport controls to the verified current owner."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 469,
+      "explanation": "SetVolume and SetMute commit cached state before invoking player commands and let MusicAssistantError escape as a plain HTTP 500 rather than a UPnP SOAP fault. Handle expected command failures explicitly and update cached state only after the command succeeds."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/eventing.py",
+      "line": 314,
+      "explanation": "The private _parse_callback_header docstring explains implementation alternatives across several lines, contrary to the review guidelines' one-line private-method docstring convention. Reduce it to the helper's contract."
+    }
+  ]
+}
