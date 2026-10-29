@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2a547d5c4db993d20bc359c7630aeeb99a001dd4",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "src/components/ItemsListing.vue",
+      "line": 944,
+      "explanation": "The 150px cutoff is checked in two ways. The listing measures `.ed-card__art` with a ResizeObserver against `PANEL_ACTIONS_MIN_WIDTH`, while PanelviewItem separately hides the row with a hard-coded `@max-[150px]` container query on a different element. Because the two measure different elements, the eye toggle's enabled state can disagree with whether the buttons actually show, so one source of truth would be simpler.",
+      "principle": "Prefer the simplest solution that works; reject overengineered solutions and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/genre_view.ts",
+      "line": 27,
+      "explanation": "This helper rebuilds the stored key format (`itemsListing.<path>.<itemtype>`) by hand and keeps its own copy of the genre section list. If the userPreferences key scheme or the sections in GenreDetails change, this code will silently stop working. Getting the key from the existing preferences helper would avoid that.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/GenreDetails.vue",
+      "line": 253,
+      "explanation": "The comment \"the compact thumbs view became thumbs without the action buttons\" describes what changed, not what the code does now. It should say that a saved legacy compact view opens as thumbs with the buttons hidden.",
+      "principle": "Comment only where needed and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
