@@ -1,0 +1,111 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0d643083b8b68f7722e19cb3bc8b2c82c8a86ae4",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 627,
+      "explanation": "`_on_pause` and the resume path at line 567 call `output.pause()` and `output.play()` directly on the resolved Player object. This skips the players controller, which owns command handling and state for every player.",
+      "principle": "MUST treat providers as isolated units: never reach into another provider; coordinate through the controller API (e.g. `mass.players.cmd_pause`/`cmd_play`).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 638,
+      "explanation": "`_on_stop` calls `cmd_stop` on the target player without checking that this renderer still has a claim on it. After the user switches the player to another source, a late SOAP Stop from the sender app stops that unrelated playback. Pause has the same problem.",
+      "principle": "Won't support a provider mutating state outside its own domain; only act on playback this provider owns.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 92,
+      "explanation": "The renderer's volume is hardcoded to 50 and never read from the real player, so control points show 50 in GetVolume. A single volume-up step from a sender then jumps a quiet player to about 51%.",
+      "principle": "MUST preserve volume-safety: playback must never accidentally blast at an unexpected level.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1855#issuecomment-4616189298"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/eventing.py",
+      "line": 75,
+      "explanation": "EventingManager creates its own `aiohttp.ClientSession` when none is injected, and the docstring says this is kept for standalone/test use. The provider always passes `mass.http_session`, so this private session path should be removed.",
+      "principle": "MUST reuse the shared global aiohttp session (`self.mass.http_session`); never create a new ClientSession per provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1817#discussion_r1903244819"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": 101,
+      "explanation": "`UPnPRenderer.__init__` reads three SCPD files with `Path.read_bytes()`. It runs inside the async `_create_instance`, once per renderer, so this is synchronous file IO on the event loop.",
+      "principle": "MUST never run blocking/synchronous IO on the event loop; wrap file reads in `asyncio.to_thread` or load once outside the loop.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.pre-commit-config.yaml"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/eventing.py",
+      "line": 283,
+      "explanation": "Background work still uses bare `asyncio.create_task` here, at line 79, and in ssdp.py lines 109 and 189. An earlier review of this PR already asked to switch to `self.mass.create_task` so the server tracks these tasks.",
+      "principle": "MUST manage background asyncio tasks so they are tracked and their failures surface (prior project decision: use `self.mass.create_task`).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3698841728"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 84,
+      "explanation": "Every module uses a module-level `logging.getLogger(__name__)` instead of the provider's `self.logger`. That logger skips the provider's configured log level.",
+      "principle": "Use `self.logger` from the base Provider class (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3891#discussion_r3301070817"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 683,
+      "explanation": "The metadata loop wakes every 2 seconds to recompute elapsed time, even though pushes only happen on change or every 30 seconds. eventing.py has a similar 60-second sleep loop for cleanup.",
+      "principle": "Prefer the built-in scheduler (`mass.call_later` with a task_id) and event-driven updates over hand-rolled sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/VERSION",
+      "line": 1,
+      "explanation": "The VERSION file is release bookkeeping from the standalone downstream repo, and its value (1.2.8) doesn't match the tag cited in the PR (v1.2.1). The same downstream scaffolding shows in the urls.py module docstring and the test_provider.py docstring.",
+      "principle": "Don't ship downstream-repo scaffolding in the server repo (prior project decision on this PR).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3946534972"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/provider.py",
+      "line": 155,
+      "explanation": "Bind IP and HTTP base port are low-level networking settings, but they appear in the main config form. They should go under `category=\"advanced\"`.",
+      "principle": "Prefer sane defaults over user-facing config options; hide genuinely technical ones under `category=\"advanced\"`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/ssdp.py",
+      "line": 282,
+      "explanation": "Many docstrings explain internals or justify implementation choices instead of what a caller needs. Examples: `_parse_mx_delay` explains why it uses `secrets`, the EventingManager `__init__` docstring, and the `redact_url` docstring.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna_receiver/renderer.py",
+      "line": null,
+      "explanation": "SSDP advertisement, GENA eventing and SOAP handling are written by hand across about 1,500 lines. The project already depends on async-upnp-client for the dlna provider, and that library ships server-side UPnP building blocks that could replace much of this code.",
+      "principle": "Prefer reusing existing shared helpers and the simplest solution that works over reimplementing them per provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay with sections the template doesn't have (key features, architecture diagram, changed-files table). It is also inaccurate: it says progress is pushed via `update_stream_metadata` and that config entries live in `__init__.py`, but the code uses `update_source_metadata` and defines the config entries in provider.py.",
+      "principle": "MUST keep the PR description short, specific, in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
