@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "37f1ecaa99546f9450361759932c2c1e0b86cede",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/podcastfeed/__init__.py",
+      "line": 199,
+      "explanation": "This removes the browser user agent that the RSS feed provider sent to ffmpeg. That header was added because some podcast hosts refused requests without it, but the change was only tested against Buzzsprout, so feeds that needed the browser user agent may now get 403.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius. A prior project decision kept this user agent because some feeds cannot be retrieved without it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2035#discussion_r1994027562"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/gw_client.py",
+      "line": 23,
+      "explanation": "The 403 fix also adds history comments to about ten unrelated providers (Apple Music, Deezer, MusicCast, NetEase, Pandora, TIDAL, YouTube Music, Zvuk, images) and TODOs to four others. None of these change behaviour or relate to the podcast bug, so they belong in a separate PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/musicbrainz/api_client.py",
+      "line": 65,
+      "explanation": "`mass.http_session` now sends MASS_USER_AGENT by default. Setting it again on each request is redundant, and it also drops the aiohttp/Python suffix. The same applies to the Wikipedia and LRCLIB providers.",
+      "principle": "Don't set a User-Agent header by hand on requests made through mass.http_session, because the shared session already sends the Music Assistant user agent with the real version (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/6630#discussion_r4152170826"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/orf_radiothek/__init__.py",
+      "line": 265,
+      "explanation": "The hard-coded \"Music Assistant\" user agents in ORF Radiothek, ARD Audiothek, Storytel and nicovideo are given TODO comments instead of being fixed. These per-request headers replace the shared session's versioned user agent, so they should be deleted or left alone, not marked with a TODO.",
+      "principle": "Delete hand-set \"Music Assistant\" user agents, because they replace the shared session's real versioned user agent (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/6098#discussion_r3886616823"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/images.py",
+      "line": 523,
+      "explanation": "An existing comment is changed only to add a PR number, which is history rather than a description of the current code.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/constants.py",
+      "line": 36,
+      "explanation": "`_get_own_version` adds a second way to look up the server version at import time, alongside the existing `mass.version`. `helpers/images.py` still builds its user agent from `mass.version`, so the two could disagree.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
