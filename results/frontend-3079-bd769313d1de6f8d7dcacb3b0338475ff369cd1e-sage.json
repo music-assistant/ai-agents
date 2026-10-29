@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bd769313d1de6f8d7dcacb3b0338475ff369cd1e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/DashboardNowPlayingView.vue",
+      "line": 100,
+      "explanation": "The view decides it was opened from the player only by checking that the user is not a dashboard viewer and that `?frameless` is missing. Any signed-in user who reaches this route another way, such as through a direct link, also gets the app chrome hidden and click-to-leave. On unmount, `showFullscreenPlayer = true` (line 125) then opens the fullscreen player even though they never came from it. Pass an explicit query param or store value from `showHere` instead.",
+      "principle": "Pages take router props/query params (or a store value) to know how they were opened, not an implicit inference.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/462#discussion_r1581778623"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/DashboardNowPlayingView.vue",
+      "line": 187,
+      "explanation": "`.now-playing-view--on-device { cursor: pointer; }` adds a scoped CSS rule for something Tailwind already covers. A conditional `cursor-pointer` class would do the same job.",
+      "principle": "Style with Tailwind utility classes first; a scoped <style> block is only for what utilities cannot express.",
+      "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/README.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/DashboardNowPlayingView.vue",
+      "line": 97,
+      "explanation": "Several new comments repeat what the code already says or run longer than needed. Examples are the three-line block above `onDevice`, \"on this device a click anywhere leaves\", \"the player it was opened from is where it leaves to\", and the template comment on the timeline.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/ShowDashboardButton.vue",
+      "line": 9,
+      "explanation": "The button's aria-label and title still read \"Cast dashboard to a device\". For roles that cannot cast, the button now only shows the dashboard on this device, so assistive technology announces an action that is not available.",
+      "principle": "Custom interactive elements must be accessible, with accurate accessible labels.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+    }
+  ]
+}
