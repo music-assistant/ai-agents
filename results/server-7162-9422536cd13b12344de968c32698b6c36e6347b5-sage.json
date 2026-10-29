@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9422536cd13b12344de968c32698b6c36e6347b5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/tidal/playlist.py",
+      "line": 128,
+      "explanation": "The playlist length comes only from `numberOfTracks`, which does not count videos. The `items` endpoint indexes tracks and videos together, so in a playlist that contains videos, valid positions near the end get rejected and a move with no target (meant to go to the end) lands too early. The silent `0` default also turns a missing field into a misleading \"out of range\" error.",
+      "principle": "MUST not hardcode a limit a real user can exceed; derive the value from the real data instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/tidal/playlist.py",
+      "line": 122,
+      "explanation": "This four-line comment repeats test evidence and design notes from the PR description. One line saying that `toIndex` is the block's final 0-based index would be enough.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 698,
+      "explanation": "The four-line comment on the default block move explains listing edge cases at length. One or two lines would cover it.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The title \"Feat/tidal playlist reorder\" starts with a conventional-commit or branch-style prefix instead of describing what the change does.",
+      "principle": "Won't support PR titles with conventional-commit prefixes (`feat:`, `fix:`); use a functional description of the change.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+  ]
+}
