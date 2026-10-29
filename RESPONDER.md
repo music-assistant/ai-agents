@@ -48,10 +48,32 @@ Answer the comments in `comments`. For each one, read its thread or the surround
 Use event `REPLY`, short and human, one voice, never naming models or reviewers (`CLAUDE.md`, and "Posting feedback on PRs" in `TRIAGE.md`).
 
 ## Record
-Record what you did as one entry, `{time, action, requested_by, head_sha, posted: [URLs], summary, still_open: [points]}`, and nothing else. You can't write files in `pr-triage` from this session (the proxy refuses it), so the `Record response` workflow appends it to `responses/{repo}-{pr}.json` on the `responses` branch for you:
+Record what you did as one entry, `{action, requested_by, head_sha, posted: [URLs], summary, still_open: [points]}`, and nothing else. Leave out `time`: the workflow stamps it. You can't write files in `pr-triage` from this session (the proxy refuses it), so the `Record response` workflow appends it to `responses/{repo}-{pr}.json` on the `responses` branch for you:
 1. Write the entry to `/tmp/triage/{repo}-{pr}/entry.json`.
-2. `gh api -X POST repos/music-assistant/pr-triage/actions/workflows/record-response.yml/dispatches -f ref=main -f 'inputs[repo]={repo}' -f 'inputs[pr]={pr}' -f "inputs[entry]=$(base64 -w0 /tmp/triage/{repo}-{pr}/entry.json)"`
-3. Within a couple of minutes, `gh api "repos/music-assistant/pr-triage/contents/responses/{repo}-{pr}.json?ref=responses"` should include it. If not, mention it in your final lines; don't retry more than once.
+2. Note the time, then dispatch:
+   ```bash
+   date -u +%Y-%m-%dT%H:%M:%SZ > /tmp/triage/{repo}-{pr}/dispatched_at
+   gh api -X POST repos/music-assistant/pr-triage/actions/workflows/record-response.yml/dispatches -f ref=main -f 'inputs[repo]={repo}' -f 'inputs[pr]={pr}' -f "inputs[entry]=$(base64 -w0 /tmp/triage/{repo}-{pr}/entry.json)"
+   ```
+3. Wait for that workflow run to finish, and go by its conclusion, not by reading the file. Run this as one command (Bash timeout of at least 240000 ms), exactly as written; don't pipe the loop's check through another command, which hides whether it worked:
+   ```bash
+   T=$(cat /tmp/triage/{repo}-{pr}/dispatched_at)
+   for i in $(seq 1 18); do
+     run=$(gh api "repos/music-assistant/pr-triage/actions/workflows/record-response.yml/runs?event=workflow_dispatch&created=>=$T&per_page=20" \
+       --jq '[.workflow_runs[] | select(.display_title == "Record {repo}#{pr}")] | last | "\(.status) \(.conclusion) \(.html_url)"')
+     case "$run" in
+       "completed success "*) echo "RECORDED $run"; break ;;
+       completed*) echo "RECORD FAILED $run"; break ;;
+     esac
+     sleep 10
+   done
+   echo "last seen: $run"
+   ```
+   - `RECORDED`: done.
+   - `RECORD FAILED`: dispatch once more, the same way, and wait again. If that fails too, say so in your final lines with the run's link.
+   - Neither, after the 3 minutes: say the record didn't finish in time, with the last status seen. Don't dispatch again.
+
+   Report only what the loop printed. Don't estimate how long you waited.
 
 The hourly run shows the latest entry on the dashboard.
 
