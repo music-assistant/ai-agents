@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ecc4449bcb76a507bd1ac754a15f5e3f6f1425b6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/hass_auto_pair.py",
+      "line": 1,
+      "explanation": "This stable backport includes #7181, which adds Sendspin auto-pairing through Home Assistant. That is a new feature with new Home Assistant commands, a new module and new pairing behaviour, not a fix for a bug that already exists in stable.",
+      "principle": "Reserve the `bugfix` + `backport-to-stable` labels for bugs that also exist in `stable`; new functionality waits for the next release.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/hass_auto_pair.py",
+      "line": 77,
+      "explanation": "The Sendspin provider looks up the `hass` provider by name, casts it to `HomeAssistantProvider` and calls its Sendspin-specific methods directly. This tightly couples two providers instead of going through a controller API or a generic capability.",
+      "principle": "Treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/snapcast/player.py",
+      "line": 351,
+      "explanation": "`play_announcement` now reads the queue's `current_item`, `corrected_elapsed_time` and `streamdetails` itself to decide where to restart after the announcement. Here the Snapcast provider is making the resume decision that the queue controller owns.",
+      "principle": "Do not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 1285,
+      "explanation": "The external-pause grace uses its own cancel-and-respawn task plus `asyncio.sleep`. The built-in scheduler, `mass.call_later` with a `task_id`, already debounces this way.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers or sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    }
+  ]
+}
