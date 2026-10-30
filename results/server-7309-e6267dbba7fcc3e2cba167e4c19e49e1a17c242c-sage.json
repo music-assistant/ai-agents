@@ -1,0 +1,95 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e6267dbba7fcc3e2cba167e4c19e49e1a17c242c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 744,
+      "explanation": "The provider never checks for a Premium account. `_pick_audio_format` falls back to the standard formats for free accounts, and the config description promises that \"Without Premium\" streaming still works. That gives free accounts ad-free playback of a paid service by replaying the web player's signing code.",
+      "principle": "Won't support free/basic streaming accounts (e.g. YouTube Music free) or bypassing a provider's ads, paid tier or ToS. A paid/premium account is required.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2487#issuecomment-2175235442"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 190,
+      "explanation": "`handle_async_init` creates a dedicated `ClientSession` for the provider through `create_clientsession` instead of using the shared session. Cookies are already sent by hand in headers, so the shared `self.mass.http_session` would work.",
+      "principle": "MUST reuse the shared global aiohttp session (`self.mass.http_session`). Never create a new `ClientSession` per request or per provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1817#discussion_r1903244819"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 310,
+      "explanation": "Library tracks, playlist tracks, top tracks and similar tracks all call `_track_or_lookup` per item in a loop. For every row without an artist id, that awaits `get_track`, which makes a `next` call plus possible `player` and lyrics calls. Large libraries or playlists with videos turn this into hundreds of sequential API calls.",
+      "principle": "MUST never make a per-item API call inside a loop over a listing (N+1). Batch the calls or reuse data already fetched.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 874,
+      "explanation": "`_fetch_account_name` catches a bare `Exception` and logs it at debug level, which would hide real bugs such as `LoginFailed` or programming errors. `get_text` only raises `ResourceTemporarilyUnavailable`, so catch that instead.",
+      "principle": "MUST catch specific, expected exception types. No broad or bare `except`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/cipher.py",
+      "line": 161,
+      "explanation": "`_call` (and `_seed` at line 176) catch every `Exception` around mini-racer calls and turn them into an error dict. The comment says mini-racer raises its own exception types, so catch its base exception class instead.",
+      "principle": "MUST catch specific, expected exception types. No broad or bare `except`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/cipher.py",
+      "line": 64,
+      "explanation": "`PlayerCipher.__init__` reads `_portal.js` with a synchronous `Path.read_text`, and the class is built inside `handle_async_init`. That is blocking file IO on the event loop, and because it is inside a sync constructor the blocking-call check may not catch it.",
+      "principle": "MUST never run blocking or synchronous IO on the event loop. Wrap file reads in `asyncio.to_thread` or an executor.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1137#discussion_r1523626114"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/innertube.py",
+      "line": 147,
+      "explanation": "`call` maps HTTP 400 (malformed request) to `MediaNotFoundError`. Callers such as `_library_edit` and `get_artist_albums` then suppress `MediaNotFoundError`, so a broken request silently becomes `False` or an empty result instead of an error.",
+      "principle": "MUST never silently swallow errors or collapse failures into a bool or silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/parsers.py",
+      "line": null,
+      "explanation": "About 1,800 lines of raw InnerTube page parsing, transport and the JS cipher are embedded in the provider. On record, the project prefers to keep page parsing out of MA and to split pure API handling into its own library, which answers the question raised in the PR description.",
+      "principle": "Prior project decision: keep provider API and page-parsing logic out of MA in a separate library the provider depends on.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6436#issuecomment-5869123259"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 132,
+      "explanation": "The `getattr(ProviderFeature, ...)` shim for \"newer Music Assistant versions\" is dead flexibility. The provider ships with the server and its pinned models, so these features can be listed directly.",
+      "principle": "Prefer the simplest solution that works and avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 883,
+      "explanation": "Cookie keep-alive is a hand-rolled `while True: await asyncio.sleep(...)` loop. The built-in scheduler could do this instead.",
+      "principle": "Prefer the built-in scheduler (`mass.call_later` with a `task_id`) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": null,
+      "explanation": "The `high_quality` toggle has no clear use case, since Premium users would always want the 256 kbps format. Choosing it automatically when it is served would be enough.",
+      "principle": "Prefer sane defaults over user-facing config options and question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ]
+}
