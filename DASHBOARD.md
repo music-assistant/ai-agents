@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T13:53:17Z
+**Run:** 2026-10-30T14:48:57Z
 
-- **Reviewed this run:** none. No open PR changed since the last run (13:02Z), none is new, and no earlier failure or missing second opinion needs a retry. Linked backlog issues were not edited since the last run.
+- **Reviewed this run:** none. No open non-draft PR changed since the last run (13:53Z), none is new, and no earlier failure or missing second opinion needs a retry. The only head changes since then are on draft PRs, which aren't reviewed. Linked backlog issues were not edited since the last run.
 - **Newly needs maintainer attention:** none. The 🔴 SLA breaches and 🟡 warnings in the matrix are unchanged.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
-- **Reporter replies / 7-day reminders:** checked every team PR with linked support issues: nothing new (frontend#3004's reply from 2026-10-16 was already recorded).
+- **Reporter replies / 7-day reminders:** checked every team PR with linked support issues: nothing new.
 - **For a maintainer:** frontend#2617 and server#6882 (approved, merge queue request failed, needs a maintainer to queue) are unchanged.
 - **Failures:** none. Copilot reviews are off.
 
