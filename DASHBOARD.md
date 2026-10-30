@@ -2,17 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T01:45:23Z
+**Run:** 2026-10-30T02:45:08Z
 
-- **Reviewed this run (0):** nothing new to review. Since the last run, server#7302 and server#7193 only got Bot-MArley's own reviews, and server#7293 got OzGav's round-up comment (00:46Z), which the responder already answered at 00:57Z. I re-checked server#7293's human points: no change, the YouTube timestamp limit still waits on a maintainer.
+- **Reviewed this run (0):** nothing changed since the 01:45Z run. No open PR was updated, no head moved on a non-draft PR, and no linked backlog issue was edited.
 - **Newly needs maintainer attention:** none.
-- **🔴 SLA breaches / 🟡:** unchanged from the 00:44Z run (see the matrix).
-- **Verdict changes:** none.
+- **🔴 SLA breaches / 🟡:** unchanged from the previous run (see the matrix).
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
-- **Draft changes:** server#7291 and server#7143 are back in draft (not reviewed; their earlier reviews stand).
-- **Reporter replies / 7-day reminders:** no new replies. Still no answer to the test requests on server#7159 and server#7116 (7+ days).
-- **Second opinions:** GPT and OHF-Sage results are present and `ok` for every open non-draft PR's current head.
+- **Reporter replies / 7-day reminders:** no new replies on the support issues linked from team PRs. Still no answer to the test requests on server#7159 and server#7116 (7+ days).
+- **Second opinions:** nothing to retry; the one failed result (server#7220) is on a draft.
 - **Failures:** none. Copilot reviews are off.
 
 ## Matrix
