@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b03f7765b80f119ff899dfd59f86c8a87a47fb97",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 1357,
+      "explanation": "The Playlist Metadata provider casts another provider to `SmartPlaylistProvider` and calls its `get_smart_playlist_rules`. It also relies on that provider's internal text formats (`SMART_PLAYLIST_SUMMARY_PREFIX`, `SEED_SEPARATOR`) and calls the built-in provider's `resolve_image` (line 1535). This ties one provider's behaviour to another's internals.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/plugin_engines.py",
+      "line": 59,
+      "explanation": "Image generation has no capability flag of its own, so it is advertised under `ProviderFeature.AI_QUERY`. The HA plugin now adds AI_QUERY when only image engines exist. Adding a proper feature enum in the models package first would avoid overloading an unrelated flag.",
+      "principle": "MUST reuse or extend an existing model/enum correctly and ship cross-repo changes models-first; fix at the root rather than with a workaround.",
+      "citation_url": "https://github.com/music-assistant/models/pull/169#discussion_r2837773585"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": null,
+      "explanation": "ai.py adds about 1,800 lines with its own pieces: a worker queue with wake events, hourly throttles stored in cache, per-engine pause windows, failure/outage backoff counters, refresh-ordering events, a concurrent multi-style preview and an `update_config` override that skips reloads. That is much more machinery than a cover/description feature needs, and hard for humans to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 840,
+      "explanation": "The worker sleeps for the throttle window with its own `asyncio.timeout` + Event loop. A deferred retry belongs in the built-in scheduler (`mass.call_later` with a task_id).",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id`) over hand-rolled timers, sleep loops, or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai_constants.py",
+      "line": null,
+      "explanation": "About 14 new user-facing settings are added: fallback template, style, custom prompt, title overlay, scope, extra playlists, text engine, prompt-engine toggle, per-hour limit, and three persisted preview-only settings. Several of these (prompt engine, title overlay, per-hour limit, preview settings) could be sane defaults or transient action inputs instead.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 1210,
+      "explanation": "Broad `except Exception` blocks (e.g. reading tracks here, smart playlist rules at 1360, the playlist option listings at 1505/1519, and the worker at 818/905/936) log the error and then carry on with partial context or a default. That hides real bugs instead of catching the expected error types.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 634,
+      "explanation": "The description is written straight onto the passed-in playlist object, because a returned description would not replace the current one. Likewise, the AI cover is returned prepended to all existing images to beat the merge order. Both work around the metadata controller's merge behaviour instead of fixing it where it lives.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/openai_compatible/helpers.py",
+      "line": null,
+      "explanation": "`_request` now maps 408/5xx to `ProviderUnavailableError` and caps response size for every request. That changes the error behaviour of the existing `ai_query`/chat path, and the font helper is moved into fonts.py. Both are separate from adding image generation.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 1152,
+      "explanation": "`AIArtwork` reaches into the provider's private members (`_is_our_image`, `_images_dir`). The two classes are effectively one unit split across files, so the extra layer adds indirection without encapsulation.",
+      "principle": "Prefer not introducing an abstraction (helper class, separate file) that just adds indirection.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2073#discussion_r3564091236"
+    }
+  ]
+}
