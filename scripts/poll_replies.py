@@ -221,7 +221,7 @@ def main():
     team = team_list(triage_repo, state_token)
     if not team:
         log("warning: no Team list found in CLAUDE.md; only PR authors can use commands")
-    prs, bot_review_times = {}, {}
+    prs, bot_post_times = {}, {}
 
     def pr_info(repo, number, fresh=False):
         key = (repo, number)
@@ -229,13 +229,16 @@ def main():
             prs[key] = api("GET", f"repos/{ORG}/{repo}/pulls/{number}", bot_token)
         return prs[key]
 
-    def last_bot_review(repo, number):
+    def last_bot_post(repo, number):
+        """When the bot last reviewed or commented in the PR conversation (a draft-for-testing ask is only a comment)."""
         key = (repo, number)
-        if key not in bot_review_times:
+        if key not in bot_post_times:
             times = [parse_time(r["submitted_at"]) for r in paged(f"repos/{ORG}/{repo}/pulls/{number}/reviews", bot_token)
                      if (r.get("user") or {}).get("id") == BOT_ID and r.get("submitted_at")]
-            bot_review_times[key] = max(times) if times else None
-        return bot_review_times[key]
+            times += [parse_time(c["created_at"]) for c in paged(f"repos/{ORG}/{repo}/issues/{number}/comments", bot_token)
+                      if (c.get("user") or {}).get("id") == BOT_ID]
+            bot_post_times[key] = max(times) if times else None
+        return bot_post_times[key]
 
     def queue(repo, number, action, comment, login, kind, thread, head, author_review=False):
         """Add a comment to the PR's pending wake-up, keeping the most important action."""
@@ -315,7 +318,7 @@ def main():
             root = api("GET", f"repos/{ORG}/{repo}/pulls/comments/{thread_root}", bot_token)
             aimed_at_bot = bool(root) and (root.get("user") or {}).get("id") == BOT_ID
         if not aimed_at_bot and kind == "issue" and is_author:
-            last = last_bot_review(repo, number)
+            last = last_bot_post(repo, number)
             aimed_at_bot = last is not None and parse_time(comment["created_at"]) > last
         if aimed_at_bot:
             queue(repo, number, "reply", comment, login, kind,
