@@ -2,16 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T03:45:01Z
+**Run:** 2026-10-30T04:44:53Z
 
-- **Reviewed this run (14, second-opinion retries only):** no PR changed since the 02:45Z run. The GPT and OHF-Sage results for 14 PRs had arrived on `gpt-results`; all are `ok` and every finding was checked against the code. aioslimproto#558, frontend#2617, frontend#2809, frontend#3010, server#6940, #6944, #7124, #7172, #7200, #7224, #7257, #7299, client#331, frontend#3073.
-- **Newly needs maintainer attention:** none. frontend#3073 moved from ready to merge to almost ready: stvncode's open point (Login.vue / EditPlayerOptions.vue still use `v-container`; pierosavi pointed to backlog#248 / PR #3049) is unacknowledged.
-- **🔴 SLA breaches / 🟡:** unchanged from the previous run (see the matrix).
+- **Reviewed this run:** none. No open, non-draft PR changed since the 03:45Z run (no new head, comment or update by a person), none is new, no linked backlog issue was edited, and no PR has an outstanding second-opinion retry or recorded failure.
+- **Newly needs maintainer attention:** none. **🔴 SLA breaches / 🟡:** unchanged from the previous run (see the matrix).
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** none. No confirmed critical or problem was new: they were already on the PR or were minor.
-- **For a maintainer:** frontend#2617 (jozefKruszynski, XL, merge conflict, author says no time) has no Bot-MArley review on its head and a new confirmed problem (bundles unrelated changes into one PR; screenshots still missing, already raised by Copilot). Not posted unattended; a maintainer should decide whether to review it or let it be drafted.
-- **Reporter replies / 7-day reminders:** not re-checked this run beyond the previous run's results (no change in PR activity).
-- **Second opinions:** all retries resolved; none outstanding on non-draft PRs.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** checked on every team PR with linked support issues: no new reporter reply, no 7-day reminder due.
+- **For a maintainer:** frontend#2617 (see the previous run) and server#6882 (approved, merge queue request failed, needs a maintainer to queue) are unchanged.
 - **Failures:** none. Copilot reviews are off.
 
 ## Matrix
