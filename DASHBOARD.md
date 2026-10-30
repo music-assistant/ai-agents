@@ -2,17 +2,17 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T00:44:55Z
+**Run:** 2026-10-30T01:45:23Z
 
-- **Reviewed this run (2):** server#7302 (new) and server#7193 (new head e89919c). GPT and OHF-Sage are `ok` for both heads. server#4784, frontend#2859 and #2943 only had Bot-MArley's own posts since the last run, so they were not re-reviewed.
-- **Newly needs maintainer attention:** server#7302 (ready to merge, needs a maintainer), server#7193 (almost ready: fmunkes still wants a second maintainer on the ffmpeg part; moved from waiting for author).
-- **🔴 SLA breaches / 🟡:** unchanged from the 23:45Z run (see the matrix).
-- **Verdict changes:** server#7193 stays almost ready, now waiting on maintainers. server#7302 is new: ready to merge.
-- **Auto-approved this run:** none (server#7302 and #7193 are outside `providers/`).
-- **Feedback posted this run (2), confirmed landed:** [server#7302](https://github.com/music-assistant/server/pull/7302#pullrequestreview-5706832151) and [server#7193](https://github.com/music-assistant/server/pull/7193#pullrequestreview-5706832664), both looks-good.
-- **Hardware testing:** server#7193 confirmed (fmunkes on a Bose SoundTouch); server#7302 not needed.
-- **Reporter replies / 7-day reminders:** no new replies. Still no answer to the test requests on server#7159 and server#7116 (7+ days). Earlier draft replies (server#7152, #7115, #6912, frontend#3004) are unchanged.
-- **Second opinions:** none outstanding for reviewed PRs. I also dispatched GPT/Sage for six draft PRs on the retry list (server#7195, #7234, #6268, #7202, #7204, #7228); all came back `ok`, but drafts are not reviewed, so their findings were not checked.
+- **Reviewed this run (0):** nothing new to review. Since the last run, server#7302 and server#7193 only got Bot-MArley's own reviews, and server#7293 got OzGav's round-up comment (00:46Z), which the responder already answered at 00:57Z. I re-checked server#7293's human points: no change, the YouTube timestamp limit still waits on a maintainer.
+- **Newly needs maintainer attention:** none.
+- **🔴 SLA breaches / 🟡:** unchanged from the 00:44Z run (see the matrix).
+- **Verdict changes:** none.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Draft changes:** server#7291 and server#7143 are back in draft (not reviewed; their earlier reviews stand).
+- **Reporter replies / 7-day reminders:** no new replies. Still no answer to the test requests on server#7159 and server#7116 (7+ days).
+- **Second opinions:** GPT and OHF-Sage results are present and `ok` for every open non-draft PR's current head.
 - **Failures:** none. Copilot reviews are off.
 
 ## Matrix
