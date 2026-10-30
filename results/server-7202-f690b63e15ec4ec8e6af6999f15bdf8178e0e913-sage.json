@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f690b63e15ec4ec8e6af6999f15bdf8178e0e913",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description goes well beyond the template's short summary. It adds a long Evidence section with ffmpeg and log dumps, a per-track availability table and a long root-cause narrative written with AI help.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/library.py",
+      "line": 471,
+      "explanation": "The private `_resolve_purchased_ids` and `_promote_purchase` methods have multi-paragraph docstrings with `:param:` lists. They describe internals and investigation results (\"Measured over 24 purchases: 13 resolved...\") instead of a one-line summary of what the method does.",
+      "principle": "MUST write caller-facing docstrings that say what the method does, not its internals. Private-method docstrings should be a single line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/parsers.py",
+      "line": 432,
+      "explanation": "The `_is_available` docstring now explains how the library manager's sync promotes purchases, which is another module's internals. It should only say what this parser returns.",
+      "principle": "MUST write caller-facing docstrings that say what the method does, not its internals.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/streaming.py",
+      "line": 101,
+      "explanation": "The four-line comment on `adam_id` ends by justifying the change against old behaviour (\"the same value the catalog path always sent\"). That is change history, not a description of the current code. The `_get_decryption_key` and `_get_license` docstrings also gained parameter lists that a private method doesn't need.",
+      "principle": "MUST comment only complex blocks and describe current behaviour, never change history. Private-method docstrings should be a single line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/apple_music/test_streaming.py",
+      "line": 56,
+      "explanation": "`_parse_stream_url_and_uri` is mocked to return `CTRP_URL`, so asserting `result.path == CTRP_URL` doesn't test that the ctrp256 asset is picked over cbcp256, even though the comment says it does. The asset-selection fix is effectively untested here.",
+      "principle": "MUST add or update tests under tests/ for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
