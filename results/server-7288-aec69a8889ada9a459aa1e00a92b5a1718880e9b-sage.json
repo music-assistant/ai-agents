@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "aec69a8889ada9a459aa1e00a92b5a1718880e9b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2533,
+      "explanation": "`_get_flow_stream_lead_out` adds up `seconds_streamed or 0`, so it drops the non-tail `None` entries that probing players leave in the flow log. `_get_flow_queue_stream_index` already recovers those entries from the QueueItem. With them missing, the total streamed is too low and the hold can end before the player has played out its buffer, which is the bug this PR fixes. Reuse the existing flow-log logic instead of a second, simpler copy.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2504,
+      "explanation": "The hold is a hand-rolled one-second sleep loop that keeps checking `flow_queue_exhausted` and `mass.closing`. An event or the built-in wait/scheduler helpers would release it at once, without polling for up to 180 s.",
+      "principle": "Prefer the built-in scheduler/debouncer and the player controller's wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2518,
+      "explanation": "The private `_get_flow_stream_lead_out` has a multi-paragraph docstring that explains internals (pacing, buffering) and includes a parameter list. A private method should have a short docstring saying what it returns.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); private-method docstrings should be one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
