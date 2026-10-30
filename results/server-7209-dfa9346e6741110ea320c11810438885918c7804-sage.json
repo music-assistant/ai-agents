@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "dfa9346e6741110ea320c11810438885918c7804",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2318,
+      "explanation": "The queue controller's `_clear_sleep_timer` calls the private `self.mass.players._clear_sleep_timer(player)` on the players controller. The players controller also calls `player_queues.drop_sleep_timer_target`, so the two controllers now depend closely on each other in both directions. Expose and use a public method on the players controller instead (for example, an existing `clear_sleep_timer`-style entry point), so the private method stays internal.",
+      "principle": "Prior project decision: one controller must not call a private method on another controller; use the public method instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6429#issuecomment-5786208386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 678,
+      "explanation": "Many new comments are multi-line explanations of simple branches, for example in `_handle_sleep_timer`, on the new `PlayerQueueData` fields, and on `SLEEP_TIMER_NATURAL_END_MARGIN`. Trim them to short notes on the non-obvious parts.",
+      "principle": "Use comments only to explain complex, multi-line blocks, and keep them describing the current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
