@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "dfa9346e6741110ea320c11810438885918c7804",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 525,
+      "explanation": "A chapter stop inside the last item can mark the queue ended in flow mode: the existing flow branch schedules this callback whenever the final stream-log entry is complete, even if playback stopped before the item's end. Check actual playback completion before calling _finish_queue, otherwise pressing play restarts the item instead of resuming after the chapter."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 703,
+      "explanation": "An already-buffered crossfade can naturally switch items more than five seconds before the target's nominal duration, so this check misclassifies completion as a device skip and moves the timer to the next item. Use the actual flow-stream boundary when distinguishing natural completion from skipping, otherwise end-of-item timers can keep playback running with longer crossfades."
+    }
+  ]
+}
