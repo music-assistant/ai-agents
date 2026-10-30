@@ -119,18 +119,28 @@ jobs:
       - name: Check an approval against the rules
         env:
           GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           event=$(python3 -c 'import json; print(json.load(open("review.json"))["event"])')
           [ "$event" = APPROVE ] || exit 0
           gh api "repos/music-assistant/$REPO/pulls/$PR" > pr.json
           gh api --paginate "repos/music-assistant/$REPO/pulls/$PR/files?per_page=100" --jq '.[]' > files.jsonl
+          # GPT's and OHF-Sage's results for this head, from this repo's gpt-results branch ({} when missing)
+          for suffix in "" -sage; do
+            GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/results/$REPO-$PR-$HEAD_SHA$suffix.json?ref=gpt-results" \
+              -H "Accept: application/vnd.github.raw" > "second$suffix.json" 2>/dev/null || echo '{}' > "second$suffix.json"
+          done
           python3 - <<'PY'
           import json, os, re, sys
           pr = json.load(open("pr.json"))
           files = [json.loads(line) for line in open("files.jsonl") if line.strip()]
           repo, problems = os.environ["REPO"], []
           bump_authors = {"dependabot[bot]", "renovate[bot]", "musicassistant-bot[bot]"}
+          for name, path in (("GPT", "second.json"), ("OHF-Sage", "second-sage.json")):
+              status = json.load(open(path)).get("status")
+              if status != "ok":
+                  problems.append(f"{name}'s review of this head is {status or 'missing'}, not ok")
           if pr["state"] != "open" or pr.get("draft"):
               problems.append("PR must be open and not a draft")
           if pr["head"]["sha"] != os.environ["HEAD_SHA"]:
