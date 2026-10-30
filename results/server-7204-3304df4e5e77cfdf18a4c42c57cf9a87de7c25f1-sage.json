@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3304df4e5e77cfdf18a4c42c57cf9a87de7c25f1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/plex/playback_reporter.py",
+      "line": 84,
+      "explanation": "The Plex music provider subscribes to every queue event and runs its own loop that reads all player queues (`mass.player_queues.all()`, `current_item.streamdetails`, `corrected_elapsed_time`) to report playback. This duplicates the queue controller's `on_played`/`on_streamed` callbacks, which exist so a provider can report its own items. If those callbacks lack the player or queue context Plex needs, extend them in the controller instead of having the provider watch queue state.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state. A prior project decision found that a Plex provider listening to all playback events duplicates the on_played callback.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2512#discussion_r2441404319"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/plex/playback_reporter.py",
+      "line": 151,
+      "explanation": "On every QUEUE_TIME_UPDATED event, each loaded Plex instance loops over all queues and rebuilds headers and client IDs per queue. This is the overhead that the existing every-30-seconds on_played callback already avoids.",
+      "principle": "Prefer reusing existing shared mechanisms over reimplementing the same thing per provider; a prior project decision rejected a parallel playback listener for this overhead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2512#discussion_r2441402371"
+    }
+  ]
+}
