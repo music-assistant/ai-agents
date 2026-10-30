@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T17:44:59Z
+**Run:** 2026-10-30T18:45:22Z
 
-- **Reviewed this run:** server#7301 (new head 0d82d08; RobinFrcd addressed all six of OzGav's points). Nothing else changed: server#7257 and server#7288 only saw Bot-MArley's own reviews, and no retry was due.
-- **Newly needs maintainer attention:** server#7301 (almost ready; waits for OzGav to re-check, their changes-requested review is still outstanding). No SLA changes.
+- **Reviewed this run:** none. Of the 120 open PRs, the only one touched since the last run was server#7301, and that was Bot-MArley's own review. No new PRs, no new heads, no edited backlog specs, no retries due.
+- **Newly needs maintainer attention:** none. No SLA changes.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** server#7301 ([review](https://github.com/music-assistant/server/pull/7301#pullrequestreview-5716360106), no requested changes).
-- **Reporter replies / 7-day reminders:** checked every team PR with linked support issues: nothing new (frontend#3004 still has dentedbread's unanswered question of Oct 16).
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** checked the support issues linked from team PRs: nothing new.
 - **For a maintainer:** frontend#2617 and server#6882 (approved, merge queue request failed, needs a maintainer to queue) are unchanged.
-- **Failures:** none. Copilot reviews are off.
+- **Failures:** none. Copilot reviews are off. No PRs are muted.
 
 ## Matrix
 
