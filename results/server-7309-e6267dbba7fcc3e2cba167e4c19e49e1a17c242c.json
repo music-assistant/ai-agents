@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "e6267dbba7fcc3e2cba167e4c19e49e1a17c242c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 307,
+      "explanation": "Library tracks with artist IDs bypass get_track(), but neither the row parser nor _parse_track() preserves their like status, so existing YouTube likes are not imported as favorites. Parse and propagate the rating during library sync rather than only during individual track lookups."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic_native/cipher.py",
+      "line": 141,
+      "explanation": "When the decorator URL receives HTTP 403 and the static solver fails, this branch still returns that rejected URL as a successful resolution. Distinguish inconclusive network failures from explicit stream rejection and raise CipherError for the latter."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic_native/cipher.py",
+      "line": 113,
+      "explanation": "Pre-signed URLs containing n always use __decorate(), even when the loaded player has no decorator or that strategy fails. Apply the advertised static fallback to this path too, otherwise these formats become unplayable despite an available n solver."
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/ytmusic_native/test_provider.py",
+      "line": 71,
+      "explanation": "All stream tests mock PlayerCipher.resolve(), and there are no cipher tests, leaving the provider's central JavaScript execution and URL-signing behavior untested. Add coverage for decorator execution, static fallback, n-only formats, and rejected stream probes."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic_native/parsers.py",
+      "line": 587,
+      "explanation": "The private _playlist_scope() docstring exceeds the project's one-line limit and explains implementation details. Keep the return contract in a single-line docstring and place any necessary rationale beside the relevant code."
+    }
+  ]
+}
