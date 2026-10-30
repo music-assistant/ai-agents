@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T13:02:08Z
+**Run:** 2026-10-30T13:53:17Z
 
-- **Reviewed this run:** server#7301 and server#7201 (comments only, heads unchanged, earlier findings reused, no new post needed). server#7301: OzGav (Team) requested changes (6 open points), now almost ready / waiting for author. server#7201: OzGav answered MarvinSchenkel's change request by saying the behaviour is intended; verdict almost ready, now needs maintainer attention.
-- **Newly needs maintainer attention:** server#7201 (author replied to a Team change request). The 🔴 SLA breaches and 🟡 warnings in the matrix are unchanged.
+- **Reviewed this run:** none. No open PR changed since the last run (13:02Z), none is new, and no earlier failure or missing second opinion needs a retry. Linked backlog issues were not edited since the last run.
+- **Newly needs maintainer attention:** none. The 🔴 SLA breaches and 🟡 warnings in the matrix are unchanged.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
-- **Reporter replies / 7-day reminders:** checked every team PR with linked support issues: nothing new since the last run (server#7152, #6912, #7115 and frontend#3004 replies were already recorded).
+- **Reporter replies / 7-day reminders:** checked every team PR with linked support issues: nothing new (frontend#3004's reply from 2026-10-16 was already recorded).
 - **For a maintainer:** frontend#2617 and server#6882 (approved, merge queue request failed, needs a maintainer to queue) are unchanged.
 - **Failures:** none. Copilot reviews are off.
 
