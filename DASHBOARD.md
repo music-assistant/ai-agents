@@ -2,14 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T09:45:13Z
+**Run:** 2026-10-30T10:45:03Z
 
-- **Reviewed this run:** 3 PRs. frontend#3076 (new head 6c4ced7, only loading a11y attributes; no findings; still waiting on pierosavi's header point), server#7200 (automated 2.10.9 backport, 5 new commits all match dev, CI green, #7181 feature question still open) and server#7201 (same head, MarvinSchenkel requested changes).
-- **Newly needs maintainer attention:** none. server#7201 moves to waiting for author (almost ready) after MarvinSchenkel's changes request. The 🔴 SLA breaches and 🟡 warnings in the matrix are unchanged.
+- **Reviewed this run:** none. Since 09:45Z only bots touched the non-draft PRs (a Copilot review on frontend#3076, a metadata update on aiosonos#195); no new heads, human comments or backlog edits. Drafts with new heads (server#7256, #7142, frontend#3074) are not reviewed.
+- **Newly needs maintainer attention:** none. The 🔴 SLA breaches and 🟡 warnings in the matrix are unchanged.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** frontend#3076 (looks-good review on 6c4ced7: https://github.com/music-assistant/frontend/pull/3076#pullrequestreview-5710606923). Nothing posted on server#7200 (the #7181 point is already on the earlier review) or server#7201 (the maintainer's point is on the PR).
+- **Feedback posted this run:** none.
 - **Reporter replies / 7-day reminders:** checked every team PR with linked support issues: nothing new. support#6739 (frontend#3004) is unchanged.
-- **Other updates:** frontend#3066 merged and dropped from the report. The other PRs that changed since 08:45Z only got Copilot reviews.
 - **For a maintainer:** frontend#2617 and server#6882 (approved, merge queue request failed, needs a maintainer to queue) are unchanged.
 - **Failures:** none. Copilot reviews are off.
 
