@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ecf950d4913ab43413797c80c504d9b434a42dd5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 1113,
+      "explanation": "The Raumfeld provider looks for the `chromecast` protocol domain by name, then reads the Chromecast player's app sources, media and state. A Raumfeld feature now depends on how another provider works internally. The PR itself says this could be done generically in core, where a native player shows what a linked protocol player plays.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag. Shared player logic belongs in the players controller, not in one provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2119,
+      "explanation": "`_cast_command` calls `play`, `pause`, `stop`, `next_track`, `previous_track` and `seek` directly on the Chromecast provider's Player object. These commands skip the players controller and its command handling, which redirects commands for protocol players.",
+      "principle": "MUST treat providers as isolated units and not reach into another provider; coordinate through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 959,
+      "explanation": "The room copies the Chromecast output's state, media and position only on its own poll. Track changes and pause/play changes on the cast app show up late, by up to the poll interval. Reacting to the Chromecast player's update events would keep the room current.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/raumfeld/test_player.py",
+      "line": null,
+      "explanation": "`test_a_play_during_the_poll_is_not_overwritten_by_cast_playback` copies the whole patch setup from the new `_poll_idle_room` helper instead of reusing it. For example, the helper could take an optional `_update_volume` mock.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
