@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "38f4e0ba347e970709c7504aba898ed427b0334b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description contradicts itself. It says the AI Policy box was left unchecked, yet that box is ticked. The 'pre-commit passes' and 'pytest passes / tested locally' boxes are also ticked, while the text says mypy fails and the full test suite and speaker playback checks are still pending. It also adds narrative beyond the template.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is. Won't support unreviewed AI output: a human must understand and stand behind every claim.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 245,
+      "explanation": "Every PLAY/REPLACE/NEXT start now awaits each plugin's `on_queue_start` one after another, with no timeout, before `play_index`. The AI Radio hook does a runtime-token (weather) fetch and a full replan inside it, so a slow or hanging external lookup delays or blocks playback for that queue. This is a core playback-path hook added for a single plugin consumer.",
+      "principle": "MUST fix a problem at its root cause and in the correct owning location. Keep provider-specific behaviour inside the provider rather than changing shared core paths with a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 358,
+      "explanation": "`_replan_queue` already needed a PLR0915 suppression and now interleaves a separate start mode with the ongoing pass. That start mode re-derives items, window, offsets and guard index twice, bypasses the readiness check and switches the program source. It also adds lock and unloading-race handling across several methods. The result is hard to reason about for a bug about missing opening sections.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 269,
+      "explanation": "The PR also changes code beyond the opening-intro fix. It rewrites `_maybe_detach_show_dj` and `_ensure_show_dj` (reordering the boundary-mix setup and removing its try/except). It adds `_unloading` guards to `set_queue_dj` and other methods, and refactors the history trimming into a new method. These race and unload fixes should be a separate PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes and refactors into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 269,
+      "explanation": "`_maybe_detach_show_dj` no longer calls `set_queue_dj(queue_id, None)`. It now repeats that disable path inline: it deletes the state, resets boundary mixing, persists the change and removes pending clips. That duplicates the disable logic, and the two copies can drift apart.",
+      "principle": "Prefer reusing existing helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 563,
+      "explanation": "`_accepted_dj_history` moves an inline block with one caller into a new private method. This adds indirection without any reuse.",
+      "principle": "Prefer not introducing an abstraction (helper method) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 503,
+      "explanation": "Two existing comments are deleted rather than kept with the code they describe. One explains splicing into a working copy to avoid flooding clients with queue events; the other explains why items are re-read after the planning awaits. Both rationales still apply.",
+      "principle": "MUST comment complex blocks and describe current behaviour; don't remove or rewrite existing comments without a good reason.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
