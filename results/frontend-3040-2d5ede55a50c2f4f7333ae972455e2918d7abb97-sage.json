@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2d5ede55a50c2f4f7333ae972455e2918d7abb97",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/share_links.ts",
+      "line": 9,
+      "explanation": "The frontend decodes, validates and expands the share payload itself, using its own hardcoded tables of provider hosts and artwork-CDN codes. The HA integration, mobile app and any other API client would each have to copy this logic and keep it in sync. The server's `share/generate` command could return the preview data (title, artist, art URL, approved links) instead.",
+      "principle": "Behavior that all API clients need belongs in the server, not the frontend. Frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "problem",
+      "file": "src/helpers/favorites.ts",
+      "line": 87,
+      "explanation": "The frontend identifies the backend's placeholder tracks by matching the `builtin` provider and `share-preview://` / `share://` item_id prefixes. That check is now repeated in favorites, TrackTableRow and ItemContextMenu, so any change to the server's id format silently breaks the UI. The server should expose this state explicitly or stop sending these items as resolvable media items.",
+      "principle": "Fix behavior on the server side instead of working around a backend detail in the frontend.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/ShareView.vue",
+      "line": null,
+      "explanation": "This roughly 2,900-line PR bundles several separate features: the share preview dialog in four menus, a link-resolution route, placeholder-track search, playlist preview with paging, and playlist import. Changes to DetailHero, TrackTableRow and ItemsListing come with them. Splitting it, for example into a share-link dialog PR and a separate recipient/import PR, would make review practical.",
+      "principle": "Keep PRs small and single-purpose, with one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/ShareLinkDialog.vue",
+      "line": 73,
+      "explanation": "The dialog and ShareView carry a lot of race-guard code: request and copy-request generation counters, a saved earlier `dialogActive` value that is merged back in, and a module-level `shareTrackSearchGeneration` in ItemContextMenu. Most of the new tests only cover these stale-response cases. This is far more machinery than a preview-and-copy dialog needs and hurts maintainability.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable by a human.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useShareLinkPreviewMenuItem.ts",
+      "line": 29,
+      "explanation": "`uri` is captured from `item.uri` just above, so `typeof item.uri === \"string\" && item.uri === uri` adds nothing beyond a null check. Also, this plain function has no reactive state, yet it is named and placed as a `use*` composable and called from non-setup code.",
+      "principle": "Prefer the simplest solution that works and avoid overengineered code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/queue_item_menu_items.ts",
+      "line": 47,
+      "explanation": "The share block was inserted directly under the existing `// go to this item's radio` comment, so that comment now describes the wrong code.",
+      "principle": "Comments must describe the current code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/components/ItemsListing.test.ts",
+      "line": 263,
+      "explanation": "The first new test sets `store.activePlayer` and `store.curQueueItem` and never restores them. The second test resets them only at its very end, not in an `afterEach`, so a failed assertion leaves the mutated store for later tests.",
+      "principle": "Restore any stubbed or overridden global state after each test to avoid cross-test pollution.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/ShareView.vue",
+      "line": 10,
+      "explanation": "Decorative lucide icons are not marked `aria-hidden`: the spinner `LoaderCircle` and `CircleAlert` here, and the same in ShareLinkDialog. Screen readers will announce them next to the text they decorate.",
+      "principle": "Make custom interactive elements accessible and mark decorative icons `aria-hidden`.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+    }
+  ]
+}
