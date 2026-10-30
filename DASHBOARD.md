@@ -2,14 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-30T07:45:26Z
+**Run:** 2026-10-30T08:45:26Z
 
-- **Reviewed this run:** server#7209 (new head 3593b57, one test-only commit; GPT and Sage ran on it, no new confirmed finding) and server#6948 (head unchanged, only comments: the author's note on the issue reference and the responder's reply). frontend#3080 changed only through our own review, so nothing to redo. No other open non-draft PR changed since the last run.
-- **Newly needs maintainer attention:** server#7209 (the author answered the flow-mode question and added a test; the thread is settled in the code, Marvin has not confirmed the rework yet). No new 🔴 SLA breaches beyond what the matrix shows.
+- **Reviewed this run:** none. All 123 open PRs are in `state.json` with an unchanged head, and none was updated since the last run (07:45Z), so nothing needed a new review.
+- **Newly needs maintainer attention:** none. The 🔴 SLA breaches and 🟡 warnings shown in the matrix are unchanged.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** none (server#7209: the one problem is already on the PR; GPT's two criticals and Sage's second problem were rejected, see its entry).
-- **Reporter replies / 7-day reminders:** checked on every team PR with linked support issues (drafts included): nothing new since the entries already on the dashboard.
-- **For a maintainer:** frontend#2617 and server#6882 (approved, merge queue request failed, needs a maintainer to queue) are unchanged. server#7209: the private-call point is debatable, the same call has precedent in the file; the maintainer may drop it. server#6948: the sendspin_bridge.py exception (a universal_player-owned player edited directly) still needs Marvin's decision.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** checked every team PR with linked support issues: nothing new. The reporter question on support#6739 (frontend#3004) is still waiting for the author, as already shown.
+- **Backlog specs:** backlog#221, #228, #329, #364 and #372 have no edits or Team comments since the last run.
+- **For a maintainer:** frontend#2617 and server#6882 (approved, merge queue request failed, needs a maintainer to queue) are unchanged.
 - **Failures:** none. Copilot reviews are off.
 
 ## Matrix
