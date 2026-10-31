@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2783337796e31b9da2e3367204223c4ebfe55841",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is far longer than the template asks for. It has Problem/Fix/Tests sub-sections, per-codec percentages, a comparison table and side remarks such as \"not needed for SONOS\". It should be a few sentences on what changed and the concrete problem it fixes.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/audio.py",
+      "line": 676,
+      "explanation": "The new `:param playback_speed:` text explains an internal detail (stretching the margin for a duration rounded to whole seconds) rather than what the caller should pass. The speed is also already applied to `seconds`, so the docstring should state plainly that this is the playback speed of the stream.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1036,
+      "explanation": "The comment \"a slower playback speed stretches the stream, a faster one shortens it\" only restates the obvious division on the next line.",
+      "principle": "Only use comments to explain complex, multi-line blocks of code; describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_forced_content_length.py",
+      "line": 58,
+      "explanation": "The test calls the unbound `serve_queue_item_stream` on a bare MagicMock and sets many private controller attributes by hand (`_open_item_streams`, `_ended_item_streams`, `_requested_item_ids`, ...). Any internal refactor of the handler will break it, even when behavior is unchanged. Real queue/controller objects or a shared fixture would be more robust.",
+      "principle": "Prior project decision: streaming tests were moved to real queue objects instead of ad-hoc stand-ins.",
+      "citation_url": "https://github.com/music-assistant/server/issues/5868#issuecomment-6101665985"
+    }
+  ]
+}
