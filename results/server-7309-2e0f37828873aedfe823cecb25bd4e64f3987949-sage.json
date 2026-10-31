@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2e0f37828873aedfe823cecb25bd4e64f3987949",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 206,
+      "explanation": "The provider creates its own ClientSession with `create_clientsession(..., cookie_jar=DummyCookieJar())` instead of using the shared `self.mass.http_session`. Every request already sets its own Cookie header, so the shared session can be used and this one, with its separate close/cleanup code, can be dropped.",
+      "principle": "MUST reuse the shared global aiohttp session (`self.mass.http_session`); never create a new `ClientSession` per request or per provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1817#discussion_r1903244819"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 320,
+      "explanation": "`get_library_tracks`, `get_playlist_tracks` and `get_similar_tracks` call `_track_or_lookup` inside the loop over a listing. For every item without an artist id that means a full `get_track`: a `next` call, possibly a `player` call, and a lyrics browse. A library sync or a large playlist becomes one request chain per track against a rate-limited API, and any new list entry hits that uncached path.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or bound the calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 452,
+      "explanation": "`get_track` also fetches lyrics through an extra browse call. Because `_track_or_lookup` uses `get_track` to fill in missing artists for list items, listings and library syncs pay for lyrics nobody asked for.",
+      "principle": "MUST keep multi-item listings compact; only dedicated get-item endpoints return fully-detailed objects.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3302#discussion_r2884140969"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 958,
+      "explanation": "`_fetch_account_name` catches every `Exception`, logs it at debug level and returns None. Real bugs, and a `LoginFailed` from an expired cookie, are hidden. Playlist editability then quietly depends on a missing account name.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except` — and never silently swallow errors into `None`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/cipher.py",
+      "line": 186,
+      "explanation": "`_call` catches every `Exception` from the isolate call and turns it into an `{\"error\": ...}` dict, so programming errors look the same as a normal \"no strategy matched\". It should catch mini-racer's own exception base class (timeouts, JS errors) and let anything else raise.",
+      "principle": "MUST catch specific, expected exception types and never collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic_native/innertube.py",
+      "line": null,
+      "explanation": "The description asks whether the self-contained YouTube Music client (`innertube.py`, `parsers.py`, `cipher.py`, `_portal.js`, about 1,800 lines) should live in a separate package. Earlier project decisions say yes: pure API handling goes into its own PyPI library that the provider depends on.",
+      "principle": "Prior project decision: split the provider's API-handling logic into its own (PyPI) library, separate from the MA integration.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1915#issuecomment-2615342817"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 132,
+      "explanation": "The `getattr(ProviderFeature, ...)` block for \"features only newer Music Assistant versions know\" is compatibility code that isn't needed in-tree, because the models version is pinned. Add `ALBUM_VERSIONS` and `PLAYLIST_TRACKS_MOVE` directly.",
+      "principle": "Prefer the simplest solution that works; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 193,
+      "explanation": "The provider requires Premium, so `high_quality` mostly lets a paying user choose worse audio. Use the 256 kbps formats by default and drop the toggle, or move it under `category=\"advanced\"`.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/ytmusic_native/test_provider.py",
+      "line": 195,
+      "explanation": "This is a brand-new provider, yet the test refers to a `keep_session_alive` key \"as stored by older setups\", and its docstring explains past session-rotation behaviour. The comments describe history this provider never had, not the code as it is now.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
