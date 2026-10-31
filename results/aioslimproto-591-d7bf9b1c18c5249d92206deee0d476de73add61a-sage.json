@@ -7,9 +7,17 @@
       "severity": "problem",
       "file": "pyproject.toml",
       "line": null,
-      "explanation": "The PR description says the misconfigured `license` field was fixed so `uv_build` would pick up the license file, but the diff contains no change to `license`. Either the license fix is missing and the built distributions may not include the license file, or the description claims a change that was not made.",
-      "principle": "The PR description must match what the code actually does. When the description promises something the diff does not deliver, either add the change or correct the description so it does not claim more than the code does.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3743437409"
+      "explanation": "The PR description says the misconfigured `license` field was fixed because `uv_build` otherwise does not pick up the license file. That fix is not in the diff. If the description is right, switching backends without it would ship sdists and wheels with no license file.",
+      "principle": "No standard covers this directly. Closest standard: fix a problem at its root cause in the location that owns it. Here that means the stated license fix must be part of the backend switch that depends on it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "pyproject.toml",
+      "line": 49,
+      "explanation": "The build backend is now `uv_build`, but the `[tool.setuptools]` section (`include-package-data`, `platforms`) is still there. That config no longer does anything and may mislead people about how the package is built.",
+      "principle": "Prefer the simplest solution that works and keep code simple and maintainable for humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
     }
   ]
 }
