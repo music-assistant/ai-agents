@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-31T07:45:21Z
+**Run:** 2026-10-31T08:45:25Z
 
-- **Reviewed this run:** none. Only server#7309 was touched since the last run, and that was just MarvinSchenkel being assigned at 06:08Z: same head (96ad527), no new comments or reviews. Verdict and status unchanged (OzGav's Premium point still waits on OzGav). No retries due (every non-draft entry has both GPT and Sage results `ok`, no `post_failed`, no `review incomplete`). Nothing merged or closed since the last run (123 open).
+- **Reviewed this run:** none. No open PR was updated since the last run (07:45Z): every head matches the reviewed head, no new comments or reviews, and no retries are due (every non-draft entry has both GPT and Sage results `ok`, no `post_failed`, no `review incomplete`). server#7302 was merged at 08:45Z (queued earlier) and dropped from the report. 122 open.
 - **Newly needs maintainer attention:** none. No PR crossed into 🟡 or 🔴 since the last run.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
-- **Reporter replies / 7-day reminders:** checked support#6739, #6832 and #6875 (linked from frontend#3004, server#7124, server#7193): nothing new. No linked backlog issue was edited or commented on.
+- **Reporter replies / 7-day reminders:** checked support#6739, #6832 and #6875 (linked from frontend#3004, server#7124, server#7193): nothing new (frontend#3004 still has dentedbread's unanswered question from 10-16). No linked backlog issue (#221, #228, #329, #364, #372) was edited or commented on.
 - **Schema collisions:** none.
-- **Failures:** none for PRs. The stale "Triage run" PRs #280 (2026-10-30 20:44Z) and #287 (2026-10-31 05:44Z) in `pr-triage` are older than 90 minutes and should be closed, but the permission classifier denied closing them, so I left them open; a maintainer can close them. Copilot reviews are off. No PRs are muted.
+- **Failures:** none for PRs. The stale "Triage run" PRs #280 and #287 in `pr-triage` are older than 90 minutes and should be closed, but the permission classifier denied closing them again, so they are still open; a maintainer can close them. Copilot reviews are off. No PRs are muted.
 
 ## Matrix
 
@@ -248,15 +248,6 @@ The new multi-line comments on simple branches in `_handle_sleep_timer` and on `
 </details>
 
 ## Reviewed this run (00:44 UTC)
-
-<details><summary>[server#7302](https://github.com/music-assistant/server/pull/7302) `S` · ready to merge · needs maintainer attention</summary>
-
-Copies the valid ISRCs from each provider's full track onto the library track on a metadata refresh (`controllers/metadata/enrichment.py`), before the MusicBrainz link step. No extra requests; the change is persisted through the existing `external_ids` merge; no migration. Merges cleanly (0 behind dev). One regression test added, no existing tests changed. No usage-policy concern.
-
-**Human reviews:** none; Copilot reviewed the head with no issues. No backlog or support issue linked. Hardware test not needed.
-**Feedback posted:** [review](https://github.com/music-assistant/server/pull/7302#pullrequestreview-5706832151).
-**Team only:** Claude: no findings. GPT: no findings. OHF-Sage: no findings.
-</details>
 
 <details><summary>[server#7193](https://github.com/music-assistant/server/pull/7193) `M` · almost ready · needs maintainer attention</summary>
 
