@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "39f3e6351e02c759f7e3398dafa2558cfee95f4e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1143,
+      "explanation": "`recently_played` is exposed as the `music/recently_played_items` API command. This PR adds the `include_in_progress_audiobooks` parameter to it without bumping `API_SCHEMA_VERSION`, so clients that are not bundled with the server cannot detect support for it.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a backwards-incompatible client-facing addition, including a new or changed parameter on an existing command.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1947,
+      "explanation": "`import_audiobook_progress` raises the built-in `ValueError` for ownership, user and timestamp failures. The Audible provider then catches `KeyError`, `TypeError` and `ValueError` together, which can hide real bugs as a logged warning.",
+      "principle": "MUST raise from MA's own typed exception hierarchy, and MUST catch specific, expected exception types.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1990,
+      "explanation": "The import guards against older progress in two places: per-ASIN watermarks in `mass.cache`, keyed by owner, library id and ASIN, and a dynamically built CTE with an `ON CONFLICT` timestamp predicate. Either one alone would block stale writes, so keeping both makes the feature much harder to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/recommendations/__init__.py",
+      "line": 258,
+      "explanation": "Turning on `include_in_progress_audiobooks` adds every partially played audiobook to the Recently Played row, including books played locally in MA, not just Audible imports. In-progress items already have their own `in_progress_items` listing, so this blurs two existing rows.",
+      "principle": "MUST fix a problem at its root cause and correct owning location rather than changing a broadly-shared path with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1968,
+      "explanation": "A comment in the generic music controller method refers to Audible polling. This puts provider-specific knowledge into a core controller.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared logic in its controller; don't special-case core controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 458,
+      "explanation": "The provider resolves its owner itself through `source_owner` and `mass.webserver.auth.get_user`. The controller's `import_audiobook_progress` then resolves the user again through `_get_user_for_provider`, so the lookup is duplicated and the provider reaches into the webserver auth controller.",
+      "principle": "MUST treat providers as isolated units and coordinate through the controller API rather than reaching into unrelated controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 91,
+      "explanation": "An hourly poll that fetches Whispersync positions for the whole Audible library is always on. It adds API calls for every Audible user, with no config entry to opt out.",
+      "principle": "Prefer gating an expensive/optional provider feature behind a config entry so users can opt out of the extra API/CPU cost.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 452,
+      "explanation": "The docstring on the private `_sync_external_history` method runs to several lines and describes internals such as provider mappings and watermark storage. A one-line summary would be enough.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a 'Validation and review limits' section that is not in the PR template. Its long, AI-style text includes the line 'Human review and understanding are required before submission', which raises doubt about whether a human has reviewed the change.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is without extra sections; unreviewed AI output is not accepted.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
