@@ -2,12 +2,12 @@
 
 ## Run summary
 
-**Run:** 2026-10-31T14:45:38Z
+**Run:** 2026-10-31T15:45:07Z
 
-- **Reviewed this run:** server#7314 (new, by OzGav) and server#7309 (new head 2e0f378 plus the author's 13:45Z comment). server#7313 only had bot activity since the last run, so it was not re-reviewed. Drafts were not reviewed.
-- **Newly needs maintainer attention:** server#7314 (ready to merge; Copilot's critical thread is answered by OzGav and waits for a maintainer to resolve it). No 🟡 or 🔴 added by this run.
-- **Auto-approved this run:** none (server#7314 is outside `providers/`).
-- **Feedback posted this run:** server#7314 [review](https://github.com/music-assistant/server/pull/7314#pullrequestreview-5723383857) (no requested changes). Nothing posted on server#7309: the new commit only removes the cookie rotation and is clean, and its three open problems are already in my earlier [follow-up review](https://github.com/music-assistant/server/pull/7309#pullrequestreview-5723017203).
+- **Reviewed this run:** none. Of the 124 open PRs, none changed since the last run except server#7314, whose only new activity is Bot-MArley's own review at 14:50Z (head unchanged, c65b1ee). Drafts were not reviewed. No retries pending (no `review incomplete`, `post_failed`, or failed GPT/Sage results on non-draft PRs).
+- **Newly needs maintainer attention:** none. No 🟡 or 🔴 added by this run beyond the day counters already shown.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
 - **Questions for a maintainer:** (1) server#7224 / #7312: should the DIDL duration and foreign-app handling live in core as OzGav suggests? (2) server#7309: does the team want a second, native YouTube Music provider at all (Marvin's maintenance-burden question is still unanswered by the author)? Also, the existing `ytmusic` provider still rotates cookies, so using both with the same cookie would sign the new one out. (3) aioslimproto#581: should illright's `extra_routes` redesign matter? (4) server#7309 `parsers.py:622`: the playlist fixture has a continuation token outside the playlist shelf and the test expects `None`. Is that token the playlist's next page or the suggestions? I couldn't settle it by reading.
 - **Reporter replies / 7-day reminders:** no new replies on team PRs. Reminders: server#7159 (support#6847, asked to test 2026-10-22) and server#7116 (support#6816, asked 2026-10-20) have had no reply for more than 7 days. frontend#3004 (dentedbread, support#6739) is still unanswered by the author.
 - **Schema collisions:** none.
