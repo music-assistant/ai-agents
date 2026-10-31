@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "be361679fd696c701c17b0183f6d8df1151bded8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections beyond the PR template: 'Validation and review limits', 'Maintainer-requested revision' and 'Second review revision'. These include long test-run logs and revision history; the description should be a few sentences on what changed.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 459,
+      "explanation": "The provider calls `self.mass.webserver.auth.get_user` directly to check the owner. That reaches into an unrelated controller, and `import_audiobook_progress` already resolves the user and raises `InvalidDataError` when there is none. Leave owner resolution to the music controller.",
+      "principle": "Treat providers as isolated units: never reach into another provider or unrelated controller; coordinate through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1971,
+      "explanation": "`import_audiobook_progress` builds dynamic SQL: a CTE, OR-ed identity clauses built per provider mapping, a CASE expression for completion and a conditional upsert. This is hard for humans to maintain; consider a simpler read-compare-write through the existing playlog helpers.",
+      "principle": "Prefer the simplest solution that works and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 91,
+      "explanation": "Every Audible instance now gets an hourly job that sends batched API calls covering every library ASIN, and users cannot turn it off. Consider putting this optional import behind a config entry.",
+      "principle": "Prefer gating an expensive/optional provider feature behind a config entry so users can opt out of the extra API/CPU cost.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 452,
+      "explanation": "The docstring of the private `_sync_external_history` runs several lines and describes internals (provider mappings, watermark storage) rather than what the method does.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
