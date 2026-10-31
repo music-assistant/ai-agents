@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3dbbc61ba0ce13456558ed92c9f445850645bf6f",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 492,
+      "explanation": "`_get_raw_track` reads aiojellyfin's private `client._session` and `client._user_id`, and the tests mock `client._session.get_json`. Any internal change in that library will break stream details without warning. A small public wrapper, or a pinned fork, would keep this boundary stable.",
+      "principle": "A prior project decision rejected reaching into aiojellyfin's private attributes because it will break when that library changes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 290,
+      "explanation": "Treating a missing `MediaStreams` key as an empty list during library sync is a separate fix, unrelated to ReplayGain loudness. It should go in its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
