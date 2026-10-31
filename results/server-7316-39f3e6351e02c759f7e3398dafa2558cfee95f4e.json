@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "39f3e6351e02c759f7e3398dafa2558cfee95f4e",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1993,
+      "explanation": "When previous progress is keyed by an Audible provider identity, this inserts a library row without removing or updating the provider row. Recently Played selects both identities without deduplication, so subsequent imports can show the same audiobook twice."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1989,
+      "explanation": "The previous-row lookup recognizes provider-keyed progress but does not carry its playback_speed into the new library row, which defaults to 1.0. A user who previously listened through Audible browsing at a custom speed loses that preference when resuming the imported library item from Recently Played."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/audible/remote_history.py",
+      "line": 56,
+      "explanation": "Timestamp and last-position parsing now duplicate AudibleHelper._parse_audible_timestamp and _fetch_last_position rather than sharing a decoder. Consolidate these paths so hourly imports and playback-time resume lookups support the same timestamp formats."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 449,
+      "explanation": "The new private method has a multiline docstring describing implementation details, contrary to the review guidelines. Keep its docstring to one line and move any necessary explanation beside the relevant code."
+    }
+  ]
+}
