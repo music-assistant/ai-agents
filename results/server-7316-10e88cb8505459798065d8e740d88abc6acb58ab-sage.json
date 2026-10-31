@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "10e88cb8505459798065d8e740d88abc6acb58ab",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 497,
+      "explanation": "The sync loop catches `KeyError` and `TypeError` along with the `ValueError` that `import_audiobook_progress` raises on purpose. Real programming bugs therefore become a warning, and the poll keeps going.",
+      "principle": "MUST catch specific, expected exception types — no broad catch that hides real bugs; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1955,
+      "explanation": "`import_audiobook_progress` reports rejected input (unresolved owner, foreign provider, naive or future timestamp) with the built-in `ValueError`. It should use MA's typed exception hierarchy.",
+      "principle": "MUST raise from MA's own typed exception hierarchy, not the Python built-in.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1985,
+      "explanation": "The upsert builds dynamic SQL: a CTE, an OR-chain of identities for each provider mapping, a CASE completion expression and a conditional ON CONFLICT. This is hard to maintain for a simple 'write if newer' rule. Reading the existing row first and making a plain conditional write would be clearer.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1969,
+      "explanation": "The comment in the generic core controller method names a specific provider ('while Audible is being polled'). It should describe the behaviour in provider-agnostic terms.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared logic in its controller; providers must never be referenced by name from shared code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 452,
+      "explanation": "The docstring of the private `_sync_external_history` runs to several lines and describes internals (provider-mapping strategy, when watermarks are stored). A one-line summary is enough.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 91,
+      "explanation": "Every Audible instance now polls Audible hourly across the whole library, with no option to turn it off. A config entry would let users avoid the extra API traffic.",
+      "principle": "Prefer gating an expensive/optional provider feature behind a config entry so users can opt out of the extra API/CPU cost.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections the template doesn't have ('Validation and review limits', 'Maintainer-requested revision') and pads them with long test-run narratives. It also says 'Human review and understanding are required before submission', which reads like unreviewed AI output.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections; unreviewed AI output is not accepted.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
