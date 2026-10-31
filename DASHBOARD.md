@@ -2,10 +2,10 @@
 
 ## Run summary
 
-**Run:** 2026-10-31T15:45:07Z
+**Run:** 2026-10-31T16:44:57Z
 
-- **Reviewed this run:** none. Of the 124 open PRs, none changed since the last run except server#7314, whose only new activity is Bot-MArley's own review at 14:50Z (head unchanged, c65b1ee). Drafts were not reviewed. No retries pending (no `review incomplete`, `post_failed`, or failed GPT/Sage results on non-draft PRs).
-- **Newly needs maintainer attention:** none. No 🟡 or 🔴 added by this run beyond the day counters already shown.
+- **Reviewed this run:** none. Of the 124 open PRs, no non-draft PR changed since the last run (no new head, comments, or edits). Drafts were not reviewed (server#7247 has a new head but is a draft; server#7220 is a draft with a failed GPT result, not retried). No retries pending (no `review incomplete`, `post_failed`, or failed GPT/Sage results on non-draft PRs).
+- **Newly needs maintainer attention:** none.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
 - **Questions for a maintainer:** (1) server#7224 / #7312: should the DIDL duration and foreign-app handling live in core as OzGav suggests? (2) server#7309: does the team want a second, native YouTube Music provider at all (Marvin's maintenance-burden question is still unanswered by the author)? Also, the existing `ytmusic` provider still rotates cookies, so using both with the same cookie would sign the new one out. (3) aioslimproto#581: should illright's `extra_routes` redesign matter? (4) server#7309 `parsers.py:622`: the playlist fixture has a continuation token outside the playlist shelf and the test expects `None`. Is that token the playlist's next page or the suggestions? I couldn't settle it by reading.
