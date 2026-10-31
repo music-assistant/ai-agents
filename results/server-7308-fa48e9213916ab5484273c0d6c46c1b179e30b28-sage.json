@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fa48e9213916ab5484273c0d6c46c1b179e30b28",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_wav_content_length.py",
+      "line": 31,
+      "explanation": "`_controller` and `_serve` repeat most of the scaffolding in the new `test_forced_content_length.py` almost line for line. The two files test the same endpoint, so put this setup in one shared helper or fixture, for example in a conftest under `tests/controllers/streams/`, and use it in both.",
+      "principle": "Prefer reusing existing shared helpers and moving duplicated logic into a helper module over writing it again in each place.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1052,
+      "explanation": "Two places now compute the extra second for a duration that was rounded down, scaled by playback speed: `wave_seconds` here and `_max_content_length` in helpers/audio.py. The same multi-line rationale comment appears in both. Keep this rule in one helper so the two estimates cannot drift apart, and shorten the comments.",
+      "principle": "Prefer the simplest solution that works and reuse shared helpers. Comment only complex blocks, and keep those comments short.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
