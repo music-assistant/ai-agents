@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "2e0f37828873aedfe823cecb25bd4e64f3987949",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic_native/parsers.py",
+      "line": 622,
+      "explanation": "Scoping continuation lookup to musicPlaylistShelfRenderer discards tokens stored on the enclosing sectionListRenderer, as demonstrated by the included playlist fixture, so playlists stop after their first page. Preserve that enclosing continuation and correct the test that currently expects None despite the fixture containing a next-page token."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic_native/__init__.py",
+      "line": 1045,
+      "explanation": "Normal library rows lose their like status during parsing, and this Track constructor leaves favorite unset, so library sync never imports or updates their YouTube likes in Music Assistant. Preserve the row's rating and populate favorite; currently only tracks requiring a get_track fallback receive it."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic_native/cipher.py",
+      "line": 138,
+      "explanation": "Pre-signed URLs containing n unconditionally use __decorate, so playback fails on player builds without a working decorator even when the static solver could handle them. Provide an n-only fallback rather than reserving fallback handling for signatureCipher formats."
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/ytmusic_native/test_cipher.py",
+      "line": 1,
+      "explanation": "Every cipher test substitutes canned isolate responses, leaving the entire JavaScript portal and its player-discovery logic untested. Add tests running mini-racer against representative player structures to exercise setup, signature transformation and n transformation."
+    }
+  ]
+}
