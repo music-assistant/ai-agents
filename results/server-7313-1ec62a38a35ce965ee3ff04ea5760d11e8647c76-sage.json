@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1ec62a38a35ce965ee3ff04ea5760d11e8647c76",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 512,
+      "explanation": "The lookup counts as complete when online metadata is on and `retry_soon` is false. That is also true when a lyrics provider fails with an error outside `_TEMPORARY_ERRORS`, which the generic handler logs and skips. It is true as well when no LYRICS provider is enabled at all. In both cases a forced refresh writes `None` over the stored lyrics with `replace_metadata`, so a failed or missing lookup deletes data the PR says it keeps.",
+      "principle": "MUST never silently swallow errors or anomalous data: don't turn a failure into a silent default (here, empty lyrics written to the library).",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 504,
+      "explanation": "The restore-or-replace step is a negated three-part condition followed by a second `elif force_refresh`, which is hard to follow. A single `if force_refresh:` block with an early guard for the 'keep stored lyrics' case would be clearer.",
+      "principle": "Prefer early guard clauses / returns over nested if/else blocks, and the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2180#discussion_r2078576454"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 427,
+      "explanation": "The comment `# drop the stored lyrics so they are looked up again` only repeats what the two assignments below it already make clear.",
+      "principle": "MUST comment only complex blocks and describe current behavior; don't comment code that is already obvious.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
