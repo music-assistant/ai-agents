@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-31T03:45:01Z
+**Run:** 2026-10-31T04:44:41Z
 
-- **Reviewed this run:** none. No open non-draft PR had a new head, human activity or spec change since the last run; no retries due (every non-draft entry has both GPT and Sage results `ok`, no `post_failed`, no `review incomplete`). No PR was merged or closed since the last run (123 open, 58 of them drafts).
+- **Reviewed this run:** none. No open non-draft PR had a new head, human activity or spec change since the last run; no retries due (every non-draft entry has both GPT and Sage results `ok`, no `post_failed`, no `review incomplete`). No PR was merged or closed since the last run (123 open, 58 of them drafts; none updated since 03:45Z).
 - **Newly needs maintainer attention:** none. No new 🟡 or 🔴; existing entries are unchanged (the day counts on 🟡/🔴 entries are as of the last run that touched them).
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
 - **Reporter replies / 7-day reminders:** checked the support issues linked from team PRs (frontend#3004, server#7124, server#7193): nothing new.
 - **Schema collisions:** none.
-- **Failures:** none for PRs. The stale "Triage run 2026-10-30 20:44Z" PR (#280) in `pr-triage` is older than 90 minutes and should be closed, but the permission classifier denied my attempt to close it, so I left it alone; a maintainer can close it. Copilot reviews are off. No PRs are muted.
+- **Failures:** none for PRs. The stale "Triage run 2026-10-30 20:44Z" PR (#280) in `pr-triage` is older than 90 minutes and should be closed, but the permission classifier denied my attempt to close it again this run, so I left it alone; a maintainer can close it. Copilot reviews are off. No PRs are muted.
 
 ## Matrix
 
