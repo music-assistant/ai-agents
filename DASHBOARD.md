@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-10-31T04:44:41Z
+**Run:** 2026-10-31T07:45:21Z
 
-- **Reviewed this run:** none. No open non-draft PR had a new head, human activity or spec change since the last run; no retries due (every non-draft entry has both GPT and Sage results `ok`, no `post_failed`, no `review incomplete`). No PR was merged or closed since the last run (123 open, 58 of them drafts; none updated since 03:45Z).
-- **Newly needs maintainer attention:** none. No new 🟡 or 🔴; existing entries are unchanged (the day counts on 🟡/🔴 entries are as of the last run that touched them).
+- **Reviewed this run:** none. Only server#7309 was touched since the last run, and that was just MarvinSchenkel being assigned at 06:08Z: same head (96ad527), no new comments or reviews. Verdict and status unchanged (OzGav's Premium point still waits on OzGav). No retries due (every non-draft entry has both GPT and Sage results `ok`, no `post_failed`, no `review incomplete`). Nothing merged or closed since the last run (123 open).
+- **Newly needs maintainer attention:** none. No PR crossed into 🟡 or 🔴 since the last run.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
-- **Reporter replies / 7-day reminders:** checked the support issues linked from team PRs (frontend#3004, server#7124, server#7193): nothing new.
+- **Reporter replies / 7-day reminders:** checked support#6739, #6832 and #6875 (linked from frontend#3004, server#7124, server#7193): nothing new. No linked backlog issue was edited or commented on.
 - **Schema collisions:** none.
-- **Failures:** none for PRs. The stale "Triage run 2026-10-30 20:44Z" PR (#280) in `pr-triage` is older than 90 minutes and should be closed, but the permission classifier denied my attempt to close it again this run, so I left it alone; a maintainer can close it. Copilot reviews are off. No PRs are muted.
+- **Failures:** none for PRs. The stale "Triage run" PRs #280 (2026-10-30 20:44Z) and #287 (2026-10-31 05:44Z) in `pr-triage` are older than 90 minutes and should be closed, but the permission classifier denied closing them, so I left them open; a maintainer can close them. Copilot reviews are off. No PRs are muted.
 
 ## Matrix
 
