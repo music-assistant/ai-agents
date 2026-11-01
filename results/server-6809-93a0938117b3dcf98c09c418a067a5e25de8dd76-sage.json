@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "93a0938117b3dcf98c09c418a067a5e25de8dd76",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/metadata/controller.py",
+      "line": 482,
+      "explanation": "Lyrics for a library track are now refreshed under `system_auth_context()`, so `_update_track_metadata` can fetch them from any provider, including another household member's private account. The result is then returned to the impersonated caller. This contradicts the PR's claim that lyrics only reach sources the user may see, and the test only covers a track whose single source is hidden.",
+      "principle": "Account-scoped provider data must be resolved through the caller's visible sources, not fetched through a system context or a bare `get_provider`. Otherwise a restricted user gets content through another member's account.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6670#issuecomment-6033054956"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2238,
+      "explanation": "The new private helper `_check_queue_read_permission` has a multi-line docstring with `:param:` and `:raises:` lists. Private-method docstrings should be one line.",
+      "principle": "Docstrings should be short and tell the caller what the method does. Private methods get one-line docstrings without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
