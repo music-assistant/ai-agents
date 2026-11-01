@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2f42f3ad56db33a27f2276a060cf51aadc93cae6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/player.py",
+      "line": 542,
+      "explanation": "This changes the base `Player.available` for every player that has linked outputs, so it can be True while the player's own transport is down. Only output selection, `_get_control_target` and snapcast `synced_to` were moved to `own_available`. Other paths that read `available` or the published `state.available`, such as grouping/sync-leader choice and native volume or power, can still send commands to the dead native transport.",
+      "principle": "MUST fix a problem at its root cause and in the place that owns it, not with a change to a widely shared helper that affects many callers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/protocol_linking.py",
+      "line": 2067,
+      "explanation": "The new check `own_available and not needs_setup` is copied into four places: two native-selection branches here and two native `output_protocols` entries in player.py. A single property (for example an own-transport counterpart of `available_for_playback`) would keep these checks from drifting apart.",
+      "principle": "Prefer reusing existing shared helpers and moving duplicated logic into a helper over reimplementing it in several places.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
