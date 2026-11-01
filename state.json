@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-01T17:45:14Z",
+ "last_run_at": "2026-11-01T18:45:28Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -4191,15 +4191,15 @@
    "title": "Let the sleep timer stop at the end of the current item or chapter",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "3593b5742b153e78fae689be95288af4c3c2635a",
-   "reviewed_head_sha": "3593b5742b153e78fae689be95288af4c3c2635a",
+   "head_sha": "473c452fe6433779f547246d66a9fefdb2cb743c",
+   "reviewed_head_sha": "473c452fe6433779f547246d66a9fefdb2cb743c",
    "last_activity": "2026-10-30T07:25:20Z",
    "last_activity_seen": "2026-10-30T07:25:20Z",
-   "last_run_reviewed": "2026-10-30T07:45:26Z",
-   "size": "L",
+   "last_run_reviewed": "2026-11-01T18:45:28Z",
+   "size": "XL",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-10-30T07:10:12Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
    "review_incomplete": false,
@@ -4220,33 +4220,36 @@
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 0,
-     "minor": 2
+     "problem": 3,
+     "minor": 5
     },
     "gpt": {
      "status": "ok",
-     "confirmed_total": 0,
-     "rejected": 2
+     "confirmed_total": 1,
+     "rejected": 1
     },
     "sage": {
      "status": "ok",
      "confirmed_total": 1,
-     "rejected": 1
+     "rejected": 0
     }
    },
    "posted_review": {
-    "id": 5708957579,
-    "head": "971eebbf0cb6947c4084c8e30ba18bfd74d9f2c8",
-    "url": "https://github.com/music-assistant/server/pull/7209#pullrequestreview-5708957579"
+    "id": 5729720338,
+    "head": "473c452fe6433779f547246d66a9fefdb2cb743c",
+    "url": "https://github.com/music-assistant/server/pull/7209#pullrequestreview-5729720338"
    },
-   "summary": "Head 3593b57 adds a flow-mode case to the last-item chapter test; the flow-mode thread is settled in the code (flow generator returns on _superseded before booking the item). One problem already posted: private players._clear_sleep_timer call. GPT/Sage extra findings rejected. CI red until models#448 is released and pin bumped.",
-   "next": "Author replaces the private cross-controller call; models#448 release and pin bump; Marvin to confirm the rework.",
+   "summary": "Head 473c452: private call fixed. 3 problems posted: _handle_stop clears timer during announcements, is_skip=True changes repeat-one on load failure, device skip to enqueued item stops playback. Models pin needs models#448 release.",
+   "next": "Author addresses the 3 problems; models#448 release and pin bump; Marvin to confirm the rework.",
    "sage": {
     "status": "ok",
     "head_sha": "3593b5742b153e78fae689be95288af4c3c2635a"
    },
    "ci": "red (unreleased models SleepTimerMode)",
-   "hardware_test": "not confirmed, judged not needed: generic queue/player controller logic with no device code (maintainers may disagree); author only ticked the 'tested locally' box"
+   "hardware_test": "not confirmed, judged not needed: generic queue/player controller logic with no device code (maintainers may disagree); author only ticked the 'tested locally' box",
+   "schema": {
+    "API_SCHEMA_VERSION": 101
+   }
   },
   "frontend#3050": {
    "repo": "frontend",
@@ -4355,17 +4358,17 @@
    "title": "Add sleep timer modes for the end of the current item or chapter",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "9f0ce6966bd3c50de69f347f4f79c4faed1d5f97",
+   "head_sha": "b851e38eba36097217eb1705494c2b6dad1c6bc3",
    "last_activity": "2026-10-25T19:35:24Z",
    "last_activity_seen": "2026-10-25T19:35:24Z",
    "status": "needs maintainer attention",
    "verdict": "ready to merge",
-   "reviewed_head_sha": "9f0ce6966bd3c50de69f347f4f79c4faed1d5f97",
+   "reviewed_head_sha": "b851e38eba36097217eb1705494c2b6dad1c6bc3",
    "attention_since": "2026-10-25T19:23:59Z",
    "auto_approved_at": null,
    "backport": false,
    "support_issues": [],
-   "last_run_reviewed": "2026-10-29T17:45:03Z",
+   "last_run_reviewed": "2026-11-01T18:45:28Z",
    "behind": false,
    "review_incomplete": false,
    "merge_conflict": false,
@@ -4399,7 +4402,7 @@
    "copilot_on_head": "n/a (repo has no gate); a Copilot review exists on the head: approval recommended, no open issues",
    "gpt": {
     "status": "ok",
-    "head_sha": "9f0ce6966bd3c50de69f347f4f79c4faed1d5f97"
+    "head_sha": "b851e38eba36097217eb1705494c2b6dad1c6bc3"
    },
    "posted_review": {
     "head_sha": "9f0ce6966bd3c50de69f347f4f79c4faed1d5f97",
@@ -4408,7 +4411,8 @@
    "summary": "Adds a `SleepTimerMode` StrEnum (duration, end_of_item, end_of_chapter, unknown, with the usual `_missing_` fallback to UNKNOWN) and an optional `Player.sleep_timer_mode` field (default None), plus a test for the round trip, an unknown value and payloads without the key. Purely additive and backward compatible: older payloads deserialize to None, and the Player serialize hooks need no change. It follows the existing enum and field conventions. The companion server PR is music-assistant/server#7209. CI is green (lint, test 3.13/3.14). The PR is 5 commits behind main, but none of those commits touch these files, so it merges cleanly. No findings from any reviewer.",
    "no_sage_review": false,
    "sage": {
-    "status": "ok"
+    "status": "ok",
+    "head_sha": "b851e38eba36097217eb1705494c2b6dad1c6bc3"
    },
    "hardware_test": "not needed",
    "spec_result": {
@@ -6795,6 +6799,246 @@
     "head_sha": "4786116f334c3fd4fb96b7a8650412eeec0458c2",
     "url": "https://github.com/music-assistant/server/pull/7322#pullrequestreview-5729186595"
    }
+  },
+  "server#7323": {
+   "repo": "server",
+   "number": 7323,
+   "title": "Bump the music-assistant-libs group with 2 updates",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "5666d9b0310f606c8f7b8f56c6361c41ddb03eab",
+   "reviewed_head_sha": "5666d9b0310f606c8f7b8f56c6361c41ddb03eab",
+   "last_activity": "2026-11-01T18:45:28Z",
+   "last_activity_seen": "2026-11-01T18:45:28Z",
+   "last_run_reviewed": "2026-11-01T18:45:28Z",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-01T18:45:28Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "skipped_files": [],
+   "support_issues": [],
+   "backlog_links": [],
+   "spec_result": "not applicable",
+   "gpt": {
+    "status": "ok",
+    "head_sha": "5666d9b0310f606c8f7b8f56c6361c41ddb03eab"
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "5666d9b0310f606c8f7b8f56c6361c41ddb03eab"
+   },
+   "copilot_on_head": "off",
+   "waiting_for_copilot": false,
+   "behind": false,
+   "human_reviews": "none",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0
+    },
+    "gpt": {
+     "status": "ok",
+     "confirmed_total": 0
+    },
+    "sage": {
+     "status": "ok",
+     "confirmed_total": 0
+    }
+   },
+   "posted_review": {
+    "id": 5729721397,
+    "head": "5666d9b0310f606c8f7b8f56c6361c41ddb03eab",
+    "url": "https://github.com/music-assistant/server/pull/7323#pullrequestreview-5729721397"
+   },
+   "summary": "aiosendspin patch + PyChromecast minor; manifests only; not auto-approvable (requirement change).",
+   "ci": "green",
+   "schema": {},
+   "hardware_test": "not needed"
+  },
+  "server#7326": {
+   "repo": "server",
+   "number": 7326,
+   "title": "Bump audible from 0.13.0 to 0.13.1",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "fd10a789fca6ce15d5c79d9c1075cab189e10ab8",
+   "reviewed_head_sha": "fd10a789fca6ce15d5c79d9c1075cab189e10ab8",
+   "last_activity": "2026-11-01T18:45:28Z",
+   "last_activity_seen": "2026-11-01T18:45:28Z",
+   "last_run_reviewed": "2026-11-01T18:45:28Z",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-01T18:45:28Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "skipped_files": [],
+   "support_issues": [],
+   "backlog_links": [],
+   "spec_result": "not applicable",
+   "gpt": {
+    "status": "ok",
+    "head_sha": "fd10a789fca6ce15d5c79d9c1075cab189e10ab8"
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "fd10a789fca6ce15d5c79d9c1075cab189e10ab8"
+   },
+   "copilot_on_head": "off",
+   "waiting_for_copilot": false,
+   "behind": false,
+   "human_reviews": "none",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0
+    },
+    "gpt": {
+     "status": "ok",
+     "confirmed_total": 0
+    },
+    "sage": {
+     "status": "ok",
+     "confirmed_total": 0
+    }
+   },
+   "posted_review": {
+    "id": 5729721464,
+    "head": "fd10a789fca6ce15d5c79d9c1075cab189e10ab8",
+    "url": "https://github.com/music-assistant/server/pull/7326#pullrequestreview-5729721464"
+   },
+   "summary": "audible patch; not auto-approvable (requirement change).",
+   "ci": "green",
+   "schema": {},
+   "hardware_test": "not needed"
+  },
+  "server#7324": {
+   "repo": "server",
+   "number": 7324,
+   "title": "Bump av from 18.1.0 to 19.0.2",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "6773621f6289a8d63e524aeb99974bdcf0cbfa8f",
+   "reviewed_head_sha": "6773621f6289a8d63e524aeb99974bdcf0cbfa8f",
+   "last_activity": "2026-11-01T18:45:28Z",
+   "last_activity_seen": "2026-11-01T18:45:28Z",
+   "last_run_reviewed": "2026-11-01T18:45:28Z",
+   "size": "S",
+   "verdict": "not ready yet",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-01T18:45:28Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "skipped_files": [],
+   "support_issues": [],
+   "backlog_links": [],
+   "spec_result": "not applicable",
+   "gpt": {
+    "status": "ok",
+    "head_sha": "6773621f6289a8d63e524aeb99974bdcf0cbfa8f"
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "6773621f6289a8d63e524aeb99974bdcf0cbfa8f"
+   },
+   "copilot_on_head": "off",
+   "waiting_for_copilot": false,
+   "behind": false,
+   "human_reviews": "none",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0
+    },
+    "gpt": {
+     "status": "ok",
+     "confirmed_total": 0
+    },
+    "sage": {
+     "status": "ok",
+     "confirmed_total": 0
+    }
+   },
+   "posted_review": {
+    "id": 5729721598,
+    "head": "6773621f6289a8d63e524aeb99974bdcf0cbfa8f",
+    "url": "https://github.com/music-assistant/server/pull/7324#pullrequestreview-5729721598"
+   },
+   "summary": "Major av bump; test jobs failing; for a human.",
+   "ci": "red (test)",
+   "schema": {},
+   "hardware_test": "not needed"
+  },
+  "server#7325": {
+   "repo": "server",
+   "number": 7325,
+   "title": "Bump usearch from 2.26.0 to 2.26.6",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "ed8fcc07f512b611988c28d4505dab9791763c91",
+   "reviewed_head_sha": "ed8fcc07f512b611988c28d4505dab9791763c91",
+   "last_activity": "2026-11-01T18:45:28Z",
+   "last_activity_seen": "2026-11-01T18:45:28Z",
+   "last_run_reviewed": "2026-11-01T18:45:28Z",
+   "size": "S",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "skipped_files": [],
+   "support_issues": [],
+   "backlog_links": [],
+   "spec_result": "not applicable",
+   "gpt": {
+    "status": "ok",
+    "head_sha": "ed8fcc07f512b611988c28d4505dab9791763c91"
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "ed8fcc07f512b611988c28d4505dab9791763c91"
+   },
+   "copilot_on_head": "off",
+   "waiting_for_copilot": false,
+   "behind": false,
+   "human_reviews": "none",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0
+    },
+    "gpt": {
+     "status": "ok",
+     "confirmed_total": 0
+    },
+    "sage": {
+     "status": "ok",
+     "confirmed_total": 0
+    }
+   },
+   "posted_review": {
+    "id": 5729721649,
+    "head": "ed8fcc07f512b611988c28d4505dab9791763c91",
+    "url": "https://github.com/music-assistant/server/pull/7325#pullrequestreview-5729721649"
+   },
+   "summary": "Patch bumps; test, lint and audit failing.",
+   "ci": "red (test, lint, audit)",
+   "schema": {},
+   "hardware_test": "not needed"
   }
  }
 }
