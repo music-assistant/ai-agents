@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "e19a95ce66edb78fca097bbcfb6307d152b83244",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 1722,
+      "explanation": "Checking the playlist provider does not check its contents: a shared builtin playlist returns stored or cached items from private music sources, which are then yielded unchanged to the impersonated user. Apply caller visibility filtering to every returned page, including cached pages."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/media/tracks.py",
+      "line": 256,
+      "explanation": "With recursive=False and no album_uri, get returns before this album visibility check, retaining the unfiltered album mapping loaded by the database query. Move the visibility enforcement before that early return so a visible track cannot expose an album held only on hidden sources."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 957,
+      "explanation": "The new public-method docstring explains provider stamping and lookup internals rather than caller-facing behavior. Move that rationale to an inline comment."
+    }
+  ]
+}
