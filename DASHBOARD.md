@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-11-01T00:45:30Z
+**Run:** 2026-11-01T01:44:36Z
 
-- **Reviewed this run:** frontend#3079 (new commits: the author fixed the earlier cursor point and Copilot's findings). Almost ready, 1 new [PROBLEM] posted (scoped CSS where Tailwind fits). server#7317 was not re-reviewed: its only newer activity is Copilot's review and a Copilot re-request by OzGav, no new commit or comment.
-- **Newly needs maintainer attention:** none. SLA marks carried over from the previous run, not recomputed: models#447 and frontend#3034 are now 🔴 (just over 7 days), frontend#3050 and models#448 are 🟡 6d, server#7228 is 🟡 5d; the rest carry over.
+- **Reviewed this run:** none. No open PR changed since the last run: the only update (frontend#3079, 00:48Z) is Bot-MArley's own review landing, and no backlog issue linked to a PR was edited or got a Team comment. No PR had a `review incomplete`, `no GPT review`, `no Sage review` or failed-post retry due.
+- **Newly needs maintainer attention:** none. SLA recomputed: 🔴 over 7 days: aioslimproto#558 31d, frontend#2539 24d, server#6882 19d, server#6912 18d, aioslimproto#581 16d, frontend#3004 15d, frontend#3015 13d, server#6901 11d, frontend#3033 11d, server#7076 10d, server#7124 9d, server#7173 8d, server#7162 8d, server#6948 8d, frontend#3034 8d, frontend#2710 8d. 🟡 5-7 days: models#447 7d, models#448 6d, frontend#3050 6d, frontend#3049 6d, frontend#3040 6d, frontend#3035 6d, server#7228 5d.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** frontend#3079 ([review](https://github.com/music-assistant/frontend/pull/3079#pullrequestreview-5725724152)).
-- **Needs a maintainer:** server#6944 draft conversion (carried over): the reply landed but the move to draft failed (token cannot convert PRs); please mark it as draft by hand. server#6882 is approved but the merge queue refused it (unresolved Copilot threads), a maintainer needs to queue it (carried over).
+- **Feedback posted this run:** none.
+- **Needs a maintainer:** carried over: server#6944 draft conversion (reply landed, move to draft failed; please mark it as draft by hand). server#6882 is approved but the merge queue refused it (unresolved Copilot threads), a maintainer needs to queue it.
 - **Questions for a maintainer:** carried over from the previous run.
-- **Reporter replies / 7-day reminders:** no new replies on team PRs (frontend#3004's support#6739 reply is carried over). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
+- **Reporter replies / 7-day reminders:** no new replies on team PRs (support#6739, #6832, #6875 checked). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
 - **Schema collisions:** none.
 - **Failures:** none.
 
