@@ -2,15 +2,15 @@
 
 ## Run summary
 
-**Run:** 2026-11-01T03:45:16Z
+**Run:** 2026-11-01T04:44:58Z
 
-- **Reviewed this run:** none. No open non-draft PR changed since the last run (02:45Z), no PR is new, and no `review incomplete`, `no GPT review`, `no Sage review` or `post_failed` retry is due. server#7220's stored GPT failure belongs to an old head; it is a draft now, so it is not reviewed.
+- **Reviewed this run:** none. No open non-draft PR changed since the last run (03:45Z), no PR is new, and no `review incomplete`, `no GPT review`, `no Sage review` or `post_failed` retry is due. server#7220's stored GPT failure belongs to an old head; it is a draft now, so it is not reviewed.
 - **Newly needs maintainer attention:** none. 🔴 SLA breaches are unchanged from the previous run; day counts have moved on by about an hour.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
 - **Needs a maintainer:** carried over from the previous run (server#6944 draft conversion; server#6882 queueing).
 - **Questions for a maintainer:** carried over from the previous run.
-- **Reporter replies / 7-day reminders:** no new replies on team PRs (support#6739, #6832, #6875 checked). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
+- **Reporter replies / 7-day reminders:** no new replies on team PRs since the last run (frontend#3004: dentedbread's 2026-10-16 question on support#6739 is still unanswered, already shown). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
 - **Schema collisions:** none.
 - **Failures:** none.
 
