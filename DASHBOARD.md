@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-11-01T10:45:13Z
+**Run:** 2026-11-01T11:45:23Z
 
-- **Reviewed this run:** aioslimproto#591 (new head 9da8f2c adds the license fix; GPT and Sage ok, only minors, verdict now ready to merge). No other open PR changed in a way that needs review.
-- **Newly needs maintainer attention:** aioslimproto#591 (ready to merge, waiting for a maintainer). 🔴 SLA breaches are unchanged from the previous run (the day counts in the per-PR sections are as of the last review).
-- **Auto-approved this run:** none.
-- **Feedback posted this run:** none (the responder already replied on #591 at 09:56Z).
-- **Reporter replies / 7-day reminders:** no new replies on team PRs; earlier notes unchanged (frontend#3004: dentedbread's 2026-10-16 question on support#6739 is still unanswered, already shown; server#7124 and server#7193 have none). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
+- **Reviewed this run:** none. No non-draft PR changed since the previous run (10:45Z), no linked backlog spec (#228, #221, #372, #364, #329) was edited or got a Team comment, and every non-draft PR already has GPT and Sage `ok` for its head. New draft server#7320 (marcelveldt) is tracked but not reviewed; server#6944 went back to draft.
+- **Newly needs maintainer attention:** none. 🔴 SLA breaches are unchanged from the previous run (the day counts in the per-PR sections are as of the last review).
+- **Auto-approved this run:** none. server#6882 is still approved and waits for a maintainer to queue it (earlier queue attempt failed).
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** no new replies on team PRs (support#6739, #6832, #6875 unchanged); earlier notes unchanged (frontend#3004: dentedbread's question on support#6739 is still unanswered). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
 - **Schema collisions:** none.
 - **Failures:** none.
 
