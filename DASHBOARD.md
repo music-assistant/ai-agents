@@ -2,14 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-11-01T02:45:01Z
+**Run:** 2026-11-01T03:45:16Z
 
-- **Reviewed this run:** server#7162 only, a light recheck. OzGav renamed it at 02:01Z ("Add the ability to reorder Tidal playlists"); the head (9422536) is unchanged, there are no new human reviews or comments, and the earlier findings and posted review stand. Verdict unchanged (almost ready). No linked backlog issue was edited or got a Team comment, and no PR had a `review incomplete`, `no GPT review`, `no Sage review` or failed-post retry due. server#6944 was updated at 02:00Z but is a draft, so it was not reviewed.
-- **Newly needs maintainer attention:** none. 🔴 SLA breaches are unchanged from the previous run (aioslimproto#558, frontend#2539, server#6882, server#6912, aioslimproto#581, frontend#3004, frontend#3015, server#6901, frontend#3033, server#7076, server#7124, server#7173, server#7162, server#6948, frontend#3034, frontend#2710); day counts have moved on by under a day.
-- **Closed since last run:** server#7317 merged at 01:52Z and is gone from the report.
+- **Reviewed this run:** none. No open non-draft PR changed since the last run (02:45Z), no PR is new, and no `review incomplete`, `no GPT review`, `no Sage review` or `post_failed` retry is due. server#7220's stored GPT failure belongs to an old head; it is a draft now, so it is not reviewed.
+- **Newly needs maintainer attention:** none. 🔴 SLA breaches are unchanged from the previous run; day counts have moved on by about an hour.
 - **Auto-approved this run:** none.
 - **Feedback posted this run:** none.
-- **Needs a maintainer:** carried over: server#6944 draft conversion (reply landed, move to draft failed; please mark it as draft by hand). server#6882 is approved but the merge queue refused it (unresolved Copilot threads), a maintainer needs to queue it.
+- **Needs a maintainer:** carried over from the previous run (server#6944 draft conversion; server#6882 queueing).
 - **Questions for a maintainer:** carried over from the previous run.
 - **Reporter replies / 7-day reminders:** no new replies on team PRs (support#6739, #6832, #6875 checked). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
 - **Schema collisions:** none.
