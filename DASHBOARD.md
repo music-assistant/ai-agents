@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-11-01T08:45:16Z
+**Run:** 2026-11-01T09:44:43Z
 
-- **Reviewed this run:** server#7319 (new). No other open PR changed since the last run.
-- **Newly needs maintainer attention:** [server#7319 Support moving a track within a Deezer playlist](https://github.com/music-assistant/server/pull/7319) `M`, ready to merge. 🔴 SLA breaches are unchanged from the previous run.
-- **Auto-approved this run:** none (server#7319 changes a manifest `requirements` entry, so it is not auto-approvable).
-- **Feedback posted this run:** server#7319 (looks-good review, no requested changes).
-- **Reporter replies / 7-day reminders:** no new replies on team PRs (frontend#3004: dentedbread's 2026-10-16 question on support#6739 is still unanswered, already shown). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
+- **Reviewed this run:** none. No open PR changed since the last run (the only update, server#7319 at 09:37Z, was bot activity: labels, CI and dependency-report comments; head unchanged at 9aaf213, review already posted).
+- **Newly needs maintainer attention:** none. 🔴 SLA breaches are unchanged from the previous run (the day counts in the per-PR sections are as of the last review).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** no new replies on team PRs (frontend#3004: dentedbread's 2026-10-16 question on support#6739 is still unanswered, already shown; server#7124 and server#7193 have none). Reminders still open: server#7159 (support#6847) and server#7116 (support#6816).
 - **Schema collisions:** none.
 - **Failures:** none.
 
