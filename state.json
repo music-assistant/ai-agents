@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-01T19:45:31Z",
+ "last_run_at": "2026-11-01T20:45:14Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -1160,8 +1160,8 @@
    "title": "Allow impersonation on item reads and recommendations",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "e19a95ce66edb78fca097bbcfb6307d152b83244",
-   "last_activity": "2026-10-20T06:22:05Z",
+   "head_sha": "ac68407916b0a8195df44cc707259083e825bb46",
+   "last_activity": "2026-11-01T20:15:20Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -1172,44 +1172,45 @@
    "waiting_for_copilot": false,
    "review_incomplete": false,
    "support_issues": [],
-   "reviewed_head_sha": "e19a95ce66edb78fca097bbcfb6307d152b83244",
-   "last_activity_seen": "2026-11-01T19:13:28Z",
+   "reviewed_head_sha": "ac68407916b0a8195df44cc707259083e825bb46",
+   "last_activity_seen": "2026-11-01T20:15:20Z",
    "findings": {
     "claude": [
-     "problem: edited test test_provider_access.py:415 asserts mine for unavailable account only because mock ignores availability (confirmed)",
-     "problem: API_SCHEMA_VERSION bump deferred to #6809 (already raised by Copilot discussion_r4261199738)",
-     "minor radio.py:396 strict catalog provider",
-     "minor playlists.py:1712 guard_single_request dropped",
-     "minor recommendations/controller.py:83 comment",
-     "minor test_playlist_migration.py:382 assert_called_with loosened"
+     "previous problem (edited test) fixed in ac68407: mock now honours availability, OWNER asserts None for own unavailable account which matches visible_provider",
+     "minor radio.py:396",
+     "minor playlists.py:1712",
+     "minor recommendations/controller.py:83",
+     "minor test_playlist_migration.py:382"
     ],
     "gpt": [
-     "critical builtin playlist contents from private sources (unproven, callers filter; not confirmed)",
-     "critical tracks.py:256 early return keeps unfiltered album ItemMapping (rejected as critical: name-only mapping; minor)",
-     "minor docstring"
+     "critical tracks.py:253 early return keeps name-only album mapping (rejected as critical again; minor)",
+     "critical artists.py:1322 album fan-out could substitute an account if it goes unavailable between calls (rejected: needs an account to drop mid-loop, no plausible path)"
     ],
     "sage": [
-     "problem _select_provider_id change out of scope (rejected: added for Marvin inline comment discussion_r4313792141)",
-     "minors"
+     "minor: _get_visible_library_item duplicated across controllers (kept as minor)"
     ]
    },
    "copilot_requested_head": "49deb9041ea65af6c2dcb4f557125abcde2d20b0",
    "summary": "Impersonation on item reads and recommendations. One confirmed problem posted: an edited test no longer covers the real unavailable-account path. Schema bump deferred to #6809.",
    "next": "Author applies the tracks.get fix with a test and answers Copilot; then a maintainer security pass.",
-   "last_run_reviewed": "2026-11-01T19:45:31Z",
+   "last_run_reviewed": "2026-11-01T20:45:14Z",
    "merge_conflict": false,
    "behind": false,
    "gpt": {
     "status": "ok",
-    "head_sha": "e19a95ce66edb78fca097bbcfb6307d152b83244"
+    "findings": 2,
+    "confirmed": 0,
+    "rejected": 2
    },
    "sage": {
     "status": "ok",
-    "head_sha": "e19a95ce66edb78fca097bbcfb6307d152b83244"
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 0
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/6802#pullrequestreview-5729936336",
-    "head": "e19a95ce66edb78fca097bbcfb6307d152b83244"
+    "url": "https://github.com/music-assistant/server/pull/6802#pullrequestreview-5730016404",
+    "head": "ac68407916b0a8195df44cc707259083e825bb46"
    },
    "human_reviews": {
     "MarvinSchenkel": "4 open points, all fixed in code, waiting on his confirmation"
@@ -1227,8 +1228,8 @@
    "title": "Allow impersonation on playlist edits, queue commands and lyrics",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "93a0938117b3dcf98c09c418a067a5e25de8dd76",
-   "last_activity": "2026-10-20T06:21:35Z",
+   "head_sha": "e160c2ffb66d85c6346f6e42069c916409512b96",
+   "last_activity": "2026-11-01T20:10:30Z",
    "size": "L",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -1239,39 +1240,43 @@
    "waiting_for_copilot": false,
    "review_incomplete": false,
    "support_issues": [],
-   "reviewed_head_sha": "93a0938117b3dcf98c09c418a067a5e25de8dd76",
-   "last_activity_seen": "2026-11-01T19:13:56Z",
+   "reviewed_head_sha": "e160c2ffb66d85c6346f6e42069c916409512b96",
+   "last_activity_seen": "2026-11-01T20:10:30Z",
    "findings": {
     "claude": [
-     "minor: no test for delayed dynamic refill / _fill_dynamic_tracks running as owner",
+     "minor: no test for delayed dynamic refill as owner",
      "minor: _check_queue_read_permission docstring too long"
     ],
     "gpt": [
+     "critical grouped-child shuffle/repeat/seek rejected by leader queue check (rejected as critical: same forwarding pattern already exists on dev for stop/play/pause/next/previous/resume; whether a grouped child user may drive the leader queue is Marvin's open design call)",
      "minor docstring (confirmed)"
     ],
     "sage": [
-     "problem lyrics refresh as system_auth_context may use other members private sources (rejected: deliberate, household library item; comment in code)",
-     "minor docstring (same)"
+     "minor: repeated impersonation reset in three refill paths (kept as minor)"
     ]
    },
    "copilot_requested_head": "1c8b81da53099c16402b58a52f28cf4c133dfd5f",
    "note": "stacked on #6802",
    "summary": "Impersonation for playlist edits, queue commands and lyrics. No requested changes on the latest head; waiting on Marvin to confirm and on #6802 so this can be retargeted to dev.",
    "next": "Author clears impersonation in the refill paths and adds a test.",
-   "last_run_reviewed": "2026-11-01T19:45:31Z",
+   "last_run_reviewed": "2026-11-01T20:45:14Z",
    "merge_conflict": false,
    "behind": false,
    "gpt": {
     "status": "ok",
-    "head_sha": "93a0938117b3dcf98c09c418a067a5e25de8dd76"
+    "findings": 2,
+    "confirmed": 0,
+    "rejected": 1
    },
    "sage": {
     "status": "ok",
-    "head_sha": "93a0938117b3dcf98c09c418a067a5e25de8dd76"
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 0
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/6809#pullrequestreview-5729936517",
-    "head": "93a0938117b3dcf98c09c418a067a5e25de8dd76"
+    "url": "https://github.com/music-assistant/server/pull/6809#pullrequestreview-5730216126",
+    "head": "e160c2ffb66d85c6346f6e42069c916409512b96"
    },
    "human_reviews": {
     "MarvinSchenkel": "4 open points (3 inline + review body), all fixed in code, waiting on his confirmation and on #6802 landing"
@@ -4211,11 +4216,11 @@
    "title": "Let the sleep timer stop at the end of the current item or chapter",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "563f7119081060f7fcb31dbee5315410b36d64ef",
-   "reviewed_head_sha": "563f7119081060f7fcb31dbee5315410b36d64ef",
-   "last_activity": "2026-10-30T07:25:20Z",
-   "last_activity_seen": "2026-11-01T19:37:05Z",
-   "last_run_reviewed": "2026-11-01T19:45:31Z",
+   "head_sha": "9e2c2558195b2b9fd1fccceb28d35b3cfcd5ef17",
+   "reviewed_head_sha": "9e2c2558195b2b9fd1fccceb28d35b3cfcd5ef17",
+   "last_activity": "2026-11-01T20:03:47Z",
+   "last_activity_seen": "2026-11-01T20:03:47Z",
+   "last_run_reviewed": "2026-11-01T20:45:14Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -4230,7 +4235,9 @@
    "spec_result": "not applicable (no linked backlog issue)",
    "gpt": {
     "status": "ok",
-    "head_sha": "563f7119081060f7fcb31dbee5315410b36d64ef"
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1
    },
    "incomplete_retry_head": null,
    "copilot_on_head": "off",
@@ -4242,16 +4249,17 @@
    },
    "findings": {
     "claude": [
-     "problem: END_OF_ITEM idle mid-item advances queue (playback_tracker.py:720)",
+     "previous problem (idle mid-item advances queue) fixed at playback_tracker.py:718-736 and tested",
      "minor: leftover stub change test_dynamic_refill_on_exhaustion.py:41",
      "minor: untested drop_sleep_timer_target / _repin_sleep_timer / speed!=1"
     ],
     "gpt": [
-     "critical chapter +1s window (rejected: deliberate seek rounding, 1s edge)",
-     "critical same-item seek back into earlier chapter keeps old stop (rejected as critical, minor)"
+     "critical chapter +1s window helpers.py:273 (rejected again: deliberate seek rounding, one-second edge)"
     ],
     "sage": [
-     "critical idle mid-item advances (confirmed, same as Claude)"
+     "problem models pin predates SleepTimerMode (not posted: known dependency on models#448, CI red until released)",
+     "minor: _handle_sleep_timer many heuristics",
+     "minor: tests changed to set mode first; reset_sleep_timer keyed on mode (no caller sets expiry without mode found)"
     ]
    },
    "posted_review": {
@@ -4262,13 +4270,16 @@
     "follow_up": {
      "url": "https://github.com/music-assistant/server/pull/7209#pullrequestreview-5729936480",
      "head": "563f7119081060f7fcb31dbee5315410b36d64ef"
-    }
+    },
+    "head_9e2c255_responder": "https://github.com/music-assistant/server/pull/7209#pullrequestreview-5729969659"
    },
    "summary": "Adds END_OF_ITEM/END_OF_CHAPTER sleep timer modes. The 3 earlier problems are fixed. One new confirmed problem: a device-side stop mid-item with an end-of-item timer advances the queue and resets resume position. Follow-up posted. Marvin has not confirmed the rebuild.",
    "next": "Author addresses the 3 problems; models#448 release and pin bump; Marvin to confirm the rework.",
    "sage": {
     "status": "ok",
-    "head_sha": "563f7119081060f7fcb31dbee5315410b36d64ef"
+    "findings": 3,
+    "confirmed": 0,
+    "rejected": 1
    },
    "ci": "red (models pin 1.1.232 predates SleepTimerMode; models#448 open)",
    "hardware_test": "not confirmed, judged not needed: generic queue/player controller logic with no device code (maintainers may disagree); author only ticked the 'tested locally' box",
