@@ -2,13 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-11-01T16:45:30Z
+**Run:** 2026-11-01T17:45:14Z
 
-- **Reviewed this run:** server#7322 (new, by FSund, first-time contributor): pywam bump 0.2.0 to 0.2.3 for the Samsung WAM provider. No findings from Claude, GPT or Sage; CI green; hardware tested by the author on an M7 and an M5. Everything else is unchanged since the last run (all other changes are drafts or bot activity).
-- **Newly needs maintainer attention:** server#7322 (ready to merge). SLA markers in the matrix were not recomputed this run: frontend#3049, frontend#3050 and models#448 passed 7 days and are now 🔴, and frontend#2809 and server#6940 are 🟡 6d.
-- **Auto-approved this run:** none. server#7322 changes a provider requirement and the author is a first-time contributor, so it is not auto-approvable. server#6882 is still approved and waits for a maintainer to queue it.
-- **Feedback posted this run:** server#7322 (looks-good review, no requested changes): https://github.com/music-assistant/server/pull/7322#pullrequestreview-5729186595
-- **Reporter replies / 7-day reminders:** no new replies on team PRs (checked the support issues linked from team PRs in `state.json`). Earlier notes stand (frontend#3004, server#7152, server#7159, server#7116).
+- **Reviewed this run:** none. Nothing changed since the last run except Bot-MArley's own review on server#7322 and a draft update on server#7315; no new PRs, no failed or incomplete reviews to retry, no edited backlog specs.
+- **Newly needs maintainer attention:** none. SLA 🔴 (over 7 days, by `attention_since`): aioslimproto#558 31d, aioslimproto#581 16d, frontend#2539 25d, frontend#2710 9d, frontend#3015 14d, server#6882 19d, server#6948 9d, frontend#3004 16d, frontend#3033 12d, server#7076 11d, server#6901 12d, server#7124 10d, frontend#3034 8d, server#7162 9d, models#447 8d. SLA 🟡 (5-7 days): frontend#2809 5d, server#6940 5d, frontend#3035 7d, frontend#3040 7d, frontend#3049 7d, frontend#3050 6d, models#448 6d. The matrix markers below are from earlier runs.
+- **Auto-approved this run:** none. server#6882 is still approved and waits for a maintainer to queue it.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** no new replies on team PRs. support#6910 (reporter MJ64 tested a fork branch, still stuck) has no open PR, so it is not tracked. Earlier notes stand (frontend#3004, server#7152, server#7159, server#7116).
 - **Schema collisions:** none.
 - **Failures:** none.
 
