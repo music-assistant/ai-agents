@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cd9ef61b88a60ba119f54fbad5df457aa642e7e0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1328,
+      "explanation": "`_stop_departing_leader` catches every `Exception` from the stop. When the leader is offline it logs only at DEBUG, so real bugs in `_handle_cmd_stop` are hidden. The controller already catches the expected types (`UnsupportedFeaturedException`, `PlayerCommandFailed`, `PlayerUnavailableError`); catch those here instead.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 993,
+      "explanation": "The new `try` around `_handle_set_members` in `_dissolve_syncgroup` also uses `except Exception`. Any failure, including programming errors, becomes a log line and the dissolve continues. Limit it to the player-command errors you expect when a leader is unreachable.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 814,
+      "explanation": "The PR description says the Sonos 'create a group of its own' route is not yet verified on real speakers, yet the checklist says the change was tested and works locally. The new route also runs whenever the coordinator is not a registered `SonosPlayer`, for example when that speaker is disabled in MA but still online. In that case the old `leave_group` call is replaced even though it would still work.",
+      "principle": "MUST make sure the code change is tested and works, adding or updating tests where applicable (PR template checklist).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1374,
+      "explanation": "Building `parent_lock` with a conditional expression that holds two walrus assignments is hard to read. A plain `if`/`else` that looks up the stale parent and picks the lock would be clearer.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1320,
+      "explanation": "The inline comment at the top of `_stop_departing_leader` repeats what its docstring already says: stop without raising so the dissolve isn't aborted.",
+      "principle": "Comment only complex blocks; avoid verbose comments restating what the code or docstring already says.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
