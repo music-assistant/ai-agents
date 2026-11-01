@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e19a95ce66edb78fca097bbcfb6307d152b83244",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 3109,
+      "explanation": "This changes `_select_provider_id` for unrestricted callers (no user filter), so a down account no longer blocks the item and it now raises when no mapping is loaded. That fix has nothing to do with impersonation or per-user visibility, and it changes behaviour for every internal caller. It belongs in its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_playlist_migration.py",
+      "line": 382,
+      "explanation": "The existing assertion was relaxed from `assert_called_once_with` to `assert_called_with` so it passes with the new code. It no longer checks how many provider lookups the migration makes, and it now accepts the extra lookups the new code adds without saying why.",
+      "principle": "Changed tests are a warning sign: if a PR edits an existing test so it passes against new behavior, check whether that hides a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 949,
+      "explanation": "The docstring of the public `get_visible_library_item_by_prov_id` describes internals (a provider stamping its domain, and the plain lookup finding another account's copy) rather than what the caller gets back.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/recommendations/controller.py",
+      "line": 83,
+      "explanation": "This four-line comment spells out what a short guard clause already shows. One line covering only the non-obvious part (a hidden account is never replaced by another account for its rows) would be enough.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
