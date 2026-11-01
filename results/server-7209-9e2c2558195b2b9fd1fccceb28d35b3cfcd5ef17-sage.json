@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9e2c2558195b2b9fd1fccceb28d35b3cfcd5ef17",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/player.py",
+      "line": 2396,
+      "explanation": "The server now imports `SleepTimerMode` and sends the new `PlayerState.sleep_timer_mode` field, but this diff does not bump the pinned `music-assistant-models` version. The PR description says it 'needs the models release', so it depends on an unreleased package and cannot merge as is.",
+      "principle": "MUST ship a cross-repo change models-first: land the models PR, release the package, then bump the pinned version in the consumer repo alongside a paired companion PR.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 694,
+      "explanation": "`_handle_sleep_timer` relies on several guesses: a 5-second end margin, ignoring a lagging report, detecting a restart, a flow stream that ran out early and the item already handed to the player. It also has a known limitation where a skip on the device stops playback. Consider whether a simpler design, such as never handing the player the item after the target, would remove most of these guesses.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/players/test_player_controller.py",
+      "line": 1007,
+      "explanation": "Existing unregister and expiry tests were changed to call `set_sleep_timer_mode(DURATION)` first, because `reset_sleep_timer` now clears the timer only when a mode is set, not when `sleep_timer_expires_at` is set. If any code sets an expiry without a mode, unregistering the player or letting the timer expire would leave a stale expiry. Check that this cannot happen, or keep the old check on `expires_at`.",
+      "principle": "Changed tests are a warning sign: when a PR edits an existing test so it passes against new behavior, check whether that hides a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+  ]
+}
