@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "563f7119081060f7fcb31dbee5315410b36d64ef",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/helpers.py",
+      "line": 273,
+      "explanation": "Adding one second unconditionally selects the next chapter during the current chapter’s final second: at position 99 with chapters ending at 100 and 250, the timer targets 250. Apply the seek-rounding adjustment only to a known chapter-start seek, not ordinary playback positions."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 745,
+      "explanation": "Chapter timers are re-pinned on device-reported item changes but not seeks within the same item. Seeking backwards into an earlier chapter leaves the previous chapter’s stop position intact, so playback continues past the newly current chapter’s end; detect and re-pin these same-item seeks."
+    }
+  ]
+}
