@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "94ef4216f51c9a3919b8072f924936a8521d0cde",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 501,
+      "explanation": "The AirPlay protocol player reaches into its Universal Player parent and calls `set_active_output_protocol(None)` to clear an output protocol that was left set after a queue ended without a stop. Clearing that stale protocol is player-controller logic and should be fixed there, at its root, rather than reset from inside one protocol provider.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; won't support a provider mutating state outside its own domain; fix problems at the root cause and the owning location.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 175,
+      "explanation": "Without a configured MQTT broker, which is the default, every session found from the mDNS flag is read-only. On a read-only session, `stop`, volume and mute raise `PlayerCommandFailed` (the raise is at line 676), so powering off the Universal Player and group volume changes fail, as the README admits. Power off has been the user's way out of an external session, so stop should end the session locally rather than fail.",
+      "principle": "Prior project decision: powering off the player in MA is the way to clear an external session, and stop is the fallback when a player cannot control the source.",
+      "citation_url": "https://github.com/music-assistant/support/issues/3072#issuecomment-2438204301"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_mqtt.py",
+      "line": 190,
+      "explanation": "The MQTT message loop wraps `_handle_message` in a bare `except Exception`. Catch the specific decode or parse errors you expect instead, so real bugs in the new decoder and player code are not hidden behind a log line.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the same things twice: an intro paragraph, then a bullet list that repeats it with more internal detail (status bit numbers, the `copl` plist, class moves). Keep it to a few sentences on what changed.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
