@@ -2,31 +2,34 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T12:55:21Z
+**Run:** 2026-11-02T14:28:53Z
 
-- **Reviewed this run:** server#7336 (new, first-time contributor, not ready yet), frontend#3086 (new, almost ready), frontend#3033 (new head only merges main; unchanged, still ready to merge), server#7292 (recheck: Marvin's new requests make it almost ready, waiting for author). server#7081 is back in draft (new head b4d7be7, not reviewed).
-- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. frontend#3033 and frontend#3014 stay ready to merge and need a maintainer. Earlier 🟡/🔴 marks below still stand.
+- **Reviewed this run:** server#7201 (new head 5862bd8, almost ready), frontend#3086 (new head 10bd64b, now ready to merge). Comment-only rechecks: frontend#3038, server#7336, aioslimproto#591, frontend#3015. Not reviewed: drafts server#7337, #7315, frontend#3087 (activity only).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3086 (ready to merge); server#7336 (OzGav asks jdaberkow whether the Deezer explicit filter belongs in the provider or in core); aioslimproto#591 (author will drop the backend change, Marvin to confirm); server#7201 (new commit addresses Marvin's change request, he needs to look again). No new 🔴. Earlier 🟡/🔴 marks below still stand.
+- **Downgraded:** frontend#3038 was ready to merge, now almost ready and waiting for author: pierosavi (Team) found a removal race (wrong track deleted) and three smaller points.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** server#7336 (3 problems), frontend#3086 (1 problem). Both landed.
-- **Reporter replies / 7-day reminders:** no new replies; existing notes stand (server#7152, #7115, #6912, frontend#3004). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
+- **Feedback posted this run:** server#7201 (1 problem, plus a note about the merge conflict with dev), frontend#3086 (looks good, no changes). Both landed.
+- **Reporter replies / 7-day reminders:** no new replies; existing notes stand (frontend#3004 dentedbread, server#7152, #7115, #6912). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
 - **Schema collisions:** none.
-- **Failures / notes:** none. 21 PRs from the matrix below are merged or closed and no longer open (frontend#2999, server#6802, #6809, #6940, #6901, #7257, #7288, #7306, #7313, #7314, #7332, #7333, #7330, frontend#3084, models#448, #451, client#331, #335-#338): ignore their matrix entries. **server#7290** from the previous run: still to be moved to draft by a maintainer if not yet done.
+- **Failures / notes:** none. server#7201 has a merge conflict with dev in `artists.py`. server#7330, client#335, #336, #338 are merged and no longer open: ignore their matrix entries. frontend#3015: dmoo500 wrote "@Bot-MArley: recheck", left to the responder; nothing changed on the head.
 
 ## Latest status (this run; supersedes the same PRs in the matrix and sections below)
 
 | PR | size | verdict | status | notes |
 |---|---|---|---|---|
-| [server#7336 Add explicit content filter to the Deezer provider](https://github.com/music-assistant/server/pull/7336) | L | not ready yet | waiting for author | 3 problems posted; first-time contributor (never auto-approved); `open maintainer point`: none |
-| [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | almost ready | waiting for author | spec 4/5; 1 problem posted (genres/source badge lost); `behind main` |
+| [server#7201 Stop album and track refreshes from renaming shared artists](https://github.com/music-assistant/server/pull/7201) | M | almost ready | needs maintainer attention | `merge conflict` (artists.py); 1 problem posted; `open maintainer point` (MarvinSchenkel changes requested on the older head, new commit applies artist.nfo) |
+| [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | ready to merge | needs maintainer attention | spec 5/5; genres and providers restored; review posted; `behind main`; CI green |
+| [frontend#3038 Feat/playlist move multiple](https://github.com/music-assistant/frontend/pull/3038) | XL | almost ready | waiting for author | `open maintainer point` (pierosavi, 14:23Z): removal race, disable menu items, success toast, duplicate tracks |
+| [server#7336 Add explicit content filter to the Deezer provider](https://github.com/music-assistant/server/pull/7336) | L | not ready yet | needs maintainer attention | `open maintainer point` (OzGav, 13:15Z, to jdaberkow); 3 problems posted and still waiting on the author; first-time contributor |
+| [aioslimproto#591 Switch from setuptools to uv_build](https://github.com/music-assistant/aioslimproto/pull/591) | S | almost ready | needs maintainer attention | `open maintainer point` (Marvin): author agreed 14:04Z to drop the backend change; waits on Marvin |
 | [frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) | S | ready to merge | needs maintainer attention | head only merges main; GPT ok, Sage ok; no screenshots (author said "Not needed", frontend CLAUDE.md asks for them): maintainer to accept |
 | [server#7292 Add bookmarks for audiobooks and podcast episodes](https://github.com/music-assistant/server/pull/7292) | L | almost ready | waiting for author | `open maintainer point` (MarvinSchenkel, comment 2026-11-02T12:24Z); CI green |
 
 <details><summary>Team-only notes (this run)</summary>
 
-- server#7336: GPT critical `provider.py:402` (browse `recommended=True` on own library paths): **confirmed**, rated problem (functional gap, not a security issue). GPT critical podcast episodes never get `explicit`: **confirmed**, rated problem. Sage problem `provider.py:491` (cache reach-in): **rejected**, same cache delete/clear pattern exists in ytmusic and filesystem_consolidation. Sage problem `provider.py:488` (fail-open): downgraded to **minor**: errors log a warning that tells the user to pick "Hide"; only an unknown level is silent. Minors (not posted): single enum instead of `ExplicitContentSetting` + `ExplicitMode`; `_hides_recommended` default differs from `_hides`/`_visible`; multi-line private docstrings with `:param:` lists in `provider.py` (~522); silent `False` in `gw_song_is_explicit`; two new options to justify. Maintainer call: in account mode (default) existing users with an explicit-hiding Deezer account lose explicit items from search/library after upgrade.
-- frontend#3086: GPT critical (genres lost): **confirmed**, rated problem. GPT and Sage problem (scoped `<style>` instead of Tailwind): **rejected to minor**, `PodcastHero` does the same. Minors: dead `radio-hero--phone` class (`RadioHero.vue:4`), inline backdrop logic duplicates `podcastBackdrop` (no test), no `RadioHero` test, PR body AI Policy box unticked and the "before" screenshot looks like a track page.
-- server#7292: Marvin's requests are on the PR already; nothing to post. Earlier minors stand.
-- frontend#3033: no findings from GPT/Sage on the new head; Claude minors unchanged.
+- server#7201: GPT critical `filesystem_local/__init__.py:1905` (cached artist from the representative track's parse feeds `overwrite=True`): **confirmed**, rated problem (needs differing tag spelling). Sage problem (bare `except Exception` in `_refresh_changed_artists`): **rejected to minor**, intentional so one artist doesn't fail the sync; ready-to-post if wanted: `[PROBLEM] Catch the expected errors (MediaNotFoundError, a malformed artist.nfo) instead of Exception, so programming errors stay visible.` Sage minor: PR body doesn't mention the filesystem_local change. Blast radius: `_get_library_artist_id`/`_add_new_artist_ids` removed from `base.py`; the only callers (`albums.py:1527`, `tracks.py:1780`) were switched; the overwrite keeps other providers' mappings (`music/helpers.py:176`). Merge with dev conflicts in `artists.py`, so the PR's own diff was reviewed.
+- frontend#3086: GPT no findings. Sage scoped CSS problem: **rejected to minor** (PodcastHero precedent); dead `radio-hero--phone` class: minor. PR body has the AI Policy and full-suite boxes unticked (author notes the suite wasn't run): minor, maintainer's call.
+- frontend#3038, server#7336, aioslimproto#591: comments only, earlier findings stand.
 </details>
 
 ## Matrix
