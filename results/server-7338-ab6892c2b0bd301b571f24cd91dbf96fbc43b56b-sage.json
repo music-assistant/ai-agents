@@ -6,18 +6,18 @@
     {
       "severity": "problem",
       "file": "music_assistant/controllers/metadata/enrichment.py",
-      "line": 175,
-      "explanation": "If the music folder provider is loaded but cannot read its storage, a miss returns the stored library item or raises a suppressed MediaNotFoundError. That source is then skipped without setting `source_missing`, so a forced update writes online values over the user's own folder values, which the PR says should never happen. The new test `test_forced_update_ignores_the_stored_copy_a_provider_miss_returns` asserts this overwrite. The same pattern is in the album and track loops.",
-      "principle": "Never silently swallow errors or collapse failures into a default. Per a prior project decision, a storage failure must not be treated as missing data, because that lets other sources overwrite local metadata.",
-      "citation_url": "https://github.com/music-assistant/server/pull/5922#discussion_r3838427993"
+      "line": 371,
+      "explanation": "`_apply_fresh_values` now lets a local metadata provider (`rank == _LOCAL_METADATA`) write its values and description over stored album and track values, even on the automatic refresh that is not forced. Before this change only artists did this; albums and tracks only filled in missing values. That contradicts the PR's claim that the automatic refresh still only fills in what is missing, and no test covers the album and track case.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green; the PR description must say specifically what actually changed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
     },
     {
       "severity": "minor",
       "file": "music_assistant/controllers/metadata/enrichment.py",
-      "line": 326,
-      "explanation": "The new private helpers `_apply_fresh_values`, `_replaces_stored_values` and `_music_source_unreachable` have multi-line docstrings with full parameter lists, and they describe internals such as rank order and merge details.",
-      "principle": "Docstrings must be caller-facing, describing what the method does rather than its internals. Keep private-method docstrings short.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "line": 596,
+      "explanation": "A forced refresh used to skip the cache only for lyrics providers. It now skips it for every metadata provider and also passes `force_refresh` to `get_provider_item` for every provider mapping, which adds uncached calls to rate-limited online providers and music services. Check whether any automatic or bulk code path calls these update methods with `force_refresh=True`.",
+      "principle": "Prior project decision: watch carefully for side effects, because `force_refresh` skips the cache along the whole path; avoid it where it is not needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4686#discussion_r3551098112"
     }
   ]
 }
