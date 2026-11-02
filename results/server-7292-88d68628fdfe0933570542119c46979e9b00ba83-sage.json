@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "88d68628fdfe0933570542119c46979e9b00ba83",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/bookmarks.py",
+      "line": 296,
+      "explanation": "BookmarksController calls the music controller's private `_write_target_mappings`, and the tests have to monkeypatch that private method. Make the write-target check a public method of the music controller if other code needs it.",
+      "principle": "Prior project decision: don't call a private function from outside its class. Make it public if other code needs it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3333#discussion_r2912346240"
+    },
+    {
+      "severity": "problem",
+      "file": "pyproject.toml",
+      "line": null,
+      "explanation": "The server code uses new shared-model symbols (`MediaItemBookmark`, `EventType.BOOKMARKS_UPDATED`, the `*_BOOKMARKS` / `*_BOOKMARKS_EDIT` provider features), but the diff does not bump the `music-assistant-models` pin. The models PR is listed only as a companion, so it may not be merged or released yet.",
+      "principle": "MUST ship a cross-repo change models-first: land the models PR, release the package, then bump the pinned version in the consumer repo alongside the paired companion PR.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/constants.py",
+      "line": 73,
+      "explanation": "The PR description says \"API schema 100\", but the diff bumps `API_SCHEMA_VERSION` from 101 to 102. The description should state what the change actually does.",
+      "principle": "MUST keep the PR description short, specific, and accurate about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
