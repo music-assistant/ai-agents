@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "017d02824388fd8ab53f7a17bf7923e53bbe2682",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": 491,
+      "explanation": "`_drop_results_cached_under_other_filter` reaches into caches the music controller owns. It deletes the global merged search results under `mass.music.domain` and clears every `library://` listing. That throws away cached data for all other providers on every filter change. Cache invalidation for filtered results belongs to the controller or cache layer, not one provider.",
+      "principle": "MUST treat providers as isolated units and never reach into another provider or an unrelated controller. A provider must not change state outside its own domain.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": 488,
+      "explanation": "If Deezer returns an explicit level the provider doesn't recognise (or none), `mode or ExplicitMode.SHOW` quietly falls back to showing explicit content with no log entry. The default 'Follow Deezer account setting' mode can then expose explicit content on a restricted child profile without anyone noticing.",
+      "principle": "MUST never silently swallow errors or anomalous data. Don't collapse failures into None or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/explicit_filter.py",
+      "line": 132,
+      "explanation": "`gw_song_is_explicit` turns malformed explicit fields into `False` without logging anything. Playback is then allowed even in hide mode.",
+      "principle": "MUST never silently swallow errors or anomalous data. Don't collapse failures into a bool or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/explicit_filter.py",
+      "line": 48,
+      "explanation": "`ExplicitContentSetting` and `ExplicitMode` repeat the same three values, and `_resolve_explicit_mode` maps between them with an if-chain. A single enum, with `ExplicitMode(setting)` for the non-account case, would be simpler.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable for humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": 148,
+      "explanation": "Two user-facing options are added: four explicit-content modes plus a 'hide explicit albums too' toggle. Following the account setting already covers the main use case, so each extra option, especially the album toggle, should be justified or removed.",
+      "principle": "Prefer sane defaults over user-facing config options, and question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ]
+}
