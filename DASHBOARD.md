@@ -2,15 +2,14 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T01:45:21Z
+**Run:** 2026-11-02T02:45:27Z
 
-- **Reviewed this run:** server#7327 (new head 52b0f37, out of draft: earlier critical and problems fixed, author confirmed testing on real shairport-sync receivers; 2 new problems posted); frontend#3079 (OzGav, Team, questioned the title and the cast button override: open maintainer point, waits on the author; head unchanged, nothing posted); aioslimproto#592 to #595 (new Dependabot bumps).
-- **Newly needs maintainer attention:** aioslimproto#592 (pytest 9.2.0 notes list backward incompatible changes, so not auto-approved: a maintainer decides). No new 🔴 SLA breach.
-- **Auto-approved this run:** aioslimproto#593 (mypy 2.4.1), #594 (ruff 0.17.3) and #595 (pytest-asyncio 1.4.1): approved on the current head, CI green, merged (squash).
-- **Feedback posted this run:** [server#7327](https://github.com/music-assistant/server/pull/7327#pullrequestreview-5731335626) (2 problems, 3 inline comments).
-- **Reporter replies / 7-day reminders:** none new.
+- **Reviewed this run:** aioslimproto#592 (Dependabot rebased onto a new head c6a1bd1, same pytest 9.1.1 to 9.2.0 bump; GPT and Sage ok with no findings, CI green; verdict unchanged). server#7322 (OzGav, Team, posted a comment that only pings @Oliver-Stevens, no point raised; head unchanged, nothing posted).
+- **Newly needs maintainer attention:** none new. aioslimproto#592 still waits on a maintainer: pytest 9.2.0 notes list backward incompatible changes, so it is not auto-approved. No 🔴 SLA breach new this run.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none.
 - **Schema collisions:** none.
-- **Open question for a maintainer:** server#7327 still has the swallowed-stop behavior (a stop on a read-only session logs at debug and returns). It was the fix for the earlier "stop raises" point, two second opinions called it silent error swallowing; I left it unposted as an accepted, documented trade-off. Also unproven: a legitimate no-op command (e.g. Next on the last track) may time out and mark the session read-only.
 - **Failures:** none.
 
 ## Matrix
@@ -49,7 +48,7 @@
 
 <details><summary>[aioslimproto#592 Bump pytest from 9.1.1 to 9.2.0](https://github.com/music-assistant/aioslimproto/pull/592) `S` · ready to merge · needs maintainer attention</summary>
 
-One-line change to the `test` extra in `pyproject.toml`, CI green, GPT and Sage ok with no findings. pytest 9.2.0 lists backward incompatible changes (`indirect`, `ids` and `scope` of `parametrize` are keyword-only, plugin import failures exit with other codes), so it is not auto-approved. Question for a maintainer: merge as is? CI passing suggests the tests don't use positional `parametrize` arguments.
+One-line change to the `test` extra in `pyproject.toml` (Dependabot rebased, head now c6a1bd1), CI green, GPT and Sage ok with no findings. pytest 9.2.0 lists backward incompatible changes (`indirect`, `ids` and `scope` of `parametrize` are keyword-only, plugin import failures exit with other codes), so it is not auto-approved. Question for a maintainer: merge as is? CI passing suggests the tests don't use positional `parametrize` arguments.
 
 </details>
 
@@ -3084,6 +3083,7 @@ Bumps `pywam` from 0.2.0 to 0.2.3 in `samsung_wam/manifest.json` and `requiremen
 - **Human reviews:** none, no open points.
 - **Hardware:** confirmed in the PR body (M7 and M5).
 - **Feedback posted:** https://github.com/music-assistant/server/pull/7322#pullrequestreview-5729186595
+- **Latest activity (02:31 UTC):** OzGav commented with only an `@Oliver-Stevens` ping, no point raised.
 - **Models:** Claude: no findings. GPT: ok, no findings. Sage: ok, no findings. Copilot reviews are off.
 - **Auto-approval:** not eligible: the manifest `requirements` change and the author is a first-time contributor.
 
