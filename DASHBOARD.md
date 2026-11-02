@@ -2,15 +2,41 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T09:45:23Z
+**Run:** 2026-11-02T10:45:04Z
 
-- **Reviewed this run:** server#7332 and frontend#3084 (new; no findings, ready to merge), server#7293 (head d1dce04: earlier criticals fixed, no new findings), server#7314 (head e5520f5 unchanged; Marvin's re-review pending), client#331 (new head 4ee4f21, changelog only).
-- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7332 and frontend#3084 (review and merge), server#7293 (Marvin's re-check on a live YouTube account). No new 🔴.
-- **Auto-approved this run:** none.
-- **Feedback posted this run:** server#7332 ([review](https://github.com/music-assistant/server/pull/7332#pullrequestreview-5734700716)), frontend#3084 ([review](https://github.com/music-assistant/frontend/pull/3084#pullrequestreview-5734701278)). No review posted on server#7293 or client#331 (see below).
-- **Reporter replies / 7-day reminders:** none new. Existing reporter notes stand (server#7152, #7115, #6912, frontend#3004).
+- **Reviewed this run:** frontend#3085 (new, XL: no confirmed problems, ready to merge), frontend#3072 (new head bbb972f: no problems, waits for stvncode), frontend#2999 (head only merges main, no findings), server#7333 (new, S: ready to merge), server#6901 (new head 02e6ed9: Marvin's own commits, no new confirmed findings, **review incomplete**), plus human-review rechecks on server#6940, server#7293 and aioslimproto#591.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3085 and server#7333 (review and merge), server#6940 (**maintainer approved by MarvinSchenkel on the current head, ready to merge**; one confirmed minor-level point remains on the dashboard). No new 🔴. aioslimproto#591 moved to waiting for author.
+- **Auto-approved this run:** none. server#7333 qualifies on content but its author is MEMBER-only (not on the Team list, not COLLABORATOR or CONTRIBUTOR), so it was not auto-approved; a maintainer should approve and queue it.
+- **Feedback posted this run:** server#7333 ([review](https://github.com/music-assistant/server/pull/7333#pullrequestreview-5735420273)), frontend#2999 ([review](https://github.com/music-assistant/frontend/pull/2999#pullrequestreview-5735420527)), frontend#3072 ([review](https://github.com/music-assistant/frontend/pull/3072#pullrequestreview-5735462434)). frontend#3085 already had the responder's review on its current head ([review](https://github.com/music-assistant/frontend/pull/3085#pullrequestreview-5735291784)). Nothing posted on server#6901, server#6940, server#7293 or aioslimproto#591.
+- **Reporter replies / 7-day reminders:** existing reporter notes stand (server#7152, #7115, #6912, frontend#3004). 7-day test reminders: support#6816 (server#7116) and support#6847 (server#7159) have had no reply from the reporter for 12 and 11 days after the fix was offered.
 - **Schema collisions:** none.
-- **Failures / notes:** the summary review for server#7293 d1dce04 was refused as a repeat: Bot-MArley already has COMMENTED reviews (thread replies from the responder) on that head, so OzGav's 09:43Z "@Bot-MArley review" got no new summary. Maintainer decision: post one with `allow_repeat` if wanted. Content: all earlier criticals fixed, no new findings, Marvin's re-check pending. client#331 got no new post (changelog-only head change, earlier review stands). Open question for a maintainer on server#7293: Sage flagged that a seek or crossfade opens a new stream and so announces a new YouTube playback; rejected for now as the design Marvin asked for and no harm shown, but unproven.
+- **Failures / notes:** server#6901 has a `review incomplete` badge: the bodies of tests/providers/playlist_metadata/test_ai.py (2,273 lines) were only skimmed; it is retried next run. The first review dispatch for frontend#3072 (head 89c8381) was superseded when the author pushed bbb972f; the review was dispatched again for the new head and landed. Questions for maintainers: (1) aioslimproto#591: Marvin objects to switching to uv_build in only this repo, so close it or ask the author to narrow it. (2) server#6901: the XL scope and the size of ai.py are still open decisions.
+
+## Latest status (this run; supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [frontend#3085 Split the artist discography into two rows by release type](https://github.com/music-assistant/frontend/pull/3085) | XL | ready to merge | needs maintainer attention | `behind main` (7); CI green; GPT ok, Sage ok; responder review on head |
+| [server#7333 Fix moving tracks in a Deezer playlist with an unavailable track](https://github.com/music-assistant/server/pull/7333) | S | ready to merge | needs maintainer attention | CI green; review posted; not auto-approved (author MEMBER, not on Team list) |
+| [server#6940 Add a similar artists Autoplay mode](https://github.com/music-assistant/server/pull/6940) | L | almost ready | needs maintainer attention | `maintainer approved` (MarvinSchenkel, current head); `behind dev` |
+| [frontend#3072 Offer current device when transferring a queue](https://github.com/music-assistant/frontend/pull/3072) | L | almost ready | needs maintainer attention | `open maintainer point` (stvncode to confirm); spec 4/4 |
+| [frontend#2999 Show same-named artists in search results](https://github.com/music-assistant/frontend/pull/2999) | M | almost ready | needs maintainer attention | `open maintainer point` (stvncode, pierosavi to confirm); `behind main` (4) |
+| [server#7293 Sync YouTube Music podcast progress](https://github.com/music-assistant/server/pull/7293) | L | almost ready | needs maintainer attention | Marvin's changes-requested stands; author addressed it, waits for Marvin |
+| [server#6901 AI generated covers and descriptions for Playlist Metadata](https://github.com/music-assistant/server/pull/6901) | XL | almost ready | needs maintainer attention | `review incomplete`; `behind dev` (55); Marvin pushed 4 commits |
+| [aioslimproto#591 Switch from setuptools to uv_build](https://github.com/music-assistant/aioslimproto/pull/591) | S | almost ready | waiting for author | `open maintainer point` (Marvin objects to the backend switch) |
+
+<details><summary>frontend#3085: second-opinion and team-only notes</summary>
+
+- Claude (2 reviewers): minor: `artistRows.ts:60,65` row names say "first/second row" although rows can be reordered; minor: `ArtistDetails.vue` is 528 lines (already over the limit); minor: no view test for `rowApplies` leaving the second row out for provider artists. Behavior note: everyone with Discography visible now also gets a Live row by default. Depends on server#7332 (merged on dev, no schema bump), so don't test against an older dev server.
+- GPT critical (`useDiscographyRows.ts:53`, empty row hides its picker): **rejected**, already raised by Copilot and declined by the author as intended. Sage problem (same point): **rejected**, same reason. Sage minor (`discography_types.ts:39` callbacks): **rejected**, taste.
+</details>
+
+<details><summary>server#6901: second-opinion and team-only notes</summary>
+
+- Claude (2 reviewers): no critical or problem. Minors: private-method docstrings with `:param:` lists in `ai.py` and `helpers.py`; `template_key` attribute only to avoid a circular import; redundant `if ai_engines or image_engines`; unused `image_engine` strings in `music_assistant/strings.json`; "Regenerate everything" gives no confirmation; one test named after an outside script.
+- GPT critical (`openai_compatible/helpers.py:259`, API key not sent on image download): **rejected**, only matters for an endpoint that protects its own image links; no evidence of such a setup, and the same-origin check is the safe default. Listed as unproven.
+- Sage problems (split the PR, custom queue machinery, `mass.call_later`, broad `except Exception`, coupling to smart playlist, metadata merge workaround, AI_QUERY reuse): design-level points already tracked from earlier heads and left to the maintainers' scope decision; not posted.
+</details>
 
 ## Matrix
 
