@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "02e6ed99a9e982964b23dd101cfb2d64989ac8b7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/openai_compatible/helpers.py",
+      "line": 353,
+      "explanation": "Besides the AI cover feature, this PR adds a new ImageEngine plugin API, image engines in two other plugins, a refactor of the HA resolve_image path, a move of the font helper, and new error handling for all `_request` calls: 408/5xx now raise ProviderUnavailableError and every reply has a size cap. These are separate changes and should be split into their own PRs.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 191,
+      "explanation": "This 1,841-line module builds its own job queue, hourly throttle deques, per-engine pause and backoff tracking, events that track in-flight refreshes, store locks and a generation counter. That is far more machinery than generating and caching a cover needs, and it will be hard for people to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 818,
+      "explanation": "`_work_queue` is a hand-written worker loop. It sleeps on an `asyncio.Event` with `asyncio.timeout` waits until throttle slots free up, instead of using the built-in task scheduler (`mass.call_later` with a task_id).",
+      "principle": "Prefer the built-in scheduler/debouncer (mass.call_later, with a task_id for debouncing) over hand-rolled timers, sleep loops, or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 923,
+      "explanation": "`except Exception` is used throughout: smart_playlist_rules, `_work_queue`, `_make_cover`, `_make_description`, `_concept`, `_playlist_context` and the option listings. These handlers turn any error, including real bugs, into a log line and a default value. Catch the specific engine and IO errors you expect instead.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 121,
+      "explanation": "The metadata provider imports and casts to SmartPlaylistProvider and calls its `get_smart_playlist_rules`. It also depends on that provider's \"[Smart Playlist] \" description prefix and calls the builtin provider's `resolve_image` directly. That ties it to other providers by name and to their internals.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider — coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 634,
+      "explanation": "The description is written straight onto the playlist object because \"a returned description would not replace the current one\". Covers are then forced in through `update_metadata(force_refresh=True)`. This works around the metadata controller's merge behaviour inside the provider instead of fixing it in the controller.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/__init__.py",
+      "line": 275,
+      "explanation": "The AI cover is returned together with all of the playlist's existing images so it ends up first, because \"an image returned alone is merged in behind\". This bends the provider around how the controller merges images rather than fixing the merge order where it is decided.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/plugin_engines.py",
+      "line": 59,
+      "explanation": "Image engines are offered under ProviderFeature.AI_QUERY because the enum lives in the models package. As a result, HA now advertises AI_QUERY for image-only setups. Add a proper feature to models first, then bump the pin here.",
+      "principle": "MUST ship a cross-repo change models-first: land the models PR, release the package, then bump the pinned version in the consumer repo.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 310,
+      "explanation": "About a dozen new settings are added: fallback template, style, custom prompt, title overlay, preview playlist/styles/prompt, playlist scope, extra playlists, prompt engine toggle, hourly limit and regenerate. Many of these could be fixed defaults instead of user-facing options.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/playlist_metadata/__init__.py",
+      "line": 412,
+      "explanation": "The existing `_is_our_image` docstring and its inline comment were reworded even though the logic they describe did not change.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior — don't rewrite existing comments without reason.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
