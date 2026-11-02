@@ -7,19 +7,19 @@
       "severity": "critical",
       "file": "music_assistant/controllers/metadata/enrichment.py",
       "line": 447,
-      "explanation": "Music-source lookups only suppress MediaNotFoundError, so a loaded provider raising ProviderUnavailableError or a timeout aborts the update instead of falling back to filling missing values and logging the failure. Handle temporary errors in all three music-provider loops, as the metadata-provider loops already do."
+      "explanation": "Music-provider fetches suppress only MediaNotFoundError, so a loaded filesystem provider raising ProviderUnavailableError when its NAS goes offline aborts the update instead of filling missing values. Catch temporary failures in all three music-provider loops, mark the source as failed, and continue with replacements disabled."
     },
     {
       "severity": "critical",
       "file": "music_assistant/controllers/metadata/enrichment.py",
-      "line": 371,
-      "explanation": "When an unreachable source makes replace_stored false, local metadata providers still overwrite populated fields here, and their descriptions receive the same exception above. A failed-source update therefore does not reliably preserve stored values as promised; the failure fallback must disable these replacements too."
+      "line": 378,
+      "explanation": "Merging the stored life span back into fresh values ORs the ended flags, so a stored ended=True can never be corrected by a source returning ended=False. Preserve missing dates without overriding a freshly supplied status, otherwise reunited groups remain marked as disbanded after Update metadata."
     },
     {
       "severity": "minor",
       "file": "music_assistant/controllers/metadata/enrichment.py",
-      "line": 326,
-      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the review guidelines. Shorten them to one-line descriptions, particularly _apply_fresh_values, _replaces_stored_values and _music_source_unreachable."
+      "line": 325,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the review guidelines. Reduce them to single-line descriptions."
     }
   ]
 }
