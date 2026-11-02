@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9b6f37c10d8fc6d1e7c931844ea3932f18e750d9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 878,
+      "explanation": "Any response other than 200 raises LoginFailed, including a 5xx or 429 from a temporary SoundCloud problem. On the scheduled path, `_scheduled_token_refresh` then calls `unload_with_error`, so a short outage unloads the provider even though the refresh token is still valid. Raise LoginFailed only for 400/401, which mean the token was rejected, and treat other statuses as retryable, as the ClientError path already does.",
+      "principle": "Prior project decision: a temporary outage during a token refresh must not be reported as an auth failure. Raise LoginFailed only for 400/401 and ProviderUnavailableError for anything else. Errors must not be collapsed into the wrong typed exception.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4581#discussion_r3570630402"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 863,
+      "explanation": "The new user-facing LoginFailed messages are hardcoded English text, for example \"sign in again or add the oauth_refresh_token cookie\" and \"did not accept the refresh token\". Pass a `translation_key` and add the text to the errors block of strings.json so they can be translated.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key (English source), never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4874#issuecomment-5023863634"
+    }
+  ]
+}
