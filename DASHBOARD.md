@@ -2,31 +2,31 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T11:45:04Z
+**Run:** 2026-11-02T12:55:21Z
 
-- **Reviewed this run:** server#7292 (new head 88d6862 = dev merge; no critical/problem, ready to merge), server#6901 (retry: whole diff read, `review incomplete` cleared, almost ready), frontend#3072 (new head only merges main; almost ready, waits for stvncode). Human-review rechecks only: server#7290, client#334.
-- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7292 (review and merge; OzGav's schema point is fixed). No new 🔴 from this run's changes; earlier 🟡/🔴 entries below keep their SLA marks.
-- **Auto-approved this run:** none (server#7292 touches controllers, outside the auto-approval scope).
-- **Feedback posted this run:** none. server#7292 already has the responder's reply on this head; frontend#3072 and server#6901 have no new confirmed problems.
+- **Reviewed this run:** server#7336 (new, first-time contributor, not ready yet), frontend#3086 (new, almost ready), frontend#3033 (new head only merges main; unchanged, still ready to merge), server#7292 (recheck: Marvin's new requests make it almost ready, waiting for author). server#7081 is back in draft (new head b4d7be7, not reviewed).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. frontend#3033 and frontend#3014 stay ready to merge and need a maintainer. Earlier 🟡/🔴 marks below still stand.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** server#7336 (3 problems), frontend#3086 (1 problem). Both landed.
 - **Reporter replies / 7-day reminders:** no new replies; existing notes stand (server#7152, #7115, #6912, frontend#3004). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
-- **Schema collisions:** none (server#7292 sets API_SCHEMA_VERSION 102, no other open PR sets it).
-- **Failures / notes:** none. Maintainer to-dos: **server#7290** is still not a draft although the bot's reply said it would be: please move it to draft (hardware not tested); Marvin now also asks the author whether it fixes a real problem. **client#334** waits on stvncode (is the statistics API final?). **server#6901**: chrisuthe's HA toggle question is still open.
+- **Schema collisions:** none.
+- **Failures / notes:** none. 21 PRs from the matrix below are merged or closed and no longer open (frontend#2999, server#6802, #6809, #6940, #6901, #7257, #7288, #7306, #7313, #7314, #7332, #7333, #7330, frontend#3084, models#448, #451, client#331, #335-#338): ignore their matrix entries. **server#7290** from the previous run: still to be moved to draft by a maintainer if not yet done.
 
 ## Latest status (this run; supersedes the same PRs in the matrix and sections below)
 
 | PR | size | verdict | status | notes |
 |---|---|---|---|---|
-| [server#7292 Add bookmarks for audiobooks and podcast episodes](https://github.com/music-assistant/server/pull/7292) | L | ready to merge | needs maintainer attention | CI green; GPT ok, Sage ok; no open points; API_SCHEMA_VERSION 102; review and merge |
-| [server#6901 AI generated covers and descriptions for Playlist Metadata](https://github.com/music-assistant/server/pull/6901) | XL | almost ready | needs maintainer attention | `open maintainer point` (chrisuthe); `behind dev` (27); no `review incomplete` anymore |
-| [frontend#3072 Offer current device when transferring a queue](https://github.com/music-assistant/frontend/pull/3072) | L | almost ready | needs maintainer attention | `open maintainer point` (stvncode); spec 4/4; CI green |
-| [server#7290 Stop DLNA renderers that refuse to pause](https://github.com/music-assistant/server/pull/7290) | M | almost ready | waiting for author | `open maintainer point` (chrisuthe, Marvin); hardware not tested; `behind dev` (48) |
-| [client#334 Add a statistics controller](https://github.com/music-assistant/client/pull/334) | L | almost ready | needs maintainer attention | `open maintainer point` (Marvin asks stvncode) |
+| [server#7336 Add explicit content filter to the Deezer provider](https://github.com/music-assistant/server/pull/7336) | L | not ready yet | waiting for author | 3 problems posted; first-time contributor (never auto-approved); `open maintainer point`: none |
+| [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | almost ready | waiting for author | spec 4/5; 1 problem posted (genres/source badge lost); `behind main` |
+| [frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) | S | ready to merge | needs maintainer attention | head only merges main; GPT ok, Sage ok; no screenshots (author said "Not needed", frontend CLAUDE.md asks for them): maintainer to accept |
+| [server#7292 Add bookmarks for audiobooks and podcast episodes](https://github.com/music-assistant/server/pull/7292) | L | almost ready | waiting for author | `open maintainer point` (MarvinSchenkel, comment 2026-11-02T12:24Z); CI green |
 
 <details><summary>Team-only notes (this run)</summary>
 
-- server#7292, GPT critical (`media_resolver.py:1173`, explicit bookmark goes through the resume rewind): **rejected**; `_get_resume_position` only subtracts 500 ms, so a bookmark can land up to a second early, which is the normal resume behavior. GPT minor (`bookmarks.py:250` docstring): confirmed minor. Sage problem (`pyproject.toml`, models pin): **rejected**, dev already pins music-assistant-models 1.1.233 (models#451 released). Sage minors: private `_write_target_mappings` call (confirmed minor), PR description says schema 100 (minor). Claude minors: `start_position` silently ignored for non-audiobook/episode items; one failing provider fails the whole bookmark listing.
-- frontend#3072, Sage minors (`web_player.ts:430` `void unlock`, `context_menu_item.ts:19` comment, `players.test.ts:218` test): minor, not posted.
-- server#6901: minors only (multi-line private docstrings in `ai.py`, test name/history comment in `test_ai.py`, time-polling tests).
+- server#7336: GPT critical `provider.py:402` (browse `recommended=True` on own library paths): **confirmed**, rated problem (functional gap, not a security issue). GPT critical podcast episodes never get `explicit`: **confirmed**, rated problem. Sage problem `provider.py:491` (cache reach-in): **rejected**, same cache delete/clear pattern exists in ytmusic and filesystem_consolidation. Sage problem `provider.py:488` (fail-open): downgraded to **minor**: errors log a warning that tells the user to pick "Hide"; only an unknown level is silent. Minors (not posted): single enum instead of `ExplicitContentSetting` + `ExplicitMode`; `_hides_recommended` default differs from `_hides`/`_visible`; multi-line private docstrings with `:param:` lists in `provider.py` (~522); silent `False` in `gw_song_is_explicit`; two new options to justify. Maintainer call: in account mode (default) existing users with an explicit-hiding Deezer account lose explicit items from search/library after upgrade.
+- frontend#3086: GPT critical (genres lost): **confirmed**, rated problem. GPT and Sage problem (scoped `<style>` instead of Tailwind): **rejected to minor**, `PodcastHero` does the same. Minors: dead `radio-hero--phone` class (`RadioHero.vue:4`), inline backdrop logic duplicates `podcastBackdrop` (no test), no `RadioHero` test, PR body AI Policy box unticked and the "before" screenshot looks like a track page.
+- server#7292: Marvin's requests are on the PR already; nothing to post. Earlier minors stand.
+- frontend#3033: no findings from GPT/Sage on the new head; Claude minors unchanged.
 </details>
 
 ## Matrix
