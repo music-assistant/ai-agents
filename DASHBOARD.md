@@ -2,31 +2,40 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T15:45:03Z
+**Run:** 2026-11-02T17:00:40Z
 
-- **Reviewed this run:** server#7201 (new head 84975e5, almost ready), frontend#3086 (new head 881c86e, ready to merge). Nothing else changed from people (frontend#3085, #3079, #3072, #3033 only got Copilot activity; server#7321 went back to draft).
-- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Earlier 🟡/🔴 marks below still stand. server#7201 and frontend#3086 stay on maintainers (Marvin's re-check; merge).
+- **Reviewed this run:** server#7337 (new to triage, almost ready), server#7336 (new head f28c822, almost ready), server#7324 (new head a61c663, not ready yet), frontend#3088 (new, ready to merge), frontend#3086 (new head eb34a16, ready to merge). server#7201 had only bot activity and an unchanged head; verdict stands.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3088 (merge), server#7337 (approval plus real-device test). No new SLA breaches; earlier 🟡/🔴 marks below still stand.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** server#7201 (no changes requested), frontend#3086 (looks good). Both landed on their heads.
-- **Reporter replies / 7-day reminders:** no new replies; existing notes stand (frontend#3004, server#7152, #7115, #6912). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
+- **Feedback posted this run:** frontend#3088 (looks good, landed: https://github.com/music-assistant/frontend/pull/3088#pullrequestreview-5740298025); server#7337 hardware-test question (landed: https://github.com/music-assistant/server/pull/7337#issuecomment-6583251836). Nothing new to post on server#7336, server#7324 and frontend#3086 (points already on the PR).
+- **For a human:** server#7324 is a **major** bump (av 19.0.2): CI fails because the base image ships PyAV 18.1.0 and has to be rebuilt first.
+- **Reporter replies / 7-day reminders:** no new replies since the last run; existing notes stand (frontend#3004, server#7152, #7124, #7115, #6912). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
 - **Schema collisions:** none.
-- **Failures / notes:** none. server#7201: OzGav asked `@Bot-MArley review` at 15:44Z, left to the responder.
+- **Failures / notes:** none. server#7336 has an open Team point (OzGav: provider-level vs core filtering).
 
 ## Latest status (this run; supersedes the same PRs in the matrix and sections below)
 
 | PR | size | verdict | status | notes |
 |---|---|---|---|---|
-| [server#7201 Stop album and track refreshes from renaming shared artists](https://github.com/music-assistant/server/pull/7201) | L | almost ready | needs maintainer attention | `open maintainer point` (MarvinSchenkel changes requested on 7dc1911; head 84975e5 applies artist.nfo refresh, waits on his re-check); merges cleanly, 0 behind dev; review posted |
-| [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | ready to merge | needs maintainer attention | `spec 7/7`; `behind main`; CI green; review posted; AI Policy checkbox unticked (maintainer call) |
+| [server#7337 Allow pairing a Sendspin device again after it was unpaired](https://github.com/music-assistant/server/pull/7337) | M | almost ready | needs maintainer attention | earlier critical and problem fixed; real-device test not confirmed (asked 17:06Z); CI green; 1 behind dev |
+| [server#7336 Add explicit content filter to the Deezer provider](https://github.com/music-assistant/server/pull/7336) | XL | almost ready | needs maintainer attention | `open maintainer point` (OzGav: provider vs core); 3 earlier problems fixed; first-time contributor, no auto-approve |
+| [server#7324 Bump av from 18.1.0 to 19.0.2](https://github.com/music-assistant/server/pull/7324) | S | not ready yet | needs maintainer attention | major bump; CI base image needs PyAV 19.0.2; review already posted on older head |
+| [frontend#3088 Fix the top artist card and page scrolling on the statistics page](https://github.com/music-assistant/frontend/pull/3088) | M | ready to merge | needs maintainer attention | CI green; review posted; 2 behind main |
+| [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | ready to merge | needs maintainer attention | `spec 7/7`; CI green; head moved to eb34a16, no new findings; AI Policy checkbox unticked (maintainer call) |
 
 <details><summary>Team-only notes (this run)</summary>
 
-- server#7201: GPT no findings. Sage problem (broad `except Exception` in `_refresh_changed_artists`, `filesystem_local/__init__.py:1913`): **rejected to minor**, deliberate and commented so one artist doesn't fail the sync. Claude: an artist matched by ids/name under a new provider spelling now only gains mappings/ids, its metadata (e.g. nfo bio, artwork) is not merged in as it was on dev (`artists.py:1742`). The PR body states this design, so **unproven / maintainer's call**, not posted. Ready-to-post if wanted:
+- server#7337: GPT 2 criticals, both **rejected**: (1) `player.py:933` hides actions for an unpaired device, but setup proceeds to pairing from the stale record, so nothing is stuck; (2) a kept guest approval makes setup skip consent, so the status text "connect it unpaired or pair it" overpromises: a real inconsistency but a minor one. Sage: none. Minors: `provider.py:970` dial lacks `retry_initial_connection=True` (the pairing dial at :1169 has it). Ready-to-post:
   ```
-  [PROBLEM] When a track or album credits an artist under a new spelling that matches an existing library artist, only mappings and ids are added; its metadata is dropped. Consider merge_metadata(db_artist.metadata, artist_to_add.metadata) before the update so empty fields are still filled.
+  Question: when unpairing leaves a guest-trust record behind, setup goes straight to pairing and never offers "connect it unpaired", yet the status text promises it. Does aiosendspin's unpair clear that record?
   ```
-  Blast radius: `_set_album_artist`/`_set_track_artist` lost `overwrite` and their return; only callers `albums.py:1626`, `tracks.py:1776`, neither used the return. Schema: API 101, music DB 71 unchanged. Backport: no (builds on dev-only code, conflicts on stable).
-- frontend#3086: GPT and Sage no findings. Both Copilot points on 10bd64b fixed in 881c86e (provider paired with ID, no scoped `<style>`). Spec table: all 7 requirements of backlog#327 met. Blast radius safe (`InfoHeader` still used by AudiobookDetails). PR body leaves AI Policy and full-suite boxes unticked: minor, maintainer's call.
+- server#7336: GPT/Sage fail-open to `ExplicitMode.SHOW` on a failed account read (`provider.py:494`): confirmed as real, kept **minor** (warning logged, "Hide" mode overrides, same call as last run). Sage cache reach-in (`_drop_results_cached_under_other_filter`): rejected (same pattern as other providers). GW audiobook parser sets no explicit flag (`parsers.py:702`): unproven, playback is guarded; minor. Sage option-count point: minor. Ready-to-post:
+  ```
+  Consider falling back to the stricter mode (or keeping the last resolved one) when the account's explicit setting can't be read, instead of SHOW.
+  ```
+- server#7324: GPT and Sage no findings; server code doesn't use the removed PyAV attributes (grep on dev).
+- frontend#3088: GPT and Sage no findings. Minor: `StatisticsDecadeCard.vue:30` could use the bare boolean attribute.
+- frontend#3086: GPT no findings; Sage one minor (repeated `providerItem` getter in four views), minor. Blast radius of the `useDetailItemUpdates` change checked: all four callers pass `mediaType`, other detail views don't use `providerItem`.
 </details>
 
 ## Matrix
