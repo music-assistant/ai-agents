@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "52b0f37b122f63722e43c445acdd881e5d02cd08",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 673,
+      "explanation": "For Classic senders without track IDs, skipping between same-title tracks with different artists or albums changes the media URI but never emits track_changed, so a successful skip times out and permanently disables session controls. Compare the complete fallback media identity rather than only the title."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 797,
+      "explanation": "A legitimate no-op, such as Previous at the beginning of the first track, can time out and permanently disable otherwise working transport and volume controls. Fail the individual command without treating missing confirmation as proof that the entire session is uncontrollable."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 193,
+      "explanation": "Catching every PlayerCommandFailed makes direct Stop requests report success when MQTT is unavailable or the sender ignores the command, although playback continues. Propagate failures here and handle best-effort stopping specifically in takeover or power-off callers."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 758,
+      "explanation": "Private helpers such as _send_session_command have multiline docstrings with parameter lists, contrary to the review guidelines. Shorten private-method docstrings to one line."
+    }
+  ]
+}
