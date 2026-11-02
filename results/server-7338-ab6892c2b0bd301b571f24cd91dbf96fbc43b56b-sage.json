@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ab6892c2b0bd301b571f24cd91dbf96fbc43b56b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 175,
+      "explanation": "If the music folder provider is loaded but cannot read its storage, a miss returns the stored library item or raises a suppressed MediaNotFoundError. That source is then skipped without setting `source_missing`, so a forced update writes online values over the user's own folder values, which the PR says should never happen. The new test `test_forced_update_ignores_the_stored_copy_a_provider_miss_returns` asserts this overwrite. The same pattern is in the album and track loops.",
+      "principle": "Never silently swallow errors or collapse failures into a default. Per a prior project decision, a storage failure must not be treated as missing data, because that lets other sources overwrite local metadata.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5922#discussion_r3838427993"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 326,
+      "explanation": "The new private helpers `_apply_fresh_values`, `_replaces_stored_values` and `_music_source_unreachable` have multi-line docstrings with full parameter lists, and they describe internals such as rank order and merge details.",
+      "principle": "Docstrings must be caller-facing, describing what the method does rather than its internals. Keep private-method docstrings short.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
