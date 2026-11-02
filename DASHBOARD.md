@@ -2,14 +2,13 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T04:44:49Z
+**Run:** 2026-11-02T05:44:44Z
 
-- **Reviewed this run:** frontend#3082 (OzGav, new: cover spinner while a not-in-library release is looked up; clean merge, 5 behind main, CI green; GPT ok and Sage ok with no findings; no critical or problem findings).
-- **Newly needs maintainer attention:** frontend#3082, ready to merge, since 04:20Z (author is Team, so another maintainer merges). No 🔴 SLA breach new this run.
+- **Reviewed this run:** none. The only PR updated since 04:44Z was frontend#3082, and that update was Bot-MArley's own review. No new commits, human comments, backlog edits or reporter replies on any open PR; every non-draft PR already has both second-opinion results `ok` for its head.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new (no PR crossed the 5- or 7-day mark since the last run).
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** [frontend#3082](https://github.com/music-assistant/frontend/pull/3082#pullrequestreview-5732193705) (summary only, no requested changes).
-- **Unchanged:** frontend#2999 was re-checked: its only update since the last run was the bot's own review, so it was not re-reviewed.
-- **Reporter replies / 7-day reminders:** none new (support#6845 for server#7152 still shows cooljimy84's 10-28 reply, already recorded; server#7193's support issue has OzGav's reply last).
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new (frontend#3004's reporter question and server#7152's reply are already recorded; server#7193's support issue has OzGav's reply last).
 - **Schema collisions:** none.
 - **Failures:** none.
 
