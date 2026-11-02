@@ -7,9 +7,17 @@
       "severity": "problem",
       "file": "music_assistant/providers/filesystem_local/__init__.py",
       "line": 1913,
-      "explanation": "`_refresh_changed_artists` uses `except Exception` around `get_artist` and `update_item_in_library`. Any failure is logged and the loop continues, which also hides programming errors. Catch only the specific errors you expect, such as `MediaNotFoundError` for an artist folder that can no longer be read.",
+      "explanation": "`_refresh_changed_artists` catches every `Exception` for each artist. Keeping one artist from failing the whole sync is a fair goal, but this also hides real bugs in `get_artist` and `update_item_in_library`, and the full traceback only shows at debug level. Catch only the errors this code expects, such as `MediaNotFoundError` or the parse and IO errors.",
       "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
       "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/filesystem_local/test_artist_nfo_sync.py",
+      "line": 21,
+      "explanation": "The private test helpers `_write_artist_nfo`, `_parse`, `_load_provider` and `_sync` have docstrings of several lines with `:param:` lists. One-line docstrings are enough for private helpers.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings should be one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
 }
