@@ -2,34 +2,31 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T14:28:53Z
+**Run:** 2026-11-02T15:45:03Z
 
-- **Reviewed this run:** server#7201 (new head 5862bd8, almost ready), frontend#3086 (new head 10bd64b, now ready to merge). Comment-only rechecks: frontend#3038, server#7336, aioslimproto#591, frontend#3015. Not reviewed: drafts server#7337, #7315, frontend#3087 (activity only).
-- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3086 (ready to merge); server#7336 (OzGav asks jdaberkow whether the Deezer explicit filter belongs in the provider or in core); aioslimproto#591 (author will drop the backend change, Marvin to confirm); server#7201 (new commit addresses Marvin's change request, he needs to look again). No new 🔴. Earlier 🟡/🔴 marks below still stand.
-- **Downgraded:** frontend#3038 was ready to merge, now almost ready and waiting for author: pierosavi (Team) found a removal race (wrong track deleted) and three smaller points.
+- **Reviewed this run:** server#7201 (new head 84975e5, almost ready), frontend#3086 (new head 881c86e, ready to merge). Nothing else changed from people (frontend#3085, #3079, #3072, #3033 only got Copilot activity; server#7321 went back to draft).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Earlier 🟡/🔴 marks below still stand. server#7201 and frontend#3086 stay on maintainers (Marvin's re-check; merge).
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** server#7201 (1 problem, plus a note about the merge conflict with dev), frontend#3086 (looks good, no changes). Both landed.
-- **Reporter replies / 7-day reminders:** no new replies; existing notes stand (frontend#3004 dentedbread, server#7152, #7115, #6912). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
+- **Feedback posted this run:** server#7201 (no changes requested), frontend#3086 (looks good). Both landed on their heads.
+- **Reporter replies / 7-day reminders:** no new replies; existing notes stand (frontend#3004, server#7152, #7115, #6912). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
 - **Schema collisions:** none.
-- **Failures / notes:** none. server#7201 has a merge conflict with dev in `artists.py`. server#7330, client#335, #336, #338 are merged and no longer open: ignore their matrix entries. frontend#3015: dmoo500 wrote "@Bot-MArley: recheck", left to the responder; nothing changed on the head.
+- **Failures / notes:** none. server#7201: OzGav asked `@Bot-MArley review` at 15:44Z, left to the responder.
 
 ## Latest status (this run; supersedes the same PRs in the matrix and sections below)
 
 | PR | size | verdict | status | notes |
 |---|---|---|---|---|
-| [server#7201 Stop album and track refreshes from renaming shared artists](https://github.com/music-assistant/server/pull/7201) | M | almost ready | needs maintainer attention | `merge conflict` (artists.py); 1 problem posted; `open maintainer point` (MarvinSchenkel changes requested on the older head, new commit applies artist.nfo) |
-| [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | ready to merge | needs maintainer attention | spec 5/5; genres and providers restored; review posted; `behind main`; CI green |
-| [frontend#3038 Feat/playlist move multiple](https://github.com/music-assistant/frontend/pull/3038) | XL | almost ready | waiting for author | `open maintainer point` (pierosavi, 14:23Z): removal race, disable menu items, success toast, duplicate tracks |
-| [server#7336 Add explicit content filter to the Deezer provider](https://github.com/music-assistant/server/pull/7336) | L | not ready yet | needs maintainer attention | `open maintainer point` (OzGav, 13:15Z, to jdaberkow); 3 problems posted and still waiting on the author; first-time contributor |
-| [aioslimproto#591 Switch from setuptools to uv_build](https://github.com/music-assistant/aioslimproto/pull/591) | S | almost ready | needs maintainer attention | `open maintainer point` (Marvin): author agreed 14:04Z to drop the backend change; waits on Marvin |
-| [frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) | S | ready to merge | needs maintainer attention | head only merges main; GPT ok, Sage ok; no screenshots (author said "Not needed", frontend CLAUDE.md asks for them): maintainer to accept |
-| [server#7292 Add bookmarks for audiobooks and podcast episodes](https://github.com/music-assistant/server/pull/7292) | L | almost ready | waiting for author | `open maintainer point` (MarvinSchenkel, comment 2026-11-02T12:24Z); CI green |
+| [server#7201 Stop album and track refreshes from renaming shared artists](https://github.com/music-assistant/server/pull/7201) | L | almost ready | needs maintainer attention | `open maintainer point` (MarvinSchenkel changes requested on 7dc1911; head 84975e5 applies artist.nfo refresh, waits on his re-check); merges cleanly, 0 behind dev; review posted |
+| [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | ready to merge | needs maintainer attention | `spec 7/7`; `behind main`; CI green; review posted; AI Policy checkbox unticked (maintainer call) |
 
 <details><summary>Team-only notes (this run)</summary>
 
-- server#7201: GPT critical `filesystem_local/__init__.py:1905` (cached artist from the representative track's parse feeds `overwrite=True`): **confirmed**, rated problem (needs differing tag spelling). Sage problem (bare `except Exception` in `_refresh_changed_artists`): **rejected to minor**, intentional so one artist doesn't fail the sync; ready-to-post if wanted: `[PROBLEM] Catch the expected errors (MediaNotFoundError, a malformed artist.nfo) instead of Exception, so programming errors stay visible.` Sage minor: PR body doesn't mention the filesystem_local change. Blast radius: `_get_library_artist_id`/`_add_new_artist_ids` removed from `base.py`; the only callers (`albums.py:1527`, `tracks.py:1780`) were switched; the overwrite keeps other providers' mappings (`music/helpers.py:176`). Merge with dev conflicts in `artists.py`, so the PR's own diff was reviewed.
-- frontend#3086: GPT no findings. Sage scoped CSS problem: **rejected to minor** (PodcastHero precedent); dead `radio-hero--phone` class: minor. PR body has the AI Policy and full-suite boxes unticked (author notes the suite wasn't run): minor, maintainer's call.
-- frontend#3038, server#7336, aioslimproto#591: comments only, earlier findings stand.
+- server#7201: GPT no findings. Sage problem (broad `except Exception` in `_refresh_changed_artists`, `filesystem_local/__init__.py:1913`): **rejected to minor**, deliberate and commented so one artist doesn't fail the sync. Claude: an artist matched by ids/name under a new provider spelling now only gains mappings/ids, its metadata (e.g. nfo bio, artwork) is not merged in as it was on dev (`artists.py:1742`). The PR body states this design, so **unproven / maintainer's call**, not posted. Ready-to-post if wanted:
+  ```
+  [PROBLEM] When a track or album credits an artist under a new spelling that matches an existing library artist, only mappings and ids are added; its metadata is dropped. Consider merge_metadata(db_artist.metadata, artist_to_add.metadata) before the update so empty fields are still filled.
+  ```
+  Blast radius: `_set_album_artist`/`_set_track_artist` lost `overwrite` and their return; only callers `albums.py:1626`, `tracks.py:1776`, neither used the return. Schema: API 101, music DB 71 unchanged. Backport: no (builds on dev-only code, conflicts on stable).
+- frontend#3086: GPT and Sage no findings. Both Copilot points on 10bd64b fixed in 881c86e (provider paired with ID, no scoped `<style>`). Spec table: all 7 requirements of backlog#327 met. Blast radius safe (`InfoHeader` still used by AudiobookDetails). PR body leaves AI Policy and full-suite boxes unticked: minor, maintainer's call.
 </details>
 
 ## Matrix
