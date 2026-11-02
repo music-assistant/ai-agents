@@ -6,10 +6,10 @@
     {
       "severity": "problem",
       "file": "music_assistant/providers/ytmusic/__init__.py",
-      "line": 783,
-      "explanation": "The core opens a new stream, and calls on_stream_started again, on every seek and every crossfade intro. Each call makes `_start_episode_playback` create a new cpn, call `get_song` again and announce a new playback to YouTube, so one listen becomes several YouTube playbacks. The earlier playback is replaced and never gets its final position report.",
-      "principle": "on_stream_started fires once per stream, and a seek or crossfade intro opens a new stream. A provider should therefore track one playback per listen, not one per stream.",
-      "citation_url": "https://github.com/music-assistant/server/pull/6711#discussion_r4228810802"
+      "line": 787,
+      "explanation": "`on_stream_started`, and `on_played` when it starts a playback, await `_announce_episode_playback`, which calls `get_playback_tracking`. Nothing handles that call's expected `YTMusicError` or `RequestException`, so a YouTube timeout or error leaves these playback hooks. The test even asserts that `on_stream_started` raises `ReadTimeout`. `_send_playback_report`, by contrast, catches `ClientError` and logs it at debug level. The announcement failures are expected too, so they should be caught by type in the provider and logged.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
     }
   ]
 }
