@@ -2,18 +2,17 @@
 
 ## Run summary
 
-**Run:** 2026-11-02T17:00:40Z
+**Run:** 2026-11-02T17:52:42Z
 
-- **Reviewed this run:** server#7337 (new to triage, almost ready), server#7336 (new head f28c822, almost ready), server#7324 (new head a61c663, not ready yet), frontend#3088 (new, ready to merge), frontend#3086 (new head eb34a16, ready to merge). server#7201 had only bot activity and an unchanged head; verdict stands.
-- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3088 (merge), server#7337 (approval plus real-device test). No new SLA breaches; earlier 🟡/🔴 marks below still stand.
+- **Reviewed this run:** frontend#2146 (new head 00d43a5, a merge of main only; PR diff unchanged, GPT and Sage re-run ok with nothing confirmed; verdict stays almost ready). 116 open PRs checked; server#7337 and frontend#3088 only had Bot-MArley activity since the last run, so nothing to redo. New draft PRs server#7338 and #7339 (OzGav) and #7335 (Tommatheussen), and the new head on draft server#7142, are not reviewed.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. frontend#2146 still waits on the maintainers' decision (MarvinSchenkel's open point), 🔴 stays.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** frontend#3088 (looks good, landed: https://github.com/music-assistant/frontend/pull/3088#pullrequestreview-5740298025); server#7337 hardware-test question (landed: https://github.com/music-assistant/server/pull/7337#issuecomment-6583251836). Nothing new to post on server#7336, server#7324 and frontend#3086 (points already on the PR).
-- **For a human:** server#7324 is a **major** bump (av 19.0.2): CI fails because the base image ships PyAV 18.1.0 and has to be rebuilt first.
-- **Reporter replies / 7-day reminders:** no new replies since the last run; existing notes stand (frontend#3004, server#7152, #7124, #7115, #6912). 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
+- **Feedback posted this run:** none (no new confirmed critical or problem on frontend#2146).
+- **Reporter replies / 7-day reminders:** no new replies; earlier notes stand. 7-day reminders still open: support#6816 (server#7116), support#6847 (server#7159).
 - **Schema collisions:** none.
-- **Failures / notes:** none. server#7336 has an open Team point (OzGav: provider-level vs core filtering).
+- **Failures / notes:** none. No muted PRs.
 
-## Latest status (this run; supersedes the same PRs in the matrix and sections below)
+## Previous run (17:00 UTC; supersedes the same PRs in the matrix and sections below)
 
 | PR | size | verdict | status | notes |
 |---|---|---|---|---|
