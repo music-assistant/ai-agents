@@ -2,22 +2,5 @@
   "status": "ok",
   "model": "claude-opus-5.5",
   "head_sha": "7863057612d681e92a073f3c758436ebce5266b9",
-  "findings": [
-    {
-      "severity": "problem",
-      "file": "music_assistant/providers/ytmusic/helpers.py",
-      "line": 222,
-      "explanation": "`get_episode_start_seconds` calls ytmusicapi's private `ytm._send_request` and builds its own `player` payload, including a hand-computed `signatureTimestamp`. A ytmusicapi update can break this quietly, and `get_resume_position` then always falls back with only a debug log.",
-      "principle": "Prior project decision: don't reach into a third-party library's private attributes, because that code breaks when the library changes. Use the library's public API or add the feature upstream.",
-      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
-    },
-    {
-      "severity": "minor",
-      "file": "music_assistant/providers/ytmusic/__init__.py",
-      "line": 783,
-      "explanation": "`on_stream_started` runs for every new stream, including a seek or crossfade intro. Each seek makes a fresh `get_song` call for tracking, announces a new playback with a new cpn, and replaces the stored playback without reporting the listening time since the last report, which can be up to 5 minutes.",
-      "principle": "Prior project decision: there is one start per playback, but a seek or crossfade intro opens a new stream. Keep API calls to providers to a minimum.",
-      "citation_url": "https://github.com/music-assistant/server/pull/6711#discussion_r4228810802"
-    }
-  ]
+  "findings": []
 }
