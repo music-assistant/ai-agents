@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b4d49d660ed48d113c3d71c5821114d2faef2b5a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 882,
+      "explanation": "`_ensure_valid_token` runs `_refresh_access_token` before every API request and during `handle_async_init`. A temporary 429/5xx or network error from the token endpoint therefore escapes as a raw aiohttp `ClientResponseError` or `ClientError`. Only the timer path handles it. Raise MA's `ProviderUnavailableError` from the error for temporary failures, and keep `LoginFailed` for a rejected refresh token.",
+      "principle": "MUST raise from MA's own typed exception hierarchy (`LoginFailed`, `ProviderUnavailableError`, …), chaining with `raise ... from err`. A prior project decision also says that a temporary outage during a token refresh should not be reported as an auth failure; refreshes raise `LoginFailed` only for a revoked or expired token and `ProviderUnavailableError` for anything else.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4581#discussion_r3570630402"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 902,
+      "explanation": "The private helper `_token_claims` has a multi-line docstring with a `:param:` list. Private helpers should have a one-line docstring.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings should not be longer than one line or carry parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
