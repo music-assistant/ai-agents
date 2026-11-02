@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9faa7d692bbc46646b07ceebf1c18b9509e3c43c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 445,
+      "explanation": "If a loaded music folder cannot find the item, for example because the NAS went offline after startup, `get_provider_item` returns the stored library copy. The new code silently skips that source without setting `source_missing`, so a forced update can still replace the user's own tag values with online values. This breaks the PR's promise that an unreachable source never lets online values overwrite local ones. The same pattern appears in the artist (line ~173) and track (line ~557) loops.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+  ]
+}
