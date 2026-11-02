@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "9faa7d692bbc46646b07ceebf1c18b9509e3c43c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 441,
+      "explanation": "Temporary failures from a loaded music provider still escape get_provider_item and abort the update; an offline NAS can raise ProviderUnavailableError here. Catch temporary errors in all three music-source loops and mark the source failed so the promised fill-missing-only fallback actually runs."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 375,
+      "explanation": "merge_metadata combines life_span.ended using logical OR, so merging the stored span back into fresh values prevents a supplied False from correcting a stored True and lets lower-priority sources override False. Preserve the winning source's ended value explicitly rather than treating False as missing."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 444,
+      "explanation": "The values called fresh still come from cached lookups: force_refresh is not passed to get_provider_item, and metadata lookups are not generally wrapped in a forced cache-refresh context. Tidal caches item details for 30 days and TheAudioDB caches responses for 90 days, so Update metadata can retain outdated values or overwrite newer stored values with stale ones."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 322,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the review guidelines' one-line private-method docstring convention. Shorten these docstrings, including those on _replaces_stored_values and _music_source_unreachable."
+    }
+  ]
+}
