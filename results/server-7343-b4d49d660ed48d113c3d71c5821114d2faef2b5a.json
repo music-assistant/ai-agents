@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b4d49d660ed48d113c3d71c5821114d2faef2b5a",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 853,
+      "explanation": "The request hook attempts refresh during the five-minute buffer even when the optional refresh token is absent, raising LoginFailed while the access token is still valid. Without a refresh token, allow requests until actual expiry."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 182,
+      "explanation": "Cancelling the timer does not stop a refresh coroutine that has already started, which can finish after unload and schedule another refresh for the disabled provider. Drain in-flight refresh work before unload completes and prevent rescheduling during teardown, otherwise a replacement instance can also race it for the single-use refresh token."
+    }
+  ]
+}
