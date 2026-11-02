@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fd04ddda10315cb78bfbb4a173e643eff3e47e2a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 606,
+      "explanation": "`players/sleep_timer/set` gets a new `mode` parameter and can now return `None`. `PlayerState` also starts sending a new `sleep_timer_mode` field to clients. The diff neither bumps `API_SCHEMA_VERSION` nor pins the new models release, so non-bundled clients such as the HA integration and companion apps cannot detect support for the new modes.",
+      "principle": "MUST bump `API_SCHEMA_VERSION` for a backwards-incompatible client-facing addition, such as a new or changed parameter on an existing command or a new shared-model field the server now sends to clients. The bump belongs to the PR that first puts the field on the wire.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 700,
+      "explanation": "`reset_sleep_timer` now returns early when `sleep_timer_mode` is None, where the old check was `sleep_timer_expires_at`. Clear and expiry now go through it, so an expiry set without a mode is never cleared. The existing unregister and expiry tests were changed to call `set_sleep_timer_mode` first so they pass, which hides this change in behavior.",
+      "principle": "Changed tests are a warning sign: when a PR edits an existing test so it passes against new behavior, check whether that hides a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 697,
+      "explanation": "The stop is found by guessing from player reports: an end margin, checks for reports that lag behind a switch, start-over checks and flow-exhaustion checks. That logic is spread across the tracker, end-of-queue handling, the queue loader and `play_index`, and the PR description already lists limitations. This is hard to maintain, so consider a simpler design.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
