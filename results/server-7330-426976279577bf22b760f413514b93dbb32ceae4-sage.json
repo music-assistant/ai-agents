@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "426976279577bf22b760f413514b93dbb32ceae4",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic/helpers.py",
+      "line": 86,
+      "explanation": "`del album[\"audioPlaylistId\"]` raises an uncaught KeyError when the key is missing, for example after ytmusicapi changes or fixes how upload albums are parsed. The PR is meant to fix this kind of crash. `album.pop(\"audioPlaylistId\", None)` removes the ID just as well and cannot crash.",
+      "principle": "Prefer early guard clauses so code does not crash on unexpected data.",
+      "citation_url": "https://github.com/music-assistant/support/issues/150#issuecomment-1124984025"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic/helpers.py",
+      "line": 90,
+      "explanation": "The second commit adds the `playlist_id` local variable. The description says the fix doesn't need it, so it is unrelated refactoring in a bugfix PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
