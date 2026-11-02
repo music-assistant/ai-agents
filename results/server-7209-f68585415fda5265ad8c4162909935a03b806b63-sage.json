@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f68585415fda5265ad8c4162909935a03b806b63",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 774,
+      "explanation": "The END_OF_ITEM and END_OF_CHAPTER stop only fires when a player report has a position at or past `stop_position`. On players that report rarely, playback can run well into the next chapter. The controller already computes an expiry estimate, so it could schedule the stop with `mass.call_later` using a `task_id` and re-schedule it on each update.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id` for debouncing) over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": null,
+      "explanation": "The PR imports `SleepTimerMode` and sends the new `sleep_timer_mode` field. Per the description, both depend on a models release that has not happened yet, and the diff does not raise the pinned `music-assistant-models` version. The models PR should land and be released first, and this PR should then raise the pinned version.",
+      "principle": "MUST ship a cross-repo change models-first: land the models PR, release the package, then bump the pinned version in the consumer repo alongside a paired companion PR.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 697,
+      "explanation": "The stop detection depends on several guesses: a 5-second end margin, inferring an end from `next_item_id_enqueued`, detecting a restart, and a separate `sleep_timer_stopped_target` that `_handle_end_of_queue` reads to move the queue on. Even with all of this, the PR description admits that a skip on the speaker can wrongly stop playback. A simpler design would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
