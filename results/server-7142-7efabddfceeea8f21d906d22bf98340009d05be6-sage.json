@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7efabddfceeea8f21d906d22bf98340009d05be6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/auracast/manifest.json",
+      "line": 10,
+      "explanation": "`lc3py` is installed from a git tag, and git tags can be moved. PyPI has no ARM wheel for it, so on arm64 it is compiled from source while the release-only Docker build runs. A compile failure would only show up when a release breaks. Pin a commit hash and confirm that it builds on arm64.",
+      "principle": "MUST pin exact versions for provider-specific dependencies (prior project decision on this provider's lc3py dependency: confirm the source build on arm64 and pin a commit hash rather than a tag).",
+      "citation_url": "https://github.com/music-assistant/server/pull/7142#discussion_r4396435077"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/auracast/setup_flow.py",
+      "line": 82,
+      "explanation": "The setup flow's error messages are hardcoded English strings. Examples are the `SetupFlowError` texts and the probe and unsupported-controller errors. The new `controller` step also has no title or description entries in `strings.json`.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key (English source), never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.pre-commit-config.yaml"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/auracast/setup_flow.py",
+      "line": 61,
+      "explanation": "The private helper `_configure_controller` comes before the public `list_serial_ports` function. The pre-commit check only enforces ordering inside classes, so this module-level case can get through.",
+      "principle": "MUST order file/class contents public (and dunder) methods first, private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/auracast/setup_flow.py",
+      "line": 185,
+      "explanation": "Some private helpers have docstrings of several lines that include `:param:` lists. Examples are `_verify_controller`, `_configure_controller`, `broadcaster._teardown_step` and `player._release_broadcast`. Private-helper docstrings should be a single line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings should not be longer than one line or contain parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
