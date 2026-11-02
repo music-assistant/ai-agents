@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f28c8224e467380a9d41d008dc9c2d4d50c15a9c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": null,
+      "explanation": "`_drop_results_cached_under_other_filter` imports the music controller's cache categories and clears that controller's caches: the global search results under `self.mass.music.domain` and every `library://` listing. A config change in one Deezer instance therefore wipes cached data that belongs to the core controller and to all other providers.",
+      "principle": "Providers are isolated units. A provider must not reach into another provider or an unrelated controller; it coordinates through the controller API instead. Fixes belong at the root cause in the owning location, not in a helper with a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": null,
+      "explanation": "In the default 'Follow Deezer account setting' mode, `_resolve_explicit_mode` falls back to `ExplicitMode.SHOW` when the GraphQL call fails or Deezer returns an unknown level. A child profile whose level can't be read then gets all explicit content. A filter that controls visibility should fall back to the most restrictive mode instead.",
+      "principle": "When a value that governs access or visibility can't be determined, write the most restrictive state rather than leaving it open. Don't collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6255#discussion_r3982066484"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": null,
+      "explanation": "The PR adds a four-way explicit-content option plus a separate 'hide explicit albums' toggle. The account-following default already covers the Deezer levels, so the extra override modes and the album toggle make the feature more complex and harder to maintain without a clear need.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ]
+}
