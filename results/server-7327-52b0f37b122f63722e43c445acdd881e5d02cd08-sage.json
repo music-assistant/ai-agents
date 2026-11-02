@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "52b0f37b122f63722e43c445acdd881e5d02cd08",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 549,
+      "explanation": "The AirPlay protocol player clears the Universal Player's active output protocol with `parent.set_active_output_protocol(None)`. That changes state owned by another provider and by the players controller. The case where a queue ends without a stop and leaves the output protocol set should be handled in the players controller or the Universal Player, which already have an output-protocol clear path, not special-cased from the AirPlay provider.",
+      "principle": "Won't support a provider mutating state outside its own domain (player config, another controller); use the official abstraction. Providers are isolated units and must not reach into another provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 186,
+      "explanation": "`stop()` catches `PlayerCommandFailed` for an external session and only logs it at debug level, so a stop on a read-only or unresponsive session looks successful while the other device keeps playing. This also contradicts the README added in this PR, which says stop commands on read-only sessions fail.",
+      "principle": "MUST never silently swallow errors or anomalous data; let them propagate instead of collapsing failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 798,
+      "explanation": "A single command that isn't confirmed within 3 seconds sets `control_failed` and makes the whole session read-only until it ends. This can happen in normal use, for example Next on the last track or Previous with no earlier track. Together with the held-metadata buffer, pending volume-step tracking and the confirmation futures, this machinery is fragile and harder to maintain than the feature needs.",
+      "principle": "Prefer the simplest solution that works; reject overengineered solutions and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay_receiver/metadata.py",
+      "line": null,
+      "explanation": "This PR combines several changes that could each be reviewed separately: a new shairport-sync player, a new MQTT client and dependency, extracting the decoder and rewriting the AirPlay Receiver plugin's metadata path, moving the stream-active and grace-period logic from `AirPlayControlPlayer` into `AirPlayPlayer`, and a Universal Player output-protocol fix. The decoder extraction and the receiver refactor change the receiver plugin's events, for example adding `resumed`, `duration` from `prgr` and `sender_name`, and they belong in their own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes and refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 12,
+      "explanation": "Existing single-line imports (`config_entries`, `helpers.util`) are reformatted into multi-line blocks without any functional need. This adds churn unrelated to the feature.",
+      "principle": "MUST keep PRs small and single-purpose, with no unrelated formatting churn mixed in.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+    }
+  ]
+}
