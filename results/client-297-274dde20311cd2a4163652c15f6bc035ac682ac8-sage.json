@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "274dde20311cd2a4163652c15f6bc035ac682ac8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_client/music.py",
+      "line": 816,
+      "explanation": "`get_playlist_tracks` now also returns `Radio`, `PodcastEpisode`, `Audiobook` and `SoundEffect` objects, and those types have no `artists` field. The PR says Home Assistant reads `artists` from these items and needs no integration changes, so a playlist with a radio or episode would raise an AttributeError there.",
+      "principle": "Changes to the client-facing API contract must not break clients that are not bundled with the server, such as the Home Assistant integration. Those clients must be able to handle or gate on the change.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant_client/music.py",
+      "line": 180,
+      "explanation": "`constants.py` names each schema gate (it even adds `IMPERSONATION_SCHEMA_VERSION`), but the new gates use bare numbers: 101 throughout and 51/40 in `play_media`. Named constants would keep the reason for each gate clear and stop them drifting apart.",
+      "principle": "Use a named constant instead of a bare number (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/5585#discussion_r3891194950"
+    }
+  ]
+}
