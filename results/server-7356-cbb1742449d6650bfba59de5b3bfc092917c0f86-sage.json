@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cbb1742449d6650bfba59de5b3bfc092917c0f86",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1726,
+      "explanation": "This PR puts two unrelated fixes together: the sync-group re-form handling for an offline leader and the queue-loader change that keeps the next track's prewarm. They touch separate subsystems and should be split into separate PRs so each can be reviewed and reverted on its own.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1319,
+      "explanation": "The new check copies the buffer-reuse condition from get_buffer (`not has_error and is_valid(seek)`) instead of calling shared logic. It also runs before get_stream_details decides whether to reuse the item's details, so the two decisions can disagree. If they do, the start opens a new source after the successor's slot was spared. A shared reuse predicate would keep the two in sync.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
