@@ -5,15 +5,15 @@
   "findings": [
     {
       "severity": "critical",
-      "file": "music_assistant/providers/sendspin/player.py",
-      "line": 933,
-      "explanation": "If the device unpairs Music Assistant, the server's pairing record remains, so is_held_unpaired() prevents setup while this early return also hides the Unpair action. Allow recovery from the stale record instead of displaying instructions to run an unavailable setup flow."
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 963,
+      "explanation": "If a device was approved for guest access before being paired, that approval survives unpairing, so run_setup_flow skips the consent step and never reaches this reconnect call; setup forces pairing instead of offering the advertised unpaired connection. Allow already-approved refused devices to reconnect through guest access during setup."
     },
     {
       "severity": "critical",
       "file": "music_assistant/providers/sendspin/provider.py",
-      "line": 962,
-      "explanation": "A device previously approved for guest access retains that approval after pairing and unpairing, so run_setup_flow() skips consent and never reaches this redial branch. Offer guest reconnection for refused devices even when already approved; otherwise setup forces pairing despite the advertised option to reconnect unpaired."
+      "line": 548,
+      "explanation": "When a device removes its pairing itself and sends UNPAIRED, Music Assistant retains its pairing record, so _refresh_held_trust marks it paired and is_held_unpaired prevents setup from running. The new status directs the user to an unavailable recovery flow; permit re-pairing refused devices with stale local records."
     }
   ]
 }
