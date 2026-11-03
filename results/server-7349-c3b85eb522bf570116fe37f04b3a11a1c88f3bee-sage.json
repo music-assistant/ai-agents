@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c3b85eb522bf570116fe37f04b3a11a1c88f3bee",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 508,
+      "explanation": "This `assert queue_item.streamdetails is not None` only narrows the type, but it has no comment saying so. A reader could take it for a runtime check. If it ever fails, the `AssertionError` gets past the `MusicAssistantError` handler inside a background task.",
+      "principle": "Use `assert` only for type hinting, not for runtime checks. When you use one, add a comment saying it is there for the type checker.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3538#discussion_r3027954099"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 509,
+      "explanation": "The new `get_provider_item` lookup calls the provider API every time an audiobook without stored chapters is queued. The PR description admits this makes a second Audible fetch on top of the metadata refresh. The lookup should be served from MA's cache, not left as a follow-up.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`) with a per-method TTL so the provider isn't hammered.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_queue_item_chapters.py",
+      "line": 114,
+      "explanation": "The test docstring tells the fix's history (\"used to stay without chapters\") instead of describing what the test checks now.",
+      "principle": "MUST write caller-facing docstrings; comments describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
