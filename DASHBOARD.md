@@ -4,7 +4,7 @@
 
 **Run:** 2026-11-03T06:45:01Z
 
-- **Reviewed this run:** frontend#3074 (not ready, waiting for author: Vuetify bookmark row without aria-labels, scoped CSS, no screenshots, Add bookmark offered for items the server refuses), frontend#3038 (almost ready, waits for pierosavi; open question whether the reorder concurrency code belongs in the server), server#7337 (almost ready, waits for the author to confirm a real-device test), client#297 (**review incomplete**: own review did not finish; GPT and Sage ok, both raise problems about missing tests and a missing schema gate).
+- **Reviewed this run:** frontend#3074 (not ready, waiting for author: Vuetify bookmark row without aria-labels, scoped CSS, no screenshots, Add bookmark offered for items the server refuses), frontend#3038 (almost ready, waits for pierosavi; open question whether the reorder concurrency code belongs in the server), server#7337 (almost ready, waits for the author to confirm a real-device test), client#297 (almost ready: Claude review found only minor items, such as over-restrictive schema gates and literal version numbers; GPT and Sage problems about missing tests still need a maintainer's check).
 - **Auto-approved:** none. Dependabot frontend#3092 (merge conflict), frontend#3091 (major bump), server#7324 (failing CI) need a human.
 - **Feedback posted:** none this run.
 - **Failures / notes:** GPT result for frontend#3074 and frontend#3038 had not arrived (`no GPT review`). Leftover triage PR #354 (03:45 run) is still open; the classifier refused closing it, a maintainer can close it. Reporter replies on team PRs were not checked this run.
