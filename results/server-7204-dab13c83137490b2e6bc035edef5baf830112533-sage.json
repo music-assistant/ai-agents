@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "dab13c83137490b2e6bc035edef5baf830112533",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/plex/playback_reporter.py",
+      "line": 90,
+      "explanation": "The Plex music provider subscribes to all queue events, scans every player queue, and runs its own reporting loop to find playback of its own items. The project has already decided this is redundant with the `on_played`/`on_streamed` callbacks that the queue controller calls on music providers. A missing piece, such as per-player context, should be added to that callback instead of building a parallel reporting system.",
+      "principle": "Do not read queue or player state directly from a provider. Report playback through the documented helpers and let the queue controller own the state. Prior decision: the Plex provider should use the `on_played` callback rather than listen to all playback events.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2512#discussion_r2441404319"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/plex/playback_reporter.py",
+      "line": 231,
+      "explanation": "The reporter reads the queue controller's internal per-queue data (`queue_data(...).served_item_ids`) and every queue's `current_item`, state and elapsed time from inside a music provider. This ties the provider to how the queue controller works internally.",
+      "principle": "Do not read or mutate queue or player state directly from a provider. Report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/plex/playback_reporter.py",
+      "line": 130,
+      "explanation": "`_run` is a hand-written, endless loop built from an `asyncio.Event` and a timeout to schedule position reports and retries. The built-in scheduler (`mass.call_later` with a `task_id`) already covers this and would be simpler.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`) over hand-rolled timers or sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description runs to several dense paragraphs of behaviour narrative, well beyond a few sentences on what changed and the problem it fixes.",
+      "principle": "Keep the PR description short, specific and in your own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
