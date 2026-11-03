@@ -7,9 +7,17 @@
       "severity": "problem",
       "file": "music_assistant/controllers/player_queues/controller.py",
       "line": 1149,
-      "explanation": "`seek()` now calls the private `_play_index` directly, so a seek no longer goes through the `@handle_play_action` decorator on `play_index`. That decorator manages the play-action flag and takes the playback lock. Unless `seek` has the decorator itself, a seek can now restart the stream without the lock and race a concurrent play, next or stop. Keep `seek` under `handle_play_action`, or route it through a decorated path.",
-      "principle": "Fix a problem at its root cause and in the place that owns it, without bypassing the queue controller's shared play-action handling (`handle_play_action` sets the play-action flag and serializes play actions with the playback lock).",
+      "explanation": "`seek()` now calls `_play_index` directly. It no longer passes through `play_index`'s `@handle_play_action`, which takes the playback lock around the whole play action. Unless `seek` holds that lock itself, a seek restart is no longer serialized with next/previous/play_index and can race them on the same queue state.",
+      "principle": "Prior project decision: play actions are serialized by `@handle_play_action`, which acquires the playback lock around the full method body. Restart paths should keep going through it rather than around it.",
       "citation_url": "https://github.com/music-assistant/server/pull/3624#discussion_r3058496088"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2417,
+      "explanation": "To fix one resume-point condition, the PR moves the whole 170-line body of `play_index` into a new private method at the bottom of the file. This makes the diff hard to review and buries the real change, which is a few lines. A smaller fix that leaves the body in place, such as letting `seek` mark an explicit position, would keep the change easy to review.",
+      "principle": "Keep pull requests small and single-purpose, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     }
   ]
 }
