@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b35fe92f54093b4c0bbae03f6c48bfa850fdff7a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/genre.ts",
+      "line": 46,
+      "explanation": "`rankedAliases` filters and ranks the server's genre search results in the client. It repeats the server's matching logic, including accent and punctuation folding, and adds a fallback that returns everything when a genre matched on its localized name. If the alias search returns the wrong results, fix that on the server instead of adding a frontend-only matching layer.",
+      "principle": "MUST implement behavior that all API clients need (volume logic, queue handling, item filtering) in the server, not the frontend. Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/genre/LinkAliasDialog.vue",
+      "line": null,
+      "explanation": "This PR combines three changes: a new shared UI component, a bug fix to the alias search (`summary: false`), and new alias ranking. It is labelled only as a Bugfix, even though most of it is a new component. Moving the search fix and ranking into their own PR would keep each change reviewable and get the release-notes label right.",
+      "principle": "MUST keep PRs small and single-purpose, with one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/components/genre/GenreDialogs.test.ts",
+      "line": 144,
+      "explanation": "`searchAliases` waits out the throttle with a fixed 450ms real-time sleep, which slows every call and ties the test to timing. Use `vi.waitFor` on the expected state instead.",
+      "principle": "Prior project decision: drop fixed sleeps in component tests in favor of `vi.waitFor`, which the rest of the suite already uses.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2419#discussion_r3762233337"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The checklist item confirming compliance with the project's AI Policy is not ticked. The contributor should confirm compliance and disclose any AI-assisted content as the policy requires.",
+      "principle": "Won't support autonomous-agent contributions or unreviewed AI output: a human who understands the change must be in the loop, and AI-derived context must be disclosed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
