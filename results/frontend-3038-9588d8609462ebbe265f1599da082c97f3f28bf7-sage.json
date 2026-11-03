@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9588d8609462ebbe265f1599da082c97f3f28bf7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/ItemsListing.vue",
+      "line": 2312,
+      "explanation": "The PR also changes how every `refresh-on-parent-update` listing refreshes: it now re-reads the loaded rows in place through the new `reloadLoadedItems`. The description says this also changes the album and podcast episode pages, so it is a separate behaviour change bundled into the playlist-reorder feature and should be its own PR.",
+      "principle": "Keep PRs small and single-purpose: one functional change per PR, and move unrelated fixes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 81,
+      "explanation": "The reorder feature adds global per-playlist counters (`outsideEdits`, `pendingEdits`, `sentEdits`), a settle/re-read loop, three `flush: \"sync\"` watchers and task-status polling to hold edits back across listings and reconnects. That is a lot of hard-to-maintain client-side machinery for keeping positions consistent; a simpler approach would be to disable edits while a save is in flight and reload afterwards.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 32,
+      "explanation": "Docstrings and comments across the new composables describe internal mechanics, for example how `untilTaskEnds` re-lists tasks on reconnect, instead of what a caller needs. Many of them are multi-line comments where one line or none would do.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise, and docstrings should be caller-facing.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description lists `api.getTask` and a `movePlaylistItems` eventbus event as new, but neither is in the diff. The code uses the existing `api.getTasks` and the `clearSelection` event. The long essay-style description should be trimmed to an accurate, short summary.",
+      "principle": "Keep the PR description short, specific and in your own words, accurately describing what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
