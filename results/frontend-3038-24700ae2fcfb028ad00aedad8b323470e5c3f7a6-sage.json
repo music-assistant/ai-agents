@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "24700ae2fcfb028ad00aedad8b323470e5c3f7a6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/ItemsListing.vue",
+      "line": 2312,
+      "explanation": "The PR also changes how every `refresh-on-parent-update` listing reloads, including the album and podcast episode pages, and it folds in a separate PR (#3039). That listing fix is unrelated to playlist reordering and should go in its own PR so it can be reviewed and merged separately.",
+      "principle": "MUST keep PRs small and single-purpose: one functional change per PR, with unrelated fixes or refactors in their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 74,
+      "explanation": "Drag-reordering a playlist adds a lot of new machinery across several new composables: global `outsideEdits`/`pendingEdits` counters, a re-entrant `settle` loop, load generations and queued reloads in `useItemsListing`, and matching duplicate rows after a failed move. That is far more than the feature needs, and it will be hard to maintain. Trim it to a simple flow: optimistic move, save, reload.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useTrackReorderRows.ts",
+      "line": 98,
+      "explanation": "To scroll a virtualized row into view, `scrollRowSlotIntoView` adds a temporary absolutely positioned DOM node, scrolls to it and removes it. It then polls for up to 10 animation frames until the row renders. This hand-built workaround adds complexity for a keyboard-focus edge case.",
+      "principle": "Prefer framework defaults and stock components over custom wrappers and overrides; any departure from the baseline needs a reason.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#discussion_r1190079170"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useTrackReorderRows.ts",
+      "line": 14,
+      "explanation": "The new composables and components comment almost every line and option with what the code already shows (\"The listed rows.\", \"Re-reads the listed rows from the provider.\", \"px from the top of the list\"). Keep only the comments that explain a non-obvious decision.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
