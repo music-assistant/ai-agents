@@ -2,6 +2,19 @@
 
 ## Run summary
 
+**Run:** 2026-11-03T21:49:45Z
+
+- **Reviewed this run:** none. 126 open PRs checked; no head changed, no new PR, no human activity, no edited backlog issue since the last run (20:49Z). No PR carries a `review incomplete`, `no GPT review`, `no Sage review` or failed-post record.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 unchanged, longest: aioslimproto#558 (35 days), server#6882 (22), aioslimproto#581 (19), frontend#3004 (18), frontend#3015 (16).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** no new replies on support#6739, #6832 or #6977 since the last run. Earlier reminders unchanged (support#6816, support#6847).
+- **Schema collisions:** none.
+- **Questions for a maintainer:** none.
+- **Failures / notes:** none. No muted PRs.
+
+## Previous run (20:49 UTC)
+
 **Run:** 2026-11-03T20:49:30Z
 
 - **Reviewed this run:** [server#7363](https://github.com/music-assistant/server/pull/7363) (new; ready to merge). server#7362, #7361, #7349 and frontend#3010 only had the bot's own posts, the responder's replies or a review request (heads unchanged), so no new review. Drafts server#7360 and new draft frontend#3103 not reviewed. 126 open PRs checked.
