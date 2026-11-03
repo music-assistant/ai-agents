@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c29acdc806f6dd4380ba583b6f18428467982e71",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/PodcastDetails.vue",
+      "line": 39,
+      "explanation": "Besides adding bookmarks, this PR changes several things that are not part of that feature. It moves the podcast and episode listings onto the page gutter with a new `detailRow` prop on `ItemsListing`, wraps the audiobook source details in `DetailAdminCard`, removes the active chapter's `box-shadow` in the fullscreen queue, and replaces `start_from_beginning` with `start_position`. Each of these should go in its own PR.",
+      "principle": "MUST keep PRs small and single-purpose — one functional change per PR, with no unrelated changes mixed in.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useBookmarks.ts",
+      "line": 130,
+      "explanation": "The frontend repeats the server's rule for when Music Assistant stores a bookmark (library copies, or an episode whose podcast is in the library). To do this it keeps a global podcast-in-library cache, calls `getLibraryItem` and subscribes to library events. The server already enforces this rule, so it should tell clients whether a bookmark can be added, so every client gets the same answer without copying this logic.",
+      "principle": "MUST implement behavior that all API clients need in the server, not the frontend — frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/ItemsListing.vue",
+      "line": 27,
+      "explanation": "The `detailRow` title copies the detail-page section-title styling inline (`text-[22px] font-bold tracking-[-0.4px]…`), while `Chapters.vue` in the same PR uses `DetailSectionTitle`. Using the shared component keeps the two from drifting apart.",
+      "principle": "MUST keep new UI consistent with equivalent existing views; prefer reusing existing shared helpers over reimplementing them.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useBookmarks.ts",
+      "line": 231,
+      "explanation": "The `useBookmarks` docstring says it returns \"undefined for none\", but the composable always returns an array, which is empty when there are no bookmarks. A caller relying on the docstring would be misled.",
+      "principle": "MUST write caller-facing docstrings that describe what the method does.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
