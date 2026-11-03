@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2333cf97c6b8a6a14b5b934ce408b6adf2f44787",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/genre/LinkAliasDialog.vue",
+      "line": 137,
+      "explanation": "The PR is labelled a bugfix: the alias list was always empty because the search only got summary genres. No Vitest test pins `summary: false` or the stale-result guard, so the bug could come back without anything failing.",
+      "principle": "MUST ship Vitest unit tests with new composables/helpers, covering edge cases, and add regression coverage with every bug fix.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/genre/LinkAliasDialog.vue",
+      "line": 21,
+      "explanation": "`ComboboxInput` binds `v-model` to `aliasSearch` and also sets `display-value`. With the default reset-search-term-on-select, choosing an alias writes its formatted name back into `aliasSearch`. The watcher then sends another server search for that formatted text and replaces the list the user just picked from.",
+      "principle": "MUST avoid needless background work, such as a fetch fan-out or timers that keep running when nothing needs them.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/ui/combobox/index.ts",
+      "line": null,
+      "explanation": "This bugfix is a one-line `summary: false` change, but the PR also adds a new shared `ui/combobox` component set and moves the dialog off Vuetify. A separate UI-migration PR would be easier to review and to backport.",
+      "principle": "MUST keep PRs small and single-purpose, with one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    }
+  ]
+}
