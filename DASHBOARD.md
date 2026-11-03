@@ -2,6 +2,15 @@
 
 ## Run summary
 
+**Run:** 2026-11-03T06:45:01Z
+
+- **Reviewed this run:** frontend#3074 (not ready, waiting for author: Vuetify bookmark row without aria-labels, scoped CSS, no screenshots, Add bookmark offered for items the server refuses), frontend#3038 (almost ready, waits for pierosavi; open question whether the reorder concurrency code belongs in the server), server#7337 (almost ready, waits for the author to confirm a real-device test), client#297 (**review incomplete**: own review did not finish; GPT and Sage ok, both raise problems about missing tests and a missing schema gate).
+- **Auto-approved:** none. Dependabot frontend#3092 (merge conflict), frontend#3091 (major bump), server#7324 (failing CI) need a human.
+- **Feedback posted:** none this run.
+- **Failures / notes:** GPT result for frontend#3074 and frontend#3038 had not arrived (`no GPT review`). Leftover triage PR #354 (03:45 run) is still open; the classifier refused closing it, a maintainer can close it. Reporter replies on team PRs were not checked this run.
+
+## Previous run (05:45 UTC)
+
 **Run:** 2026-11-03T05:45:24Z
 
 - **Reviewed this run:** [frontend#3038](https://github.com/music-assistant/frontend/pull/3038) (new head 24700ae, author answered pierosavi's points): no findings to request, now almost ready, waits for pierosavi. New bot PRs: [server#7347](https://github.com/music-assistant/server/pull/7347) (Lokalise, ready to merge) and the Dependabot bumps frontend#3091 to #3100. No other non-draft PR changed.
