@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cb784fa359ed0241ede60e34d105e0f7f6bea709",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1149,
+      "explanation": "`seek()` now calls the private `_play_index` directly, so a seek no longer goes through the `@handle_play_action` decorator on `play_index`. That decorator manages the play-action flag and takes the playback lock. Unless `seek` has the decorator itself, a seek can now restart the stream without the lock and race a concurrent play, next or stop. Keep `seek` under `handle_play_action`, or route it through a decorated path.",
+      "principle": "Fix a problem at its root cause and in the place that owns it, without bypassing the queue controller's shared play-action handling (`handle_play_action` sets the play-action flag and serializes play actions with the playback lock).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3624#discussion_r3058496088"
+    }
+  ]
+}
