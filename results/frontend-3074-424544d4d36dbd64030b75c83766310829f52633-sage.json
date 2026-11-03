@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "424544d4d36dbd64030b75c83766310829f52633",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/Chapters.vue",
+      "line": 47,
+      "explanation": "The new bookmark rows and their rename and delete buttons are added as new Vuetify markup (`v-list-item`, `v-btn`). New UI should be built with shadcn-vue.",
+      "principle": "Won't support adding new Vuetify UI — new and rewritten UI uses shadcn-vue.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2180#issuecomment-5059719792"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/Chapters.vue",
+      "line": 332,
+      "explanation": "The new scoped `<style>` block only sets padding, overflow and an `!important` left padding. Tailwind utility classes can do all of this, for example `pl-10!`, `px-4 pt-2.5` and `overflow-x-auto`.",
+      "principle": "MUST style with Tailwind utility classes first; a scoped <style> block is for what utilities cannot express (keyframes, :deep()). See \"Tailwind first\" in the README.",
+      "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/README.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "This PR adds visible UI in three places: tabs on the detail pages, bookmark rows in the fullscreen queue and markers on the timeline. The description includes no screenshots or video of the result.",
+      "principle": "MUST include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useBookmarks.ts",
+      "line": 83,
+      "explanation": "The docstring says the bookmarks are \"undefined for none\", but the composable always returns a ref to an array and uses `[]` when there are none. This misleads callers.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals) that describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/Chapters.vue",
+      "line": 74,
+      "explanation": "Every editable bookmark row gets its own rename and delete buttons. These are rarely used actions, and the project prefers to keep item rows minimal and put such actions in a context menu.",
+      "principle": "Prefer the context menu over new buttons for advanced or rarely-used actions — the player bar, item rows and navigation are deliberately kept minimal.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1476#issuecomment-3939803012"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+      "line": 323,
+      "explanation": "The decorative lucide icons next to text labels are not marked `aria-hidden`: `BookmarkPlus` and `BookmarkIcon` here, and `Pencil` and `Trash2` in Chapters.vue. PlayerTimeline.vue in this same PR does mark its icon `aria-hidden`.",
+      "principle": "MUST make custom interactive elements accessible — role, tabindex, Enter/Space handlers — and mark decorative icons aria-hidden.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/Chapters.vue",
+      "line": 9,
+      "explanation": "Many new comments restate obvious template or code in hard-to-read prose, for example \"a single tab says no more than the header\" and \"a change made here, in the player or on another device\". They add noise instead of explaining non-obvious decisions.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
