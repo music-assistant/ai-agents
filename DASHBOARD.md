@@ -2,6 +2,104 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T19:44:54Z
+
+- **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (new head 5118217), [models#456](https://github.com/music-assistant/models/pull/456) (new), [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (new; head moved to 0871839 mid-run, re-checked) and [server#7375](https://github.com/music-assistant/server/pull/7375) (new; the responder already reviewed and posted on this head). 134 open PRs checked; the other updates since 18:44Z were bots or Bot-MArley's own posts (server#7374, #7373, frontend#3034).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** models#456, frontend#3112 and server#7375 (all ready to merge). No new 🔴; existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004.
+- **Auto-approved this run:** none (server#7375 touches core statistics, not a single provider; the others are not eligible).
+- **Feedback posted this run:** [server#7377](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5774831751) (1 critical, 4 problems), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5774832852) (3 problems), [models#456](https://github.com/music-assistant/models/pull/456#pullrequestreview-5774841118) (looks good), [frontend#3112](https://github.com/music-assistant/frontend/pull/3112#pullrequestreview-5774895859) (looks good). server#7375: the responder's [review](https://github.com/music-assistant/server/pull/7375#pullrequestreview-5774701084) stands.
+- **Reporter replies / 7-day reminders:** no new replies. Still no reply after more than 7 days: support#6847 (server#7159) and support#6832 (server#7124).
+- **Schema collisions:** `API_SCHEMA_VERSION` 103 is set by both server#7359 and server#7375. Whichever merges second loses its bump (maintainers only, not posted on the PRs).
+- **Questions for a maintainer:** unchanged from the previous run. New: (1) server#7377 decrypts Widevine live radio in memory with the user's own token; I found no usage-policy violation, but it is the kind of change a maintainer should look at. (2) server#7375: should multi-user statistics follow the central `allow_impersonation` dispatch (single `user` only) or the per-method `users.impersonate` check it adds? (3) frontend#3112 should merge together with server#7375 (label "Waiting on backend").
+- **Failures / notes:** none. No muted PRs. All GPT and Sage results came back ok.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | L | not ready yet | waiting for author | new, first-time contributor; 1 critical (signed URL in error text) and 4 problems posted; merges cleanly; GPT ok, Sage ok |
+| [frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) | XL | not ready yet | waiting for author | `spec 2/2` backlog#348 frontend part met; 3 problems posted (blocked on server#7376 and models#456, bundles two features, no before screenshots); GPT ok, Sage ok |
+| [models#456 Add release-date sorting for media listings](https://github.com/music-assistant/models/pull/456) | S | ready to merge | needs maintainer attention | new; no findings; GPT ok, Sage ok; server#7376 needs it |
+| [frontend#3112 Let admins view the statistics of other or all users](https://github.com/music-assistant/frontend/pull/3112) | L | ready to merge | needs maintainer attention | new; no findings, 2 minors; merge together with server#7375; GPT ok, Sage ok |
+| [server#7375 Allow admins to combine statistics of several users](https://github.com/music-assistant/server/pull/7375) | M | ready to merge | needs maintainer attention | `schema collision with #7359` (API 103); no findings; CI green; not auto-approvable (not a single provider); GPT ok, Sage ok (1 rejected) |
+
+<details><summary>server#7377 Apple Music live radio (L, not ready yet, waiting for author)</summary>
+
+Adds live Apple Music radio: station listing, HLS playback with in-memory Widevine/cbcs decryption using the account's own token, key rotation, license renewal and now-playing from emsg/ID3. Merges cleanly onto dev. No usage-policy violation found (no URL exposed on purpose, nothing written to disk, readrate pacing and concurrent-stream limit kept).
+
+- **Human reviews:** none.
+- **Spec:** no backlog item linked (support#3758 only). **Hardware:** not needed (no player provider).
+- **Posted:** [review](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5774831751) with 1 critical and 3 inline problems.
+- **Team only:** Claude: critical: raw aiohttp error text with signed URL stored in the end reason and log (`live_radio.py:323`); problems: failed key prefetch drops the playlist (`:357`), HTTP errors on license renewal retried forever (`:589`), uncached and fragile stations browse (`provider.py:149`), license-failure test proves less than its name and renewal/refusal untested; minors below. GPT: next-key failure discards playlist, confirmed as a problem (recoverable via stall restart, not critical); 401/403 on renewal retried, confirmed as a problem. Sage: duplicated Widevine setup, confirmed as minor (the posted problems already cover the rest); uncached `get_stations` confirmed (same as ours); heavy diagnostics in `live_monitor.py` kept as a minor/KISS note; PR description not following the template: not posted.
+  ```
+  [MINOR] `_get_license` repeats the Widevine Device/Cdm setup from `AppleMusicStreamingManager` and reads its private `_decrypt_client_id`, `_decrypt_private_key` and `_decryption_headers`. A shared helper would avoid both.
+  ```
+  ```
+  [MINOR] `substream` in the diagnostics keeps the CDN host and path (`_safe_url` only drops the query). Consider only a short label such as "primary" or "mirror 2".
+  ```
+  ```
+  [MINOR] `PARSED_ITEM_CACHE_CHECKSUM` isn't bumped although `parse_station` output changed, so cached search results keep hiding live stations until they expire.
+  ```
+  ```
+  [MINOR] `_remember_position` runs for every segment, so pressing play on the same station within 120 s resumes up to two minutes behind live. Remember the position only on the restart path.
+  ```
+  Other minors: untyped `dict` in `StreamDetails.data`, `_stream_segments` needs `noqa: PLR0915` and the file is 681 lines, private helpers above the public class, ID3 text encoding ignored, `renew_at` not recalculated after a key rotation, tests patch the global `asyncio.sleep`.
+</details>
+
+<details><summary>frontend#3015 Listing counts and seeded random (XL, not ready yet, waiting for author)</summary>
+
+Head 5118217 reworks the artist shelves to server-side counts, release-date sort and a 50 item cap, and brings back seeded Random sorting for library and genre listings. Merges cleanly. MIN_SERVER_SCHEMA_VERSION is 102, equal to dev, so it needs no bump.
+
+- **Human reviews:** none open; earlier Copilot threads fixed.
+- **Spec:** [backlog#348](https://github.com/music-assistant/backlog/issues/348): seed per load met, Random again on paged library views met, server items n/a (server#7078 merged). [backlog#280](https://github.com/music-assistant/backlog/issues/280) closed, delivered by frontend#2998. Shelf counts, 50 item cap and release-date sort have no backlog spec: a maintainer should confirm they belong in this PR.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5774832852) with 1 inline problem (earlier [review](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5773944914) on the previous head).
+- **Team only:** Claude: problem: `release_date` request fails on current dev until server#7376 and models#456 land (the PR body says so; posted as a merge-order point); problem: two features in one PR; problem: only after screenshots. Blast radius: removed Random filter in `useItemsListing` is safe because the server offers Random only on library and genre listings (all callers pass `randomSeed`), `fetchOnce` callers write only to their own refs. GPT: MIN_SERVER_SCHEMA_VERSION must be raised, rejected (already 102, equal to dev; stable and 2.11 betas are below). Sage: split into two PRs confirmed; MIN_SERVER rejected as above; hard-coded 0 count for non-library artists (`artistData.ts:132,242`) unproven (needs a look at how the shelf label uses 0); duplicated top-tracks fallback and repeated `random_seed` spread kept as minors. The previous request to fetch releases once is superseded by this redesign (the shelves now issue two typed lists plus two counts).
+  ```
+  [MINOR] `ReleaseShelf` builds "View all (N)" by concatenating strings. Pass the count to a translation key with `{count}` as `ArtistTopTracksRow` does, so locales can place it.
+  ```
+  ```
+  [MINOR] The comment in `useArtistRowData.ts` still says two rows on the same source share one request, which is no longer true.
+  ```
+  Other minors: `ArtistDetails.vue` shows "0 · …" for a zero count while other metas use a truthy check; the new count loaders and refetch prefixes have no tests; the `ArtistDetails` test keeps 60 mocked items next to `itemCount` 1; client-side `isSingleOrEp` filter is redundant after the server filter.
+</details>
+
+<details><summary>models#456 Release-date sort field (S, ready to merge, needs maintainer attention)</summary>
+
+Adds `SortField.RELEASE_DATE` ("release_date") with a round-trip test. Same pattern as the other sort fields, no findings, merges cleanly. server#7376 (draft) depends on it.
+
+- **Human reviews:** none. **Spec:** none linked. **Hardware:** not needed.
+- **Posted:** [review](https://github.com/music-assistant/models/pull/456#pullrequestreview-5774841118), looks good. Not auto-approvable (only bot dependency bumps are).
+- **Team only:** Claude: no findings. GPT: none. Sage: none.
+</details>
+
+<details><summary>frontend#3112 Statistics of other or all users (L, ready to merge, needs maintainer attention)</summary>
+
+Adds a user selector for people with `users.impersonate`; the choice lives in `?users=` and is sent as `user_ids` to the six statistics commands. Head 0871839 only switches the heatmap title to the neutral wording (Copilot's point, fixed). Merges cleanly. Waits for server#7375 (label "Waiting on backend").
+
+- **Human reviews:** fmunkes answered Copilot's heatmap title point (addressed). No other reviews. **Spec:** none linked. **Hardware:** not needed.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3112#pullrequestreview-5774895859), looks good.
+- **Team only:** Claude: no problems. `MIN_SERVER_SCHEMA_VERSION` question (a 102 server ignores `user_ids` and shows the admin's own data): not a finding, since 102 is the unreleased dev version and stable is far below. GPT: none. Sage: only a minor (tests for the neutral wording on the other cards), kept. Blast radius: `StatisticsTeaserRow` passes no `userIds`, behavior unchanged; router `replace` now keeps other query keys, only used by this route.
+  ```
+  [MINOR] The hero, top-artist and listening-window cards switch to the `_other_users` keys, but only the heatmap card has a test for it. A small `it.each` per card would cover the keys built from template strings.
+  ```
+  ```
+  [MINOR] `statistics_users_count` has no singular form, so a single user not found in the loaded list reads "1 users". Use the plural pattern of `statistics_plays`: "{count} user | {count} users".
+  ```
+  Also minor: "All users" is stored as an explicit id list in the URL and includes service accounts; `getAllUsers` may show a double error toast.
+</details>
+
+<details><summary>server#7375 Combine statistics of several users (M, ready to merge, needs maintainer attention)</summary>
+
+Adds an optional `user_ids` argument to the statistics commands; other users need `users.impersonate`. `API_SCHEMA_VERSION` 102 to 103 (collides with server#7359). CI green, merges cleanly, tests cover the scope check and summed counts.
+
+- **Human reviews:** none (fmunkes requested the bot review).
+- **Spec:** none linked. **Hardware:** not needed.
+- **Posted:** the responder's [review](https://github.com/music-assistant/server/pull/7375#pullrequestreview-5774701084) on this head, looks good.
+- **Team only:** Claude (responder): no findings. GPT: none. Sage: per-method impersonation check instead of the central `allow_impersonation` dispatch: rejected as a finding, the central mechanism takes a single `user` and cannot sum several users, left as a design question above ([cited decision](https://github.com/music-assistant/server/pull/4592#issuecomment-4894117854)).
+</details>
+
+## Previous run (18:44 UTC, Nov 4)
+
 **Run:** 2026-11-04T18:44:53Z
 
 - **Reviewed this run:** [server#7374](https://github.com/music-assistant/server/pull/7374) (new), [server#7373](https://github.com/music-assistant/server/pull/7373) (new), [frontend#3034](https://github.com/music-assistant/frontend/pull/3034) (new head f0449ba), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (new head 624557a) and [server#7371](https://github.com/music-assistant/server/pull/7371) (human reply only, head unchanged). 129 open PRs checked; the other updates since 17:44Z were bots or Bot-MArley's own posts.
