@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a41f89c411048d85b4e6307d2ac5840055e45d54",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/constants.py",
+      "line": 64,
+      "explanation": "The PR says a row can now be seen \"in full\", but library rows are cut off at a fixed 500 items. A real library can have more than 500 recently added, forgotten or never-played tracks, and those rows will be silently truncated even though browse paging sits on top.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/recommendations/__init__.py",
+      "line": 277,
+      "explanation": "The random rows (random artists, random albums, favourite playlists) now feed a paged browse listing. Each music/browse page request fetches a new random 500 and then slices it, so pages can overlap or skip items.",
+      "principle": "MUST give listing/pagination queries a deterministic sort with a stable default; don't depend on unordered results.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4806#discussion_r3634349239"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/recommendations/controller.py",
+      "line": 106,
+      "explanation": "The row's recommendations translation_key is copied onto a plain BrowseFolder. That moves the key from the recommendations translation group to the folder group, so it resolves under the wrong namespace. A prior project decision found this exact problem when recommendation folders were re-wrapped for browse, and kept the English name instead.",
+      "principle": "Prior project decision: recommendation folders re-wrapped as BrowseFolders must not rely on their recommendations translation_key, because the translation group changes to folder.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4289#issuecomment-4731828940"
+    }
+  ]
+}
