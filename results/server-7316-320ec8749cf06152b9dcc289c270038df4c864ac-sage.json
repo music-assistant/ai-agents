@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "320ec8749cf06152b9dcc289c270038df4c864ac",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/audible/remote_history.py",
+      "line": 29,
+      "explanation": "The polling feature adds more machinery than it needs. It batches by both ASIN count and an invented 480-character query length, parses four timestamp types, merges duplicate rows, and handles an older watermark format (`isinstance(stored, dict) else stored`) under a brand-new `_v2` cache key that no earlier version wrote. A fixed-size ASIN batch, one timestamp format and a single watermark shape would cover the real case and be easier to maintain.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is long and AI-styled, and it adds a \"Validation and review limits\" section that is not in the template. It also says the current revision has not been tested locally and that \"a final human review of the revised code is still required\", so the change may not have been reviewed by someone who understands every line.",
+      "principle": "Keep the PR description short, specific, in your own words, and use the PR template as-is; unreviewed AI output is not accepted.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 91,
+      "explanation": "Every Audible instance now polls the whole library's Whispersync positions every hour, and users cannot turn this off. Consider putting this optional, API-costly sync behind a config entry.",
+      "principle": "Prefer gating an expensive/optional provider feature behind a config entry so users can opt out of the extra API/CPU cost.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 486,
+      "explanation": "Watermarks that stop duplicate play reports are stored only in `mass.cache`, which is not durable storage. Prior project discussion notes that cache entries expire after 30 days. If the entries expire or the cache is cleared, up to 180 days of history is imported again, adding duplicate plays and completions.",
+      "principle": "Prior project decision: cache entries expire (30 days), so state that must persist cannot rely on them.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6944#issuecomment-6498578645"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 451,
+      "explanation": "The private method `_sync_external_history` has a multi-paragraph docstring that describes internals (watermarks, provider mappings). Private-method docstrings should be one line.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
