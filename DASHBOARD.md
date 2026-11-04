@@ -2,22 +2,22 @@
 
 ## Run summary
 
-**Run:** 2026-11-04T13:45:09Z
+**Run:** 2026-11-04T14:44:49Z
 
-- **Reviewed this run:** [server#7371](https://github.com/music-assistant/server/pull/7371) (new, L, Sendspin local pairing re-land: 1 problem), [server#7359](https://github.com/music-assistant/server/pull/7359) (out of draft, M, stale playlist edit refusal: 1 problem), [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head 577a74f: all earlier points fixed, no findings), [frontend#3033](https://github.com/music-assistant/frontend/pull/3033) (new head c492df1, merges of main only: no findings), [frontend#3103](https://github.com/music-assistant/frontend/pull/3103) (out of draft, XL: confirmed points were all already raised by Copilot, nothing posted). [server#7324](https://github.com/music-assistant/server/pull/7324) got a new head (dependabot rebase onto dev) with the same two open points; nothing new to post. [frontend#3106](https://github.com/music-assistant/frontend/pull/3106) only got a Copilot review (no findings); unchanged. 124 open PRs checked.
-- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3089 (attention since 13:52Z: a maintainer should confirm the combobox build, see question below). No new 🔴; existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004, frontend#3015.
-- **Auto-approved this run:** none. server#7341 (approved earlier) still needs a maintainer to queue it. server#7324 is a major bump (av 18 to 19): no auto-approval.
-- **Feedback posted this run:** [server#7371](https://github.com/music-assistant/server/pull/7371#pullrequestreview-5769464350) (1 problem), [server#7359](https://github.com/music-assistant/server/pull/7359#pullrequestreview-5769464798) (1 problem), [frontend#3089](https://github.com/music-assistant/frontend/pull/3089#pullrequestreview-5769465291) (no requested changes), [frontend#3033](https://github.com/music-assistant/frontend/pull/3033#pullrequestreview-5769466234) (no requested changes). Hardware-test question on [server#7371](https://github.com/music-assistant/server/pull/7371#issuecomment-6632410289) (team member, ask only).
-- **Reporter replies / 7-day reminders:** no new replies on team PRs' support issues (server#7363's reporter, Boisti13, thanked fmunkes on support#6977 yesterday; unchanged). Earlier reminders unchanged (support#6816, support#6847; server#7152's reporter can't test yet).
-- **Schema collisions:** none. server#7359 raises API_SCHEMA_VERSION to 103 (dev is at 102); no other open PR sets 103.
-- **Questions for a maintainer:** frontend#3089: backlog#371 asks for a combobox built from the reka-ui popover and `command`; the PR builds on reka-ui's `Combobox` (how upstream shadcn-vue does it). Acceptable? client#334 still needs the decision on making statistics/* public client API. frontend#3033: accept the author's "screenshots not needed" for this UI fix?
-- **Failures / notes:** none. No muted PRs. backlog#233 was edited at 12:51Z; no open PR links it. Subagent reviews ran on the `opus` model alias; the exact version could not be pinned from this session.
+- **Reviewed this run:** [server#7371](https://github.com/music-assistant/server/pull/7371) (new head 3f8bc2d: the author pulled the shared pairing logic into `TokenAutoPairer`, which resolves the earlier duplication problem; no new requested changes). 124 open PRs checked; no other PR had human activity or a new head since the last run (frontend#3089's only new activity is a Copilot review, which doesn't count).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004, frontend#3015.
+- **Auto-approved this run:** none. server#7341 (approved earlier) still needs a maintainer to queue it.
+- **Feedback posted this run:** none. The responder's [review](https://github.com/music-assistant/server/pull/7371#pullrequestreview-5769464350) and thread reply on server#7371 already cover head 3f8bc2d. Hardware-test question on server#7371 was asked earlier (13:52Z), still unanswered.
+- **Reporter replies / 7-day reminders:** no new replies on team PRs' support issues. Earlier reminders unchanged (support#6816, support#6847; server#7152's reporter can't test yet).
+- **Schema collisions:** none.
+- **Questions for a maintainer:** unchanged from the previous run (frontend#3089 combobox build vs backlog#371, client#334 statistics API, frontend#3033 screenshot waiver).
+- **Failures / notes:** none. No muted PRs. server#7371: GPT ok (1 minor), Sage ok (1 minor); both raise the same minor point, confirmed (private-method docstrings in `token_auto_pair.py` have `:param:` lists), not posted.
 
 ### Updated this run (supersedes the same PRs in the matrix and sections below)
 
 | PR | size | verdict | status | notes |
 |---|---|---|---|---|
-| [server#7371 Pair Sendspin players on the Home Assistant host with their local token](https://github.com/music-assistant/server/pull/7371) | L | almost ready | waiting for author | `behind dev` (1, the revert itself); 1 problem posted; real-device test asked 13:52Z; GPT ok, Sage ok |
+| [server#7371 Pair Sendspin players on the Home Assistant host with their local token](https://github.com/music-assistant/server/pull/7371) | L | almost ready | waiting for author | `behind dev`; head 3f8bc2d resolves the posted problem (shared `TokenAutoPairer`); no open problems; real-device test asked 13:52Z, unanswered; GPT ok, Sage ok |
 | [server#7359 Refuse playlist edits whose positions no longer hold the expected tracks](https://github.com/music-assistant/server/pull/7359) | M | almost ready | waiting for author | 1 problem posted (check reads the cache); API_SCHEMA_VERSION 103 intact; merge before frontend#3103 |
 | [frontend#3103 Let the server refuse stale playlist edits and drop the client-side locks](https://github.com/music-assistant/frontend/pull/3103) | XL | almost ready | waiting for author | `spec 5/6`; Copilot's 4 points open, no bot post; merge after server#7359 |
 | [frontend#3089 Add a combobox component and use it in the link alias dialog](https://github.com/music-assistant/frontend/pull/3089) | L | almost ready | needs maintainer attention | `spec 5/6` (build question); all earlier points fixed; no longer behind main; CI green |
@@ -26,6 +26,8 @@
 | [server#7324 Bump av from 18.1.0 to 19.0.2](https://github.com/music-assistant/server/pull/7324) | S | not ready yet | needs maintainer attention | major bump; CI base image still ships PyAV 18.1.0 so no test runs; aiosendspin compat unverified |
 
 <details><summary>server#7371 Sendspin local pairing (L, almost ready, waiting for author)</summary>
+
+Update 2026-11-04T14:44:49Z: head 3f8bc2d refactors the duplicated pairing logic into `TokenAutoPairer` (HassAutoPairer and LocalAutoPairer only provide `_get_token`); behavior preserved (callers: only the two pairers). Still waiting on a real-device test confirmation. Minor, not posted: `_get_token` and `_wants_retry` docstrings in `token_auto_pair.py` (lines ~397-411) carry `:param:` lists; private methods get one-line docstrings.
 
 Re-land of #7315 (reverted by #7370) without removing the ESPHome auto-pairing; `local_pair.py` is byte-identical to #7315. Safeguards (fixed host, port range, no redirects, 512-byte cap, token not logged) check out; add-on only, hidden `local_pairing` default on.
 
