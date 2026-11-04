@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d1e1cbbe1341b856ad6838145fd61fd47fcd850a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/player_menu_items.ts",
+      "line": 263,
+      "explanation": "`api.queueCommandTransfer(...)` runs inside `try` without being awaited, so a failed transfer command never reaches the `catch` and the `error_generic` toast never shows. `store.activePlayerId` is also switched to the target before the command has succeeded. Await the command, then update the active player only after it succeeds.",
+      "principle": "Show API-call failures to the user with the shared vue-sonner toast (`toast.error`) instead of swallowing them, and clear stale state only after the call succeeds.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/web_player.ts",
+      "line": 430,
+      "explanation": "`void unlock;` does nothing: the promise has already started and the handler handles its rejection. Removing it and returning `unlock !== false` directly would be simpler.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "Besides the listing and icon changes, the PR changes the audio-unlock contract (`primeAudio`/`WebPlayerAudioUnlock` now return a promise, plus the new `unlockAudio`). It also adds a new failure toast and translation string. The description mentions none of this, so reviewers can't see that this part of the change is intended.",
+      "principle": "Keep the PR description short and specific about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
