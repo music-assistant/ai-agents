@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "63e2d875cd1ee046185920f45a2861a789b527e9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/components/details/MediaRowList.test.ts",
+      "line": 362,
+      "explanation": "The touch-screen test stubs `matchMedia` and only calls `vi.unstubAllGlobals()` on its last line. If an assertion before that fails, the stub stays in place and affects later tests. Restore the global in an `afterEach`, as `RowPlayButton.test.ts` already does.",
+      "principle": "MUST restore any stubbed/overridden global (localStorage, matchMedia, property descriptors) after each test to avoid cross-test pollution.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/usePlayActionInProgress.ts",
+      "line": 10,
+      "explanation": "The new `usePlayActionInProgress` composable has no unit tests of its own. The `MediaRowList` test only covers the plain player-id case, so the `active_source` queue branch and the case with no active player are untested.",
+      "principle": "MUST ship Vitest unit tests with new composables/helpers — covering edge cases — and add regression coverage with every bug fix.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+  ]
+}
