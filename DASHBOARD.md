@@ -2,6 +2,116 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T13:45:09Z
+
+- **Reviewed this run:** [server#7371](https://github.com/music-assistant/server/pull/7371) (new, L, Sendspin local pairing re-land: 1 problem), [server#7359](https://github.com/music-assistant/server/pull/7359) (out of draft, M, stale playlist edit refusal: 1 problem), [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head 577a74f: all earlier points fixed, no findings), [frontend#3033](https://github.com/music-assistant/frontend/pull/3033) (new head c492df1, merges of main only: no findings), [frontend#3103](https://github.com/music-assistant/frontend/pull/3103) (out of draft, XL: confirmed points were all already raised by Copilot, nothing posted). [server#7324](https://github.com/music-assistant/server/pull/7324) got a new head (dependabot rebase onto dev) with the same two open points; nothing new to post. [frontend#3106](https://github.com/music-assistant/frontend/pull/3106) only got a Copilot review (no findings); unchanged. 124 open PRs checked.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3089 (attention since 13:52Z: a maintainer should confirm the combobox build, see question below). No new 🔴; existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004, frontend#3015.
+- **Auto-approved this run:** none. server#7341 (approved earlier) still needs a maintainer to queue it. server#7324 is a major bump (av 18 to 19): no auto-approval.
+- **Feedback posted this run:** [server#7371](https://github.com/music-assistant/server/pull/7371#pullrequestreview-5769464350) (1 problem), [server#7359](https://github.com/music-assistant/server/pull/7359#pullrequestreview-5769464798) (1 problem), [frontend#3089](https://github.com/music-assistant/frontend/pull/3089#pullrequestreview-5769465291) (no requested changes), [frontend#3033](https://github.com/music-assistant/frontend/pull/3033#pullrequestreview-5769466234) (no requested changes). Hardware-test question on [server#7371](https://github.com/music-assistant/server/pull/7371#issuecomment-6632410289) (team member, ask only).
+- **Reporter replies / 7-day reminders:** no new replies on team PRs' support issues (server#7363's reporter, Boisti13, thanked fmunkes on support#6977 yesterday; unchanged). Earlier reminders unchanged (support#6816, support#6847; server#7152's reporter can't test yet).
+- **Schema collisions:** none. server#7359 raises API_SCHEMA_VERSION to 103 (dev is at 102); no other open PR sets 103.
+- **Questions for a maintainer:** frontend#3089: backlog#371 asks for a combobox built from the reka-ui popover and `command`; the PR builds on reka-ui's `Combobox` (how upstream shadcn-vue does it). Acceptable? client#334 still needs the decision on making statistics/* public client API. frontend#3033: accept the author's "screenshots not needed" for this UI fix?
+- **Failures / notes:** none. No muted PRs. backlog#233 was edited at 12:51Z; no open PR links it. Subagent reviews ran on the `opus` model alias; the exact version could not be pinned from this session.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7371 Pair Sendspin players on the Home Assistant host with their local token](https://github.com/music-assistant/server/pull/7371) | L | almost ready | waiting for author | `behind dev` (1, the revert itself); 1 problem posted; real-device test asked 13:52Z; GPT ok, Sage ok |
+| [server#7359 Refuse playlist edits whose positions no longer hold the expected tracks](https://github.com/music-assistant/server/pull/7359) | M | almost ready | waiting for author | 1 problem posted (check reads the cache); API_SCHEMA_VERSION 103 intact; merge before frontend#3103 |
+| [frontend#3103 Let the server refuse stale playlist edits and drop the client-side locks](https://github.com/music-assistant/frontend/pull/3103) | XL | almost ready | waiting for author | `spec 5/6`; Copilot's 4 points open, no bot post; merge after server#7359 |
+| [frontend#3089 Add a combobox component and use it in the link alias dialog](https://github.com/music-assistant/frontend/pull/3089) | L | almost ready | needs maintainer attention | `spec 5/6` (build question); all earlier points fixed; no longer behind main; CI green |
+| [frontend#3033 Fix provider icon missing from list rows after a reload](https://github.com/music-assistant/frontend/pull/3033) | S | ready to merge | needs maintainer attention | no findings; `behind main` (5); CI green; screenshot waiver for a maintainer |
+| [frontend#3106 Show top artist, album and track in Discover statistics](https://github.com/music-assistant/frontend/pull/3106) | M | almost ready | needs maintainer attention | unchanged; waits for stvncode to check 13 replies; Copilot's 13:15Z review found nothing |
+| [server#7324 Bump av from 18.1.0 to 19.0.2](https://github.com/music-assistant/server/pull/7324) | S | not ready yet | needs maintainer attention | major bump; CI base image still ships PyAV 18.1.0 so no test runs; aiosendspin compat unverified |
+
+<details><summary>server#7371 Sendspin local pairing (L, almost ready, waiting for author)</summary>
+
+Re-land of #7315 (reverted by #7370) without removing the ESPHome auto-pairing; `local_pair.py` is byte-identical to #7315. Safeguards (fixed host, port range, no redirects, 512-byte cap, token not logged) check out; add-on only, hidden `local_pairing` default on.
+
+- **Human reviews:** none. No Bot-MArley or Copilot review before this run.
+- **Spec:** no backlog item linked (Sendspin/backlog#86 only): n/a. The role name `_ma_local_pairing@v1` is marked provisional.
+- **Posted:** [review](https://github.com/music-assistant/server/pull/7371#pullrequestreview-5769464350) and [hardware question](https://github.com/music-assistant/server/pull/7371#issuecomment-6632410289). Hardware test `asked`.
+- **Team only:** Claude: [PROBLEM] about 60 lines copied from `hass_auto_pair.py` (`local_pair.py:50-56, 72-112, 158-179`), posted. Minor, not posted: blind GET to any port 1024+ on 172.30.32.1 after a PSK handshake (accepted by the author in the PR body). GPT: no findings. Sage: [minor] hidden `local_pairing` toggle can't be switched off in the UI (`provider.py:444`), kept minor.
+  ```
+  The hidden `local_pairing` entry defaults to on and can't be changed in the UI. Either drop the toggle (the add-on check is the sane default) or show it under the advanced category.
+  ```
+- **Suggested fix** (almost ready): move the shared logic into a base class.
+  ```diff
+  -class LocalAutoPairer:
+  +class LocalAutoPairer(TokenAutoPairer):
+  -    def close(self) -> None: ...
+  -    async def _needs_pairing(self, client_id: str) -> bool: ...
+  +    async def _get_token(self, client_id: str) -> str | None: ...
+  ```
+  ```
+  The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7371, branch from the PR head. music_assistant/providers/sendspin/local_pair.py duplicates close(), the attempt handling, the pair_with_token error handling and _needs_pairing() from hass_auto_pair.py. Extract a shared TokenAutoPairer base class (own module in the sendspin provider) with an abstract async _get_token(client_id) -> str | None; keep each pairer's trigger condition. Keep behaviour and tests identical, then run pytest tests/providers/sendspin and pre-commit run --all-files.
+  ```
+</details>
+
+<details><summary>server#7359 Refuse stale playlist edits (M, almost ready, waiting for author)</summary>
+
+Optional `uri`/`uris` on `move_playlist_track`, `move_playlist_tracks`, `remove_playlist_tracks`; the check runs under the same `_moving_order` hold; refusal re-announces the playlist. `API_SCHEMA_VERSION` 102 to 103 (merged tree and dev compared). Blast radius: new params default to None and `_ensure_positions_hold` returns before any await (`playlists.py:2215`); only callers are the API registrations and the fastmcp profile.
+
+- **Human reviews:** none.
+- **Spec (backlog#221, hardening follow-up):** reorder move signature met (extended with optional `uri`); cache refresh after a move met; add/remove unchanged without uris met; read-only system playlists unchanged; feature flag and provider plumbing n/a (already on dev). Beyond the spec: the stale-edit refusal, opt-in.
+- **Posted:** [review](https://github.com/music-assistant/server/pull/7359#pullrequestreview-5769464798).
+- **Team only:** GPT [critical] cached listing in the check (`playlists.py:2222`): confirmed but kept as **problem** (it only misses provider-side edits made after the cache filled; the MA-side races are covered). Minor, not posted: docstring with parameter list on a private method (GPT, Sage and Claude); a test docstring says "waits" but asserts a refusal (`test_playlist_move.py:577`); no test for the uris length mismatch or a refused single move.
+  ```
+  `_ensure_positions_hold` has a parameter list in its docstring; private methods only get a one-liner, e.g. "Refuse an edit when the given positions no longer hold the given uris; None skips it."
+  ```
+- **Suggested fix:**
+  ```diff
+  -            for item in await self.tracks(playlist.item_id, "library", limit=0)
+  +            for item in await self.tracks(playlist.item_id, "library", force_refresh=True, limit=0)
+  ```
+  ```
+  The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7359. In music_assistant/controllers/music/media/playlists.py, _ensure_positions_hold reads the cached playlist listing, so it cannot catch a playlist changed on the provider's side. Read it with force_refresh=True for the check, add a test with a provider whose cached listing differs from the fresh one, then run pytest tests/controllers/music/test_playlist_move.py and pre-commit run --all-files.
+  ```
+</details>
+
+<details><summary>frontend#3103 Drop client-side playlist locks (XL, almost ready, waiting for author)</summary>
+
+Removes `sendPlaylistEdit`, the edit counters, the reconnect gate; sends expected uris with each move/removal; merges `useTrackReorderRows` into `usePlaylistTrackReorder`. About 660 net lines less; signatures match server#7359. Blast radius: nothing still references the removed names; `ItemsListing.vue:1489-1500` destructures exactly what the merged composable returns. `MIN_SERVER_SCHEMA_VERSION` stays at 102 (a 102 server ignores the extra args, the previous stable is below the minimum): Copilot's request to raise it is not a finding.
+
+- **Human reviews:** none. Copilot [review](https://github.com/music-assistant/frontend/pull/3103#pullrequestreview-5769008125) has 4 points, all open.
+- **Spec (backlog#221):** drag-and-save met; drag handle only in own order met; add/remove as before met; read-only playlists met; block moves partly met (scattered selection dropped in place no longer gathers); server parts n/a.
+- **Nothing posted:** every confirmed point was already raised by Copilot: `commitsInPlace` removed without mention, test deleted ([r4467994635](https://github.com/music-assistant/frontend/pull/3103#discussion_r4467994635), problem); reconnect gate gone ([r4467994689](https://github.com/music-assistant/frontend/pull/3103#discussion_r4467994689), minor); swallowed `ConnectionLostError` in the menu ([r4467994749](https://github.com/music-assistant/frontend/pull/3103#discussion_r4467994749), minor). GPT's [critical] "rejected menu edit no longer refreshes" rejected: the server announces `MEDIA_ITEM_UPDATED` on refusal. Minor: dead `state`/`ConnectionState` mocks in `tests/components/ItemsListing.test.ts:77,82`; the composable merge is unrelated churn (Sage).
+- **Suggested fix:** restore `commitsInPlace` in `useListDragReorder.ts` with its test and pass `commitsInPlace: (source) => movesBlock(source)` from `usePlaylistTrackReorder`.
+  ```
+  The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/frontend, PR 3103 (depends on server PR 7359). Restore the commitsInPlace option of useListDragReorder and the deleted test "commits a drag back to its start for a row that commits in place"; pass commitsInPlace: (source) => movesBlock(source) from usePlaylistTrackReorder. Optionally keep a connection check in canDragTracks (api.state === INITIALIZED) and return early in the menu actions before clearSelection. Run pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run.
+  ```
+</details>
+
+<details><summary>frontend#3089 combobox and Link alias dialog (L, almost ready, needs maintainer attention)</summary>
+
+New head 577a74f = a small IME/blur fix plus a merge of main. Every earlier point is fixed and tested (`ignore-filter`/ranking, clear button, empty-search reset, `summary: false` regression tests, free text, localized-name fallback, IME Enter, form submit on Enter, keep the search on blur). Blast radius: the only shared change is the optional `summary` parameter of `getLibraryGenres` (`src/plugins/api/index.ts:1565`), which no other caller passes.
+
+- **Human reviews:** none besides the author's reply to the `ignore-filter` point (addressed).
+- **Spec (backlog#371):** location met; single and multiple select met; free text met; used in `LinkAliasDialog` met; build "from the popover and `command`" partly met (reka-ui `Combobox`, as upstream shadcn-vue); done-when met. Beyond: the `summary: false` fix, `rankedAliases`, the search hint.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3089#pullrequestreview-5769465291) with the build question.
+- **Team only:** GPT [critical] localized-name fallback skipped when another genre matches an alias (`genre.ts:75`): rejected, needs a localized-name match plus an alias match in the same response, nothing shows it happens. GPT [problem] multiple-select free text not committed on blur (`ComboboxInput.vue:68`): rejected for now, deliberate and no caller combines multiple with freeText; minor. Sage [minor] picking an alias re-triggers a search (`LinkAliasDialog.vue:122`): kept minor. PR template AI Policy box unticked (housekeeping).
+  ```
+  Picking an alias puts its formatted name into `aliasSearch`, which starts another server search. Skip the search when `aliasSearch` equals `displayAlias(selectedAlias)`.
+  ```
+</details>
+
+<details><summary>frontend#3033 provider icon after reload (S, ready to merge, needs maintainer attention)</summary>
+
+`showProvider` default moves to a computed (`ItemsListing.vue:810`), matching `showFavorite`; `api.providers` is `reactive({})` (`api/index.ts:175`) so it updates when providers load. Test fails against the old code. New commits since the posted review are merges of main only. Blast radius: only `GenreDetails.vue` and `CollectionDetails.vue` rely on the default.
+
+- **Human reviews:** none from other people. Copilot's screenshot request was waived by the author ("Not needed"); a maintainer should accept it.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3033#pullrequestreview-5769466234) (earlier [review](https://github.com/music-assistant/frontend/pull/3033#pullrequestreview-5701740396)).
+- **Team only:** Sage [problem] "the test swaps in a reactive object, so it may not prove the fix": rejected, the real `api.providers` is reactive. GPT: none.
+</details>
+
+<details><summary>server#7324 Bump av (S, not ready yet, needs maintainer attention)</summary>
+
+Dependabot rebased onto dev (same two lines in `manifest.json` and `requirements_all.txt`). Both points from the earlier review still stand: all three pytest shards fail in setup (`PyAV mismatch: requirements need 19.0.2, base image 1.7.0 ships 18.1.0`, run 41834763631), so no test ran; aiosendspin's behaviour on PyAV 19 (the `AVRational` change) is unverified. The server itself only imports `av` (`sendspin/playback.py:720`) and uses none of the removed APIs. GPT and Sage: no findings. Nothing new was posted (earlier [review](https://github.com/music-assistant/server/pull/7324#pullrequestreview-5729721598) and recheck replies cover it).
+</details>
+
+## Previous run (12:44 UTC, Nov 4)
+
 **Run:** 2026-11-04T12:44:59Z
 
 - **Reviewed this run:** [frontend#3106](https://github.com/music-assistant/frontend/pull/3106) (new head a4e7c8e: the author answered all of stvncode's points; no confirmed findings, now almost ready, waiting for stvncode's re-check and a merge). 123 open PRs checked; nothing else changed. [frontend#3038](https://github.com/music-assistant/frontend/pull/3038) was merged at 12:30Z and left the report.
