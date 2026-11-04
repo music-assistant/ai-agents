@@ -2,6 +2,72 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T17:44:52Z
+
+- **Reviewed this run:** [frontend#3105](https://github.com/music-assistant/frontend/pull/3105) (new head 60d4230: merge of main only, conflict resolved), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (new head 83fcc37: merge of main, full re-review) and [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (new). 126 open PRs checked; [frontend#3086](https://github.com/music-assistant/frontend/pull/3086) was merged and drops off.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3105 (ready to merge) and aioslimproto#596 (ready to merge). frontend#3015 is now **waiting for author** (it left the 🔴 list). Other 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [frontend#3105](https://github.com/music-assistant/frontend/pull/3105#pullrequestreview-5773066787) (conflict resolved, looks good), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596#pullrequestreview-5773066138) (looks good), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5773099196) (2 problems with inline comments).
+- **Reporter replies / 7-day reminders:** no new replies.
+- **Schema collisions:** none.
+- **Questions for a maintainer:** unchanged (frontend#3089 combobox build vs backlog#371, client#334 statistics API, frontend#3033 screenshot waiver, frontend#3110 screenshots, frontend#3105 deferred playlog thread). frontend#3015 still bundles two features (shelf counts and seeded random): split or not is a maintainer call. aioslimproto#596 is library-only for now: the server squeezelite half comes later and must send the full track `duration` with `elapsed_offset`.
+- **Failures / notes:** none. No muted PRs.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [frontend#3105 Update audiobook details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3105) | L | ready to merge | needs maintainer attention | `spec 3/3`; head 60d4230 resolves the en.json conflict, PR code unchanged; CI green; GPT ok, Sage ok (2 problems rejected as before) |
+| [frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) | XL | almost ready | waiting for author | 2 problems posted (duplicate count request, dead unmount test); merges cleanly; GPT ok (no findings), Sage ok |
+| [aioslimproto#596 Add elapsed_offset and set_pending_position](https://github.com/music-assistant/aioslimproto/pull/596) | M | ready to merge | needs maintainer attention | new; hardware tested per PR body; only minors; GPT ok, Sage ok |
+
+<details><summary>frontend#3015 Listing counts and seeded random (XL, almost ready, waiting for author)</summary>
+
+Artist shelves get "View all (N)" counts and a 50-newest cap; paged library and genre listings offer Random again, with one seed per listing load. Head 83fcc37 merges main cleanly; MIN_SERVER_SCHEMA_VERSION is already 102 on main, and server#7050 and #7078 (schema 97, 98) are merged.
+
+- **Human reviews:** none other than the author (dmoo500's `@Bot-MArley : recheck` of Nov 2 went unmatched by the poller, covered by this run).
+- **Spec:** [backlog#348](https://github.com/music-assistant/backlog/issues/348) frontend step met (seed per load, Random shown again on paged library views); server items not applicable (server#7078 merged); [backlog#280](https://github.com/music-assistant/backlog/issues/280) not applicable. The shelf counts are in neither spec.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5773099196) with 2 inline problems.
+- **Team only:** Claude: 2 problems (count request duplicates the list length at `useArtistRowData.ts:275`; dead test at `useArtistRowData.test.ts:421`). Bundling of independent features also holds, already raised in the earlier review as a maintainer decision. GPT: no findings. Sage: duplicate count **confirmed**; bundling **confirmed** (already raised); Random without seed on other listings **rejected**: the server offers random only on library/genre listings, and all of those pass the seed. Blast radius: `fetchOnce` now delegates to `fetchOnceValue`, same behavior for `useAlbumRowData` and `useTrackRowData`; `api/index.ts` only appends optional params. Minors, not posted: seed-reset tests cover one path only; no view-level test that `random_seed` reaches the API; stale "share one request" comments (`useArtistRowData.ts:36-37,50-51`); unused `artistTracks` and duplicate slice limit in `ArtistDetails.vue`; view-all count assembled outside i18n; unneeded `random_seed` conditional spread; `useArtistRowData.ts` is 435 lines.
+  ```
+  The two "share one request" comments in `useArtistRowData.ts` no longer hold: albums and singles now load separately. Please update or remove them.
+  ```
+- **Suggested fix:**
+  ```diff
+  - albumsCount/singlesCount from artist_albums_count (fetchReleaseCount, artistAlbumsCountBySource, getArtistAlbumsCount)
+  + albumsCount = releases.albums.length; singlesCount = releases.singles_eps.length (from the already fetched, type-filtered list)
+  ```
+  ```
+  The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/frontend, PR 3015 (branch dmoo500's listing counts branch). Finding: the albums and singles shelves request artist_albums_count although fetchReleases already loads the full filtered list (limit 0), so the count equals the list length. Fix: remove fetchReleaseCount, artistAlbumsCountBySource and getArtistAlbumsCount, take the counts from the list lengths, and update the tests. Also remove or rewrite the test "does not continue release requests after unmount", which cannot fail now. Test with pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run.
+  ```
+</details>
+
+<details><summary>frontend#3105 Audiobook details on shared hero (L, ready to merge, needs maintainer attention)</summary>
+
+Head 60d4230 only merges main: `en.json` now keeps both the audiobook and radio subtitle keys. The PR code is unchanged from the reviewed a7a9054; clean merge, CI green.
+
+- **Human reviews:** none open. Copilot's playlog-while-loading thread was deferred by the author to a shared follow-up with podcast episodes; maintainer to confirm.
+- **Spec:** [backlog#326](https://github.com/music-assistant/backlog/issues/326) 3/3 met.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3105#pullrequestreview-5773066787), summary only.
+- **Team only:** Claude: no critical or problem; minor: move `useAudiobookDetails.test.ts` to `tests/composables/`. GPT: no findings. Sage: [problem] re-fetch after `MEDIA_ITEM_UPDATED` hides a server concern, **rejected** (as on earlier heads: the refresh answers an earlier review point); [problem] progress-sync layer too heavy, **rejected** (same).
+</details>
+
+<details><summary>aioslimproto#596 elapsed_offset and set_pending_position (M, ready to merge, needs maintainer attention)</summary>
+
+Optional `MediaMetadata.elapsed_offset` and `SlimProtoCLI.set_pending_position` (10 s monotonic window) so status `time` and `time ?` report the position after a seek that starts a new stream. Hosts that set neither see no change (`elapsed_seconds + 0`). Merges cleanly; no existing tests edited.
+
+- **Human reviews:** none.
+- **Spec:** no backlog item linked.
+- **Hardware:** confirmed in the PR body (JiveLite on piCorePlayer, Squeezebox Radio, SqueezePlay; stock MA 2.10.9 shows no change without the hooks). The hooked path was only tested with the author's unpublished provider change.
+- **Posted:** [review](https://github.com/music-assistant/aioslimproto/pull/596#pullrequestreview-5773066138), summary only.
+- **Team only:** Claude: no critical or problem. Blast radius: MA's squeezelite provider reads `client.elapsed_seconds` (`player.py:562,804`), not the CLI `time`, so only controller UIs see the new value. Minors, not posted: pending entry is an untyped tuple (`cli.py:893-898`); docstring should say to call it before `play_url` of the seeked stream; `elapsed_offset` (`models.py:238`) needs a real comment (the provider must then send the full track `duration`, MA sends `stream_duration` today); overlapping tests and an empty `player_id` assert; public method below private ones. GPT: no findings. Sage: 4 minors, 3 kept (speculative hooks without a consumer was not kept as a finding, the PR says the provider half follows).
+  ```
+  `set_pending_position` should say when to call it: before starting the seeked stream. If it is called after the new stream has started, the target stays shown for up to 10 seconds.
+  ```
+</details>
+
+## Previous run (16:46 UTC, Nov 4)
+
 **Run:** 2026-11-04T16:46:35Z
 
 - **Reviewed this run:** [frontend#3105](https://github.com/music-assistant/frontend/pull/3105) (new head a7a9054: merge of main, PR code unchanged, no findings; now conflicts with main in `en.json`), [frontend#3110](https://github.com/music-assistant/frontend/pull/3110) (stvncode approved b1eea48, then asked for a rebase: conflict in `RadioDetails.vue`) and [server#7371](https://github.com/music-assistant/server/pull/7371) (arturpragacz requested changes). server#7372 and frontend#3109 only got bot comments, so they were not re-reviewed. 127 open PRs checked.
