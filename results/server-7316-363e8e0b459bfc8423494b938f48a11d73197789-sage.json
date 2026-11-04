@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "363e8e0b459bfc8423494b938f48a11d73197789",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections the PR template doesn't have ('Validation and review limits', 'Maintainer-requested revision', 'Second review revision') and reads like a long changelog. It also says the API schema was bumped to 101, but the diff changes it from 102 to 103.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1984,
+      "explanation": "import_audiobook_progress builds a large dynamic SQL statement: a CTE, a per-mapping OR of identity clauses, COALESCE identity carry-over, a CASE expression for completion and a conditional upsert. That is hard to maintain for what amounts to 'write this progress if it is newer'. Read the existing row through the existing playlog helpers, compare, then update or insert. That would be much simpler and easier to review.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/remote_history.py",
+      "line": 55,
+      "explanation": "parse_timestamp accepts many speculative input shapes: datetime objects, epoch seconds, epoch milliseconds and decimal strings. asin_chunks also guards against ASINs longer than 480 characters, and parse_lastposition catches OSError/OverflowError around int(). None of these is shown to occur in Audible's payload, so they add code without a real consumer.",
+      "principle": "Prefer not introducing abstraction or speculative flexibility; keep to the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 91,
+      "explanation": "Every hour the sync fetches Whispersync positions for the account's entire library in throttled batches, and it is always on. Users get no way to opt out of the extra API traffic or the imported Recently Played entries.",
+      "principle": "Prefer gating an expensive/optional provider feature behind a config entry so users can opt out of the extra API/CPU cost.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/__init__.py",
+      "line": 458,
+      "explanation": "The provider resolves the owner itself through source_owner and also calls the webserver auth controller (mass.webserver.auth.get_user). import_audiobook_progress in the music controller already resolves the user and rejects an unknown owner, so the provider duplicates logic the controller owns and reaches into an unrelated controller.",
+      "principle": "Treat providers as isolated units: don't reach into an unrelated controller; coordinate through the owning controller's API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    }
+  ]
+}
