@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c39f1f60521a593d32ccb62cbebb94ef838ccaa9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/ItemsListing.vue",
+      "line": null,
+      "explanation": "The PR adds the playlist reordering feature. It also changes how every `refresh-on-parent-update` listing reloads when its parent updates, which affects the album and podcast episode pages, and it reworks how removing tracks from a playlist behaves. The listing collapse/scroll fix and the new `reloadLoadedItems` path stand on their own and should be a separate PR so they can be reviewed and merged on their own.",
+      "principle": "MUST keep PRs small and single-purpose: one functional change per PR. Move unrelated fixes or refactors into their own PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 94,
+      "explanation": "The frontend adds its own module-level reactive maps (`outsideEdits`, `pendingEdits`, `sentEdits`) and a background-task watcher to hold back other moves and removals of a playlist. Only this client respects that lock, so the mobile app, Home Assistant and other API clients can still edit the same playlist at the same time. The server is the place to serialize position-based playlist edits; a test here already mentions the server turning away a concurrent edit.",
+      "principle": "MUST implement behavior that all API clients need in the server, not the frontend; frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": null,
+      "explanation": "Drag-to-reorder has grown into about 400 lines of concurrency logic: generation counters, a `settle` re-read loop, three sync-flush watchers, task-list polling on reconnect, and row re-mapping for duplicate tracks after a failed move. That is far more machinery than the feature needs and will be hard to maintain. Saving the move and then simply reloading the list would cover most of it.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 32,
+      "explanation": "Many of the new comments and docstrings describe internals step by step instead of what a caller needs. Examples are the `untilTaskEnds` docstring, the multi-line comments on `settle`, the watchers and `reloadLoadedItems`, and the comment on `reorderDisabled` in `TrackTableRow.vue`. They should be cut down to short notes on the reasoning.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise. Docstrings should tell the caller what the method does.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/ItemsListing.vue",
+      "line": null,
+      "explanation": "The parent-update watcher now sends every `refresh-on-parent-update` listing, including album and podcast pages, through `refreshTrackRows` from the playlist reorder composable. That ties generic listing refresh to playlist-specific code. The listing should call `reloadLoadedItems` directly and leave the playlist composable to deal only with playlists.",
+      "principle": "MUST extract shared or heavy logic into composables under `src/composables/` so components stay focused on rendering.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": null,
+      "explanation": "The description lists `api.getTask` and a `movePlaylistItems` eventbus event among the new pieces, but the diff contains neither. It only adds an options argument to `getTasks` and reuses `clearSelection`. The long description should be trimmed and made to match what actually changed.",
+      "principle": "MUST keep the PR description short, specific and in your own words, covering what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
