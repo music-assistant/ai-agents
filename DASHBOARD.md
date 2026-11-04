@@ -2,6 +2,126 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T21:45:03Z
+
+- **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head f4e2c39), [server#7373](https://github.com/music-assistant/server/pull/7373) (new head 4192ba3), [server#7316](https://github.com/music-assistant/server/pull/7316) (new head 363e8e0), [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) (new) and [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head 7866190, already covered by a Bot-MArley review from 21:23; verdict redone only). frontend#3113 only had bot activity. 137 open PRs checked.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 unchanged.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7377](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5776397818) (4 problems), [server#7316](https://github.com/music-assistant/server/pull/7316#pullrequestreview-5776398842) (3 problems), [frontend#3114](https://github.com/music-assistant/frontend/pull/3114#pullrequestreview-5776399393) (4 problems).
+- **Reporter replies / 7-day reminders:** no new replies (server#7363 / support#6977 already flagged).
+- **Schema collisions:** unchanged: `API_SCHEMA_VERSION` 103 is set by server#7359, server#7375 and now also server#7316 (maintainers only).
+- **Questions for a maintainer:** (1) server#7316: fmunkes' request to drop the core changes is still unanswered by the author; the PR also changes Recently Played for every user. (2) frontend#3114 needs server#7374 first (lockstep); does the previous stable server break on `discover://` links so that `MIN_SERVER_SCHEMA_VERSION` must be raised? Unproven. Earlier questions unchanged (frontend#3089 combobox build vs backlog#371).
+- **Failures / notes:** **server#7373: the review was prepared but not posted.** The `Post review` workflow skipped it because the head already has Bot-MArley review entries (the responder's thread replies at 21:47), and a repeat needs `allow_repeat`, which this run isn't told to use. A maintainer may dispatch it with `allow_repeat=true`, or post the points in the section below. No muted PRs. GPT and Sage results came back ok for all five PRs.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | almost ready | waiting for author | earlier critical fixed; 4 problems posted; `behind dev`; merges cleanly; GPT ok, Sage ok |
+| [server#7373 Move the AI playlist artwork onto the shared task and throttle helpers](https://github.com/music-assistant/server/pull/7373) | XL | almost ready | waiting for author | 3 problems found, **not posted** (see run summary); `behind dev`; GPT ok, Sage ok |
+| [server#7316 Import Audible app activity into Recently Played](https://github.com/music-assistant/server/pull/7316) | XL | not ready yet | waiting for author | `open maintainer point` (fmunkes: no core changes); `schema collision with #7359, #7375` (API 103); 3 problems posted; `behind dev`; GPT ok, Sage ok |
+| [frontend#3114 Open a Discover section in full by clicking its title](https://github.com/music-assistant/frontend/pull/3114) | M | almost ready | waiting for author | new, first-time contributor; needs server#7374; 4 problems posted; GPT ok, Sage ok |
+| [frontend#3089 Add a combobox component and use it in the link alias dialog](https://github.com/music-assistant/frontend/pull/3089) | L | almost ready | needs maintainer attention | head 7866190: GPT critical (free text + multiple on blur) rejected, no caller uses that combination; open: Bot-MArley thread on LinkAliasDialog.vue:128 (field wiped on edit), 3 open Copilot threads; `spec 5/6` unchanged |
+
+<details><summary>server#7377 Apple Music live radio (XL, almost ready, waiting for author)</summary>
+
+Adds live Apple Music radio stations: the HLS segments are fetched and decrypted in memory with a license for the user's own account, nothing is written to disk, license calls are throttled and `max_concurrent_streams`/readrate guards are kept. No shared code or schema constants change (API 102, DB 71).
+
+- **Human reviews:** none (github-actions critical-gate notice only). Earlier bot critical (URL in error text) fixed in f4e2c39.
+- **Posted:** https://github.com/music-assistant/server/pull/7377#pullrequestreview-5776397818 (URL host/path in diagnostics, license re-requested each pass after a refusal, missing `aclosing` in `get_audio_stream`, thin tests).
+- **Rejected:** GPT critical (half-target sleep causes underruns): speculative, the sleep follows sending segments to ffmpeg. Sage minor/problem (PR description essay): not posted.
+- **Minor / unproven (dashboard only):** playlist polled at target/2 on every pass (about twice Apple's rate; sleep `target` after the playlist advanced); `x-apple-renewal: true` is sent on first licenses too (ask the author); parse/decrypt errors (`UnsupportedEncryptionError` is a `ValueError`, `struct.error`) escape the restart logic; `_get_asset` refetches the station uncached; stale comment in recommendations.py:133 and `PARSED_ITEM_CACHE_CHECKSUM` not bumped; `_stream_segments` ~100 lines with `noqa: PLR0915`; private module functions sit above the class; Sage: use `stream_metadata_update_callback` instead of a hand-rolled timer, monitor class is larger than needed.
+
+Suggested fix for the main problems:
+```diff
+-        async for chunk in self.live_radio_manager.get_audio_stream(streamdetails):
+-            yield chunk
++        async with aclosing(self.live_radio_manager.get_audio_stream(streamdetails)) as stream:
++            async for chunk in stream:
++                yield chunk
+```
+```diff
+-        except (ClientError, TimeoutError, MusicAssistantError) as err:
++        except (ClientError, TimeoutError) as err:
+```
+Prompt for a new Claude Code session:
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it.
+Repo music-assistant/server, PR #7377 (Apple Music live radio), check out its branch locally. Fix: (1) drop `substream` and the `url=` field of the "assets" event from the diagnostics in providers/apple_music/live_radio.py and helpers/live_monitor.py, record the mirror index instead and add a test that the diagnostics contain no station host; (2) in `_prepare_next_key` catch only (ClientError, TimeoutError) so a refused next key is not requested again every pass; (3) wrap the manager stream in `aclosing` in `AppleMusicProvider.get_audio_stream`; (4) add tests for `_get_stream_details`/`_get_asset`, uncached `get_stations`, `get_audio_stream` closing the inner generator, `_fetch_segment` retries and the `_load_key` success path. Test with `pytest tests/providers/apple_music` and `pre-commit run --all-files`.
+```
+</details>
+
+<details><summary>server#7373 AI playlist artwork on shared helpers (XL, almost ready, waiting for author, review NOT posted)</summary>
+
+Moves the AI playlist artwork generation onto `run_background_task` with a `Throttler` per kind, and adds per-engine cooldowns (`EngineThrottlers`) to the HA and OpenAI-compatible engines. The earlier threads (hung engine, task per playlist) were answered in 4192ba3 and the responder replied they are resolved. No schema constants change.
+
+- **Human reviews:** author ryanmac8 only; both earlier bot points addressed.
+- **Not posted** (workflow skipped it, see run summary). Ready-to-post text:
+```
+1. [PROBLEM] `_working` (ai.py:809-812) is only reset in `_work`'s `finally`. If the queued "Generate AI playlist artwork" task is cancelled while still pending, the handler never runs, `_working` stays True and no artwork is generated until the provider reloads. `run_background_task` already returns the existing task while it is pending or running, so the flag can go.
+2. [PROBLEM] The 15 minute outage cooldown now sits in the shared engines (plugin_engines.py:96), so one timed-out or 5xx artwork request also turns away AI Radio, Music Quiz and smart-playlist requests on that engine for 15 minutes. HA `ai_query` now raises `ProviderUnavailableError` for connection errors, so the `NotConnected` branch in ai_radio/runtime.py:942 no longer matches. Scope the cooldown to the artwork caller or arm it only after repeated failures, and update that branch.
+3. [PROBLEM] Tests: the text-engine timeout paths (`_write_description`, `_concept`) have no test, the description variant of `test_unloading_stops_a_preview_before_the_text_engine` was dropped, and the `_store_slots` ordering and eager-start guard tests were removed without replacement.
+```
+- **GPT:** critical `_working` after cancel: confirmed as problem. Critical (hass `_fetch_image` connection errors don't become `ProviderUnavailableError`): rejected as critical, the generation had already succeeded and the next call converts the error; kept as minor. Minor docstrings: kept.
+- **Sage:** both problems confirmed (cooldown shared with all consumers; base `engine_cooldown` default 0 means a future engine plugin gets none).
+- **Minor:** `Throttler.available(LOW)` ignores the LOW pacer; `ENGINE_RATE_LIMIT/PERIOD` and the two engine overrides are duplicated between hass and openai_compatible; `ai_generate_image` body re-indented more than needed; `_generate` retries at `min` instead of `max` of the waits and logs one line per playlist per hour; three copies of the timeout/`note_engine_outage` block; new private methods with `:param` lists.
+
+Suggested fix:
+```diff
+     def _start(self) -> None:
+         """Start a generation pass, unless one is queued or running."""
+-        if self._working or not self._pending:
++        if not self._pending:
+             return
+-        # set before it is queued, as a task the queue starts at once can queue more work
+-        self._working = True
+         self.mass.tasks.run_background_task(
+```
+Prompt for a new Claude Code session:
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it.
+Repo music-assistant/server, PR #7373. Fix: remove the `_working` flag (and the `finally` in `_work`) in providers/playlist_metadata/ai.py since `run_background_task` already de-duplicates a pending/running task; scope the 15 minute outage cooldown in helpers/plugin_engines.py so it does not lock out AI Radio, Music Quiz and smart playlists (or require repeated failures); update the `NotConnected` branch in providers/ai_radio/runtime.py to the new `ProviderUnavailableError`; add tests for the text-engine timeout paths. Test with `pytest tests/providers/playlist_metadata tests/helpers tests/providers/hass` and `pre-commit run --all-files`.
+```
+</details>
+
+<details><summary>server#7316 Audible app activity into Recently Played (XL, not ready yet, waiting for author)</summary>
+
+Hourly import of Audible's Whispersync positions into `media_progress` through a new core `import_audiobook_progress`, plus an `include_in_progress_audiobooks` flag on `recently_played_items` used by the Recently Played row. `API_SCHEMA_VERSION` 102 → 103, no DB changes.
+
+- **Human reviews:** fmunkes (maintainer, 2026-10-31) asked that a provider PR not change core and use `mark_item_played(..., user_initiated=False, provider_instance_id=...)` only for books whose position changed: **open, waiting on the author** (the author's Nov 4 comment only says rebased/green). Not repeated in the posted review.
+- **Posted:** https://github.com/music-assistant/server/pull/7316#pullrequestreview-5776398842 (Recently Played row changes for everyone, API batches keep firing while Audible fails, tests tied to the real clock vs the 180 day cutoff).
+- **Minor / dashboard only:** SQL in `import_audiobook_progress` is far more complex than needed and duplicates `mark_item_played`/`_upsert_playlog` (it writes no play_history row); `asin_chunks` batches by character length for fixed 10-char ASINs and `parse_timestamp` accepts speculative shapes; no config entry to turn the hourly poll off; PR description says API 101 but the diff goes 102 → 103; private-method docstrings too long; `60` magic number (3 copies); `OSError` can't occur around `int()`.
+- **Schema:** API 103 collides with server#7359 and server#7375 (maintainers only); it would revert to 102 if the flag is dropped.
+</details>
+
+<details><summary>frontend#3114 Discover titles open the full row (M, almost ready, waiting for author)</summary>
+
+Makes Discover row titles RouterLinks (with a chevron) to `browse?path=discover://…` and teaches BrowseView the `discover://` scheme and the folder name for breadcrumbs. Needs server#7374 (open); do not merge before it. No schema constant changes.
+
+- **Human reviews:** none.
+- **Posted:** https://github.com/music-assistant/frontend/pull/3114#pullrequestreview-5776399393 (before screenshots and AI policy box, scoped CSS instead of Tailwind and duplicated, BrowseView change not limited to Discover and untested, slash ids).
+- **Minor:** `.ed-shelf__title` `overflow: hidden` clips the focus outline; chevrons lack `aria-hidden`; `rowBrowse.ts` lives in `components/discover/utils` (existing precedent); HomeWidgetRows.vue is already 1330 lines; the Top picks hero is not linked although the PR says every title.
+- **Sage minor, ready to post if wanted:** `// The Browse page listing all items of a Discover row.` in rowBrowse.ts:14 only repeats the name.
+
+Prompt for a new Claude Code session:
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it.
+Repo music-assistant/frontend, PR #3114. Replace the scoped title-link CSS in src/components/discover/EditorialShelf.vue and src/components/HomeWidgetRows.vue with Tailwind utilities in one shared title-link component; move the BrowseView breadcrumb logic into a tested helper in src/helpers/ limited to discover:// paths and treat everything after the provider as one row id; add before screenshots. Check with `pnpm exec vue-tsc --noEmit`, `pnpm lint:check`, `pnpm test:run`.
+```
+</details>
+
+<details><summary>frontend#3089 delta on head 7866190 (almost ready, needs maintainer attention)</summary>
+
+Commit 7866190 follows Copilot's last review; none of its three new threads were touched. No new post: Bot-MArley's 21:23 review on this head stands.
+
+- GPT critical (free text with `multiple` loses text on blur): rejected, no caller combines them.
+- Sage: test sleeps 450 ms instead of `vi.waitFor` (minor), `rankedAliases` comment inaccurate (minor), extra ranking is beyond the issue (minor, kept), AI policy checkbox unticked (author is a maintainer, not posted).
+- Open: Bot-MArley's LinkAliasDialog.vue:128 thread (field wiped on edit), Copilot's escape-then-blur, stale-response and double-toast threads (the double toast is a real problem the earlier review didn't carry: pass `suppressGlobalError`), plus the maintainer decision on reka Combobox vs Popover+Command.
+</details>
+
+## Previous run (20:44 UTC, Nov 4)
+
+
 **Run:** 2026-11-04T20:44:45Z
 
 - **Reviewed this run:** [frontend#3113](https://github.com/music-assistant/frontend/pull/3113) (new, M) and [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head f9bb509). The other changed PRs (frontend#3112, models#456) only had Bot-MArley's own review since the last run; server#7377, server#7376 and frontend#3015 are drafts.
