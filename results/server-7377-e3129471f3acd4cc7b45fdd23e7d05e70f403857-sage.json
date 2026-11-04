@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e3129471f3acd4cc7b45fdd23e7d05e70f403857",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 598,
+      "explanation": "`_get_license` repeats the Widevine `Device`/`Cdm` setup and license POST that already exist in `AppleMusicStreamingManager._get_decryption_key`/`_get_license`. To do this, it reads that manager's private `_decrypt_client_id`, `_decrypt_private_key` and `_decryption_headers`. Move the shared CDM and license code into one helper that both the song path and the live path call.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 241,
+      "explanation": "`get_stations` calls the Apple catalog API every time the Radio Stations folder is browsed, with no cache. The live station list rarely changes, so it should use `@use_cache` with a TTL, like the provider's other station lookups.",
+      "principle": "MUST route external-API lookups through MA's cache (mass.cache / @use_cache) with a per-method TTL.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
+      "line": 44,
+      "explanation": "The live stream comes with a whole diagnostics system: about 18 per-session fields, an event ring buffer, heartbeat events and slow-consumer/slow-fetch tracking spread through the segment loop. That is a lot of code to maintain for one feature. Normal logging plus a few key counters would probably be enough.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections that are not in the PR template ('One difference to the song path', 'What it does', 'Testing', 'Known limits') and reads as a long essay. It should be a short summary of what changed, using the template as-is.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
