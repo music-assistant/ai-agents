@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "60d4230cf166434a637b155b84f894d34af4bf7a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useAudiobookDetails.ts",
+      "line": 43,
+      "explanation": "The composable calls `getAudiobook` again after every `MEDIA_ITEM_UPDATED` event and then reapplies progress from its own cache. It does this because the event payload carries another user's `fully_played` and `resume_position_ms`, as the view tests show. That makes the bundled frontend hide a server problem: the server should scope personal progress in that event to the user, so every API client gets correct data without an extra request per update.",
+      "principle": "MUST implement behavior that all API clients need in the server, not the frontend; frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useAudiobookDetails.ts",
+      "line": 20,
+      "explanation": "The PR is described as moving the page to the shared hero, but it also adds a live progress-sync layer. That layer has its own `PLAYLOG_UPDATED` subscription, three request/revision counters (`loadRequest`, `refreshRequest`, `playlogRevision`) and a cached `playState` overlay. That is a lot of hand-rolled state for showing a progress bar, and it is hard to maintain; it should be simplified or moved to its own PR.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable. Keep PRs small and single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
