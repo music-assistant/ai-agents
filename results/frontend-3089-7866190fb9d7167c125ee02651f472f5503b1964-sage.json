@@ -6,10 +6,34 @@
     {
       "severity": "minor",
       "file": "tests/components/genre/GenreDialogs.test.ts",
-      "line": 192,
-      "explanation": "The `searchAliases` helper waits a fixed 450 ms with a real `setTimeout` to get past the dialog's search delay. Every search in these tests pays that real wait, and the test can break if the delay or the machine's speed changes. Waiting for the expected result with `vi.waitFor`, as the rest of the suite does, would avoid both problems.",
-      "principle": "Prior project decision: in frontend tests, don't use fixed sleeps. Use `vi.waitFor`, which the rest of the suite already uses for async UI settling, rather than fake timers.",
+      "line": 191,
+      "explanation": "`searchAliases` waits on a fixed 450 ms `setTimeout` to get past the search throttle. Each search in these tests costs real time, and the test depends on the throttle value. The project waits on the expected DOM state with `vi.waitFor` instead of sleeping.",
+      "principle": "Prior project decision: in frontend tests, drop fixed sleeps and wait for the expected state with `vi.waitFor`, as the rest of the suite does.",
       "citation_url": "https://github.com/music-assistant/frontend/pull/2419#discussion_r3762233337"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/genre.ts",
+      "line": 59,
+      "explanation": "The comment above `rankedAliases` says a genre whose name doesn't match offers only its matching aliases. The code also offers every alias of a genre when none of its aliases match, so the summary misstates what callers get. The inner comment then has to correct it.",
+      "principle": "Docstrings tell the caller what the function does, accurately and concisely. Comments describe current behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/genre.ts",
+      "line": 62,
+      "explanation": "The issue asks for a combobox tried in one caller. This PR also adds new ranking for alias search: a 4-tier rank, accent and punctuation folding, and offering all aliases of a genre when none match. That is extra behaviour and complexity on top of the component and the `summary: false` fix.",
+      "principle": "Keep PRs small and single-purpose, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR template's AI Policy checkbox is left unticked. The other checklist items are ticked, so it's unclear whether AI assistance was used and disclosed as the policy requires.",
+      "principle": "A human who understands the change must be in the loop, and AI-assisted contributions must comply with and disclose under the AI Policy.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
     }
   ]
 }
