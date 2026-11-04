@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "83fcc37c7922bf11b36559c885ec7d17edef6db3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useItemsListing.ts",
+      "line": 103,
+      "explanation": "The filter that hid Random was removed for every paged listing, but only the library and genre views send `randomSeed`. Other paged listings, such as album tracks, playlist tracks and the artist listings, now offer Random without a seed, so each page is reshuffled and infinite scroll can repeat or skip items.",
+      "principle": "MUST give listing/pagination queries a deterministic sort so limit/offset paging is stable",
+      "citation_url": "https://github.com/music-assistant/server/pull/4806#discussion_r3634349239"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 217,
+      "explanation": "Each release shelf already fetches its full list (`limit: 0`) with the same album-type filter, so the list length is the count. The extra `artist_albums_count` request for each shelf adds round trips without adding information.",
+      "principle": "MUST avoid needless background work (no redundant per-row fetch fan-out)",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+    },
+    {
+      "severity": "problem",
+      "file": null,
+      "line": null,
+      "explanation": "The PR combines three changes: listing counts on the shelves, seeded random sorting across all library and genre listings, and a rewrite of how the top-tracks row falls back to artist tracks. These should be separate PRs.",
+      "principle": "MUST keep PRs small and single-purpose — one functional change per PR",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 294,
+      "explanation": "The new loaders add a `disposed` flag, repeated `mappingsIdentity` checks and fallback calls inside the loader. `useRowRequests` already drops stale results by key and identity, so most of this duplicates existing logic and makes the row loading hard to follow.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 50,
+      "explanation": "The comment still says two rows fed by the same source share one request. Albums and singles now use separate caches and requests, and the matching test was changed to expect two calls.",
+      "principle": "Comments must describe the current behavior of the code",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": 550,
+      "explanation": "The conditional spread `...(random_seed === undefined ? {} : { random_seed })` does nothing extra, because undefined keys are dropped when the message is serialized. Every other optional parameter in these wrappers is passed directly, so `random_seed` should be too.",
+      "principle": "Prefer the simplest solution that works",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
