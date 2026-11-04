@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "88833449a4b825ad12341536c9ea91168150d655",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/constants.py",
+      "line": 64,
+      "explanation": "This PR says a row can be opened 'in full', but library rows now stop at a fixed 500 items. Rows such as never-played tracks, recently added tracks or random albums can easily exceed that in a real library. The browse paging slices this capped list, so items past 500 can never be reached.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/recommendations/controller.py",
+      "line": 170,
+      "explanation": "The `if limit is None` branch calls the library provider twice, once with and once without `limit`/`random_seed`, only to keep the provider's default of 10. Always passing `limit` and `random_seed` with matching defaults would remove the duplicate call path.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/recommendations/controller.py",
+      "line": 138,
+      "explanation": "The new private helpers `_get_row_items` and `_row_seed` have multi-line docstrings with full `:param:` lists. Private-method docstrings should be a single line.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings should not be longer than one line or carry parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
