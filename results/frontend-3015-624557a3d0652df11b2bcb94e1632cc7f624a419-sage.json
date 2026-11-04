@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "624557a3d0652df11b2bcb94e1632cc7f624a419",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useItemsListing.ts",
+      "line": 103,
+      "explanation": "Random and Random (least played first) are no longer filtered from paged listings. However, only the library and genre loaders pass `randomSeed`. Other paged listings such as ArtistListing's album, singles, appears-on and discography pages, and other `loadPagedData` views, still page without a seed, so infinite scroll reshuffles on each page and repeats or skips items.",
+      "principle": "Random stays hidden on paged views until the listing can page a random order stably; show it only where a seed is sent with every page.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2985#issuecomment-6167077983"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/artist/artistData.ts",
+      "line": 226,
+      "explanation": "`loadArtistAppearsOnCount` and `loadArtistDiscographyCount` return a hard-coded 0 for non-library artists. The page can then show \"View all (0)\" or \"0 · appears on\" even when the shelf has items, instead of leaving the count undefined or hiding it.",
+      "principle": "MUST NOT add a silent fallback default that masks missing data or a broken server contract.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 254,
+      "explanation": "The album and singles shelves request every release (`limit: 0`), now in two separate requests, only to sort them in the browser, take 50 and count them. The other shelves in this PR use server-side limits and new count endpoints, so these two do much more work than needed for large discographies.",
+      "principle": "MUST avoid needless background work; behaviour like counting and limiting listings belongs on the server, not in the frontend.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 275,
+      "explanation": "The PR also changes when all artist tracks are loaded: the fallback now runs only when top tracks are empty or fail, with new stale-request and dispose guards. It also refactors `artistListingSource`. Neither change is in the PR's stated scope of listing counts and seeded random sorting.",
+      "principle": "MUST keep PRs small and single-purpose — one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 244,
+      "explanation": "The new `disposed` flag, `mappingsIdentity` re-checks and `requestIsCurrent` closures in `fetchReleases` and `fetchTopTracks` repeat the stale-request check that `useRowRequests` already does. This makes the composable harder to follow.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
