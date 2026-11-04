@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d6a09af0d08392db770dbdf4b97d1d230800fdfc",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 982,
+      "explanation": "Before this change, `_pause_if_unreachable` paused any image or text engine after an outage. Now the pause only works when the engine's plugin overrides `engine_cooldown`, and the base `PluginProvider.engine_cooldown` returns 0. So any engine plugin that doesn't use `EngineThrottlers` is retried on every queued playlist, paying for a request or timeout each time. The rewritten test (`test_a_rate_limited_concept_pauses_the_text_engine` → `..._falls_back_to_the_default_concept`) dropped the assertion that the next cover waits, which hides this regression in a PR labelled as a refactor with no behaviour change.",
+      "principle": "A refactor must not slip in behaviour changes; any intended change has to be kept apart from the refactor and stated in the PR description.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5017#discussion_r3650760387"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/plugin_engines.py",
+      "line": 33,
+      "explanation": "`ENGINE_OUTAGE_COOLDOWN` is 5 minutes, replacing the playlist provider's 15-minute `ENGINE_RETRY_SECONDS`. An unreachable engine is now tried three times as often. The description doesn't mention this and says the behaviour stays the same.",
+      "principle": "A behaviour change in a refactor must be intended and stated in the PR description.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2606#discussion_r3843738429"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/openai_compatible/constants.py",
+      "line": 43,
+      "explanation": "The same 60-requests-per-60-seconds flood guard (`ENGINE_RATE_LIMIT` and `ENGINE_RATE_PERIOD`) is defined in both the Home Assistant and OpenAI Compatible providers. It could be a default in the shared `EngineThrottlers` helper instead of a copy in each plugin.",
+      "principle": "Prefer reusing existing shared helpers, and move duplicated logic into a helper module instead of repeating it in each provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
