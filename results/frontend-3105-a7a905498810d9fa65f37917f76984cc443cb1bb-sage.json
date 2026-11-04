@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a7a905498810d9fa65f37917f76984cc443cb1bb",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useAudiobookDetails.ts",
+      "line": 42,
+      "explanation": "The PR says it only moves the page to the shared layout, but it also adds new live-progress behavior. That includes a PLAYLOG_UPDATED subscription, three request/revision counters, cached `playState`, and a second `getAudiobook` call after every metadata event. That is a separate feature and much more machinery than a layout move needs, so it should be simplified or moved to its own PR.",
+      "principle": "Keep PRs small and single-purpose, and prefer the simplest solution that works over an overly complex solution for a simple problem.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useAudiobookDetails.ts",
+      "line": 92,
+      "explanation": "`refreshProgress` refetches the audiobook after every MEDIA_ITEM_UPDATED and puts back cached per-user progress. This works around metadata events carrying another user's `fully_played`/`resume_position_ms`, and every other API client would have the same problem. The fix belongs on the server, either by not putting personal state in shared events or by sending per-user values.",
+      "principle": "Implement behavior that all API clients need in the server, not the frontend; frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/views/AudiobookDetails.test.ts",
+      "line": 205,
+      "explanation": "The view tests repeat most of the composable tests in `useAudiobookDetails.test.ts`: stale responses, provider-only reloads, playlog filtering, early progress, favorites and metadata-event progress. The view tests only need to cover rows, the editor, and wiring the composable into the page.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
