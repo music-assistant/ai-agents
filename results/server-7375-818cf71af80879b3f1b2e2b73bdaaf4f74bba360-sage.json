@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "818cf71af80879b3f1b2e2b73bdaaf4f74bba360",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/statistics/base.py",
+      "line": 41,
+      "explanation": "`_get_statistics_user_ids` adds its own per-method rule for acting as other users: it checks `Scope.USERS_IMPERSONATE` and raises `InsufficientPermissions` itself, and every statistics command now has to call it. The project already handles impersonation centrally in API command dispatch (`allow_impersonation`). This check should be built on that mechanism, or the dispatcher should be extended to accept several users. Otherwise the statistics commands follow different authorization rules from every other command that supports impersonation.",
+      "principle": "Prior project decision: handle impersonation once, centrally, in API command dispatch instead of in per-method wrappers or arguments. Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4592#issuecomment-4894117854"
+    }
+  ]
+}
