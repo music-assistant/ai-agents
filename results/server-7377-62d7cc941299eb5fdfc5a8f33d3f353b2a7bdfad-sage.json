@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "62d7cc941299eb5fdfc5a8f33d3f353b2a7bdfad",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 654,
+      "explanation": "`_get_license` copies the Widevine `Device`/`Cdm` setup, challenge and content-key code from `AppleMusicStreamingManager._get_decryption_key`. It also reads that manager's private members (`_decrypt_client_id`, `_decrypt_private_key`, `_decryption_headers`). Put the CDM and license handling in one shared helper that both the song path and the live path call.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 566,
+      "explanation": "The provider schedules its own `call_later` timer, sets `stream_metadata` directly and calls `mass.player_queues.signal_update` itself. StreamDetails already has `stream_metadata_update_callback` and `stream_metadata_update_interval` for this, so the queue controller can keep control of when it updates.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/helpers/live_decrypt.py",
+      "line": 16,
+      "explanation": "`UnsupportedEncryptionError` subclasses the built-in `ValueError`. It is raised from `_load_key` and the segment loop, and `get_audio_stream` re-raises it unchanged, so playback fails with a plain `ValueError` instead of an MA error like `UnplayableMediaError`.",
+      "principle": "MUST raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 89,
+      "explanation": "The PR adds its own HLS master and media playlist parsers. The song path in the same provider already uses `helpers.playlists.fetch_playlist`. Reuse or extend that shared helper (substream selection, EXT-X-KEY, EXT-X-MAP) instead of keeping a second parser here.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
+      "line": null,
+      "explanation": "A separate diagnostics subsystem (session counters, a 100-event ring buffer, heartbeats, consumer-wait and behind-live tracking) is a lot of extra code for adding a stream type. Keep the logging and diagnostics to what is needed so the provider stays simple to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections the PR template does not have ('One difference to the song path', 'What it does', 'Testing', 'Known limits') and is far longer than a short summary of what changed.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
