@@ -2,16 +2,16 @@
 
 ## Run summary
 
-**Run:** 2026-11-04T15:45:34Z
+**Run:** 2026-11-04T16:46:35Z
 
-- **Reviewed this run:** frontend#3110, frontend#3109 and server#7372 (all new), and [frontend#3086](https://github.com/music-assistant/frontend/pull/3086) (new head 88c05fb: the radio-only favorite handling is gone, no findings; stvncode's open point is answered but he hasn't confirmed). 127 open PRs checked; frontend#3111 is a new draft (not reviewed).
-- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3109, frontend#3110, server#7372 (all ready to merge), frontend#3086 (open point from stvncode, answered by the author). No new 🔴; existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004, frontend#3015.
-- **Auto-approved this run:** none. server#7372 is by a MEMBER outside the Team list, so it falls outside the auto-approval rule. server#7341 (approved earlier) still needs a maintainer to queue it.
-- **Feedback posted this run:** summary-only reviews on [frontend#3110](https://github.com/music-assistant/frontend/pull/3110#pullrequestreview-5771370673), [frontend#3109](https://github.com/music-assistant/frontend/pull/3109#pullrequestreview-5771370179), [server#7372](https://github.com/music-assistant/server/pull/7372#pullrequestreview-5771371770) and [frontend#3086](https://github.com/music-assistant/frontend/pull/3086#pullrequestreview-5771402720); no requested changes on any.
-- **Reporter replies / 7-day reminders:** no new replies on team PRs' support issues (support#6739, #6832, #6977 unchanged). Earlier reminders unchanged (support#6816, support#6847; server#7152's reporter can't test yet).
-- **Schema collisions:** none. server#7372 changes no schema constant.
-- **Questions for a maintainer:** unchanged from the previous run (frontend#3089 combobox build vs backlog#371, client#334 statistics API, frontend#3033 screenshot waiver). New: frontend#3110's description still has one screenshot and a "before and after to follow" note.
-- **Failures / notes:** none. No muted PRs. frontend#3106 was merged and drops off the dashboard. frontend#3086's head moved during the run (8317815 to 88c05fb); it was reviewed on the new head. GPT and Sage both returned ok on every reviewed head.
+- **Reviewed this run:** [frontend#3105](https://github.com/music-assistant/frontend/pull/3105) (new head a7a9054: merge of main, PR code unchanged, no findings; now conflicts with main in `en.json`), [frontend#3110](https://github.com/music-assistant/frontend/pull/3110) (stvncode approved b1eea48, then asked for a rebase: conflict in `RadioDetails.vue`) and [server#7371](https://github.com/music-assistant/server/pull/7371) (arturpragacz requested changes). server#7372 and frontend#3109 only got bot comments, so they were not re-reviewed. 127 open PRs checked.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. frontend#3105, frontend#3110 and server#7371 are now **waiting for author**. Existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004, frontend#3015.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [frontend#3105](https://github.com/music-assistant/frontend/pull/3105#pullrequestreview-5772252748) (asks to resolve the one-line en.json conflict). Nothing new on frontend#3110 and server#7371 (head unchanged, the maintainers' points are on the PRs).
+- **Reporter replies / 7-day reminders:** no new replies (server#7363 / support#6977 reporter reply already known). Earlier reminders unchanged.
+- **Schema collisions:** none.
+- **Questions for a maintainer:** unchanged (frontend#3089 combobox build vs backlog#371, client#334 statistics API, frontend#3033 screenshot waiver, frontend#3110 screenshots). New: frontend#3105's open Copilot thread (playlog events while the page loads) was deferred by the author to a shared follow-up with podcast episodes; maintainer to confirm that is fine.
+- **Failures / notes:** none. No muted PRs. GPT and Sage returned ok on frontend#3105's new head (Sage's two KISS/server-side problems rejected again: same code as the head already reviewed, the extra progress logic answers an earlier review point).
 
 ### Updated this run (supersedes the same PRs in the matrix and sections below)
 
@@ -19,9 +19,9 @@
 |---|---|---|---|---|
 | [frontend#3086 Update radio details with shared hero and configurable rows](https://github.com/music-assistant/frontend/pull/3086) | L | almost ready | needs maintainer attention | new head 88c05fb (drops the radio-only favorite handling); no findings; open point from stvncode answered by the author, he hasn't come back; `spec 7/7`; `behind main`; CI green; GPT ok, Sage ok |
 | [frontend#3109 Add a play button to the track rows of detail pages](https://github.com/music-assistant/frontend/pull/3109) | L | ready to merge | needs maintainer attention | new; `spec 3/3`; `behind main`; CI green; review posted; GPT ok, Sage ok (2 minors) |
-| [frontend#3110 Use the library sort and filter controls on album, playlist, podcast and radio pages](https://github.com/music-assistant/frontend/pull/3110) | M | ready to merge | needs maintainer attention | new; `behind main`; CI green; review posted; GPT ok, Sage ok |
+| [frontend#3110 Use the library sort and filter controls on album, playlist, podcast and radio pages](https://github.com/music-assistant/frontend/pull/3110) | M | almost ready | waiting for author | `maintainer approved` (stvncode, b1eea48) but `merge conflict` in `RadioDetails.vue`; stvncode asked for a rebase; no findings |
 | [server#7372 Allow smart playlists to exclude favorites](https://github.com/music-assistant/server/pull/7372) | M | ready to merge | needs maintainer attention | new; author is a MEMBER outside the Team list, so no auto-approval; no schema change; CI green (lint, test); review posted; GPT ok (1 rejected), Sage ok (1 minor) |
-| [server#7371 Pair Sendspin players on the Home Assistant host with their local token](https://github.com/music-assistant/server/pull/7371) | L | almost ready | waiting for author | `behind dev`; head 3f8bc2d resolves the posted problem (shared `TokenAutoPairer`); no open problems; real-device test asked 13:52Z, unanswered; GPT ok, Sage ok |
+| [server#7371 Pair Sendspin players on the Home Assistant host with their local token](https://github.com/music-assistant/server/pull/7371) | L | almost ready | waiting for author | `behind dev`; `open maintainer point`: arturpragacz requested changes ([is the option needed?](https://github.com/music-assistant/server/pull/7371#discussion_r4469891123)); real-device test asked, unanswered; GPT ok, Sage ok |
 | [server#7359 Refuse playlist edits whose positions no longer hold the expected tracks](https://github.com/music-assistant/server/pull/7359) | M | almost ready | waiting for author | 1 problem posted (check reads the cache); API_SCHEMA_VERSION 103 intact; merge before frontend#3103 |
 | [frontend#3103 Let the server refuse stale playlist edits and drop the client-side locks](https://github.com/music-assistant/frontend/pull/3103) | XL | almost ready | waiting for author | `spec 5/6`; Copilot's 4 points open, no bot post; merge after server#7359 |
 | [frontend#3089 Add a combobox component and use it in the link alias dialog](https://github.com/music-assistant/frontend/pull/3089) | L | almost ready | needs maintainer attention | `spec 5/6` (build question); all earlier points fixed; no longer behind main; CI green |
@@ -56,6 +56,9 @@ New `RowPlayButton` (hover overlay over the artwork on desktop, inline button on
 
 <details><summary>frontend#3110 Library sort and filter controls on detail lists (M, ready to merge, needs maintainer attention)</summary>
 
+Update 2026-11-04T16:46Z: stvncode [approved b1eea48](https://github.com/music-assistant/frontend/pull/3110#pullrequestreview-5772183961) and asked for a rebase. The merge onto current main conflicts in `src/views/RadioDetails.vue` (#3086 landed). Waiting for the author to rebase, then a maintainer merges.
+
+
 Adds a `showCount` prop to `ItemsListing` and switches `library-toolbar` on for the album, playlist, podcast, podcast-episode, radio-version and similar-track lists, with the count hidden where the banner already shows it. Comments in `ItemsListing.vue` that said "a library page" are reworded. Merges cleanly onto main (behind).
 
 - **Human reviews:** none open. Copilot asked for before/after screenshots; OzGav replied "Added". The body still has a single image and the "before and after to follow" note, so a maintainer may want to check it against the screenshot rule.
@@ -78,6 +81,9 @@ New `exclude_favorites` rule on `SmartPlaylistRules` (default off, boolean-check
 </details>
 
 <details><summary>server#7371 Sendspin local pairing (L, almost ready, waiting for author)</summary>
+
+Update 2026-11-04T16:46Z: arturpragacz [requested changes](https://github.com/music-assistant/server/pull/7371#pullrequestreview-5771482136) on 3f8bc2d and [asked](https://github.com/music-assistant/server/pull/7371#discussion_r4469891123) whether the `local_pairing` option needs to be configurable (matches the minor already on the dashboard). Waiting for the author. No new post from the bot.
+
 
 Update 2026-11-04T14:44:49Z: head 3f8bc2d refactors the duplicated pairing logic into `TokenAutoPairer` (HassAutoPairer and LocalAutoPairer only provide `_get_token`); behavior preserved (callers: only the two pairers). Still waiting on a real-device test confirmation. Minor, not posted: `_get_token` and `_wants_retry` docstrings in `token_auto_pair.py` (lines ~397-411) carry `:param:` lists; private methods get one-line docstrings.
 
@@ -163,6 +169,20 @@ New head 577a74f = a small IME/blur fix plus a merge of main. Every earlier poin
 
 Dependabot rebased onto dev (same two lines in `manifest.json` and `requirements_all.txt`). Both points from the earlier review still stand: all three pytest shards fail in setup (`PyAV mismatch: requirements need 19.0.2, base image 1.7.0 ships 18.1.0`, run 41834763631), so no test ran; aiosendspin's behaviour on PyAV 19 (the `AVRational` change) is unverified. The server itself only imports `av` (`sendspin/playback.py:720`) and uses none of the removed APIs. GPT and Sage: no findings. Nothing new was posted (earlier [review](https://github.com/music-assistant/server/pull/7324#pullrequestreview-5729721598) and recheck replies cover it).
 </details>
+
+
+## Previous run (15:45 UTC, Nov 4)
+
+**Run:** 2026-11-04T15:45:34Z
+
+- **Reviewed this run:** frontend#3110, frontend#3109 and server#7372 (all new), and [frontend#3086](https://github.com/music-assistant/frontend/pull/3086) (new head 88c05fb: the radio-only favorite handling is gone, no findings; stvncode's open point is answered but he hasn't confirmed). 127 open PRs checked; frontend#3111 is a new draft (not reviewed).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3109, frontend#3110, server#7372 (all ready to merge), frontend#3086 (open point from stvncode, answered by the author). No new 🔴; existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004, frontend#3015.
+- **Auto-approved this run:** none. server#7372 is by a MEMBER outside the Team list, so it falls outside the auto-approval rule. server#7341 (approved earlier) still needs a maintainer to queue it.
+- **Feedback posted this run:** summary-only reviews on [frontend#3110](https://github.com/music-assistant/frontend/pull/3110#pullrequestreview-5771370673), [frontend#3109](https://github.com/music-assistant/frontend/pull/3109#pullrequestreview-5771370179), [server#7372](https://github.com/music-assistant/server/pull/7372#pullrequestreview-5771371770) and [frontend#3086](https://github.com/music-assistant/frontend/pull/3086#pullrequestreview-5771402720); no requested changes on any.
+- **Reporter replies / 7-day reminders:** no new replies on team PRs' support issues (support#6739, #6832, #6977 unchanged). Earlier reminders unchanged (support#6816, support#6847; server#7152's reporter can't test yet).
+- **Schema collisions:** none. server#7372 changes no schema constant.
+- **Questions for a maintainer:** unchanged from the previous run (frontend#3089 combobox build vs backlog#371, client#334 statistics API, frontend#3033 screenshot waiver). New: frontend#3110's description still has one screenshot and a "before and after to follow" note.
+- **Failures / notes:** none. No muted PRs. frontend#3106 was merged and drops off the dashboard. frontend#3086's head moved during the run (8317815 to 88c05fb); it was reviewed on the new head. GPT and Sage both returned ok on every reviewed head.
 
 ## Previous run (14:44 UTC, Nov 4)
 
