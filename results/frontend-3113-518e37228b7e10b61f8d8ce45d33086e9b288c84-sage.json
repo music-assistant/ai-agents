@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "518e37228b7e10b61f8d8ce45d33086e9b288c84",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/composables/useItemsListing.ts",
+      "line": 103,
+      "explanation": "The PR removes the random-option filter from all paged listings: playlist tracks, browse, podcast episodes, radio versions, similar tracks and artist/album sub-listings. It only sends `randomSeed` from the library and genre loaders. In the other paged listings, Random now shows up but is requested without a seed, so loading more pages can repeat or skip items.",
+      "principle": "Random sorting stays hidden on paged listings until each listing can page a random order stably. Only show Random where the loader sends the seed, or wire the seed into every paged loader.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2985#issuecomment-6167077983"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": 550,
+      "explanation": "Each command uses `...(random_seed === undefined ? {} : { random_seed })` even though the other optional args are passed directly and `undefined` keys are already dropped when the message is serialized. `LibraryGenres.vue` does the same thing. A plain `random_seed` would behave the same and is simpler.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
