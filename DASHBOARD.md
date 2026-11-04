@@ -2,6 +2,19 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T04:44:55Z
+
+- **Reviewed this run:** none. 124 open PRs checked; no non-draft head changed, no human activity, no new non-draft PR, no edited backlog issue since the last run (03:45Z). The only new item is draft [frontend#3104](https://github.com/music-assistant/frontend/pull/3104) (not reviewed). No PR carries a `review incomplete`, `no GPT review`, `no Sage review` or failed-post record.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 unchanged, longest: aioslimproto#558 (34 days), server#6882 (22 days), aioslimproto#581 (19 days), frontend#3004 (18 days), frontend#3015 (16 days).
+- **Auto-approved this run:** none. server#7341 (approved earlier) is still open and needs a maintainer to queue it. client#340 (auto-approved and merged 03:50Z) is no longer open.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** no new replies on linked support issues. Earlier reminders unchanged (support#6816, support#6847).
+- **Schema collisions:** none.
+- **Questions for a maintainer:** none.
+- **Failures / notes:** none. No muted PRs.
+
+## Previous run (03:45 UTC)
+
 **Run:** 2026-11-04T03:45:27Z
 
 - **Reviewed this run:** [client#340](https://github.com/music-assistant/client/pull/340) (new, bot bump of `music_assistant_models` 1.1.233 to 1.1.234). Nothing else changed: 123 open PRs checked; no non-draft head changed, no human activity (the 02:52Z update on frontend#3038 was a Copilot review), no edited backlog issue. No PR carries a `review incomplete`, `no GPT review`, `no Sage review` or failed-post record.
