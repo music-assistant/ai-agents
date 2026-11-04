@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d0d0a32b905bcc4e692b265b179d3107d9d26fed",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/AudiobookDetails.vue",
+      "line": 103,
+      "explanation": "The view now contains a lot of state logic beyond rendering: a PLAYLOG_UPDATED subscription with user, URI and media-type filtering, a non-reactive `playState` that overrides fields, stale-request counters and manual unsubscription. Move this into a composable under `src/composables/` with its own unit tests so the page only handles rendering.",
+      "principle": "MUST extract shared or heavy logic into composables under `src/composables/` so components stay focused on rendering.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/AudiobookDetails.vue",
+      "line": 79,
+      "explanation": "The PR is described as moving the audiobook page to the shared hero and rows layout, but it also adds live listening-progress sync. That includes a shadow `playState` that overrides progress from metadata-update events and from the initial response. This extra behaviour, and its complexity, should go in its own PR, and progress tracking per user should probably come from the server event contract instead of being patched in the frontend.",
+      "principle": "MUST keep PRs small and single-purpose; Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    }
+  ]
+}
