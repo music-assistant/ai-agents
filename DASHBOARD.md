@@ -2,6 +2,44 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T23:44:56Z
+
+- **Reviewed this run:** [server#7316](https://github.com/music-assistant/server/pull/7316) (new head 320ec87), [server#7383](https://github.com/music-assistant/server/pull/7383) (new), [models#447](https://github.com/music-assistant/models/pull/447) (comment only). server#7377 and frontend#3089 showed only Bot-MArley's own activity, so nothing to redo. New drafts recorded, not reviewed: models#458, server#7382, server#7381, frontend#3115. models#456 is gone from the open list.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** [server#7383](https://github.com/music-assistant/server/pull/7383) (almost ready, see question 1). Existing 🔴 unchanged.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7316](https://github.com/music-assistant/server/pull/7316#pullrequestreview-5777647988) (1 problem: import watermarks use the non-persistent cache).
+- **Reporter replies / 7-day reminders:** no new replies.
+- **Schema collisions:** server#7316 no longer changes `API_SCHEMA_VERSION` (provider-only now), so the old 103 collision with server#7359 and server#7375 no longer involves it. server#7383 changes no schema constant.
+- **Questions for a maintainer:** (1) server#7383: backlog#205 asks to name people next to `@music-assistant` and fill every missing documentation URL. The PR names nobody and `radio_playlist` documentation is still empty. Is that a follow-up? Nothing was posted on the PR. Its models pin bump is unreleased (models#457), which marcelveldt said is intended. The old critical-gate comment may still be on the PR. (2) models#447: marcelveldt asked dmoo500 how this relates to their share feature. It is unclear whether the author should wait for that.
+- **Failures / notes:** none. server#7383 was dispatched to GPT/Sage without its backlog number (205); the results were ok. No muted PRs.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7316 Import Audible app activity into Recently Played](https://github.com/music-assistant/server/pull/7316) | XL | almost ready | waiting for author | earlier points fixed; 1 problem posted (non-persistent watermarks); GPT ok, Sage ok |
+| [server#7383 Mark every provider as core or community maintained](https://github.com/music-assistant/server/pull/7383) | L | almost ready | needs maintainer attention | `spec 8/10` partial, see question 1; GPT ok, Sage ok; not posted |
+| [models#447 Add shared item sharing response models](https://github.com/music-assistant/models/pull/447) | M | almost ready | waiting for author | open Team question to another contributor; GPT/Sage ok |
+
+<details><summary>server#7316 review detail (team only)</summary>
+
+- Posted problem: `mass.cache.set` at `audible/__init__.py:522` is non-persistent (30 day expiry), so a cache clear re-imports 180 days of history.
+- GPT: critical "older Audible annotation can overwrite newer MA progress" (unproven, not confirmed: needs a read of `mark_item_played` handling); critical "completed book without an existing row records no completion" (unproven); minor private docstring (confirmed minor).
+- Sage: watermark persistence (confirmed, posted); over-engineered batching/timestamp parsing (minor); hourly poll not configurable (minor); PR description style (not a code finding).
+- Claude minors: magic number 60 (`:94`), dead plain-string watermark branch, no translation_key on the task, over-broad `except` in `remote_history.py:310`.
+
+</details>
+
+<details><summary>server#7383 review detail (team only)</summary>
+
+- No critical or problem findings. 139 manifests/scripts; `tier` valid everywhere (50 core, 86 community); runtime ignores unknown keys under the current models pin. No schema change needed.
+- Spec (backlog#205): tier on manifests, validator, casing, stage: met. Documentation: partly met (`radio_playlist` empty). People next to `@music-assistant`: not met. API sends tier: waits on models release. Frontend: not applicable here.
+- GPT: private docstring in `scripts/check_manifests.py:155` (minor, confirmed). Sage: scope creep (rejected, those fixes are in the spec) and codeowner re-casing noise (rejected, in the spec).
+
+</details>
+
+## Previous run (22:45 UTC, Nov 4)
+
 **Run:** 2026-11-04T22:45:27Z
 
 - **Reviewed this run:** [server#7380](https://github.com/music-assistant/server/pull/7380) (new), [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 62d7cc9), [server#7374](https://github.com/music-assistant/server/pull/7374) (new head 8883344), [server#7373](https://github.com/music-assistant/server/pull/7373) (comments only, head 4192ba3 re-checked), [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) (new head 442c9f8), [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head bac5135). New drafts recorded, not reviewed: server#7379, server#7376; frontend#3015 (new head, draft).
