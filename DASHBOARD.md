@@ -2,6 +2,94 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T18:44:53Z
+
+- **Reviewed this run:** [server#7374](https://github.com/music-assistant/server/pull/7374) (new), [server#7373](https://github.com/music-assistant/server/pull/7373) (new), [frontend#3034](https://github.com/music-assistant/frontend/pull/3034) (new head f0449ba), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (new head 624557a) and [server#7371](https://github.com/music-assistant/server/pull/7371) (human reply only, head unchanged). 129 open PRs checked; the other updates since 17:44Z were bots or Bot-MArley's own posts.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3034 (now **ready to merge**, waits for a maintainer review; Marvin asked stvncode) and server#7371 (chrisuthe answered arturpragacz's open point at 17:47Z, so it is back with the maintainer). No new 🔴; existing 🔴 unchanged, longest: aioslimproto#558, server#6882, aioslimproto#581, frontend#3004.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7374](https://github.com/music-assistant/server/pull/7374#pullrequestreview-5773943469) (1 problem), [server#7373](https://github.com/music-assistant/server/pull/7373#pullrequestreview-5773944117) (2 problems), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5773944914) (1 problem), [frontend#3034](https://github.com/music-assistant/frontend/pull/3034#pullrequestreview-5773945303) (looks good).
+- **Reporter replies / 7-day reminders:** no new replies (the replies on server#7363, #7152, #7115, #6912 and frontend#3004 were already recorded).
+- **Schema collisions:** none.
+- **Questions for a maintainer:** unchanged from the previous run. New: server#7373's description says "no behaviour change" but the outage cooldown goes from 15 to 5 minutes (asked on the PR).
+- **Failures / notes:** none. No muted PRs. All GPT and Sage results came back ok.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7374 Browse every Discover row in full under discover://](https://github.com/music-assistant/server/pull/7374) | L | almost ready | waiting for author | new; 1 problem posted (random rows paged without a seed); merges cleanly; CI green; GPT ok, Sage ok |
+| [server#7373 Move the AI playlist artwork onto the shared task and throttle helpers](https://github.com/music-assistant/server/pull/7373) | XL | almost ready | waiting for author | new; 2 problems posted (hung engine gets no cooldown, task per playlist crowds shared queue); merges cleanly; CI green; GPT ok, Sage ok |
+| [frontend#3034 Show the played state of audiobook collections and keep their covers when filtered](https://github.com/music-assistant/frontend/pull/3034) | L | ready to merge | needs maintainer attention | `open maintainer point` (Marvin's request that stvncode reviews, nobody has yet); conflict resolved; deps merged; schema question moot (min is 102); CI green; GPT ok, Sage ok |
+| [frontend#3015 Add listing counts and seeded random sorting](https://github.com/music-assistant/frontend/pull/3015) | XL | almost ready | waiting for author | `spec` backlog#348 frontend part met; both earlier problems fixed; 1 new problem posted (release list fetched twice per source); GPT ok, Sage ok |
+| [server#7371 Pair Sendspin players on the Home Assistant host with their local token](https://github.com/music-assistant/server/pull/7371) | L | almost ready | needs maintainer attention | `open maintainer point`: chrisuthe answered arturpragacz's "does local_pairing need to be configurable" (17:47Z), arturpragacz's changes-requested stands; hardware test still asked |
+
+<details><summary>server#7374 Discover rows under discover:// (L, almost ready, waiting for author)</summary>
+
+Adds a `discover://` browse scheme (providers, rows, items) so each Discover row opens as a full Browse page, library rows up to 500 items. Merges cleanly, no schema impact, focused tests, no existing tests changed.
+
+- **Human reviews:** none.
+- **Spec:** no backlog item linked. **Hardware:** not needed.
+- **Posted:** [review](https://github.com/music-assistant/server/pull/7374#pullrequestreview-5773943469) with 1 inline problem.
+- **Team only:** Claude: 1 problem (random rows `RANDOM_PLAY_COUNT`/`RANDOM` without a seed, so every 50-item page is a new draw: duplicates and gaps), 3 minors. GPT: same point rated critical, confirmed as a problem; private docstring minor confirmed. Sage: same random-rows point confirmed (counted once); 500-row cap truncating "in full" kept as a note (design limit); translation_key namespace claim unproven (unclear without the recorded decision). Blast radius: `get_recommendation_items` only caller keeps the old call when `limit` is None; `browse` branch only for `discover://`.
+  ```
+  The row folders could carry over the row's `image`/`icon` and `is_playable`, like `MusicProvider.browse` does for its `recommendations` folder, so playable rows stay playable from the browse page.
+  ```
+  ```
+  Optional: the two `get_recommendation_items` calls in the controller could become one by always passing `limit` with the Discover default (10) in a constant.
+  ```
+  ```
+  Nit: `_get_row_items` is private, so a one-line docstring is enough.
+  ```
+</details>
+
+<details><summary>server#7373 AI playlist artwork on shared helpers (XL, almost ready, waiting for author)</summary>
+
+Moves the AI playlist artwork onto `Throttler`, `run_background_task` and a new `EngineThrottlers` used by the Home Assistant and OpenAI-compatible plugins; the follow-up Marvin asked for in #6901. Merges cleanly, CI green, no schema change.
+
+- **Human reviews:** none. **Spec:** none linked (maintainer's request in #6901 partly met: engine backoff does not cover timeouts). **Hardware:** not needed.
+- **Posted:** [review](https://github.com/music-assistant/server/pull/7373#pullrequestreview-5773944117), 2 inline problems, plus the 15 to 5 minute cooldown in the body.
+- **Team only:** Claude: 2 problems, 4 minors. GPT: critical "work queued while a generation runs is dropped by `run_background_task` dedupe" rejected (needs a regenerate during a run, and the next refresh queues it again; hard to show it matters); private docstring minor confirmed. Sage: other engine plugins without `EngineThrottlers` return cooldown 0 (unproven, only HA and OpenAI exist); 5-minute cooldown confirmed (posted in body); duplicated rate-limit constants minor. Blast radius: new `limit`/`count` params keep old defaults; `RateLimited` from `ai_query` caught by all other callers.
+  ```
+  HA's `ai_query` now raises `ProviderUnavailableError` for a lost connection. AI Radio (`ai_radio/runtime.py:942`) looks for `NotConnected` by name to show its "reconnect the provider" hint, so that hint no longer appears. Could AI Radio check for `ProviderUnavailableError` as well?
+  ```
+  ```
+  A few existing tests were dropped or narrowed: the store-order test for `_store_lock`, the description case of the unload-during-preview test, and the "next cover waits" check after a rate-limited concept. Could the store-order and unload-before-description cases come back against the new code?
+  ```
+</details>
+
+<details><summary>frontend#3034 Collection played state (L, ready to merge, needs maintainer attention)</summary>
+
+Played-state badge on audiobook collections with server-computed counts, durations and covers. Head f0449ba merges main (DetailHero conflicts resolved, both sides kept) and adds a MutationObserver so the play button remeasures when the badge appears (the only new Copilot point). server#7170 and models#444 are merged and main's MIN_SERVER_SCHEMA_VERSION is already 102.
+
+- **Human reviews:** [Marvin asked stvncode to review](https://github.com/music-assistant/frontend/pull/3034#issuecomment-6498208472): open, no review yet. OzGav's conflict request: addressed. fmunkes's reply to Copilot: addressed.
+- **Spec:** none linked. **Hardware:** not needed.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3034#pullrequestreview-5773945303), summary only.
+- **Team only:** Claude: no findings. GPT: critical "stale badge when a book outside the filtered list changes" rejected again (author declined earlier, refresh path covers it). Sage: 2 minors (the unused `invisible` mode in `DetailHeroPlayedState.vue`, the label mapping repeated in three components).
+  ```
+  Minor: `DetailHeroPlayedState` keeps an `invisible` placeholder mode that `CollectionHero` never uses (it renders with `v-if`). It could go, with its aria-hidden handling and comment.
+  ```
+</details>
+
+<details><summary>frontend#3015 Listing counts and seeded random (XL, almost ready, waiting for author)</summary>
+
+Head 624557a removes the extra count request and its API wrapper (counts now come from the loaded release list) and rewrites the unmount test so it can fail. Both earlier problems are fixed. Merges cleanly; MIN_SERVER_SCHEMA_VERSION 102 on main.
+
+- **Human reviews:** none other than the author; Copilot's threads fixed (Copilot's latest review: approval recommended, not counted).
+- **Spec:** [backlog#348](https://github.com/music-assistant/backlog/issues/348) frontend requirements met (seed per load, Random again on paged library views, seed sent on library and genre calls); server items n/a (server#7078 merged); [backlog#280](https://github.com/music-assistant/backlog/issues/280) n/a.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5773944914) with 1 inline problem (single release request).
+- **Team only:** Claude: 1 problem, 1 minor. Sage: two typed requests confirmed (same); other paged listings without seed rejected again (server offers Random only on library and genre listings); "View all (0)" for non-library artists (`artistData.ts:226`) unproven, would need a look at how the shelf hides a 0 count; scope and guard points already known (bundling question). GPT: no findings.
+  ```
+  [MINOR] A few test leftovers from the paginated version: `firstPage`/`secondPage` and `boundary-*` fixtures, and the unmount test now only checks that a disposed page caches `[]`, which nobody sees. If you go back to one release request, this test can go too.
+  ```
+</details>
+
+<details><summary>server#7371 Sendspin local pairing (L, almost ready, needs maintainer attention)</summary>
+
+Head unchanged (3f8bc2d). arturpragacz (changes requested) asked whether the hidden `local_pairing` option needs to exist; chrisuthe replied that he wants it off when running in Docker, so nothing pairs without a click. The point waits on arturpragacz. Hardware test: asked earlier, still unconfirmed. No new post.
+</details>
+
+## Previous run (17:44 UTC, Nov 4)
+
 **Run:** 2026-11-04T17:44:52Z
 
 - **Reviewed this run:** [frontend#3105](https://github.com/music-assistant/frontend/pull/3105) (new head 60d4230: merge of main only, conflict resolved), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (new head 83fcc37: merge of main, full re-review) and [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (new). 126 open PRs checked; [frontend#3086](https://github.com/music-assistant/frontend/pull/3086) was merged and drops off.
