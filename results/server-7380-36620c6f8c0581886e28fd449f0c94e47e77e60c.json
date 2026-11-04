@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "36620c6f8c0581886e28fd449f0c94e47e77e60c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4037,
+      "explanation": "The fallback inherits Soloist's SOURCE normalization mode, but get_queue_item_stream evaluates normalization before this retry and does not reevaluate afterward. With Spotify normalization enabled, librespot therefore plays unnormalized audio; recompute normalization for the replacement details before creating its buffer."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/spotify/provider.py",
+      "line": 359,
+      "explanation": "Allowing concurrent requests exposes Soloist's URI-only run matching: a second queue requesting the same item at a positive seek position stops the first queue's run instead of reporting capacity. Distinguish run ownership by queue/session before allowing a seek to replace it."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/spotify/setup_flow.py",
+      "line": 502,
+      "explanation": "A revoked fallback credential still belongs to the same account, so rerunning setup always reuses it and never reaches authorization, despite the error message recommending exactly that recovery. Offer an explicit reauthorization choice or invalidate credentials rejected by librespot."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/spotify/setup_flow.py",
+      "line": 495,
+      "explanation": "This writes the fallback choice into the existing provider before authorization and session.finish succeed, so cancelling or failing reconfiguration changes the live and persisted configuration anyway. Commit the choice only when the setup flow successfully finishes."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/provider.py",
+      "line": 359,
+      "explanation": "Increasing the same Spotify account's budget to three and switching backends when Spotify reports another active stream bypasses the service's stated account concurrency limit, which AGENTS.md explicitly prohibits. Preserve the account-wide limit rather than treating librespot's technical ability as additional entitlement."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/provider.py",
+      "line": 1422,
+      "explanation": "The new private helpers include multiline docstrings and parameter lists, contrary to the review guidelines' one-line private-method docstring convention. Shorten these docstrings and retain only necessary implementation explanations as concise comments."
+    }
+  ]
+}
