@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "511821726e0a99fe51298bb4002d45cb6b761b1a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useItemsListing.ts",
+      "line": 199,
+      "explanation": "This PR ships two separate features from two backlog issues. One adds artist shelf counts and server-side release-date sorting. The other adds seeded Random sorting to the library and genre listings. Each depends on a different server PR, so they should be reviewed and merged as separate PRs.",
+      "principle": "MUST keep PRs small and single-purpose — one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 248,
+      "explanation": "The artist album and singles shelves now always request `sort_field: release_date` and call the new `*_count` commands. These only exist on an unreleased server, so the public web app talking to the previous stable server would likely show empty release shelves. `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts` is not raised to ask those users to update their server.",
+      "principle": "MUST NOT add an older-server fallback; when a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts instead.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/artist/artistData.ts",
+      "line": 242,
+      "explanation": "`loadArtistAppearsOnCount` (and `loadArtistDiscographyCount` at line 132) returns a hard-coded 0 for non-library artists instead of leaving the count unknown. If the shelf has items, it would show \"View all (0)\" and the row meta would read \"0 · …\". Returning `undefined` would leave the label unchanged.",
+      "principle": "MUST never add a silent fallback default that masks the real state; don't collapse an unknown value into a misleading default.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 275,
+      "explanation": "The top-tracks fallback to artist tracks is now handled in two places: inside the `fetchTopTracks` loader, with its own `requestIsCurrent` staleness closure, and again in `loadRowData`. This duplicates the staleness handling that `useRowRequests` already provides. One fallback path derived from the cached top-tracks result would be simpler.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": 550,
+      "explanation": "`random_seed` is added with a conditional spread (`...(random_seed === undefined ? {} : { random_seed })`) in every library wrapper and in `LibraryGenres.vue`. Every other optional argument is passed directly, so this adds repeated, inconsistent boilerplate.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
