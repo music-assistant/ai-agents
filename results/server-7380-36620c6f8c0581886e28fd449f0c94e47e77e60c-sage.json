@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "36620c6f8c0581886e28fd449f0c94e47e77e60c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/provider.py",
+      "line": 1409,
+      "explanation": "`_setup_fallback_backend` catches every exception from `LibrespotBackend.setup()` and turns it into a warning plus `None`. That hides real bugs as well as the expected setup failures. Catch only the specific errors setup is expected to raise, such as a missing binary or a login failure.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/provider.py",
+      "line": 301,
+      "explanation": "`unload()` stops the fallback librespot backend only after the primary backend has stopped. If `backend.unload()` raises, the fallback is never stopped and its process can be left running. Run the fallback teardown in a `finally`, or call it independently of the primary unload.",
+      "principle": "MUST manage background tasks/processes: track and cancel them on unload and run teardown in a `finally`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/setup_flow.py",
+      "line": 495,
+      "explanation": "The setup flow writes the fallback choice straight into the stored provider config with `immediate=True` before `finish()` runs. If the user aborts the reconfigure, the setting stays changed while the credential is not updated. This also breaks the flow's existing rule that nothing is stored until `finish()` succeeds. The choice is now kept both in `setup_data` and as a provider setting, so the two can disagree. Keep one source of truth that is saved only on `finish()`.",
+      "principle": "Prior project decision: a setup flow restores its state when it is cancelled or fails, and nothing is persisted mid-flow. Also prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4952#discussion_r3642313261"
+    }
+  ]
+}
