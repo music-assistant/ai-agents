@@ -2,6 +2,96 @@
 
 ## Run summary
 
+**Run:** 2026-11-04T22:45:27Z
+
+- **Reviewed this run:** [server#7380](https://github.com/music-assistant/server/pull/7380) (new), [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 62d7cc9), [server#7374](https://github.com/music-assistant/server/pull/7374) (new head 8883344), [server#7373](https://github.com/music-assistant/server/pull/7373) (comments only, head 4192ba3 re-checked), [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) (new head 442c9f8), [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head bac5135). New drafts recorded, not reviewed: server#7379, server#7376; frontend#3015 (new head, draft).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** [server#7374](https://github.com/music-assistant/server/pull/7374) is **ready to merge** (merge before frontend#3114); [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) is waiting for server#7374 and a frontend review. Existing 🔴 unchanged.
+- **Auto-approved this run:** none (server#7374 touches core code, so it is not eligible).
+- **Feedback posted this run:** [server#7380](https://github.com/music-assistant/server/pull/7380#pullrequestreview-5777047573) (1 critical, 1 problem), [server#7377](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5777053235) (1 problem), [frontend#3089](https://github.com/music-assistant/frontend/pull/3089#pullrequestreview-5777049171) (no requested changes).
+- **Reporter replies / 7-day reminders:** no new replies (server#7363 / support#6977 already flagged; the other old ones unchanged).
+- **Schema collisions:** unchanged: `API_SCHEMA_VERSION` 103 is set by server#7359, server#7375 and server#7316 (maintainers only). None of this run's PRs changes a schema constant.
+- **Questions for a maintainer:** (1) server#7380: marcelveldt (Team) already said he won't accept the librespot fallback; should it just be closed? (2) server#7373: two problems below were not posted, see "Failures / notes". (3) frontend#3089: reka `Combobox` vs the spec's Popover + Command, and the unticked AI-policy box. Earlier questions unchanged.
+- **Failures / notes:** **server#7373 and server#7374:** no review posted on the new head, because the head already carries Bot-MArley entries (the responder's thread replies) and a repeat needs `allow_repeat`, which this run isn't told to use. server#7373 has two problems nobody has raised yet; a maintainer can post them from the section below. No muted PRs. All GPT and OHF-Sage results came back `ok`.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7380 Spotify: add optional librespot fallback for Soloist](https://github.com/music-assistant/server/pull/7380) | L | not ready yet | waiting for author | new; `open maintainer point` (marcelveldt rejects the feature); critical: bypasses Spotify's per-account stream limit; 1 problem posted; GPT ok, Sage ok |
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | almost ready | waiting for author | earlier points all fixed; 1 problem posted (no tests for the subsample decrypt path); GPT ok, Sage ok |
+| [server#7374 Browse every Discover row in full under discover://](https://github.com/music-assistant/server/pull/7374) | M | ready to merge | needs maintainer attention | earlier problem fixed; only minors; `behind dev`; GPT ok, Sage ok; merge before frontend#3114 |
+| [server#7373 Move the AI playlist artwork onto the shared task and throttle helpers](https://github.com/music-assistant/server/pull/7373) | XL | almost ready | waiting for author | earlier 3 points fixed; 2 new problems, **not posted**; `behind dev`; GPT ok, Sage ok |
+| [frontend#3114 Open a Discover section in full by clicking its title](https://github.com/music-assistant/frontend/pull/3114) | M | almost ready | needs maintainer attention | earlier points fixed; needs server#7374 merged first; minors only |
+| [frontend#3089 Add a combobox component and use it in the link alias dialog](https://github.com/music-assistant/frontend/pull/3089) | L | almost ready | needs maintainer attention | `spec 5/7`; no requested changes posted; GPT ok, Sage ok; open maintainer question (reka Combobox base) |
+
+<details><summary>server#7380 librespot fallback for Soloist (L, not ready yet, waiting for author)</summary>
+
+Opt-in librespot fallback for the Spotify Soloist backend: when Soloist cannot start a stream (its run is busy, or Spotify says the account is already playing elsewhere), the stream is retried once via librespot, and `max_concurrent_streams` goes from 1 to 3. Merges cleanly; no schema constants change; blast radius is limited to a new optional attribute on `ProviderStreamLimitError`.
+
+- **Human reviews:** marcelveldt (Team): "no reason to accept this PR", use librespot as the backend or add more instances: [comment](https://github.com/music-assistant/server/pull/7380#issuecomment-6643735489). Open; author has not replied.
+- **Posted:** https://github.com/music-assistant/server/pull/7380#pullrequestreview-5777047573
+- **Confirmed:** [CRITICAL] account-busy fallback bypasses the Spotify concurrent-stream limit (provider.py:359, audio.py:4024); [PROBLEM] setup_flow.py:495 writes config before `finish()`.
+- **Rejected / minor:** GPT normalization on fallback, Soloist run matching and revoked-credential reauth: not shown to be reachable by reading, not posted. Sage: broad `except` in `_setup_fallback_backend` and fallback unload ordering are plausible but minor; hard-coded 3 in the semaphore; long comments and long private docstrings.
+</details>
+
+<details><summary>server#7377 Apple Music live radio (XL, almost ready, waiting for author)</summary>
+
+All earlier Bot-MArley points are fixed in 62d7cc9 (URL leak in diagnostics, refused key re-requested, `aclosing`, error text). Source follows the usage policy (in-memory decrypt, throttled license calls, readrate kept).
+
+- **Human reviews:** none.
+- **Posted:** https://github.com/music-assistant/server/pull/7377#pullrequestreview-5777053235 (tests for the `senc` subsample layout).
+- **Rejected:** GPT critical, `renew_at` not refreshed after a key rotation: unproven (renewals reschedule themselves and it depends on Apple's license timings), kept as minor.
+- **Minor (dashboard only):** stale comment in `recommendations.py:132`; private helpers above the public class in `live_radio.py:176`; `UnsupportedEncryptionError` is a `ValueError`; duplicated Widevine boilerplate and private-member access in `_get_license`; own master-playlist parser; no assertion for `-readrate` in the stream-details test.
+</details>
+
+<details><summary>server#7374 discover:// browse (M, ready to merge, needs maintainer attention)</summary>
+
+Adds `discover://` browse levels so every Discover row can be opened in full; random rows get a stable seed. Only isolated new branches; no schema change.
+
+- **Human reviews:** none. Bot-MArley's earlier [PROBLEM] (random rows paged without a seed) is fixed and confirmed in the thread.
+- **Minor (dashboard only):** without a `random_seed` the opened random rows always show the same order (the frontend sends none); library rows are capped at 500 items; double provider call in the `limit is None` branch; long private docstrings.
+- Nothing posted: no requested changes, and the head already has Bot-MArley entries.
+</details>
+
+<details><summary>server#7373 AI playlist artwork on shared helpers (XL, almost ready, waiting for author)</summary>
+
+Earlier 3 points (hung engine cooldown, one task per playlist, 15 vs 5 min) are fixed and confirmed in 4192ba3. Two problems remain, **not posted**:
+
+1. [PROBLEM] `ai.py` `_start` sets `_working = True` and starts a cancellable background task; cancelling it while still pending (via `tasks/cancel`) removes it without running `_work`, so `_working` is never cleared and no artwork is generated until the provider reloads.
+2. [PROBLEM] A playlist timeout now sets the engine cooldown on the shared engine provider (hass `ai_query` / openai_compatible), so one slow background request makes AI Radio, music quiz and smart-playlist queries on the same engine fail with `RateLimited` for 15 minutes.
+
+Ready-to-post comment (needs `allow_repeat`):
+```
+1. [PROBLEM] If the "Generate AI playlist artwork" task is cancelled while it is still pending, `_work` never runs, so `_working` stays True and every later `_start` returns early until the provider reloads. Either drop the `_working` flag and rely on `run_background_task` returning the existing task for the same `task_id`, or pass `allow_cancel=False`.
+2. [PROBLEM] The timeout-triggered cooldown now lives on the shared engine provider, so one slow playlist request blocks AI Radio, music quiz and smart playlists on the same engine for 15 minutes (AI Radio allows 180s, the playlist job gives up after 60s). Please keep that cooldown local to the playlist provider, or only start it for background callers.
+```
+Minor / rejected: GPT `_fetch_image` errors not mapped to `ProviderUnavailableError` (minor); long private docstrings.
+</details>
+
+<details><summary>frontend#3114 Discover title links (M, almost ready, needs maintainer attention)</summary>
+
+Row titles link to `discover://<provider>/<id>` in Browse; breadcrumbs come from a tested `browsePathLevels()` helper. All four earlier points are fixed. Must merge after server#7374; `MIN_SERVER_SCHEMA_VERSION` needs no change (no schema bump, an older server only shows an empty list).
+
+- **Human reviews:** none.
+- **Minor (dashboard only):** unused `props` const in `TitleLink.vue:25`; docstring in `browse_path.ts:51` says "empty for a path without a provider" but it returns folder levels; the decorative `ChevronRight` lacks `aria-hidden`; "as before" comment in `BrowseView.vue:96`.
+- Nothing posted: no requested changes, and the head already has Bot-MArley entries.
+</details>
+
+<details><summary>frontend#3089 combobox (L, almost ready, needs maintainer attention)</summary>
+
+New shadcn-vue combobox (reka `ComboboxRoot`) used in the link alias dialog; fixes the empty alias list (`summary: false`). Clean, standards followed, no schema gating.
+
+- **Human reviews:** none besides the author's replies; stvncode is requested. Copilot's last review on the head has no open threads. Merges cleanly; CI green.
+- **Posted:** https://github.com/music-assistant/frontend/pull/3089#pullrequestreview-5777049171 (no requested changes).
+- **Spec (backlog#371):** component exists, met; single select, met; free text, met; multiple select, partly met (typed text is lost on blur in multiple + free-text mode); "built from popover and command", **not met** (reka Combobox, open maintainer question); tried in one caller, met; IconPicker / ConfigEntryField, not applicable (#244).
+- **Notes:** the "AI Policy" checkbox in the PR body is unticked. Minor: 450 ms real wait in `GenreDialogs.test.ts:202` (use fake timers).
+</details>
+
+---
+
+## Previous run (21:45 UTC, Nov 4)
+
+
 **Run:** 2026-11-04T21:45:03Z
 
 - **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head f4e2c39), [server#7373](https://github.com/music-assistant/server/pull/7373) (new head 4192ba3), [server#7316](https://github.com/music-assistant/server/pull/7316) (new head 363e8e0), [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) (new) and [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head 7866190, already covered by a Bot-MArley review from 21:23; verdict redone only). frontend#3113 only had bot activity. 137 open PRs checked.
