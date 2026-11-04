@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "45d56677d4bb63783a051a9c196c4bb6bb0c4b10",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useAudiobookDetails.ts",
+      "line": 95,
+      "explanation": "Every MEDIA_ITEM_UPDATED event triggers another `getAudiobook` call. The composable also tracks three request and revision counters to keep cached progress apart from metadata. That logic works around the server broadcasting another user's personal progress in shared metadata events, and the PLAYLOG_UPDATED subscription already covers this user's progress changes, so the hand-rolled reconciliation is hard to maintain.",
+      "principle": "Prefer the simplest solution that works and avoid needless background work; behavior every API client needs, such as correct per-user progress in events, belongs in the server and should not be patched in the frontend.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
