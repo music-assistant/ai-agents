@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "14c9bf85b32c3e89d1077182bf515d117e424633",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 517,
+      "explanation": "The provider sets now-playing metadata through its own setup: it estimates how far ahead the stream is, schedules one call_later timer per track, writes to the stream details and calls `mass.player_queues.signal_update` itself. The project already provides `stream_metadata_update_callback` on StreamDetails for this, and that callback receives the real elapsed playback time rather than an estimate based on what has been sent.",
+      "principle": "Providers MUST NOT read or change queue or player state directly; they report playback through the documented helpers (here `StreamDetails.stream_metadata_update_callback`) and leave the state to the queue controller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2567#discussion_r2569841797"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
+      "line": 44,
+      "explanation": "The PR adds a whole telemetry layer: per-session counters, an event ring buffer, a heartbeat that logs a dozen fields and a diagnostics export. Playback does not need any of it, and it is threaded through the streaming loop. That makes a large feature harder to review and maintain, and it could go to a separate PR or be reduced to plain debug logging.",
+      "principle": "Prefer the simplest solution that works and keep code simple and maintainable; keep PRs small and single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 53,
+      "explanation": "`_CDN_HEADERS` copies the browser user-agent, origin and referer strings that are already in `decryption_headers` in streaming.py. Defining them once and sharing them would prevent the two copies from drifting apart.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds several sections that are not in the template (\"One difference to the song path\", \"What it does\", \"Testing\", \"Known limits\") and runs much longer than the few sentences the template expects.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
