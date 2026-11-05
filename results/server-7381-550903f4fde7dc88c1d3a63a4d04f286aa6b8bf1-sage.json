@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "550903f4fde7dc88c1d3a63a4d04f286aa6b8bf1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/discovery/controller.py",
+      "line": 163,
+      "explanation": "The core discovery controller now has MCP-specific state and methods (`_mcp_path`, `_mcp_discovery_uuid`, `announce_mcp_server`/`withdraw_mcp_server`) and posts a hardcoded `mcp` service. Make this a generic API for Supervisor discovery services that a provider can register, so the MCP details stay inside the plugin.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; don't special-case core controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mcp_server/tools.py",
+      "line": 269,
+      "explanation": "`get_playlists` fetches at most 500 library playlists, so a user with more playlists silently gets an incomplete list. `_resolve_playlist` uses the same fixed cap. Paginate, or get the limit from the data, instead of hardcoding it.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/manifest.json",
+      "line": 9,
+      "explanation": "The new provider's manifest has an empty `documentation` link, and the PR checklist shows no documentation PR was raised. Other providers link to their documentation page.",
+      "principle": "Prior project decision: a new provider needs a documentation link, as other providers have.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3066872944"
+    }
+  ]
+}
