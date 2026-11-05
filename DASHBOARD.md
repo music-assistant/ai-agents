@@ -2,6 +2,65 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T08:45:37Z
+
+- **Reviewed this run:** [server#7390](https://github.com/music-assistant/server/pull/7390), [server#7384](https://github.com/music-assistant/server/pull/7384), [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 213b6d4), [server#7388](https://github.com/music-assistant/server/pull/7388) and [client#342](https://github.com/music-assistant/client/pull/342) (models 1.1.236 bumps). Drafts server#7389, #7379, #7376 not reviewed.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7390 (ready to merge, usage policy and spec backlog#375 met). **client#342 needs a maintainer to merge:** approved on its head with checks green, but this session's permission check refused the direct merge. Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none (client#342 was approved earlier today by the responder). 
+- **Feedback posted this run:** [server#7390](https://github.com/music-assistant/server/pull/7390#pullrequestreview-5782124737) (no requested changes) and [server#7384](https://github.com/music-assistant/server/pull/7384#pullrequestreview-5782124392) (one problem: fed next item left in the Spotify queue on teardown). server#7381 got no new post: its open points (limit clamp without lower bound, test gaps) were already raised in Bot-MArley's earlier review.
+- **Reporter replies / 7-day reminders:** not rechecked in depth this run; no changes seen.
+- **Schema collisions:** none new; none of the reviewed PRs changes a schema constant.
+- **Failures / notes:** server#7388 CI is red (`test_every_sort_field_has_a_definition`: `release_date` needs a sort definition; draft server#7389 looks like the fix), so it is not approved. No muted PRs. models#458 and client#341 closed since last run.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7390 Play artists faster on providers without an artist tracks listing](https://github.com/music-assistant/server/pull/7390) | L | ready to merge | needs maintainer attention | spec 3/3 in scope; GPT ok, Sage ok; CI green |
+| [server#7384 Spotify Soloist: no more silence between tracks](https://github.com/music-assistant/server/pull/7384) | XL | almost ready | waiting for author | 1 problem posted; CI green |
+| [server#7381 Builtin MCP server](https://github.com/music-assistant/server/pull/7381) | XL | almost ready | waiting for author | spec 7/7 implemented; open: limit clamp (raised earlier) and two test gaps; CI green |
+| [server#7388 Update music-assistant-models to 1.1.236](https://github.com/music-assistant/server/pull/7388) | S | not ready yet | waiting for author | CI red until server handles the new sort field (server#7389) |
+| [client#342 Update music-assistant-models to 1.1.236](https://github.com/music-assistant/client/pull/342) | S | ready to merge | needs maintainer attention | approved, merge refused by the session; needs a maintainer |
+
+<details><summary>server#7384 review detail (team only)</summary>
+
+- Posted: stale next-queue entry on teardown (`soloist.py` `stop`/`feed_next`), confirmed by two readers from the code, not run on a real account.
+- GPT critical NOT posted, unproven: `_hand_over` (`soloist.py:1760`) returns with the sink suspended when the outgoing item is let go with a full cushion and the next item is already claimed; `release()` only calls `_go_idle` when nothing is busy. I could not show by reading whether the next item's consumer resumes the sink. A maintainer should check on hardware.
+- GPT normalization-after-settings-change: `_suits_queue` exists; not shown to fail. Not posted.
+- Seek on a held item (`_acquire_item`, `soloist.py:~490`) now waits up to 2 s then raises busy instead of taking over, and the old test asserting a takeover was inverted. The code comment gives a reason (same-track twin); only speculative if the release takes over 2 s. Minor.
+- Sage: ~1000-line state machine, hand-rolled timers instead of `mass.call_later`: KISS note for maintainers. Minor: multi-line private docstrings; `hint_next_item` contract vs ignored changed hint; Spotify Connect device now visible during sessions (needs an explicit OK).
+- Hardware: Spotify is not a player provider, so no hardware check.
+
+</details>
+
+<details><summary>server#7390 review detail (team only)</summary>
+
+- GPT critical and Sage problem (single title on an album drops B-sides/remixes): rejected, backlog#375 explicitly says to leave singles and compilations out and the PR describes it.
+- Minors: private-helper docstrings with `:param:`/`:returns:` (`artists.py:1858`, `albums.py:926,947`), the public `provider_album_tracks` docstring describes internals (`albums.py:564`), one duplicate library lookup (`albums.py:569`).
+- Blast radius: one caller of `get_provider_artist_tracks` (`artists.py:324`); providers with ARTIST_TRACKS return early; throttlers still apply; no schema change.
+
+</details>
+
+<details><summary>server#7381 review detail (team only)</summary>
+
+- Spec backlog#381: checklist items are all implemented (plugin, transport, tools, trusted path, discovery, rename, tests). Companion Supervisor/HA core changes and docs PR are not linked.
+- Open and already on the PR: `min(limit, MAX_LIMIT)` has no lower bound (`tools.py:59,203,224,240`). Suggested: `max(1, min(limit, MAX_LIMIT))`.
+- Test gaps (not posted): no wrong-bearer-token case, no malformed JSON-RPC case (-32700/-32600/-32602), no scope test for the impersonated guest user.
+- Minors: four dummy `.well-known` 404 routes, `set_playback_options` echoes arguments, community plugin route clash if its mount path is `/mcp`, module loggers.
+- Sage: MCP-specific methods in core discovery controller: rejected, the spec puts the discovery in the controller path. Playlist cap 500: deliberate per author.
+
+</details>
+
+<details><summary>server#7388 / client#342</summary>
+
+- Both bump `music-assistant-models` 1.1.234/1.1.235 to 1.1.236 (minor feature release, no breaking changes listed). No lockfile in these repos. GPT ok, Sage ok, no findings.
+- server#7388 fails `tests/controllers/music/test_sorting.py::test_every_sort_field_has_a_definition` (new `release_date` sort field). Not approved or queued.
+- client#342: approved by Bot-MArley on the current head, checks green. Direct merge was refused by this session's permission check, so a maintainer needs to merge it.
+
+</details>
+
+## Previous run (06:46 UTC, Nov 5)
+
 **Run:** 2026-11-05T06:46:00Z
 
 - **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 8b1db7f). [server#7375](https://github.com/music-assistant/server/pull/7375) and [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) only showed Bot-MArley's own reviews (plus a re-review request on server#7375), so nothing was redone.
