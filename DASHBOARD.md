@@ -2,6 +2,74 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T23:44:43Z
+
+- **Reviewed this run:** [server#7389](https://github.com/music-assistant/server/pull/7389) (out of draft, S), [server#7382](https://github.com/music-assistant/server/pull/7382) (out of draft, L) and [server#7371](https://github.com/music-assistant/server/pull/7371) (new head a310c2a, L). server#7393 only had Bot-MArley's own review since the last run: not re-reviewed, verdict kept.
+- **Newly needs maintainer attention:** [server#7389](https://github.com/music-assistant/server/pull/7389): **ready to merge** (GPT ok, Sage ok, CI green, merges cleanly). [server#7382](https://github.com/music-assistant/server/pull/7382): almost ready, see the open question below. No new 🔴 SLA breaches; existing 🔴 and 🟡 unchanged apart from the days counting up (reporter reply on server#6912 is still the oldest, since 2026-10-13).
+- **Auto-approved this run:** none (all three change core controllers or a player provider with a changed dependency; authors are Team members but the provider-only rule is not met).
+- **Feedback posted this run:** [server#7389](https://github.com/music-assistant/server/pull/7389#pullrequestreview-5793787141), [server#7382](https://github.com/music-assistant/server/pull/7382#pullrequestreview-5793787378) and [server#7371](https://github.com/music-assistant/server/pull/7371#pullrequestreview-5793787836), none with requested changes.
+- **Reporter replies / 7-day reminders:** none new. Recorded earlier and unchanged: server#7363 (Boisti13 thanked the author), server#7152 (reporter cannot test until next week), server#6912 and frontend#3004 (reporters waiting on the PR authors).
+- **Schema collisions:** none; none of the three PRs changes a schema constant. server#7371 changes a manifest requirement (`aiosendspin` 10.3.0).
+- **Dropped from state:** server#7381 (merged or closed).
+- **Failures / notes:** none. No muted PRs. Dispatch slip: I gave the GPT review for server#7371 the issue number of Sendspin/backlog#86 as if it were music-assistant/backlog#86, so GPT's one "problem" (missing ownership/sharing spec) is rejected. **Question for a maintainer on server#7382:** does `ErrorResultMessage.data` (first sent on the wire by this PR) need an `API_SCHEMA_VERSION` bump? The constant's comment says to bump for a new model field sent to clients and not for things only the bundled frontend uses; Copilot raised it and the author decided on no bump. Left to the team, not posted.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7389 Let new models sort fields and listing types land without failing the server](https://github.com/music-assistant/server/pull/7389) | S | ready to merge | needs maintainer attention (since 2026-11-05) | 0 problems, 1 minor; GPT ok, Sage ok; CI green; merges cleanly |
+| [server#7382 Tell which player holds Spotify instead of waiting 15 seconds](https://github.com/music-assistant/server/pull/7382) | L | almost ready | needs maintainer attention (since 2026-11-05) | 0 problems, 2 minors; open schema question; GPT ok, Sage ok; CI green; Copilot critical thread answered by the author |
+| [server#7371 Pair Sendspin players on the Home Assistant host with their local token](https://github.com/music-assistant/server/pull/7371) | L | almost ready | needs maintainer attention (since 2026-11-04) | `behind dev` (8); open maintainer point (arturpragacz, changes requested on 3f8bc2d, author replied); hardware test `asked`, not confirmed; GPT ok, Sage ok |
+
+<details><summary>server#7389 review detail (team only)</summary>
+
+- Loosens the server tests so a new `SortField` or `ListingType` in a models release no longer fails the suite, and `music/sort_options` raises `InvalidDataError` for a listing without a row. Merges cleanly; no schema change.
+- **Human reviews:** none. Open points: none.
+- Blast radius: the other users of `LISTING_SORT_OPTIONS` and `SORT_FIELD_DEFINITIONS` (`listing.py:71`, `sorting.py:236`, `media/base.py:2772`) index with hard-coded listings and fields. Safe because every caller passes a listing or field the server defines; the removed test only guarded the enum-wide coverage.
+- Review per model: Claude 1 minor (the same explanation is repeated in comments, README and test docstrings, and existing one-line comments in `sorting.py` were rewritten). GPT ok, no findings. Sage ok: same comment point, **confirmed** (minor). The edited tests keep an equivalent check (defined fields equal offered fields), so no hidden regression.
+- Minor, ready to post:
+
+```
+[minor] Keep the note about models enum members in one place (the README) and leave the existing one-line comments on `SORT_FIELD_DEFINITIONS` and `LISTING_SORT_OPTIONS` as they were.
+```
+</details>
+
+<details><summary>server#7382 review detail (team only)</summary>
+
+- Another player's realtime playback holding a provider's only stream slot now refuses a start at once with `ProviderStreamHeldError` (a `ProviderStreamLimitError`), naming the player when the caller may control it, instead of waiting out the budget. The error carries `data` to API clients. Merges cleanly.
+- **Human reviews:** Team author marcelveldt answered all Copilot threads. Open points from people: none. Copilot's open critical (skip window, [thread](https://github.com/music-assistant/server/pull/7382#discussion_r4487334361)) was answered by the author; the 2026-11-04 critical-gate comment is still on the PR.
+- Blast radius: callers of `get_audio_buffer` and the limit error (`player_queues/controller.py:1341,1737`, `streams/controller.py:950`, `streams/audio.py:1616,1909,4722,4725`) all use `isinstance(…, ProviderStreamLimitError)`. Safe because the new error subclasses it and the refusal runs only on the last-resort pass and not for an item resuming from its own buffer (`audio.py:3986-4010`).
+- Review per model: Claude 2 minors. GPT ok: private docstrings with parameter lists (`_held_stream_slots`, `_full_provider`), **confirmed** (minor, same as mine). Sage ok: `API_SCHEMA_VERSION` bump for `ErrorResultMessage.data`, **already raised by Copilot** ([thread](https://github.com/music-assistant/server/pull/7382#discussion_r4474710704)) and answered by the author; left as an open question, not posted.
+- Other minor: `refuse_held_stream_slot` docstring explains internals (realtime pacing) rather than what a caller needs; a paused queue the player does not confirm as paused is called "already playing" in the message.
+- Minor, ready to post:
+
+```
+[minor] Private methods get a one-line docstring without parameter lists: please shorten `_held_stream_slots` and `_full_provider`, and keep the public docstring of `refuse_held_stream_slot` to what a caller needs.
+```
+</details>
+
+<details><summary>server#7371 review detail (team only)</summary>
+
+- New head a310c2a only renames the local pairing role to `_ohf_local_pairing@v1`; the shared `TokenAutoPairer` and the fixed-host fetch (172.30.32.1, int port 1024-65535, 5 s, no redirects, 512 bytes) are unchanged. `pair_with_token` rejects a token naming another client and the handshake needs the PSK, so a LAN client cannot pair itself by announcing a port. 8 commits behind dev, merges cleanly. Manifest and `requirements_all.txt` both move to `aiosendspin` 10.3.0.
+- **Human reviews:** arturpragacz: changes requested on 3f8bc2d. Open point: [is the `local_pairing` setting needed?](https://github.com/music-assistant/server/pull/7371#discussion_r4469891123), the author (chrisuthe) answered that he wants it off in Docker; it waits on arturpragacz. Addressed: 1 (shared base class, earlier bot point).
+- **Hardware test:** `asked` (2026-11-04), no confirmation from the author yet; not asked again.
+- **Spec:** the PR links Sendspin/backlog#86, outside `music-assistant/backlog`: not checked.
+- Review per model: Claude 1 minor. GPT ok: one problem (wrong issue, see run summary) **rejected**; private docstrings with parameter lists (`_get_token`, `_wants_retry`) **confirmed** (minor). Sage ok: hidden `local_pairing` toggle, **already raised by arturpragacz**.
+- Minor, ready to post:
+
+```
+[minor] Private methods get a one-line docstring without parameter lists: please shorten the docstrings of `_get_token` and `_wants_retry` in `token_auto_pair.py`.
+```
+
+Prompt to continue (almost ready), nothing to patch yet; the next move is arturpragacz's answer on the setting and a real-player test:
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7371 (Sendspin local pairing). Once a maintainer has decided whether the hidden local_pairing config entry stays, update provider.py and strings.json accordingly, shorten the private docstrings in token_auto_pair.py to one line, and run pre-commit and tests/providers/sendspin.
+```
+</details>
+
+## Previous run (22:44 UTC, Nov 5)
+
 **Run:** 2026-11-05T22:44:42Z
 
 - **Reviewed this run:** [server#7393](https://github.com/music-assistant/server/pull/7393) (new, M). [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) and [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) only got a label change by a maintainer on unchanged heads: verdicts kept. server#7143 only had Bot-MArley's own comment, so it was not re-reviewed.
