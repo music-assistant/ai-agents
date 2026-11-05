@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9f2b69043151f3aa60bdb2b66315dbc769136d45",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 625,
+      "explanation": "The license code reads private members of other objects: `streaming._decrypt_client_id`, `_decrypt_private_key`, `_decryption_headers`, `provider._music_user_token` and `provider._storefront`. It also rebuilds the Widevine Device/CDM setup that the streaming manager already owns. Expose these through public properties, or a shared license helper on the streaming manager, so the logic isn't copied.",
+      "principle": "Don't access another object's private attributes; promote them to a public property or function. Prefer reusing existing helpers over writing the same logic again.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1949#discussion_r1947973525"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 521,
+      "explanation": "Live metadata uses a hand-rolled `mass.call_later` delay that guesses buffered audio from `audio_seconds_sent`. The provider then calls `player_queues.signal_update` itself. StreamDetails already has `stream_metadata_update_callback` and `stream_metadata_update_interval`, which pass the real elapsed time and let the core own the queue updates.",
+      "principle": "Use the existing StreamDetails stream_metadata update callback for live metadata instead of custom timers. Providers must not drive queue state directly.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2567#discussion_r2569841797"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 536,
+      "explanation": "The provider signals the player queue controller directly to push its metadata. Playback state should be reported through the documented StreamDetails mechanism, and the queue controller should own when queue updates go out.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds several sections that aren't in the PR template ('One difference to the song path', 'What it does', 'Testing', 'Known limits'). It reads as a long essay with speculative root-cause notes, not a short summary of what changed.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
