@@ -2,6 +2,32 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T15:45:00Z
+
+- **Reviewed this run:** [server#7359](https://github.com/music-assistant/server/pull/7359) (new head 5b5cdd1, the stale-cache fix) and [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (new head 5d68c89, merge of main only).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7359 (author fixed the requested change). No new 🔴; existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none. The responder already confirmed the fix on server#7359 at 15:34Z. frontend#3112 has nothing new to post; pierosavi's URL suggestion is already on the PR.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** `API_SCHEMA_VERSION` 103 is still set by server#7359 and server#7375 (maintainers only).
+- **Failures / notes:** none. No muted PRs. server#7359: pytest 3/3 failed in `tests/providers/playlist_metadata/test_ai.py::test_an_unreachable_engine_is_retried_far_longer`, a file the PR doesn't touch, so it looks flaky and needs a re-run. Question for maintainers: one second opinion objects that `force_refresh=True` in `_ensure_positions_hold` reloads the whole playlist on every guarded move or removal (slow on big, rate-limited playlists). It is the fix the earlier review asked for, so I left it as a design call. Still waiting on a maintainer: client#342 and server#7341 (unchanged).
+
+### Updated this run (supersedes the same PRs below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7359 Refuse playlist edits whose positions no longer hold the expected tracks](https://github.com/music-assistant/server/pull/7359) | M | almost ready | needs maintainer attention | `schema collision with #7375`; GPT ok, Sage ok; stale cache fixed; CI red on an unrelated test (re-run); perf question on `force_refresh` for a maintainer |
+| [frontend#3112 Let admins view the statistics of other or all users](https://github.com/music-assistant/frontend/pull/3112) | L | almost ready | waiting for author | `open maintainer point` (pierosavi: `users=all` and comma-separated ids in the URL); GPT ok, Sage ok, no findings; `behind main` merged in |
+
+<details><summary>server#7359 and frontend#3112 detail (team only)</summary>
+
+- server#7359: Claude, GPT and Sage found no critical issues. Minor (not posted): the multi-line docstring on private `_ensure_positions_hold` should be one line; the docstring of `test_edit_while_another_is_checked_is_refused` says the second edit "waits" but it is refused. Sage's problem on `force_refresh` rejected, as noted above. The queued removal stays protected by the pending task check in `_ensure_order_idle`.
+- frontend#3112: no findings from any reviewer. Waiting for the author to answer [pierosavi's suggestion](https://github.com/music-assistant/frontend/pull/3112#issuecomment-6661849063) (comment of 15:24Z).
+
+</details>
+
+## Previous run (14:46 UTC, Nov 5)
+
 **Run:** 2026-11-05T14:46:33Z
 
 - **Reviewed this run:** none. All 143 open PRs (68 drafts) are unchanged since the last run (latest update 13:00Z, no new heads, no new human comments), none carries a retry badge, and no linked backlog issue was edited or got a Team comment.
