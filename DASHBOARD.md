@@ -2,6 +2,48 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T03:44:36Z
+
+- **Reviewed this run:** [frontend#3116](https://github.com/music-assistant/frontend/pull/3116) (new head, now ready for review), [server#7385](https://github.com/music-assistant/server/pull/7385) and [client#341](https://github.com/music-assistant/client/pull/341) (new models 1.1.235 bumps), [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) (author comment only, no open points, verdict unchanged). server#7380 and frontend#3015 went back to draft and were not reviewed.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3116 (ready to merge), client#341 (approved by the bot, needs a maintainer to merge, see below), server#7385 (CI red). Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** [client#341](https://github.com/music-assistant/client/pull/341) approved on head 0df0401 (bot bump of a package we own, minor release, CI green, GPT and Sage ok). **Not merged:** the direct-merge request was refused by this session's permission check, so a maintainer needs to merge it.
+- **Feedback posted this run:** [frontend#3116](https://github.com/music-assistant/frontend/pull/3116#pullrequestreview-5779609323) (no requested changes), [server#7385](https://github.com/music-assistant/server/pull/7385#pullrequestreview-5779609556) (1 problem: `SORT_FIELD_DEFINITIONS` lacks `RELEASE_DATE`).
+- **Reporter replies / 7-day reminders:** no new replies.
+- **Schema collisions:** none new; server#7385 and client#341 change no schema constant.
+- **Failures / notes:** server#7385 fails `pytest (3/3)` because models 1.1.235 adds `SortField.RELEASE_DATE` and server dev has no definition for it; [server#7376](https://github.com/music-assistant/server/pull/7376) (draft) adds it, so merge that first. No muted PRs.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [frontend#3116 Use the library sort and filter controls on genre, browse and author pages](https://github.com/music-assistant/frontend/pull/3116) | M | ready to merge | needs maintainer attention | checks green; GPT ok, Sage ok (2 minors kept) |
+| [server#7385 ⬆️ Update music-assistant-models to 1.1.235](https://github.com/music-assistant/server/pull/7385) | S | not ready yet | needs maintainer attention | CI red until server#7376 lands; 1 problem posted; GPT ok, Sage ok |
+| [client#341 ⬆️ Update music-assistant-models to 1.1.235](https://github.com/music-assistant/client/pull/341) | S | ready to merge | needs maintainer attention | auto approved, needs a maintainer to merge; GPT ok, Sage ok |
+| [frontend#3114 Open a Discover section in full by clicking its title](https://github.com/music-assistant/frontend/pull/3114) | M | almost ready | needs maintainer attention | unchanged; merge after server#7374 |
+
+<details><summary>frontend#3116 review detail (team only)</summary>
+
+- No critical or problem findings. Copilot's findings (focus loss on the expand button, blank trigger with no sort options) were fixed or reverted in later commits; the genre listings always have sort options, so the blank trigger cannot show.
+- Minors, not posted: `hasOverflowMenu` in `ItemsListing.vue` copies Toolbar's private overflow rule and could drift; the focus handoff finds the button by its translated aria-label. ItemsListing.vue is now 2792 lines (limit in CLAUDE.md is 300 to 400), already over before this PR. The PR body has one screenshot and no clear before and after.
+- GPT: no findings. Sage: the two minors above (kept as minor).
+
+</details>
+
+<details><summary>server#7385 review detail (team only)</summary>
+
+- Only `pyproject.toml` and `requirements_all.txt` change. Models 1.1.235 is additive (release-date sorting, `tier` and `support_url` on the manifest), but `test_every_sort_field_has_a_definition` fails: `SORT_FIELD_DEFINITIONS` (`music_assistant/controllers/music/sorting.py`) has no `RELEASE_DATE` entry. server#7376 adds it.
+- GPT and Sage: no findings.
+
+</details>
+
+<details><summary>client#341 review detail (team only)</summary>
+
+- One-line pin change in `pyproject.toml`, CI green (lint, workflow-pins). GPT and Sage: no findings. Approved on head 0df0401. Direct merge was refused by this session's permission check; merge it by hand.
+
+</details>
+
+## Previous run (02:44 UTC, Nov 5)
+
 **Run:** 2026-11-05T02:44:49Z
 
 - **Reviewed this run:** none. server#7316 and frontend#3114 were updated since the last run, but only by Bot-MArley's own review and bot activity (heads unchanged), so nothing was redone. No `review incomplete`, `no GPT review`, `no Sage review` or `post_failed` entries are waiting for a retry, and no linked backlog issue changed.
