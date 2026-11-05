@@ -2,6 +2,46 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T09:45:06Z
+
+- **Reviewed this run:** [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 550903f) and [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 9f2b690). No other PR had human activity since the last run (server#7390 only had Bot-MArley's own review).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7381 is ready to merge and waits for a maintainer review. Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none (neither PR qualifies: core code / new provider code by a first-time contributor).
+- **Feedback posted this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (4 problems) and [server#7381](https://github.com/music-assistant/server/pull/7381) (no requested changes).
+- **Reporter replies / 7-day reminders:** checked server#7363, server#7124, frontend#3004: no new reporter replies.
+- **Schema collisions:** none; neither PR changes a schema constant.
+- **Failures / notes:** none. No muted PRs. server#7384 left the open set (merged or closed) and was dropped from state. Question for maintainers: server#7381 puts the tokenless Home Assistant route on a per-install secret path instead of the trusted ingress path from backlog#381, and has no documentation link; server#7377 does in-memory Widevine decryption of live streams with the user's own license, a usage-policy look is still advised.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7381 Builtin MCP server](https://github.com/music-assistant/server/pull/7381) | XL | ready to merge | needs maintainer attention | spec 7/7; GPT ok, Sage ok; CI green; no maintainer has reviewed yet |
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | almost ready | waiting for author | 4 problems posted; GPT ok, Sage ok |
+
+<details><summary>server#7381 review detail (team only)</summary>
+
+- Minors (not posted): `tools.py:189` `set_playback_options` returns requested values, not the resulting state; `manifest.json:4,9` stage `stable` with empty `documentation` (Sage also flags the docs link); `__init__.py:31-35` comments longer than needed; `registry.py:76` `mcp_tool` docstring explains internals; test `_post` helper docstring has a `:param` list and some tools have no tool-level tests.
+- Sage "problem" (MCP-specific methods in the discovery controller, `controller.py:163`): rejected as a problem, kept as minor. The additions are inert unless the plugin registers, and the controller already announces the `music_assistant` service to Home Assistant.
+- Sage "problem" (500-item playlist cap, `tools.py:269`): rejected for the post; Copilot raised it and the author declined it with a reason (add_to_playlist takes a name).
+- Blast radius: `controller.py` only appends `_announce_mcp_server()` (line 530), which returns early without the plugin and catches `SupervisorError`. fastmcp_server only changes display name and description, domain unchanged. No schema change.
+- Spec backlog#381: all items implemented; deviation: tokenless route is `/mcp/<secret>` on the internal site, stricter than the spec's ingress trusted path. Maintainer to accept.
+- Usage policy: no provider audio URLs returned; no download or export tools.
+
+</details>
+
+<details><summary>server#7377 review detail (team only)</summary>
+
+- Posted: [review](https://github.com/music-assistant/server/pull/7377) with 4 problems: `live_radio.py:361` renew_at never refreshed after a key rotation (GPT critical, downgraded to problem: only matters if renewal follows rotation); `live_radio.py:528` shared `task_id` makes a newer title cancel a pending one (GPT critical, downgraded to problem); `live_radio.py:627` private attributes of the streaming manager and duplicated CDM setup (Sage and Claude); `test_live_radio.py:838` test cannot fail.
+- GPT problem (reuse `parse_m3u` for master playlists, `live_radio.py:89`): rejected, not checked as a clear standard; Sage problems on `call_later` and queue signalling (`live_radio.py:521,536`): rejected, the StreamDetails callback mechanism is not shown to fit a live stream; PR description sections: rejected.
+- Minors (not posted): shared `monitor.current` breaks with two concurrent live streams (diagnostics only; `live_monitor.py:57,75-86`); no upfront CDM check in `get_stream_details`; ValueError from playlist parsing and IndexError from emsg parsing escape the handlers (`live_radio.py:372,179`); "None - Song" title (`:521`); sleep after the last retry (`:590`); private helpers above the public class (`:176-221`); stale comment at `recommendations.py:131`; `x-apple-renewal` header on first license; decrypt tests use only self-made vectors (ask author to confirm against a real stream); misnamed test at `test_live_radio.py:828`; unproven: stall timer measured across consumer back-pressure (`:378-383`), sleep after every pass (`:451`).
+- Usage policy: URLs and keys stay in `StreamDetails.data` (serialize omit); no disk writes; license POST throttled; readrate kept. Unproven: server-side one-stream-per-account limit.
+- Hardware: not needed (online service provider). No Team member has reviewed.
+
+</details>
+
+## Previous run (08:45 UTC, Nov 5)
+
 **Run:** 2026-11-05T08:45:37Z
 
 - **Reviewed this run:** [server#7390](https://github.com/music-assistant/server/pull/7390), [server#7384](https://github.com/music-assistant/server/pull/7384), [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 213b6d4), [server#7388](https://github.com/music-assistant/server/pull/7388) and [client#342](https://github.com/music-assistant/client/pull/342) (models 1.1.236 bumps). Drafts server#7389, #7379, #7376 not reviewed.
