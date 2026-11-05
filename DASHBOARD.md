@@ -2,6 +2,125 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T21:44:44Z
+
+- **Reviewed this run:** [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) (S), [server#7143](https://github.com/music-assistant/server/pull/7143) (L, out of draft), [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (L, new head and an approval) and [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (L, out of draft, split done). server#7375, #7376 and #7379 left the open set (merged) and were dropped from state; frontend#3117 is a new draft (not reviewed).
+- **Newly needs maintainer attention:**
+  - [frontend#3015](https://github.com/music-assistant/frontend/pull/3015): **ready to merge**; all earlier points are fixed and its server prerequisites (server#7376, models#456) are merged.
+  - [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50): **ready to merge**; only a stale PR description left (minor).
+  - [frontend#3112](https://github.com/music-assistant/frontend/pull/3112): **maintainer approved** (pierosavi on the current head); its backend (server#7375) is merged. One posted [PROBLEM] about `MIN_SERVER_SCHEMA_VERSION` is still open, see the question below.
+- **🔴 SLA breaches (>7 days, no new ones this run; days only count up):** aioslimproto#558 (36d), aioslimproto#581 (21d), frontend#3004 (20d), frontend#3033 (16d), server#7076 (16d), server#7124 (14d), frontend#2710 (14d), server#6948 (14d), frontend#3035 (12d), frontend#3040 (11d), frontend#3049 (11d), frontend#3050 (11d), frontend#2809 (10d), server#7235 (9d), frontend#3014 (8d), frontend#3072 (7d). 🟡 (5–7d): server#7201 (6d), server#7312 (5d), server#7224 (5d), server#7308 (5d).
+- **Auto-approved this run:** none. frontend#3015 and home-assistant-addon#50 have no auto-approval path (only bot bumps outside server); server#7143 is a player provider change and not ready (hardware test asked).
+- **Feedback posted this run:** a [hardware-test question](https://github.com/music-assistant/server/pull/7143#issuecomment-6670436078) on server#7143 (Alexa is a player provider; the body only ticks "tested locally"). No new reviews: each of the four heads already has Bot-MArley's review or thread replies (server#7143 [review](https://github.com/music-assistant/server/pull/7143#pullrequestreview-5791947644), frontend#3112 [review](https://github.com/music-assistant/frontend/pull/3112#pullrequestreview-5791948735), home-assistant-addon#50 and frontend#3015 thread replies from the responder), and nothing new was confirmed beyond them.
+- **Reporter replies / 7-day reminders:** none new (replies already recorded for server#7363, #6912, #7152, #7115 and frontend#3004). Reminder: [server#7159](https://github.com/music-assistant/server/pull/7159) (MarvinSchenkel, draft) asked the reporter on support#6847 on 2026-10-22 and nobody has replied for 14 days.
+- **Schema collisions:** server#7375 merged, so `API_SCHEMA_VERSION` on dev is now 103 and [server#7359](https://github.com/music-assistant/server/pull/7359) (also sets 103) loses its bump: it needs 104 if it still needs one. server#7209 sets 102, below dev as well. Maintainers only; nothing posted on the PRs.
+- **Question for a maintainer (not acted on):** the posted [PROBLEM] on frontend#3112 asks to raise `MIN_SERVER_SCHEMA_VERSION` to 103, but the repo rule is to raise it when the *previous stable* server would break, and stable's `API_SCHEMA_VERSION` is 65, far below the current minimum of 102. By that rule the point may not apply (and the same reading rejects the equivalent finding on frontend#3015). Please decide whether it stands.
+- **Failures / notes:** none. No muted PRs. CI on server#7143: `test` and `pytest (3/3)` failed on `tests/providers/playlist_metadata/test_ai.py::test_an_unreachable_engine_is_retried_far_longer`, outside the PR's files (looks unrelated). home-assistant-addon#50 has no CI configured.
+
+### Updated this run (supersedes the same PRs below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [frontend#3015 Add artist shelf counts and release-date sorting](https://github.com/music-assistant/frontend/pull/3015) | L | ready to merge | needs maintainer attention (since 2026-11-05) | `behind main` (9); 0 problems, 3 minors; GPT ok (0), Sage ok (2 rejected, 2 minor confirmed); CI green; clean merge |
+| [home-assistant-addon#50 addons: map serial devices into the add-on container](https://github.com/music-assistant/home-assistant-addon/pull/50) | S | ready to merge | needs maintainer attention | `behind main` (1); dev add-on only now; GPT ok, Sage ok; 1 minor (description) |
+| [frontend#3112 Let admins view the statistics of other or all users](https://github.com/music-assistant/frontend/pull/3112) | L | almost ready | needs maintainer attention | `maintainer approved` (pierosavi on e772877), backend merged; 1 posted problem open (MIN_SERVER_SCHEMA_VERSION, see question); CI green |
+| [server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) | L | almost ready | waiting for author | out of draft; 1 posted problem (resume re-anchor); hardware test `asked`; CI red on an unrelated test |
+
+<details><summary>frontend#3015 review detail (team only)</summary>
+
+- Shelves request the 50 newest albums and singles/EPs per source with `sort_field=release_date` and the matching `*_count` commands for "View all (N)". Appears on and discography are capped at 50 too. Command names and arguments match the server on dev (`artist_*_count`, `discography_count`, `release_date` sort from server#7376); the server's default order for appears on and discography is newest first, so the cap keeps the right 50.
+- **Human reviews:** none besides the author (dmoo500). Earlier bot threads were answered and resolved by the responder on c67b891. Open points: none.
+- **Spec:** no backlog link in the body any more; seeded random sorting (backlog#348) moved to [frontend#3113](https://github.com/music-assistant/frontend/pull/3113). Earlier asks all done: split, server prerequisites merged, before/after screenshots in the body.
+- Blast radius: `useRowRequests` gained `fetchOnceValue` and scope-disposal cleanup, `fetchOnce` keeps its behavior (`orDefault(..., [])`); other callers of `useRowRequests` unaffected. `refetchOnLibraryChange` prefixes match the new keys (`releases`, `release_count:`, `*_count`).
+- Review per model: Claude 0 critical / 0 problem / 3 minor. GPT ok, no findings. Sage ok: MIN_SERVER_SCHEMA_VERSION **rejected** (stable is 65, MIN already 102); request fan-out (albums and singles now each need a list and a count request) **rejected** as a problem: it follows from the 50-cap design, the test rename is intentional, and the calls go to the local server; stale comment at `useArtistRowData.ts:51` **confirmed** (minor); two disposal/fallback paths **confirmed** (minor).
+- Minor, ready to post:
+
+```
+[minor] The comment "two rows fed by the same source share one request" (and the doc comment at line 38) is no longer true: albums and singles now load under `releases:albums` and `releases:singles_eps`. Please update both.
+```
+</details>
+
+<details><summary>home-assistant-addon#50 review detail (team only)</summary>
+
+- Only `music_assistant_dev/config.yaml` changes (`uart: true`); stable, beta and nightly stay `false`. Merges cleanly, one commit behind main.
+- **Human reviews:** none. Both earlier threads (stable, beta) resolved after the author reverted them; the responder confirmed on 8051c69. Open points: none.
+- Hardware testing: not needed (config flag only). No backlog link.
+- Review per model: Claude 0 problem / 1 minor. GPT ok: asks to enable `uart` for stable and beta, **rejected** (the maintainers' feedback was to keep it dev-only). Sage ok: PR description still says "stable, beta and dev" **confirmed** (minor).
+- Minor, ready to post:
+
+```
+[minor] The description still says `uart` is enabled for the stable, beta and dev add-ons, but the PR now only changes the dev add-on. Please update it.
+```
+</details>
+
+<details><summary>frontend#3112 review detail (team only)</summary>
+
+- Users selector for admins (`users.impersonate`), URL state as `users=a,b` and `all_users=true`, cards reworded for other users' data. Tests cover the selector, the request mapping and the URL handling. Merges cleanly; checks green.
+- **Human reviews:** pierosavi **approved** e772877 ("not to be merged before the backend PR"; server#7375 merged at 21:45Z). Copilot's heatmap-title point was fixed by the author. Open points: none. Addressed: 3.
+- Posted by the responder on the current head: [review](https://github.com/music-assistant/frontend/pull/3112#pullrequestreview-5791948735) with one [PROBLEM] on `MIN_SERVER_SCHEMA_VERSION` (102 vs the 103 that server#7375 introduces). See the question in the run summary: stable's schema version is 65, so the "previous stable server" rule may not apply.
+- Review per model: Claude 0 critical / 1 problem (posted, contested) / 2 minor. GPT: critical on `MIN_SERVER_SCHEMA_VERSION` counted once with the posted point; the failed user-list load is not retried after reconnect **rejected** (the page needs a live connection and an admin can reload). Sage: user-link logic in `StatisticsView.vue` belongs in a composable **confirmed** (minor).
+- Minor, ready to post:
+
+```
+[minor] `StatisticsView.vue` now holds the user-link logic (the URL-backed `users` model, the scope gate, resolving usernames to ids, dropping deleted users, the `usersReady` gate). A composable such as `useStatisticsUsers` would keep the view on rendering and make the logic testable on its own.
+```
+
+Suggested fix, if a maintainer agrees the point stands:
+
+```diff
+--- a/src/plugins/api/index.ts
++++ b/src/plugins/api/index.ts
+-export const MIN_SERVER_SCHEMA_VERSION = 102;
++export const MIN_SERVER_SCHEMA_VERSION = 103;
+```
+
+Prompt for a new Claude Code session:
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it.
+Repo music-assistant/frontend, PR #3112 (statistics user selector). Decide whether MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts should go from 102 to 103 (server#7375 introduced API_SCHEMA_VERSION 103 with the users and all_users arguments); the repo rule is to raise it only when the previous stable server would break. If yes, change that one line, run pnpm exec vue-tsc --noEmit, pnpm lint:check and pnpm test:run, and push to the PR branch.
+```
+</details>
+
+<details><summary>server#7143 review detail (team only)</summary>
+
+- Alexa player takes elapsed time and play/pause from the skill API's playback reports; the queue controller follows a position jump across a track boundary in flow mode and keeps saved resume positions in step; a new `Player.paused_position_reliable` attribute lets a paused player vouch for its position (default off, so other players keep the old behavior).
+- **Blast radius** (shared code `controllers/player_queues/*`, `models/player.py`): `_position_is_reliable` replaces `playback_state != PLAYING` in `_get_flow_queue_stream_index`; with the default `False`, non-Alexa players behave as before (`playback_tracker.py:~417`). The announcement guard in `on_player_elapsed_time_corrected` only skips corrections while `ATTR_ANNOUNCEMENT_IN_PROGRESS` is set. The index change in the corrected callback is detected later by `prev_state` in `_update_queue_from_player`, so item-change handling still runs. No caller relied on the old behavior.
+- **Schema numbers:** no `*SCHEMA_VERSION` change. Not a new provider; no manifest change.
+- **Human reviews:** none (Copilot threads only). Open points: none. Author is a first-time contributor; no confirmed real-hardware test: the question was posted today (`asked`). A statement from the author is needed before this can be approved.
+- Posted on this head: [review](https://github.com/music-assistant/server/pull/7143#pullrequestreview-5791947644), one [PROBLEM]: `play()` after a reported pause does not re-anchor `_attr_elapsed_time_last_updated`, so the queue jumps ahead by the whole pause.
+- Review per model: Claude 0 critical / 1 problem (posted) / 3 minor. GPT: critical on the same re-anchor point (counted once, rated problem); two minors (public-before-private layout, long private docstring) confirmed. Sage: polling a paused Echo every 5 s against the "poll only while playing" standard **rejected** as a problem (it polls the skill's HTTP API, not the device, and the PR is explicit about why; a design question for maintainers); silent `get_playback_state` failures **confirmed** as minor (older skills lack the endpoint, so quiet is intended, but a debug log for non-404 failures would help); shared queue-controller changes missing from the description **rejected** as a problem (they are needed for the fix), minor note.
+- Minors, ready to post:
+
+```
+[minor] `get_playback_state` returns None for any non-200 status and for bad JSON without a log. Quiet is right for an older skill without the endpoint, but a `debug` line for other failures (for example a 401 from a wrong auth setting) would make a silent "correction never works" easy to spot.
+```
+
+```
+[minor] `_api_target` is private but sits between the public module functions `api_request` and `get_playback_state`; please move it below them. The docstring of `_correct_position` also explains internals; one line on what it does is enough.
+```
+
+Suggested fix for the posted problem:
+
+```diff
+         self._playback_generation += 1
+         self._attr_paused_position_reliable = False
++        self._attr_elapsed_time_last_updated = time.time()
+         self._attr_playback_state = PlaybackState.PLAYING
+         self.update_state()
+```
+
+Prompt for a new Claude Code session:
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it.
+Repo music-assistant/server, PR #7143 (Alexa player position from Echo reports), branch of that PR. Finding: AlexaPlayer.play() in music_assistant/providers/alexa/__init__.py switches to PLAYING after an Echo-reported pause without re-anchoring _attr_elapsed_time_last_updated, so corrected_elapsed_time adds the whole pause. Fix: set _attr_elapsed_time_last_updated to time.time() (keeping _attr_elapsed_time at the paused offset) before publishing PLAYING, and add a test in tests/providers/alexa/test_echo_position.py that resumes after a reported pause and checks the elapsed time did not jump. Run pytest tests/providers/alexa and pre-commit run --all-files.
+```
+</details>
+
+
+## Previous run (19:44 UTC, Nov 5)
+
 **Run:** 2026-11-05T19:44:53Z
 
 - **Reviewed this run:** [server#7379](https://github.com/music-assistant/server/pull/7379) (author confirmed a hardware test; same head 11102ad) and [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) (new, S). All other changed PRs are drafts.
