@@ -2,22 +2,23 @@
 
 ## Run summary
 
-**Run:** 2026-11-05T12:47:11Z
+**Run:** 2026-11-05T13:45:41Z
 
-- **Reviewed this run:** [server#6948](https://github.com/music-assistant/server/pull/6948) (new head baeaaf6, XL), [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 682ce6e, XL), [server#7376](https://github.com/music-assistant/server/pull/7376) (comments only).
-- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7376 `maintainer approved` (marcelveldt approved 9d15ce2, ready to merge). Existing 🔴 and 🟡 unchanged apart from the days counting up; server#6948 stays 🔴 (needs a maintainer answer to Marvin's design question).
+- **Reviewed this run:** [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 4ae2ec7, XL; the new commit only adds explanatory comments).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 and 🟡 unchanged apart from the days counting up.
 - **Auto-approved this run:** none.
-- **Feedback posted this run:** [server#6948](https://github.com/music-assistant/server/pull/6948#pullrequestreview-5785239451) (2 problems). server#7381 and server#7376: nothing new to post.
-- **Reporter replies / 7-day reminders:** none.
+- **Feedback posted this run:** none. server#7381: GPT and Sage repeated points already rejected or minor, nothing new to post. server#6948 changed only through Bot-MArley's own review.
+- **Reporter replies / 7-day reminders:** none new (server#7363: Boisti13's thanks on support#6977 is already recorded).
 - **Schema collisions:** none; no schema constant changed.
-- **Failures / notes:** none. No muted PRs. Question for maintainers: server#7381 does not trust the Supervisor address tokenless (deliberate per backlog#387); GPT flagged it, left as a design call.
+- **Failures / notes:** none. No muted PRs. Question for maintainers (unchanged): server#7381 does not trust the Supervisor address tokenless (deliberate per backlog#387); GPT flags it as critical, left as a design call.
+
 
 ### Updated this run (supersedes the same PRs in the matrix and sections below)
 
 | PR | size | verdict | status | notes |
 |---|---|---|---|---|
 | [server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) | XL | not ready yet | needs maintainer attention | 🔴; GPT ok, Sage ok; 2 new problems posted; open maintainer point (Marvin); hardware confirmed on 1.1.1 |
-| [server#7381 Builtin MCP server](https://github.com/music-assistant/server/pull/7381) | XL | ready to merge | needs maintainer attention | `spec 7/7` in scope; GPT ok, Sage ok; CI green; head only removes the HA option per backlog#388 |
+| [server#7381 Builtin MCP server](https://github.com/music-assistant/server/pull/7381) | XL | ready to merge | needs maintainer attention | `spec 7/7` in scope; GPT ok, Sage ok; CI green; new head 4ae2ec7 adds comments only; HA option removed earlier per backlog#388 |
 | [server#7376 Sort artist releases by full release date before paging](https://github.com/music-assistant/server/pull/7376) | S | ready to merge | needs maintainer attention | `maintainer approved`: marcelveldt approved the current head, merge is up to maintainers |
 
 <details><summary>server#6948 review detail (team only)</summary>
