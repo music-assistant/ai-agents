@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-05T15:45:00Z",
+ "last_run_at": "2026-11-05T16:45:14Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -5586,12 +5586,12 @@
    "title": "Refuse playlist edits whose positions no longer hold the expected tracks",
    "author": "pierosavi",
    "draft": false,
-   "head_sha": "5b5cdd1c7b17f8b865ce2239ee22eb302bdeda7c",
-   "verdict": "almost ready",
+   "head_sha": "40f77a82dd1674ce3c8e3a0ebdcdb07bc5f2b8b3",
+   "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "last_run_reviewed": "2026-11-05T15:45:00Z",
-   "last_activity_seen": "2026-11-05T15:34:55Z",
-   "reviewed_head_sha": "5b5cdd1c7b17f8b865ce2239ee22eb302bdeda7c",
+   "last_run_reviewed": "2026-11-05T16:45:14Z",
+   "last_activity_seen": "2026-11-05T15:46:07Z",
+   "reviewed_head_sha": "40f77a82dd1674ce3c8e3a0ebdcdb07bc5f2b8b3",
    "size": "M",
    "attention_since": "2026-11-05T15:34:55Z",
    "backport": false,
@@ -5606,7 +5606,7 @@
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "5b5cdd1c",
+    "head_sha": "40f77a82",
     "findings": 1,
     "confirmed": 0,
     "rejected": 0,
@@ -5614,12 +5614,11 @@
    },
    "sage": {
     "status": "ok",
-    "head_sha": "5b5cdd1c",
-    "findings": 2,
+    "head_sha": "40f77a82",
+    "findings": 1,
     "confirmed": 0,
     "rejected": 1,
-    "minor_kept": 1,
-    "note": "problem on force_refresh rejected: it is the fix we asked for; perf trade-off left to maintainers"
+    "note": "force_refresh problem rejected: it is the fix the earlier review asked for; perf trade-off left to maintainers"
    },
    "hardware_test": "not needed",
    "schema": {
@@ -5640,8 +5639,8 @@
     "open_points": [],
     "addressed": 0
    },
-   "summary": "Author fixed the stale-cache problem (force_refresh=True in _ensure_positions_hold); responder rechecked and confirmed on this head. CI: pytest 3/3 failed in tests/providers/playlist_metadata/test_ai.py (unrelated to the PR files, looks flaky); needs a re-run. Question for a maintainer: Sage objects that force_refresh reloads the whole playlist on every guarded move/removal (slow on big rate-limited playlists), which is the opposite of the earlier requested fix.",
-   "ci": "pytest 3/3 failed (unrelated flaky test_ai.py)",
+   "summary": "Head moved only by merging dev; PR files unchanged. 0 critical/problem, 2 minor. CI green, no conflicts. Must merge before frontend#3103 (raises MIN_SERVER_SCHEMA_VERSION to 103). Not auto-approvable (outside providers/).",
+   "ci": "all green",
    "responder_note": "2026-11-05T15:34:55Z recheck: stale cache fixed on 5b5cdd1"
   },
   "server#7360": {
@@ -5746,43 +5745,47 @@
    "title": "Let the server refuse stale playlist edits and drop the client-side locks",
    "author": "pierosavi",
    "draft": false,
-   "head_sha": "ba866a4a8c7d3c8cf18d4adcb256c72b6c81f3f4",
+   "head_sha": "6eb9d313ae339eb40948ff9335428299c786e4ce",
    "last_activity": "2026-11-03T17:52:05Z",
-   "last_activity_seen": "2026-11-04T13:45:09Z",
+   "last_activity_seen": "2026-11-05T16:23:57Z",
    "size": "XL",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-05T16:23:57Z",
    "backport": false,
    "auto_approved_at": null,
    "support_issues": [],
-   "reviewed_head_sha": "ba866a4a8c7d3c8cf18d4adcb256c72b6c81f3f4",
+   "reviewed_head_sha": "6eb9d313ae339eb40948ff9335428299c786e4ce",
    "review_incomplete": false,
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
-     "minor": 2
+     "problem": 0,
+     "minor": 3
     }
    },
    "gpt": {
     "status": "ok",
-    "findings": 2,
-    "confirmed": 1,
-    "rejected": 1
+    "head_sha": "6eb9d313",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "critical (no reload after rejected menu edit) rejected: server emits MEDIA_ITEM_UPDATED on refusal and ItemsListing reloads on it"
    },
    "sage": {
     "status": "ok",
-    "findings": 3,
-    "confirmed": 2,
-    "rejected": 0
+    "head_sha": "6eb9d313",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "missing reconnect test: already added in 6eb9d31"
    },
    "hardware_test": "not needed",
    "backlog_links": [
     "backlog#221"
    ],
-   "spec_result": "5/6 met, block moves partly (commitsInPlace dropped)",
-   "spec_checked_at": "2026-11-04T13:45:09Z",
+   "spec_result": "6/6 frontend requirements met",
+   "spec_checked_at": "2026-11-05T16:45:14Z",
    "badges": [
     "spec 5/6"
    ],
@@ -5790,8 +5793,11 @@
    "note": "all confirmed points already raised by Copilot (r4467994635, r4467994689, r4467994749), so nothing posted; merge after server#7359",
    "human_reviews": {
     "open_points": [],
-    "addressed": 0
-   }
+    "addressed": 4
+   },
+   "ci": "all 13 checks green",
+   "summary": "Copilot's 4 points fixed in 96a7ad9 and 6eb9d31 (schema 103, commitsInPlace restored, reconnect guard). 3 minor. Merge only after server#7359 (MIN_SERVER_SCHEMA_VERSION 103). XL, no conflict, behind main by 5.",
+   "last_run_reviewed": "2026-11-05T16:45:14Z"
   },
   "frontend#3105": {
    "repo": "frontend",
@@ -6315,9 +6321,9 @@
    "title": "Play the live Apple Music radio stations",
    "author": "jordiboehme",
    "draft": false,
-   "head_sha": "19924db70b4202e68bfb15d16052dd4918355f22",
-   "reviewed_head_sha": "19924db70b4202e68bfb15d16052dd4918355f22",
-   "last_activity_seen": "2026-11-05T10:22:31Z",
+   "head_sha": "14c9bf85b32c3e89d1077182bf515d117e424633",
+   "reviewed_head_sha": "14c9bf85b32c3e89d1077182bf515d117e424633",
+   "last_activity_seen": "2026-11-05T16:12:34Z",
    "size": "XL",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
@@ -6325,7 +6331,7 @@
    "auto_approved_at": null,
    "waiting_for_copilot": false,
    "review_incomplete": false,
-   "last_run_reviewed": "2026-11-05T11:45:34Z",
+   "last_run_reviewed": "2026-11-05T16:45:14Z",
    "merge_conflict": false,
    "support_issues": [
     "3758"
@@ -6336,23 +6342,26 @@
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 9
+     "minor": 4
     }
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "19924db7",
-    "findings": 2,
-    "confirmed": 1,
-    "rejected": 1
+    "head_sha": "14c9bf85",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 0,
+    "minor_kept": 1,
+    "note": "critical on PARSED_ITEM_CACHE_CHECKSUM downgraded to minor: stale cached searches just omit live stations until they expire; no mis-routing, get_station not cached"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "19924db7",
-    "findings": 5,
+    "head_sha": "14c9bf85",
+    "findings": 4,
     "confirmed": 0,
-    "rejected": 4,
-    "minor_kept": 1
+    "rejected": 2,
+    "minor_kept": 2,
+    "note": "problem on metadata timers vs stream_metadata_update_callback rejected (in-band ID3 timing, design call); telemetry size kept as minor"
    },
    "posted_review": {
     "head_sha": "9f2b69043151f3aa60bdb2b66315dbc769136d45",
@@ -6366,8 +6375,9 @@
     "addressed_count": 0
    },
    "question_for_maintainer": "Feature decrypts Widevine live radio in memory with the user's own token; a maintainer usage-policy look is advised",
-   "summary": "Live Apple Music radio. All four earlier problems fixed on 19924db and confirmed by the responder; no open human points. New minor: startup does not try the mirror when the primary media playlist fails.",
-   "attention_since": "2026-11-05T10:22:31Z"
+   "summary": "Head moved to 14c9bf8 (key loaded per segment, per-title metadata timers, public streaming helpers, sleep fix); all earlier problems stay fixed. No critical or problem findings. XL, never auto-approved. No maintainer review yet; usage-policy look advised (in-memory Widevine decryption).",
+   "attention_since": "2026-11-05T10:22:31Z",
+   "ci": "green except unrelated 'Dependency Security Report / init' status step"
   },
   "frontend#3112": {
    "repo": "frontend",
@@ -6377,16 +6387,16 @@
    "draft": false,
    "head_sha": "5d68c89a28d0d90cd60d25027590affd27306ea0",
    "reviewed_head_sha": "5d68c89a28d0d90cd60d25027590affd27306ea0",
-   "last_activity_seen": "2026-11-05T15:25:03Z",
+   "last_activity_seen": "2026-11-05T16:10:27Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-05T16:10:27Z",
    "backport": false,
    "auto_approved_at": null,
    "waiting_for_copilot": false,
    "review_incomplete": false,
-   "last_run_reviewed": "2026-11-05T15:45:00Z",
+   "last_run_reviewed": "2026-11-05T16:45:14Z",
    "merge_conflict": false,
    "hardware_test": "not needed",
    "findings": {
@@ -6415,14 +6425,13 @@
     "url": "https://github.com/music-assistant/frontend/pull/3112#pullrequestreview-5780444824"
    },
    "waits_on": "server#7375",
-   "summary": "Admin user selector for statistics. New head is a merge of main only; no findings. Maintainer pierosavi suggested a shorter URL (users=all, comma-separated ids): open point waiting on the author.",
+   "summary": "No code change. pierosavi's URL suggestion (users=all, comma-separated ids) is open; author replied at 16:10Z that they will look tomorrow and that the backend now accepts usernames, so the next move is a maintainer's (agree on the URL format).",
    "human_reviews": {
     "open_points": [
      {
       "by": "pierosavi",
-      "waiting_on": "author",
-      "url": "https://github.com/music-assistant/frontend/pull/3112#issuecomment-6661849063",
-      "text": "suggests users=all and comma-separated users=id1,id2 in the URL"
+      "waiting_on": "maintainer (author replied, will look tomorrow)",
+      "url": "https://github.com/music-assistant/frontend/pull/3112#issuecomment-6661849063"
      }
     ],
     "addressed": 0
