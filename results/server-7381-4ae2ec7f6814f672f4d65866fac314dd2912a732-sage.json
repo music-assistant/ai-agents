@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4ae2ec7f6814f672f4d65866fac314dd2912a732",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mcp_server/tools.py",
+      "line": 271,
+      "explanation": "`get_playlists` always asks for 500 library playlists. A user with more than 500 never sees the rest, and nothing tells the model the list was cut. Paginate, or take a `limit` and clamp it like the other listing tools.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/__init__.py",
+      "line": 68,
+      "explanation": "The six-line comment in `handle_async_init` covers HA integration internals and future plans (backlog#382). One or two lines saying why the secret path exists would be enough, and the roadmap belongs in the issue.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks, concisely, and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
