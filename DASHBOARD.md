@@ -2,6 +2,18 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T14:46:33Z
+
+- **Reviewed this run:** none. All 143 open PRs (68 drafts) are unchanged since the last run (latest update 13:00Z, no new heads, no new human comments), none carries a retry badge, and no linked backlog issue was edited or got a Team comment.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new (server#7363: Boisti13's thanks on support#6977 is already recorded; frontend#3004 and server#7124 unchanged).
+- **Schema collisions:** none; no schema constant changed.
+- **Failures / notes:** none. No muted PRs. Still waiting on a maintainer: client#342 (approved on head, checks green, direct merge refused by the permission check) and server#7341 (approved, removed from the merge queue, needs a maintainer to queue it).
+
+## Previous run (13:45 UTC, Nov 5)
+
 **Run:** 2026-11-05T13:45:41Z
 
 - **Reviewed this run:** [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 4ae2ec7, XL; the new commit only adds explanatory comments).
