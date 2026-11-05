@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "899d7fece5137b9a090a478c96d1911d153e7255",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 1513,
+      "explanation": "The idle stop (`_stop_when_idle`) and the unclaimed-item stop (`_stop_if_unclaimed`, around line 1538) are hand-rolled `asyncio.sleep` timers. `_drain` is a sleep-poll loop. The built-in scheduler with a `task_id` (`mass.call_later`) already handles debounced or cancellable delayed actions like these.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id` for debouncing) and the controller's wait helpers over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 793,
+      "explanation": "The single-track run is replaced by a ~1,000-line state machine for one engine run that serves many items. It relies on many tuned timing constants (`_MAX_SWITCH_TRIM_S`, `_MAX_SWITCH_GAP_S`, `_RESTART_POSITION_MS`, `_MAX_CUT_SKEW_S`, `_UNCLAIMED_ITEM_S`, `_DRAIN_QUIET_S`), FIONREAD ioctl probes on the FIFO, and inferred queue-entry state. That makes the cut-at-boundary logic hard to reason about and maintain. Simplify it, or justify each heuristic.",
+      "principle": "Prefer the simplest solution that works; reject overengineered solutions and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": null,
+      "explanation": "Many new private helpers have multi-line docstrings with `:param:` lists, for example `_new_item`, `_observe_engine_item`, `_consume_fed`, `_end_item`, `_route` and `_deliver`. Private methods should have a one-line docstring.",
+      "principle": "Write caller-facing docstrings, and keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
