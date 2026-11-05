@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "213b6d4e9d8b93509bf3bf410289a954a12f7694",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/discovery/controller.py",
+      "line": 163,
+      "explanation": "The core discovery controller now has MCP-specific state and methods (`announce_mcp_server`, `withdraw_mcp_server`, `_announce_mcp_server`, the 403 refusal flag) that only this plugin uses. Plugin-specific behaviour should stay in the provider. If the controller needs to support it, it should offer a generic way to register Supervisor discovery services.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; don't special-case core controllers, extract shared logic to a helper module.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mcp_server/tools.py",
+      "line": 269,
+      "explanation": "`get_playlists` fetches library playlists with a fixed `limit=500`, so a user with more than 500 playlists silently gets an incomplete list. The tool should paginate or let the caller pass a limit, as the other listing tools already do.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/transport.py",
+      "line": 48,
+      "explanation": "`transport.py` and `auth.py` each create their own module-level logger for the plugin instead of using the provider's `self.logger`. That logger is configured with the provider's log level.",
+      "principle": "Prior project decision: use self.logger from the base Provider class instead of a module-level logger.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3891#discussion_r3301070817"
+    }
+  ]
+}
