@@ -2,6 +2,18 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T17:44:53Z
+
+- **Reviewed this run:** none. No open PR changed since the last run (16:45Z), no new PRs, no retries due (no `review incomplete`, `no GPT review`, `no Sage review` or failed posts), and no backlog issue linked from a PR was edited after it. The matrix and details below are unchanged from the previous run.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new (checked frontend#3004, server#7124, server#7363).
+- **Schema collisions:** `API_SCHEMA_VERSION` 103 is still set by server#7359 and server#7375 (maintainers only).
+- **Failures / notes:** none. No muted PRs. Still waiting on a maintainer: server#7341 (approved, needs a maintainer to queue it).
+
+## Previous run (16:45 UTC, Nov 5)
+
 **Run:** 2026-11-05T16:45:14Z
 
 - **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 14c9bf8), [server#7359](https://github.com/music-assistant/server/pull/7359) (new head 40f77a8, dev merged in only), [frontend#3103](https://github.com/music-assistant/frontend/pull/3103) (new head 6eb9d31) and [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (comment only, same head). The other changed PRs are drafts.
