@@ -2,6 +2,34 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T06:46:00Z
+
+- **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 8b1db7f). [server#7375](https://github.com/music-assistant/server/pull/7375) and [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) only showed Bot-MArley's own reviews (plus a re-review request on server#7375), so nothing was redone.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7377: the author fixed the last open problem and the responder confirmed it on the current head, so the next move is the maintainers' (usage-policy look, see below). Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none (server#7377 is XL from a first-time contributor, so it never qualifies). **Needs a maintainer to merge:** [client#341](https://github.com/music-assistant/client/pull/341) is still approved with checks green, but the direct merge was not retried this run (no change on the PR).
+- **Feedback posted this run:** none. The responder already reviewed server#7377's current head, and no new confirmed findings came out of this run.
+- **Reporter replies / 7-day reminders:** no new replies. The only newer reporter comment on a team PR is Boisti13's thanks on support#6977 (server#7363), already recorded.
+- **Schema collisions:** `API_SCHEMA_VERSION` 103 is still set by server#7359 and server#7375 (maintainers only). server#7377 changes no schema constant.
+- **Failures / notes:** none. GPT and Sage both returned `ok` for server#7377's new head. No muted PRs.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | almost ready | needs maintainer attention | attention since 2026-11-05 06:14; no open problems; maintainer usage-policy look advised; GPT ok, Sage ok |
+
+<details><summary>server#7377 review detail (team only)</summary>
+
+- Change on this head (`8b1db7f`): `_prepare_next_key` and `refused_keys` were removed; `_switch_key` loads a key only when its first segment is reached (`live_radio.py:~395`), so segments on the current key are sent first. The previous open problem (thread 4476750289) is fixed and confirmed by the responder on this head. No stale references remain (`refused_keys`, `_prepare_next_key`); a refused key raises `UnplayableMediaError` and ends the stream, a network failure stalls and restarts it. The tests changed because the feature they covered was removed, and new tests cover the replacement behavior (no key request before it is needed, restart on a lasting failure).
+- GPT critical rejected (as before): `renew_after` of a newly loaded key is not copied to the loop's `renew_at` (`live_radio.py:361,497`), but renewal still runs on the first schedule and `_renew_license` sets the next deadline; it only matters if the first license carried no renew-after and a later one did, which isn't shown to happen. Kept as a minor.
+- Sage: provider-side fetching and in-memory decryption instead of URL plus key for ffmpeg (`:268`): not a code defect, ffmpeg cannot do the Widevine CDM exchange; this is the design question for the maintainers below. Reuse of existing HLS helpers (`:89`) rejected: `helpers/playlists.py` has no media-playlist segment/key parser. Instrumentation layer (`live_monitor.py`) kept as a minor (simplicity). PR description length is an AI-policy matter for the maintainers, not a code finding.
+- Question for the maintainers: the feature decrypts Widevine live radio in memory with the user's own token. Usage policy checks hold (no stream URL leaves the server, nothing decoded is kept or written to disk, license calls are throttled, `-readrate 1` is kept), but a maintainer look is advised.
+- Other minors from earlier runs are unchanged (see the sections below).
+
+</details>
+
+## Previous run (05:45 UTC, Nov 5)
+
 **Run:** 2026-11-05T05:45:17Z
 
 - **Reviewed this run:** [server#7387](https://github.com/music-assistant/server/pull/7387) (new), [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 1cf2d76), [server#7375](https://github.com/music-assistant/server/pull/7375) (new head 3773c08), [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (new head dcd3615). Comment-only: [frontend#3116](https://github.com/music-assistant/frontend/pull/3116) (author's own reply, nothing to redo), [models#447](https://github.com/music-assistant/models/pull/447) (reply from dmoo500). server#7385 only showed Bot-MArley's own activity.
