@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1cf2d76c2201c8fe85452e1a20a1efe74b3dd802",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 566,
+      "explanation": "The provider builds its own metadata timer with `mass.call_later`, then sets `streamdetails.stream_metadata` and calls `mass.player_queues.signal_update` itself. StreamDetails already has a `stream_metadata_update_callback` and `stream_metadata_update_interval` for this, and with them the queue controller keeps ownership of queue state and updates.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state. The prior project decision is to use the StreamDetails `stream_metadata_update_callback` for live metadata updates.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2567#discussion_r2569841797"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 89,
+      "explanation": "`parse_master_playlist` and `parse_media_playlist` are new HLS parsers written for this provider. `helpers/playlists.py` already has HLS and M3U helpers, including `parse_m3u` for picking a variant stream. Those should be reused, or extended where segment, key or map tags are missing.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing per provider. A prior project decision asked to use the HLS helpers in `helpers/playlists` instead of defining new ones.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2339#discussion_r2559083548"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
+      "line": 45,
+      "explanation": "The new monitor adds a 100-event ring buffer, periodic heartbeats and about 18 per-session counters such as consumer wait, behind-live time and fetch milliseconds, all to diagnose one stream. That is a lot of code to maintain for debugging aids; a few log lines and a short end reason would probably cover the need.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and maintainable for the people who will work on it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds several sections that are not in the template ('One difference to the song path', 'What it does', 'Testing', 'Known limits') and reads as a long essay instead of a short summary of what changed.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
