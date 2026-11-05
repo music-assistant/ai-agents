@@ -2,6 +2,38 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T22:44:42Z
+
+- **Reviewed this run:** [server#7393](https://github.com/music-assistant/server/pull/7393) (new, M). [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) and [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) only got a label change by a maintainer on unchanged heads: verdicts kept. server#7143 only had Bot-MArley's own comment, so it was not re-reviewed.
+- **Newly needs maintainer attention:** [server#7393](https://github.com/music-assistant/server/pull/7393): **ready to merge** (spec backlog#178 met, GPT ok, Sage ok, CI green, 1 behind dev). No 🔴 SLA breaches are new; existing 🔴 and 🟡 are unchanged apart from the days counting up (list in the previous run below).
+- **Auto-approved this run:** none (server#7393 changes core controllers, outside the provider-only auto-approval scope).
+- **Feedback posted this run:** [server#7393](https://github.com/music-assistant/server/pull/7393#pullrequestreview-5793249015) (no requested changes).
+- **Reporter replies / 7-day reminders:** none new (server#7363's reporter thanked the author on 2026-11-03, already recorded). The server#7159 reminder from the previous run still stands.
+- **Schema collisions:** none new; server#7393 changes no schema number. The server#7359 and #7209 notes from the previous run still apply.
+- **Failures / notes:** none. No muted PRs. The Question for a maintainer on frontend#3112 (`MIN_SERVER_SCHEMA_VERSION`) from the previous run is still open.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7393 Keep disliked genres out of radio, mixes and autoplay](https://github.com/music-assistant/server/pull/7393) | M | ready to merge | needs maintainer attention (since 2026-11-05) | `behind dev` (1); spec 2/2; 0 problems, 2 minors; GPT ok, Sage ok; CI green |
+
+<details><summary>server#7393 review detail (team only)</summary>
+
+- Disliked genres now filter dynamic playlists, radio and Autoplay: `in_disliked_genres` looks up only the batch's genre links (own links, else album links via EXISTS), library tracks and provider tracks mapped to library tracks. `_collect_genre_ids` drops disliked seed genres, with the random library mix as fallback. Merges cleanly; no schema or migration change.
+- **Human reviews:** none. Open points: none.
+- **Spec** ([backlog#178](https://github.com/music-assistant/backlog/issues/178)): per-batch lookup of the candidates' genre links instead of reading a whole genre: met (`favorites.py` `in_disliked_genres`); library tracks and provider tracks that map to a library track first: met (`_library_track_candidates`). Frontend dislike action: a suggestion to check, not a requirement of this PR. Nothing beyond the spec.
+- Blast radius: all callers of `without_disliked_tracks` (`playback_tracker.py:559`, `managed_pool.py:269`, `queue_loader.py:751,783`) go through the one function and only gain the genre check; tests mock `in_disliked_genres`. Safe because the new filter only removes tracks of genres the user disliked.
+- Review per model: Claude 0 critical / 0 problem / 0 minor. GPT ok: private docstring of `_library_track_candidates` is longer than one line, **confirmed** (minor). Sage ok: same docstring point (same finding, [`favorites.py:364`](https://github.com/music-assistant/server/pull/7393/files)) and the multi-line rewrite of the private `_collect_genre_ids` docstring ([`autoplay.py:201`](https://github.com/music-assistant/server/pull/7393/files)), both **confirmed** (minor).
+- Minor, ready to post:
+
+```
+[minor] Private methods get a one-line docstring: please shorten the docstring of `_library_track_candidates` and keep the one-line docstring of `_collect_genre_ids` (fold the disliked-genres note into it, or an inline comment).
+```
+</details>
+
+## Previous run (21:44 UTC, Nov 5)
+
 **Run:** 2026-11-05T21:44:44Z
 
 - **Reviewed this run:** [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) (S), [server#7143](https://github.com/music-assistant/server/pull/7143) (L, out of draft), [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (L, new head and an approval) and [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (L, out of draft, split done). server#7375, #7376 and #7379 left the open set (merged) and were dropped from state; frontend#3117 is a new draft (not reviewed).
