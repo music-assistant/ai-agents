@@ -2,6 +2,74 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T05:45:17Z
+
+- **Reviewed this run:** [server#7387](https://github.com/music-assistant/server/pull/7387) (new), [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 1cf2d76), [server#7375](https://github.com/music-assistant/server/pull/7375) (new head 3773c08), [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (new head dcd3615). Comment-only: [frontend#3116](https://github.com/music-assistant/frontend/pull/3116) (author's own reply, nothing to redo), [models#447](https://github.com/music-assistant/models/pull/447) (reply from dmoo500). server#7385 only showed Bot-MArley's own activity.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7387 (ready to merge), models#447 (marcelveldt's question was answered by dmoo500; waiting for the maintainer). server#7375 and frontend#3112 stay ready to merge on their new heads. Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none. **Needs a maintainer to merge:** [client#341](https://github.com/music-assistant/client/pull/341) is approved on its current head with all checks green, but this session's permission check refused the direct merge again.
+- **Feedback posted this run:** [server#7375](https://github.com/music-assistant/server/pull/7375#pullrequestreview-5780529802) and [frontend#3112](https://github.com/music-assistant/frontend/pull/3112#pullrequestreview-5780444824) (no requested changes). server#7387 and server#7377 already had a Bot-MArley review on their current heads, so nothing new was posted.
+- **Reporter replies / 7-day reminders:** no new replies since the last run.
+- **Schema collisions:** `API_SCHEMA_VERSION` 103 is still set by server#7359 and server#7375 (maintainers only). server#7387 and server#7377 change no schema constant.
+- **Failures / notes:** none for posting. GPT and Sage both returned `ok` for all four heads. No muted PRs.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7387 Reject oversized ID3 tags before scanning local audio files](https://github.com/music-assistant/server/pull/7387) | M | ready to merge | needs maintainer attention | `backport` candidate; checks green; GPT ok, Sage ok; maintainer decision on the 16 MiB cap, see below |
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | almost ready | waiting for author | 1 open problem (already posted); GPT ok, Sage ok |
+| [server#7375 Allow admins to combine statistics of several users](https://github.com/music-assistant/server/pull/7375) | M | ready to merge | needs maintainer attention | schema collision with #7359; GPT ok, Sage ok |
+| [frontend#3112 Let admins view the statistics of other or all users](https://github.com/music-assistant/frontend/pull/3112) | L | ready to merge | needs maintainer attention | `behind main`; merge together with server#7375; GPT ok, Sage ok |
+| [models#447 Add shared item sharing response models](https://github.com/music-assistant/models/pull/447) | M | almost ready | needs maintainer attention | `open maintainer point` (marcelveldt); attention since 2026-11-05 05:09 |
+| [client#341 Update music-assistant-models to 1.1.235](https://github.com/music-assistant/client/pull/341) | S | ready to merge | needs maintainer attention | auto approved; merge refused by the session, a maintainer needs to merge |
+
+<details><summary>server#7387 review detail (team only)</summary>
+
+- No critical or problem findings. The two earlier Codex points (use `pread`, convert `OSError`) are fixed; the checklist boxes the earlier review asked for are ticked and `Verify` passes on this head.
+- Blast radius: safe because the sync's per-file handler keeps a failed file in the scan result instead of deleting it (`filesystem_local/__init__.py:2612-2626`).
+- Minor, not posted: the 16 MiB limit (`tags.py:44`, `:816`) also applies when playing a track already in the library, because `parse_tags` runs on playback (`filesystem_local/__init__.py:4078`), so such a file stops playing. The PR text accepts skipping on scan only. Maintainers decide: accept, raise the limit, or guard only during scans.
+- Minor: the guard reopens the descriptor through `/dev/fd` just to `pread`; `os.pread(fd, 10, 0)` would do. The private helper `_validate_id3_tag_size` sits above the public `get_file_duration`.
+- GPT: private helper ordering (minor, kept). Sage: OSError scope (rejected: the sync handler catches everything per file, and the change answers a Codex point); fixed 16 MiB cap (downgraded to the minor above); helper ordering (minor, kept); possible reuse of an existing synchsafe helper (rejected: no such helper found in this tree, unproven).
+
+Ready-to-post comment:
+
+```
+Minor: the 16 MiB limit in `parse_tags` also applies when a track that is already in the library gets played, so a file indexed before this change stops playing. Maybe worth skipping the check outside scans, or at least mentioning it in the description.
+```
+
+</details>
+
+<details><summary>server#7377 review detail (team only)</summary>
+
+- Posted on this head: [review](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5780048925) with replies on the earlier points. The seven earlier points are fixed; one problem is still open, thread 4476750289: `_prepare_next_key` is awaited before the current key's segments are sent (`live_radio.py:380`), so a hanging key server or CDN stalls a healthy stream until it restarts. Fix: call it after the segment loop or in a background task.
+- Minors, not posted: `UnsupportedEncryptionError` is a `ValueError`, not a `MusicAssistantError`, so the radio restart loop (`audio.py:4773`) and `get_stream_details` do not handle it; a new key's `renew-after` is never used for the next renewal (`live_radio.py:362` vs `:525`; the GPT critical on this was downgraded: renewal still runs on the first schedule); the resume position is remembered on every segment (`:409`) so stop and play again within 2 minutes resumes behind the live edge, and the resume path has only one test (`test_live_radio.py:253-263`); the WXXX artwork parse splits on the first NUL including the encoding byte (`:207`); `get_station` docstring and the "Widevine" comment in `recommendations.py:97,132` are stale; private helpers sit above the public manager class (`:176-221`); weak or global patches in a few tests.
+- GPT critical on refused renewals rejected: the restart loop refreshes the stream details a bounded number of times (`RADIO_MAX_FAILED_RESTARTS`) and each attempt fails on the same refusal. Sage problem on `signal_update` rejected: other providers do the same, and metadata is scheduled behind audio that is sent ahead. Sage on the PR description sections left to the maintainers (AI policy), not a code finding.
+- Usage policy: no stream URLs leave the server, nothing decoded is written to disk, license calls are throttled, `-readrate 1` is kept.
+
+</details>
+
+<details><summary>server#7375 review detail (team only)</summary>
+
+- No findings. Posted: [review](https://github.com/music-assistant/server/pull/7375#pullrequestreview-5780529802). `API_SCHEMA_VERSION` 103 versus dev 102. Blast radius: safe because `query_params` (`helpers/database.py:146-160`) expands list values for every statistics query.
+- Sage's design point (central `allow_impersonation` dispatch instead of a per-method check) rejected: the dispatch takes one user and cannot combine several. Left to the maintainers as a design question.
+
+</details>
+
+<details><summary>frontend#3112 review detail (team only)</summary>
+
+- No critical or problem findings; posted [review](https://github.com/music-assistant/frontend/pull/3112#pullrequestreview-5780444824). Screenshots are in the description.
+- Minors, not posted: the "All users" item is enabled while the user list is empty (`StatisticsUserSelect.vue:18-24`; add `:disabled="!allUserIds.length"`); `"{count} users"` has no singular form (`en.json:2494`); the same translation ternary repeats in the statistics cards (move it to a computed).
+
+</details>
+
+<details><summary>models#447 detail (team only)</summary>
+
+- Open point from marcelveldt (asked dmoo500 how this relates to their share feature): dmoo500 answered and recommended keeping this as the shared foundation, jetersen agrees. A Team member's point only counts as addressed once the Team member accepts, so it waits on the maintainer. Verdict unchanged otherwise (additive, tested, GPT ok, Sage ok).
+
+</details>
+
+## Previous run (03:44 UTC, Nov 5)
+
 **Run:** 2026-11-05T03:44:36Z
 
 - **Reviewed this run:** [frontend#3116](https://github.com/music-assistant/frontend/pull/3116) (new head, now ready for review), [server#7385](https://github.com/music-assistant/server/pull/7385) and [client#341](https://github.com/music-assistant/client/pull/341) (new models 1.1.235 bumps), [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) (author comment only, no open points, verdict unchanged). server#7380 and frontend#3015 went back to draft and were not reviewed.
