@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "baeaaf66bea2c1796040fc72ee38d8d29ae6ae45",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 716,
+      "explanation": "/kiosk?display=1 and /web?display=1 still serve the audio-player page, whose WebSocket registers a player rather than subscribing read-only. Route these aliases through the display handler; otherwise the framing exception also permits embedding an actual player page."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 1711,
+      "explanation": "queue=1 enables unauthenticated queue snapshots even when enable_display_mode is disabled, contradicting the documented opt-in boundary. Gate player-page queue subscriptions and publication on that setting."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 890,
+      "explanation": "The initial display snapshot captures state and queue before awaiting lyrics, allowing newer pushed updates to arrive before an obsolete snapshot overwrites them. Resolve metadata before capturing the snapshot, or validate its generation before sending it, so a pause or track change during lookup is not undone visually."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 868,
+      "explanation": "party=1 resolves the Party player only when the socket connects and never updates that subscription. Changing the Party player leaves an always-connected display following the old player indefinitely; reconcile the subscription when the Party selection changes."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 766,
+      "explanation": "This private method's multi-line docstring describes implementation details rather than its caller-facing contract. Shorten it to one line and retain any necessary implementation rationale as inline comments, following the review guidelines."
+    }
+  ]
+}
