@@ -2,6 +2,47 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T12:47:11Z
+
+- **Reviewed this run:** [server#6948](https://github.com/music-assistant/server/pull/6948) (new head baeaaf6, XL), [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 682ce6e, XL), [server#7376](https://github.com/music-assistant/server/pull/7376) (comments only).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7376 `maintainer approved` (marcelveldt approved 9d15ce2, ready to merge). Existing 🔴 and 🟡 unchanged apart from the days counting up; server#6948 stays 🔴 (needs a maintainer answer to Marvin's design question).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#6948](https://github.com/music-assistant/server/pull/6948#pullrequestreview-5785239451) (2 problems). server#7381 and server#7376: nothing new to post.
+- **Reporter replies / 7-day reminders:** none.
+- **Schema collisions:** none; no schema constant changed.
+- **Failures / notes:** none. No muted PRs. Question for maintainers: server#7381 does not trust the Supervisor address tokenless (deliberate per backlog#387); GPT flagged it, left as a design call.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#6948 Add Web Kiosk browser player provider](https://github.com/music-assistant/server/pull/6948) | XL | not ready yet | needs maintainer attention | 🔴; GPT ok, Sage ok; 2 new problems posted; open maintainer point (Marvin); hardware confirmed on 1.1.1 |
+| [server#7381 Builtin MCP server](https://github.com/music-assistant/server/pull/7381) | XL | ready to merge | needs maintainer attention | `spec 7/7` in scope; GPT ok, Sage ok; CI green; head only removes the HA option per backlog#388 |
+| [server#7376 Sort artist releases by full release date before paging](https://github.com/music-assistant/server/pull/7376) | S | ready to merge | needs maintainer attention | `maintainer approved`: marcelveldt approved the current head, merge is up to maintainers |
+
+<details><summary>server#6948 review detail (team only)</summary>
+
+- Syncs web_kiosk v1.2.0: `/view` display mode, pushed queue, Party QR, URL builder. All 49 files are the provider and its tests (plus 18 translation keys), no shared code, no schema change. Earlier party-QR, `/api` allowlist, bundle-source and `set_members` items are fixed.
+- Posted (confirmed): `http_server.py:1649` Origin compared with `request.scheme` (always http, so TLS-proxy setups get 403 on `/ws` and `/builder-auth`); `http_server.py:1711` `queue=1` served without `display_mode_enabled`.
+- Already raised, still open: `sendspin_bridge.py:256` `add_identifier` on the universal_player-owned player (Sage rates it critical; earlier review rated it a problem, author says deferred, tracked in trudenboy/ma-provider-web-kiosk#44); second HTTP entry on 0.0.0.0:8098 forwarding 9 API commands; Marvin's "why this provider" question, author answered, no maintainer reply.
+- GPT: `/kiosk?display=1` alias (rejected: `/ws?display=1` goes to the read-only display handler), queue gating (confirmed, posted), initial snapshot vs lyric race and party player not following changes (rejected/minor: display-only cosmetic), docstring (minor). Sage: provider coupling (Sendspin/Party by name, direct queue reads, builder-auth on plain HTTP) are design questions for maintainers; not posted.
+- Minor, not posted: `provider.py:729` direct `output.stop()` on the Sendspin protocol player; `#44` comments mislinked (`sendspin_bridge.py:255`, `party.py:42`); `(spec 0009)` and `CLAUDE.local.md` references to files not in the repo; manifest/strings description mismatch; builder cookie not `Secure` behind TLS proxy; README says the bundle exports two things but it exports three; `wrapSendspinHooks` reads private SDK fields; idle-timeout loop dies on an unwrapped error; no test for the HA system user refusal (http_server.py:586/700); real-time sleeps in tests; `http_server.py` is 1763 lines.
+- Skipped: minified `sendspin-js/index.js` body (hash, BUILD.json, URLs checked), per-platform esbuild lock entries, flac-probe.flac.
+
+</details>
+
+<details><summary>server#7381 review detail (team only)</summary>
+
+- New commit 682ce6e removes `expose_to_home_assistant` (never released, no migration) and always announces to Supervisor when running as add-on, as backlog#388 decided; the trimmed test is new in this PR.
+- Spec check (backlog#381 + #387/#388): transport, protocol versions, Origin check, scopes, impersonation, discovery on announce/withdraw, community rename all met; exposure toggle n/a (#388); tokenless Supervisor path deliberately not trusted.
+- Blast radius: discovery controller `_announce_mcp_server` is a no-op while `_mcp_path` is None (`controller.py:534`), only the plugin sets it. No schema change.
+- Unproven: `tools.py:89-92` `play` with mode add/next sends the player's own id, a synced member's local queue may not be the audible one (already raised by Copilot; core `play_media` takes the id as given). GPT/Sage: Supervisor tokenless and the HA option rejected (superseded by #387/#388); controller holding MCP state, 500-playlist cap and the bare `except` kept as minor.
+- Minor: empty `documentation` in manifest; `control_player` requires QUEUES_CONTROL for all commands; `set_playback_options` returns nulls for unset fields; no test for an impersonated user with fewer scopes.
+
+</details>
+
+## Previous run (11:45 UTC, Nov 5)
+
 **Run:** 2026-11-05T11:45:34Z
 
 - **Reviewed this run:** [server#7376](https://github.com/music-assistant/server/pull/7376) (new, S) and [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 19924db). No other non-draft PR had human activity since the last run (server#7381 and server#7390 only had Bot-MArley's own reviews).
