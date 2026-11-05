@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c67b8911d722dcbc13d7fd9198aacae10830c143",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 248,
+      "explanation": "The artist shelves no longer sort in the browser; they now depend on the new `release_date` sort field and the new `*_count` commands. The public web app serves this frontend to servers up to one stable release behind, where the release request can fail and leave the album and single shelves empty, which is more than a small difference. Raise `MIN_SERVER_SCHEMA_VERSION` so those users are asked to update their server.",
+      "principle": "The frontend never gates on schema_version. When a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 207,
+      "explanation": "Albums and singles from the same source used to share one request; they now use two list requests and two count requests. Every other shelf also adds a count call, so each page load sends about five more requests, and provider sources hit the provider API more often. The existing test 'requests one list for two rows fed by the same source' was rewritten to expect the duplicated requests rather than guard against them.",
+      "principle": "Avoid needless background work: no per-row fetch fan-out.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 275,
+      "explanation": "Scope disposal is tracked twice: a local `disposed` flag plus `requested.clear()` in useRowRequests. The artist-tracks fallback is also started from two places: the `requestIsCurrent` closure inside the top-tracks loader and a re-show check in loadRowData. That is more complex than the 'load all tracks when top tracks are empty' behaviour needs.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 51,
+      "explanation": "The kept comment says two rows fed by the same source share one request. That is no longer true, because albums and singles now fetch separately under `releases:albums` and `releases:singles_eps`.",
+      "principle": "Comments describe the current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
