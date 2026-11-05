@@ -6,26 +6,34 @@
     {
       "severity": "problem",
       "file": "music_assistant/helpers/tags.py",
+      "line": 858,
+      "explanation": "Adding OSError to the shared except clause catches more than the new header read. It also catches OSErrors from the rest of the try block, such as a missing or unexecutable ffprobe binary, and turns them into an ordinary per-file InvalidDataError. A broken environment would then look like every file being invalid. Catch the OSError only around the `_validate_id3_tag_size` call.",
+      "principle": "MUST catch specific, expected exception types; never silently swallow errors or collapse failures into a generic result.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/tags.py",
       "line": 44,
-      "explanation": "The fixed 16 MiB cap on ID3 tag size rejects the whole track. As the PR description says, valid files with large embedded artwork will also fail to scan and drop out of the user's library. It would be better to bound the memory-heavy parsing itself, for example by not loading oversized picture frames, or to tie the limit to available resources, than to drop real files.",
-      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "explanation": "A fixed 16 MiB cap rejects the whole file, so valid tracks with large embedded artwork drop out of the library. Real users can exceed this limit, and the PR description says so. The memory problem comes from reading the tag payload, so it is better to skip or limit metadata and artwork extraction for oversized tags while still indexing the track.",
+      "principle": "MUST not hardcode a limit a real user can exceed; fix the problem at its root cause rather than with a workaround.",
       "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3111722897"
     },
     {
       "severity": "minor",
       "file": "music_assistant/helpers/tags.py",
-      "line": 858,
-      "explanation": "`OSError` was added to the `except` clause that wraps the whole `parse_tags` body, so it now also catches OSErrors from the FFprobe subprocess call and the Mutagen parsing. For example, a missing ffprobe binary would now be reported as a per-file `InvalidDataError`. Handling `OSError` only around the new header read would keep the change to just the code it is for.",
-      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+      "line": 870,
+      "explanation": "The new private helper `_validate_id3_tag_size` sits between the public `parse_tags` and `get_file_duration`. Private helpers should go below the public functions.",
+      "principle": "MUST order contents public methods first, private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
     },
     {
       "severity": "minor",
       "file": "music_assistant/helpers/tags.py",
-      "line": 870,
-      "explanation": "The new private helper `_validate_id3_tag_size` is inserted between the public `parse_tags` and `get_file_duration` functions. It should sit at the bottom of the module with the other private helpers.",
-      "principle": "MUST order file/class contents public (and dunder) methods first, private/helper methods at the bottom.",
-      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+      "line": 880,
+      "explanation": "This hand-written synchsafe ID3v2 size decoding duplicates the `parse_id3v2_tag_size` helper from an earlier project review. If that helper exists in the codebase, reuse it instead of adding a second implementation.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6374#discussion_r4034293020"
     }
   ]
 }
