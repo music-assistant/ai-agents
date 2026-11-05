@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3090a50d49bb781d5cae3f4d67ec0ccb937c0031",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 391,
+      "explanation": "The player now polls the skill API every 5 s, including while paused, to learn a position that the skill already receives as AudioPlayer events. The project's rule is to fix stale state with the missing event, for example by having the skill push its reports to MA, rather than adding polling. Polling hardware should also speed up only while actively playing.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling; poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 254,
+      "explanation": "`get_playback_state` turns every non-200 status (401, 500 and others), client and timeout errors, and invalid JSON into `None` without logging anything. A wrong auth setting or a broken skill API therefore turns the position correction off with nothing to show it happened. At least the unexpected statuses and errors should be logged, and only the expected 'endpoint missing' case should be silent.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a bool, None, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1446,
+      "explanation": "This Alexa bugfix also changes core queue behavior for every player: track changes on flow-mode position jumps, resume-position rewrites, an announcement guard, playback-tracker resume handling and a new `Player.paused_position_reliable` attribute. The PR description doesn't mention these shared-controller changes, so they should be split into their own PR or at least described.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
