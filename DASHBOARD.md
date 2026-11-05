@@ -2,6 +2,36 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T16:45:14Z
+
+- **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 14c9bf8), [server#7359](https://github.com/music-assistant/server/pull/7359) (new head 40f77a8, dev merged in only), [frontend#3103](https://github.com/music-assistant/frontend/pull/3103) (new head 6eb9d31) and [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (comment only, same head). The other changed PRs are drafts.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** frontend#3103 (ready to merge, but only after server#7359) and frontend#3112 (the author answered pierosavi's open URL point; a maintainer decides the format). server#7359 and server#7377 stay ready to merge. No new 🔴; existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none (server#7377 is XL; server#7359 changes the playlists controller, outside `providers/`).
+- **Feedback posted this run:** none. No confirmed critical or problem findings on any reviewed head.
+- **Reporter replies / 7-day reminders:** none.
+- **Schema collisions:** `API_SCHEMA_VERSION` 103 is still set by server#7359 and server#7375 (maintainers only). Merge order: server#7359 before frontend#3103 (it raises `MIN_SERVER_SCHEMA_VERSION` to 103).
+- **Failures / notes:** none. No muted PRs. server#7377: the "Dependency Security Report / init" status step failed (workflow permission, not the PR code). Question for maintainers: server#7377 still wants a usage-policy look (in-memory Widevine decryption with the user's own token).
+
+### Updated this run (supersedes the same PRs below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | ready to merge | needs maintainer attention | all earlier problems fixed; 0 critical/problem; GPT ok, Sage ok; no maintainer review yet |
+| [server#7359 Refuse playlist edits whose positions no longer hold the expected tracks](https://github.com/music-assistant/server/pull/7359) | M | ready to merge | needs maintainer attention | `schema collision with #7375`; CI green; GPT ok, Sage ok; merge before frontend#3103 |
+| [frontend#3103 Let the server refuse stale playlist edits and drop the client-side locks](https://github.com/music-assistant/frontend/pull/3103) | XL | ready to merge | needs maintainer attention | `behind main`; spec 6/6; GPT ok, Sage ok; merge after server#7359 |
+| [frontend#3112 Let admins view the statistics of other or all users](https://github.com/music-assistant/frontend/pull/3112) | L | almost ready | needs maintainer attention | `open maintainer point` (pierosavi: URL format); author replied, waiting on a maintainer |
+
+<details><summary>Detail (team only)</summary>
+
+- server#7377: Claude 0 critical/0 problem/4 minor (private helpers above the public class in `live_radio.py:176-221`; `_CDN_HEADERS` duplicates the user agent in `streaming.py`; fake positional `LiveSegment(0, "", 0, None, ...)` at `live_radio.py:621`; `_stream_segments` needs `noqa PLR0915`, file is 717 lines). GPT's critical (bump `PARSED_ITEM_CACHE_CHECKSUM`, `media.py:127`) downgraded to minor: old cached searches just lack live stations until they expire, and `get_station` isn't cached. Sage's problem (use `stream_metadata_update_callback` instead of timers) rejected as a design call: the metadata arrives in-band with the audio. Sage's telemetry-size and PR-description points kept as minor. Optional comment: "The cached search results keep omitting live stations until they expire; bumping `PARSED_ITEM_CACHE_CHECKSUM` in `constants.py` would make them show up straight away."
+- server#7359: only the dev merge changed. Minor: multi-line docstring on private `_ensure_positions_hold`. Sage's `force_refresh` objection rejected again (the fix we asked for); a maintainer may still weigh the cost on big playlists.
+- frontend#3103: GPT critical rejected (the server sends `MEDIA_ITEM_UPDATED` on refusal, `ItemsListing.vue:2543` reloads on it). Sage's missing-test point already covered by 6eb9d31. Minor: `canDragTracks` no longer checks `canSavePlaylistMoves()` so handles show while reconnecting (`ItemsListing.vue:~1472`); stale comment at `ItemsListing.vue:1507`; removing a track from the menu has no success toast (pre-existing).
+- frontend#3112: no code change; [pierosavi's suggestion](https://github.com/music-assistant/frontend/pull/3112#issuecomment-6661849063) and [fmunkes's reply](https://github.com/music-assistant/frontend/pull/3112#issuecomment-6662900063).
+
+</details>
+
+## Previous run (15:45 UTC, Nov 5)
+
 **Run:** 2026-11-05T15:45:00Z
 
 - **Reviewed this run:** [server#7359](https://github.com/music-assistant/server/pull/7359) (new head 5b5cdd1, the stale-cache fix) and [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) (new head 5d68c89, merge of main only).
