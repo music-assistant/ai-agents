@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "19924db70b4202e68bfb15d16052dd4918355f22",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 517,
+      "explanation": "The provider updates now-playing metadata itself: it schedules a `call_later` timer for each title, guesses playback delay from 'audio sent minus wall clock', and calls `mass.player_queues.signal_update` directly. StreamDetails already provides `stream_metadata_update_callback`, which receives the real elapsed playback time, so this extra timer and the direct queue-controller call aren't needed.",
+      "principle": "Prefer the built-in scheduler and stream-metadata mechanisms over hand-rolled timers. Providers must not reach into queue/player state; they report playback through the documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2567#discussion_r2569841797"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 549,
+      "explanation": "`_apply_stream_metadata` calls the queue controller (`player_queues.signal_update`) directly from the provider to push a queue update. The queue controller should own that update.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 89,
+      "explanation": "`parse_master_playlist` and `parse_media_playlist` write a new HLS/M3U parser for this provider (variant selection, EXTINF, EXT-X-KEY, EXT-X-MAP), although the shared playlist helpers already cover master-playlist variant selection and M3U parsing.",
+      "principle": "Prefer reusing existing shared helpers (check `helpers/`) over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2339#discussion_r2559083548"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
+      "line": 44,
+      "explanation": "The PR adds a separate diagnostics subsystem: per-session counters, an event ring buffer, a once-a-minute heartbeat with about 10 fields, and consumer-wait, behind-live and fetch-time tracking. That is a lot of extra code to maintain beyond what playing a station needs; normal debug logging would cover most of it.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds several sections that aren't in the template ('One difference to the song path', 'What it does', 'Testing', 'Known limits') and reads as a long essay instead of a short explanation of what changed.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
