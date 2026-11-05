@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "baeaaf66bea2c1796040fc72ee38d8d29ae6ae45",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 249,
+      "explanation": "`prepare_player` checks for `parent.provider.domain == \"universal_player\"` and then calls `add_identifier` on that player's `device_info`. This changes a player that belongs to a different provider.",
+      "principle": "Won't support a provider mutating state outside its own domain; use the official abstraction (config controller, provider mapping, default config value).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/sendspin_bridge.py",
+      "line": 116,
+      "explanation": "The bridge looks up the Sendspin provider by name (`mass.get_provider(\"sendspin\")`), imports its internals and calls its bridge-registration methods directly. The two providers are tightly coupled as a result.",
+      "principle": "Treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/party.py",
+      "line": 100,
+      "explanation": "The Party adapter gets the Party plugin's `party/url`, `party/config` and `party/player` handlers from `mass.command_handlers` by name and calls their targets directly. This goes around the API layer and into another provider.",
+      "principle": "Treat providers as isolated units: never reference another provider by name or reach into another provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 312,
+      "explanation": "`play_media`, the provider's stream refresh logic and the HTTP server all read queue items, playback speed and current position straight from `mass.player_queues`. The refresh logic also issues seeks to rebuild the flow, instead of letting the queue controller own that state.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/web_kiosk/http_server.py",
+      "line": 689,
+      "explanation": "`/builder-auth` takes MA usernames and passwords on the unauthenticated plain-HTTP kiosk port and calls `mass.webserver.auth.login` directly. This exposes a second credential entry point that sits outside the webserver controller.",
+      "principle": "Treat providers as isolated units: never reach into another provider or unrelated controller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay. It adds many sections the template doesn't have (what it does, why a separate provider, security, metadata, testing).",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "One PR bundles a new player provider, a Sendspin bridge, display/view mode, a pushed queue, lyrics, a visualizer, a Party QR, kiosk profiles, iframe embedding, a URL builder with login, and a vendored JS bundle. That is too much to review as a single change.",
+      "principle": "MUST keep pull requests small and single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 90,
+      "explanation": "The provider exposes eight config options, including `show_stop_notification`, `frame_ancestors`, `url_builder_require_auth` and `http_port`. Several of these could be fixed sane defaults instead.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/provider.py",
+      "line": 820,
+      "explanation": "The idle timeout runs as a `while` loop with `asyncio.sleep(60)`. The browser-gone grace window and the Sendspin connect watcher also use plain sleeps instead of the scheduler.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/web_kiosk/player.py",
+      "line": 220,
+      "explanation": "The player turns on `needs_poll` even though the browser already pushes state over the WebSocket. Missing updates should come from events, not polling.",
+      "principle": "MUST stay event-driven: add or fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    }
+  ]
+}
