@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5b5cdd1c7b17f8b865ce2239ee22eb302bdeda7c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 2222,
+      "explanation": "Every guarded move or removal now reloads the whole playlist from the provider with `force_refresh=True` while it holds the playlist. For a large playlist on a rate-limited provider, a reload can take up to a minute, and the user waits on every drag. Other edits get `ResourceBusyError` during that time, and `remove_playlist_tracks` now waits for the reload before it queues its background task. Compare against the cached listing, which the server already refreshes after its own edits, or avoid a forced refresh here.",
+      "principle": "Prior project decision: avoid forcing a playlist refresh in interactive paths because a full reload of large playlists on rate-limited providers is very slow.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3527#discussion_r3029990451"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_playlist_move.py",
+      "line": 578,
+      "explanation": "The docstring says the second edit waits, but the test checks that the second edit is refused with `ResourceBusyError`.",
+      "principle": "Docstrings and comments must describe the code's current behavior accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
