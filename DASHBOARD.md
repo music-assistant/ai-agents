@@ -2,6 +2,39 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T19:44:53Z
+
+- **Reviewed this run:** [server#7379](https://github.com/music-assistant/server/pull/7379) (author confirmed a hardware test; same head 11102ad) and [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) (new, S). All other changed PRs are drafts.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** [server#7379](https://github.com/music-assistant/server/pull/7379) (approved on 11102ad, [review](https://github.com/music-assistant/server/pull/7379#pullrequestreview-5791062419)) and queued in the merge queue (`enqueued`).
+- **Feedback posted this run:** [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50#pullrequestreview-5791086199): one [PROBLEM], enabling `uart` for stable and beta although the Auracast provider is alpha and dev-only.
+- **Reporter replies / 7-day reminders:** none new (server#7363 reply from the reporter already recorded).
+- **Schema collisions:** `API_SCHEMA_VERSION` 103 is still set by server#7359 and server#7375 (maintainers only).
+- **Failures / notes:** none. No muted PRs. GPT and Sage were not dispatched for home-assistant-addon#50 (not auto-approvable: first-time contributor, no bot bump), so it can't be ready to merge until they run; the verdict is almost ready regardless. Still waiting on a maintainer: server#7341 (approved, needs a maintainer to queue it).
+
+### Updated this run (supersedes the same PRs below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7379 Feature/auracast provider improvements](https://github.com/music-assistant/server/pull/7379) | M | ready to merge | auto approved | hardware test confirmed by the author; 0 findings (Claude, GPT ok, Sage ok); CI green; approved and queued |
+| [home-assistant-addon#50 addons: map serial devices into the add-on container](https://github.com/music-assistant/home-assistant-addon/pull/50) | S | almost ready | waiting for author | 1 problem: `uart: true` for stable and beta, provider is dev-only alpha; author offered to stage it |
+
+<details><summary>server#7379 review detail (team only)</summary>
+
+- Unchanged head 11102ad, reviewed earlier with 0 findings (Claude, GPT, Sage). Author said "I have tested it on HW" ([comment](https://github.com/music-assistant/server/pull/7379#issuecomment-6666446639)), no device named, accepted as confirmed.
+- All files under `providers/auracast/` and `tests/providers/auracast/`, no manifest change, author is CONTRIBUTOR, lint and test green, no open human points.
+- Approved: [review](https://github.com/music-assistant/server/pull/7379#pullrequestreview-5791062419). Queue: `enqueued`.
+</details>
+
+<details><summary>home-assistant-addon#50 review detail (team only)</summary>
+
+- Sets `uart: true` in `music_assistant`, `music_assistant_beta` and `music_assistant_dev` `config.yaml`. Auracast provider is alpha and only on server `dev` (not on `stable`), so stable/beta gain serial access without a consumer. Maintainers may want to weigh the permission change itself (apparmor stays on).
+- Claude: 0 critical / 1 problem / 0 minor. GPT and Sage not requested. Hardware testing: not needed (config only). No human reviews.
+- Posted: [review](https://github.com/music-assistant/home-assistant-addon/pull/50#pullrequestreview-5791086199) with 2 inline comments.
+</details>
+
+## Previous run (18:44 UTC, Nov 5)
+
 **Run:** 2026-11-05T18:44:58Z
 
 - **Reviewed this run:** [server#7379](https://github.com/music-assistant/server/pull/7379) (Auracast provider, new out of draft, M) and, comments only (same head 4ae2ec7), [server#7381](https://github.com/music-assistant/server/pull/7381). All other changed PRs are drafts.
