@@ -2,6 +2,47 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T11:45:34Z
+
+- **Reviewed this run:** [server#7376](https://github.com/music-assistant/server/pull/7376) (new, S) and [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 19924db). No other non-draft PR had human activity since the last run (server#7381 and server#7390 only had Bot-MArley's own reviews).
+- **Newly needs maintainer attention / 🔴 SLA breaches:** server#7376 (ready to merge) and server#7377 (ready to merge, author fixed all four problems). Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none (both change core code or a first-time contributor's provider at size XL).
+- **Feedback posted this run:** [server#7376](https://github.com/music-assistant/server/pull/7376) (no requested changes). server#7377: nothing new posted, the responder already replied on the current head.
+- **Reporter replies / 7-day reminders:** none found; no team PR had a new reporter comment.
+- **Schema collisions:** none new; neither PR changes a schema constant.
+- **Failures / notes:** none. No muted PRs. server#7383 left the open set and was dropped from state. Question for maintainers: server#7377 still wants a usage-policy look (in-memory Widevine decryption with the user's own token).
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7376 Sort artist releases by full release date before paging](https://github.com/music-assistant/server/pull/7376) | S | ready to merge | needs maintainer attention | GPT ok, Sage ok (no findings); Copilot approval recommended; CI green; no maintainer review yet |
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | ready to merge | needs maintainer attention | all 4 earlier problems fixed and confirmed; GPT ok, Sage ok; no maintainer review yet |
+
+<details><summary>server#7376 review detail (team only)</summary>
+
+- Adds `SortField.RELEASE_DATE` to artist album listings (`listing.py:163`), full date with year fallback, naive dates treated as UTC, out-of-range year as unknown, name/URI tie-breakers. Copilot's earlier out-of-range year finding is fixed on the head.
+- Blast radius: only adds a sort key and a sort option; existing keys unchanged. Models 1.1.236 (which defines the field, models#456 merged) is bumped in the PR, so it also supersedes the bot bump server#7388.
+- GPT and Sage: no findings. No minors.
+- Not auto-approvable: touches core code outside a single provider.
+
+</details>
+
+<details><summary>server#7377 review detail (team only)</summary>
+
+- Incremental review 9f2b690 to 19924db: `renew_at` now lives in `data` and is refreshed on every key load; each metadata title has its own timer, cancelled when the stream ends; private attribute access replaced by public properties and a shared `create_cdm()`; the unreachable test rewritten. All four posted problems are resolved (responder confirmed in each thread).
+- GPT critical (`live_radio.py:317`, mirrors not tried when the primary media playlist fails at startup): confirmed as minor. The mirror only rotates after a stall, so a dead primary makes starts fail until it recovers, but the master playlist already works and it is a degraded failover, not a bug in normal use. Ready-to-post:
+  ```
+  If the primary media playlist can't be fetched when a stream starts, `_mirror_choice` is never advanced, so every retry hits the same URL. Consider incrementing it on that failure so the next start tries the mirror.
+  ```
+- GPT problem (blocking crypto on the event loop, `:640`): rejected, the existing song path does the same CDM work inline.
+- Sage problems (`call_later` and queue signalling, shared playlist parser): rejected again, as before; no clear standard fits a live stream. Sage minor (diagnostics subsystem size) and PR description sections: kept as minor / rejected.
+- Earlier minors unchanged. Usage policy: no URL exposure, no disk writes. Hardware: not needed.
+
+</details>
+
+## Previous run (09:45 UTC, Nov 5)
+
 **Run:** 2026-11-05T09:45:06Z
 
 - **Reviewed this run:** [server#7381](https://github.com/music-assistant/server/pull/7381) (new head 550903f) and [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 9f2b690). No other PR had human activity since the last run (server#7390 only had Bot-MArley's own review).
