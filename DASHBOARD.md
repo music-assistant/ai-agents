@@ -2,6 +2,19 @@
 
 ## Run summary
 
+**Run:** 2026-11-05T02:44:49Z
+
+- **Reviewed this run:** none. server#7316 and frontend#3114 were updated since the last run, but only by Bot-MArley's own review and bot activity (heads unchanged), so nothing was redone. No `review incomplete`, `no GPT review`, `no Sage review` or `post_failed` entries are waiting for a retry, and no linked backlog issue changed.
+- **Newly needs maintainer attention / 🔴 SLA breaches:** none new. Existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** no new replies since the ones already recorded.
+- **Schema collisions:** unchanged.
+- **PRs gone or new:** [frontend#3110](https://github.com/music-assistant/frontend/pull/3110) was merged at 02:34 UTC and is removed from state. New drafts recorded, not reviewed: server#7384, frontend#3116.
+- **Failures / notes:** none. No muted PRs.
+
+## Previous run (23:44 UTC, Nov 4)
+
 **Run:** 2026-11-04T23:44:56Z
 
 - **Reviewed this run:** [server#7316](https://github.com/music-assistant/server/pull/7316) (new head 320ec87), [server#7383](https://github.com/music-assistant/server/pull/7383) (new), [models#447](https://github.com/music-assistant/models/pull/447) (comment only). server#7377 and frontend#3089 showed only Bot-MArley's own activity, so nothing to redo. New drafts recorded, not reviewed: models#458, server#7382, server#7381, frontend#3115. models#456 is gone from the open list.
