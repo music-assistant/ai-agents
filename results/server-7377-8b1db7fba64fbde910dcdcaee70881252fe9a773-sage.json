@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8b1db7fba64fbde910dcdcaee70881252fe9a773",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 268,
+      "explanation": "The provider fetches HLS segments itself, decrypts them in memory and yields the audio. This puts downloading, buffering and decryption inside the provider. A previous project decision says a music provider must not do any form of buffering, in memory or on disk, and must hand the core a URL and a decryption key so ffmpeg decrypts the stream.",
+      "principle": "Fix a problem at its root cause and in the location that owns it. Here that is the core streaming and ffmpeg pipeline, not a provider-side workaround. Prior project decision: providers return a URL and a decryption key, and the core handles decryption and playback.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3147#issuecomment-3936134026"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 89,
+      "explanation": "This adds a new HLS master and media playlist parser (parse_master_playlist, parse_media_playlist, attribute regex) even though the project already has HLS and playlist helpers in helpers/playlists.py.",
+      "principle": "Prefer reusing existing shared helpers, and check helpers/ before writing new utilities. Prior project decision: use the existing HLS helpers instead of defining a new one.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2339#discussion_r2559083548"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
+      "line": 44,
+      "explanation": "The feature includes a large instrumentation layer: per-session counters, heartbeat events, consumer-wait tracking and an event ring buffer. `_stream_segments` also needs `# noqa: PLR0915` to suppress the statement-count limit. This is much more machinery than playing a station needs, and it makes the code harder for people to maintain.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable by people.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description is a long essay. It adds sections the template does not have ('One difference to the song path', 'What it does', 'Testing', 'Known limits') instead of briefly describing what changed.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
