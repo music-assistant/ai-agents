@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "40f77a82dd1674ce3c8e3a0ebdcdb07bc5f2b8b3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 2222,
+      "explanation": "When a client sends `uri`/`uris`, `_ensure_positions_hold` calls `tracks(..., force_refresh=True, limit=0)` and fetches the whole playlist from the provider before every move or removal. A move then refreshes the playlist again afterwards. On a large playlist from a rate-limited provider such as Spotify, each drag can take up to a minute, so check against the cached listing or a narrower lookup instead.",
+      "principle": "Avoid force-refreshing large playlists on interactive paths: on rate-limited providers, a forced refresh of a playlist with 1000+ tracks can take up to a minute.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3527#discussion_r3029990451"
+    }
+  ]
+}
