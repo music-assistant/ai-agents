@@ -2,6 +2,32 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T11:45:00Z
+
+- **Reviewed this run:** [server#7405](https://github.com/music-assistant/server/pull/7405) (new, M, by fmunkes). server#7403 and server#7404 only showed Bot-MArley's own reviews from the last run on unchanged heads, so they were not re-reviewed. [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) left the open set and was dropped from state. No backlog issue linked from a PR was edited; no retries due.
+- **Newly needs maintainer attention:** server#7405 (ready to merge, test-only). No 🔴/🟡 SLA changes.
+- **Auto-approved this run:** none (server#7405 is outside `music_assistant/providers/`).
+- **Feedback posted this run:** [server#7405](https://github.com/music-assistant/server/pull/7405#pullrequestreview-5799669672) (COMMENTED, no requested changes).
+- **Reporter replies / 7-day reminders:** none new (server#7363 reply from Boisti13 on 2026-11-03 was already recorded; the support links of server#7124 and frontend#3004 had no new reporter comment).
+- **Schema collisions:** none new (earlier `API_SCHEMA_VERSION` collision between server#7359 and server#7375 unchanged).
+- **Failures / notes:** leftover "Triage run" PR [pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410) (open > 90 minutes) is still open: closing it was refused in this environment, so a maintainer needs to close it. No muted PRs.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7405 Fix five flaky tests that block the merge queue](https://github.com/music-assistant/server/pull/7405) | M | ready to merge | needs maintainer attention | GPT ok, Sage ok, no findings; CI green; test-only, merges cleanly onto dev; Team author so a maintainer merges |
+
+<details><summary>server#7405 review detail (team only)</summary>
+
+- Test-only changes in 6 files. I checked in the merged worktree that `FakeClock` patches `time.monotonic` and `asyncio.sleep` in `throttle_retry`, so the second `acquire()` returns exactly 0.2 (`throttle_retry.py:165-180`); that `time.time` is what the player queue controller reads (`controller.py:1628`), so the frozen clock holds the position; and that `_wakeup` is set when work is added and cleared at the loop start (`ai.py:806,821`), which is what `_settle` now checks. Blast radius: none, no non-test code changed. Posted: [review](https://github.com/music-assistant/server/pull/7405#pullrequestreview-5799669672).
+- **GPT:** no findings. **Sage:** no findings. Claude: no findings.
+- The PR body leaves every "Types of changes" box unticked; not posted.
+
+</details>
+
+## Previous run (10:45 UTC, Nov 6)
+
 **Run:** 2026-11-06T10:45:11Z
 
 - **Reviewed this run:** [server#7403](https://github.com/music-assistant/server/pull/7403) (new, M) and [server#7404](https://github.com/music-assistant/server/pull/7404) (new, M). No other open PR changed since the last run (09:45Z); no backlog issue linked from a PR was edited; no retries due.
