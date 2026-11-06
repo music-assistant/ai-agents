@@ -2,6 +2,51 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T04:44:37Z
+
+- **Reviewed this run:** [server#7400](https://github.com/music-assistant/server/pull/7400) (new, S) and [server#7398](https://github.com/music-assistant/server/pull/7398) (new, M). [server#7363](https://github.com/music-assistant/server/pull/7363) and [server#7372](https://github.com/music-assistant/server/pull/7372) only had non-code activity: heads unchanged, findings reused. 141 open PRs checked (77 non-draft); no retries due.
+- **Newly needs maintainer attention:** [server#7400](https://github.com/music-assistant/server/pull/7400) (ready to merge), [server#7398](https://github.com/music-assistant/server/pull/7398) (ready to merge), and server#7363 is now **maintainer approved (OzGav, current head), ready to merge**. No new 🔴 SLA breaches; existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none. server#7400 is by a first-time contributor and touches squeezelite; server#7398 changes tests outside a single provider.
+- **Feedback posted this run:** [server#7400](https://github.com/music-assistant/server/pull/7400#pullrequestreview-5795855819) and [server#7398](https://github.com/music-assistant/server/pull/7398#pullrequestreview-5795855809), neither with requested changes.
+- **Reporter replies / 7-day reminders:** none new (server#7363, frontend#3004, server#7124 checked; unchanged).
+- **Schema collisions:** none.
+- **Failures / notes:** a leftover "Triage run 2026-11-06T02:44Z" PR ([pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410), open for more than 90 minutes, state identical to main) should be closed; this session's attempt to close it was refused by the environment, so it is still open. A maintainer can close it. No muted PRs.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7400 Squeezelite: start announcements on the small buffer](https://github.com/music-assistant/server/pull/7400) | S | ready to merge | needs maintainer attention (since 2026-11-06) | 1 minor (duplicate comment); GPT ok, Sage ok; CI green (`Verify`, the PR-description check, fails on an unticked checklist item); hardware test confirmed (Squeezebox Radio, JiveLite, SqueezePlay) |
+| [server#7398 Add regression tests for the image loader, ingress sign-in and playlist writes](https://github.com/music-assistant/server/pull/7398) | M | ready to merge | needs maintainer attention (since 2026-11-06) | tests only; 1 minor; GPT ok, Sage ok; CI green |
+| [server#7363 Start at 0:00 when seeking to the start of an audiobook or episode](https://github.com/music-assistant/server/pull/7363) | M | ready to merge, `backport` | needs maintainer attention (since 2026-11-06) | maintainer approved, ready to merge (OzGav approved cb784fa) |
+
+<details><summary>server#7400 review detail (team only)</summary>
+
+- Adds `MediaType.ANNOUNCEMENT` to the low-latency buffer choice in `squeezelite/player.py` and to the parametrized test. Merges cleanly onto dev.
+- **Human reviews:** none. Open points: none. Hardware: the author says it was tested on a Squeezebox Radio, JiveLite on piCorePlayer and SqueezePlay, counts as confirmed.
+- Blast radius: only the announcement branch of `_handle_play_url_for_slimplayer` changes; line 262 already special-cases announcements. Unproven: whether a very small buffer affects start sync when an announcement targets a sync group; not a finding.
+- Minor (not posted), confirmed by GPT and Sage: the comment at `player.py:521` repeats the one above it. Ready-to-post comment:
+
+```
+[Minor] The comment on line 521 repeats the one above `low_latency_stream`. You can drop it.
+```
+- Posted: [review](https://github.com/music-assistant/server/pull/7400#pullrequestreview-5795855819).
+</details>
+
+<details><summary>server#7398 review detail (team only)</summary>
+
+- Tests only (4 files, +154). All helpers and constants the new tests use exist on the merged tree (`_ready_hass_provider(details=...)`, `HASSIO_SUPERVISOR_IP`, `_get_ha_link`, `_fake_track`, `_mapping`, `_playlist`).
+- **Human reviews:** none. Open points: none.
+- Minor (not posted), Sage, confirmed: the `http_crlf` x `resolved` case in `tests/helpers/test_images.py:413` overlaps the existing `test_provider_resolved_url_with_control_chars_is_not_fetched`. GPT found nothing.
+- Posted: [review](https://github.com/music-assistant/server/pull/7398#pullrequestreview-5795855809).
+</details>
+
+<details><summary>server#7363 maintainer approval (team only)</summary>
+
+- OzGav approved the current head cb784fa on 2026-11-06. Bot-MArley's earlier review had no requested changes. Everything else is as in the earlier entry below. Maintainers merge what they approve.
+</details>
+
+## Previous run (00:44 UTC, Nov 6)
 **Run:** 2026-11-06T00:44:49Z
 
 - **Reviewed this run:** [server#7396](https://github.com/music-assistant/server/pull/7396) (new, S). [server#7143](https://github.com/music-assistant/server/pull/7143) and [server#7371](https://github.com/music-assistant/server/pull/7371) only had comments (the author's hardware reply; Bot-MArley's own review): head unchanged, findings reused, verdict kept. 143 open PRs checked; no retries due.
