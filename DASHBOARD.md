@@ -2,6 +2,38 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T08:45:23Z
+
+- **Reviewed this run:** [server#7335](https://github.com/music-assistant/server/pull/7335) (Add Listenbrainz playlist provider; left draft, XL) and a recheck of [server#7363](https://github.com/music-assistant/server/pull/7363) (OzGav asked the author to look again; head unchanged).
+- **Newly needs maintainer attention:** none. server#7335 is **not ready yet, waiting for author** (4 [PROBLEM]s, 1 missing-tests point). server#7363 stays ready to merge, needs maintainer attention.
+- **Auto-approved this run:** none (server#7335 is a new provider).
+- **Feedback posted this run:** [server#7335](https://github.com/music-assistant/server/pull/7335#pullrequestreview-5797972942) (COMMENTED, 4 inline comments).
+- **Reporter replies / 7-day reminders:** none new (frontend#3004, server#7124, server#7363 unchanged).
+- **Schema collisions:** none new (earlier `API_SCHEMA_VERSION` collision between server#7359 and server#7375 unchanged).
+- **Failures / notes:** leftover "Triage run" PR [pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410) (open > 90 minutes) could not be closed: the environment refused it, so a maintainer needs to close it. No muted PRs. Other updates since the last run (server#7402, frontend#3118, server#7367) were Bot-MArley reviews or label changes only.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7335 Add Listenbrainz playlist provider](https://github.com/music-assistant/server/pull/7335) | XL | not ready yet | waiting for author | GPT ok, Sage ok; new provider, so never auto-approved; no human reviews |
+
+<details><summary>server#7335 review detail (team only)</summary>
+
+- New `listenbrainz` provider (+1729): system-generated playlists, tracks resolved via MusicBrainz URLs or per-provider search. Posted: [review](https://github.com/music-assistant/server/pull/7335#pullrequestreview-5797972942). Blast radius: no shared code changed (only `translations/en.json`).
+- **Posted [PROBLEM]s:** `parse_track` KeyError on optional JSPF fields (`parsers.py:80`; also GPT "critical", downgraded because I could not confirm LB omits the fields, so treat as unproven robustness gap); no miss cache / `SearchIncomplete` guard / low request priority, copied from Last.fm without its safeguards (`playlists.py:83`); playlists only in memory, empty after restart until the first full refresh (`playlists.py:135`); test asserts on `mass.music.search` while code calls `mass.music.tracks.search` (`test_playlist.py:295`); missing tests for the artist check and a refresh with real tracks.
+- **GPT:** cache never expires (`playlists.py:177`): **rejected**, in-memory only, cleared on restart, no plausible failure. Parser KeyError: confirmed as problem. Docstring: minor.
+- **Sage:** cross-provider reach into MusicBrainz (`playlists.py:281`): **rejected**, `lastfm_recommendations` does the same import. In-memory caches: confirmed (same as above). N+1 with no negative cache: confirmed (same as above). Minor: duplicated Last.fm resolver, log-and-reraise in `api_client.py`, docstring style.
+- **Claude minor, not posted:** `refresh` catches no network errors; setup flow does not validate the username; `quote()` the username in the URL; `mappings[0]` may be an unavailable provider; `_streaming_track_providers` filters on `LIBRARY_TRACKS` not `SEARCH` and returns `list[Any]`; no `translation_key` on the scheduled task; `strings.json` lacks `manifest.description`; `documentation` empty; library-track cache entries may outlive a deleted track; `_search_result_matches` sits above the class with a long private docstring; comments restating code; several tests are brittle or unused (`hash()` timestamps, log text asserts, `hasattr` check).
+</details>
+
+<details><summary>server#7363 note (team only)</summary>
+
+OzGav asked fmunkes (the author) at 08:21Z to take another look; no new point. OzGav's approval is of an older commit (`approved before latest changes`). Verdict unchanged.
+</details>
+
+## Previous run (07:44 UTC, Nov 6)
+
 **Run:** 2026-11-06T07:44:42Z
 
 - **Reviewed this run:** [server#7402](https://github.com/music-assistant/server/pull/7402) (new, S), [frontend#3118](https://github.com/music-assistant/frontend/pull/3118) (new, M), [server#7363](https://github.com/music-assistant/server/pull/7363) (new head cb5c972, dev merge) and [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 9ecb73d, XL). [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) only got a quote-reply from the author; head and verdict unchanged.
