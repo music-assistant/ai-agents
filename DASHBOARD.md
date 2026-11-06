@@ -2,6 +2,18 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T09:45:02Z
+
+- **Reviewed this run:** none. The only non-draft PR with an update since the last run was [server#7335](https://github.com/music-assistant/server/pull/7335), and that update was Bot-MArley's own review on an unchanged head (59b69b6). Draft updates (server#7368, #7369, frontend#3117) and new drafts (server#7397, #7401) are tracked but not reviewed.
+- **Newly needs maintainer attention:** none. SLA state is unchanged from the previous run.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new (frontend#3004, server#7124, server#7363 unchanged).
+- **Schema collisions:** none new (earlier `API_SCHEMA_VERSION` collision between server#7359 and server#7375 unchanged).
+- **Failures / notes:** leftover "Triage run" PR [pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410) (open > 90 minutes) still open: closing it was refused again in this environment, so a maintainer needs to close it. No muted PRs.
+
+## Previous run (08:45 UTC, Nov 6)
+
 **Run:** 2026-11-06T08:45:23Z
 
 - **Reviewed this run:** [server#7335](https://github.com/music-assistant/server/pull/7335) (Add Listenbrainz playlist provider; left draft, XL) and a recheck of [server#7363](https://github.com/music-assistant/server/pull/7363) (OzGav asked the author to look again; head unchanged).
