@@ -2,6 +2,29 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T18:44:45Z
+
+- **Reviewed this run:** [server#7411](https://github.com/music-assistant/server/pull/7411) (new, S, dependabot bump of CodSpeedHQ/action), [server#7406](https://github.com/music-assistant/server/pull/7406) (new head `5b72de6`), [server#7407](https://github.com/music-assistant/server/pull/7407) (second opinions retried), plus re-verdicts after maintainer activity on server#7359, server#7338 and server#7316. server#7341 and server#7397 left the open set and were dropped. New draft PRs (server#7408, #7409, #7410, #7412, #7413, frontend#3122, #3123) are drafts and not reviewed.
+- **Newly needs maintainer attention / ready to merge:** server#7407 (GPT and Sage now ok, only minors), server#7411 (patch bump, CI green, already approved by github-actions; not eligible for bot auto-approval, which covers provider code only), server#7359 and server#7338 (maintainer approved the current head, ready to merge). server#7406 stays almost ready (OzGav's question still open). No new 🔴/🟡.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (minors only; nothing confirmed as critical or problem).
+- **Reporter replies / 7-day reminders:** none checked beyond state (no new).
+- **Schema collisions:** none.
+- **Failures / for a human:** (1) Leftover "Triage run 2026-11-06T02:44Z" PR #410 in pr-triage is still open; the permission classifier denied closing it again, please close it. (2) The `gpt-results/results` directory listing is capped at 1000 entries, so new result files don't show in it; fetch them by exact path. (3) Reviewed from API diffs and the commit diff, not a local merged worktree.
+- **Questions for a maintainer:** server#7406 station-logo licence and OzGav's "is it worth it" point; server#7316 waits for the author after fmunkes' follow-up.
+
+### Updated this run
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7411 Bump CodSpeedHQ/action from 5.6.0 to 5.6.3](https://github.com/music-assistant/server/pull/7411) | S | ready to merge | needs maintainer attention | Patch bump, no breaking changes, CI green, GPT and Sage ok with no findings. Workflow-only change, so not eligible for auto-approval. |
+| [server#7407 Keep HLS radio playing through stalls of its CDN](https://github.com/music-assistant/server/pull/7407) | M | ready to merge | needs maintainer attention | GPT and Sage ok. Minors only: private docstring with `:param` (`audio.py:5800`), constants under the unrelated restart comment (`audio.py:251`), and a new `_EXTINF_DURATION` regex (`audio.py:253`) where `helpers/hls.py` has `HLSMediaSegment.duration`; kept minor because `HLSMediaPlaylistParser` raises on odd playlists while this path must stay tolerant. |
+| [server#7406 Add the Sunshine Live provider](https://github.com/music-assistant/server/pull/7406) | M | almost ready | needs maintainer attention | New head `5b72de6`, CI green, GPT and Sage ok. Minors: docstring on `_update_stream_metadata` (`provider.py:141`), private `_parse_channel` above public helpers (`helpers.py:48`), test docstring says "next hour" but cache is 60 s (`test_provider.py:367`). OzGav's point open. |
+| [server#7359](https://github.com/music-assistant/server/pull/7359) | | ready to merge | needs maintainer attention | `maintainer approved` (fmunkes, current head), ready to merge. |
+| [server#7338](https://github.com/music-assistant/server/pull/7338) | | almost ready | needs maintainer attention | `maintainer approved` (fmunkes, current head), ready to merge. |
+| [server#7316](https://github.com/music-assistant/server/pull/7316) | | almost ready | waiting for author | fmunkes agreed with the earlier feedback and asked to remove the early return and keep the owner id only for the cache key. |
+
+## Previous run (16:45 UTC, Nov 6)
+
 **Run:** 2026-11-06T16:45:07Z
 
 - **Reviewed this run:** frontend#3121 (new, S, by marcelveldt), server#7406 (new head `3678c1c`), server#7407 (new head `853321a`), server#7403 (comment activity only, head unchanged).
