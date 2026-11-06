@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "e21b30ac3a4d5220a771cd020d0e0c01506fa29b",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/composables/music-quiz/useMusicQuizThisDevice.ts",
+      "line": 58,
+      "explanation": "The online watcher exists only after clicking the button, but the button is hidden when the web player is already enabled. If playback options load before that player connects, the venue list remains stale even after it comes online, so this device cannot be selected without reopening setup."
+    },
+    {
+      "severity": "critical",
+      "file": "src/views/MusicQuizDashboardView.vue",
+      "line": 498,
+      "explanation": "The controls recognize this device through isBuiltinPlayer, which also matches a player's output_protocols, but audio priming requires an exact player_id match. A linked venue player can therefore be marked “This device” while skipping the audio unlock, leaving quiz playback blocked on iOS."
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/music-quiz/useMusicQuizThisDevice.ts",
+      "line": 71,
+      "explanation": "Connection timeout silently uses the same cleanup as successful selection, leaving the previous playback target selected without explaining that the request failed. Once the web player mode is enabled, the button also disappears, preventing a retry; report the failure and retain a retry path."
+    }
+  ]
+}
