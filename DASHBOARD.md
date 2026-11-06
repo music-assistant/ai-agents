@@ -2,6 +2,24 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T19:44:48Z
+
+- **Reviewed this run:** [frontend#3111](https://github.com/music-assistant/frontend/pull/3111) (draft turned ready, M, by dmoo500; head `c0517e0`). No other open PR changed since the last run.
+- **Newly needs maintainer attention / ready to merge:** frontend#3111 (CI green, behind main, only minors). No new 🔴/🟡.
+- **Auto-approved this run:** none (frontend has no auto-approval for this kind of PR).
+- **Feedback posted this run:** summary-only review on [frontend#3111](https://github.com/music-assistant/frontend/pull/3111#pullrequestreview-5806061577).
+- **Reporter replies / 7-day reminders:** checked support#6832, #7007, #6739: no new reporter replies.
+- **Schema collisions:** none. server#7346, #7357, #7367, #7372 left the open set and were dropped from state.
+- **Failures / for a human:** leftover "Triage run 2026-11-06T02:44Z" PR #410 in pr-triage is still open; the permission classifier denied closing it again, please close it.
+- **Questions for a maintainer:** none new.
+
+### Updated this run
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [frontend#3111 Add an exclude favorites option to smart playlists](https://github.com/music-assistant/frontend/pull/3111) | M | ready to merge | needs maintainer attention | GPT ok (no findings), Sage ok. Confirmed minors only: `SmartPlaylistRuleRow.vue` now 418 lines (CLAUDE.md asks for under 300-400); new en.json keys after `favorites_yes` break the block's alphabetical order; favorite default operator duplicated in `SmartPlaylistRulesList.vue:180` and the composable's `addRule`. Screenshots are not labelled before/after. Rejected Sage problem: library "Only favorites" rule persisting into seed mode (library and seed rules are separate lists). Behind main. |
+
+## Previous run (18:44 UTC, Nov 6)
+
 **Run:** 2026-11-06T18:44:45Z
 
 - **Reviewed this run:** [server#7411](https://github.com/music-assistant/server/pull/7411) (new, S, dependabot bump of CodSpeedHQ/action), [server#7406](https://github.com/music-assistant/server/pull/7406) (new head `5b72de6`), [server#7407](https://github.com/music-assistant/server/pull/7407) (second opinions retried), plus re-verdicts after maintainer activity on server#7359, server#7338 and server#7316. server#7341 and server#7397 left the open set and were dropped. New draft PRs (server#7408, #7409, #7410, #7412, #7413, frontend#3122, #3123) are drafts and not reviewed.
