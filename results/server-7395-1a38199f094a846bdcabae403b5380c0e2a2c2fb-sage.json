@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1a38199f094a846bdcabae403b5380c0e2a2c2fb",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 832,
+      "explanation": "Stream URLs now point at a queue position, so removing an earlier (already played) item shifts every later position down by one. A speaker that hasn't re-read its window then fetches the old current+1 slot, gets the track that was two ahead, and silently skips one (skip-back is off by one in the same way). This is the same stale-cache problem the PR fixes, now hitting deletes, and no test covers a removal or a move ahead of the playhead.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green (and fix a problem at its root rather than trading one stale-cache failure for another).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 1607,
+      "explanation": "The Sonos side now tracks state in three places: wire ids with a `~index` suffix, `_window_item_ids`, and `_served_bindings` (kept across window rebuilds). That machinery is hard to follow and maintain. Consider whether the speaker could just be served position-derived ids, which would avoid the second id-rewriting scheme.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
