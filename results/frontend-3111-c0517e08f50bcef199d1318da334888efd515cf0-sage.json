@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c0517e08f50bcef199d1318da334888efd515cf0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/smart-playlist/useSmartPlaylistRulesForm.ts",
+      "line": 514,
+      "explanation": "This PR adds \"favorite\" to the fields allowed in seed mode. As a result, a library-mode \"Only favorites\" rule (operator \"is\") stays in place when the user switches to seed mode. The row then shows a disabled Select whose value has no matching item, because the \"is\" option is hidden by v-if, so the trigger is blank. getFinalRules also sends neither flag, so the rule the user still sees is silently ignored. Convert that rule to \"is_not\" or drop it when the mode changes to seed.",
+      "principle": "Guard UI actions against empty or missing state, and never add a silent fallback that hides a broken contract.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/smart_playlist/SmartPlaylistRulesList.vue",
+      "line": 180,
+      "explanation": "The rule that the favorite field defaults to \"is_not\" in seed mode and \"is\" otherwise is written twice: once here in onChangeField and once in the composable's addRule. Keep that default in the composable so the component only renders.",
+      "principle": "Extract shared logic into composables under src/composables/ so components stay focused on rendering, and reuse it rather than duplicating it.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+    }
+  ]
+}
