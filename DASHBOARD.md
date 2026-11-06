@@ -2,6 +2,44 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T05:44:00Z
+
+- **Reviewed this run:** [server#7400](https://github.com/music-assistant/server/pull/7400) (rebased, same change) and [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (new commit). Everything else had no human activity or head change since the last run.
+- **Newly needs maintainer attention:** none new. server#7400 stays ready to merge; aioslimproto#581 stays almost ready (it now has a merge conflict). No new 🔴 SLA breaches; existing 🔴 and 🟡 unchanged apart from the days counting up. Closed since the last run: frontend#3115 and server#7396 (merged); server#7397 is a new draft, not reviewed.
+- **Auto-approved this run:** none (server#7400 is by a first-time contributor and touches squeezelite).
+- **Feedback posted this run:** [server#7400](https://github.com/music-assistant/server/pull/7400#pullrequestreview-5796266264) and [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581#pullrequestreview-5796266626), neither with `[CRITICAL]`/`[PROBLEM]` items.
+- **Reporter replies / 7-day reminders:** none new (frontend#3004, server#7124, server#7363 checked, unchanged).
+- **Schema collisions:** none.
+- **Failures / notes:** the leftover "Triage run 2026-11-06T02:44Z" PR [pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410) is still open; closing it was refused by the environment again this run. A maintainer can close it. No muted PRs.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7400 Squeezelite: start announcements on the small buffer](https://github.com/music-assistant/server/pull/7400) | S | ready to merge | needs maintainer attention (since 2026-11-06) | head moved by a rebase, diff unchanged; GPT ok (none), Sage ok (none); CI green; hardware confirmed |
+| [aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) `M` `merge conflict` `behind main` 🔴 | M | almost ready | needs maintainer attention (since 2026-10-15) | author restricted routes to GET/HEAD and refused built-in paths; conflicts with main in `tests/cli_test.py`; design decision still with the team |
+
+<details><summary>aioslimproto#581 review detail (team only)</summary>
+
+- Head 5fbd08f. `add_get` registers GET and HEAD, matches the new docstring and tests; built-in path check is exact-match in `__init__`, fine because plain paths are tried first. Merge with main conflicts in `tests/cli_test.py`.
+- **Human reviews:** illright (not Team) raised a design objection on 2026-10-31; the author replied (2026-10-31, 2026-11-06), so it counts as addressed. No Team member has weighed in; the author's question to MarvinSchenkel is still unanswered, so the decision is open with the team.
+- GPT critical (`cli.py:233`, `add_get` vs "every HTTP method"): **rejected**, the code deliberately restricts to GET/HEAD in the latest commit and the docstring and tests say so; only the PR description is stale.
+- Sage problem (`cli.py:49`, description misstates methods): **confirmed as minor**, wording only. Ready-to-post:
+
+```
+The description still says handlers get every HTTP method and that tests cover POST; since the last commit routes only answer GET and HEAD. Please update the text.
+```
+- Sage minor (`server.py:78`, long docstring explaining aiohttp internals, long description): **confirmed**, minor.
+- Posted: [review](https://github.com/music-assistant/aioslimproto/pull/581#pullrequestreview-5796266626) (conflict and stale description mentioned, no tagged items).
+</details>
+
+<details><summary>server#7400 review detail (team only)</summary>
+
+- Rebased onto dev (1 ahead/1 behind the previous head, same two files). GPT and Sage: no findings. The earlier minor (duplicate comment) no longer applies; the comment was merged into one. Posted: [review](https://github.com/music-assistant/server/pull/7400#pullrequestreview-5796266264).
+</details>
+
+## Previous run (04:44 UTC, Nov 6)
+
 **Run:** 2026-11-06T04:44:37Z
 
 - **Reviewed this run:** [server#7400](https://github.com/music-assistant/server/pull/7400) (new, S) and [server#7398](https://github.com/music-assistant/server/pull/7398) (new, M). [server#7363](https://github.com/music-assistant/server/pull/7363) and [server#7372](https://github.com/music-assistant/server/pull/7372) only had non-code activity: heads unchanged, findings reused. 141 open PRs checked (77 non-draft); no retries due.
