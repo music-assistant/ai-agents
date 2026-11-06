@@ -2,6 +2,39 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T23:45:13Z
+
+- **Reviewed this run:** [server#7409](https://github.com/music-assistant/server/pull/7409) (out of draft, M), [server#7416](https://github.com/music-assistant/server/pull/7416) (new, S), [server#7415](https://github.com/music-assistant/server/pull/7415) (head unchanged, state refreshed), [server#7368](https://github.com/music-assistant/server/pull/7368) (new head, L), [frontend#3124](https://github.com/music-assistant/frontend/pull/3124) (new, L). frontend#3121 is no longer open and was dropped.
+- **Newly needs maintainer attention / ready to merge:** all five are **ready to merge**, waiting on a maintainer. No new 🔴/🟡 SLA flags.
+- **Auto-approved this run:** none. #7368 changes manifest requirements and `requirements_all.txt`, #7415 is by a first-time contributor, and #7409 and #7416 are by a Team member and touch Spotify / shared streams code.
+- **Feedback posted this run:** [server#7409](https://github.com/music-assistant/server/pull/7409#pullrequestreview-5808592792), [server#7368](https://github.com/music-assistant/server/pull/7368#pullrequestreview-5808593146), [frontend#3124](https://github.com/music-assistant/frontend/pull/3124#pullrequestreview-5808593456) (all summary only, nothing requested). server#7416 and #7415 already had a Bot-MArley review on their current heads.
+- **Reporter replies / 7-day reminders:** none new (checked all open Team PRs; the replies on server#7152, #7115, #6912 and frontend#3004 were already recorded).
+- **Schema collisions:** none.
+- **Failures / for a human:** the first batch of `GPT review` dispatches never started (no run appeared); #7368 and frontend#3124 were re-dispatched and both results came back `ok`. Reviewed from the API diff plus a local merged worktree for #7368 and frontend#3124.
+- **Questions for a maintainer:** [server#7416](https://github.com/music-assistant/server/pull/7416) makes Soloist the default for new Spotify setups and removes the "terms may not allow this" bullet; earlier decisions (server#5832, #5918) shipped Soloist behind that warning with librespot preselected. Needs explicit team sign-off before merge.
+
+**Detail (team only):**
+- server#7409: Copilot's `[CRITICAL]` (a timeout can clear the crossfade boundary after intro audio was sent) is already raised and the author answered that it is the same give-up path as the 30 s wait, just sooner. Sage's problem (`soloist.py:1553`, provider reads `queue.state`) rejected: providers read queue state in ~50 places and the premise (state not PLAYING while the speaker drops a track) is unsupported. GPT: no findings. Hardware: author tested on a Sonos Era 100.
+- server#7416: Sage's two problems (`strings.json:108`, `setup_flow.py:340`) are the sign-off question above, not code defects; kept as a question, not a finding.
+- server#7368: minor, `provider.py:369`: `self.mass.create_task(self.host.run())` logs a second, uninformative warning on a host drop; `log_exceptions=False` would leave only the supervisor's. Ready-to-post comment:
+  ```
+  Minor: `create_task` also logs the ExceptionGroup when `run()` gives up, so a host drop warns twice and the first message says nothing. Passing `log_exceptions=False` would leave only the supervisor's warning, which names the cause.
+  ```
+  dev is 2 commits ahead (not touching raumfeld). No schema constants changed; no `hassfeld` references left; hardware tested on six rooms per the PR body.
+- frontend#3124: GPT's two criticals and its problem, and Sage's problem, all match Copilot threads the author already answered (stale list when the player connects late, audio priming for `output_protocols` matches, silent 20 s timeout). The author's replies hold up in the code. Minors: the button also shows in Remote mode (probably intended); `MusicQuizDashboardView.vue` is 502 lines (pre-existing, 482 before). Over Ingress the button cannot work yet (server follow-up).
+- server#7415: unchanged, see earlier runs.
+
+### Updated this run
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7409](https://github.com/music-assistant/server/pull/7409) | M | ready to merge | needs maintainer attention | Review posted, nothing requested. Copilot critical already answered by author. |
+| [server#7416](https://github.com/music-assistant/server/pull/7416) | S | ready to merge | needs maintainer attention | Sign-off question open (Soloist default, ToS bullet removed). |
+| [server#7415](https://github.com/music-assistant/server/pull/7415) | S | ready to merge | needs maintainer attention | Unchanged. |
+| [server#7368](https://github.com/music-assistant/server/pull/7368) | L | ready to merge | needs maintainer attention | Review posted, one minor. Behind dev (2 commits), `behind dev`. |
+| [frontend#3124](https://github.com/music-assistant/frontend/pull/3124) | L | ready to merge | needs maintainer attention | Review posted, nothing requested. |
+
+## Previous run (21:44 UTC, Nov 6)
+
 **Run:** 2026-11-06T21:44:53Z
 
 - **Reviewed this run:** [server#7415](https://github.com/music-assistant/server/pull/7415) (new, S, first-time contributor), [frontend#3111](https://github.com/music-assistant/frontend/pull/3111) (out of draft, same head), [server#7403](https://github.com/music-assistant/server/pull/7403) (human review activity only, head unchanged).
