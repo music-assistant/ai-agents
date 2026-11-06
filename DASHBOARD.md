@@ -2,6 +2,18 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T12:44:54Z
+
+- **Reviewed this run:** [server#7403](https://github.com/music-assistant/server/pull/7403) (new head `0e493f8`, M, by jpmenil). The commit was amended onto the same parent and its changes are identical to the previously reviewed head `959b407`, so earlier findings were reused; fresh GPT and OHF-Sage results for the new head are both ok with only the same docstring minor. server#7405 only showed Bot-MArley's own review since the last run, so it was not re-reviewed. No backlog issue linked from a PR was edited; no retries due.
+- **Newly needs maintainer attention:** none new. No 🔴/🟡 SLA changes.
+- **Auto-approved this run:** none (server#7403 is by a first-time contributor).
+- **Feedback posted this run:** none. server#7403's earlier review (no requested changes) still applies to identical code, so a second review on the amended head was skipped as noise; a maintainer can ask for one if wanted.
+- **Reporter replies / 7-day reminders:** none new (support#6739, #6832 and #6977 have no reply after what was already recorded).
+- **Schema collisions:** none new (earlier `API_SCHEMA_VERSION` collision between server#7359 and server#7375 unchanged).
+- **Failures / notes:** leftover "Triage run" PR [pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410) (open > 90 minutes) is still open: closing it was refused again in this environment, so a maintainer needs to close it. No muted PRs.
+
+## Previous run (11:45 UTC, Nov 6)
+
 **Run:** 2026-11-06T11:45:00Z
 
 - **Reviewed this run:** [server#7405](https://github.com/music-assistant/server/pull/7405) (new, M, by fmunkes). server#7403 and server#7404 only showed Bot-MArley's own reviews from the last run on unchanged heads, so they were not re-reviewed. [frontend#3112](https://github.com/music-assistant/frontend/pull/3112) left the open set and was dropped from state. No backlog issue linked from a PR was edited; no retries due.
