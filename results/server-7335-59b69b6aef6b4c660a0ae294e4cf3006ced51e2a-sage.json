@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "59b69b6aef6b4c660a0ae294e4cf3006ced51e2a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 281,
+      "explanation": "The ListenBrainz provider looks up the MusicBrainz provider by name, casts it to `MusicbrainzProvider`, calls `get_recording_details`, and imports `relation_urls` from that provider's module (line 32). This ties one provider to another provider's internals. Move the URL-relation lookup into a core helper or controller API.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 74,
+      "explanation": "The manager keeps its own in-memory caches (`_resolved_tracks`, `_raw_tracks`, `_playlist_tracks`, `_playlists`, `_playlist_modified_at`) in addition to `mass.cache`. Until the first background refresh runs (20 s plus resolution time), `get_playlist` raises MediaNotFoundError and `get_playlist_tracks` silently returns an empty list. Fetch on demand through `@use_cache` / `mass.cache` with a TTL instead.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`) with a per-method TTL; providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 121,
+      "explanation": "Every refresh resolves each playlist track one at a time. A track that fails to resolve is never cached, so every 6-hour refresh repeats the MusicBrainz lookup and a search on each streaming provider for every unresolvable track. That is a recurring per-item load on rate-limited external APIs. Cache negative results with a TTL, or batch the lookups.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); never turn an N+1 against a rate-limited provider API into a burst.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 48,
+      "explanation": "The track matching, the streaming-provider selection and the one-provider-at-a-time search are copied from the Last.fm recommendations provider; the docstrings even say 'Mirrors Last.fm's ...'. The PR description itself suggests moving these into a shared helper. Extract them now instead of keeping two copies.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz/api_client.py",
+      "line": 69,
+      "explanation": "A broad `except Exception` catches the error only to log it and re-raise it, so the same failure is reported twice. Catch the specific aiohttp/KeyError cases, or remove the try block.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 663,
+      "explanation": "Several docstrings and comments, such as the ones on `refresh`, `_search_result_matches` and `_streaming_track_providers`, describe internals and other providers' implementations rather than what a caller needs.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
