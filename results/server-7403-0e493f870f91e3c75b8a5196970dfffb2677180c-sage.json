@@ -4,11 +4,19 @@
   "head_sha": "0e493f870f91e3c75b8a5196970dfffb2677180c",
   "findings": [
     {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/helpers.py",
+      "line": 213,
+      "explanation": "`parse_flac_streaminfo` reads the FLAC STREAMINFO bits by hand. The project already depends on mutagen, and `mutagen.flac.StreamInfo` can parse the same in-memory decrypted 2 KB header, so this custom bit-parsing and its tests are unnecessary.",
+      "principle": "Prefer reusing existing shared helpers and dependencies over reimplementing the same thing per provider. In a prior decision, the project asked that hand-written audio frame/header parsing be replaced with mutagen, which it already depends on.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6374#discussion_r4034293020"
+    },
+    {
       "severity": "minor",
       "file": "music_assistant/providers/deezer/streaming.py",
-      "line": 154,
-      "explanation": "The private `_get_flac_streaminfo` helper has a multi-paragraph docstring with a full `:param:` list. It also explains internals, such as fetching and decrypting the first chunk, instead of saying in one line what the method returns.",
-      "principle": "Docstrings MUST be caller-facing and describe what the method does, not its internals. Private-method docstrings should stay to one line without parameter lists.",
+      "line": 151,
+      "explanation": "The docstring of the private `_get_flac_streaminfo` explains internals (fetching and decrypting the first chunk) and lists every parameter. Private-method docstrings should be one line that says what the method does.",
+      "principle": "MUST write caller-facing docstrings that say what the method does, not its internals. Private-method docstrings should not run longer than one line or include parameter lists.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
