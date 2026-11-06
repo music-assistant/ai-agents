@@ -2,6 +2,19 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T02:44:31Z
+
+- **Reviewed this run:** none. 139 open PRs checked; none changed since the last run (00:44Z) apart from drafts and bot activity, no new PRs, no linked backlog issue edited, and no `review incomplete`, failed GPT/Sage result or `post_failed` entry waiting for a retry.
+- **Newly needs maintainer attention:** none. No new 🔴 SLA breaches; existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none. Still waiting on a maintainer: server#7341 (approved, needs a maintainer to queue it) and client#342 (approved on head, direct merge refused by the permission check).
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none.
+- **Schema collisions:** none.
+- **Dropped from state:** frontend#3115 and server#7396 (no longer open).
+- **Failures / notes:** none. No muted PRs. The matrix and per-PR details below are unchanged from the previous run.
+
+## Previous run (00:44 UTC, Nov 6)
+
 **Run:** 2026-11-06T00:44:49Z
 
 - **Reviewed this run:** [server#7396](https://github.com/music-assistant/server/pull/7396) (new, S). [server#7143](https://github.com/music-assistant/server/pull/7143) and [server#7371](https://github.com/music-assistant/server/pull/7371) only had comments (the author's hardware reply; Bot-MArley's own review): head unchanged, findings reused, verdict kept. 143 open PRs checked; no retries due.
