@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "670165fa47793a8375a34def57373aff2ff1524a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 1553,
+      "explanation": "The new `_queue_playing()` makes the Spotify provider read `mass.player_queues.get(...).state` directly to decide how long to keep its session. When a speaker drops a track, that state can briefly not be PLAYING, so the longer 10 s grace may not apply in the very case this PR is meant to fix.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    }
+  ]
+}
