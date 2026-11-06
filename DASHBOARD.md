@@ -2,6 +2,57 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T07:44:42Z
+
+- **Reviewed this run:** [server#7402](https://github.com/music-assistant/server/pull/7402) (new, S), [frontend#3118](https://github.com/music-assistant/frontend/pull/3118) (new, M), [server#7363](https://github.com/music-assistant/server/pull/7363) (new head cb5c972, dev merge) and [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 9ecb73d, XL). [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) only got a quote-reply from the author; head and verdict unchanged.
+- **Newly needs maintainer attention:** server#7402, frontend#3118 (both ready to merge, no human review yet). server#7377 moves from waiting for author to **ready to merge, needs maintainer attention**: all earlier points are addressed on 9ecb73d, and the author asks the maintainers to confirm the usage-policy reading (in-memory decryption with the user's own license, `-readrate`). server#7363: OzGav's approval is on the previous commit (the head is the dev merge he asked for), so "approved before latest changes".
+- **Auto-approved this run:** none (server#7402 and server#7377 are from first-time contributors; frontend has no auto-approval).
+- **Feedback posted this run:** [server#7402](https://github.com/music-assistant/server/pull/7402#pullrequestreview-5797232673), [server#7363](https://github.com/music-assistant/server/pull/7363#pullrequestreview-5797232755), [frontend#3118](https://github.com/music-assistant/frontend/pull/3118#pullrequestreview-5797233085) (all COMMENTED, no requested changes). server#7377 already had a Bot-MArley review on its head, so nothing new.
+- **Reporter replies / 7-day reminders:** none new (checked team-authored PRs; frontend#3004, server#7124, server#7363 unchanged).
+- **Schema collisions:** none new (earlier `API_SCHEMA_VERSION` collision between server#7359 and server#7375 unchanged). None of this run's PRs change a schema constant.
+- **Failures / notes:** leftover "Triage run" PR [pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410) (open > 90 minutes) could not be closed: the attempt was refused by the environment, so a maintainer needs to close it. No muted PRs.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7402 Squeezelite: report the player names set in Music Assistant to the clients](https://github.com/music-assistant/server/pull/7402) | S | ready to merge | needs maintainer attention | GPT ok, Sage ok, no findings; tested on real Squeezebox Radio / JiveLite; first-time contributor so no auto-approval; needs the new-feature label |
+| [frontend#3118 Use shared SVG icons for explicit content badges](https://github.com/music-assistant/frontend/pull/3118) | M | ready to merge | needs maintainer attention | spec backlog#242 (related); 4 minors only; before/after screenshots present; CI green |
+| [server#7363 Start at 0:00 when seeking to the start of an audiobook or episode](https://github.com/music-assistant/server/pull/7363) | L | ready to merge, `backport` | needs maintainer attention | head is a dev merge; `approved before latest changes` (OzGav, cb784fa); GPT ok, Sage ok, no findings |
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | ready to merge | needs maintainer attention | no confirmed problems on 9ecb73d; no maintainer review yet; usage-policy confirmation requested by author |
+
+<details><summary>server#7377 review detail (team only)</summary>
+
+- All Bot-MArley points from earlier heads are addressed on 9ecb73d (including the refused-renewal restart loop, now a 60 s `_refused` block). No Team member has an open point. Hardware: online-service provider, author tested ~80 min on a Sonos Port and disclosed two short stutters and known limits (restart after a long outage, pause sent directly to Sonos).
+- **GPT:** `PARSED_ITEM_CACHE_CHECKSUM` not bumped (`constants.py:55`, `parsers.py:371`): **minor**, only an old cached live station id could still say `is_dynamic=True`, and live stations were not reachable before. `parse_master_playlist` should use `parse_m3u` (`live_radio.py:92`): **rejected**, it needs the bandwidth value and the parser is a dozen lines. `_update_stream_metadata` docstring: minor.
+- **Sage:** `live_monitor.py:44` diagnostics layer too heavy: **minor** (optional; consider plain debug logging). PR description has extra sections: rejected as a finding. `_CDN_HEADERS` duplicates `decryption_headers`: minor.
+- **Claude, minor (not posted):** `_stream_segments` needs `noqa: PLR0915` (~115 lines); a stop then replay within 120 s resumes a few segments behind live.
+
+```
+[Minor] `PARSED_ITEM_CACHE_CHECKSUM` ("artist_fallback_v1") wasn't bumped although `parse_station` now sets `is_dynamic` from `isLive`; bumping it avoids stale cached stations.
+```
+</details>
+
+<details><summary>server#7402 review detail (team only)</summary>
+
+- +28/-0 in `squeezelite/provider.py` and its test: `loaded_in_mass` sets `slimproto.cli.display_name_lookup`; the private method sits below the public ones. aioslimproto 3.3.0 is already pinned. No schema, data or usage-policy impact. CI green. Human reviews: none. Posted: [review](https://github.com/music-assistant/server/pull/7402#pullrequestreview-5797232673).
+- GPT and Sage: ok, no findings. Minor, not posted: test docstring is a bit long.
+</details>
+
+<details><summary>frontend#3118 review detail (team only)</summary>
+
+- Five components and the shared `ExplicitBadge`/`ExplicitIcon` now use one SVG (custom properties for the colors); +235/-64, about 130 lines tests. Related spec: backlog#242 (mdi to lucide), not applicable as the shared custom SVG is used. Human reviews: none. Posted: [review](https://github.com/music-assistant/frontend/pull/3118#pullrequestreview-5797233085).
+- **GPT:** `ExplicitBadge.vue:28` scoped block could be Tailwind utilities: **minor** (parents override the same properties with utilities, so moving them has ordering pitfalls). **Sage:** scoped rule beats the hero utilities: **rejected**, Tailwind utilities are `!important` here.
+- **Claude, minor (not posted):** repeated `scale-90` utility string in InfoHeader, ListviewItemTitle and PanelviewItem; redundant `aria-hidden="false"` in PanelviewItem; tests pin Tailwind class names.
+</details>
+
+<details><summary>server#7363 note (team only)</summary>
+
+- Head cb5c972 is a plain merge of dev (26 commits) after #7395; the PR's own diff is unchanged. OzGav approved cb784fa ("needs a careful rebase after #7395"), now done. Posted: [review](https://github.com/music-assistant/server/pull/7363#pullrequestreview-5797232755).
+</details>
+
+## Previous run (06:44 UTC, Nov 6)
+
 **Run:** 2026-11-06T06:44:59Z
 
 - **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 4aa101b, XL), [server#7400](https://github.com/music-assistant/server/pull/7400) (new head bdb80b5) and [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (new head 5fbd08f). server#7398 only had my own earlier review as activity: head unchanged, findings reused.
