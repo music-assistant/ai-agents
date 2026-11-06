@@ -2,6 +2,40 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T00:44:49Z
+
+- **Reviewed this run:** [server#7396](https://github.com/music-assistant/server/pull/7396) (new, S). [server#7143](https://github.com/music-assistant/server/pull/7143) and [server#7371](https://github.com/music-assistant/server/pull/7371) only had comments (the author's hardware reply; Bot-MArley's own review): head unchanged, findings reused, verdict kept. 143 open PRs checked; no retries due.
+- **Newly needs maintainer attention:** [server#7396](https://github.com/music-assistant/server/pull/7396) (almost ready, see the question below). No new 🔴 SLA breaches; existing 🔴 and 🟡 unchanged apart from the days counting up.
+- **Auto-approved this run:** none. server#7396 meets the mechanical rules (single provider `mcp_server`, S, Team author, GPT ok, Sage ok, CI green) but a spec question is open, so it was not approved.
+- **Feedback posted this run:** [server#7396](https://github.com/music-assistant/server/pull/7396#pullrequestreview-5794217330), no requested changes.
+- **Reporter replies / 7-day reminders:** none new (server#7363, Boisti13 thanked the author, is recorded and unchanged).
+- **Schema collisions:** none.
+- **Dropped from state:** server#7382 and server#7389 (no longer open).
+- **Hardware test:** [server#7143](https://github.com/music-assistant/server/pull/7143#issuecomment-6672954606): the author says it was tested on real Echo Dot 5th gens, so `hardware_test` is now `confirmed`. The posted [PROBLEM] (resume re-anchor) is still open, so it stays almost ready, waiting for author.
+- **Question for a maintainer on server#7396:** the linked backlog#382 names the `_meta` key `home-assistant.io/user_id` and asks to agree the key with the HA team. The PR switches to `io.home-assistant/user_id`, citing home-assistant/core#190779, which I can't read. Please confirm the key is agreed and update the issue. Posted as a note on the PR.
+- **Failures / notes:** none. No muted PRs.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7396 Use the reverse-DNS _meta key for the Home Assistant user in MCP tool calls](https://github.com/music-assistant/server/pull/7396) | S | almost ready | needs maintainer attention (since 2026-11-06) | 0 findings; GPT ok, Sage ok; CI green; merges cleanly; spec question open (backlog#382 names the old key) |
+| [server#7143 Correct the Alexa player's position from the Echo's own reports](https://github.com/music-assistant/server/pull/7143) | L | almost ready | waiting for author | hardware test `confirmed` (author, 2026-11-06); 1 posted problem still open |
+
+<details><summary>server#7396 review detail (team only)</summary>
+
+- Changes `META_HA_USER_ID` to `io.home-assistant/user_id` and makes the impersonation test send the literal key. 4 lines added, 3 removed, merges cleanly onto dev.
+- **Human reviews:** none. Open points: none. Copilot: approval recommended, no issues.
+- Blast radius: the constant is read only at `mcp_server/auth.py:109` and used in the tests (`test_mcp_server.py:411,474,506`), all through the constant. No other use of the old string in the tree.
+- Spec (backlog#382, HA core side, mostly not applicable to this PR): the spec names the old key. Open question above. Review per model: Claude none, GPT ok (none), Sage ok (none). Posted: [review](https://github.com/music-assistant/server/pull/7396#pullrequestreview-5794217330).
+</details>
+
+<details><summary>server#7143 hardware test update (team only)</summary>
+
+- The author replied under the bot's question that everything was tested on real Echo Dot 5th gens ([comment](https://github.com/music-assistant/server/pull/7143#issuecomment-6672954606)). Counts as confirmed. Everything else is as in the previous entry below.
+</details>
+
+## Previous run (23:44 UTC, Nov 5)
 **Run:** 2026-11-05T23:44:43Z
 
 - **Reviewed this run:** [server#7389](https://github.com/music-assistant/server/pull/7389) (out of draft, S), [server#7382](https://github.com/music-assistant/server/pull/7382) (out of draft, L) and [server#7371](https://github.com/music-assistant/server/pull/7371) (new head a310c2a, L). server#7393 only had Bot-MArley's own review since the last run: not re-reviewed, verdict kept.
