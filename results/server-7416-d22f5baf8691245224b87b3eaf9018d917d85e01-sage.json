@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d22f5baf8691245224b87b3eaf9018d917d85e01",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/strings.json",
+      "line": 108,
+      "explanation": "The PR removes the Terms of Service risk warning from the Soloist consent step in both Spotify wizards. The project accepted Soloist because users first see a clear warning and give explicit consent, so this text should not be dropped silently in an enhancement PR. Removing it reverses that earlier decision and needs explicit project sign-off.",
+      "principle": "Prior project decision: Soloist is accepted only because the user brings their own API key and passes a clear warning and explicit consent step before anything is downloaded. Bypassing a provider's ToS is not supported.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5832#discussion_r3812145031"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/setup_flow.py",
+      "line": 340,
+      "explanation": "A fresh Spotify setup now preselects Soloist and marks it as the default, while the same PR removes the ToS warning. Shipping Soloist was previously justified by keeping it off by default and preselecting librespot for fresh setups, so changing both safeguards at once needs a deliberate project decision.",
+      "principle": "Prior project decision: Soloist ships consent-gated. It is off by default, librespot is preselected for a fresh setup, and the terms screen must be read and accepted before anything is downloaded.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5918#discussion_r3838370891"
+    }
+  ]
+}
