@@ -2,6 +2,51 @@
 
 ## Run summary
 
+**Run:** 2026-11-06T06:44:59Z
+
+- **Reviewed this run:** [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 4aa101b, XL), [server#7400](https://github.com/music-assistant/server/pull/7400) (new head bdb80b5) and [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (new head 5fbd08f). server#7398 only had my own earlier review as activity: head unchanged, findings reused.
+- **Newly needs maintainer attention:** none new. [server#7377](https://github.com/music-assistant/server/pull/7377) is now **almost ready, waiting for author** (2 problems posted). server#7400 stays ready to merge; aioslimproto#581 stays almost ready (merge conflict, design decision pending). No new 🔴 SLA breaches; existing ones only count up.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7377](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5796749462) (2 problems, review on head 4aa101b by Bot-MArley at 06:52Z). server#7400 and aioslimproto#581 already had a Bot-MArley review on their current heads, so nothing new was posted.
+- **Reporter replies / 7-day reminders:** none new (frontend#3004, server#7124, server#7363 unchanged).
+- **Schema collisions:** none (`API_SCHEMA_VERSION` collision between server#7359 and server#7375 from earlier runs is unchanged). server#7377 changes no schema constant.
+- **Failures / notes:** the leftover "Triage run" PR [pr-triage#410](https://github.com/music-assistant/pr-triage/pull/410) (open > 90 minutes) could not be closed: this session's attempt was refused by the environment. A maintainer can close it. frontend#3115 and server#7396 left the open set and were dropped from state. No muted PRs.
+
+### Updated this run
+
+| PR | size | verdict | status | notes |
+|---|---|---|---|---|
+| [server#7377 Play the live Apple Music radio stations](https://github.com/music-assistant/server/pull/7377) | XL | almost ready | waiting for author | 2 problems posted; GPT ok, Sage ok; hardware not needed (online service); usage policy: no violation found for in-memory decryption with the user's own license |
+| [server#7400 Squeezelite: start announcements on the small buffer](https://github.com/music-assistant/server/pull/7400) | S | ready to merge | needs maintainer attention | head bdb80b5 (merged with dev), same 9-line change; GPT ok, Sage ok, no findings |
+| [aioslimproto#581 Let an application add its own routes to the CLI web server](https://github.com/music-assistant/aioslimproto/pull/581) | M | almost ready | needs maintainer attention | `merge conflict` (tests/cli_test.py), 14 behind main; routes now GET/HEAD only; design question to a maintainer still open |
+
+<details><summary>server#7377 review detail (team only)</summary>
+
+- Live Apple Music stations are listed first in the stations folder and streamed as one continuous Widevine-decrypted MP4 stream (in memory, paced with `-readrate`), with track titles shown once their audio plays. Merged with dev cleanly in my reading; the PR is in `providers/apple_music` only, nothing shared changes.
+- **Human reviews:** jordiboehme (author) replied to earlier points; no Team member has an open point. Bot-MArley review on 4aa101b: [posted](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5796749462).
+- **Claude, confirmed (posted):**
+  1. `[PROBLEM]` `live_radio.py:624`: a refused license renewal raises `UnplayableMediaError`, but the core's `_get_restarting_radio_media_stream` restarts on any `MusicAssistantError` with a fresh license, so the stream never ends if Apple grants the new one, and it can take the stream back from another device.
+  2. `[PROBLEM]` (also Sage, confirmed) `live_radio.py:534`/`:549`: own `call_later` timers plus `player_queues.signal_update()` instead of `stream_metadata_update_callback`.
+- **Claude, minor (not posted):** `_resume_sequence` also applies to a fresh play within 120 s (continues up to 2 minutes behind live); the "Widevine required, skip" comment in `recommendations.py:132` is stale now that live stations are supported; private helpers `_parse_emsg`/`_parse_id3`/`_syncsafe` sit above the public class (`live_radio.py:176-221`); `x-apple-renewal: true` is sent on the first license request too (`live_radio.py:660`); `live_decrypt.py:113` short `senc` subsample list silently falls back to whole-sample decryption; truncated boxes raise `IndexError`/`struct.error` instead of `UnsupportedEncryptionError`.
+- **GPT:** problem at `live_radio.py:94` (use `parse_m3u` for the master playlist): **rejected**, `parse_m3u` returns `PlaylistItem`s without the bandwidth value this code needs, and the parser is a dozen lines.
+- **Sage:** `live_monitor.py:44` diagnostics subsystem too heavy: minor, not posted. PR description has extra sections: rejected as a finding (the PR-description check bot already passes it).
+- Ready-to-post minor comment:
+
+```
+[Minor] `_resume_sequence` also applies when a station is stopped and played again within 2 minutes, so it can continue up to 2 minutes behind live. Clearing `_resume` when a session ends because the consumer closed would keep it to restarts.
+```
+</details>
+
+<details><summary>aioslimproto#581 review detail (team only)</summary>
+
+- Head 5fbd08f restricts `extra_routes` to GET and HEAD and refuses `/jsonrpc.js` and `/cometd`. Tests match. The branch conflicts with main in `tests/cli_test.py` (needs a rebase); 14 behind.
+- **GPT** critical (`cli.py:233`, `add_get` vs "every HTTP method"): **rejected as a code defect**, GET/HEAD only is the deliberate change in the latest commit and is in the docstring and tests; the stale PR description line "get every HTTP method" is already in the posted review. **Sage** problem (description mismatch): same point, already posted; minor extras (long description, docstring explains internals) stay on the dashboard.
+- **Human reviews:** illright (not Team) objected to free-form `extra_routes`, the author replied; the author's design question to MarvinSchenkel is still unanswered. Posted: Bot-MArley review on 5fbd08f (no code changes requested).
+- Verdict almost ready: rebase needed and the design call is a maintainer decision. `merge conflict` `behind main`.
+</details>
+
+## Previous run (04:44 UTC, Nov 6)
+
 **Run:** 2026-11-06T04:44:37Z
 
 - **Reviewed this run:** [server#7400](https://github.com/music-assistant/server/pull/7400) (new, S) and [server#7398](https://github.com/music-assistant/server/pull/7398) (new, M). [server#7363](https://github.com/music-assistant/server/pull/7363) and [server#7372](https://github.com/music-assistant/server/pull/7372) only had non-code activity: heads unchanged, findings reused. 141 open PRs checked (77 non-draft); no retries due.
