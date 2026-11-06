@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4aa101bbeb84bd6fba2eef4446100f190fb66d4a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 517,
+      "explanation": "The provider schedules its own `call_later` timers to publish now-playing metadata. It guesses the delay from how far ahead it has sent audio, keeps a list of task ids to cancel, and then calls `mass.player_queues.signal_update()` itself. StreamDetails already offers `stream_metadata_update_callback` with an update interval for this. That callback receives the real elapsed playback time, so the timers, the delay estimate and the direct queue signal can all go.",
+      "principle": "Reuse the existing mechanism (`streamdetails.stream_metadata` plus `stream_metadata_update_callback`) instead of building your own (prior project decision). A provider must not change queue or player state directly; it reports through documented helpers and the queue controller owns the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2567#discussion_r2569841797"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 549,
+      "explanation": "`_apply_stream_metadata` calls `self.mass.player_queues.signal_update(queue_id)` from inside a music provider, so the provider is driving the queue controller's state updates. The project has already removed `signal_update` calls from the streaming layer for this reason.",
+      "principle": "MUST not read or change queue or player state directly from a provider. Report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
+      "line": 44,
+      "explanation": "A whole diagnostics subsystem is added: 19 counters per session, a ring buffer of 100 events, and a 60-second heartbeat that logs 11 fields. The segment loop also uses this monitor to carry its state. That is a lot of extra code to maintain on top of an already large 717-line streaming module. Keeping only the end reason and a few key counters would be simpler.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable by people.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds several sections that are not in the template ('One difference to the song path', 'What it does', 'Testing', 'Known limits') and runs to a long essay with speculative root-cause notes, such as the cause of the Sonos `ERROR_BUFFERING`.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
