@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "243ded64cf59b6e2b4b20561ad9743d45a78bd7d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/details/ExplicitBadge.vue",
+      "line": 27,
+      "explanation": "The scoped `.explicit-badge` rule sets `--explicit-icon-square` and `--explicit-icon-letter`, and Vue compiles it to `.explicit-badge[data-v-…]`. That selector is more specific than the Tailwind arbitrary classes `[--explicit-icon-square:rgba(255,255,255,0.25)]` and `[--explicit-icon-letter:#fff]` that AlbumHero (line 31) and TrackHero use, and it also sits outside Tailwind's utility layer, so the scoped values win. The hero badges would then show the low-contrast on-surface colours on top of the artwork instead of the old white-on-translucent look, which breaks the PR's no-visual-change refactor claim. The tests only check class names, so they cannot catch this.",
+      "principle": "MUST keep new UI consistent with equivalent existing views (same spacing, icons and styling, with no unintended one-off variants); the colour overrides must actually take effect, for example by defining the variants in one place in Tailwind or with a prop instead of mixing scoped CSS with utility overrides.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    }
+  ]
+}
