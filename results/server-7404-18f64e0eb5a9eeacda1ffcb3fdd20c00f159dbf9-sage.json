@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "18f64e0eb5a9eeacda1ffcb3fdd20c00f159dbf9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/database.py",
+      "line": 633,
+      "explanation": "The fix adds a new index name but leaves the old `<table>_name_nocase_idx` in place. Older libraries keep an index on `name COLLATE NOCASE` that nothing uses, and libraries that already had `name_nocase_idx` on `search_name` now end up with two identical indexes on `search_name`, which adds write and storage cost to every media table. The cleanup belongs in a one-off step in the existing music migrations that drops the legacy index; the new test currently asserts that the legacy index survives.",
+      "principle": "Prefer a one-off step in the existing migrations module over keeping legacy-format handling in the new code. A change to what existing installs already hold needs a migration.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6377#discussion_r4187349427"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long AI-assisted essay. It adds a 'Validation' section that is not in the PR template and gives a detailed root-cause and benchmark narrative, when a few sentences on what changed would do.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_database_indexes.py",
+      "line": 85,
+      "explanation": "The tests are more complicated than this fix needs. They build the controller with `__new__`, call name-mangled private methods (`_MusicDatabaseSetupMixin__...`), reach into `database._db`, and use a SQLite progress-handler 'instruction budget' to check performance. A simple check that the `search_name` index exists after startup on a legacy layout would be enough and much less brittle.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable by humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/database.py",
+      "line": 630,
+      "explanation": "The new two-line comment explains why the old name was dropped ('Reusing that name silently skips this index on upgrades') instead of describing what the current code does. That history belongs in the PR or commit message.",
+      "principle": "MUST comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
