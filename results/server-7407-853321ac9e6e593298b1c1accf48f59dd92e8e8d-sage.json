@@ -5,27 +5,35 @@
   "findings": [
     {
       "severity": "problem",
-      "file": "pr.md",
-      "line": null,
-      "explanation": "The description goes well beyond the template. It adds 'Results' and 'Trade-offs' sections, a measurement table and a long root-cause narrative where a few sentences on what changed and why would do.",
-      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
-      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
-    },
-    {
-      "severity": "minor",
       "file": "music_assistant/controllers/streams/audio.py",
-      "line": 251,
-      "explanation": "The new HLS constants are inserted between the 'Signed radio urls expire…' comment and the RADIO_* restart constants it describes. The comment now sits above unrelated values. Also, the other HLS radio tunables live in constants.py, so these should move there and keep the existing comment next to its constants.",
-      "principle": "MUST write comments that describe the code they sit on; Prefer splitting constants into constants.py rather than scattering them.",
+      "line": 5819,
+      "explanation": "The PR adds its own `_EXTINF_DURATION` regex to read segment durations, both here and in `_update_hls_radio_metadata`. `helpers/hls.py` already has `HLSMediaPlaylistParser`, and `HLSMediaSegment.duration` already reads the duration from the `#EXTINF` line, so the media playlist should be parsed with that helper.",
+      "principle": "Prefer reusing existing shared helpers (check `helpers/` for reusable utilities before writing new ones) over reimplementing the same logic.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     },
     {
       "severity": "minor",
       "file": "music_assistant/controllers/streams/audio.py",
-      "line": 623,
-      "explanation": "The private helpers `_segments_for_seconds` and `_get_hls_radio_start` have multi-line docstrings with `:param:` lists. `_get_hls_radio_start` also describes return internals. Private-method docstrings should be a single caller-facing line.",
-      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+      "line": 5800,
+      "explanation": "The private method `_get_hls_radio_start` has a multi-line docstring that includes a `:param:` block. The private function `_segments_for_seconds` (line 623) has the same issue. Private methods should have a single-line docstring.",
+      "principle": "Private methods get single-line docstrings with no `:param:` block; docstrings should tell the caller what the method does.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117409918"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 251,
+      "explanation": "`HLS_RADIO_PLAYLIST_TIMEOUT`, `STREAMDETAILS_HLS_START_SECONDS_KEY` and `_EXTINF_DURATION` were added between the 'Signed radio urls expire…' comment and the `RADIO_MAX_FAILED_RESTARTS` constants that comment explains. The comment now sits above unrelated constants.",
+      "principle": "Comment only complex blocks and keep each comment describing the current code it sits on.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay. It adds 'Results' and 'Trade-offs' sections that are not in the PR template, along with measurement tables and caveats about test runs, instead of a few sentences on what changed and the problem it fixes.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
     }
   ]
 }
