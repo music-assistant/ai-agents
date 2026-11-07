@@ -2,6 +2,75 @@
 
 ## Run summary
 
+**Run:** 2026-11-07T11:44:42Z
+
+- **Reviewed this run:** [frontend#3126](https://github.com/music-assistant/frontend/pull/3126) (new, M, marcelveldt), [server#7408](https://github.com/music-assistant/server/pull/7408) (out of draft, M, marcelveldt), and the human-review step only for [server#7403](https://github.com/music-assistant/server/pull/7403) (head unchanged; jpmenil re-requested jdaberkow's review at 11:11Z). server#7425 and #7426 only show Bot-MArley's own approvals from the last run, nothing new. The other 148 open PRs are unchanged. Both merges onto the base are clean and CI is green.
+- **Newly needs maintainer attention:** frontend#3126 (ready to merge, no findings). Still needs attention: server#7403, server#7425, server#7426. No new 🔴; the 21 SLA breaches from earlier still stand (oldest aioslimproto#558, 37 days; then server#6912 24 days, aioslimproto#581 22 days, frontend#3004 21 days, frontend#3033 17 days). 🟡: server#7201, #7224, #7293, #7308, #7312, #7322, #7324 and frontend#3085.
+- **Waiting for author:** server#7408, one problem posted (below).
+- **Auto-approved this run:** none. server#7425 and #7426 are still approved but **not queued**: the earlier `merge-async` call was denied by the session permission classifier and is not retried, so a maintainer needs to queue both.
+- **Feedback posted this run:** [server#7408](https://github.com/music-assistant/server/pull/7408#pullrequestreview-5812032278) (1 problem) and [frontend#3126](https://github.com/music-assistant/frontend/pull/3126#pullrequestreview-5812032510) (looks good).
+- **Reporter replies / 7-day reminders:** none.
+- **Schema collisions:** none.
+- **Closed/merged since last run:** none.
+- **Failures / for a human:** queueing of server#7425 and #7426 (above). A first GPT dispatch for frontend#3126 went out with a mistyped SHA by mistake; it only produced unused result files for a non-existent head. Muted PRs: none.
+
+<details><summary>server#7408 Say at once that Spotify is busy elsewhere instead of after loading the playlist (M, almost ready, waiting for author)</summary>
+
+- **Summary:** a play/replace of a playlist, album or track is refused before its tracks load when every source it maps to is held by realtime playback on another player; the queue keeps its state and the enqueued-items reset moves after the check. Merges cleanly onto dev, CI green.
+- **Human reviews:** none besides marcelveldt (author) answering Copilot's threads. No open points from people.
+- **Claude:** 1 problem. `stream_feeder.py:257-258`: the early check only looks at existing mappings, but at stream time a track whose known sources are all busy is matched on another streaming provider (`match_pending`, `audio.py:3941-4066`), so with a second provider configured it used to play and is now refused. Safe elsewhere: `ProviderStreamLimitError` is already handled for `_load_item` at `controller.py:1568`, and the only caller of the new check is `_handle_play_media`. 1 minor: seven lines of comment around the new block (`queue_loader.py:946`), written relative to position ("above", "below").
+- **Copilot:** earlier threads answered by the author. The last one (sibling account bypasses the early refusal) is open with an "accepted edge" reply; the critical gate may still hold the PR as draft.
+- **GPT:** ok, 1 critical (alternative providers): **confirmed**, but rated problem: it affects only the case where the holder is busy and a second streaming provider is set up.
+- **Sage:** ok, 1 minor (comments too long): **confirmed**, not posted.
+- **Posted:** [review](https://github.com/music-assistant/server/pull/7408#pullrequestreview-5812032278) with the problem inline.
+
+Ready-to-post comment for the minor:
+
+```
+Small one: the two comment blocks in `_handle_play_media` (the early refusal and the moved reset) can be a line each, and "check above" / "reset below" ties them to where the code sits today.
+```
+
+For the author (almost ready) suggested fix:
+
+```diff
+-        for mapping in media_item.provider_mappings:
++        if isinstance(media_item, Track) and self.mass.streams.audio.has_alternative_match_providers(media_item, allowed):
++            return
++        for mapping in media_item.provider_mappings:
+```
+
+Prompt for a new Claude Code session:
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it.
+Repo music-assistant/server, PR 7408 (branch pr-7408). Finding: `refuse_held_item` in music_assistant/controllers/player_queues/stream_feeder.py refuses a Playlist/Album/Track whose known provider mappings are all held by realtime playback on another queue, but the stream path (`_get_stream_candidates` in controllers/streams/audio.py, `match_pending`) would still match the track on another streaming provider. Fix: skip the early refusal when `_has_alternative_match_providers` is true for a Track (expose a public wrapper like `get_stream_providers`), decide for playlists/albums in the same way, and add tests in tests/controllers/player_queues/test_play_media_held_source.py. Test with pytest on that file and run pre-commit.
+```
+
+</details>
+
+<details><summary>frontend#3126 Send quiz guests back to the Party page when the quiz is over (M, ready to merge, needs maintainer attention)</summary>
+
+- **Summary:** the guest page now follows what is active (quiz, else Party, else placeholder). The per-browser quiz affinity, the "quiz ended" state and the hand-off between the quiz player and the resolver are removed; resolver tests updated. `getMusicQuizInfo` still checks the `music_quiz` plugin itself, so dropping the guard in the resolver is safe (`useMusicQuiz.ts:720`).
+- **Human reviews:** none. Copilot: approval recommended, no findings.
+- **Claude:** 0 critical, 0 problem; 1 minor: no before/after screenshots (the author says no screen changed). **GPT / Sage:** ok, no findings.
+- **Posted:** [review](https://github.com/music-assistant/frontend/pull/3126#pullrequestreview-5812032510), nothing requested.
+
+Ready-to-post comment for the minor:
+
+```
+Could you add before/after screenshots (or a short clip) of the guest flow to the description? The frontend guidelines ask for them on every PR.
+```
+
+</details>
+
+<details><summary>server#7403 (head unchanged, human-review step redone)</summary>
+
+- jpmenil re-requested jdaberkow's review at 11:11Z. jdaberkow (not Team) still has CHANGES_REQUESTED on `0e493f8`; the three points were addressed in the current head and the author replied. Still ready to merge; first-time contributor, so not auto-approved.
+
+</details>
+
+## Previous run (10:44 UTC, Nov 7)
+
 **Run:** 2026-11-07T10:44:59Z
 
 - **Reviewed this run:** [server#7425](https://github.com/music-assistant/server/pull/7425) (new head `9562223`, S) and [server#7426](https://github.com/music-assistant/server/pull/7426) (new head `fe43fb0`, S), both by meiser79: tests were added, fixing the one problem posted last run. Everything else is unchanged since the last run. Both merge cleanly onto dev; lint and test are green.
