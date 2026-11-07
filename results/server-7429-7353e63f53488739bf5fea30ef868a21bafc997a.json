@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "7353e63f53488739bf5fea30ef868a21bafc997a",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 1547,
+      "explanation": "DoP eligibility checks only sample rate, so a client offering 176400 Hz at 16 bits is accepted even though Sendspin's output conversion will truncate the DoP payload. Require a negotiated lossless, stereo format with at least 24-bit precision before enabling DoP."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2611,
+      "explanation": "flow_dop is cached for the entire stream, but Sendspin supports adding group members without restarting playback. Grouping a player during DoP playback therefore sends raw DoP to the new members, where resampling or incompatible output produces noise; restart with decoded PCM before admitting members."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2894,
+      "explanation": "DoP remains enabled when the queue has an active audio overlay, and the streams controller subsequently mixes that overlay into the DoP frames. Disable DoP while overlay mixing is active, or suspend the overlay, to avoid corrupting the payload and producing noise."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6088,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the repository's private-method documentation guidelines. Reduce these to single-line descriptions."
+    }
+  ]
+}
