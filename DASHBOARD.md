@@ -2,6 +2,75 @@
 
 ## Run summary
 
+**Run:** 2026-11-07T15:45:03Z
+
+- **Reviewed this run:** [server#7429](https://github.com/music-assistant/server/pull/7429) (new, L, first-time contributor), [server#7428](https://github.com/music-assistant/server/pull/7428) (new, L), [server#7209](https://github.com/music-assistant/server/pull/7209) (new head, XL), [frontend#3050](https://github.com/music-assistant/frontend/pull/3050) (new head, M), [frontend#3122](https://github.com/music-assistant/frontend/pull/3122) (out of draft, L). [server#7427](https://github.com/music-assistant/server/pull/7427) was updated but its head is unchanged and the only new activity is Bot-MArley's own review, so it was not redone.
+- **Newly needs maintainer attention:** server#7428 (ready to merge, needs a maintainer for the dependency review and merge), server#7209 (OzGav's approval of the new head and Marvin's confirmation of the rework). No new 🔴; earlier SLA breaches stand.
+- **Auto-approved this run:** none (server#7428 changes manifest requirements, and the author is not in the Team list).
+- **Feedback posted this run:** [server#7429](https://github.com/music-assistant/server/pull/7429#pullrequestreview-5813483929) (1 problem), plus a [hardware-test question](https://github.com/music-assistant/server/pull/7429#issuecomment-6709579531); [frontend#3122](https://github.com/music-assistant/frontend/pull/3122#pullrequestreview-5813484315) (1 problem: screenshots); [server#7428](https://github.com/music-assistant/server/pull/7428#pullrequestreview-5813483647), [server#7209](https://github.com/music-assistant/server/pull/7209#pullrequestreview-5813484249) and [frontend#3050](https://github.com/music-assistant/frontend/pull/3050#pullrequestreview-5813483907) with nothing requested. All landed.
+- **Reporter replies / 7-day reminders:** none new (support#6845, #6709, #6739 replies were already tracked). No linked backlog issue was edited or commented on by a Team member.
+- **Schema collisions:** none. server#7209 now sets `API_SCHEMA_VERSION` 105 (dev is 104); frontend#3050 depends on it (`MIN_SERVER_SCHEMA_VERSION` 105), so merge server#7209 first.
+- **Drafts since last run:** server#7299 and server#7316 moved to draft.
+- **Failures / for a human:** none. Muted PRs: none. Unproven items below.
+
+<details><summary>server#7429 Send DSD files to Sendspin players as DoP (L, not ready yet, waiting for author)</summary>
+
+- DSD files go to a Sendspin player as untouched DoP, falling back to PCM. First-time contributor; 11 commits behind dev (merges cleanly); CI red only on the "Verify" checklist (tested and AI Policy boxes unticked). No usage-policy concern.
+- **Human reviews:** none.
+- **Hardware testing:** the author says they own a DSD-capable DAC but never says they tested it, so a [question was posted](https://github.com/music-assistant/server/pull/7429#issuecomment-6709579531) (`asked`, not drafted).
+- Posted: [review with 1 problem](https://github.com/music-assistant/server/pull/7429#pullrequestreview-5813483929): `dop_enabled_for_players` (`audio.py:3469`) only rules out groups, not DSP, non-stereo `output_channels` or an active overlay.
+- **Team only:** Claude: the problem above, minors: bit depth not checked in `_get_dop_rate`, a DSD next item still builds a PCM prefetch, DoP marker phase restarts at gapless DSD transitions, private docstrings with `:param`. GPT: overlay critical **confirmed** (part of the problem); 16-bit critical **confirmed as minor** (bit-depth check); critical that `flow_dop` is cached when a member joins mid-stream is **unproven**: needs a Sendspin group join while DoP plays, and I did not trace it. Sage: DSP/16-bit problem **confirmed (dup)**; bare `except Exception` in the DoP stream: kept minor; duplicated bookkeeping with `get_queue_item_stream`: kept minor. Maintainer question: does DoP special-casing belong in the shared flow loop?
+- Ready-to-post minor:
+  ```
+  `_get_dop_rate` only compares the sample rate. A client that lists 176400 Hz only at 16 bits would get 24-bit DoP words cut down. Please require at least 24-bit in the negotiated format too.
+  ```
+
+</details>
+
+<details><summary>server#7428 Deezer: sync playback with the Deezer app (L, ready to merge, needs maintainer attention)</summary>
+
+- Deezer listens are logged through `on_stream_started`; new opt-in "Continue in the Deezer app" pushes the queue to Deezer; `deezer-python-gql` 0.21.0 to 0.22.1. Provider-only, no schema change, no migration, CI green, not behind dev. No usage-policy concern. Not auto-approvable (requirements changed). Blocked on the dependency security review label.
+- **Human reviews:** none. Posted: [review, nothing requested](https://github.com/music-assistant/server/pull/7428#pullrequestreview-5813483647).
+- **Team only:** Claude: minor `streaming.py:536` single `_synced_queue_item` for the provider (two queues playing Deezer would keep overwriting each other's Deezer queue). GPT: critical `streaming.py:552` personal upload skipped but next track saved at upload's progress: **rejected as critical** (opt-in setting, uploads in a Deezer queue are rare), kept minor; problem synced-before-push: kept minor. Sage: provider reads queue state: **rejected** (common pattern); bundled changes (cache TTL 3600 to 300): minor; GraphQL errors at debug only: minor. I could not check the library diff of the bump.
+- Ready-to-post minor:
+  ```
+  `_synced_queue_item` is one value for the provider, so two queues playing Deezer tracks make every 30 s progress report push again. Storing the last synced item per queue avoids that.
+  ```
+
+</details>
+
+<details><summary>server#7209 sleep timer to end of item/chapter (XL, almost ready, needs maintainer attention)</summary>
+
+- Dev is merged, `API_SCHEMA_VERSION` is 105 (dev 104), no conflict, CI green, models 1.1.236 pinned. One new commit moves an end-of-chapter timer when chapters load late (tested).
+- **Human reviews:** OzGav [asked for 105 and conflicts resolved](https://github.com/music-assistant/server/pull/7209#issuecomment-6708002863), otherwise LGTM; both done, not yet approved on the new head. Open: Marvin's confirmation of the rework (his sketch removed the `update_sleep_timer` call from the queue controller into players; the PR still makes it, `controller.py:2306`, `2326`).
+- Posted: [review, nothing requested](https://github.com/music-assistant/server/pull/7209#pullrequestreview-5813484249).
+- **Team only:** Claude: minors only (misleading comment `queue_loader.py:532`, stub change in `test_dynamic_refill_on_exhaustion.py:41`, speed != 1 and drop path covered indirectly). GPT: `helpers.py:273` +1 s window **rejected** again (deliberate seek rounding); `playback_tracker.py:723` pause timeout near the item end settling the queue is **unproven**: `_handle_sleep_timer` returns early for an idle paused player, and the end-of-queue path needs the pause within 5 s of the item end. Sage: cross-controller `update_sleep_timer` call: minor, Marvin's call.
+
+</details>
+
+<details><summary>frontend#3050 sleep timers to end of item/chapter (M, ready to merge, needs maintainer attention)</summary>
+
+- Merges cleanly, CI green, `MIN_SERVER_SCHEMA_VERSION` 105 (matches server#7209). No human reviews other than the author's replies to Copilot. Merge only after server#7209.
+- Posted: [review, nothing requested](https://github.com/music-assistant/frontend/pull/3050#pullrequestreview-5813483907).
+- **Team only:** Claude, GPT and Sage: no findings but one minor already raised by Copilot and declined by the author: new menu actions show no toast (`src/helpers/sleep_timer.ts:111`).
+
+</details>
+
+<details><summary>frontend#3122 Offer to move Spotify playback here when another player holds it (L, almost ready, waiting for author)</summary>
+
+- New `StreamHeldDialog` for server error 29 (server#7382, #7408 and frontend#3121 merged, models has the code), follows the standards, races tested. 1 commit behind main, CI green. No backlog or support issue linked.
+- **Human reviews:** none besides the author's replies to Copilot; needs a maintainer approval.
+- Posted: [review with 1 problem](https://github.com/music-assistant/frontend/pull/3122#pullrequestreview-5813484315): no before/after screenshots, tested box unticked, related-issue placeholder.
+- **Team only:** minor `index.ts:4053` retry can duplicate queue items for plays refused only once streaming starts (Copilot raised it, the author accepted it; GPT's critical and Sage's problem on the same point **kept minor**, a server-side take-over call would be cleaner); minor "Play here instead?" never names the chosen player; GPT docstring minor. Sage's unhandled-rejection point **rejected**: the only caller (`ItemContextMenu.vue:305`) catches.
+- Ready-to-post minor:
+  ```
+  "Play here instead?" reads as this device, but "here" is the player you picked, and the dialog never names it. Naming the target player in the title would remove the ambiguity.
+  ```
+
+</details>
+
+## Previous run (14:45 UTC, Nov 7)
+
 **Run:** 2026-11-07T14:45:33Z
 
 - **Reviewed this run:** [server#7427](https://github.com/music-assistant/server/pull/7427) (out of draft, XL, Simanias; full review plus GPT and Sage). Human-review step only, head unchanged: [server#7373](https://github.com/music-assistant/server/pull/7373), [server#7322](https://github.com/music-assistant/server/pull/7322), [server#7209](https://github.com/music-assistant/server/pull/7209) (each got new OzGav comments).
