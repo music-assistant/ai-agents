@@ -2,6 +2,36 @@
 
 ## Run summary
 
+**Run:** 2026-11-07T07:45:12Z
+
+- **Reviewed this run:** [server#7403](https://github.com/music-assistant/server/pull/7403) only (new head `9c1a0aa`, M, by jpmenil). Merges cleanly onto `dev`, whole diff read, CI green. Verdict **ready to merge**, status **needs maintainer attention** (since 07:42Z). The other 152 open PRs: server#7407 only shows Bot-MArley's own review from the last run, nothing else changed (drafts excluded).
+- **Newly needs maintainer attention:** server#7403 (back from waiting for author: jpmenil replied "done" to jdaberkow's points and pushed fixes). SLA counts otherwise unchanged from the previous run (21 non-draft PRs at 5+ days, 16 over 7; oldest aioslimproto#558, 37 days).
+- **Auto-approved this run:** none (server#7403 is by a first-time contributor).
+- **Feedback posted this run:** [server#7403](https://github.com/music-assistant/server/pull/7403#pullrequestreview-5810859183) (COMMENTED, nothing requested).
+- **Reporter replies / 7-day reminders:** none new (support#6739, #6709, #6845, #6832 checked; replies already noted earlier). No linked backlog issue edited or commented on by a Team member.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. Note for a maintainer: jdaberkow's CHANGES_REQUESTED review on server#7403 is on the old head and keeps the PR "blocked" until they re-review or it is dismissed.
+
+<details><summary>server#7403 review detail (team only)</summary>
+
+- **Human reviews:** jdaberkow (not Team) requested changes on `0e493f8`; their three points are addressed in `9c1a0aa` (`stream_format_supersedes_catalog` added, `provider.py:112`; blowfish key fetched before the request, `streaming.py`; docstring now caller-facing) and the author replied. No open points. OzGav's earlier ping to the Deezer owner remains unanswered.
+- **Claude:** 0 critical, 0 problem, 2 minors (private docstring with parameter list `streaming.py:154`; 10 s probe timeout).
+- **GPT:** critical (`provider.py:115`, a failed probe overwrites a verified hi-res library mapping with the 44.1/16 fallback): **rejected**. At worst a ranking effect that fixes itself on the next successful probe, and before this PR the mapping was 44.1/16 anyway. Minor (docstring): confirmed, same as Claude.
+- **Sage:** minor (docstring): confirmed, same as above.
+- **Blast radius:** `stream_format_supersedes_catalog` is read only in `audio.py::_fill_in_mapping_audio_format`; the property is Deezer-only. No schema constants changed.
+- Hardware: not needed (online provider); the author tested with a Sendspin player on a USB DAC.
+- Usage policy note: only the first 2 KB is fetched and decrypted, and only three numbers are cached; no audio is kept.
+
+Ready-to-post comment for the minor:
+
+```
+The private `_get_flac_streaminfo` has a multi-line docstring with a parameter list. Could you shorten it to one line? The reason for the probe is already in the inline comment.
+```
+
+</details>
+
+## Previous run (06:45 UTC, Nov 7)
+
 **Run:** 2026-11-07T06:45:24Z
 
 - **Reviewed this run:** [server#7407](https://github.com/music-assistant/server/pull/7407) only (new head `cfad049`: the start behind live goes from 24 s to 23 s). Merges cleanly onto `dev`, whole diff read. Verdict back to **ready to merge** (GPT and Sage both `ok` for this head, only minors). Of the other 152 open PRs, the only ones updated since the last run are drafts (server#7408, #7369, #7180, #6949, frontend#3122), which aren't reviewed.
