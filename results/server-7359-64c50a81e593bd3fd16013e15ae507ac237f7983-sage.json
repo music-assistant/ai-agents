@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "64c50a81e593bd3fd16013e15ae507ac237f7983",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 2221,
+      "explanation": "`_ensure_positions_hold` calls `tracks(..., force_refresh=True, limit=0)`, which fetches the whole playlist from the provider before every move or removal that passes uris. On a large playlist with a rate-limited provider this can take up to a minute, and the playlist stays held for that whole time.",
+      "principle": "Avoid force-refreshing playlist tracks from the provider on interactive paths, because large playlists on rate-limited providers make it very slow (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3527#discussion_r3029990451"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/constants.py",
+      "line": 73,
+      "explanation": "The PR description says `API_SCHEMA_VERSION` goes from 102 to 104, but the diff changes it from 103 to 104.",
+      "principle": "Keep the PR description short, specific and accurate about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_playlist_move.py",
+      "line": 578,
+      "explanation": "The test docstring says the second edit \"waits\", but the test checks that it is refused with `ResourceBusyError`. The docstring does not match what the test checks.",
+      "principle": "Comments and docstrings must describe the current behavior accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
