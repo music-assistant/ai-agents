@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7efd6faddb0d9537f232dea6bf82beb64dd40746",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+      "line": 362,
+      "explanation": "Existing libraries already store the old http(s) image paths for this provider. Removing the guard means `resolve_image` now sends those URLs to `getCoverArt`, which breaks their thumbnails. The PR adds no migration to remove the stale images and keeps no fallback, and it deletes `test_resolve_image.py`, which covered this case.",
+      "principle": "MUST ship a migration when a change alters data existing installs already hold, instead of silently switching and orphaning the old rows, unless affected installs recover on their own.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 149,
+      "explanation": "Changing `favorite=True if starred else None` to `bool(starred)` in `parse_track`, `parse_artist` and `parse_album` has nothing to do with image handling. It also changes behaviour: an unstarred item now reports `False` (not a favourite) instead of `None` (unknown). The project has kept the `True if ... else None` form for this field.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own PR (prior project decision on the favorite convention: https://github.com/music-assistant/server/pull/3890#discussion_r3512968457).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
