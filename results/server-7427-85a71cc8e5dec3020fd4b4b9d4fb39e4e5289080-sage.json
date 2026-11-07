@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "85a71cc8e5dec3020fd4b4b9d4fb39e4e5289080",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/events.py",
+      "line": 132,
+      "explanation": "`close()` calls `self._unregister()` only after `clear()` finishes. If unsubscribing raises, or the `asyncio.timeout(UNLOAD_TIMEOUT)` in `unload()` cancels it while a renderer is slow to answer, the NOTIFY routes stay registered on the stream server after unload, and the next load of the provider tries to register the same paths again.",
+      "principle": "Remove a dynamic route in a `finally` so it is always unregistered, as in this prior project decision, and run teardown in `finally` when managing background work.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2150#discussion_r2061241860"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2149,
+      "explanation": "The event-poll task is started with `mass.create_task` without a `task_id`. `on_unload` cancels only the debounce timer, so a read that is already running can continue against a player that has been removed.",
+      "principle": "Manage background asyncio tasks: keep a reference to `create_task`, and track and cancel them on unload.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2142,
+      "explanation": "The `_event_poll_running` and `_event_poll_again` flags, the read-again loop and the extra poll lock add a hand-rolled scheduler on top of the `mass.call_later` debounce that is already there. Consider whether the debounced timer plus the lock would be enough.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers and loops, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long list of bullets about internals. It also lists only two NOTIFY routes, while the code registers three (`/raumfeld/notify/room-transport` is missing).",
+      "principle": "Keep the PR description short, specific and in your own words, covering what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
