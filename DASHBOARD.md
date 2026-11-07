@@ -2,6 +2,37 @@
 
 ## Run summary
 
+**Run:** 2026-11-07T13:44:45Z
+
+- **Reviewed this run:** [server#7359](https://github.com/music-assistant/server/pull/7359) (new head `64c50a8`: dev merge plus the `API_SCHEMA_VERSION` bump to 104; M, pierosavi) and, human-review step only, [server#7406](https://github.com/music-assistant/server/pull/7406) (OzGav requested changes at 13:03Z). server#7404 only got a Copilot comment (bot activity, not reviewed). frontend#3122 and server#7427, #7369, #7180, #7401 are drafts.
+- **Newly needs maintainer attention:** none new. server#7359 stays ready to merge (fmunkes approved `40f77a8`, an earlier commit; the head only moved by a dev merge and the schema bump, so "approved before latest changes"). Merge it before frontend#3103. No new 🔴; earlier SLA breaches stand.
+- **Waiting for author:** server#7406 (OzGav, 5 open points, first-time contributor jordiboehme). Moved from needs maintainer attention, verdict not ready yet.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none. server#7359 has no confirmed critical or problem; for server#7406 the maintainer already said it all.
+- **Reporter replies / 7-day reminders:** none new. Existing replies on server#7152 (draft), server#6912 and frontend#3004 are already tracked.
+- **Schema collisions:** none. server#7359 now sets `API_SCHEMA_VERSION` 104 (dev is 103); no other open server PR claims 104 in state.
+- **Closed/merged since last run:** all merged: server#7352, #7368, #7398, #7403, #7408, #7415, #7425 and #7426 (the two earlier approvals were queued by a maintainer), frontend#3126. Dropped from state.
+- **New draft (not reviewed):** server#7427 (Raumfeld events, Simanias).
+- **Failures / for a human:** server#7406 GPT/Sage result files for `5b72de6` were not on `gpt-results` although state said ok; re-dispatched this run, collected next run. Muted PRs: none.
+
+<details><summary>server#7359 Refuse playlist edits whose positions no longer hold the expected tracks (M, ready to merge, needs maintainer attention)</summary>
+
+- Head moved by merging dev and bumping `API_SCHEMA_VERSION` 103 to 104 (blast radius unchanged: PR files `playlists.py`, strings, tests). CI green, merges clean.
+- **Human reviews:** fmunkes APPROVED `40f77a8` (before latest changes); OzGav commented at 13:35Z, his schema suggestion is already in the head. No open points.
+- Spec backlog#221: in scope all met (unchanged).
+- **Team only:** Claude: 0 critical/problem, minors: multi-line docstring on private `_ensure_positions_hold` (playlists.py:2206), PR body says 102 to 104. GPT: critical at `playlists.py:507` (removal URIs not rechecked in the queued task): **rejected**, a pending or running removal task makes `_ensure_order_idle` (playlists.py:2181-2200) refuse every other edit through MA. GPT minor: same docstring point. OHF-Sage: problem `force_refresh` in `_ensure_positions_hold`: **rejected**, it is the fix the earlier review asked for; perf trade-off left to maintainers. Sage minors: PR body schema numbers, test docstring says "waits".
+
+</details>
+
+<details><summary>server#7406 Add the Sunshine Live provider (M, not ready yet, waiting for author)</summary>
+
+- **Human reviews:** OzGav CHANGES_REQUESTED on head `5b72de6`. Open (waiting on the author): [private helpers to the end](https://github.com/music-assistant/server/pull/7406#discussion_r4501784631), [/homepage/ in stream URLs counts listeners as the station's website](https://github.com/music-assistant/server/pull/7406#discussion_r4501809606), [single-line docstring](https://github.com/music-assistant/server/pull/7406#discussion_r4501818185), [catch the two specific errors](https://github.com/music-assistant/server/pull/7406#discussion_r4501820307), [no type ignores in tests](https://github.com/music-assistant/server/pull/7406#discussion_r4501831970).
+- Head unchanged, no new post. New provider by a first-time contributor, so never auto-approved. Earlier questions still open for a maintainer: station-logo licence.
+
+</details>
+
+## Previous run (11:44 UTC, Nov 7)
+
 **Run:** 2026-11-07T11:44:42Z
 
 - **Reviewed this run:** [frontend#3126](https://github.com/music-assistant/frontend/pull/3126) (new, M, marcelveldt), [server#7408](https://github.com/music-assistant/server/pull/7408) (out of draft, M, marcelveldt), and the human-review step only for [server#7403](https://github.com/music-assistant/server/pull/7403) (head unchanged; jpmenil re-requested jdaberkow's review at 11:11Z). server#7425 and #7426 only show Bot-MArley's own approvals from the last run, nothing new. The other 148 open PRs are unchanged. Both merges onto the base are clean and CI is green.
