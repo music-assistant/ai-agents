@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b3cc325dc2c6e6d4a26693d086c24ea8fde0b843",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2145,
+      "explanation": "`call_later` with a `task_id` already debounces event reads, and `_poll_guard` already prevents two reads from overlapping. Adding the `_event_poll_running`/`_event_poll_again` flags and a re-run loop on top is a third mechanism for the same job. A later event could simply schedule another debounced read, which would wait on the lock.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers or loops, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long, AI-style list of internal mechanics that adds little to what the diff shows. It is also inaccurate: it says there are two NOTIFY routes (`/raumfeld/notify/rooms` and `/raumfeld/notify/zones`), but the code registers a third, `/raumfeld/notify/room-transport`.",
+      "principle": "Keep the PR description short, specific and in your own words: a few sentences on what actually changed, not a bloated AI-style essay.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
