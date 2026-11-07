@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e4de98546ececa2e344506bcf8b892b15357cd64",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_client/music.py",
+      "line": null,
+      "explanation": "This one PR adds well over a hundred new client methods (roles, setup flows, DSP impulse responses, genres, collections, playlist migration and access, queue overlay and more). It also makes several breaking signature and return-type changes and removes methods. That is too much to review safely as one change. The breaking removals and changes, and each separate feature area, should be split into their own PRs.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 576,
+      "explanation": "The PR adds a named constant for the schema-101 gate (IMPERSONATION_SCHEMA_VERSION), but the code still uses unnamed schema numbers in dozens of places: 101 throughout music.py and config.py, and 51 and 40 here. This is inconsistent with how constants.py names each gate, and it makes the gates hard to audit or change later.",
+      "principle": "MUST follow existing naming conventions across the codebase, consistent with the rest of the codebase.",
+      "citation_url": "https://github.com/music-assistant/models/pull/217#discussion_r3179734631"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant_client/music.py",
+      "line": 994,
+      "explanation": "The new import_playlist wrapper takes a parameter its own docstring calls deprecated (library_matching) and always sends library_matching=False. A brand-new method should leave out the deprecated option and expose only match_policy.",
+      "principle": "Prefer the simplest solution that works; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 256,
+      "explanation": "The new user parameter is documented in bullet style ('- user: ...') in move_item, seek and skip. The same PR converts resume and every other method to Sphinx :param: syntax, so these are inconsistent.",
+      "principle": "MUST write Sphinx-style docstrings with :param: syntax; no Google-style or bullet-style.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
