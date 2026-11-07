@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e8619d077b8bfc209433da7eeeb11323a264eed4",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/plugins/api/index.ts",
+      "line": 4052,
+      "explanation": "The retry sends the refused command again exactly as it was. For plays the server only refuses once streaming starts, part of that command has already run, so a 'Play Now' that keeps the queue adds its items twice (the PR description admits this). Taking over the stream from another player affects every API client, so it belongs in the server, for example as a single take-over or stop-holder play option, rather than as a resend done by the frontend.",
+      "principle": "MUST implement behavior that all API clients need (volume logic, queue handling, item filtering) in the server, not the frontend; frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/StreamHeldDialog.vue",
+      "line": null,
+      "explanation": "This PR adds a new user-facing dialog, but the description has no screenshots, only placeholders saying they will be added by hand. The 'tested and works locally' checkbox is also left unticked.",
+      "principle": "MUST include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": 2196,
+      "explanation": "`queueCommandPlayIndex` used to be fire-and-forget. It now returns a promise that rejects on any server error, including the new refusal. Existing callers that ignore the returned value will now produce unhandled promise rejections. Those callers should catch the rejection, or the method should keep a fire-and-forget variant.",
+      "principle": "Fire-and-forget API calls must catch their rejections so that a failure does not leak as an unhandled rejection (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1911#discussion_r3408730946"
+    }
+  ]
+}
