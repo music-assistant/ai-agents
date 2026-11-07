@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "18dc49c5b9966dff57851503eb7ebf622a327cce",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_mqtt.py",
+      "line": 190,
+      "explanation": "The message loop catches every exception with a bare `except Exception` around `_handle_message`, which hides real bugs in the decoder or player code. The decoder already handles its known parse errors itself, so this should catch only the specific errors it expects.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay_receiver/metadata.py",
+      "line": 234,
+      "explanation": "Moving the AirPlay Receiver plugin onto the shared decoder changes what that plugin sends out. Resume now arrives as `resumed: True` instead of `paused: False`, pause comes right away instead of with the metadata block, and new keys appear (duration from progress updates, airplay_volume, sender and session events). The plugin's consumer is not updated or tested for this, so it belongs in its own PR with its own tests.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/shairport_player.py",
+      "line": 105,
+      "explanation": "The new 810-line player is complex for a passive external source. It holds metadata back until a session starts, tracks pending volume steps with deadlines, waits on futures to confirm each command, guesses track restarts, turns a flush into a pause after a timer, and marks sessions read-only. That is a lot of state to maintain and should be cut back to what users clearly need.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
