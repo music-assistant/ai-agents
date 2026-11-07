@@ -2,6 +2,19 @@
 
 ## Run summary
 
+**Run:** 2026-11-07T05:45:11Z
+
+- **Reviewed this run:** none. Of the 153 open PRs, the only ones updated since the last run are drafts (server#7408, #7369, #7180, #6949, frontend#3122), which aren't reviewed. No new PRs, no new commits on non-draft PRs, no human comments, and no linked backlog issue was edited or commented on by a Team member since 04:44Z.
+- **Newly needs maintainer attention:** none.
+- **SLA:** 21 non-draft PRs have needed maintainer attention for 5 days or more, 16 of them over 7 days (oldest: aioslimproto#558, 37 days; aioslimproto#581, 22; frontend#3004, 21; server#7076 and frontend#3033, 17). Statuses unchanged.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new (checked the support issues linked to Team PRs; the replies on support#6845, #6828 and #6709 were already noted earlier).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. client#342 (bot bump, approved on head) is still open because the direct merge was refused by a permission check in an earlier run; a maintainer can merge it.
+
+## Previous run (04:44 UTC, Nov 7)
+
 **Run:** 2026-11-07T04:44:40Z
 
 - **Reviewed this run:** [server#7415](https://github.com/music-assistant/server/pull/7415) only, redo of the human-review step: OzGav pinged @robsonke at 03:26Z with no question or request. Head `b2112ed` unchanged, verdict stays ready to merge, waiting on a maintainer (first-time contributor, so not auto-approvable). All other changes since the last run were bot activity (Bot-MArley reviews on #7420 to #7423, Copilot review and review request on #7407 and #7423), so nothing else was re-reviewed. The other open PRs by non-bots are drafts or unchanged.
