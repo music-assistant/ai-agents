@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "40c991e2c2fd4eead891c890bf96ee9427948936",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/music_quiz/__init__.py",
+      "line": 1525,
+      "explanation": "The task returned by `prepare_next_audio_buffer` is thrown away, and the plugin only keeps `_warm_next_track_task`. If the game is stopped or the next-round prefetch is cancelled, nothing in the plugin cancels a preparation that may still wait for a source slot for up to the answer window plus the reveal, and then buffer a track that will not play.",
+      "principle": "MUST manage background asyncio tasks: keep a reference to `create_task`, track and cancel them on unload, run teardown in a `finally`, and give them a done-callback so failures surface.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/music_quiz/__init__.py",
+      "line": 1517,
+      "explanation": "The new 8-line comment above the `prepare_next_audio_buffer` call repeats the rationale from the PR description. One or two lines would be enough here.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/music_quiz/__init__.py",
+      "line": 1563,
+      "explanation": "The private helper `_is_round_track` has a multi-paragraph docstring with a parameter list that explains how it matches. The private `_prepare_round` and `_warm_next_track` docstrings were also expanded with parameter lists. A one-line docstring would do for each.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
