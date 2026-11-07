@@ -2,6 +2,38 @@
 
 ## Run summary
 
+**Run:** 2026-11-07T17:44:58Z
+
+- **Reviewed this run:** [server#7431](https://github.com/music-assistant/server/pull/7431) (new, S, khers) and [server#7430](https://github.com/music-assistant/server/pull/7430) (new, S, spiky02plateau). [server#7427](https://github.com/music-assistant/server/pull/7427): head unchanged, no new human comments (only CI/bot activity), so only the human-review step was redone; OzGav's point still waits on him.
+- **Newly needs maintainer attention:** server#7430 (ready to merge). No new 🔴; earlier SLA breaches stand.
+- **Auto-approved this run:** none (server#7430 touches shared controller code, so it is not eligible).
+- **Feedback posted this run:** [server#7431](https://github.com/music-assistant/server/pull/7431#pullrequestreview-5814139288) (1 critical, 1 problem, landed), [server#7430](https://github.com/music-assistant/server/pull/7430#pullrequestreview-5814139271) (looks good, landed).
+- **Reporter replies / 7-day reminders:** none new (checked all team-authored PRs; the replies on support#6739, #6845, #6828, #6709 were already recorded).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+<details><summary>server#7431 Stop adding MediaItemImage objects for images outside of subsonic (S, not ready yet, waiting for author)</summary>
+
+- Subsonic parsers stop adding external artist/album image URLs. Merges cleanly onto `dev`, CI green, no schema change.
+- **Human reviews:** none.
+- Posted: [review](https://github.com/music-assistant/server/pull/7431#pullrequestreview-5814139288).
+- **Team only:** Claude: critical `parsers.py:149/269/335` `favorite=bool(starred)` makes every unstarred item a dislike (`record_from_provider` runs when `favorite is not None`; `False` = dislike; INSERT OR IGNORE so starring later does not undo it) **confirmed**. Problem `sonic_provider.py:361` stored http images break without the passthrough (no migration) **confirmed**. GPT critical (favorite) and critical (stored images): **confirmed**, counted once with Claude. Sage problem (stored images, no migration) and problem (unrelated favorite change): **confirmed**. Minor: linked support#7008 is about track covers in playlists, which this change doesn't touch; ask the author to explain the link. Minor: "Enhancement" box vs bugfix/removal.
+- Deleted `tests/providers/opensubsonic/test_resolve_image.py` covered only the removed passthrough, so no regression is hidden, but it should stay if the passthrough does.
+
+</details>
+
+<details><summary>server#7430 Group volume at the maximum now brings every speaker up to it (S, ready to merge, needs maintainer attention)</summary>
+
+- One-line change in `set_group_volume` (`controller.py:2343`): at the top of the range every member goes to 100, as the method's own comment says. Merges cleanly, CI green, no schema change, backport to stable suggested (pure logic bugfix; author says same code is on 2.10.9).
+- **Human reviews:** none.
+- Posted: [review](https://github.com/music-assistant/server/pull/7430#pullrequestreview-5814139271) (looks good).
+- Blast radius: only caller of `set_group_volume` is `cmd_group_volume`; volume up/slider go through it; down never reaches the branch; logical 100 is scaled to each member's max by `scale_volume_to_device`.
+- **Team only:** Claude: no findings. GPT: none. Sage problem `controller.py:2344` (a nudge at 100 sets every member to 100 and loses balance): **rejected**, that is the intended fix and the reference is kept for the next step down (tests cover it). Not auto-approved: shared controller code.
+
+</details>
+
+## Previous run (16:44 UTC, Nov 7)
+
 **Run:** 2026-11-07T16:44:41Z
 
 - **Reviewed this run:** [server#7427](https://github.com/music-assistant/server/pull/7427) (new head `b3cc325`, XL) and [frontend#3122](https://github.com/music-assistant/frontend/pull/3122) (new head `7569577`, a pure rebase, L). Nothing else changed from a person since the last run: the other updates were Bot-MArley's own reviews.
