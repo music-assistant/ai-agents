@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "21fd7eeb31bcb8297d25545d44bb7e272c9cec9e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/streaming.py",
+      "line": 466,
+      "explanation": "`_listen_context` and `_sync_queue_state`/`_push_queue_state` read queue state from inside the provider through `mass.player_queues.get`, `get_item`, `all()` and `items()`. `_listen_context` also matches queue items to the current playback by checking that `item.streamdetails is streamdetails`, which breaks easily. The provider should take its playback context from the callbacks and documented helpers it is given.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/streaming.py",
+      "line": 522,
+      "explanation": "Several separate changes are bundled into one PR: a listen-logging fix, a recently-played context, an unrelated cache TTL change from 3600 to 300, and a whole new opt-in queue-sync feature with its dependency bump. Queue sync and the TTL change should go in their own PRs.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/streaming.py",
+      "line": 541,
+      "explanation": "`GraphQLClientError` is caught and only logged at debug level. Error results from `push_queue_state` that are not conflicts (for example `isBadRequest`) are dropped without any log, so a broken sync can never be seen.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a bool, None, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/streaming.py",
+      "line": 76,
+      "explanation": "`_synced_queue_item` is a single value for the whole provider instance. If two queues play Deezer tracks at the same time, their 30-second progress reports overwrite each other's value, so every report pushes the queue again and the two queues keep replacing each other's Deezer queue.",
+      "principle": "Prefer the simplest solution that works; a finding needs a plausible way to go wrong (multi-room playback on one account is a normal case).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
