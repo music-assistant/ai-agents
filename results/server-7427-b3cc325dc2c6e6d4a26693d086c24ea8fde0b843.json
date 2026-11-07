@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b3cc325dc2c6e6d4a26693d086c24ea8fde0b843",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/raumfeld/events.py",
+      "line": 161,
+      "explanation": "async_resubscribe can transparently create a fresh subscription when the old SID is rejected, but subscription.live remains true even before that new subscription delivers an event. If its events never arrive, volume/mute polling stays disabled indefinitely; reset liveness when the subscription is replaced."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 2151,
+      "explanation": "The event-poll task has no retained handle or stable task ID, so on_unload only cancels its timer, not an already-running read. Track and cancel the task during unload to prevent it applying stale state or scheduling follower reads after the player is unregistered."
+    }
+  ]
+}
