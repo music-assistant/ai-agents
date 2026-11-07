@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7353e63f53488739bf5fea30ef868a21bafc997a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 1546,
+      "explanation": "DoP is turned on whenever the player's config flag is set and the DoP sample rate is supported. Nothing checks the player's DSP config (looked up through protocol_parent_id) or whether the output bit depth is at least 24, so DSP filters or a 16-bit output can still change the samples and turn DoP into full-scale noise. The code should enforce these conditions instead of relying on the setting's description to warn users.",
+      "principle": "Bit-exactness decisions must consult the player's effective DSP config, resolved through the protocol parent, in the same way select_flow_pcm_format and get_player_filter_params do (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3951#discussion_r3291659867"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6181,
+      "explanation": "The new DoP stream catches a bare `Exception`, and when raise_on_error is False it only logs the error. The expected failures here are DoPError, OSError and ValueError from the struct/numpy calls, so it should catch those instead.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6160,
+      "explanation": "_get_dop_queue_item_stream rewrites logic that get_queue_item_stream already has: triggering the next-item buffer about 60 seconds before the end, reporting stream start and streamed seconds to the provider, and marking the item unavailable. Copies like this tend to drift apart; moving the shared bookkeeping into a helper would avoid that.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The checkboxes for 'tested and works locally' and for the AI Policy are left unchecked. For a feature that sends full-scale noise to a DAC when anything goes wrong, real-device testing should be confirmed before merge.",
+      "principle": "MUST follow the PR template and the project's AI Policy, with a human who understands the change in the loop.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
