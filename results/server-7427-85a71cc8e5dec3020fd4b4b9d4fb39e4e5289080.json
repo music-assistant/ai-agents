@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "85a71cc8e5dec3020fd4b4b9d4fb39e4e5289080",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/raumfeld/player.py",
+      "line": 1109,
+      "explanation": "The slower zone polling interval ignores whether RenderingControl events are working, so a room whose volume subscription fails is polled every 15/60 seconds instead of the previous 5/15 seconds. Require `_rendering_events` as well as live zone events to preserve the promised polling fallback for volume and mute."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/raumfeld/events.py",
+      "line": 133,
+      "explanation": "If a speaker is unreachable during unload, the provider's five-second timeout cancels `clear()` before `_unregister()` runs, leaving the NOTIFY route registered. Subsequent provider initialization fails with 'Route already registered'; unregister the route in a `finally` block."
+    }
+  ]
+}
