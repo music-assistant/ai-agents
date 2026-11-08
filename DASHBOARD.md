@@ -2,6 +2,40 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T14:45:08Z
+
+- **Reviewed this run:** [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (new head `1bc181f`, a merge of `main` only; its own changes are unchanged, GPT and Sage re-run and `ok`, CI green) and [client#334](https://github.com/music-assistant/client/pull/334) (author comment only; head unchanged). The other open PRs are unchanged since the last run.
+- **Newly needs maintainer attention:** none new. client#334: the author [commented](https://github.com/music-assistant/client/pull/334#issuecomment-6722447312) about a Discord proposal to extend `play_history`; Marvin's question on making statistics/* public client API is still open.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (frontend#3015 already has a review on an earlier head and nothing new was confirmed).
+- **SLA:** 🔴 19 non-draft PRs have needed maintainer attention for more than 7 days (per `state.json`), the oldest [aioslimproto#558](https://github.com/music-assistant/aioslimproto/pull/558) (39 days), [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (24), [frontend#3004](https://github.com/music-assistant/frontend/pull/3004) (23). 🟡 7 at 5 to 7 days: server#7081, server#7293, frontend#3079, aioslimproto#591, server#7324, frontend#3085, server#7336.
+- **Reporter replies / 7-day reminders:** none (checked support#6739, #6832, #7007).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. frontend#3113 is no longer open and was dropped from the state.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) Add artist shelf counts and release-date sorting (L, `maintainer review pending`) | [client#334](https://github.com/music-assistant/client/pull/334) Add a statistics controller (L, `open maintainer point`) | - | - |
+
+<details><summary>frontend#3015 Add artist shelf counts and release-date sorting (L, ready to merge, needs maintainer attention)</summary>
+
+- Adds "View all (N)" totals and bounded release-date-sorted artist shelves. Prerequisites (models#456, server#7050, server#7376) are merged. New head only merges `main`; CI green, mergeable.
+- **Human reviews:** none besides the author (who asked for a re-review). No open points.
+- Posted: [earlier review](https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5774832852); nothing new.
+- Team only: GPT `ok`, 1 minor confirmed (stale comment, `useArtistRowData.ts:51`). Sage `ok`, 4 findings: 2 rejected (the `disposed`/`requestIsCurrent` simplicity point and the `MIN_SERVER_SCHEMA_VERSION` point, since the repo rule is about the previous stable server breaking and that is not shown), 2 minors confirmed (hardcoded 0 appears-on count, test churn).
+
+</details>
+
+<details><summary>client#334 Add a statistics controller (L, almost ready, needs maintainer attention)</summary>
+
+- Unchanged since the last run. The author added a [comment](https://github.com/music-assistant/client/pull/334#issuecomment-6722447312) about a Discord proposal that would extend `play_history`. Waiting on MarvinSchenkel's decision on public client API. Review [already posted](https://github.com/music-assistant/client/pull/334#pullrequestreview-5816952482).
+
+</details>
+
+## Previous run (13:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T13:45:27Z
 
 - **Reviewed this run:** [frontend#3050](https://github.com/music-assistant/frontend/pull/3050) (maintainer approval only; head unchanged, so only the human-review step and the verdict were redone). The other 150 open PRs are unchanged since the last run (72 of them are drafts and are not reviewed).
