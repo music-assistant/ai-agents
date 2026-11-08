@@ -5,7 +5,7 @@ Runs every few minutes from the reply-poller workflow. No AI here: commands are 
 and everything else is passed to the responder as comment IDs, never as text.
 
 Environment:
-  BOT_TOKEN              Bot-MArley's token: reads comments, adds reactions, posts help/stop/start replies
+  BOT_TOKEN              Bot-MArley's token: reads comments and repo permissions, adds reactions, posts command replies
   STATE_TOKEN            token with contents:write on this repo, for the poller-state branch
   GITHUB_REPOSITORY      this repo (music-assistant/pr-triage)
   RESPONDER_FIRE_URL     the responder routine's API trigger URL (optional: without it nothing is fired)
@@ -36,7 +36,7 @@ PENDING_TTL = timedelta(hours=1)
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
 COMMAND = re.compile(
-    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|stop|start|help)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
+    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|stop|start|help|approve)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
     re.I | re.M)
 MENTION = re.compile(r"@bot-marley\b", re.I)
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
@@ -50,9 +50,10 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
+- `@Bot-MArley approve` approves the current commit and adds it to the merge queue once its review is clean, also outside the auto-approval rules (server only, repo admins only).
 - `@Bot-MArley help` shows this list.
 
-The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
+The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve`. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
 
 DRY = os.environ.get("DRY_RUN") == "1"
 NOW = datetime.now(timezone.utc)
@@ -108,7 +109,7 @@ def is_bot(user):
 
 
 def find_command(body):
-    """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help."""
+    """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help/approve."""
     match = COMMAND.search(FENCED.sub("", body))
     if not match:
         return None
@@ -151,6 +152,11 @@ def team_list(repo, token):
     section = text.split("## Team", 1)[1].split("\n## ", 1)[0] if "## Team" in text else ""
     lines = [line for line in section.splitlines() if "," in line and not line.lstrip().startswith(("The ", "-"))]
     return {name.strip().lower() for line in lines for name in line.split(",") if name.strip()}
+
+
+def is_server_admin(login, token):
+    permission = api("GET", f"repos/{ORG}/server/collaborators/{login}/permission", token)
+    return bool(permission) and permission.get("permission") == "admin"
 
 
 # --- GitHub writes (skipped in dry runs) ---------------------------------------------------------
@@ -218,6 +224,7 @@ def main():
     seen_order = list(state["seen"])
     seen = set(seen_order)
     muted = set(state["muted"])
+    approvals = state.setdefault("approve_requests", {})
     team = team_list(triage_repo, state_token)
     if not team:
         log("warning: no Team list found in CLAUDE.md; only PR authors can use commands")
@@ -275,7 +282,9 @@ def main():
 
         name = find_command(body)
         if name:
-            if not (is_maintainer or (is_author and name in AUTHOR_COMMANDS)):
+            allowed = (is_server_admin(login, bot_token) if name == "approve"
+                       else is_maintainer or (is_author and name in AUTHOR_COMMANDS))
+            if not allowed:
                 log(f"ignoring {name} from {login} on {key} (not allowed)")
                 return
             react(bot_token, repo, comment, kind)
@@ -291,6 +300,7 @@ def main():
             if name == "stop":
                 muted.add(key)
                 state["pending"].pop(key, None)
+                approvals.pop(key, None)
                 answer(bot_token, repo, number, comment, kind, "Muted on this PR. `@Bot-MArley start` turns me back on.")
             elif name == "start":
                 muted.discard(key)
@@ -300,6 +310,14 @@ def main():
             elif key in muted:
                 answer(bot_token, repo, number, comment, kind,
                        "I'm muted on this PR. A maintainer can turn me back on with `@Bot-MArley start`.")
+            elif name == "approve" and repo != "server":
+                answer(bot_token, repo, number, comment, kind, "`approve` only works on server PRs.")
+            elif name == "approve":
+                # Bound to the head seen now; the hourly run approves only that commit
+                approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
+                answer(bot_token, repo, number, comment, kind,
+                       f"Noted for {head[:7]}: I'll approve it and add it to the merge queue once my review of this commit "
+                       "is clean. After a new push, ask again.")
             elif name == "review" and not is_maintainer and any(
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
                 answer(bot_token, repo, number, comment, kind,
@@ -388,6 +406,7 @@ def main():
             store.save()
 
     state["author_reviews"] = [r for r in state["author_reviews"] if parse_time(r["time"]) > NOW - timedelta(days=30)]
+    state["approve_requests"] = {k: r for k, r in approvals.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     store.save()
     if DRY:
         log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")

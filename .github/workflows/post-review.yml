@@ -131,12 +131,39 @@ jobs:
             GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/results/$REPO-$PR-$HEAD_SHA$suffix.json?ref=gpt-results" \
               -H "Accept: application/vnd.github.raw" > "second$suffix.json" 2>/dev/null || echo '{}' > "second$suffix.json"
           done
+          # A server admin's `@Bot-MArley approve` for this head, recorded by the reply poller ({} when there is none),
+          # with the comment it came from and the requester's permission on server, to check it against GitHub
+          GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/poller.json?ref=poller-state" -H "Accept: application/vnd.github.raw" 2>/dev/null \
+            | jq --arg key "$REPO#$PR" '.approve_requests[$key] // {} | select(.head_sha == env.HEAD_SHA) // {}' > request.json \
+            || echo '{}' > request.json
+          echo '{}' > request-comment.json
+          echo '{}' > request-permission.json
+          by=$(jq -r '.by // empty' request.json)
+          id=$(jq -r '.id // empty' request.json)
+          if [[ "$by" =~ ^[A-Za-z0-9-]+$ && "$id" =~ ^[0-9]+$ ]]; then
+            where=$(jq -r 'if .kind == "review" then "pulls" else "issues" end' request.json)
+            gh api "repos/music-assistant/$REPO/$where/comments/$id" > request-comment.json || echo '{}' > request-comment.json
+            gh api "repos/music-assistant/server/collaborators/$by/permission" > request-permission.json || echo '{}' > request-permission.json
+          fi
           python3 - <<'PY'
           import json, os, re, sys
           pr = json.load(open("pr.json"))
           files = [json.loads(line) for line in open("files.jsonl") if line.strip()]
           repo, problems = os.environ["REPO"], []
           bump_authors = {"dependabot[bot]", "renovate[bot]", "musicassistant-bot[bot]"}
+          request, comment, permission = (json.load(open(f)) for f in ("request.json", "request-comment.json", "request-permission.json"))
+          requested_by = None
+          if request:
+              on_this_pr = (comment.get("issue_url") or comment.get("pull_request_url") or "").endswith(
+                  (f"/{repo}/issues/{os.environ['PR']}", f"/{repo}/pulls/{os.environ['PR']}"))
+              if ((comment.get("user") or {}).get("login") == request.get("by") and on_this_pr
+                      and re.search(r"^[ \t]*@bot-marley[ \t]+approve[ \t]*[.!]?[ \t]*$", comment.get("body") or "", re.I | re.M)
+                      and permission.get("permission") == "admin"):
+                  requested_by = request["by"]
+                  if f"@{requested_by}".lower() not in json.load(open("review.json"))["body"].lower():
+                      problems.append(f"an approval on request must name @{requested_by}")
+              else:
+                  print("::warning::the approve request on poller-state doesn't match its comment or a server admin; ignoring it")
           for name, path in (("GPT", "second.json"), ("OHF-Sage", "second-sage.json")):
               status = json.load(open(path)).get("status")
               if status != "ok":
@@ -154,22 +181,25 @@ jobs:
                   problems.append("base must be dev")
               if pr["author_association"] in ("FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"):
                   problems.append("first-time contributors are never auto-approved")
+              scope = []  # the rules an admin's approve request lifts
               if pr["additions"] + pr["deletions"] >= 1000:
-                  problems.append("XL PRs are never auto-approved")
+                  scope.append("XL PRs are never auto-approved")
               names = set()
               for f in files:
                   m = re.match(r"(?:music_assistant|tests)/providers/([^/]+)/", f["filename"])
                   if not m:
-                      problems.append(f"{f['filename']} is outside providers")
+                      scope.append(f"{f['filename']} is outside providers")
                       continue
                   names.add(m.group(1))
                   if f["filename"].endswith("manifest.json") and (f["status"] == "added" or re.search(r"^[+-].*\"requirements\"", f.get("patch", ""), re.M)):
                       problems.append(f"{f['filename']} adds or changes requirements")
               if len(names) != 1:
-                  problems.append(f"must touch exactly one provider, touches {sorted(names)}")
+                  scope.append(f"must touch exactly one provider, touches {sorted(names)}")
               for name in names:
                   if re.search(r"sonos|airplay|spotify|sendspin|squeezelite", name, re.I):
-                      problems.append(f"provider {name} is excluded from auto-approval")
+                      scope.append(f"provider {name} is excluded from auto-approval")
+              if not requested_by:
+                  problems += scope
               # The routine checks that hardware testing was confirmed; this only catches a body that says it wasn't
               if re.search(os.environ["NOT_ON_HARDWARE"], pr.get("body") or "", re.I):
                   problems.append("the PR says it wasn't tested on real hardware")

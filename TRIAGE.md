@@ -66,7 +66,7 @@ Also read (never review or write to):
 
 ## Which PRs to review
 Review every open, non-draft PR that either:
-- changed since `last_run_at`: new commits (head SHA differs from state), new comments or reviews from people, or any other update (title, body, labels, etc.). Activity by bots doesn't count (logins ending in `[bot]`, Bot-MArley, Copilot, CI). Don't focus on newly created PRs only; or
+- changed since `last_run_at`: new commits (head SHA differs from state), new comments or reviews from people, an approve request in `poller.json` whose `time` is later (see "Approve on request"), or any other update (title, body, labels, etc.). Activity by bots doesn't count (logins ending in `[bot]`, Bot-MArley, Copilot, CI). Don't focus on newly created PRs only; or
 - is not in `state.json` yet; or
 - links a backlog issue that was edited, or got a comment from a Team member, since `last_run_at` (the spec changed); or
 - has a `review incomplete` badge or any other recorded failure from an earlier run, even if it hasn't changed. Retry each one once per head commit: record the retried head as `incomplete_retry_head`, and if the retry is still incomplete, don't retry again until the PR gets a new commit; or
@@ -192,6 +192,8 @@ Approve and queue a PR only if **all** of these hold:
 - where a hardware test is needed, the author confirmed it (see "Hardware testing"); never approve one that's `asked` or `drafted`;
 - nobody (maintainer or anyone else) has an open point on it (step 6).
 
+**Approve on request.** An admin of the server repo who reviewed a PR can ask for the approval with `@Bot-MArley approve`. The `Reply poller` checks that they're an admin and records the request under `approve_requests` in `poller.json` on the `poller-state` branch, keyed like the `muted` list, with the PR's head at that moment (`head_sha`) and who asked (`by`). Only that record counts, never the comment itself, and the comment isn't an open point (step 6). When the record's `head_sha` is the PR's current head, the size, single-provider and excluded-provider rules above don't apply; every other rule does, starting with a ready-to-merge verdict. A record for an older head doesn't count: the admin asks again after a push. In the approval, name who asked instead of giving the auto-approval reason, e.g. `Looks good to me :raised_hands: Approved at @marcelveldt's request: the review found no issues.` The workflow refuses an approval on request that doesn't name them. If the verdict isn't ready to merge, don't approve: the feedback you post says why, and the admin can merge it by hand.
+
 When a PR qualifies:
 0. Check GitHub, not just `state.json`: if Bot-MArley already approved the current head, don't approve again. Go straight to step 2.
 1. Approve it with the posting script from your `pr-triage` checkout. Write only the message to a file: the summary (see "Posting feedback on PRs"), then a thank-you to the author by handle with a fun emoji and why it was approved, without naming any reviewer or model, e.g.
@@ -225,7 +227,7 @@ One combined report that is always up to date. Merge this run's results with the
 - schema collisions;
 - any failures.
 
-**Matrix.** Rows (status): needs maintainer attention, waiting for author. Columns: ready to merge, almost ready, not ready yet, auto approved. Each cell lists PRs as `repo#N title`, linked to the PR, with badges: size (S/M/L/XL), `draft` when the PR is in draft, `backport` when recommended, `review incomplete`, `waiting for Copilot`, `behind {base}`, `merge conflict`, `no GPT review`, `no Sage review`, `open maintainer point`, `maintainer approved`, `unresolved conversations`, `muted`, and `spec 4/5` (requirements met out of those in scope) when a backlog item is linked. These badges exist only in the report, never as GitHub labels.
+**Matrix.** Rows (status): needs maintainer attention, waiting for author. Columns: ready to merge, almost ready, not ready yet, auto approved. Each cell lists PRs as `repo#N title`, linked to the PR, with badges: size (S/M/L/XL), `draft` when the PR is in draft, `backport` when recommended, `review incomplete`, `waiting for Copilot`, `behind {base}`, `merge conflict`, `no GPT review`, `no Sage review`, `open maintainer point`, `maintainer approved`, `unresolved conversations`, `muted`, `approve requested` when an approve request covers the current head, and `spec 4/5` (requirements met out of those in scope) when a backlog item is linked. These badges exist only in the report, never as GitHub labels.
 
 **SLA.** The team's SLA is 1 week. When a PR has needed maintainer attention for more than 7 days, mark it 🔴 with the number of days; for 5–7 days, mark it 🟡.
 
