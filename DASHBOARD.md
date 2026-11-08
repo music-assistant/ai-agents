@@ -1,6 +1,55 @@
-# Music Assistant PR triage
-
 ## Run summary
+
+**Run:** 2026-11-08T18:45:45Z
+
+- **Reviewed this run:** [server#7435](https://github.com/music-assistant/server/pull/7435) (new head `87f66ba`, back out of draft, XL, marcelveldt), [server#7443](https://github.com/music-assistant/server/pull/7443) and [server#7444](https://github.com/music-assistant/server/pull/7444) (new Dependabot bumps). All other open PRs are unchanged.
+- **Newly needs maintainer attention:** server#7443 (ready to merge, but not auto-approvable: it bumps three providers plus non-owned packages) and server#7444 (not ready yet, lint failing).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7435](https://github.com/music-assistant/server/pull/7435#pullrequestreview-5819168660), no new requested changes. Nothing posted on the Dependabot PRs.
+- **Open question for a maintainer (carried over):** does the hardware-testing rule apply to server#7435? It changes the core player controller (external power control) but no player provider. Not asked or drafted; it is held at almost ready.
+- **SLA:** unchanged (🔴 19 non-draft PRs over 7 days, oldest aioslimproto#558). New attention: server#7443, server#7444 and server#7435 are under a day.
+- **Reporter replies / 7-day reminders:** none new. All reporter comments on team PRs were already counted (frontend#3004, server#6912, server#7115, server#7152). Backlog: issues #391 and #405 to #410 were edited at 18:30 UTC, none linked to a reviewed PR.
+- **Schema collisions:** none. server#7435 leaves API_SCHEMA_VERSION at 104, no bump needed.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7443](https://github.com/music-assistant/server/pull/7443) Bump the music-assistant-libs group with 3 updates (S) | [server#7435](https://github.com/music-assistant/server/pull/7435) Turn on offline players through their power control (XL) | [server#7444](https://github.com/music-assistant/server/pull/7444) Bump torchaudio from 2.11.0 to 2.11.1+cpu (S) | - |
+
+<details><summary>server#7435 Turn on offline players through their power control (XL, almost ready, needs maintainer attention)</summary>
+
+Summary: players with an external power control show as powered off while offline, and power on, play and resume switch it on and wait up to 90 s. 46 files, merges cleanly onto dev, CI green, no schema change, hardware test unclear (see above). No confirmed critical or problem findings. Held at almost ready because of the hardware question and the open Copilot threads.
+
+- Human reviews: marcelveldt (author) commented on `2f0c71d`; no maintainer points open. Copilot's `[CRITICAL]` threads are bot comments. Squeezelite-style players that unregister on disconnect are not covered yet: raised by Copilot and acknowledged by the author as a follow-up, so not posted.
+- Posted: [review](https://github.com/music-assistant/server/pull/7435#pullrequestreview-5819168660).
+- Findings (team only):
+  - Claude, minor: `play_media` with no option powers the player on even when the configured default is add-only (`player_queues/controller.py:713-720`); GPT raised the same as critical, confirmed as minor only (the default is normally play).
+  - Claude, minor: unused `IGNORE` branch in `handle_play_action` (`player_queues/helpers.py:137-146`); switched-off message and cancel logic are duplicated in 5 places; queue controller calls private `_power_on_switched_off_player` and `_cancel_power_on`.
+  - Claude, minor (missing test): the flow-mode guard in `_resume_on_idle` (`player_queues/controller.py:1701-1705`) has no test, unlike its sibling guards.
+  - Claude, minor: multi-line private docstrings in `players/controller.py` (`_get_reachable_player`, `_power_on_switched_off_player`, `_cancel_power_on`, `_get_online_player`); redundant `enabled` check at `controller.py:2387`; the `power_control.description` text also shows on groups.
+  - GPT, rejected: online check before cancellation check (`players/controller.py:4466`). Copilot raised it earlier and the author declined it as unrealistic (needs a power off in a half-second window).
+  - Sage, rejected: poll loop should be event-driven (`players/controller.py:4482`). Subjective, and the author's explicit reasoning for polling stands; the 0.5 s poll is bounded.
+  - Sage, rejected: five-value `SwitchedOffAction` enum is too complex (`players/constants.py:23`).
+  - Changed existing tests: all edits only add mock attributes (`offline_by_power_control=False`, `available_for_playback`); no assertion changed.
+- Unproven: whether HA or voice clients time out before the 90 s power-on wait.
+
+</details>
+
+<details><summary>server#7443 Bump the music-assistant-libs group with 3 updates (S, ready to merge, needs maintainer attention)</summary>
+
+Dependabot bump of aiosendspin 10.2.2 to 10.3.0, aiosonos 0.1.15 to 0.1.16 and PyChromecast 14.1.0 to 14.1.1 (manifests plus requirements_all.txt). The lockfile entries are plain registry pins and only the three bumped packages changed. PyChromecast 14.1.1 release notes show no breaking changes. CI is green. GPT and Sage found nothing. Not auto-approved: it touches the sendspin and sonos providers (excluded names) and several providers at once, so a maintainer needs to approve and queue it.
+
+</details>
+
+<details><summary>server#7444 Bump torchaudio from 2.11.0 to 2.11.1+cpu (S, not ready yet, needs maintainer attention)</summary>
+
+Dependabot bump that puts the `+cpu` local version into `pyproject.toml:46` and into the non-Linux line of `requirements_all.txt:102`, so both platform lines pin the same `+cpu` wheel, which does not exist for macOS or aarch64. `lint` fails and the dependency report says requirements_all.txt is out of sync. GPT and Sage both flagged this (confirmed: `torch` keeps a plain version in pyproject and the `+cpu` split only on the Linux x86_64 line). Needs a maintainer to close it or rework it as `torchaudio==2.11.1`. Nothing posted.
+
+</details>
+
+## Previous run (17:44 UTC, Nov 8)
 
 **Run:** 2026-11-08T17:44:49Z
 
