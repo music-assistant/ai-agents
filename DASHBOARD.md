@@ -2,6 +2,18 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T01:44:44Z
+
+- **Reviewed this run:** none. No open non-draft PR had a new commit or human activity since the last run. The only update, [frontend#3129](https://github.com/music-assistant/frontend/pull/3129), was Copilot's review and a Copilot re-request by the author; head unchanged, still ready to merge. Unchanged PRs with a `merge conflict` badge (server#7076, frontend#2859, #2688, #2617, aioslimproto#581, #558) were not re-reviewed.
+- **Newly needs maintainer attention:** none. Earlier SLA breaches stand.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new. Existing: dentedbread's question on support#6739 (frontend#3004) is still unanswered by the author.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. frontend#3128 was merged and dropped from the report. Muted PRs: none.
+
+## Previous run (00:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T00:45:16Z
 
 - **Reviewed this run:** [frontend#3128](https://github.com/music-assistant/frontend/pull/3128) (new, L, base `stable`, marcelveldt) and [frontend#3129](https://github.com/music-assistant/frontend/pull/3129) (new, S, marcelveldt): whole diffs read, GPT and Sage both `ok` with no findings, CI green. Both ready to merge. server#7433 only had Bot-MArley's own review since the last run. New draft PRs (server#7434, server#7435, frontend#3127) and updated drafts (server#7369, server#7180) are not reviewed. frontend#3122 was merged and dropped off.
