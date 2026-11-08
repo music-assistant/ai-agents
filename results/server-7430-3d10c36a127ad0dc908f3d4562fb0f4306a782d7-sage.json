@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3d10c36a127ad0dc908f3d4562fb0f4306a782d7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 2380,
+      "explanation": "`self._volume_nudge_base(member) or 0` turns an unknown member volume (None) into 0. That member is then commanded to one step above 0, so a speaker that is actually loud can drop to almost silent when the user presses volume up. The group path just above returns early when it gets None, and members with an unknown level should be skipped the same way.",
+      "principle": "MUST never silently swallow errors or anomalous data: let it propagate or raise, and don't collapse failures into a bool, `None`, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 1017,
+      "explanation": "When the group is at 100, volume up now raises only the quieter members and drops the volume snapshot, so the group's relative balance changes on purpose. The documented group-volume model scales members to keep their balance. This exception to it should be agreed as a design change and not added as a special case inside the nudge path.",
+      "principle": "MUST treat sync/grouping as a virtual layer and apply group volume so members keep their relative balance (the controller interpolates toward the target rather than setting every member to the same absolute level).",
+      "citation_url": "https://github.com/music-assistant/server/pull/867#issuecomment-1782825267"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 2366,
+      "explanation": "The docstring on this private helper runs to several lines and includes a `:param:` list. It also explains internals, such as why the snapshot is dropped, instead of what the method does for its caller.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
