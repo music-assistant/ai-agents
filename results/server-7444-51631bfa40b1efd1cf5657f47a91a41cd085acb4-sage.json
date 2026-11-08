@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "51631bfa40b1efd1cf5657f47a91a41cd085acb4",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "pyproject.toml",
+      "line": 46,
+      "explanation": "pyproject.toml now pins `torchaudio==2.11.1+cpu`. The `+cpu` local version should not appear here because the platform-specific CPU build is selected automatically. This exact pin will also fail to resolve on platforms where no `+cpu` wheel exists, such as macOS or aarch64. Use `torchaudio==2.11.1`, the same way `torch==2.13.0` is pinned.",
+      "principle": "Build against CPU-only PyTorch through the pytorch-cpu index, which handles the `+cpu` suffix per platform. The plain version belongs in pyproject.toml.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6106#issuecomment-5475056123"
+    },
+    {
+      "severity": "critical",
+      "file": "requirements_all.txt",
+      "line": 102,
+      "explanation": "The requirement for non-Linux and non-x86_64 platforms now also pins `torchaudio==2.11.1+cpu`, so the two platform lines no longer differ. Platforms without a `+cpu` build cannot install it. This line should be `torchaudio==2.11.1`, matching the existing `torch` split.",
+      "principle": "Build against CPU-only PyTorch, adding the `+cpu` variant only for linux/x86_64 through the platform-marker split.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4471#discussion_r3488111098"
+    }
+  ]
+}
