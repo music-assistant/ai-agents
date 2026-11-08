@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0b4aa61fbfb26997bceb6dac8f8a238750008cbd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": null,
+      "explanation": "This PR bundles several unrelated changes: album-type mapping, artist fanart, audiobook UPC, track loudness, a shorter playlist cache TTL, unloading on a rejected ARL, a docs help link and string change, and a dependency bump. Each should be its own PR so it can be reviewed, merged or reverted separately.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/browse.py",
+      "line": 1106,
+      "explanation": "The regular-playlist tracks cache drops from 3h to 15 minutes. That means up to 12x more full playlist fetches against Deezer, while edits made inside MA already clear this cache through invalidate_playlist_cache.",
+      "principle": "MUST route external-API lookups through MA's cache with a per-method TTL that avoids hammering the provider (a 3h cache is the established default).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": 428,
+      "explanation": "The docstring on the private helper _raise_login_failed runs to several lines and includes a :param: list. A one-line summary is enough for a private method.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks (private-method docstrings stay to one line without parameter lists).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
