@@ -2,6 +2,18 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T08:44:46Z
+
+- **Reviewed this run:** none. All 150 open PRs are unchanged since the last run (same head commits, no new activity by people, no retries pending), so no review, post or approval was needed.
+- **Newly needs maintainer attention:** none. [server#7439](https://github.com/music-assistant/server/pull/7439) is still ready to merge and waiting on a maintainer. Earlier SLA breaches stand.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new. dentedbread's question on support#6739 (frontend#3004) is still unanswered by the author; support#6832 (server#7124) and support#7007 (frontend#3120) have no reply after the author's last comment.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. server#7341 (approved earlier) still needs a maintainer to queue it.
+
+## Previous run (07:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T07:45:11Z
 
 - **Reviewed this run:** [client#334](https://github.com/music-assistant/client/pull/334) (new head `362a015`, a merge of `main` only; the PR's own diff is unchanged). A review was already posted on this head at 06:48 UTC, so nothing new was posted. Draft server#7429 has a new head and is not reviewed. server#7439 only had activity from Bot-MArley, so it keeps its earlier verdict. Everything else was unchanged.
