@@ -2,6 +2,43 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T16:46:00Z
+
+- **Reviewed this run:** [server#7435](https://github.com/music-assistant/server/pull/7435) (out of draft, XL, marcelveldt). frontend#3117 only got Bot-MArley's own review since the last run, so no re-review. All other open PRs are unchanged. server#7436 merged and is dropped.
+- **Newly needs maintainer attention:** server#7435 (almost ready).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7435](https://github.com/music-assistant/server/pull/7435#pullrequestreview-5818811546), no requested changes.
+- **Question for a maintainer:** does the hardware-testing rule apply to server#7435? It changes the core player controller so that a player with an external power control (smart plug, HA switch) is powered on and waited for, but touches no player provider. The body only ticks "tested and works locally". I did not ask the author and held the verdict at almost ready until a maintainer decides.
+- **SLA:** unchanged from the previous run below (🔴 19 non-draft PRs over 7 days, oldest aioslimproto#558).
+- **Reporter replies / 7-day reminders:** none new (frontend#3004's reporter question from 16 Oct is still unanswered and already counted).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [frontend#3117](https://github.com/music-assistant/frontend/pull/3117) Use one subtle hover effect for clickable settings cards (S)<br>[frontend#3129](https://github.com/music-assistant/frontend/pull/3129) Don't send a stable pin PR to the wrong server branch (S, `maintainer approved`) | [server#7435](https://github.com/music-assistant/server/pull/7435) Turn on offline players through their power control (XL, `behind dev`) | - | - |
+
+<details><summary>server#7435 Turn on offline players through their power control (XL, almost ready, needs maintainer attention)</summary>
+
+- Offline players with an external power control show as powered off; power on, play, resume, play media and select source switch the control on and wait up to 90 s; announcements leave the player on; stop, pause, volume, mute and unjoin are ignored while off; a switched-off player never leads or joins a sync group. 46 files (about 950 test lines), merges cleanly onto `dev` (7 behind), CI green, no schema constant changes, no spec linked.
+- **Human reviews:** only the author (replies). No open points. Copilot's `[CRITICAL]` threads are by a bot; the author declined two as unrealistic (leader detach, narrow power-off race).
+- Hardware test: unsure, see the run summary question. Held at almost ready for that reason only.
+- Posted: [review](https://github.com/music-assistant/server/pull/7435#pullrequestreview-5818811546), no requested changes.
+- Team only. Claude (3 parts): no critical or problem; all existing-test edits are mock-attribute additions, none weakens an assertion. Minors: (1) `player_queues/controller.py:714` an omitted `option` is treated as playing although `_handle_play_media` later resolves it from the default enqueue option, so an ADD/NEXT default powers the device on needlessly (GPT raised it as critical, I rate it minor: rare default, no breakage); (2) `transfer_queue` stops the source before waiting for a switched-off target; (3) `Player.can_group_with` expansion still offers a switched-off player (`models/player.py:3687`); (4) group volume calls still raise while off (`controller.py:987-1052`); (5) HA `unavailable` counts as off, so a dead control entity waits the full 90 s; (6) tests: real 0.5 s sleeps, dead `_FakeLock` (`test_player_queues_helpers.py:259`), no test for the `pause` and `_resume_on_idle` guards; (7) 0.5 s poll interval is a magic number (`controller.py:4475`); (8) private docstrings with param lists/internals (`controller.py:3281`, `4422`, `4485`).
+- GPT `ok`: critical AirPlay `unregister()` removes the player on disconnect, so the feature does not cover it: **rejected**, provider-specific limitation, not a regression, and the PR targets providers that keep the player registered. Critical option-None power-on: **confirmed as minor** (above). Docstring minor: **confirmed** minor.
+- Sage `ok`: problem polling loop instead of `wait_for_player_update`: **rejected as a problem** (the loop also watches control state, cancellation and a re-registered player; at most minor). Problem `state.available` semantics widened: **rejected**, deliberate, and all other readers (shared_playback, music_quiz, snapcast, mcp_server, queue availability) were checked and none break. Docstring minor: **confirmed** minor.
+- Ready-to-post minor comment:
+  ```
+  `option` is still `None` here when the default enqueue option for this media type is "add" or "next", so the player gets switched on for a request that only enqueues. Resolving the effective option before this check would avoid that.
+  ```
+- Not auto-approvable: shared code outside providers and XL.
+
+</details>
+
+## Previous run (15:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T15:44:46Z
 
 - **Reviewed this run:** [server#7436](https://github.com/music-assistant/server/pull/7436) (out of draft, L, marcelveldt) and [frontend#3117](https://github.com/music-assistant/frontend/pull/3117) (out of draft, new head, S, pierosavi). Both ready to merge. [frontend#3129](https://github.com/music-assistant/frontend/pull/3129) only got pierosavi's approval of the current head (no re-review). The other open PRs are unchanged since the last run.
