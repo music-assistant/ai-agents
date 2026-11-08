@@ -50,7 +50,7 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
-- `@Bot-MArley approve` approves the current commit and adds it to the merge queue once its review is clean, also outside the auto-approval rules (server only, repo admins only).
+- `@Bot-MArley approve` approves the current commit of your own PR and adds it to the merge queue once its review is clean, also outside the auto-approval rules (server PRs into dev, repo admins only).
 - `@Bot-MArley help` shows this list.
 
 The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve`. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
@@ -110,7 +110,7 @@ def is_bot(user):
 
 def find_command(body):
     """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help/approve."""
-    match = COMMAND.search(FENCED.sub("", body))
+    match = COMMAND.search(FENCED.sub("", body.replace("\r\n", "\n")))
     if not match:
         return None
     return re.sub(r"\s+", "_", (match.group(1) or match.group(2)).lower())
@@ -310,8 +310,9 @@ def main():
             elif key in muted:
                 answer(bot_token, repo, number, comment, kind,
                        "I'm muted on this PR. A maintainer can turn me back on with `@Bot-MArley start`.")
-            elif name == "approve" and repo != "server":
-                answer(bot_token, repo, number, comment, kind, "`approve` only works on server PRs.")
+            elif name == "approve" and not (is_author and repo == "server" and pr["base"]["ref"] == "dev"):
+                answer(bot_token, repo, number, comment, kind,
+                       "`approve` only works on your own server PRs into dev. On someone else's PR, approve it yourself.")
             elif name == "approve":
                 # Bound to the head seen now; the hourly run approves only that commit
                 approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}

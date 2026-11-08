@@ -67,6 +67,11 @@ jobs:
       NOT_ON_HARDWARE: |-
         \b(?:not|never|untested|haven'?t|hasn'?t|wasn'?t|isn'?t|don'?t|didn'?t|couldn'?t|without)\b[^.\n]{0,40}\b(?:real|actual|physical)\b[^.\n]{0,30}\b(?:hardware|devices?|speakers?|players?|renderers?|receivers?|amps?|amplifiers?|soundbars?|TVs?)\b
     steps:
+      - name: Check out the command parser
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          sparse-checkout: scripts
+
       - name: Check the request
         run: |
           set -euo pipefail
@@ -131,8 +136,8 @@ jobs:
             GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/results/$REPO-$PR-$HEAD_SHA$suffix.json?ref=gpt-results" \
               -H "Accept: application/vnd.github.raw" > "second$suffix.json" 2>/dev/null || echo '{}' > "second$suffix.json"
           done
-          # A server admin's `@Bot-MArley approve` for this head, recorded by the reply poller ({} when there is none),
-          # with the comment it came from and the requester's permission on server, to check it against GitHub
+          # A server admin's `@Bot-MArley approve` on their own PR for this head, recorded by the reply poller ({} when
+          # there is none), with the comment it came from and the requester's permission on server, to check it against GitHub
           GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/poller.json?ref=poller-state" -H "Accept: application/vnd.github.raw" 2>/dev/null \
             | jq --arg key "$REPO#$PR" '.approve_requests[$key] // {} | select(.head_sha == env.HEAD_SHA) // {}' > request.json \
             || echo '{}' > request.json
@@ -147,6 +152,8 @@ jobs:
           fi
           python3 - <<'PY'
           import json, os, re, sys
+          sys.path.insert(0, "scripts")
+          from poll_replies import find_command
           pr = json.load(open("pr.json"))
           files = [json.loads(line) for line in open("files.jsonl") if line.strip()]
           repo, problems = os.environ["REPO"], []
@@ -156,14 +163,14 @@ jobs:
           if request:
               on_this_pr = (comment.get("issue_url") or comment.get("pull_request_url") or "").endswith(
                   (f"/{repo}/issues/{os.environ['PR']}", f"/{repo}/pulls/{os.environ['PR']}"))
-              if ((comment.get("user") or {}).get("login") == request.get("by") and on_this_pr
-                      and re.search(r"^[ \t]*@bot-marley[ \t]+approve[ \t]*[.!]?[ \t]*$", comment.get("body") or "", re.I | re.M)
+              if (request.get("by") == pr["user"]["login"] == (comment.get("user") or {}).get("login") and on_this_pr
+                      and find_command(comment.get("body") or "") == "approve"
                       and permission.get("permission") == "admin"):
                   requested_by = request["by"]
                   if f"@{requested_by}".lower() not in json.load(open("review.json"))["body"].lower():
                       problems.append(f"an approval on request must name @{requested_by}")
               else:
-                  print("::warning::the approve request on poller-state doesn't match its comment or a server admin; ignoring it")
+                  print("::warning::the approve request on poller-state isn't the PR author's own approve comment as a server admin; ignoring it")
           for name, path in (("GPT", "second.json"), ("OHF-Sage", "second-sage.json")):
               status = json.load(open(path)).get("status")
               if status != "ok":
@@ -186,6 +193,9 @@ jobs:
                   scope.append("XL PRs are never auto-approved")
               names = set()
               for f in files:
+                  if f["filename"] == "requirements_all.txt":
+                      problems.append("requirements_all.txt changes: a dependency change needs a maintainer's approval")
+                      continue
                   m = re.match(r"(?:music_assistant|tests)/providers/([^/]+)/", f["filename"])
                   if not m:
                       scope.append(f"{f['filename']} is outside providers")
