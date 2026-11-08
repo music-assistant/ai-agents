@@ -1,5 +1,36 @@
 ## Run summary
 
+**Run:** 2026-11-08T22:46:09Z
+
+- **Reviewed this run:** [server#7442](https://github.com/music-assistant/server/pull/7442) (new head `cb31bec`, out of draft since 20:48 UTC). [server#7209](https://github.com/music-assistant/server/pull/7209) and [server#6944](https://github.com/music-assistant/server/pull/6944) only had bot or draft-stage activity, not re-reviewed. Nine PRs in the previous state are no longer open and drop off (server#4853, #4462, #7322, #7400, #7402, #7431, #7433, frontend#3041, models#445). All other open PRs are unchanged or drafts.
+- **Newly needs maintainer attention:** server#7442, ready to merge (waiting on a maintainer's review and merge; not auto-approvable because the provider is Spotify). No new SLA breach; earlier 🔴 breaches stand.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none. A review for this head was already posted by Bot-MArley at 21:56 UTC ([link](https://github.com/music-assistant/server/pull/7442#pullrequestreview-5819837289)).
+- **Reporter replies / 7-day reminders:** none.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7442](https://github.com/music-assistant/server/pull/7442) Fix abrupt Spotify song changes when your account has crossfade on (L, `behind dev`) | - | - | - |
+| waiting for author | - | - | - | - |
+
+<details><summary>server#7442 Fix abrupt Spotify song changes when your account has crossfade on (L, ready to merge, needs maintainer attention)</summary>
+
+Summary: the next Spotify track is held back and queued on the Soloist engine only in the current track's last 8 s, so the account's own crossfade setting cannot blend two tracks mid-song. A seek back out of that window takes the queued track off the engine. 13 new tests, CI green, changes confined to the Spotify provider and its README. No hardware test needed (no physical device code).
+
+- Human reviews: only the author. No open points.
+- Posted: [review](https://github.com/music-assistant/server/pull/7442#pullrequestreview-5819837289) (no requested changes, posted before this run).
+- Claude: no findings.
+- GPT: 2 criticals, both rejected. (1) `soloist.py:2175`, seek back before the engine's queue report leaves the queued track: sub-second window after `add_to_queue`, already raised by Copilot and judged narrow in the threads; rejected as unrealistic. (2) `soloist.py:2199`, a feed waiting on the run lock survives a same-track seek: `feed_next` re-checks `_feed_due()` after the lock (`soloist.py:1051`), so a seek back out of the last 8 s just holds it again; rejected.
+- OHF-Sage: ok, no findings.
+
+</details>
+
+## Previous run (20:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T20:44:50Z
 
 - **Reviewed this run:** [server#7209](https://github.com/music-assistant/server/pull/7209) (new head `68ae10a`, only a merge of dev; PR diff unchanged, full second opinions rerun). Human-review step only: [server#7433](https://github.com/music-assistant/server/pull/7433) (OzGav approved the current head) and [server#7430](https://github.com/music-assistant/server/pull/7430) (new OzGav comment). [server#7312](https://github.com/music-assistant/server/pull/7312) only had bot activity (our own review), not re-reviewed. [server#7439](https://github.com/music-assistant/server/pull/7439) was merged and drops off. Everything else is unchanged; the other open PRs are drafts.
