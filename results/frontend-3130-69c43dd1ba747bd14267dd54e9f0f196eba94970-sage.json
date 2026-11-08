@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "69c43dd1ba747bd14267dd54e9f0f196eba94970",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/layouts/CreatePlaylistDialog.test.ts",
+      "line": null,
+      "explanation": "The PR deletes the only test that covered the task toast's \"Open\" action closing the full screen player. That fix now lives in `_notifyBackgroundTaskStarted`, and no test covers it there. The new queue mode of AddToPlaylistDialog also has no tests: `fetchQueueReferenceItem` and the `queueCommandAddToPlaylist` branch, including creating a new playlist from the queue.",
+      "principle": "MUST ship Vitest unit tests with new composables/helpers, covering edge cases, and add regression coverage with every bug fix.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/AddToPlaylistDialog.vue",
+      "line": 353,
+      "explanation": "`api.queueCommandAddToPlaylist(...)` is called without being awaited or caught, and the sheet closes straight away. If the server rejects `player_queues/add_to_playlist`, the promise rejection goes unhandled and the user is never told.",
+      "principle": "MUST surface API-call failures to the user via the shared vue-sonner toast (`toast.error`) instead of swallowing them.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/AddToPlaylistDialog.vue",
+      "line": 225,
+      "explanation": "In queue mode, the frontend picks the target playlists and providers from the media type and provider mappings of the first queue item only. A mixed queue that starts with, say, a podcast episode or radio would hide suitable track playlists, even though the server already filters the queue's items.",
+      "principle": "MUST implement behavior that all API clients need (queue handling, item filtering) in the server, not the frontend.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    }
+  ]
+}
