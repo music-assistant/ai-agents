@@ -1,5 +1,49 @@
 ## Run summary
 
+**Run:** 2026-11-08T20:44:50Z
+
+- **Reviewed this run:** [server#7209](https://github.com/music-assistant/server/pull/7209) (new head `68ae10a`, only a merge of dev; PR diff unchanged, full second opinions rerun). Human-review step only: [server#7433](https://github.com/music-assistant/server/pull/7433) (OzGav approved the current head) and [server#7430](https://github.com/music-assistant/server/pull/7430) (new OzGav comment). [server#7312](https://github.com/music-assistant/server/pull/7312) only had bot activity (our own review), not re-reviewed. [server#7439](https://github.com/music-assistant/server/pull/7439) was merged and drops off. Everything else is unchanged; the other open PRs are drafts.
+- **Newly needs maintainer attention:** server#7433 (ready to merge, `maintainer approved`: OzGav approved head `40c991e`, a maintainer can merge it). server#7209 stays almost ready, waiting on OzGav and MarvinSchenkel. No new SLA breach; earlier 🔴 breaches stand (oldest aioslimproto#558, server#7312 🔴 8d).
+- **Moved to waiting for author:** server#7430, now not ready yet: OzGav (20:32 UTC) asks for a feature request first, no change at all-100, undo by retracing presses, slider re-baseline, tests, enhancement label and no backport.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7209](https://github.com/music-assistant/server/pull/7209#pullrequestreview-5819610976) (no requested changes, waiting on maintainers; landed).
+- **Reporter replies / 7-day reminders:** none.
+- **Schema collisions:** none. server#7209 sets API_SCHEMA_VERSION 105 (dev: 104).
+- **Failures / for a human:** none. Muted PRs: none. Note: server#7209 GPT finding on `playback_tracker.py:749` (clearing an already idle queue leaves an armed end-of-item timer) is listed as unproven, not a finding.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7433](https://github.com/music-assistant/server/pull/7433) Fix Music Quiz rounds stuttering at the start on S... (L, `maintainer approved`) | [server#7209](https://github.com/music-assistant/server/pull/7209) Let the sleep timer stop at the end of the current item or chapter (XL, `open maintainer point`) | - | - |
+| waiting for author | - | - | [server#7430](https://github.com/music-assistant/server/pull/7430) Group volume up at the maximum now raises the quieter speakers (S, `open maintainer point`) | - |
+
+<details><summary>server#7209 Let the sleep timer stop at the end of the current item or chapter (XL, almost ready, needs maintainer attention)</summary>
+
+Summary: the sleep timer can stop at the end of the current item or chapter. The new head is a clean merge of dev; the PR's own diff is identical to the reviewed one. `API_SCHEMA_VERSION` 105 is above dev's 104, CI is green, no hardware test judged needed.
+
+- Human reviews: OzGav asked earlier for the schema bump and conflict fixes (done); he has not approved the new head. MarvinSchenkel's open point: the rebuilt mechanism is not confirmed, and he asked to drop the `update_sleep_timer` cross-controller call ([comment](https://github.com/music-assistant/server/pull/7209#issuecomment-6471298591)). Waiting on the maintainers.
+- Posted: [review](https://github.com/music-assistant/server/pull/7209#pullrequestreview-5819610976) (no requested changes).
+- Claude: no new findings; earlier minors stand (comment at `queue_loader.py:532`, stub signature in `test_dynamic_refill_on_exhaustion.py:41`).
+- GPT (ok): `helpers.py:325` +1 s window rejected (deliberate seek rounding, one-second edge); `playback_tracker.py:749` clearing an idle queue keeps the timer armed: unproven (needs an armed timer, a pause timeout to idle, an explicit clear, then new playback), not confirmed.
+- OHF-Sage (ok): `controller.py:672` cross-controller `update_sleep_timer`: already raised by @MarvinSchenkel, not repeated; `controller.py:2356` comment length: minor.
+
+</details>
+
+<details><summary>server#7433 Fix Music Quiz rounds stuttering at the start on S... (L, ready to merge, needs maintainer attention)</summary>
+
+Verdict unchanged (head `40c991e` not changed). **Human reviews:** OzGav approved the current head at 20:42 UTC ([review](https://github.com/music-assistant/server/pull/7433)): maintainer approved, ready to merge. Earlier posted review: [link](https://github.com/music-assistant/server/pull/7433#pullrequestreview-5815641658).
+
+</details>
+
+<details><summary>server#7430 Group volume up at the maximum now raises the quieter speakers (S, not ready yet, waiting for author)</summary>
+
+Verdict unchanged on the code (head `3d10c36`, two problems already posted: [review](https://github.com/music-assistant/server/pull/7430#pullrequestreview-5819401440)). **Human reviews:** OzGav (Team) commented at 20:32 UTC on the current head: this is an enhancement without a feature request; volume up at all-100 must do nothing and keep the reference levels; each press at the maximum must be remembered so volume down retraces it (up N, down N ends where it started); slider use while boosted takes the current levels as the new balance; add tests; relabel to enhancement, no backport. His earlier point (no jump from 99 to 100) also stands. Open, waiting on the author. Nothing posted by the bot (maintainer already gave the requests).
+
+</details>
+
+## Previous run (19:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T19:44:48Z
 
 - **Reviewed this run:** [server#7430](https://github.com/music-assistant/server/pull/7430) (new head `3d10c36`, author changed the approach after OzGav's objection) and [server#7312](https://github.com/music-assistant/server/pull/7312) (new head `668713a`, only a merge of dev). [server#7445](https://github.com/music-assistant/server/pull/7445) is a new draft (racedo, first contribution), not reviewed. server#7435 was merged at 18:58 UTC and drops off. All other open PRs are unchanged.

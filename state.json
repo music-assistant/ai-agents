@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-08T19:44:48Z",
+ "last_run_at": "2026-11-08T20:44:50Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -3089,11 +3089,11 @@
    "title": "Let the sleep timer stop at the end of the current item or chapter",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "1943d491ebc2a8599b26c5828151105ad2ba6ec2",
-   "reviewed_head_sha": "1943d491ebc2a8599b26c5828151105ad2ba6ec2",
+   "head_sha": "68ae10a41efdbf5f000971111ced3bba8967cfc0",
+   "reviewed_head_sha": "68ae10a41efdbf5f000971111ced3bba8967cfc0",
    "last_activity": "2026-11-01T20:03:47Z",
-   "last_activity_seen": "2026-11-07T14:11:29Z",
-   "last_run_reviewed": "2026-11-07T15:45:03Z",
+   "last_activity_seen": "2026-11-08T19:55:22Z",
+   "last_run_reviewed": "2026-11-08T20:44:50Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -3128,24 +3128,25 @@
      "minor: speed!=1 and drop path covered indirectly"
     ],
     "gpt": [
-     "critical helpers.py:273 +1s window: rejected (deliberate seek rounding, one-second edge)",
-     "critical playback_tracker.py:723 pause timeout near item end settles queue: unproven (needs pause timeout within 5 s of the item end; _handle_sleep_timer keeps the target)"
+     "critical helpers.py:325 +1s window: rejected again (deliberate seek rounding, one-second edge)",
+     "critical playback_tracker.py:749 clearing an already-idle queue leaves the timer armed: unproven (needs end-of-item timer armed, pause timeout to idle, explicit clear, then new playback); not a confirmed finding"
     ],
     "sage": [
-     "minor controller.py:665 update_sleep_timer cross-controller call: kept minor, Marvin decides"
+     "problem controller.py:672 update_sleep_timer cross-controller call: already raised by MarvinSchenkel (issuecomment-6471298591), not repeated",
+     "minor controller.py:2356 comments longer than needed"
     ]
    },
    "posted_review": {
-    "head": "1943d491ebc2a8599b26c5828151105ad2ba6ec2",
-    "url": "https://github.com/music-assistant/server/pull/7209#pullrequestreview-5813484249",
-    "posted_at": "2026-11-07T15:45:03Z",
-    "note": "no requested changes"
+    "head": "68ae10a41efdbf5f000971111ced3bba8967cfc0",
+    "url": "https://github.com/music-assistant/server/pull/7209#pullrequestreview-5819610976",
+    "posted_at": "2026-11-08T20:44:50Z",
+    "note": "no requested changes; head is a dev merge only"
    },
-   "summary": "Sleep timer stops at end of item/chapter. Dev merged, API_SCHEMA_VERSION 105 as OzGav asked, CI green. No new findings; waits on OzGav approval and Marvin confirming the rework.",
+   "summary": "Sleep timer stops at end of item/chapter. New head is a clean dev merge, PR diff unchanged, API_SCHEMA_VERSION 105 > dev 104, CI green. No new confirmed findings; waits on OzGav approval and Marvin confirming the rework.",
    "next": "OzGav approves current head; Marvin confirms rework (update_sleep_timer cross-controller call).",
    "sage": {
     "status": "ok",
-    "findings": 1,
+    "findings": 2,
     "confirmed": 0,
     "rejected": 0
    },
@@ -4405,7 +4406,7 @@
    "head_sha": "668713abb2c5e485da24541d944af0d66dfc1b6c",
    "reviewed_head_sha": "668713abb2c5e485da24541d944af0d66dfc1b6c",
    "last_run_reviewed": "2026-11-08T19:44:48Z",
-   "last_activity_seen": "2026-11-08T19:08:25Z",
+   "last_activity_seen": "2026-11-08T19:49:19Z",
    "size": "L",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -7000,11 +7001,11 @@
    "head_sha": "3d10c36a127ad0dc908f3d4562fb0f4306a782d7",
    "reviewed_head_sha": "3d10c36a127ad0dc908f3d4562fb0f4306a782d7",
    "last_activity": "2026-11-08T19:17:00Z",
-   "last_activity_seen": "2026-11-08T19:17:00Z",
-   "last_run_reviewed": "2026-11-08T19:44:48Z",
+   "last_activity_seen": "2026-11-08T20:32:06Z",
+   "last_run_reviewed": "2026-11-08T20:44:50Z",
    "size": "S",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
    "attention_since": "2026-11-08T19:17:00Z",
    "backport": true,
    "auto_approved_at": null,
@@ -7025,19 +7026,9 @@
      "minor": 2
     }
    },
-   "summary": "Group volume up at 100 now steps the quieter members up by one step each (the jump-to-100 behavior OzGav objected to was removed). Author replied to OzGav, who has not come back, so the point stays open and waits on the maintainer. Two problems posted: lint fails on private method order, and `or 0` turns an unknown member volume into 0.",
+   "summary": "Volume up at max raises quieter members one step. OzGav objects to the rework and lists what is needed; waits on the author.",
    "human_reviews": {
-    "OzGav": {
-     "state": "commented",
-     "open_points": [
-      {
-       "url": "https://github.com/music-assistant/server/pull/7430#issuecomment-6714243932",
-       "text": "volumes would jump from 99 to 100; adjust members individually. Author replied 2026-11-08T19:17Z with a changed approach",
-       "waiting_on": "maintainer"
-      }
-     ],
-     "addressed": 0
-    }
+    "OzGav": "open (20:32 UTC, on current head): asks for a feature request first, no change when all members are at 100, remember pre-press levels so down retraces them, treat slider use as new balance, add tests, relabel as enhancement, no backport. Earlier point about 99 to 100 jump also stands."
    },
    "gpt": {
     "status": "ok",
@@ -7056,7 +7047,8 @@
     "head": "3d10c36a127ad0dc908f3d4562fb0f4306a782d7",
     "url": "https://github.com/music-assistant/server/pull/7430#pullrequestreview-5819401440"
    },
-   "ci": "lint failing (check_method_order)"
+   "ci": "lint failing (check_method_order)",
+   "next": "Author reworks per OzGav's list."
   },
   "server#7432": {
    "repo": "server",
@@ -7123,11 +7115,11 @@
    "draft": false,
    "status": "needs maintainer attention",
    "verdict": "ready to merge",
-   "last_activity_seen": "2026-11-07T22:59:04Z",
+   "last_activity_seen": "2026-11-08T20:42:24Z",
    "auto_approved_at": null,
    "backport": false,
    "support_issues": [],
-   "last_run_reviewed": "2026-11-07T23:44:54Z",
+   "last_run_reviewed": "2026-11-08T20:44:50Z",
    "head_sha": "40c991e2c2fd4eead891c890bf96ee9427948936",
    "reviewed_head_sha": "40c991e2c2fd4eead891c890bf96ee9427948936",
    "size": "L",
@@ -7162,15 +7154,15 @@
     "rejected": 1
    },
    "human_reviews": {
-    "marcelveldt": {
-     "state": "commented (author)"
-    }
+    "OzGav": "approved current head 40c991e at 20:42 UTC"
    },
    "posted_review": {
     "head": "40c991e2c2fd4eead891c890bf96ee9427948936",
     "url": "https://github.com/music-assistant/server/pull/7433#pullrequestreview-5815641658"
    },
-   "summary": "Quiz prepares the next round's audio while the current round plays (new optional capacity_wait_timeout on prepare_next_audio_buffer, default unchanged), skips it when the queue's next item isn't the round's track, and matches library tracks by URI or provider mapping. Merges cleanly, CI green, no schema change."
+   "summary": "Quiz prepares the next round's audio while the current round plays (new optional capacity_wait_timeout on prepare_next_audio_buffer, default unchanged), skips it when the queue's next item isn't the round's track, and matches library tracks by URI or provider mapping. Merges cleanly, CI green, no schema change.",
+   "maintainer_approved": true,
+   "next": "maintainer approved, ready to merge"
   },
   "server#7434": {
    "repo": "server",
@@ -7193,69 +7185,6 @@
    "last_activity_seen": "2026-11-08T00:22:02Z",
    "status": "draft, not reviewed",
    "verdict": null
-  },
-  "server#7439": {
-   "repo": "server",
-   "number": 7439,
-   "title": "Add Legacy Auth option to subsonic setup flow",
-   "author": "khers",
-   "draft": false,
-   "head_sha": "3a332d97192242e0d7d377b32b7a728d7b89daf0",
-   "reviewed_head_sha": "3a332d97192242e0d7d377b32b7a728d7b89daf0",
-   "last_activity": "2026-11-08T11:09:49Z",
-   "last_activity_seen": "2026-11-08T11:09:49Z",
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-08T05:45:30Z",
-   "backport": false,
-   "auto_approved_at": null,
-   "copilot_on_head": "off",
-   "waiting_for_copilot": false,
-   "review_incomplete": false,
-   "support_issues": [
-    "7027"
-   ],
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "last_run_reviewed": "2026-11-08T11:45:00Z",
-   "merge_conflict": false,
-   "schema": {},
-   "hardware_test": "not needed",
-   "backlog_links": [],
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "OzGav",
-      "state": "approved",
-      "commit": "3a332d97192242e0d7d377b32b7a728d7b89daf0"
-     }
-    ],
-    "open_points": [],
-    "addressed": 0
-   },
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7439#pullrequestreview-5816811888",
-    "head": "3a332d97192242e0d7d377b32b7a728d7b89daf0"
-   },
-   "note": "maintainer approved, ready to merge"
   },
   "server#7440": {
    "repo": "server",
