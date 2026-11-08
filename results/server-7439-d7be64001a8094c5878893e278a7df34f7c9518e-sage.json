@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d7be64001a8094c5878893e278a7df34f7c9518e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/setup_flow.py",
+      "line": 27,
+      "explanation": "This PR adds legacy auth to setup data, but it is still a provider config entry. `get_setup_value` reads setup data first, so a new setup saves an explicit `False` there, and any later change to the provider's legacy-auth setting is silently ignored. Keep the value in one place: either drop it from `get_config_entries` and change it through reconfigure, or leave it out of the setup flow.",
+      "principle": "Keep a setting in one place. When it moves to the setup flow, remove it from `get_config_entries` and read it only through `get_setup_value`, so two stored copies can't conflict.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117417643"
+    }
+  ]
+}
