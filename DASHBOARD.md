@@ -2,6 +2,34 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T12:44:46Z
+
+- **Reviewed this run:** [server#6944](https://github.com/music-assistant/server/pull/6944) (author comment only; head unchanged, so only the human-review step, hardware check and verdict were redone). The other 151 open PRs are unchanged since the last run.
+- **Newly needs maintainer attention:** [server#6944](https://github.com/music-assistant/server/pull/6944): the author moved the fix into the squeezelite provider (e4c4dcd) and confirmed a test on a real Squeezelite player (Raspberry Pi, USB DAC to a Denon AVR). [MarvinSchenkel](https://github.com/music-assistant/server/pull/6944#pullrequestreview-5698859452) still has changes requested on the older head and has not re-reviewed. Hardware test now `confirmed`. Verdict stays almost ready (open maintainer point).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (no head changed).
+- **SLA:** 🔴 24 PRs have needed maintainer attention for more than 7 days, the oldest [aioslimproto#558](https://github.com/music-assistant/aioslimproto/pull/558) (38 days), [server#6912](https://github.com/music-assistant/server/pull/6912) (25), [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (23). 🟡 8 more at 5 to 7 days: server#7308, server#7324, server#7293, frontend#3085, server#7336, server#7081, frontend#3079, aioslimproto#591.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. server#7341 (approved earlier) may still need a maintainer to queue it.
+
+### Updated this run (supersedes server#6944 in the matrix and sections below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [server#6944](https://github.com/music-assistant/server/pull/6944) Keep the last Squeezelite volume when its cache entry expires (M, `open maintainer point`) | - | - |
+
+<details><summary>server#6944 Keep the last Squeezelite volume when its cache entry expires (M, almost ready, needs maintainer attention)</summary>
+
+- Moves the Squeezelite last volume/mute into player config values so they no longer expire. Marvin's requested change (put the fix in the squeezelite provider) is reported done by the author in e4c4dcd.
+- **Human reviews:** MarvinSchenkel (changes requested on da0a24f, not re-reviewed). Open point, waiting on Marvin: [re-review](https://github.com/music-assistant/server/pull/6944#issuecomment-6721582192) after the author's reply. 0 addressed.
+- **Hardware testing:** confirmed by the author in [this comment](https://github.com/music-assistant/server/pull/6944#issuecomment-6721582192) (squeezelite 2.0.0-1524 on a Raspberry Pi). Not tested: HA AVR volume mapping, mute.
+- Posted: nothing new; head unchanged. Earlier problem (legacy cache value is not copied into the player config) is partly reflected in the author's test: the first reconnect after switching still read the old cache value.
+
+</details>
+
+## Previous run (11:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T11:45:00Z
 
 - **Reviewed this run:** [server#7440](https://github.com/music-assistant/server/pull/7440) (human comments only; head unchanged, so only the human-review step and the verdict were redone). [server#7439](https://github.com/music-assistant/server/pull/7439) got a maintainer approval of the current head. server#7441 only changed through the bot's own review. The other 149 open non-draft PRs are unchanged since the last run.
