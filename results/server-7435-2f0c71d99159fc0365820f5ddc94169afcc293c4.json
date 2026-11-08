@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "2f0c71d99159fc0365820f5ddc94169afcc293c4",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 4437,
+      "explanation": "This requires the offline player to remain registered, but AirPlay discovery calls unregister() when its service disappears, deleting the player and queue and explicitly reporting it unavailable. Retain a power-controllable offline identity on temporary removal; otherwise these devices still disappear and cannot be powered on through Music Assistant."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 713,
+      "explanation": "An omitted option is treated as starting playback, although _handle_play_media later resolves it from the configured per-media enqueue default, which can be ADD or NEXT. Those enqueue-only requests now unnecessarily switch on the device and can fail after waiting 90 seconds; resolve the effective option before deciding to power on."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 3282,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists and implementation details, contrary to the review's private-method docstring convention. Shorten them to one line and keep necessary implementation explanations in focused inline comments."
+    }
+  ]
+}
