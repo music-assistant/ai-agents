@@ -1,5 +1,42 @@
 ## Run summary
 
+**Run:** 2026-11-08T23:45:14Z
+
+- **Reviewed this run:** [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head `164861b`, only a merge of main; the PR's own files are unchanged, CI green). All other open PRs are unchanged or drafts. No backlog issue linked to a reviewed PR was edited.
+- **Newly needs maintainer attention:** none. frontend#3089 stays almost ready, waiting on a maintainer's answer on the reka Combobox base vs popover+command (backlog#371, spec 5/7) and the unticked AI policy box. No new SLA breach; earlier 🔴 breaches stand.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (merge-only push; nothing new beyond the [review already on the PR](https://github.com/music-assistant/frontend/pull/3089#pullrequestreview-5777049171)).
+- **Reporter replies / 7-day reminders:** none new (checked all team-authored PRs; existing replies on support#6739, #6845, #6828, #6709 already tracked).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) Add a combobox component and use it in the link alias dialog (L, `spec 5/7`) | - | - |
+| waiting for author | - | - | - | - |
+
+<details><summary>frontend#3089 Add a combobox component and use it in the link alias dialog (L, almost ready, needs maintainer attention)</summary>
+
+Summary: reusable shadcn-vue combobox (single, multiple, free text) replaces the Vuetify autocomplete in the link alias dialog, plus the `summary: false` fix so aliases are listed. Head `164861b` only merges main (conflict in `src/plugins/api/index.ts` and `en.json` resolved correctly; the other 17 PR files are untouched). Open: the spec asks for popover+command but the PR builds on reka's Combobox (maintainer decision), and the AI policy box is unticked.
+
+- Human reviews: only the author (pierosavi, Team). No open points from others; Copilot's earlier points were addressed.
+- Posted: [review](https://github.com/music-assistant/frontend/pull/3089#pullrequestreview-5777049171) on `bac5135`, no requested changes. No new post for this merge-only head.
+- Claude: no critical or problem; 2 minor (unchanged).
+- GPT: 1 critical, rejected. `LinkAliasDialog.vue:16`, blur restores the previously picked alias's name and re-enables Link: that is the intended behaviour (the field shows the alias that will be linked, `canLink` requires the text to equal it), so nothing is linked unseen. The same code had no GPT findings on `bac5135`.
+- OHF-Sage: 1 problem (AI policy box unticked; a maintainer matter, already listed above), 3 minor: `rankedAliases` ranking could be its own PR (`genre.ts:62`), a real 450 ms sleep in `searchAliases` in the test (`GenreDialogs.test.ts:202`), and one more nit.
+
+Ready-to-post minor (optional):
+
+```
+Nit: `searchAliases` in GenreDialogs.test.ts sleeps a real 450 ms to get past the throttle. `vi.waitFor` on the expected state would avoid it.
+```
+
+</details>
+
+## Previous run (22:46 UTC, Nov 8)
+
 **Run:** 2026-11-08T22:46:09Z
 
 - **Reviewed this run:** [server#7442](https://github.com/music-assistant/server/pull/7442) (new head `cb31bec`, out of draft since 20:48 UTC). [server#7209](https://github.com/music-assistant/server/pull/7209) and [server#6944](https://github.com/music-assistant/server/pull/6944) only had bot or draft-stage activity, not re-reviewed. Nine PRs in the previous state are no longer open and drop off (server#4853, #4462, #7322, #7400, #7402, #7431, #7433, frontend#3041, models#445). All other open PRs are unchanged or drafts.
