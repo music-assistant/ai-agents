@@ -2,6 +2,39 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T09:44:42Z
+
+- **Reviewed this run:** [server#7440](https://github.com/music-assistant/server/pull/7440) (new). The other 150 open PRs are unchanged since the last run.
+- **Newly needs maintainer attention:** [server#7440](https://github.com/music-assistant/server/pull/7440), ready to merge (S, behind dev). Earlier SLA breaches stand; [server#7439](https://github.com/music-assistant/server/pull/7439) is still ready to merge and waiting on a maintainer.
+- **Auto-approved this run:** none (server#7440's author is a first-time contributor, so it is not eligible).
+- **Feedback posted this run:** [review on server#7440](https://github.com/music-assistant/server/pull/7440#pullrequestreview-5817415223), no changes requested.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. server#7341 (approved earlier) still needs a maintainer to queue it.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7440](https://github.com/music-assistant/server/pull/7440) Default MusicCast players to MP3 output (S, behind dev) | - | - | - |
+| waiting for author | - | - | - | - |
+
+<details><summary>server#7440 Default MusicCast players to MP3 output (S, ready to merge, needs maintainer attention)</summary>
+
+- Adds the existing `CONF_ENTRY_OUTPUT_CODEC_DEFAULT_MP3` to the MusicCast `PLAYER_CONFIG_ENTRIES`, so MusicCast players default to MP3. Reason given: the firmware buffers lossless streams for about 10 s on live radio (measured on an RX-V485). FLAC and WAV stay selectable. One file, +6 lines, CI green, 67 commits behind dev (the touched imports are unchanged on dev).
+- **Human reviews:** none yet.
+- Hardware test: confirmed in the PR body (RX-V485, firmware 1.91).
+- Posted: [review](https://github.com/music-assistant/server/pull/7440#pullrequestreview-5817415223), no changes requested.
+- **Team only:** Claude, GPT and Sage each found one minor, the same one (confirmed): the 4-line comment above `PLAYER_CONFIG_ENTRIES` in `constants.py` repeats the benchmark details; one line would do. Existing MusicCast players that never stored an output codec switch from FLAC to MP3 on upgrade, which the PR describes. Not posted, ready-to-post comment:
+
+```
+Minor: the comment above `PLAYER_CONFIG_ENTRIES` could be one line, e.g. "MusicCast firmware buffers lossless streams for many seconds before playing; MP3 starts in about 1 s." The measurements already live in the PR description.
+```
+
+</details>
+
+## Previous run (08:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T08:44:46Z
 
 - **Reviewed this run:** none. All 150 open PRs are unchanged since the last run (same head commits, no new activity by people, no retries pending), so no review, post or approval was needed.
