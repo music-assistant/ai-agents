@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2f0c71d99159fc0365820f5ddc94169afcc293c4",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 4475,
+      "explanation": "`_power_on_switched_off_player` polls every 0.5s for up to 90s, checking whether the player has come back and reading the control's power state. It should wait for the player and control update events instead of running a hand-rolled sleep loop.",
+      "principle": "Prefer the built-in scheduler/debouncer and the player controller's wait helpers (`wait_for_player_update`) over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses; stay event-driven instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2758#discussion_r2594785911"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/player.py",
+      "line": 2762,
+      "explanation": "`state.available` now also reports `True` for a device that is offline because its power control is switched off. The meaning of this widely read field changes, but code outside this diff still treats it as 'reachable', for example `helpers/shared_playback.py`, the `music_quiz` provider and the `players.all()` and `get_player(raise_unavailable=True)` checks. Those paths will now pick a device that cannot be reached and only fail later.",
+      "principle": "Fix a problem at its root cause in the owning location, not with a change to a broadly shared field or helper that has a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 4422,
+      "explanation": "The new private helpers `_power_on_switched_off_player`, `_get_online_player` and `_get_reachable_player` have multi-paragraph docstrings with parameter lists that explain internals such as lock-taking and the re-registration of the returning device. A short caller-facing summary would do.",
+      "principle": "Write caller-facing docstrings that say what the method does, not its internals, and keep private-method docstrings to a single line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
