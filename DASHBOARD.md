@@ -2,6 +2,34 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T13:45:27Z
+
+- **Reviewed this run:** [frontend#3050](https://github.com/music-assistant/frontend/pull/3050) (maintainer approval only; head unchanged, so only the human-review step and the verdict were redone). The other 150 open PRs are unchanged since the last run (72 of them are drafts and are not reviewed).
+- **Newly needs maintainer attention:** none new. [frontend#3050](https://github.com/music-assistant/frontend/pull/3050) now has a maintainer approval of the current head ([pierosavi](https://github.com/music-assistant/frontend/pull/3050#pullrequestreview-5817967552)): maintainer approved, ready to merge, after server#7209 (schema 105) lands.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (no head changed).
+- **SLA:** 🔴 25 PRs have needed maintainer attention for more than 7 days, the oldest [aioslimproto#558](https://github.com/music-assistant/aioslimproto/pull/558) (39 days), [server#6912](https://github.com/music-assistant/server/pull/6912) (26), [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (24). 🟡 7 more at 5 to 7 days: server#7324, server#7336, server#7293, server#7081, frontend#3085, frontend#3079, aioslimproto#591.
+- **Reporter replies / 7-day reminders:** none new (checked all team-authored PRs; the replies on support#6739, #6845, #6828, #6709 were already tracked).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. frontend#3118 is no longer open and was dropped from the state. server#7341 (approved earlier) may still need a maintainer to queue it.
+
+### Updated this run (supersedes frontend#3050 in the matrix and sections below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [frontend#3050](https://github.com/music-assistant/frontend/pull/3050) Offer sleep timers that stop at the end of the current item or chapter (L, `behind main`, `maintainer approved`, 🔴 14d) | - | - | - |
+
+<details><summary>frontend#3050 Offer sleep timers that stop at the end of the current item or chapter (L, ready to merge, needs maintainer attention)</summary>
+
+- Adds "End of track/episode/audiobook" and "End of chapter" sleep timer entries; raises `MIN_SERVER_SCHEMA_VERSION` to 105. Merges cleanly, CI green, no requested changes. Merge only after server#7209.
+- **Human reviews:** pierosavi approved the current head 9160be8 ([review](https://github.com/music-assistant/frontend/pull/3050#pullrequestreview-5817967552)): maintainer approved, ready to merge. No open points; 1 addressed (fmunkes's reply on Copilot's toast point).
+- Posted: [review, nothing requested](https://github.com/music-assistant/frontend/pull/3050#pullrequestreview-5813483907); nothing new this run.
+- Minor, not posted: the new menu actions give no toast (existing presets don't either, author declined to widen scope).
+
+</details>
+
+## Previous run (12:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T12:44:46Z
 
 - **Reviewed this run:** [server#6944](https://github.com/music-assistant/server/pull/6944) (author comment only; head unchanged, so only the human-review step, hardware check and verdict were redone). The other 151 open PRs are unchanged since the last run.
