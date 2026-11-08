@@ -1,5 +1,56 @@
 ## Run summary
 
+**Run:** 2026-11-08T19:44:48Z
+
+- **Reviewed this run:** [server#7430](https://github.com/music-assistant/server/pull/7430) (new head `3d10c36`, author changed the approach after OzGav's objection) and [server#7312](https://github.com/music-assistant/server/pull/7312) (new head `668713a`, only a merge of dev). [server#7445](https://github.com/music-assistant/server/pull/7445) is a new draft (racedo, first contribution), not reviewed. server#7435 was merged at 18:58 UTC and drops off. All other open PRs are unchanged.
+- **Newly needs maintainer attention:** server#7430 (almost ready): the author replied to OzGav's open point, so it waits on OzGav. server#7312 stays 🔴 8d (OzGav's stop point was fixed by the author, he has not come back; the author asked marcelveldt, MarvinSchenkel and OzGav to review the core approach).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7430](https://github.com/music-assistant/server/pull/7430#pullrequestreview-5819401440) (2 problems: lint fails on private method order, `or 0` on an unknown member volume) and [server#7312](https://github.com/music-assistant/server/pull/7312#pullrequestreview-5819401511) (no requested changes).
+- **SLA:** 🔴 breaches unchanged, oldest aioslimproto#558; server#7312 is now 🔴 8d.
+- **Reporter replies / 7-day reminders:** none new. Backlog: no linked issue was edited after the last run.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [server#7430](https://github.com/music-assistant/server/pull/7430) Group volume up at the maximum now raises the quieter speakers (S, `open maintainer point`)<br>[server#7312](https://github.com/music-assistant/server/pull/7312) Show and control an app on a linked protocol player MA did not start (L, 🔴 8d, `open maintainer point`) | - | - |
+
+<details><summary>server#7430 Group volume up at the maximum now raises the quieter speakers (S, almost ready, needs maintainer attention)</summary>
+
+Summary: when a group is already at 100, volume up now steps the quieter members up by one step each instead of doing nothing. The earlier jump-to-100 behavior is gone. CI `lint` fails on this head (`check_method_order`). Merges cleanly, no schema change, no hardware test needed.
+
+- Human reviews: OzGav (Team) commented on the earlier head: volumes should not jump from 99 to 100, adjust members individually. The author replied at 19:17 UTC with the new approach and asked if it works; OzGav has not answered, so the point is open and waits on the maintainer ([comment](https://github.com/music-assistant/server/pull/7430#issuecomment-6714243932)). 0 addressed.
+- Posted: [review](https://github.com/music-assistant/server/pull/7430#pullrequestreview-5819401440).
+- Findings (team only):
+  - Claude, problem: private `_step_up_group_members_below_maximum` sits above public methods, which fails `lint` (`controller.py:2365`). Posted.
+  - Sage, problem, confirmed: `self._volume_nudge_base(member) or 0` commands a member with an unknown level to one step above 0; `_group_volume_nudge_base` skips such members (`controller.py:2380`). Posted with a suggestion.
+  - Sage, problem, rejected as a separate finding: balance-changing special case in the nudge path should be agreed as a design change. This is OzGav's open point.
+  - GPT, critical, rejected as critical (minor at most): the snapshot is dropped even if every member is already at 100. Nothing is lost beyond the remembered balance, and the example given does not follow from how the slider scales members. Optional comment:
+    ```
+    Only drop the group volume snapshot when a quieter member is actually changed.
+    ```
+  - GPT, minor: private method docstring is longer than one line (`controller.py:2366`). Not posted.
+
+</details>
+
+<details><summary>server#7312 Show and control an app on a linked protocol player MA did not start (L, almost ready, needs maintainer attention, 🔴 8d)</summary>
+
+Summary: a player can show and control an app cast to its linked protocol player (Cast, Raumfeld). The new head `668713a` only merges dev; the PR's own changes are the same as at `196f8d3`. CI green, merges cleanly, tested on a Raumfeld One S per the description.
+
+- Human reviews: OzGav (Team) commented on `0d5d67f` that stop should stop; the author removed the pause-on-stop rule on `196f8d3` and OzGav has not come back, so the point is open and waits on the maintainer. The author also asked marcelveldt, MarvinSchenkel and OzGav to review the core approach. 1 addressed.
+- Posted: [review](https://github.com/music-assistant/server/pull/7312#pullrequestreview-5819401511), no requested changes.
+- Findings (team only):
+  - GPT, critical, rejected (minor): `app_quit_sent` stays true after MA quits an app, so a later phone-started app gets no track-change grace period (`chromecast/player.py:714`). The result is the behavior from before this PR, not a new failure.
+  - GPT, critical, rejected (minor): a stop on a foreign Default Media Receiver app is held as a track change for up to 5 s, so it shows playing a few seconds longer. It self-resolves.
+  - Sage, problem, rejected: `linked_foreign_player()` also matches a paused app, so the Raumfeld room poll is skipped (`raumfeld/player.py:1193`). A real Spotify Connect session on the same room while a Cast app sits paused is not shown to happen.
+  - Sage, minor: a fixed 5 s timer instead of the receiver's idle reason for telling a track change from a stop (`chromecast/player.py:709`). GPT, minor: private helper docstring has a parameter list (`:704`). Not posted.
+
+</details>
+
+## Previous run (18:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T18:45:45Z
 
 - **Reviewed this run:** [server#7435](https://github.com/music-assistant/server/pull/7435) (new head `87f66ba`, back out of draft, XL, marcelveldt), [server#7443](https://github.com/music-assistant/server/pull/7443) and [server#7444](https://github.com/music-assistant/server/pull/7444) (new Dependabot bumps). All other open PRs are unchanged.
