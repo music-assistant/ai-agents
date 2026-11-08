@@ -50,7 +50,7 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
-- `@Bot-MArley approve` approves the current commit of your own PR and adds it to the merge queue once its review is clean, also outside the auto-approval rules (server PRs into dev, repo admins only).
+- `@Bot-MArley approve` approves the current commit of your own PR and adds it to the merge queue once its review is clean, also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only).
 - `@Bot-MArley help` shows this list.
 
 The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve`. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
@@ -318,7 +318,8 @@ def main():
                 approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                 answer(bot_token, repo, number, comment, kind,
                        f"Noted for {head[:7]}: I'll approve it and add it to the merge queue once my review of this commit "
-                       "is clean. After a new push, ask again.")
+                       "is clean. Dependency changes and new providers still need a maintainer's approval. "
+                       "After a new push, ask again.")
             elif name == "review" and not is_maintainer and any(
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
                 answer(bot_token, repo, number, comment, kind,
