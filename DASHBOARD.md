@@ -2,6 +2,34 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T07:45:11Z
+
+- **Reviewed this run:** [client#334](https://github.com/music-assistant/client/pull/334) (new head `362a015`, a merge of `main` only; the PR's own diff is unchanged). A review was already posted on this head at 06:48 UTC, so nothing new was posted. Draft server#7429 has a new head and is not reviewed. server#7439 only had activity from Bot-MArley, so it keeps its earlier verdict. Everything else was unchanged.
+- **Newly needs maintainer attention:** none. [server#7439](https://github.com/music-assistant/server/pull/7439) is still ready to merge and waiting on a maintainer. Earlier SLA breaches stand.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new. dentedbread's question on support#6739 (frontend#3004) is still unanswered by the author. The reply on support#6845 (server#7152, draft) is from 2026-10-28.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. Note for a maintainer: the 06:45 run posted its review on client#334 but its state never reached `main`, so state was caught up here.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [client#334](https://github.com/music-assistant/client/pull/334) Add a statistics controller (L) | - | - |
+| waiting for author | - | - | - | - |
+
+<details><summary>client#334 Add a statistics controller (L, almost ready, needs maintainer attention)</summary>
+
+- Eight typed methods matching the server `statistics/*` commands, gated on schema 100, with tests. The latest push only merges `main`; the PR's own files and size are unchanged and lint is green. No code issues.
+- **Human reviews:** stvncode and MarvinSchenkel took part. Open point, waiting on MarvinSchenkel: [is the API final / public client API decision](https://github.com/music-assistant/client/pull/334#issuecomment-6575243610); stvncode answered, Marvin hasn't come back. Needs attention since 2026-11-04.
+- Posted: [review](https://github.com/music-assistant/client/pull/334#pullrequestreview-5816952482) on the current head.
+- **Team only:** Claude: no code findings (one earlier minor). GPT: ok, none. Sage: ok, none. Question for a maintainer: whether making `statistics/*` public client API is acceptable.
+
+</details>
+
+## Previous run (05:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T05:45:30Z
 
 - **Reviewed this run:** server#7439 (new head `3a332d9`; the author removed the duplicate config entry and added a migration). Draft PRs server#7435 (new head) and new draft server#7436 are not reviewed. Everything else was unchanged and keeps its earlier verdict, badges and sections.
