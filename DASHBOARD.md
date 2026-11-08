@@ -2,6 +2,27 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T17:44:49Z
+
+- **Reviewed this run:** none. No open non-draft PR had a new commit or human activity since the last run. [server#7435](https://github.com/music-assistant/server/pull/7435) was converted back to draft at 17:27 UTC, so it is not reviewed and keeps its earlier verdict; new draft server#7442 is not reviewed either. [frontend#3129](https://github.com/music-assistant/frontend/pull/3129) was merged at 16:56 UTC and is dropped.
+- **Newly needs maintainer attention:** none.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **SLA:** unchanged: 🔴 19 non-draft PRs over 7 days, oldest aioslimproto#558 (38 days), aioslimproto#581 (23), frontend#3004 (23). 🟡 7 at 5 to 7 days: server#7081, server#7293, frontend#3079, aioslimproto#591, server#7324, frontend#3085, server#7336.
+- **Reporter replies / 7-day reminders:** none new (frontend#3004's reporter question from 16 Oct is still unanswered and already counted; server#7124's last support comment is by its author).
+- **Backlog specs:** no linked backlog issue got a Team comment or edit since the last run (backlog#221 was edited at 16:30 UTC, before the previous run).
+- **Open question for a maintainer (carried over):** does the hardware-testing rule apply to server#7435 (core player controller, external power control)? It is a draft now, so nothing is pending until it is ready again.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [server#7435](https://github.com/music-assistant/server/pull/7435) Turn on offline players through their power control (XL, `draft`) | - | - |
+
+## Previous run (16:46 UTC, Nov 8)
+
 **Run:** 2026-11-08T16:46:00Z
 
 - **Reviewed this run:** [server#7435](https://github.com/music-assistant/server/pull/7435) (out of draft, XL, marcelveldt). frontend#3117 only got Bot-MArley's own review since the last run, so no re-review. All other open PRs are unchanged. server#7436 merged and is dropped.
