@@ -2,6 +2,53 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T15:44:46Z
+
+- **Reviewed this run:** [server#7436](https://github.com/music-assistant/server/pull/7436) (out of draft, L, marcelveldt) and [frontend#3117](https://github.com/music-assistant/frontend/pull/3117) (out of draft, new head, S, pierosavi). Both ready to merge. [frontend#3129](https://github.com/music-assistant/frontend/pull/3129) only got pierosavi's approval of the current head (no re-review). The other open PRs are unchanged since the last run.
+- **Newly needs maintainer attention:** server#7436 and frontend#3117 (ready to merge, waiting for a maintainer). frontend#3129: maintainer approved, ready to merge.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7436](https://github.com/music-assistant/server/pull/7436#pullrequestreview-5818538840) and [frontend#3117](https://github.com/music-assistant/frontend/pull/3117#pullrequestreview-5818538878), both with no requested changes.
+- **SLA:** 🔴 19 non-draft PRs have needed maintainer attention for more than 7 days, the oldest [aioslimproto#558](https://github.com/music-assistant/aioslimproto/pull/558) (38 days), [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (23), [frontend#3004](https://github.com/music-assistant/frontend/pull/3004) (23). 🟡 7 at 5 to 7 days: server#7081, server#7293, frontend#3079, aioslimproto#591, server#7324, frontend#3085, server#7336.
+- **Reporter replies / 7-day reminders:** none (checked support#6739, #6832, #7007).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7436](https://github.com/music-assistant/server/pull/7436) Fix Spotify going silent for 20 s at a track change (L)<br>[frontend#3117](https://github.com/music-assistant/frontend/pull/3117) Use one subtle hover effect for clickable settings cards (S)<br>[frontend#3129](https://github.com/music-assistant/frontend/pull/3129) Don't send a stable pin PR to the wrong server branch (S, `maintainer approved`) | - | - | - |
+
+<details><summary>server#7436 Fix Spotify going silent for 20 s at a track change (L, ready to merge, needs maintainer attention)</summary>
+
+- Refused Spotify tracks fail as soon as the engine leaves them unplayed, the run stays up for the next track, the refused track is remembered for 5 minutes, and a paused engine that stops just short of its cut ends the item. Merges cleanly onto `dev`, CI green. No spec linked, no schema change, hardware test not needed (music provider).
+- **Human reviews:** only the author (inline replies). No open points. Copilot's inline `[CRITICAL]` threads are by a bot; the author declined one as unrealistic and the rest look addressed by later commits. Resolving them is for the author before merge.
+- Posted: [review](https://github.com/music-assistant/server/pull/7436#pullrequestreview-5818538840), no requested changes.
+- Team only: GPT `ok`, 1 minor confirmed (`_refuse` docstring is multi-line with a param list, `soloist.py:2154`). Sage `ok`, same minor, confirmed. My review: same minor only. Ready-to-post:
+  ```
+  `_refuse` is private, so a one-line docstring is enough (no `:param:` list).
+  ```
+- Not auto-approvable: Spotify provider and an L-size change.
+
+</details>
+
+<details><summary>frontend#3117 Use one subtle hover effect for clickable settings cards (S, ready to merge, needs maintainer attention)</summary>
+
+- Adds a `card-hover` utility and uses it for the settings, system, provider, player and background task cards. CI green, before/after video in the description, merges cleanly.
+- **Human reviews:** none. No open points.
+- Posted: [review](https://github.com/music-assistant/frontend/pull/3117#pullrequestreview-5818538878), no requested changes.
+- Team only: GPT `ok` and Sage `ok` each raised one problem (the scoped `.setting-card` border would override `hover:border-primary/40` in `SystemConfig.vue`), both **rejected**: every Tailwind utility is `!important` here (`@import "tailwindcss/utilities.css" important`, see CLAUDE.md), so it beats the scoped rule. Minor: the `ProviderRow` tests now assert the `card-hover` class name rather than behaviour.
+
+</details>
+
+<details><summary>frontend#3129 Don't send a stable pin PR to the wrong server branch (S, ready to merge, maintainer approved)</summary>
+
+- pierosavi [approved](https://github.com/music-assistant/frontend/pull/3129) the current head `363b257` at 15:33 UTC. Maintainer approved, ready to merge; maintainers merge what they approve. Earlier review unchanged.
+
+</details>
+
+## Previous run (14:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T14:45:08Z
 
 - **Reviewed this run:** [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) (new head `1bc181f`, a merge of `main` only; its own changes are unchanged, GPT and Sage re-run and `ok`, CI green) and [client#334](https://github.com/music-assistant/client/pull/334) (author comment only; head unchanged). The other open PRs are unchanged since the last run.
