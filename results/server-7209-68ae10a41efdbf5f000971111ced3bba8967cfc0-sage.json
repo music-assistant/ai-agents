@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "68ae10a41efdbf5f000971111ced3bba8967cfc0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 672,
+      "explanation": "The PR adds `update_sleep_timer` on PlayerController, and the queue controller calls it on every position report to push its stop estimate onto the player. A prior design decision for this exact feature said the queue should own the target, the players controller should keep the API, the duration timer and `sleep_timer_mode`, and the `update_sleep_timer` cross-controller call should be removed.",
+      "principle": "Keep shared/player logic in its owning controller and coordinate through a minimal controller API; for this feature, the queue owns the end-of-item/chapter target and the players controller only delegates (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/7209#issuecomment-6471298591"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2356,
+      "explanation": "The new sleep-timer helpers have multi-line comments on almost every short statement, such as the two- and three-line comments in `_stop_for_sleep_timer` and the long block above `SLEEP_TIMER_NATURAL_END_MARGIN`. One line, or none where the code is obvious, would do.",
+      "principle": "Only use comments to explain complex, multi-line blocks of code; keep them short and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
