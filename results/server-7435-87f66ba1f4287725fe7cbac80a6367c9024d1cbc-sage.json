@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "87f66ba1f4287725fe7cbac80a6367c9024d1cbc",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 4482,
+      "explanation": "`_power_on_switched_off_player` waits for the device by checking player and control state every 0.5 s for up to 90 s. It should instead wait on the player and control update events, for example with the controller's `wait_for_player_update` or a wait-for-state helper.",
+      "principle": "MUST stay event-driven, and prefer the built-in scheduler and the player controller's wait helpers (`wait_for_player_update`) over hand-rolled timers, sleep loops or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2758#discussion_r2594785911"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/constants.py",
+      "line": 23,
+      "explanation": "The new five-value `SwitchedOffAction` enum is passed through two decorators. Even so, the queue controller still adds its own checks in `play_media`, `pause`, `_handle_stop`, `_resume_on_idle` and the end-of-queue handling. A single guard in the shared command path would be simpler to maintain.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
