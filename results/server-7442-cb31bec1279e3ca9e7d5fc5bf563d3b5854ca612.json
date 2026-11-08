@@ -7,13 +7,13 @@
       "severity": "critical",
       "file": "music_assistant/providers/spotify/backends/soloist.py",
       "line": 2175,
-      "explanation": "Seeking backwards before the queue report arrives leaves the already-added track queued because its UID is still unknown; the later report only records the UID and never removes it. This restores the unwanted Spotify crossfade, so reconcile the queued entry after confirmation rather than permanently treating this seek as safe."
+      "explanation": "Seeking back before the queue report arrives leaves the already submitted track queued, and its later confirmation never triggers removal, so Spotify can still crossfade into it. Defer cleanup until confirmation rather than treating an unconfirmed entry as safe."
     },
     {
       "severity": "critical",
       "file": "music_assistant/providers/spotify/backends/soloist.py",
       "line": 2199,
-      "explanation": "A deferred feed waiting for the run lock can overwrite a newer hint: if a same-track seek or queue update runs first, the saved URI still passes the media-key check and replaces or queues the superseded track. Associate deferred feeds with an item/hint generation and discard stale jobs before calling feed_next."
+      "explanation": "A scheduled feed waiting for the run lock survives a seek within the same track because its media key still matches the replacement item, resurrecting the hint that move_to cleared. Bind scheduled feeds to the originating item or an invalidation generation so seeks and superseding hints reliably discard them."
     }
   ]
 }
