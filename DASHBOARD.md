@@ -2,6 +2,42 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T11:45:00Z
+
+- **Reviewed this run:** [server#7440](https://github.com/music-assistant/server/pull/7440) (human comments only; head unchanged, so only the human-review step and the verdict were redone). [server#7439](https://github.com/music-assistant/server/pull/7439) got a maintainer approval of the current head. server#7441 only changed through the bot's own review. The other 149 open non-draft PRs are unchanged since the last run.
+- **Newly needs maintainer attention:** [server#7439](https://github.com/music-assistant/server/pull/7439), maintainer approved (OzGav, current head), ready to merge. Nothing else is new.
+- **Moved to waiting for author:** [server#7440](https://github.com/music-assistant/server/pull/7440). OzGav and fmunkes both object to defaulting MusicCast to MP3 (silent FLAC to MP3 switch for existing installs on a stable provider) and suggest a docs note instead. Verdict is now not ready yet; a maintainer may want to just close it.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (no head changed).
+- **SLA:** 🔴 19 PRs have needed maintainer attention for more than 7 days, the oldest [aioslimproto#558](https://github.com/music-assistant/aioslimproto/pull/558) (39 days), [aioslimproto#581](https://github.com/music-assistant/aioslimproto/pull/581) (24), [frontend#3004](https://github.com/music-assistant/frontend/pull/3004) (23). 🟡 7 more are at 5 to 7 days: server#7324, server#7293, frontend#3085, server#7336, aioslimproto#591, server#7081, frontend#3079.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. server#7341 (approved earlier) still needs a maintainer to queue it.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7439](https://github.com/music-assistant/server/pull/7439) Add Legacy Auth option to subsonic setup flow (S, `maintainer approved`) | - | - | - |
+| waiting for author | - | - | [server#7440](https://github.com/music-assistant/server/pull/7440) Default MusicCast players to MP3 output (S, behind dev, `open maintainer point`) | - |
+
+<details><summary>server#7440 Default MusicCast players to MP3 output (S, not ready yet, waiting for author)</summary>
+
+- Adds the existing `CONF_ENTRY_OUTPUT_CODEC_DEFAULT_MP3` to the MusicCast `PLAYER_CONFIG_ENTRIES` so players default to MP3 (firmware buffers lossless for ~10 s on live radio, measured on an RX-V485). The code is fine, but two maintainers object to the change itself.
+- **Human reviews:** OzGav (commented) and fmunkes (commented). Open points, both waiting on the author: [OzGav](https://github.com/music-assistant/server/pull/7440#issuecomment-6720727516) is not in favour of changing the default (silent FLAC to MP3 switch on upgrade, lossless is a core pillar), suggests a docs note or a fix that keeps lossless, leans towards closing; [fmunkes](https://github.com/music-assistant/server/pull/7440#issuecomment-6721052984) agrees, breaking on a provider labeled stable. 0 addressed.
+- Posted: [review](https://github.com/music-assistant/server/pull/7440#pullrequestreview-5817415223) (earlier, no changes requested). Nothing new posted: the head is unchanged and the maintainers' points are already on the PR.
+- **Team only:** earlier findings unchanged (Claude minor: the 4-line comment is too long; GPT and Sage each raised the same comment point, confirmed as minor). The maintainer objection overrides the earlier "ready to merge" verdict.
+
+</details>
+
+<details><summary>server#7439 Add Legacy Auth option to subsonic setup flow (S, ready to merge, needs maintainer attention)</summary>
+
+- Verdict unchanged. **Human reviews:** OzGav approved the current head `3a332d9` ([approval](https://github.com/music-assistant/server/pull/7439#pullrequestreview-5817641287)), so it is maintainer approved and ready to merge. The bot does not merge it. No open points. Not auto-approvable (touches `controllers/config/migrations.py`).
+
+</details>
+
+## Previous run (10:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T10:44:40Z
 
 - **Reviewed this run:** [server#7441](https://github.com/music-assistant/server/pull/7441) (new). server#7440 only changed through the bot's own review. The other 150 open PRs are unchanged since the last run.
