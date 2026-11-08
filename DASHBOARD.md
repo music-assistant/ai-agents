@@ -2,6 +2,34 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T05:45:30Z
+
+- **Reviewed this run:** server#7439 (new head `3a332d9`; the author removed the duplicate config entry and added a migration). Draft PRs server#7435 (new head) and new draft server#7436 are not reviewed. Everything else was unchanged and keeps its earlier verdict, badges and sections.
+- **Newly needs maintainer attention:** [server#7439](https://github.com/music-assistant/server/pull/7439) (ready to merge, waiting for a maintainer to merge). Earlier SLA breaches stand.
+- **Auto-approved this run:** none. server#7439 is not auto-approvable (it touches `controllers/config/migrations.py`, outside a single provider folder). server#7437 (auto-approved last run) has merged and dropped off the report.
+- **Feedback posted this run:** [server#7439](https://github.com/music-assistant/server/pull/7439#pullrequestreview-5816811888) (looks good, landed).
+- **Reporter replies / 7-day reminders:** none new. Existing: dentedbread's question on support#6739 (frontend#3004) is still unanswered by the author.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7439](https://github.com/music-assistant/server/pull/7439) Add Legacy Auth option to subsonic setup flow (S) | - | - | - |
+| waiting for author | - | - | - | - |
+
+<details><summary>server#7439 Add Legacy Auth option to subsonic setup flow (S, ready to merge, needs maintainer attention)</summary>
+
+- Moves `enable_legacy_auth` into the OpenSubsonic setup flow, reads it with `get_setup_value` in `handle_async_init`, and migrates it for existing installs (`PROVIDER_SETUP_FLOW_KEYS`). Whole diff read, merges cleanly onto dev, CI green. The earlier problem (option also kept in `get_config_entries`) is fixed. Installs that never set it fall back to `None`, so legacy auth stays off. `migrate_provider_setup_data` runs on every start (`controller.py:90`), so the new key reaches installs that were already migrated. Author MEMBER (not on the Team list). Not auto-approvable (changes outside a single provider folder).
+- **Human reviews:** none, no open points. Hardware: not needed. Schema: no change. Linked: support#7027.
+- Posted: [review](https://github.com/music-assistant/server/pull/7439#pullrequestreview-5816811888) (looks good); earlier [review](https://github.com/music-assistant/server/pull/7439#pullrequestreview-5816655489) on the previous head.
+- **Team only:** Claude: no findings. GPT: ok, none. Sage: ok, none. Waiting on a maintainer to merge.
+
+</details>
+
+## Previous run (04:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T04:44:52Z
 
 - **Reviewed this run:** server#7439 and server#7437 (both new). Everything else was unchanged and keeps its earlier verdict, badges and sections.
@@ -11,35 +39,6 @@
 - **Reporter replies / 7-day reminders:** none new. Existing: dentedbread's question on support#6739 (frontend#3004) is still unanswered by the author.
 - **Schema collisions:** none.
 - **Failures / for a human:** none. Muted PRs: none.
-
-### Updated this run (supersedes the same PRs in the matrix and sections below)
-
-| Status | ready to merge | almost ready | not ready yet | auto approved |
-|---|---|---|---|---|
-| needs maintainer attention | - | - | - | [server#7437](https://github.com/music-assistant/server/pull/7437) Similar tracks and the Discover row no longer freeze the server on large libraries (M, queued) |
-| waiting for author | - | [server#7439](https://github.com/music-assistant/server/pull/7439) Add Legacy Auth option to subsonic setup flow (S) | - | - |
-
-<details><summary>server#7439 Add Legacy Auth option to subsonic setup flow (S, almost ready, waiting for author)</summary>
-
-- Adds `enable_legacy_auth` to the OpenSubsonic setup flow and reads it via `get_setup_value` in `handle_async_init`, with a test. Whole diff read. Problem: the entry is still in `get_config_entries`, and `get_setup_value` prefers setup data, so a later change to the provider setting is ignored on new setups. Existing installs that had it enabled would also see the form default (False) on reconfigure, since the form isn't prefilled from config. Author MEMBER (not on the Team list). Not auto-approvable (problem found).
-- **Human reviews:** none, no open points. Hardware: not needed. Schema: no change. Linked: support#7027.
-- Posted: [review](https://github.com/music-assistant/server/pull/7439#pullrequestreview-5816655489).
-- **Team only:** Claude: 1 problem. GPT: ok, none. Sage: ok, 1 problem, **confirmed** (same point; [citation](https://github.com/music-assistant/server/pull/5537#discussion_r4117417643)).
-
-</details>
-
-<details><summary>server#7437 Similar tracks and the Discover row no longer freeze the server on large libraries (M, ready to merge, auto approved)</summary>
-
-- Runs the ANN search in a worker thread, pins index, label map and signature cache in the per-request context, and vectorizes MMR re-ranking (same order, ties included). Whole diff read, merges cleanly. `_SearchContext` is built in one place only; `_query_index` and `compute_weighted_distance_vec` have no other callers. CI green (lint, test).
-- **Human reviews:** none (Copilot commented, no threads). No open points. Hardware: not needed. Schema: no change.
-- Posted: [approval](https://github.com/music-assistant/server/pull/7437#pullrequestreview-5816655555); queued (enqueued).
-- **Team only:** Claude: no problems; 2 minor: comments rewritten/removed without need in `vectors.py` (the `np.asarray` note) and `provider.py` (mmap comment). GPT: ok, none. Sage: ok, none.
-  Ready-to-post minor comment:
-  ```
-  Minor: the comment above np.asarray in compute_weighted_distance_vec was removed; it still explains why the call is cheap for float64 input. Consider keeping it.
-  ```
-
-</details>
 
 ## Previous run (03:45 UTC, Nov 8)
 
