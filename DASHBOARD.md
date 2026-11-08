@@ -2,6 +2,39 @@
 
 ## Run summary
 
+**Run:** 2026-11-08T10:44:40Z
+
+- **Reviewed this run:** [server#7441](https://github.com/music-assistant/server/pull/7441) (new). server#7440 only changed through the bot's own review. The other 150 open PRs are unchanged since the last run.
+- **Newly needs maintainer attention:** server#7441, almost ready (L): the `lint` check failed because deezer-python-gql 0.22.2 was not on PyPI yet when it ran (it is now), so CI needs a re-run. server#7439 and server#7440 are still ready to merge and waiting on a maintainer.
+- **Auto-approved this run:** none (server#7441 changes `requirements`, so it is not eligible).
+- **Feedback posted this run:** [review on server#7441](https://github.com/music-assistant/server/pull/7441#pullrequestreview-5817604097), no changes requested.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. Muted PRs: none. server#7341 (approved earlier) still needs a maintainer to queue it.
+
+### Updated this run (supersedes the same PRs in the matrix and sections below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [server#7441](https://github.com/music-assistant/server/pull/7441) Deezer: more metadata and a few small improvements (L) | - | - |
+| waiting for author | - | - | - | - |
+
+<details><summary>server#7441 Deezer: more metadata and a few small improvements (L, almost ready, needs maintainer attention)</summary>
+
+- Deezer provider only: album type from live/compilation flags, artist fanart, audiobook UPC as barcode, Deezer's track gain as loudness, playlist cache 3 h to 15 min, provider unloads with a login error when the ARL is rejected while running, docs link on the ARL field, deezer-python-gql 0.22.1 to 0.22.2. Tests added for each. No schema change, no migration, no usage-policy concern, not a player provider (no hardware test needed). The new hooks (`unskippable_sync_errors`, `unload_with_error`, `set_track_loudness`) all exist on dev.
+- Why "almost ready": `lint` failed (`deezer-python-gql==0.22.2` not resolvable when it ran, PyPI has it now) and `pytest` was still running. Nothing in the code needs changing. Author is a MEMBER but not on the Team list, and no maintainer has reviewed yet.
+- **Human reviews:** none yet.
+- Posted: [review](https://github.com/music-assistant/server/pull/7441#pullrequestreview-5817604097), no changes requested.
+- **Team only:** Claude: minor, the multi-line docstring with `:param:` on private `_raise_login_failed` (`provider.py:428`) should be one line. GPT: critical `provider.py:404` (audiobook chapters swallow `DeezerGWAuthError` in `_stream_audiobook_chapters`, `streaming.py:387`): **rejected as critical**. It is real, but it needs the ARL to be rejected mid-audiobook, and the next `get_stream_details` unloads the provider anyway; kept as minor. GPT minor docstring: confirmed (same as mine). Sage: bundled unrelated changes: **rejected** (all Deezer, the bump is what the 429/ARL fix needs); playlist cache 15 min, minor (confirmed, deliberate choice by the author, edits in MA already invalidate it); docstring minor (confirmed, same). Nothing was posted for these. Ready-to-post comment:
+
+```
+Minor: `_raise_login_failed` is private, so a one-line docstring is enough (no :param: list).
+```
+
+</details>
+
+## Previous run (09:44 UTC, Nov 8)
+
 **Run:** 2026-11-08T09:44:42Z
 
 - **Reviewed this run:** [server#7440](https://github.com/music-assistant/server/pull/7440) (new). The other 150 open PRs are unchanged since the last run.
