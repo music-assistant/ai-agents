@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "541a5dd92e22ee31ab4540b98d144b9cb9c64148",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 393,
+      "explanation": "The player now polls every 5 s while paused as well as while playing, and each poll calls the skill API. This replaces a missing event with polling. The skill API already receives every AudioPlayer event, so it could push these reports to MA instead of MA polling each Echo.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling. Poll hardware adaptively, and only while it is actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1445,
+      "explanation": "This Alexa bugfix also changes core queue behaviour for every player: flow-mode jumps across track boundaries, a new announcement guard, rewritten resume_pos and prev_state, a new tracker branch, and a new base Player property. The PR description does not mention these shared changes. They should be described and reviewed on their own, or split into a separate core PR.",
+      "principle": "MUST keep pull requests small and single-purpose. Unrelated fixes or refactors go in their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 254,
+      "explanation": "get_playback_state turns every non-200 status, every JSON decode error and every network failure into None, without logging. A wrong basic-auth setting (401) or a skill API error (500) would quietly switch off position correction with nothing to diagnose. Only the expected 404 from an older skill should be quiet; other failures need at least a debug log.",
+      "principle": "MUST never silently swallow errors or anomalous data. Don't collapse failures into a bool, None or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 604,
+      "explanation": "_correct_position and _hold_position have multi-line docstrings that describe internals such as flow-stream offsets and anchor handling. The same comment about reports requested while a command was out is repeated four times across stop, play, pause and play_media.",
+      "principle": "MUST write caller-facing docstrings that say what the method does, not its internals. Comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/alexa/__init__.py",
+      "line": 341,
+      "explanation": "Every playback command bumps _playback_generation both before and after its Amazon call. On top of that come the observedAt deduplication and a hand-rolled retry timestamp, which makes the state handling hard to follow. A single in-flight guard, or the skill API pushing its reports, would be simpler.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
