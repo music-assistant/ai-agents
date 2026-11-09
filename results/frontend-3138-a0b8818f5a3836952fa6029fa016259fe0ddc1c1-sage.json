@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a0b8818f5a3836952fa6029fa016259fe0ddc1c1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useLetterIndex.ts",
+      "line": 60,
+      "explanation": "The frontend calls the new `music/<media>/letter_index` command on every name-sorted library view. The public web app also serves this frontend to servers one stable release behind, and those servers do not have the command, so each visit fails and the API layer shows the error to the user. The catch block only hides the error after the toast is already shown. Raise `MIN_SERVER_SCHEMA_VERSION`, or treat an invalid-command response quietly as \"no letter index\".",
+      "principle": "The frontend must not gate on `schema_version`. When a change would break the previous stable server, raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts`. When a command may be missing, handle its invalid-command response quietly instead of with an error toast.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/AlphabetIndexBar.vue",
+      "line": 57,
+      "explanation": "Two comments are stacked above `onPointerDown`. The first one describes drag-scrubbing and the `buttons !== 0` check, which is what `onPointerEnter` does, not this function. The comment is in the wrong place and longer than it needs to be.",
+      "principle": "Comments should explain rationale or non-obvious decisions. Long comments that restate the code, or that sit next to the wrong code, are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description leaves the checklist box confirming compliance with the project's AI Policy unticked, so the contributor has not confirmed that the change was reviewed by a human and that any AI use is disclosed.",
+      "principle": "Autonomous-agent contributions and unreviewed AI output are not accepted. A human who understands the change must be in the loop, and any AI-derived context must be disclosed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
