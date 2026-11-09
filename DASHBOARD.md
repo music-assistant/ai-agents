@@ -1,14 +1,13 @@
 ## Run summary
 
-**Run:** 2026-11-09T21:45:07Z
+**Run:** 2026-11-09T22:44:56Z
 
-- **Reviewed this run (5):** [server#7482](https://github.com/music-assistant/server/pull/7482) (new head 0406099), [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 5e8bce9), [server#7369](https://github.com/music-assistant/server/pull/7369) (new head eb6e8be), [models#464](https://github.com/music-assistant/models/pull/464) (new), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (human points only, head unchanged). Draft [server#7486](https://github.com/music-assistant/server/pull/7486) not reviewed.
-- **Newly needs maintainer attention:** [models#464](https://github.com/music-assistant/models/pull/464) (ready to merge, no human review yet); [server#7377](https://github.com/music-assistant/server/pull/7377) (almost ready: the author says MarvinSchenkel's simplification points are done, Marvin hasn't confirmed); [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (the author replied to Marvin's change request, since 2026-11-09 18:13Z). No 🔴 SLA breach new this run; older entries are unchanged below.
-- **Approved this run:** [server#7369](https://github.com/music-assistant/server/pull/7369) (Raumfeld software version, head eb6e8be, landed). **Queued on request:** none.
-- **Feedback posted:** [server#7377](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5833364502) (no changes requested) and [models#464](https://github.com/music-assistant/models/pull/464) (no changes requested). Nothing new for server#7482: its one open critical (models pin until models#462 is released) was already raised and the bot already rechecked this head.
-- **Reporter replies / 7-day reminders:** none new (server#6912 and frontend#3004 replies are already recorded). **Schema collisions:** server#7482 (106) and server#7422 (106) still collide. No muted PRs.
-- **Failures / for a human:** none. Dropped from state (closed or merged): server#7466. The approve/merge requests in the poller (server#7446, #7469) are for PRs that are no longer open.
-- **Rejected second-opinion findings (not posted):** server#7369 GPT critical on `_forget_room` (a speaker swapped inside a connected room, minor); server#7377 GPT critical on a 401 during license renewal (playback continues on the cached key and retries, not a blocker); server#7482 GPT critical on Audiobookshelf not filling the timestamp (documented follow-up in the PR body); models#464 Sage problem on `PlayerProtocolInfo` vs `OutputProtocol` (the spec asks for this list).
+- **Reviewed this run (0):** nothing needed a new review. Since the last run, the only human activity on non-draft PRs was [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (author confirmed earlier test results, same head d027de5, no push; MarvinSchenkel's change request stays open and waits on a maintainer). Its entry is updated, the verdict is unchanged. Everything else on server#7377, server#7369 and models#464 was bot activity.
+- **Newly needs maintainer attention:** none. **SLA breaches 🔴:** see the earlier sections for PRs waiting longer than 7 days (no change this run).
+- **Approved this run:** none. **Queued on request:** none.
+- **Reporter replies / 7-day reminders:** none new (checked support#6739 for frontend#3004 and support#6832 for server#7124).
+- **Schema collisions:** unchanged (server#7482 and server#7422 at 106). No muted PRs.
+- **Failures / for a human:** none. New draft, not reviewed: [server#7487](https://github.com/music-assistant/server/pull/7487). Dropped from state (merged): server#7471. The approve/merge requests in the poller (server#7446, #7469) are for PRs that are no longer open.
 - Entries for PRs not mentioned here are unchanged and in the earlier run sections below.
 
 | Status | ready to merge | almost ready | not ready yet | auto approved |
