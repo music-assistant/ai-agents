@@ -50,7 +50,7 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
-- `@Bot-MArley approve` approves the current commit of your own PR once its review is clean, except for dependency changes and new providers; you merge it (server PRs into dev, repo admins only).
+- `@Bot-MArley approve` approves the current commit of your own PR and adds it to the merge queue once its review is clean, also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only).
 - `@Bot-MArley merge` approves the current commit and adds it to the merge queue once its review finds no critical issues (server PRs into dev that change one provider, that provider's codeowners only). XL PRs, dependency changes, new providers, changes to a manifest's codeowners, tier or support URL, and the Sonos, AirPlay, Spotify, Sendspin and Squeezelite providers still need a maintainer.
 - `@Bot-MArley help` shows this list.
 
@@ -383,8 +383,8 @@ def main():
                 # Bound to the head seen now; the hourly run approves only that commit
                 approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                 answer(bot_token, repo, number, comment, kind,
-                       f"Noted for {head[:7]}: I'll approve it once my review of this commit is clean, and you merge it. "
-                       "Dependency changes and new providers still need a maintainer's approval. "
+                       f"Noted for {head[:7]}: I'll approve it and add it to the merge queue once my review of this commit "
+                       "is clean. Dependency changes and new providers still need a maintainer's approval. "
                        "After a new push, ask again.")
             elif name == "merge":
                 files, provider, base_manifest = merge_target(repo, number, pr)
