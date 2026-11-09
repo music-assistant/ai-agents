@@ -1,5 +1,103 @@
 ## Run summary
 
+**Run:** 2026-11-09T14:45:03Z
+
+- **Reviewed this run (14):** [server#7469](https://github.com/music-assistant/server/pull/7469), [#7468](https://github.com/music-assistant/server/pull/7468), [#7467](https://github.com/music-assistant/server/pull/7467), [#7466](https://github.com/music-assistant/server/pull/7466), [#7404](https://github.com/music-assistant/server/pull/7404), [#7369](https://github.com/music-assistant/server/pull/7369), [#7293](https://github.com/music-assistant/server/pull/7293), [#7224](https://github.com/music-assistant/server/pull/7224), [#7377](https://github.com/music-assistant/server/pull/7377), [#7336](https://github.com/music-assistant/server/pull/7336), [frontend#3140](https://github.com/music-assistant/frontend/pull/3140), [#3139](https://github.com/music-assistant/frontend/pull/3139), [#3138](https://github.com/music-assistant/frontend/pull/3138), [#3137](https://github.com/music-assistant/frontend/pull/3137). Not reviewed (bot-only activity): server#7371.
+- **Newly needs maintainer attention:** server#7469, server#7468, server#7466, server#7404 (Marvin to re-review), server#7293 (Marvin to re-test), server#7224 (Marvin to confirm), server#7369, frontend#3139, frontend#3137. **Newly waiting for author:** server#7467 (real-device test asked), server#7377 (Marvin's 8-point simplification, author is on it), server#7336 (Marvin: filtering belongs in core), frontend#3140 and frontend#3138 (before/after screenshots).
+- **SLA 🔴:** unchanged from earlier runs: aioslimproto#558, aioslimproto#581, frontend#3004, frontend#3033, frontend#2710, server#6948, server#7076, server#7124, frontend#3035, frontend#3040, frontend#2809, frontend#3014; drafts server#6912 and server#7173 also pass 7 days.
+- **Approved this run:** [server#7469](https://github.com/music-assistant/server/pull/7469#pullrequestreview-5827632939) (Pandora comment removal; chrisuthe had asked for the merge). **Merge on request FAILED:** the `Queue merge` run for server#7469 ([run 42639272679](https://github.com/music-assistant/pr-triage/actions/runs/42639272679)) passed its own checks (request, requester, approval) but GitHub's `merge-async` answered `403 Resource not accessible by personal access token`. Not retried for this head. **A maintainer needs to queue server#7469**, and the token behind `queue-merge.yml` probably needs checking.
+- **Feedback posted:** reviews on server#7468, #7467, #7466, #7404, #7293, #7224, frontend#3140 (one requested change: screenshots), #3139, #3138 (one requested change: "before" screenshot). Reply asking for a real-device test on [server#7467](https://github.com/music-assistant/server/pull/7467) (Sendspin player provider; the author only used a client on the same host). server#7369 and server#7377 already had a bot review on their current head, nothing new posted.
+- **Reporter replies / 7-day reminders:** none new. **Schema collisions:** none (server#7404 sets music DB_SCHEMA_VERSION 73; no other open PR sets it). No muted PRs.
+- **Failures / for a human:** the 403 above. server#7336 conflicts with dev in 4 Deezer files. Dropped from state (no longer open): server#7464 (merged), server#6762 (closed).
+- **For a maintainer to decide (unproven, not posted):** server#7466 OHF-Sage says the lobby warm-up task is only cancelled after round one starts, so a game started during the warm-up could still run `clear()`/`REPLACE_NEXT` on the playing queue (not settled by reading); server#7293 GPT says the report reuses the SAPISIDHASH header built at init, which may expire on a long run (the provider already uses that header for every call, so not a PR-specific finding); server#7377 GPT says search results stay cached under the unchanged `PARSED_ITEM_CACHE_CHECKSUM`, so live stations may be missing from old cached searches until expiry (frontend#3138 and server#7468: Sage asks whether older stable servers lack `letter_index`; frontend CLAUDE.md says not to add older-server fallbacks, and `API_SCHEMA_VERSION` isn't bumped for frontend-only commands, so a maintainer decides about `MIN_SERVER_SCHEMA_VERSION`).
+- **Rejected second opinions:** frontend#3138 GPT critical (virtual scroll never renders the target row): Vuetify's list renders all rows at full height, the author's reply holds. server#7369 GPT critical (`_forget_room` keeps the cached version): real but cosmetic, confirmed only as minor. server#7293 GPT problem (announce failure sets `announced`): a failed fetch raises and retries; only the no-URL case is skipped, on purpose. Sage's AI-policy checkbox and PR-description-length points are minor.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7468](https://github.com/music-assistant/server/pull/7468) Jump to a letter in the libraries (L, `unresolved conversations`: one answered Copilot [CRITICAL] thread); [server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld: show each speaker's software version (M); [frontend#3139](https://github.com/music-assistant/frontend/pull/3139) Line up detail page lists on phones (S); [frontend#3137](https://github.com/music-assistant/frontend/pull/3137) Move the source picker into Filters (M); others as before | [server#7466](https://github.com/music-assistant/server/pull/7466) Fix first Music Quiz round stutter (L); [server#7404](https://github.com/music-assistant/server/pull/7404) Fix missing search_name indexes (M, `open maintainer point`: Marvin's change request on an older commit); [server#7293](https://github.com/music-assistant/server/pull/7293) Sync YouTube Music podcast progress (L, `open maintainer point`); [server#7224](https://github.com/music-assistant/server/pull/7224) DIDL flow-stream duration (M, `open maintainer point`) | - | [server#7469](https://github.com/music-assistant/server/pull/7469) Drop a stale comment in the Pandora error handler (S, `merge requested`, `needs a maintainer to queue`) |
+| waiting for author | - | [server#7467](https://github.com/music-assistant/server/pull/7467) Sendspin playback position (L, hardware test asked); [frontend#3140](https://github.com/music-assistant/frontend/pull/3140) Click-through for hidden sidebar labels (S, screenshots); [frontend#3138](https://github.com/music-assistant/frontend/pull/3138) Jump to a letter in the library (XL, "before" screenshot, merges after server#7468) | [server#7377](https://github.com/music-assistant/server/pull/7377) Live Apple Music radio (XL, `open maintainer point`); [server#7336](https://github.com/music-assistant/server/pull/7336) Deezer explicit filter (XL, `merge conflict`, `open maintainer point`) | - |
+
+Entries for PRs not listed above are unchanged and in the earlier run sections below. Per-PR notes for this run:
+
+<details><summary>server#7469 Pandora stale comment (S, approved, queue failed)</summary>
+
+Removes one stale comment in `handle_pandora_error`; no behavior change. Both second opinions came back clean, CI green. [Approved](https://github.com/music-assistant/server/pull/7469#pullrequestreview-5827632939) on 6b02a1f; merge was requested by chrisuthe, queue run failed with 403 (see run summary).
+</details>
+
+<details><summary>server#7468 letter_index command (L, ready to merge)</summary>
+
+New `music/{artists|albums|tracks}/letter_index` returning each letter's offset, sharing filter helpers with the listing. No schema bump needed. Must merge with frontend#3138. Open Copilot [CRITICAL] thread was answered and verified (not a bug); a maintainer should resolve it so the critical gate does not re-draft the PR. Sage minor: `base.py:2818`. Posted: [review](https://github.com/music-assistant/server/pull/7468#pullrequestreview-5827633816).
+</details>
+
+<details><summary>server#7467 Sendspin position (L, almost ready)</summary>
+
+Re-publishes the position when the first audio is heard. Minor only: multi-paragraph docstrings on private helpers (`player.py:2747`), provider reaching into the parent player's state (`player.py:1925`, Sage rates it a problem, rejected as design preference), three closure flags in `playback.py`. Hardware test asked (the author measured with a software client). Posted: [review](https://github.com/music-assistant/server/pull/7467#pullrequestreview-5827633201) and a reply.
+
+Ready-to-post minor comment:
+
+```
+The three new closure flags in `_run_playback` (first_heard_scheduled, first_heard_reported, report_when_heard) are hard to follow together. Having the timer callback reschedule itself when it fires early might remove one of them.
+```
+</details>
+
+<details><summary>server#7466 Music Quiz first round (L, almost ready)</summary>
+
+Copilot's busy-venue and autoplay-seed points are fixed; the lock re-check and lobby-buffer-release points were declined as intentional (maintainer call). Sage's "warm-up task not cancelled before round one starts" is unproven (see summary). Minor: change-history comments at `__init__.py:1527` and `test_plugin.py:6141`. Posted: [review](https://github.com/music-assistant/server/pull/7466#pullrequestreview-5827634115). Backport: no.
+</details>
+
+<details><summary>server#7404 search_name index (M, almost ready)</summary>
+
+Schema 73 and the `<=72` migration dropping `{table}_name_nocase_idx` are in, idempotent and non-raising. Waiting on MarvinSchenkel to re-review (his change request is on 18f64e0). Sets music DB_SCHEMA_VERSION 73. Minors: the older `sort_name_nocase_idx` is also never dropped, a history-style comment in `database.py:630`. Posted: [review](https://github.com/music-assistant/server/pull/7404#pullrequestreview-5827634647).
+</details>
+
+<details><summary>server#7369 Raumfeld software version (M, ready to merge)</summary>
+
+Earlier test-placement problem is fixed. Hardware tested on six rooms. Minors: failed reads are not retried until reconnect (`provider.py:1054`), version read awaited before room registration (`provider.py:612`), `_forget_room` does not clear the version caches (`provider.py:1009`). Needs a Team approval. Existing [bot review](https://github.com/music-assistant/server/pull/7369) on this head.
+</details>
+
+<details><summary>server#7293 YouTube Music podcast progress (L, almost ready)</summary>
+
+All earlier points fixed; waiting for MarvinSchenkel's re-test (change request on an older commit). Minor: errors from the background report task end up as error-level logs (`__init__.py:137`). Posted: [review](https://github.com/music-assistant/server/pull/7293#pullrequestreview-5827635929).
+</details>
+
+<details><summary>server#7224 DIDL flow duration (M, almost ready)</summary>
+
+Fix now lives in `create_didl_metadata` as Marvin asked; the author said done but Marvin has not confirmed. OzGav's LGTM-with-caveat comment came after this head; the wider non-DIDL `stream_duration` problem (e.g. Samsung WAM) is for a follow-up. Posted: [review](https://github.com/music-assistant/server/pull/7224#pullrequestreview-5827636689).
+</details>
+
+<details><summary>server#7377 Apple Music live radio (XL, not ready yet)</summary>
+
+Unchanged head; MarvinSchenkel's 8-point simplification request is open and the author answered "on it". Every earlier bot point stays fixed. Usage policy OK. Unproven: stale search cache (see summary). Sage: own HLS/ID3 parsers duplicate helpers (already raised by Marvin).
+</details>
+
+<details><summary>server#7336 Deezer explicit filter (XL, not ready yet)</summary>
+
+Unchanged head, conflicts with dev (`provider.py`, `streaming.py`, `strings.json`, `translations/en.json`). MarvinSchenkel agreed with jdaberkow: the provider should only set `metadata.explicit`, filtering moves to core as an admin-only user-profile setting. Waiting on the author to rework.
+</details>
+
+<details><summary>frontend#3140 sidebar label clicks (S, almost ready)</summary>
+
+Correct one-line fix; edit-mode renaming is safe. One requested change posted: before/after screenshots or a clip. Posted: [review](https://github.com/music-assistant/frontend/pull/3140#pullrequestreview-5827636850).
+</details>
+
+<details><summary>frontend#3139 detail list margins on phones (S, ready to merge)</summary>
+
+One-line Tailwind change, screenshots present, no findings. Posted: [review](https://github.com/music-assistant/frontend/pull/3139#pullrequestreview-5827637750).
+</details>
+
+<details><summary>frontend#3138 library letter bar (XL, almost ready)</summary>
+
+Depends on server#7468. One requested change posted: the "before" screenshot. Minors: unavailable letters jump to the next populated letter (not the nearest as the description says, `useLetterIndex.ts:88`); the bar flickers on reload because entries are cleared before fetching (`useLetterIndex.ts:54`); mixed comment block in `AlphabetIndexBar.vue:58`. Posted: [review](https://github.com/music-assistant/frontend/pull/3138#pullrequestreview-5827639187).
+</details>
+
+<details><summary>frontend#3137 source picker in Filters (M, ready to merge)</summary>
+
+No new findings; the responder's review on this head stands. Unposted minor: no test that re-picking the current `genres_shown` value skips `setHideEmpty`.
+</details>
+
+## Previous run (13:45 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T13:45:47Z
 
 - **Reviewed this run:** [server#7464](https://github.com/music-assistant/server/pull/7464) (new, L, Raumfeld tests only, ready to merge), [frontend#3136](https://github.com/music-assistant/frontend/pull/3136) (new, M, ready to merge), [models#459](https://github.com/music-assistant/models/pull/459) (new head, code is fine, but MarvinSchenkel's change request on the previous commit is still outstanding), [server#7369](https://github.com/music-assistant/server/pull/7369) (out of draft, M, almost ready: one problem posted). Comment-only updates: [server#7224](https://github.com/music-assistant/server/pull/7224) (MarvinSchenkel asked to move the fix into `create_didl_metadata`, now waiting for author), [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) (MarvinSchenkel asks if the UART mapping is still needed, waiting for author), [server#7223](https://github.com/music-assistant/server/pull/7223) (responder reviewed it on request; ready to merge, depends on frontend#3051 landing together).
