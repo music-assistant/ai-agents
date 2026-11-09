@@ -1,5 +1,41 @@
 ## Run summary
 
+**Run:** 2026-11-09T11:45:07Z
+
+- **Reviewed this run:** [server#7434](https://github.com/music-assistant/server/pull/7434) (new head, left draft; M, ready to merge: frontend pin moves from PyPI to the GitHub release wheel by sha256, GPT and Sage found nothing, CI green) and [frontend#3127](https://github.com/music-assistant/frontend/pull/3127) (M, almost ready only because it must merge after server#7434 and its stable backport). [server#7404](https://github.com/music-assistant/server/pull/7404): MarvinSchenkel requested changes (bump `DB_SCHEMA_VERSION` to 73, add a `prev_version <= 72` migration dropping the redundant old index), so it moves from ready to merge to almost ready, waiting for author.
+- **Newly needs maintainer attention:** server#7434 and frontend#3127 (both by marcelveldt, since 11:36Z). No 🔴/🟡 SLA changes.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7434](https://github.com/music-assistant/server/pull/7434#pullrequestreview-5825405752) and [frontend#3127](https://github.com/music-assistant/frontend/pull/3127#pullrequestreview-5825405509), both with no requested changes.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none. No muted PRs.
+- **Failures / for a human:** none. Dropped from state because they are no longer open: server#7312, server#7390, frontend#3116, frontend#3120. Draft server#7461 (review requested via the responder) is not reviewed by this run.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7434](https://github.com/music-assistant/server/pull/7434) Install the frontend from its GitHub release instead of PyPI (M) | [frontend#3127](https://github.com/music-assistant/frontend/pull/3127) Stop publishing the frontend to PyPI (M) | - | - |
+| waiting for author | - | [server#7404](https://github.com/music-assistant/server/pull/7404) Fix missing search_name indexes on upgraded libraries (M, spec n/a) | - | - |
+
+<details><summary>server#7434 (M, ready to merge, needs maintainer attention)</summary>
+
+Human reviews: none; the maintainer's decline of a Copilot point is settled. Minor, not posted: `scripts/gen_requirements_all.py:13` and `:111` `PACKAGE_REGEX` needs `==`, so the URL pin prints a "without exact version" warning on every pre-commit run (output is still correct). A maintainer should confirm the `backport-to-stable` label is intended, since the cherry-pick conflicts on both pin lines and needs a hand-made backport. GPT and Sage: ok, no findings. No schema change.
+
+</details>
+
+<details><summary>frontend#3127 (M, almost ready, needs maintainer attention)</summary>
+
+Only workflow changes (PyPI publish step and `PYPI_TOKEN` removed, backport workflow reads both pin forms). No security or breakage issues found. Hold the merge until server#7434 and its stable backport land (already raised by Copilot). Minor: the PR template box "CI / workflow change" fits better than "Maintenance". GPT and Sage: ok, no findings.
+
+</details>
+
+<details><summary>server#7404: update (almost ready, waiting for author)</summary>
+
+MarvinSchenkel's CHANGES_REQUESTED at 10:50Z on head 18f64e0 is an open point waiting on the author. Earlier posted review is unchanged.
+
+</details>
+
+## Previous run (10:44 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T10:44:53Z
 
 - **Reviewed this run:** [frontend#3116](https://github.com/music-assistant/frontend/pull/3116) (OzGav; new head `a3317fe` is only a merge of main, the PR's own diff is identical to the reviewed `09daf2e`, CI green; verdict stays ready to merge, no new post since nothing changed). [server#7404](https://github.com/music-assistant/server/pull/7404) only had a metadata update (head unchanged, no new comments or reviews); nothing to redo.
