@@ -5,35 +5,35 @@
   "findings": [
     {
       "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 92,
+      "explanation": "`parse_master_playlist` and `parse_media_playlist` are new, hand-written HLS master and media playlist parsers. The project already has HLS and playlist helpers in `helpers/playlists.py` (`parse_m3u` / `get_hls_substream`). Use those helpers, or extend them for the KEY and MAP tags, rather than keeping a second parser inside this provider.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing per provider; check `helpers/` for reusable utilities before writing new ones.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2339#discussion_r2559083548"
+    },
+    {
+      "severity": "problem",
       "file": "music_assistant/providers/apple_music/helpers/live_monitor.py",
       "line": 44,
-      "explanation": "The PR adds a separate monitoring layer for diagnostics: a session dataclass with about 20 counters, a 100-event ring buffer, heartbeat logs, and slow-consumer and slow-segment warnings. All of it is threaded through the segment loop, which pushes `_stream_segments` past the statement limit (`# noqa: PLR0915`). Plain debug logging plus a few counters would cover the diagnostics with much less code to maintain.",
+      "explanation": "The PR adds a separate diagnostics subsystem for this one feature: per-session counters, a ring buffer of events, heartbeats, and slow-consumer and slow-fetch tracking spread through the segment loop. This adds a lot of maintenance surface for a provider feature. Regular logging plus a much smaller diagnostics entry would cover the need.",
       "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
       "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 364,
+      "explanation": "`_stream_segments` turns off the statement-count limit with `# noqa: PLR0915` instead of splitting the loop into smaller steps such as fetching the playlist, sending a segment, and housekeeping. The suppression hides that the function is too large to follow easily.",
+      "principle": "Keep function complexity bounded: cyclomatic complexity of 25 or less, plus caps on arguments, branches, returns and statements.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/pyproject.toml"
     },
     {
       "severity": "problem",
       "file": "pr.md",
       "line": null,
-      "explanation": "The description is a long essay. It adds sections that are not in the PR template ('One difference to the song path', 'What it does', 'Testing', 'Known limits') and long speculative notes on Sonos behaviour, where a few sentences on what changed would do.",
-      "principle": "Keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "explanation": "The description is long and adds sections the PR template doesn't have: \"One difference to the song path\", \"What it does\", \"Testing\" and \"Known limits\". It also speculates about causes it couldn't confirm. Cut it down to a few sentences on what changed, using the template as-is.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
       "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
-    },
-    {
-      "severity": "minor",
-      "file": "music_assistant/providers/apple_music/live_radio.py",
-      "line": 55,
-      "explanation": "`_CDN_HEADERS` copies the browser user-agent, origin and referer that `streaming.py`'s `decryption_headers` already defines. The provider now keeps two copies of the web-player identity, and they can drift apart.",
-      "principle": "Prefer reusing existing helpers and extracting duplicated logic over reimplementing the same thing.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
-    },
-    {
-      "severity": "minor",
-      "file": "music_assistant/providers/apple_music/live_radio.py",
-      "line": 540,
-      "explanation": "The private method `_update_stream_metadata` has a multi-line docstring with a parameter list. It is also followed by a three-line comment explaining restart timing internals.",
-      "principle": "Write caller-facing docstrings and comment only complex blocks; private-method docstrings stay to one line without parameter lists.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
     }
   ]
 }
