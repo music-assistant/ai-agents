@@ -1,5 +1,81 @@
 ## Run summary
 
+**Run:** 2026-11-09T21:45:07Z
+
+- **Reviewed this run (5):** [server#7482](https://github.com/music-assistant/server/pull/7482) (new head 0406099), [server#7377](https://github.com/music-assistant/server/pull/7377) (new head 5e8bce9), [server#7369](https://github.com/music-assistant/server/pull/7369) (new head eb6e8be), [models#464](https://github.com/music-assistant/models/pull/464) (new), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (human points only, head unchanged). Draft [server#7486](https://github.com/music-assistant/server/pull/7486) not reviewed.
+- **Newly needs maintainer attention:** [models#464](https://github.com/music-assistant/models/pull/464) (ready to merge, no human review yet); [server#7377](https://github.com/music-assistant/server/pull/7377) (almost ready: the author says MarvinSchenkel's simplification points are done, Marvin hasn't confirmed); [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (the author replied to Marvin's change request, since 2026-11-09 18:13Z). No 🔴 SLA breach new this run; older entries are unchanged below.
+- **Approved this run:** [server#7369](https://github.com/music-assistant/server/pull/7369) (Raumfeld software version, head eb6e8be, landed). **Queued on request:** none.
+- **Feedback posted:** [server#7377](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5833364502) (no changes requested) and [models#464](https://github.com/music-assistant/models/pull/464) (no changes requested). Nothing new for server#7482: its one open critical (models pin until models#462 is released) was already raised and the bot already rechecked this head.
+- **Reporter replies / 7-day reminders:** none new (server#6912 and frontend#3004 replies are already recorded). **Schema collisions:** server#7482 (106) and server#7422 (106) still collide. No muted PRs.
+- **Failures / for a human:** none. Dropped from state (closed or merged): server#7466. The approve/merge requests in the poller (server#7446, #7469) are for PRs that are no longer open.
+- **Rejected second-opinion findings (not posted):** server#7369 GPT critical on `_forget_room` (a speaker swapped inside a connected room, minor); server#7377 GPT critical on a 401 during license renewal (playback continues on the cached key and retries, not a blocker); server#7482 GPT critical on Audiobookshelf not filling the timestamp (documented follow-up in the PR body); models#464 Sage problem on `PlayerProtocolInfo` vs `OutputProtocol` (the spec asks for this list).
+- Entries for PRs not mentioned here are unchanged and in the earlier run sections below.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [models#464](https://github.com/music-assistant/models/pull/464) Add the player split fields (M) | [server#7377](https://github.com/music-assistant/server/pull/7377) Play the live Apple Music radio stations (XL, `open maintainer point`: Marvin hasn't confirmed) | [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) elapsed_offset for seeks (M, `open maintainer point`) | [server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld software version (S, approved by Bot-MArley on eb6e8be; MarvinSchenkel approved 03e3573) |
+| waiting for author | - | [server#7482](https://github.com/music-assistant/server/pull/7482) Resume progress rule (L, CI red until models#462 is released, `schema collision with #7422`) | - | - |
+
+### Per PR (this run)
+
+<details><summary>[server#7377](https://github.com/music-assistant/server/pull/7377) Play the live Apple Music radio stations (XL, almost ready, needs maintainer attention)</summary>
+
+Large simplification on head 5e8bce9, no critical or problem findings, usage policy passes (URLs and keys not serialized, in-memory decryption, throttled, readrate kept). Clean merge, CI green, schema unchanged.
+
+**Human reviews:** MarvinSchenkel (comment): simplification request, open, waiting on the maintainer (author replied 21:43 that it is done and kept the renewal; [comment](https://github.com/music-assistant/server/pull/7377#issuecomment-6740309648)). 0 addressed.
+
+Feedback: [review](https://github.com/music-assistant/server/pull/7377#pullrequestreview-5833364502).
+
+Second opinions: GPT critical (401 swallowed in `_renew_license`, `live_radio.py:342`) rejected: playback continues on the cached key and renewal retries. GPT/Sage minor docstring finding confirmed as minor. Sage's mismatch between PR description and code (description claims `-decryption_key` can't be used) is a description fix only.
+
+Minor, not posted (ready to post):
+```
+[minor] live_radio.py:53 `_CDN_HEADERS` repeats the user agent, origin and referer of `streaming.py` `decryption_headers`; share one constant. Private methods `_get_license` / `_update_stream_metadata` have multi-line docstrings with param lists; keep them to one line. `streaming.py:132` `decryption_headers` was made public but nothing outside uses it.
+```
+</details>
+
+<details><summary>[server#7482](https://github.com/music-assistant/server/pull/7482) Pick between provider and own resume progress by one rule everywhere (L, almost ready, waiting for author)</summary>
+
+Head 0406099 fixes the library-sync point from last run. Left: CI is red only because the models pin lacks `resume_position_timestamp` until models#462 is released (already raised, see the [recheck](https://github.com/music-assistant/server/pull/7482#issuecomment-6752093862)); marcelveldt should confirm lists no longer force the local playlog (#6932). API_SCHEMA_VERSION 105 to 106 (dev 105), collides with server#7422. Blast radius checked: callers of `get_resume_position`, `_sync_details_query_parts` and `AudiobookSyncDetails` are all updated.
+
+**Human reviews:** only fmunkes (author) replies; no Team review. Open: marcelveldt's confirmation on #6932 behaviour.
+
+Second opinions: GPT critical (Audiobookshelf parsers don't fill the timestamp) rejected: documented follow-up. Sage problem (user lookup per book in sync) kept as minor. Minor: the tolerance check is duplicated in `base.py` and `audiobooks.py`.
+</details>
+
+<details><summary>[server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld: show each speaker's software version (S, ready to merge, auto approved, needs maintainer attention)</summary>
+
+Only a dev merge and a 3-line test fixture change since MarvinSchenkel's approval at 03e3573. No critical or problem findings, CI green, author tested on a six-room Raumfeld system. Approved by Bot-MArley on eb6e8be; a maintainer merges.
+
+**Human reviews:** MarvinSchenkel approved 03e3573 (older than head, only dev merges since). No open points.
+
+Second opinions: GPT critical on `_forget_room` (`provider.py` ~1009) rejected; kept as minor, ready to post:
+```
+[minor] _forget_room does not drop the room's cached software version or its _versions_read entry, so a replaced speaker shows the old version until the next reconnect.
+```
+</details>
+
+<details><summary>[models#464](https://github.com/music-assistant/models/pull/464) Add the player split fields: legacy ids, protocols (M, ready to merge, needs maintainer attention)</summary>
+
+Additive fields with defaults, tests added, no existing test edited. Spec check against [backlog#412](https://github.com/music-assistant/backlog/issues/412) and its plan doc: `legacy_ids`, `last_seen`/`unavailable_since`, `protocols` with the four roles and the zone identifier all met (`player.py:51-65`, `500-512`, `enums.py:527,537`); `output_protocols` and `PlayerType.PROTOCOL` unchanged; server-side items not applicable to this PR. Nothing beyond the spec except `protocol_id` and the `UNKNOWN` fallback. Server and client pin models 1.1.236 and build `PlayerState` with keyword args, so they are unaffected.
+
+**Human reviews:** none. Feedback: [review](https://github.com/music-assistant/models/pull/464) (no changes requested).
+
+Minor, not posted:
+```
+[minor] player.py:500 typo "id's" -> "ids". enums.py:527 the IdentifierType docstring says members are ordered by reliability; ZONE tells zones apart rather than ranking identity, a short note would help.
+```
+</details>
+
+<details><summary>[aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) elapsed_offset and set_pending_position (M, not ready yet, needs maintainer attention)</summary>
+
+Head unchanged (d027de57). MarvinSchenkel's change request (drop `set_pending_position`, read the offset from `buffering_media`) is open. The author replied at 18:13Z (edited 21:47Z): tried it, still sees wrong positions in the ~20 ms before `play_url`, will rework. No push yet; the maintainer hasn't answered. Hardware confirmed (JiveLite / piCorePlayer). 2 behind main.
+
+**Human reviews:** MarvinSchenkel CHANGES_REQUESTED on d027de57, waiting on the maintainer to answer the author.
+</details>
+
+## Previous run (20:45 UTC, Nov 9)
+
 **Run:** 2026-11-09T20:45:21Z
 
 - **Reviewed this run (1):** [server#7482](https://github.com/music-assistant/server/pull/7482) (new head 0a47da4: `continue` fix and API_SCHEMA_VERSION 106 done; now almost ready, waiting for author). Everything else had only bot activity or no change; [frontend#3141](https://github.com/music-assistant/frontend/pull/3141)'s new comment from fmunkes (layout suggestion) was already recorded last run. Drafts server#7474 and server#7477 not reviewed. No `review incomplete`, `no GPT review`, `no Sage review` or failed-post entries due.
