@@ -1,5 +1,18 @@
 ## Run summary
 
+**Run:** 2026-11-09T08:44:32Z
+
+- **Reviewed this run:** [server#7407](https://github.com/music-assistant/server/pull/7407) (head unchanged; kieranhogg, not a maintainer, asked whether the live-delay offset could be exposed for metadata sync. Hedged, open, waits on the author; verdict stays ready to merge). [server#7324](https://github.com/music-assistant/server/pull/7324) (dependabot rebase, new head `98f50a1`; major bump, still not ready: CI base image needs PyAV 19.0.2, already raised in the earlier review). [client#343](https://github.com/music-assistant/client/pull/343) and [client#344](https://github.com/music-assistant/client/pull/344) (new dependabot dev-dependency bumps).
+- **Newly needs maintainer attention:** none. No new 🔴 SLA breach from this run's changes.
+- **Auto-approved this run:** [client#343](https://github.com/music-assistant/client/pull/343) (ruff 0.17.3 to 0.17.4) and [client#344](https://github.com/music-assistant/client/pull/344) (pytest-asyncio 1.4.1.post1): patch bumps, no breaking changes, CI green, GPT and Sage ok. Both approved and direct merge requested; both merged.
+- **Feedback posted this run:** approvals on client#343 and client#344 only.
+- **Reporter replies / 7-day reminders:** none new (replies on support#6614, #6845, #6828, #6709, #6739 are old and already tracked).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. No muted PRs. server#7443 and server#7456 are no longer open and are dropped from the state.
+
+## Previous run (07:45 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T07:45:18Z
 
 - **Reviewed this run:** only [server#7373](https://github.com/music-assistant/server/pull/7373) had new human activity (OzGav's comment at 07:26 UTC asking the author to answer and resolve each conversation and fix the conflict). Head unchanged, so only the human-review step and verdict were redone. [server#7459](https://github.com/music-assistant/server/pull/7459), [frontend#3132](https://github.com/music-assistant/frontend/pull/3132) and [models#459](https://github.com/music-assistant/models/pull/459) were touched only by Bot-MArley's own reviews, which don't count. No PR has a failed, incomplete or missing second opinion to retry.
