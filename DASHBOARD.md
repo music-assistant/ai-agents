@@ -1,5 +1,17 @@
 ## Run summary
 
+**Run:** 2026-11-09T20:45:21Z
+
+- **Reviewed this run (1):** [server#7482](https://github.com/music-assistant/server/pull/7482) (new head 0a47da4: `continue` fix and API_SCHEMA_VERSION 106 done; now almost ready, waiting for author). Everything else had only bot activity or no change; [frontend#3141](https://github.com/music-assistant/frontend/pull/3141)'s new comment from fmunkes (layout suggestion) was already recorded last run. Drafts server#7474 and server#7477 not reviewed. No `review incomplete`, `no GPT review`, `no Sage review` or failed-post entries due.
+- **Feedback posted:** one follow-up on [server#7482](https://github.com/music-assistant/server/pull/7482#pullrequestreview-5832611647) (library sync gate skips users behind another user's progress, `music_provider.py:1730`). Posted with `allow_repeat` because the responder already has a review on this head and the second-opinion result arrived after it.
+- **Approved / queued:** none. **Reporter replies / 7-day reminders:** none new. **Schema collisions:** server#7482 (106) and server#7422 (106) still collide. No muted PRs.
+- **Failures / for a human:** none. Dropped from state (closed or merged): server#7478.
+- Earlier run summaries below remain for the other PRs.
+
+## Previous run (19:45 UTC, Nov 9)
+
+### Run summary
+
 **Run:** 2026-11-09T19:45:10Z
 
 - **Reviewed this run (14):** [frontend#3141](https://github.com/music-assistant/frontend/pull/3141), [models#462](https://github.com/music-assistant/models/pull/462), [aiosonos#199](https://github.com/music-assistant/aiosonos/pull/199), [server#7483](https://github.com/music-assistant/server/pull/7483), [server#7482](https://github.com/music-assistant/server/pull/7482), [server#7480](https://github.com/music-assistant/server/pull/7480), [server#7479](https://github.com/music-assistant/server/pull/7479), [server#7478](https://github.com/music-assistant/server/pull/7478), [server#7477](https://github.com/music-assistant/server/pull/7477), [server#7476](https://github.com/music-assistant/server/pull/7476), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015), [server#7422](https://github.com/music-assistant/server/pull/7422), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596), [frontend#3103](https://github.com/music-assistant/frontend/pull/3103). Other PRs only had bot activity or no change.
@@ -18,7 +30,7 @@
 | Status | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
 | needs maintainer attention | [models#462](https://github.com/music-assistant/models/pull/462) Add an optional timestamp to the resume position of audioboo (S); [server#7480](https://github.com/music-assistant/server/pull/7480) Bump peter-evans/create-pull-request from 8.1.1 to 8.1.2 (S); [server#7479](https://github.com/music-assistant/server/pull/7479) Bump docker/login-action from 4.7.0 to 4.8.0 (S); [server#7478](https://github.com/music-assistant/server/pull/7478) Keep queue state and log unload errors when the server stops (M); [server#7476](https://github.com/music-assistant/server/pull/7476) Squeezelite: give the visualization setting a plain string d (S); [frontend#3103](https://github.com/music-assistant/frontend/pull/3103) Let the server refuse stale playlist edits and drop the clie (XL) | [frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters in the player, queue and detail page (L); [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) Add artist shelf counts and release-date sorting (L, behind main) | [server#7483](https://github.com/music-assistant/server/pull/7483) Add resume timestamps to Audiobookshelf, gPodder and recomme (M, stacked, CI red) | [aiosonos#199](https://github.com/music-assistant/aiosonos/pull/199) Bump ruff from 0.17.3 to 0.17.4 (S) |
-| waiting for author | - | - | [server#7482](https://github.com/music-assistant/server/pull/7482) Pick between provider and own resume progress by one rule ev (L, CI red); [server#7477](https://github.com/music-assistant/server/pull/7477) Accept whole numbers for float API arguments (S, critical); [server#7422](https://github.com/music-assistant/server/pull/7422) Default artist playback to top tracks with a library fallbac (M, behind dev); [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) Add elapsed_offset and set_pending_position so a host can re (M, behind main) | - |
+| waiting for author | - | [server#7482](https://github.com/music-assistant/server/pull/7482) Pick between provider and own resume progress by one rule ev (L, CI red, `schema collision with #7422`) | [server#7477](https://github.com/music-assistant/server/pull/7477) Accept whole numbers for float API arguments (S, critical); [server#7422](https://github.com/music-assistant/server/pull/7422) Default artist playback to top tracks with a library fallbac (M, behind dev); [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) Add elapsed_offset and set_pending_position so a host can re (M, behind main) | - |
 
 Entries for PRs not listed above are unchanged and in the earlier run sections below.
 
@@ -56,11 +68,15 @@ Posted: review 5831764151.
 
 </details>
 
-<details><summary>[server#7482](https://github.com/music-assistant/server/pull/7482) Pick between provider and own resume progress by one rule everywhere (L, not ready yet, waiting for author)</summary>
+<details><summary>[server#7482](https://github.com/music-assistant/server/pull/7482) Pick between provider and own resume progress by one rule everywhere (L, almost ready, waiting for author, CI red, `schema collision with #7422`)</summary>
 
-ResumePoint/select_resume_point rule used everywhere. Problems: `return` should be `continue` in _set_playlog user loop, API_SCHEMA_VERSION not bumped to 106, models pin lacks the new field (CI red). marcelveldt should confirm lists no longer force the local playlog (#6932).
+New head 0a47da4 fixes two of the three earlier problems (`return` to `continue` in `_set_playlog`, API_SCHEMA_VERSION 106). Still open: (1) the library sync only calls `update_item_in_library` when `resume_point_changed` says the provider beats the single latest playlog row, so users behind another user's progress never get the provider's (`music_provider.py:1730`); (2) the models pin lacks `resume_position_timestamp`, so CI is red until models#462 is released and the pin bumped. marcelveldt should still confirm lists no longer force the local playlog (#6932).
 
-Posted: review 5831769585.
+**Human reviews:** fmunkes (author) replied to my thread, fixed in 0a47da4; no open points from maintainers. 1 addressed point.
+
+Posted: [review 5831769585](https://github.com/music-assistant/server/pull/7482) on 2ca6c52; follow-up [review 5832611647](https://github.com/music-assistant/server/pull/7482#pullrequestreview-5832611647) on 0a47da4. Responder: replied in the `continue` thread.
+
+For the team only: Claude: confirmed the `continue` fix, schema bump and new test; found the sync gate problem (`music_provider.py:1730`, the latest-row join in `audiobooks.py` `_sync_details_query_parts`). GPT: critical on the same gate, confirmed but rated problem (progress of other users is not updated, nothing is lost). Sage: the same gate as a problem (confirmed, same point) and the models pin (confirmed, already raised in the earlier review).
 
 </details>
 
