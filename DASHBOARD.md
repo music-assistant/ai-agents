@@ -1,5 +1,30 @@
 ## Run summary
 
+**Run:** 2026-11-09T03:44:44Z
+
+- **Reviewed this run:** [server#6944](https://github.com/music-assistant/server/pull/6944) (head `e4c4dcd` unchanged; only a new comment from lawrence-jeff, so just the human-review step and verdict were redone). server#7453 only changed through the bot's own review at 02:47, nothing redone. New drafts server#7451 and #7452 (marcelveldt) were added to the state and not reviewed.
+- **Newly needs maintainer attention:** none new. server#6944 is still almost ready with MarvinSchenkel's change request waiting for a re-review of `e4c4dcd`; lawrence-jeff (not on the Team) offered to test on several devices and asked how mute is handled. No new 🔴 SLA breach.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (no new head).
+- **Reporter replies / 7-day reminders:** none new. For a maintainer to judge: draft server#7451 links support#6614, whose last non-bot comments (2026-10-03) predate the PR and its author never commented there, so it was not flagged.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. No muted PRs.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [server#6944](https://github.com/music-assistant/server/pull/6944) Keep the last Squeezelite volume when its cache entry expires (M, `open maintainer point`) | - | - |
+
+<details><summary>server#6944: update (almost ready, needs maintainer attention)</summary>
+
+Human reviews, added this run: [lawrence-jeff](https://github.com/music-assistant/server/pull/6944#issuecomment-6731443035) (not a Team member) offers to test on a pile of devices and asks how this handles mute (stream teardown that doesn't recover on unmute; their fork maps mute to volume 0). The author hasn't replied, so it is open input to weigh; it doesn't change the verdict. Everything else in the entry below stands, including Marvin's open change request and the author's real-hardware confirmation.
+
+</details>
+
+## Previous run (02:45 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T02:45:28Z
 
 - **Reviewed this run:** [server#7453](https://github.com/music-assistant/server/pull/7453) (new, the automated stable backport of server#7358). server#6944 only changed through the bot's own review at 01:47 UTC, so nothing was redone. server#7358, #7441, #7442, #7446, #7448, #7449, #7450 and aioslimproto#597/#598 are no longer open and were dropped from the state.
