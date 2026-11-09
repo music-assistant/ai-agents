@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "aec0481a40c1220b263b64f63453d3ea5ca54b4e",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/protocol_linking.py",
+      "line": 2269,
+      "explanation": "The earlier active_output_protocol == \"native\" branch still returns the player without checking own_available, bypassing this guard when the native transport drops during a session. Guard that branch too; otherwise announcements and other audio-path commands can still target the disconnected transport."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/models/player.py",
+      "line": 559,
+      "explanation": "Aggregated availability now permits commands while the native transport is disconnected, but volume_control, mute_control, and _get_protocol_player_for_feature still prefer native capabilities unconditionally. For an idle disconnected Snapcast parent with a live Chromecast output, volume and mute commands therefore reach the dead snapclient instead of the usable output; native control selection must also check own_available."
+    }
+  ]
+}
