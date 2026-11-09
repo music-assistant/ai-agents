@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "be597e215f31403c99b9112b79f97cd4159e6a68",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_models/statistics.py",
+      "line": 13,
+      "explanation": "`PlayHistoryItem` is a new model class that subclasses `ItemMapping`, so every client now has to handle another model type in this API contract. The PR doesn't say why the existing history/`ItemMapping` payload couldn't get optional fields instead.",
+      "principle": "Prefer extending an existing model with an optional flag/field over introducing a new media type or parallel model class; clients gate new behavior on the server's schema version.",
+      "citation_url": "https://github.com/music-assistant/models/pull/192#discussion_r3004677780"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant_models/statistics.py",
+      "line": 16,
+      "explanation": "The new fields `event_id`, `played_at` and `artists` have no compact inline `#` comments. Units and meaning are described only in the class docstring, which differs from the rest of the repo.",
+      "principle": "Prefer compact inline `#` comments above each field and short one-line docstrings, matching repo style.",
+      "citation_url": "https://github.com/music-assistant/models/pull/231#discussion_r3288001639"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/test_statistics.py",
+      "line": 8,
+      "explanation": "The new round-trip test never fills in `artists`, so the play-time artist credits named in the PR description are never serialized or checked.",
+      "principle": "Add tests only for behavior this change introduces, covering its edge cases (\"missing tests\" counts as a should-fix item on the review severity scale).",
+      "citation_url": "https://github.com/music-assistant/models/pull/169#discussion_r2837772723"
+    }
+  ]
+}
