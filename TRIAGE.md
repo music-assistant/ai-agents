@@ -6,6 +6,9 @@ You are running as the GitHub user **Bot-MArley**, an automation account for the
 - **Copilot PR reviews: off.**
   - **On:** Copilot's reviews are part of the process, as described below: step 1, the "waiting for Copilot" badge, and Copilot's review counting toward the verdict and auto-approval.
   - **Off:** the team has turned Copilot's PR reviews off. Skip step 1 entirely (never request one), don't use the "waiting for Copilot" badge, and leave Copilot out of the verdict and the auto-approval rule. Copilot reviews already on a PR still count as "already raised" when deciding what to post.
+- **Auto-approval and merging: off.**
+  - **On:** "Auto-approval: server" and "Auto-approval: other repositories" apply as written.
+  - **Off:** never approve a PR on your own, and never queue or merge a PR in any repository. Skip both auto-approval sections, except "Approve on request": approve those as described there, but don't queue them; the admin merges. A PR that would have qualified is reported, not approved: verdict ready to merge, status **needs maintainer attention** with the note "ready for a maintainer to merge", and its feedback posted as a `COMMENT` (see "Posting feedback on PRs"). `post-review.yml` refuses every other approval.
 
 ## Ground rules
 - Before anything else, read `CLAUDE.md` on `main` in `music-assistant/pr-triage` and follow it for the whole run: model choice, how to review, how to post, what to do when unsure. Give each review subagent its "How to review" section along with the PR.
@@ -180,6 +183,8 @@ The team only reviews changes to how Music Assistant talks to a device once the 
 - Record `hardware_test` in `state.json`: `not needed`, `confirmed` (with a link to where it was said), `asked` or `drafted`, with the time you asked or drafted.
 
 ## Auto-approval: server
+Check "Auto-approval and merging" in Settings first; while it's off, only "Approve on request" applies, without queueing.
+
 Approve and queue a PR only if **all** of these hold:
 - verdict is ready to merge: your review, Copilot's review of the current head SHA (only while "Copilot PR reviews" is on), and GPT's and OHF-Sage's confirmed findings are all green (no "no GPT review" or "no Sage review" badge);
 - size is S, M or L;
@@ -212,6 +217,8 @@ When a PR qualifies:
 4. In the queue, CI runs again and GitHub merges the PR when green. Record `auto_approved_at`.
 
 ## Auto-approval: other repositories
+Check "Auto-approval and merging" in Settings first; while it's off, nothing here is approved or merged.
+
 Only these, and only when CI is green:
 - dependency bumps opened by `dependabot[bot]`, `renovate[bot]` or `musicassistant-bot[bot]` (check the author's login), with a patch or minor version bump whose release notes show no breaking changes;
 - PRs by those same bots that only bump a package we own (e.g. music-assistant-models, aiosonos, aioslimproto). In server these follow the merge-queue steps above, never a direct merge.
