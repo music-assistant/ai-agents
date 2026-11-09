@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d3163d0ba43bf1a6148931974a9cef77bc236d33",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 612,
+      "explanation": "`_sync_rooms` waits for `_read_software_versions` before it registers or updates any player. On the first sync after a connect, one speaker that doesn't answer can delay every room by up to `DEVICE_INFO_TIMEOUT` (10 s), which contradicts the description's claim that the read doesn't hold up the room sync. Either run the read after the players are registered and apply the versions through `set_software_version`, or correct the description.",
+      "principle": "Prefer the simplest solution that works, and keep the PR description short and specific about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/raumfeld/test_provider.py",
+      "line": 2590,
+      "explanation": "`test_software_versions_are_read_once_per_connect` calls `_read_software_versions` directly, so it never exercises the `_versions_read` filtering in `_sync_rooms` or the reset in `_try_connect`. The once-per-connect behaviour in its name is not actually tested, and `_registering_provider` presets `_versions_read` to every room, which skips that path in the sync tests as well.",
+      "principle": "Add or update tests under tests/ for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
