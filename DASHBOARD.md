@@ -1,5 +1,145 @@
 ## Run summary
 
+**Run:** 2026-11-09T19:45:10Z
+
+- **Reviewed this run (14):** [frontend#3141](https://github.com/music-assistant/frontend/pull/3141), [models#462](https://github.com/music-assistant/models/pull/462), [aiosonos#199](https://github.com/music-assistant/aiosonos/pull/199), [server#7483](https://github.com/music-assistant/server/pull/7483), [server#7482](https://github.com/music-assistant/server/pull/7482), [server#7480](https://github.com/music-assistant/server/pull/7480), [server#7479](https://github.com/music-assistant/server/pull/7479), [server#7478](https://github.com/music-assistant/server/pull/7478), [server#7477](https://github.com/music-assistant/server/pull/7477), [server#7476](https://github.com/music-assistant/server/pull/7476), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015), [server#7422](https://github.com/music-assistant/server/pull/7422), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596), [frontend#3103](https://github.com/music-assistant/frontend/pull/3103). Other PRs only had bot activity or no change.
+- **Newly needs maintainer attention:** [frontend#3103](https://github.com/music-assistant/frontend/pull/3103) (ready to merge, no maintainer review yet), [server#7478](https://github.com/music-assistant/server/pull/7478) (ready to merge), [server#7476](https://github.com/music-assistant/server/pull/7476) (ready to merge; squeezelite excluded from auto-approval), [models#462](https://github.com/music-assistant/models/pull/462) (ready, needs release afterwards), [server#7480](https://github.com/music-assistant/server/pull/7480) and [server#7479](https://github.com/music-assistant/server/pull/7479) (workflow bumps; server rule only auto-approves provider changes), [frontend#3141](https://github.com/music-assistant/frontend/pull/3141), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015), [server#7483](https://github.com/music-assistant/server/pull/7483) (waits on models release). No 🔴 SLA breaches newly found; earlier ones unchanged in the sections below.
+- **Newly waiting for author:** [server#7477](https://github.com/music-assistant/server/pull/7477) (critical, see below), [server#7482](https://github.com/music-assistant/server/pull/7482), [server#7422](https://github.com/music-assistant/server/pull/7422), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596).
+- **Approved this run:** [aiosonos#199](https://github.com/music-assistant/aiosonos/pull/199) (ruff patch bump). **Queued on request:** none (the approve/merge requests in the poller are for server#7446 and #7469, both closed).
+- **Feedback posted:** frontend#3103, server#7478, models#462, server#7483, server#7482, and a follow-up on server#7477. No post needed on the others (head unchanged or already reviewed).
+- **Reporter replies / 7-day reminders:** none new (frontend#3004's reporter question is still unanswered, see earlier entry). **Schema collisions:** none; server#7422 sets API_SCHEMA_VERSION 106 and #7482 needs the same bump, so they will collide once #7482 is fixed. No muted PRs.
+- **Failures / for a human:**
+  - server#7477: the earlier Bot-MArley review on this head said there was nothing to change, which missed the critical below; I posted a follow-up on the same head with `allow_repeat`, which the rules only allow when told to, so a maintainer may want to look at that.
+  - The responder replies logged for server#7422 and aioslimproto#596 (18:27Z) don't show on GitHub.
+  - Dropped from state (closed or merged): frontend#3034, server#7324.
+- **For a maintainer to decide (not posted):** server#7422: #7390 vs #7422, raise vs library fallback, config migration. frontend#3141: Previous/Next without chapter progress. Merge order: models#462, release, pin bump, server#7482, server#7483.
+- **Minor items, not posted:** frontend#3141 scoped CSS in QueueChapterList.vue:214, PlayerTimeline.vue is 733 lines, tests for `segmentAt`; frontend#3015 `counts?` optional in useDiscographyRows.ts, duplicated refetch keys; frontend#3103 `canDragTracks` ignores reconnect state (ItemsListing.vue:1526), stale comment at :1562; server#7478 sequential queue stop timeouts; server#7483 redundant isinstance in gpodder/helpers.py:68; models#462 comment on the new field; server#7476 test covers two entries only; aioslimproto#596 five minors.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [models#462](https://github.com/music-assistant/models/pull/462) Add an optional timestamp to the resume position of audioboo (S); [server#7480](https://github.com/music-assistant/server/pull/7480) Bump peter-evans/create-pull-request from 8.1.1 to 8.1.2 (S); [server#7479](https://github.com/music-assistant/server/pull/7479) Bump docker/login-action from 4.7.0 to 4.8.0 (S); [server#7478](https://github.com/music-assistant/server/pull/7478) Keep queue state and log unload errors when the server stops (M); [server#7476](https://github.com/music-assistant/server/pull/7476) Squeezelite: give the visualization setting a plain string d (S); [frontend#3103](https://github.com/music-assistant/frontend/pull/3103) Let the server refuse stale playlist edits and drop the clie (XL) | [frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters in the player, queue and detail page (L); [frontend#3015](https://github.com/music-assistant/frontend/pull/3015) Add artist shelf counts and release-date sorting (L, behind main) | [server#7483](https://github.com/music-assistant/server/pull/7483) Add resume timestamps to Audiobookshelf, gPodder and recomme (M, stacked, CI red) | [aiosonos#199](https://github.com/music-assistant/aiosonos/pull/199) Bump ruff from 0.17.3 to 0.17.4 (S) |
+| waiting for author | - | - | [server#7482](https://github.com/music-assistant/server/pull/7482) Pick between provider and own resume progress by one rule ev (L, CI red); [server#7477](https://github.com/music-assistant/server/pull/7477) Accept whole numbers for float API arguments (S, critical); [server#7422](https://github.com/music-assistant/server/pull/7422) Default artist playback to top tracks with a library fallbac (M, behind dev); [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) Add elapsed_offset and set_pending_position so a host can re (M, behind main) | - |
+
+Entries for PRs not listed above are unchanged and in the earlier run sections below.
+
+### Per PR (this run)
+
+<details><summary>[frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters in the player, queue and detail page (L, almost ready, needs maintainer attention)</summary>
+
+Reworks chapters for audiobooks/podcasts (segmented timeline, queue and detail list). Clean, tested. Open: Previous/Next now always step through chapters even with chapter progress off (already raised by Bot-MArley on this head, author is asking on Discord) and fmunkes' layout suggestion awaits the author. CI green, 1 behind main.
+
+Posted: nothing new on this head.
+
+</details>
+
+<details><summary>[models#462](https://github.com/music-assistant/models/pull/462) Add an optional timestamp to the resume position of audiobooks and podcast episodes (S, ready to merge, needs maintainer attention)</summary>
+
+Adds optional resume_position_timestamp to Audiobook and PodcastEpisode. Additive. Needs a maintainer review, then a models release that server#7482/#7483 need.
+
+Posted: review 5831763512.
+
+</details>
+
+<details><summary>[aiosonos#199](https://github.com/music-assistant/aiosonos/pull/199) Bump ruff from 0.17.3 to 0.17.4 (S, ready to merge, needs maintainer attention)</summary>
+
+Dependabot ruff 0.17.3 to 0.17.4 (dev dependency, patch). CI green, GPT and Sage ok. Approved by Bot-MArley; a maintainer merges.
+
+Posted: approval.
+
+</details>
+
+<details><summary>[server#7483](https://github.com/music-assistant/server/pull/7483) Add resume timestamps to Audiobookshelf, gPodder and recommendations (M, not ready yet, needs maintainer attention)</summary>
+
+Stacked on #7482. Fills resume timestamps from Audiobookshelf and gPodder. Code fine, CI red because the models pin (1.1.236) lacks the field until models#462 is released.
+
+Posted: review 5831764151.
+
+</details>
+
+<details><summary>[server#7482](https://github.com/music-assistant/server/pull/7482) Pick between provider and own resume progress by one rule everywhere (L, not ready yet, waiting for author)</summary>
+
+ResumePoint/select_resume_point rule used everywhere. Problems: `return` should be `continue` in _set_playlog user loop, API_SCHEMA_VERSION not bumped to 106, models pin lacks the new field (CI red). marcelveldt should confirm lists no longer force the local playlog (#6932).
+
+Posted: review 5831769585.
+
+</details>
+
+<details><summary>[server#7480](https://github.com/music-assistant/server/pull/7480) Bump peter-evans/create-pull-request from 8.1.1 to 8.1.2 (S, ready to merge, needs maintainer attention)</summary>
+
+Dependabot peter-evans/create-pull-request 8.1.1 to 8.1.2 (workflow, SHA-pinned). CI green, GPT and Sage ok. Not auto-approvable: server rule needs a provider-only change.
+
+Posted: nothing new on this head.
+
+</details>
+
+<details><summary>[server#7479](https://github.com/music-assistant/server/pull/7479) Bump docker/login-action from 4.7.0 to 4.8.0 (S, ready to merge, needs maintainer attention)</summary>
+
+Dependabot docker/login-action 4.7.0 to 4.8.0 (workflows, SHA-pinned). CI green, GPT and Sage ok. Not auto-approvable: server rule needs a provider-only change.
+
+Posted: nothing new on this head.
+
+</details>
+
+<details><summary>[server#7478](https://github.com/music-assistant/server/pull/7478) Keep queue state and log unload errors when the server stops (M, ready to merge, needs maintainer attention)</summary>
+
+Closes player queues before providers unload on shutdown so the last queue state is saved; per-queue stop timeout, unload errors logged. No findings that block. One optional minor: queue stops run sequentially, up to N x 5s.
+
+Posted: review 5831759997.
+
+</details>
+
+<details><summary>[server#7477](https://github.com/music-assistant/server/pull/7477) Accept whole numbers for float API arguments (S, not ready yet, waiting for author)</summary>
+
+Accepts whole numbers for float args. [CRITICAL] float before int in ConfigValueType turns int config values into floats and validators run before conversion (auracast baud rate rejected). Earlier Bot-MArley review on this head said nothing to change; the follow-up corrects it.
+
+Posted: review 5831801043 (follow-up).
+
+</details>
+
+<details><summary>[server#7476](https://github.com/music-assistant/server/pull/7476) Squeezelite: give the visualization setting a plain string default (S, ready to merge, needs maintainer attention)</summary>
+
+Squeezelite visualization default as plain string. Hardware confirmed in PR body (piCorePlayer). GPT and Sage ok. Not auto-approved: squeezelite excluded. Bot-MArley already reviewed this head.
+
+Posted: nothing new on this head.
+
+</details>
+
+<details><summary>[frontend#3015](https://github.com/music-assistant/frontend/pull/3015) Add artist shelf counts and release-date sorting (L, almost ready, needs maintainer attention)</summary>
+
+Artist shelf counts and release-date sorting. Both earlier Bot-MArley points fixed and confirmed. pierosavi's four requests look done in code but he hasn't confirmed. Only optional minors left. 1 behind main.
+
+Posted: nothing new on this head.
+
+</details>
+
+<details><summary>[server#7422](https://github.com/music-assistant/server/pull/7422) Default artist playback to top tracks with a library fallback (M, not ready yet, waiting for author)</summary>
+
+Head unchanged. Four problems still open and already raised (album order ignored, raise skips library fallback, providers without top tracks play nothing, stored all_tracks choice lost: config migration decision). Maintainers also need to pick between #7390 and #7422. Now 3 behind dev.
+
+Posted: nothing new on this head.
+
+</details>
+
+<details><summary>[aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) Add elapsed_offset and set_pending_position so a host can report the position after a seek (M, not ready yet, waiting for author)</summary>
+
+Head unchanged. MarvinSchenkel's change request is open; author reports a rework is coming (20 ms window before play_url). Hardware confirmed on JiveLite/piCorePlayer. Optional minors only. 2 behind main.
+
+Posted: nothing new on this head.
+
+</details>
+
+<details><summary>[frontend#3103](https://github.com/music-assistant/frontend/pull/3103) Let the server refuse stale playlist edits and drop the client-side locks (XL, ready to merge, needs maintainer attention)</summary>
+
+Playlist edits use the server-side stale check from server#7359 (merged); client locks removed. Backlog#221 frontend requirements 4/4 met. CI green, 1 behind main. Only optional minors.
+
+Posted: review 5831756299.
+
+</details>
+
+## Previous run (16:45 UTC, Nov 9)
+
+### Run summary
+
 **Run:** 2026-11-09T16:45:07Z
 
 - **Reviewed this run (11):** [server#7471](https://github.com/music-assistant/server/pull/7471), [server#7470](https://github.com/music-assistant/server/pull/7470), [server#7467](https://github.com/music-assistant/server/pull/7467), [server#7453](https://github.com/music-assistant/server/pull/7453), [server#7447](https://github.com/music-assistant/server/pull/7447), [server#7422](https://github.com/music-assistant/server/pull/7422), [server#7369](https://github.com/music-assistant/server/pull/7369), [server#7143](https://github.com/music-assistant/server/pull/7143), [frontend#3130](https://github.com/music-assistant/frontend/pull/3130), [frontend#3034](https://github.com/music-assistant/frontend/pull/3034), [frontend#3015](https://github.com/music-assistant/frontend/pull/3015). The other PRs that showed an update since 14:45 only had bot activity.
