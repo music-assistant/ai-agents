@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "aec0481a40c1220b263b64f63453d3ea5ca54b4e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/player.py",
+      "line": 546,
+      "explanation": "The base `Player.available` used to mean that the player's own transport was up. This PR makes it also return True when a linked output can play, which changes its meaning for every existing caller, including providers that check `self.available` before talking to their own transport. The PR then patches callers one at a time with `own_available` (announcements, output selection, control target, native grouping, snapcast `synced_to`), so any caller it missed now treats a dead native transport as reachable.",
+      "principle": "MUST fix a problem at its root cause and in the location that owns it, not by changing a widely shared helper whose effects reach far beyond the fix.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/player.py",
+      "line": 468,
+      "explanation": "The PR adds a shared, class-level mutable list default (with a `noqa: RUF012`) to the production `Player` model. Its own comment says it exists only so that players built without `Player.__init__` in test harnesses work. The test fixtures should build the player properly instead of production code working around them.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long, essay-style list of bullets but leaves out two behavior changes in the diff. Announcements are now rerouted away from the device's own handler when its transport is down, and native grouping is refused when either player's own transport is down. It also says the aggregation is moved from `ProtocolBackedPlayer`, but the diff only adds it to the base `Player`.",
+      "principle": "MUST keep the PR description short, specific and in your own words, covering what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
