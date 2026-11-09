@@ -6,26 +6,34 @@
     {
       "severity": "problem",
       "file": "music_assistant/providers/deezer/provider.py",
-      "line": null,
-      "explanation": "`_drop_results_cached_under_other_filter` imports the music controller's cache categories and clears that controller's caches: the global search results under `self.mass.music.domain` and every `library://` listing. A config change in one Deezer instance therefore wipes cached data that belongs to the core controller and to all other providers.",
-      "principle": "Providers are isolated units. A provider must not reach into another provider or an unrelated controller; it coordinates through the controller API instead. Fixes belong at the root cause in the owning location, not in a helper with a wide blast radius.",
+      "line": 507,
+      "explanation": "The provider imports the music controller's cache categories and deletes its global search results and all `library://` listing caches. That changes cached state owned by the music controller and by every other provider, not just Deezer, so the change reaches well beyond this provider.",
+      "principle": "Providers are isolated units and must not reach into an unrelated controller or change state outside their own domain. Fix problems in the owning location rather than with a change that has a wide blast radius.",
       "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
     },
     {
       "severity": "problem",
       "file": "music_assistant/providers/deezer/provider.py",
-      "line": null,
-      "explanation": "In the default 'Follow Deezer account setting' mode, `_resolve_explicit_mode` falls back to `ExplicitMode.SHOW` when the GraphQL call fails or Deezer returns an unknown level. A child profile whose level can't be read then gets all explicit content. A filter that controls visibility should fall back to the most restrictive mode instead.",
-      "principle": "When a value that governs access or visibility can't be determined, write the most restrictive state rather than leaving it open. Don't collapse failures into a silent default.",
+      "line": 488,
+      "explanation": "When the default 'Follow Deezer account setting' option is used and the account level cannot be read, a GraphQL or network error only produces a log warning and turns the filter off (SHOW). An unknown level also falls back to SHOW. On a child's profile, explicit content then shows without anything telling the user.",
+      "principle": "Do not silently swallow errors or collapse them into a default. When a record that controls access or visibility cannot be resolved, fail closed with the most restrictive state. This is the closest standard on record.",
       "citation_url": "https://github.com/music-assistant/server/pull/6255#discussion_r3982066484"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/deezer/provider.py",
-      "line": null,
-      "explanation": "The PR adds a four-way explicit-content option plus a separate 'hide explicit albums' toggle. The account-following default already covers the Deezer levels, so the extra override modes and the album toggle make the feature more complex and harder to maintain without a clear need.",
-      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed.",
+      "line": 146,
+      "explanation": "The feature adds a four-way option, a dependent album checkbox and two nearly identical enums (ExplicitContentSetting and ExplicitMode). It also adds a separate 'recommendations only' mode that has its own filtering paths in browse, playlists and similar tracks. Following the account setting, with a single hide override, would give the same protection with much less code to maintain.",
+      "principle": "Prefer sane defaults over user-facing config options, and the simplest solution that works.",
       "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": 527,
+      "explanation": "The new private helpers (_hides, _hides_recommended, _visible, _unless_hidden, _is_recommendation_browse_path, _is_recommendation_playlist) have multi-line docstrings with `:param:` lists. Private-method docstrings should be one line.",
+      "principle": "Write caller-facing docstrings and keep private-method docstrings to a single line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
 }
