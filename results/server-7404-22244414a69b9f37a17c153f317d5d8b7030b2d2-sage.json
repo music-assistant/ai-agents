@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "22244414a69b9f37a17c153f317d5d8b7030b2d2",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/database.py",
+      "line": 630,
+      "explanation": "The new two-line comment explains why the index was renamed and what went wrong on older databases. That is change history, not a description of what the code does now. The rename and the migration already make this clear, so the comment can be removed or cut to a short note.",
+      "principle": "Comment only complex blocks, and describe the current behavior rather than the history of changes.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_database_indexes.py",
+      "line": 67,
+      "explanation": "The duplicate-scan test checks query efficiency with a SQLite progress-handler instruction budget on the private `_db` connection. The fixed 500×1000 budget depends on how SQLite plans and runs the query, so the test may break when SQLite changes. Checking that `search_name_idx` exists, or asserting on `EXPLAIN QUERY PLAN`, would be simpler and less brittle.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and maintainable for humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
