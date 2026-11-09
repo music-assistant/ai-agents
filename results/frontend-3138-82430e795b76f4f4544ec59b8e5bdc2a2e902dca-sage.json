@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "82430e795b76f4f4544ec59b8e5bdc2a2e902dca",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "src/composables/useLetterIndex.ts",
+      "line": 61,
+      "explanation": "The new `music/<media>/letter_index` command needs the companion server PR. The public web app also serves this frontend to servers up to one stable release behind, and on those servers every library view sorted by name would send an unknown command. The api then shows an error toast, as the catch comment notes. Either handle the invalid-command response quietly here or raise `MIN_SERVER_SCHEMA_VERSION`.",
+      "principle": "The frontend MUST NOT gate on schema_version. If a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION. A command that may be missing on the server should have its invalid-command response handled quietly, without an error toast.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/AlphabetIndexBar.vue",
+      "line": 58,
+      "explanation": "Two comments are merged into one block above `onPointerDown`. The block mostly describes the drag behaviour of `onPointerEnter` and repeats what the code already says, so it is misplaced as well as verbose. Keep one short rationale comment next to each handler.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
