@@ -50,11 +50,11 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
-- `@Bot-MArley approve` approves the current commit of your own PR and adds it to the merge queue once its review is clean, also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only).
-- `@Bot-MArley merge` approves the current commit and adds it to the merge queue once its review finds no critical issues (server PRs into dev that change one provider, that provider's codeowners only). XL PRs, dependency changes, new providers, changes to a manifest's codeowners, tier or support URL, and the Sonos, AirPlay, Spotify, Sendspin and Squeezelite providers still need a maintainer.
+- `@Bot-MArley approve` approves the current commit of your own PR once its review is clean, also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only). It doesn't merge: use `merge` for that.
+- `@Bot-MArley merge` adds the PR to the merge queue once its current commit is approved, by the review or a maintainer (server PRs into dev: the codeowners of the one provider it changes, or a repo admin on their own PR). A change to a manifest's codeowners, tier or support URL needs a maintainer to merge it.
 - `@Bot-MArley help` shows this list.
 
-The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve` and `merge`. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
+The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve` and `merge`, which have their own rules above. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
 
 DRY = os.environ.get("DRY_RUN") == "1"
 NOW = datetime.now(timezone.utc)
@@ -160,18 +160,22 @@ def is_server_admin(login, token):
     return bool(permission) and permission.get("permission") == "admin"
 
 
-# --- merge on request (post-review.yml uses these too) -------------------------------------------
+# --- merge on request (queue-merge.yml uses these too) -------------------------------------------
 
-EXCLUDED_PROVIDERS = re.compile(r"sonos|airplay|spotify|sendspin|squeezelite", re.I)
-PROTECTED_MANIFEST_KEYS = ("codeowners", "tier", "support_url", "requirements")
+AUTHORITY_KEYS = ("codeowners", "tier", "support_url")  # who speaks for a provider; a maintainer merges changes to them
+PROVIDER_PATH = re.compile(r"(?:music_assistant|tests)/providers/([a-z0-9_]+)/")
 
 
 def provider_of(files):
     """The one provider folder every changed file of a server PR is in (old names of renames included), else None."""
     paths = [p for f in files for p in (f["filename"], f.get("previous_filename")) if p]
-    names = {m.group(1) if (m := re.match(r"(?:music_assistant|tests)/providers/([a-z0-9_]+)/", p)) else None
-             for p in paths}
+    names = {m.group(1) if (m := PROVIDER_PATH.match(p)) else None for p in paths}
     return names.pop() if len(names) == 1 else None
+
+
+def owned_provider(files):
+    """The one provider a PR's provider files are in, ignoring shared files: the one whose codeowners may ask."""
+    return provider_of([f for f in files if PROVIDER_PATH.match(f["filename"])])
 
 
 def is_codeowner(login, manifest, team):
@@ -180,25 +184,21 @@ def is_codeowner(login, manifest, team):
     return login.lower() in owners or ("music-assistant" in owners and login.lower() in team)
 
 
-def merge_refusals(pr, files, base_manifest, head_manifest):
-    """Why a codeowner's merge request can't be granted for this server PR; empty when it can."""
-    name = provider_of(files)
-    reasons = []
+def merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin):
+    """Why login may not ask for this server PR to be merged; empty when they may. Approval is checked separately."""
     if pr["base"]["ref"] != "dev":
-        reasons.append("it isn't a PR into dev")
-    if pr["additions"] + pr["deletions"] >= 1000:
-        reasons.append("it's an XL PR (1000+ changed lines)")
-    if not name:
-        reasons.append("it changes files outside a single provider's folders")
-    elif EXCLUDED_PROVIDERS.search(name):
-        reasons.append(f"`{name}` is one of the providers a maintainer always merges")
-    elif not base_manifest:
-        reasons.append("it adds a new provider")
-    elif not head_manifest:
-        reasons.append("it removes the provider's manifest")
-    elif changed := [k for k in PROTECTED_MANIFEST_KEYS if base_manifest.get(k) != head_manifest.get(k)]:
-        reasons.append(f"it changes the manifest's {', '.join(changed)}")
-    return reasons
+        return ["it isn't a PR into dev"]
+    if admin and login.lower() == pr["user"]["login"].lower():
+        return []  # a repo admin's own PR
+    if not is_codeowner(login, base_manifest, team):
+        return ["only the codeowners of the one provider it changes (from its manifest on the base branch), "
+                "or a repo admin on their own PR, can ask"]
+    if not provider_of(files):
+        return ["it changes files outside that provider's folders"]
+    if not head_manifest:
+        return ["it removes the provider's manifest"]
+    changed = [k for k in AUTHORITY_KEYS if base_manifest.get(k) != head_manifest.get(k)]
+    return [f"it changes the manifest's {', '.join(changed)}"] if changed else []
 
 
 def manifest_at(name, ref, token):
@@ -291,8 +291,7 @@ def main():
         key = (repo, number)
         if key not in merge_targets:
             files = list(paged(f"repos/{ORG}/{repo}/pulls/{number}/files", bot_token)) if repo == "server" else []
-            # Shared files don't hide whose provider it is, so its codeowner hears why it can't be merged
-            provider = provider_of([f for f in files if re.match(r"(?:music_assistant|tests)/providers/", f["filename"])])
+            provider = owned_provider(files)
             merge_targets[key] = (files, provider, manifest_at(provider, pr["base"]["ref"], bot_token) if provider else None)
         return merge_targets[key]
 
@@ -383,26 +382,27 @@ def main():
                 # Bound to the head seen now; the hourly run approves only that commit
                 approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                 answer(bot_token, repo, number, comment, kind,
-                       f"Noted for {head[:7]}: I'll approve it and add it to the merge queue once my review of this commit "
-                       "is clean. Dependency changes and new providers still need a maintainer's approval. "
-                       "After a new push, ask again.")
+                       f"Noted for {head[:7]}: I'll approve it once my review of this commit is clean. "
+                       "Dependency changes and new providers still need a maintainer's approval. To have it merged, "
+                       "say `@Bot-MArley merge`. After a new push, ask again.")
             elif name == "merge":
                 files, provider, base_manifest = merge_target(repo, number, pr)
-                if not is_codeowner(login, base_manifest, team):
-                    answer(bot_token, repo, number, comment, kind,
-                           "`merge` is for the codeowners of the one provider a server PR changes, as listed in its "
-                           "manifest on the base branch. A maintainer can merge this one.")
-                elif reasons := merge_refusals(pr, files, base_manifest, manifest_at(provider, head, bot_token)):
-                    answer(bot_token, repo, number, comment, kind,
-                           f"I can't merge this one because {'; '.join(reasons)}. A maintainer will need to merge it.")
+                if repo != "server":
+                    reasons = ["`merge` only works on server PRs"]
                 else:
-                    # Bound to the head seen now; the hourly run approves and queues only that commit
+                    admin = is_author and is_server_admin(login, bot_token)
+                    head_manifest = manifest_at(provider, head, bot_token) if provider else None
+                    reasons = merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin)
+                if reasons:
+                    answer(bot_token, repo, number, comment, kind,
+                           f"I can't queue this one: {'; '.join(reasons)}. A maintainer can merge it.")
+                else:
+                    # Bound to the head seen now; the hourly run queues only that commit, once it's approved
                     merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
                                    "provider": provider, "time": NOW.isoformat()}
                     answer(bot_token, repo, number, comment, kind,
-                           f"Noted for {head[:7]}: within the hour, once my review of this commit finds no critical "
-                           "issues, I'll approve it and add it to the merge queue. Open conversations still need "
-                           "resolving before it merges. After a new push, ask again.")
+                           f"Noted for {head[:7]}: I'll add it to the merge queue once this commit is approved, by my "
+                           "review or a maintainer, and its checks are green. After a new push, ask again.")
             elif name == "review" and not is_maintainer and any(
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
                 answer(bot_token, repo, number, comment, kind,
