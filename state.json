@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-09T14:45:03Z",
+ "last_run_at": "2026-11-09T16:45:07Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -787,8 +787,8 @@
    "head_sha": "1bc181f7d6204db4a87c26cfe3cba6c16802596c",
    "last_activity": "2026-11-08T14:06:59Z",
    "size": "L",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
    "attention_since": "2026-11-05T21:01:03Z",
    "backport": false,
    "auto_approved_at": null,
@@ -797,7 +797,7 @@
    "review_incomplete": false,
    "support_issues": [],
    "reviewed_head_sha": "1bc181f7d6204db4a87c26cfe3cba6c16802596c",
-   "last_activity_seen": "2026-11-08T14:06:59Z",
+   "last_activity_seen": "2026-11-09T16:43:40Z",
    "findings": {
     "claude": {
      "critical": 0,
@@ -805,8 +805,8 @@
      "minor": 3
     }
    },
-   "last_run_reviewed": "2026-11-08T14:45:08Z",
-   "merge_conflict": false,
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
+   "merge_conflict": true,
    "posted_review": {
     "id": 5774832852,
     "head_sha": "511821726e0a99fe51298bb4002d45cb6b761b1a",
@@ -814,10 +814,7 @@
     "previous": "https://github.com/music-assistant/frontend/pull/3015#pullrequestreview-5773944914"
    },
    "behind": false,
-   "hardware_test": {
-    "value": "not needed",
-    "evidence": "frontend listing/UI change, no device control"
-   },
+   "hardware_test": "not needed",
    "gpt": {
     "status": "ok",
     "head_sha": "1bc181f7d6204db4a87c26cfe3cba6c16802596c",
@@ -834,7 +831,7 @@
     "rejected": 2,
     "note": "rejected: simplicity (disposed/requestIsCurrent) and MIN_SERVER_SCHEMA_VERSION (previous stable server not shown to break, repo rule is previous stable); confirmed minors: hardcoded 0 count, test churn"
    },
-   "summary": "Artist shelf counts and release-date sorting. All prerequisites (models#456, server#7050, server#7376) merged. Only minors (stale comment, 416-line composable, dead destructure). Author asked for re-review 13:07Z; waits for a maintainer.",
+   "summary": "Adds \"View all (N)\" totals to artist shelves (albums, singles/EPs, appears-on, discography) via new *_count API commands, and loads albums and singles/EPs as two server-sorted (release_date DESC) requests capped at 50. Server deps (server#7050, #7376, models#456) are merged and main's MIN_SERVER_SCHEMA_VERSION=105 already covers them. Random sort was split out to #3113 and before/after screenshots added, so the earlier bot points are addressed. It now conflicts with main after #3085 (two type-filtered discography rows), and pierosavi asked for a rebase, the count on ArtistDiscographyRow per its types, and a translated count string instead of concatenation.",
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
@@ -843,7 +840,7 @@
     "maintainer_changes_requested": false,
     "note": "no human reviewer besides the author"
    },
-   "schema": {},
+   "schema": "n/a (frontend). MIN_SERVER_SCHEMA_VERSION stays 105 on main; server dev API_SCHEMA_VERSION=105 (bumped 2026-11-09, after server#7050 and #7376 merged), so count commands and release_date sort are present on every accepted server.",
    "next": "maintainer review and merge",
    "minors": [
     "stale comment \"two rows fed by the same source share one request\" (useArtistRowData.ts:38, :51)",
@@ -1948,12 +1945,12 @@
   "frontend#3034": {
    "repo": "frontend",
    "number": 3034,
-   "title": "Show the played state of audiobook collections",
+   "title": "Show the played state of audiobook collections and keep their covers when filtered",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "f0449ba7b62e2fee3f1d9900120fde46c7b7cf01",
+   "head_sha": "3ca53616e9ae26d95b7a7d2a65afd228161a72f1",
    "last_activity": "2026-10-24T00:44:48Z",
-   "last_activity_seen": "2026-11-09T12:45:33Z",
+   "last_activity_seen": "2026-11-09T16:07:01Z",
    "size": "L",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
@@ -1964,16 +1961,15 @@
    "review_incomplete": false,
    "support_issues": [],
    "note": null,
-   "reviewed_head_sha": "f0449ba7b62e2fee3f1d9900120fde46c7b7cf01",
+   "reviewed_head_sha": "3ca53616e9ae26d95b7a7d2a65afd228161a72f1",
    "note_new_head": null,
    "behind": false,
    "copilot_on_head": "true",
    "gpt": {
     "status": "ok",
-    "head_sha": "52e1407429f4e8ca53c94ab4f4ce963e88bf01b4",
-    "findings": 1,
+    "findings": 2,
     "confirmed": 0,
-    "rejected": 1
+    "note": "filtered-page staleness already raised by Copilot, author answered"
    },
    "backlog_links": [],
    "posted_review": {
@@ -1981,17 +1977,15 @@
     "head_sha": "52e1407429f4e8ca53c94ab4f4ce963e88bf01b4",
     "url": "https://github.com/music-assistant/frontend/pull/3034#pullrequestreview-5773945303"
    },
-   "summary": "Merge conflict resolved (main merged, both sides kept); play button now remeasures when the played-state badge appears (Copilot finding fixed). server#7170 and models#444 merged; MIN_SERVER_SCHEMA_VERSION already 102. No findings, CI green. Waits for a maintainer review.",
+   "summary": "Audiobook collections show a finished/in-progress badge (list rows, cards, header) and read count, duration and covers from server-computed collection metadata (server#7170, models#444, both merged), so filtered listings keep them.\nNew useCollectionMetadata composable keeps the played state live from MEDIA_ITEM_PLAYED/PLAYLOG_UPDATED; new getPlayedState helper with test; new DetailHeroPlayedState badge; play button remeasures on sibling changes.\nAll Copilot points were answered (fixed or reasoned out of scope); team member pierosavi approved the head commit. CI green, no conflicts, 0 behind main.\nNo critical/problem findings; one minor KISS note (unused invisible-placeholder branch in DetailHeroPlayedState).\nmergeable_state is 'blocked' with stvncode still a requested reviewer (MarvinSchenkel asked for stvncode's look); a maintainer should decide whether pierosavi's approval suffices and merge.",
    "merge_conflict": false,
    "skipped_files": [],
    "incomplete_retry_head": "52e1407429f4e8ca53c94ab4f4ce963e88bf01b4",
-   "last_run_reviewed": "2026-11-04T18:44:53Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
    "sage": {
     "status": "ok",
-    "head_sha": "52e1407429f4e8ca53c94ab4f4ce963e88bf01b4",
     "findings": 2,
-    "confirmed": 2,
-    "rejected": 0
+    "confirmed": 2
    },
    "findings": {
     "claude": {
@@ -2018,7 +2012,8 @@
     "addressed_count": 2
    },
    "no_sage_review": false,
-   "next": "stvncode review / maintainer merge"
+   "next": "stvncode review / maintainer merge",
+   "hardware_test": "not needed"
   },
   "server#7143": {
    "repo": "server",
@@ -2026,14 +2021,14 @@
    "title": "Correct the Alexa player's position from the Echo's own reports",
    "author": "nyakaspeter",
    "draft": false,
-   "head_sha": "3090a50d49bb781d5cae3f4d67ec0ccb937c0031",
-   "reviewed_head_sha": "3090a50d49bb781d5cae3f4d67ec0ccb937c0031",
+   "head_sha": "541a5dd92e22ee31ab4540b98d144b9cb9c64148",
+   "reviewed_head_sha": "541a5dd92e22ee31ab4540b98d144b9cb9c64148",
    "last_activity": "2026-10-23T12:39:28Z",
-   "last_activity_seen": "2026-11-06T00:11:20Z",
+   "last_activity_seen": "2026-11-09T15:53:16Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-09T16:45:07Z",
    "backport": false,
    "auto_approved_at": null,
    "waiting_for_copilot": false,
@@ -2045,7 +2040,7 @@
    "support_issues": [],
    "skipped_files": [],
    "backlog_links": [],
-   "last_run_reviewed": "2026-11-06T00:44:49Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
    "gpt": {
     "status": "ok",
     "head_sha": "3090a50d",
@@ -2061,7 +2056,7 @@
      "minor": 3
     }
    },
-   "summary": "Alexa player takes position and play/pause from the Echo reports; paused players can vouch for their position. Earlier criticals are fixed. One problem left (posted): play() after a reported pause does not re-anchor elapsed_time_last_updated. Hardware test asked. CI: the playlist_metadata AI retry test failed (unrelated, outside this diff).",
+   "summary": "Alexa player polls the companion skill API (/alexa/playback-state) and corrects its elapsed time and play/pause state from the Echo's own reports; paused players now polled every 5 s (volume reads stay at 30 s).\nShared core changes: new Player.paused_position_reliable flag (only Alexa sets it), flow-mode position jumps now move the queue to the track the position falls in, corrections rewrite saved resume positions, announcement guard in on_player_elapsed_time_corrected, tracker resets resume position on item change while not playing.\nAll earlier Copilot/Bot-MArley points were addressed over 9 commits; CI green on head; author confirmed real-hardware test on Echo Dot 5th gen.\nOnly minor findings remain. OzGav moved it to draft on Nov 8 for open issues/failing tests; author re-marked it ready on Nov 9 with a new commit, and a maintainer should confirm.\nNo team approval yet. Core queue changes affect all flow-mode players and need a maintainer's eye.",
    "next": "Wait for Copilot on 45c6ed1; maintainer can post the flicker comment from the dashboard.",
    "human_reviews": {
     "reviewers": [],
@@ -2084,51 +2079,19 @@
     "rejected": 2,
     "note": "silent get_playback_state errors: minor; 5s paused polling and shared-controller scope rejected as problems (design questions for maintainers)"
    },
-   "hardware_test": {
-    "value": "confirmed",
-    "time": "2026-11-06T00:11:20Z",
-    "link": "https://github.com/music-assistant/server/pull/7143#issuecomment-6672954606",
-    "note": "author says tested on real Echo Dot 5th gens"
-   },
+   "hardware_test": "confirmed",
    "minors": [
     "get_playback_state swallows non-200 and bad JSON without a log (alexa/__init__.py:~254)",
     "_api_target (private) sits between public module functions",
     "_correct_position docstring explains internals, not the contract",
     "PR body does not mention the shared queue-controller changes"
    ],
-   "schema": {},
+   "schema": {
+    "API_SCHEMA_VERSION_changed": false,
+    "DB_SCHEMA_VERSION_changed": false,
+    "note": "PR does not touch constants.py; dev is at API_SCHEMA_VERSION 105, test merge onto origin/dev is clean"
+   },
    "ci": "test + pytest (3/3) failed on tests/providers/playlist_metadata/test_ai.py (unrelated)"
-  },
-  "server#7152": {
-   "repo": "server",
-   "number": 7152,
-   "title": "Fix Home Assistant player updates failing on non-text media_content_id",
-   "author": "MarvinSchenkel",
-   "draft": true,
-   "head_sha": "63b6934c32dcd5725c7796b7388744c920511c9f",
-   "last_activity": "2026-10-22T12:09:04Z",
-   "last_activity_seen": "2026-10-22T12:09:04Z",
-   "size": "S",
-   "verdict": "draft (not reviewed)",
-   "status": "draft (reporter replied)",
-   "attention_since": "2026-10-28T13:01:48Z",
-   "backport": false,
-   "auto_approved_at": null,
-   "support_issues": [],
-   "last_run_reviewed": "2026-10-22T11:32:05Z",
-   "reporter_reply": "cooljimy84 on support#6845: cannot test until next week (half term)"
-  },
-  "server#7159": {
-   "repo": "server",
-   "number": 7159,
-   "title": "Fix Bluesound multi-zone players missing on routed networks",
-   "author": "MarvinSchenkel",
-   "draft": true,
-   "head_sha": "5b6be81c7426a7e0047e8b632f3fc20bae01d968",
-   "last_activity": "2026-10-22T14:40:16Z",
-   "status": "draft (not reviewed)",
-   "last_activity_seen": "2026-10-22T14:40:16Z",
-   "last_run_reviewed": null
   },
   "frontend#3035": {
    "repo": "frontend",
@@ -2311,21 +2274,6 @@
      "confirmed": true
     }
    ]
-  },
-  "server#7166": {
-   "repo": "server",
-   "number": 7166,
-   "title": "Keep ICY flow streams flowing in small writes instead of one write per metadata interval",
-   "author": "MarvinSchenkel",
-   "draft": true,
-   "head_sha": "2eca1154355b2c1a09d3eab3bccec86a8b5990e9",
-   "status": "draft (not reviewed)",
-   "verdict": null,
-   "last_activity_seen": "2026-10-23T15:39:10Z",
-   "support_issues": [],
-   "last_activity": "2026-10-23T15:39:10Z",
-   "note_new_head": "new head while draft, not re-reviewed",
-   "last_run_reviewed": null
   },
   "server#7172": {
    "repo": "server",
@@ -3570,62 +3518,6 @@
    },
    "summary": "Adds LocalMusic source; drops next/previous vs fallback; unexplained Radio Paradise key rename; pytest red."
   },
-  "server#7293": {
-   "repo": "server",
-   "number": 7293,
-   "title": "Sync YouTube Music podcast progress",
-   "author": "OzGav",
-   "draft": false,
-   "head_sha": "8cbeb58da653b52a70024aebf2b13e9b1d3a6980",
-   "reviewed_head_sha": "8cbeb58da653b52a70024aebf2b13e9b1d3a6980",
-   "last_activity": "2026-11-02T09:43:02Z",
-   "last_activity_seen": "2026-11-09T14:36:34Z",
-   "size": "L",
-   "backport": false,
-   "auto_approved_at": null,
-   "copilot_on_head": "n/a",
-   "waiting_for_copilot": false,
-   "review_incomplete": false,
-   "no_sage_review": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "backlog_links": [],
-   "spec_result": null,
-   "support_issues": [],
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-02T08:57:25Z",
-   "summary": "d1dce04: all three earlier criticals fixed, no new findings, CI green, merges cleanly. Marvin's CHANGES_REQUESTED (on fa9fdb6) points are implemented but need his re-check on a live YouTube account. Sage's repeated-on_stream_started point rejected (core contract, design Marvin asked for; unproven harm). The summary-review dispatch was a no-op: Bot-MArley already has COMMENTED reviews (thread replies) on this head, so OzGav's 09:43 '@Bot-MArley review' got no new summary; the responder owns it.",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2
-    }
-   },
-   "gpt": {
-    "status": "ok"
-   },
-   "sage": {
-    "status": "ok"
-   },
-   "human_reviews": {
-    "team_changes_requested": "MarvinSchenkel on fa9fdb6 (older commit), re-test pending"
-   },
-   "ci": "all green",
-   "needs_post": false,
-   "last_run_reviewed": "2026-11-09T14:45:03Z",
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7293#pullrequestreview-5827635929",
-    "head_sha": "8cbeb58da653b52a70024aebf2b13e9b1d3a6980",
-    "event": "COMMENT"
-   },
-   "human_review_summary": "OzGav (author, Team) posted a round-up at 2026-10-30T00:46Z; the responder replied at 00:57Z. The missing-timestamp limit still waits on a maintainer's decision.",
-   "schema": {},
-   "behind": true,
-   "behind_base": true,
-   "note": "Head unchanged. MarvinSchenkel CHANGES_REQUESTED (fa9fdb6) stands; author addressed both points (OzGav 08:43Z) and Bot confirmed; waiting for Marvin to come back."
-  },
   "server#7299": {
    "repo": "server",
    "number": 7299,
@@ -4750,19 +4642,23 @@
    "draft": false,
    "status": "needs maintainer attention",
    "verdict": "ready to merge",
-   "last_activity_seen": "2026-11-09T14:31:36Z",
+   "last_activity_seen": "2026-11-09T16:01:27Z",
    "auto_approved_at": null,
    "backport": false,
    "support_issues": [],
-   "last_run_reviewed": "2026-11-09T14:45:03Z",
-   "head_sha": "03e35735889002fbb20cf2701f3280a8807261ae",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
+   "head_sha": "d3163d0ba43bf1a6148931974a9cef77bc236d33",
    "size": "M",
    "attention_since": "2026-11-09T14:45:03Z",
    "hardware_test": "confirmed",
-   "reviewed_head_sha": "03e35735889002fbb20cf2701f3280a8807261ae",
+   "reviewed_head_sha": "d3163d0ba43bf1a6148931974a9cef77bc236d33",
    "merge_conflict": false,
    "review_incomplete": false,
-   "schema": {},
+   "schema": {
+    "API_SCHEMA_VERSION": "unchanged",
+    "DB_SCHEMA_VERSION": "unchanged",
+    "migration_needed": false
+   },
    "findings": {
     "claude": {
      "critical": 0,
@@ -4771,10 +4667,16 @@
     }
    },
    "gpt": {
-    "status": "ok"
+    "status": "ok",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "critical downgraded to minor"
    },
    "sage": {
-    "status": "ok"
+    "status": "ok",
+    "findings": 2,
+    "confirmed": 2
    },
    "posted_review": {
     "url": "https://github.com/music-assistant/server/pull/7369",
@@ -4786,7 +4688,8 @@
     "open_points": [],
     "addressed_count": 0,
     "team_open_point": false
-   }
+   },
+   "summary": "Raumfeld provider reads each speaker's software version (SetupService GetInfo on the speaker's RaumfeldDevice, found by address in listDevices) once per connect, in parallel with a 10 s limit, and fills DeviceInfo.software_version.\nCode is small, well-scoped and tested; tested by the author on a six-room real Raumfeld system.\nBot-MArley's earlier test-placement finding was fixed and confirmed; MarvinSchenkel approved at 03e3573. Head since then only adds dev merges plus a 3-line fixture adaptation in test_provider.py for tests from #7464.\nCI: lint fails on head, but the failure is in tests/providers/hass_players/test_external_playback.py (undefined _make_player), which also fails on dev itself; unrelated to this PR.\nOnly a minor note: _forget_room does not drop the room's cached version, so a swapped speaker shows the old version until the next reconnect."
   },
   "server#7371": {
    "repo": "server",
@@ -5750,7 +5653,7 @@
    "skipped_files": [],
    "merge_conflict": false,
    "behind": false,
-   "last_run_reviewed": "2026-11-07T02:44:53Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
    "gpt": {
     "status": "ok"
    },
@@ -5758,18 +5661,16 @@
     "status": "ok"
    },
    "backlog_links": [],
-   "hardware_test": {
-    "value": "not needed"
-   },
+   "hardware_test": "not needed",
    "attention_since": "2026-11-07T02:44:53Z",
    "status": "waiting for author",
    "number": 7422,
    "title": "Default artist playback to top tracks with a library fallback",
    "author": "balloob",
-   "head_sha": "f01794a292e58bedb0d7cb8803d56f18db183816",
-   "reviewed_head_sha": "f01794a292e58bedb0d7cb8803d56f18db183816",
+   "head_sha": "9b4ebfdcfb872bb473f42d1b97531c056d2002c0",
+   "reviewed_head_sha": "9b4ebfdcfb872bb473f42d1b97531c056d2002c0",
    "last_activity": "2026-11-07T02:44:53Z",
-   "last_activity_seen": "2026-11-07T02:44:53Z",
+   "last_activity_seen": "2026-11-09T16:41:15Z",
    "size": "M",
    "verdict": "not ready yet",
    "findings": {
@@ -5789,14 +5690,21 @@
      "rejected": 0
     }
    },
-   "summary": "Makes top tracks the default artist selection. Four problems: album order silently lost for users with the default selection (needs migration decision), library artist raises instead of falling back when provider fails, non-library artists on providers without top tracks play nothing, new API parameter without API_SCHEMA_VERSION bump.",
+   "summary": "Changes the default artist selection from all_tracks to top_tracks (library-tracks fallback when no playable top tracks), makes non-library artists follow the setting instead of forcing all_tracks, and adds a raise_on_unavailable flag to the public artists/top_tracks API (schema 105->106).\nThree PROBLEM points from the earlier Bot-MArley review (f01794a) are still open at head with no author reply: album order silently disabled for default-selection users, library artists with failing streaming provider now raise instead of playing local tracks, non-library artists on providers without ARTIST_TOPTRACKS play nothing.\nNew: explicit 'All tracks' choices were never stored (to_raw drops default values), so those users also switch to top tracks despite the PR text; migration decision needed per server CLAUDE.md.\nCI green, no conflicts, behind 0. OzGav/marcelveldt asked about overlap with #7390; the description now addresses it but nobody replied on the thread.",
    "schema": {
-    "API_SCHEMA_VERSION": 103
+    "API_SCHEMA_VERSION": {
+     "base": 105,
+     "head": 106,
+     "bumped": true,
+     "justified": "yes: raise_on_unavailable is a new parameter on the registered music/artists/top_tracks API command"
+    },
+    "DB_SCHEMA_VERSION": {
+     "changed": false
+    }
    },
    "posted_review": {
-    "head": "f01794a292e58bedb0d7cb8803d56f18db183816",
-    "url": "https://github.com/music-assistant/server/pull/7422#pullrequestreview-5809643526",
-    "posted_at": "2026-11-07T02:44:53Z"
+    "url": "https://github.com/music-assistant/server/pull/7422#pullrequestreview-5829394547",
+    "head": "9b4ebfdcfb872bb473f42d1b97531c056d2002c0"
    },
    "human_reviews": {
     "reviewers": [],
@@ -6051,32 +5959,51 @@
    "number": 7447,
    "title": "Add a queue's items to an existing playlist",
    "author": "pierosavi",
-   "draft": true,
+   "draft": false,
    "head_sha": "53c0f19c51b65c0ef5ec5de757c28215c0957fa9",
    "size": "M",
-   "verdict": "not ready yet",
+   "verdict": "almost ready",
    "status": "waiting for author",
-   "summary": "draft, not reviewed",
-   "last_activity_seen": "2026-11-08T23:38:38Z",
-   "last_run_reviewed": null,
-   "schema": {},
-   "backlog_links": []
+   "summary": "Adds player_queues/add_to_playlist(queue_id, db_playlist_id) that appends a queue's playlist-compatible items to an existing library playlist; save_as_playlist now shares a private _playlist_uris helper (same permission, empty-queue and compatibility checks). MCP command policy entry added (EDIT_PLAYLISTS), plus unit and permission tests. Code is correct; playlist access goes through add_playlist_tracks -> _get_editable_library_item. Only open point is the API_SCHEMA_VERSION bump: dev is already at 105 (sleep timer #7209), so this PR's 104->105 is a no-op after merge; whether to bump to 106 or drop the bump depends on whether non-bundled clients should gate on the command (per constants.py comment, a frontend-only command needs no bump). Already raised by Bot-MArley on head; author has not answered.",
+   "last_activity_seen": "2026-11-09T15:51:57Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
+   "schema": {
+    "API_SCHEMA_VERSION": {
+     "base_dev": 105,
+     "pr": 105,
+     "pr_diff": "104 -> 105",
+     "effective_after_merge": "no change"
+    },
+    "DB_SCHEMA_VERSION": "unchanged",
+    "note": "New API command. constants.py says no bump for a command only the bundled frontend uses; bump to 106 only if HA/companion/third-party clients should gate on it. Maintainer/author to decide; either way the 104->105 line and PR description are stale."
+   },
+   "backlog_links": [],
+   "reviewed_head_sha": "53c0f19c51b65c0ef5ec5de757c28215c0957fa9",
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "hardware_test": "not needed",
+   "attention_since": null
   },
   "frontend#3130": {
    "repo": "frontend",
    "number": 3130,
    "title": "Add the queue to a new or existing playlist",
    "author": "pierosavi",
-   "draft": true,
-   "head_sha": "12b46f7b074eea460f1a065caa9504f498be52c8",
-   "size": "L",
-   "verdict": "not ready yet",
+   "draft": false,
+   "head_sha": "4fba204a577f89f0cba65f03310cdde7d296b278",
+   "size": "M",
+   "verdict": "almost ready",
    "status": "waiting for author",
-   "summary": "draft, not reviewed",
-   "last_activity_seen": "2026-11-08T23:39:00Z",
-   "last_run_reviewed": null,
-   "schema": {},
-   "backlog_links": []
+   "summary": "Replaces 'Save queue as playlist' with 'Add queue to playlist...', reusing AddToPlaylistDialog in a queue mode that calls the new player_queues/add_to_playlist (server#7447, still open/unmerged). Removes the queue mode of CreatePlaylistDialog, queueCommandSaveAsPlaylist and its test; the background-task toast's Open now closes the fullscreen player.\nCode is sound and CI is green; the only open point is the still-missing tests (raised twice by Bot-MArley, head commit is only a merge of main).\nMust merge together with/after server#7447 (label 'Waiting on backend').",
+   "last_activity_seen": "2026-11-09T15:21:42Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
+   "schema": "n/a (frontend). MIN_SERVER_SCHEMA_VERSION is already 105 on main and unchanged by this PR; previous stable server 2.10.9 is schema 65, so no further MIN bump is required by the frontend rule. Note server#7447 bumps API_SCHEMA_VERSION 104->105 but server dev is already 105, so that PR will conflict on constants.py.",
+   "backlog_links": [],
+   "reviewed_head_sha": "4fba204a577f89f0cba65f03310cdde7d296b278",
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "hardware_test": "not needed",
+   "attention_since": null
   },
   "server#7453": {
    "repo": "server",
@@ -6084,13 +6011,13 @@
    "title": "[Backport to stable] 2.10.10",
    "author": "github-actions[bot]",
    "draft": false,
-   "head_sha": "a9eaae885f07f374bfc94c16eddbbe688316d7d6",
-   "reviewed_head_sha": "a9eaae885f07f374bfc94c16eddbbe688316d7d6",
+   "head_sha": "fb8d601c2abd36a3acd891ac11e20f4c33b8505b",
+   "reviewed_head_sha": "fb8d601c2abd36a3acd891ac11e20f4c33b8505b",
    "last_activity": "2026-11-09T02:31:55Z",
-   "last_activity_seen": "2026-11-09T12:45:33Z",
-   "size": "M",
+   "last_activity_seen": "2026-11-09T15:52:45Z",
+   "size": "L",
    "base": "stable",
-   "verdict": "ready to merge",
+   "verdict": "almost ready",
    "status": "needs maintainer attention",
    "attention_since": "2026-11-09T02:45:28Z",
    "backport": false,
@@ -6102,10 +6029,12 @@
    "behind": false,
    "support_issues": [],
    "backlog_links": [],
-   "schema": {},
-   "hardware_test": {
-    "state": "not needed"
+   "schema": {
+    "API_SCHEMA_VERSION": "65 (unchanged vs stable)",
+    "DB_SCHEMA_VERSION": "unchanged (constants.py not touched)",
+    "bump_needed": false
    },
+   "hardware_test": "needs ask",
    "findings": {
     "claude": {
      "critical": 0,
@@ -6127,15 +6056,14 @@
    },
    "gpt": {
     "status": "ok",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0
+    "findings": 1
    },
    "sage": {
     "status": "ok",
-    "findings": 0,
+    "findings": 1,
     "confirmed": 0,
-    "rejected": 0
+    "rejected": 1,
+    "note": "frontend pin problem rejected"
    },
    "posted_review": {
     "head_sha": "a9eaae885f07f374bfc94c16eddbbe688316d7d6",
@@ -6147,75 +6075,8 @@
     "open_points": [],
     "addressed": 0
    },
-   "last_run_reviewed": "2026-11-09T12:45:33Z",
-   "summary": "Automated stable backport of merged #7358 (keep a playing group on Sendspin when a Sendspin speaker joins). Changes identical to the dev PR, which OzGav approved. No findings; waits for CI and a maintainer to merge."
-  },
-  "server#7451": {
-   "repo": "server",
-   "number": 7451,
-   "title": "Choose how long a paused player stays paused before it stops",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "0488646acf9d6051c4c5f0884c2be6e32d016687",
-   "size": "M",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "summary": "draft, not reviewed",
-   "last_activity_seen": "2026-11-09T12:45:33Z",
-   "last_run_reviewed": "2026-11-09T12:45:33Z",
-   "schema": {},
-   "backlog_links": [],
-   "support_issues": [
-    "6614"
-   ],
-   "reviewed_head_sha": "0488646acf9d6051c4c5f0884c2be6e32d016687",
-   "attention_since": "2026-11-09T12:45:33Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2
-    },
-    "gpt": {
-     "status": "ok",
-     "findings": 1,
-     "confirmed": 0,
-     "note": "minor test-helper ordering, minor only"
-    },
-    "sage": {
-     "status": "ok",
-     "findings": 1,
-     "confirmed": 0,
-     "note": "minor: question the setting vs fixed default"
-    }
-   },
-   "hardware_test": {
-    "state": "not needed"
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0
-   },
-   "posted_review": {
-    "head_sha": "0488646acf9d6051c4c5f0884c2be6e32d016687",
-    "url": "https://github.com/music-assistant/server/pull/7451#pullrequestreview-5826069576",
-    "event": "COMMENT"
-   },
-   "gpt": {
-    "status": "ok",
-    "findings": 1,
-    "confirmed": 0,
-    "rejected": 1,
-    "note": "minor"
-   },
-   "sage": {
-    "status": "ok",
-    "findings": 1,
-    "confirmed": 0,
-    "rejected": 1,
-    "note": "minor"
-   }
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
+   "summary": "Automated stable backport for 2.10.10 with 4 cherry-picks: #7358 (Sendspin join keeps group on Sendspin / refuses stranding join), #7434 (frontend pinned to GitHub release wheel, pyproject+requirements only), #7159 (Bluesound multi-zone MAC via SyncStatus fallback) and #7152 (HA players non-text media_content_id guard).\nThe code commits match their dev originals line for line. #7434 deliberately leaves out its workflow changes, which is safe because release.yml must be dispatched from dev and parses the URL pin with dev's tooling.\nNo code findings. CI has not run on the head yet: Test, CodSpeed and Dependency Security Check are 'action_required' (workflow approval pending). The prior head a9eaae885 passed lint/test/audit; only the CodSpeed benchmark failed.\nThe PR body lists only 3 commits and omits #7434 (auto-generated).\nThe reporters of #7159 and #7152 never confirmed their fixes (support#6847 was auto-closed, support#6845 is still waiting). Both changes are narrow and fail safe."
   },
   "server#7459": {
    "repo": "server",
@@ -6485,20 +6346,6 @@
     "event": "COMMENT"
    }
   },
-  "server#7465": {
-   "auto_approved_at": null,
-   "backport": false,
-   "support_issues": [],
-   "repo": "server",
-   "number": 7465,
-   "draft": true,
-   "status": "draft (not reviewed)",
-   "verdict": null,
-   "last_run_reviewed": null,
-   "title": "Player split: scenario harness for the player lifecycle",
-   "author": "marcelveldt",
-   "head_sha": "a28da4bcb301c7bcbda24a364eb80e591f308601"
-  },
   "server#7457": {
    "auto_approved_at": null,
    "backport": false,
@@ -6540,49 +6387,6 @@
    "title": "Show personal listening history on detail pages",
    "author": "dmoo500",
    "head_sha": "eeccc4238ef86660473ebac5031f9d25201e9273"
-  },
-  "server#7469": {
-   "repo": "server",
-   "number": 7469,
-   "title": "Drop a stale comment in the Pandora error handler",
-   "author": "chrisuthe",
-   "draft": false,
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "head_sha": "6b02a1fc662d70c86d55449c4a707a290ee04772",
-   "reviewed_head_sha": "6b02a1fc662d70c86d55449c4a707a290ee04772",
-   "last_activity_seen": "2026-11-09T14:35:49Z",
-   "last_run_reviewed": "2026-11-09T14:45:03Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "support_issues": [],
-   "backport": false,
-   "auto_approved_at": "2026-11-09T14:52:00Z",
-   "attention_since": "2026-11-09T14:45:03Z",
-   "gpt": {
-    "status": "ok"
-   },
-   "sage": {
-    "status": "ok"
-   },
-   "review_incomplete": false,
-   "merge_conflict": false,
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7469#pullrequestreview-5827632939",
-    "head_sha": "6b02a1fc662d70c86d55449c4a707a290ee04772",
-    "event": "APPROVE"
-   },
-   "merge_request": {
-    "by": "chrisuthe",
-    "head_sha": "6b02a1fc662d70c86d55449c4a707a290ee04772",
-    "outcome": "queue-merge run 42639272679 failed: GitHub merge-async returned 403 (token not permitted); needs a maintainer to queue"
-   }
   },
   "server#7468": {
    "repo": "server",
@@ -6629,12 +6433,12 @@
    "author": "ivbeck",
    "draft": false,
    "size": "L",
-   "verdict": "almost ready",
-   "status": "waiting for author",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
    "head_sha": "cc7435932b3aa0f940a124e20e454342745076c8",
    "reviewed_head_sha": "cc7435932b3aa0f940a124e20e454342745076c8",
-   "last_activity_seen": "2026-11-09T13:54:22Z",
-   "last_run_reviewed": "2026-11-09T14:45:03Z",
+   "last_activity_seen": "2026-11-09T14:59:53Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
    "findings": {
     "claude": {
      "critical": 0,
@@ -6645,7 +6449,7 @@
    "support_issues": [],
    "backport": false,
    "auto_approved_at": null,
-   "attention_since": null,
+   "attention_since": "2026-11-09T16:45:07Z",
    "gpt": {
     "status": "ok"
    },
@@ -6659,7 +6463,13 @@
     "head_sha": "cc7435932b3aa0f940a124e20e454342745076c8",
     "event": "COMMENT"
    },
-   "hardware_test": "asked 2026-11-09T14:53Z"
+   "hardware_test": "confirmed",
+   "summary": "Sendspin bugfix: after skip/seek the reported position ran ahead by the player lead time (~0.7 s). playback.py now re-publishes the position once the first chunk is heard (call_later timer) and re-bases the queue via on_player_position_jumped; player.py takes Sendspin metadata position from the flow timeline (shared _timeline_track_anchor_us with the beat schedule), scheduling it for when the track becomes audible. Logic checked against aiosendspin 10.2.2 set_metadata(timestamp_us=) API: valid. No critical/problem findings; only minors (docstrings, flag complexity, provider forcing parent state, speed!=1 metadata). Author confirmed a real-device test. CI green, mergeable, no maintainer review yet.",
+   "schema": {
+    "API_SCHEMA_VERSION_changed": false,
+    "DB_SCHEMA_VERSION_changed": false,
+    "note": "No schema constants touched; no stored data changes, no migration needed."
+   }
   },
   "frontend#3140": {
    "repo": "frontend",
@@ -6775,38 +6585,49 @@
     "event": "COMMENT"
    }
   },
-  "frontend#3137": {
-   "repo": "frontend",
-   "number": 3137,
-   "title": "Move the required source picker into the Filters panel",
-   "author": "pierosavi",
+  "server#7471": {
+   "repo": "server",
+   "number": 7471,
+   "title": "Show the right YouTube Music podcast progress when an episode starts",
+   "author": "OzGav",
    "draft": false,
-   "size": "M",
+   "head_sha": "c28f0a7f065e6fa07958c59689747f5e0fe8ecf8",
+   "reviewed_head_sha": "c28f0a7f065e6fa07958c59689747f5e0fe8ecf8",
+   "last_activity_seen": "2026-11-09T15:53:15Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
+   "size": "S",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "head_sha": "75a6434dd5d11fc4693e487eddd5255af5cd029a",
-   "reviewed_head_sha": "75a6434dd5d11fc4693e487eddd5255af5cd029a",
-   "last_activity_seen": "2026-11-09T14:18:17Z",
-   "last_run_reviewed": "2026-11-09T14:45:03Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "support_issues": [],
-   "backport": false,
-   "auto_approved_at": null,
-   "attention_since": "2026-11-09T14:45:03Z",
-   "gpt": {
-    "status": "ok"
-   },
-   "sage": {
-    "status": "ok"
-   },
+   "merge_conflict": false,
    "review_incomplete": false,
-   "merge_conflict": false
+   "summary": "Follow-up to #7293 (merged today, enhancement): the YouTube Music podcast start announcement now sends the real start position as `cmt` instead of \"0\", on first start, on resume after a pause, and on the retry after a failed announcement (retry uses playback.position, which is still the start position because no watchtime report happened yet).\nChange is 2 call sites + 1 param in the ytmusic provider; tests updated to the intended new value (not hiding a regression) and the resume test now checks both announcements.\nNo critical/problem findings; GPT and Sage found nothing. CI green (one early 'PR Checks / Verify' failure was superseded by two later successful runs on the same head).\nBot-MArley already APPROVED this head; no human team review yet. Author is a team member (OzGav).",
+   "hardware_test": "not needed",
+   "attention_since": "2026-11-09T16:45:07Z",
+   "schema": {
+    "API_SCHEMA_VERSION_changed": false,
+    "DB_SCHEMA_VERSION_changed": false,
+    "migration_needed": false
+   },
+   "auto_approved_at": "2026-11-09T15:53:15Z"
+  },
+  "server#7470": {
+   "repo": "server",
+   "number": 7470,
+   "title": "Document community providers: merging your own, fixes and backports",
+   "author": "chrisuthe",
+   "draft": false,
+   "head_sha": "343725b02e596ded4dc862dd203b6daa6d4b25b9",
+   "reviewed_head_sha": "343725b02e596ded4dc862dd203b6daa6d4b25b9",
+   "last_activity_seen": "2026-11-09T16:01:47Z",
+   "last_run_reviewed": "2026-11-09T16:45:07Z",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "summary": "Docs only: adds a 'Community providers' section to DEVELOPMENT.md (tier meaning, `@Bot-MArley merge` for codeowners, what still needs a maintainer, who fixes breakage, backports). Checked against TRIAGE.md approval/merge rules, scripts/poll_replies.py and backport-to-stable.yml: accurate. Two minor gaps: the 'maintainer still approves' list omits first-time-contributor PRs, and `@Bot-MArley help` only answers the PR author or a maintainer, not a codeowner on someone else's PR. GPT and Sage ok (Sage's two minors rejected). Merges cleanly, 5 behind dev, lint/test green; 'Verify' (PR Checks, not a merge blocker) shows a stale failure from before the body was fixed.",
+   "hardware_test": "not needed",
+   "attention_since": "2026-11-09T16:45:07Z"
   }
  }
 }
