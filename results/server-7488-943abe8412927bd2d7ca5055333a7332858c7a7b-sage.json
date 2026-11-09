@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "943abe8412927bd2d7ca5055333a7332858c7a7b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dr_lyd/provider.py",
+      "line": 188,
+      "explanation": "`get_library_podcasts` calls `_get_series` once for each podcast in the library. The cached `_get_catalogue()` already contains every available series, parsed with the same `parse_series`, so the sync could look each podcast up there and treat a missing one as no longer available.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dr_lyd/provider.py",
+      "line": 342,
+      "explanation": "The docstrings of the private helpers `_get_episode` here and `_channel_name` / `_parse_artist` in parsers.py span several lines and explain internals. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
