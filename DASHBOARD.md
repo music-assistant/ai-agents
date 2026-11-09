@@ -1,5 +1,47 @@
 ## Run summary
 
+**Run:** 2026-11-09T01:45:32Z
+
+- **Reviewed this run:** [server#6944](https://github.com/music-assistant/server/pull/6944) (out of draft, head `e4c4dcd`), [server#7446](https://github.com/music-assistant/server/pull/7446) (approve request on head `3edd4eb`), and the two new dependabot bumps [aioslimproto#597](https://github.com/music-assistant/aioslimproto/pull/597) and [#598](https://github.com/music-assistant/aioslimproto/pull/598). New drafts (server#7447, #7449, #7450, frontend#3130) and the changed draft server#7430 were not reviewed. server#7448 merged.
+- **Newly needs maintainer attention:** server#6944: MarvinSchenkel's change request still waits for a re-review of the new commit, and OzGav asked the author about testing even though the author's 11-08 comment already confirms a real Squeezelite test (the PR body still says untested). Please look at both. No new 🔴 SLA breach.
+- **Auto-approved this run:** [aioslimproto#597](https://github.com/music-assistant/aioslimproto/pull/597) (ruff 0.17.3 to 0.17.4) and [aioslimproto#598](https://github.com/music-assistant/aioslimproto/pull/598) (pytest-asyncio 1.4.1 to 1.4.1.post1): approved, CI green, merged directly (squash). No backport.
+- **Feedback posted this run:** [server#6944](https://github.com/music-assistant/server/pull/6944): one [PROBLEM] (legacy cache value is never copied into the player config, so AVR-mapped installs still drop to 20% after the old entry expires). [server#7446](https://github.com/music-assistant/server/pull/7446): short review, no findings; not approved because of the hardware-test question below.
+- **Open question for a maintainer:** server#7446 (L, `approve requested`): does the hardware-testing rule apply to core code that powers a speaker off through its power control? marcelveldt's approval request matches the head. If it's covered, a confirming comment from marcelveldt that it ran on a real device lets the next run approve it. I did not ask or draft (Team member's PR, rule ambiguous).
+- **Reporter replies / 7-day reminders:** none new. [frontend#3004](https://github.com/music-assistant/frontend/pull/3004) still waits on the PR author to answer dentedbread on support#6739.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. No muted PRs. GPT and Sage both `ok` for all reviewed heads.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [server#6944](https://github.com/music-assistant/server/pull/6944) Keep the last Squeezelite volume when its cache entry expires (M, `open maintainer point`, hardware test confirmed)<br>[server#7446](https://github.com/music-assistant/server/pull/7446) Power off idle players through their power control (L, `approve requested`, hardware test unclear) | - | - |
+| auto approved (merged) | - | - | - | [aioslimproto#597](https://github.com/music-assistant/aioslimproto/pull/597) Bump ruff from 0.17.3 to 0.17.4 (S)<br>[aioslimproto#598](https://github.com/music-assistant/aioslimproto/pull/598) Bump pytest-asyncio from 1.4.1 to 1.4.1.post1 (S)<br>[server#7448](https://github.com/music-assistant/server/pull/7448) Stop refreshing the YouTube Music session (M, merged) |
+
+<details><summary>server#6944 Keep the last Squeezelite volume when its cache entry expires (M, almost ready, needs maintainer attention)</summary>
+
+Summary: moves the Squeezelite last volume/mute into player config values so they don't expire. One problem: the legacy cache fallback is never persisted, so existing AVR-mapped installs drop to 20% again once the old cache entry expires (GPT rated it critical; I rate it a problem: a reset to the default volume, no crash).
+
+- Human reviews: [MarvinSchenkel](https://github.com/music-assistant/server/pull/6944#pullrequestreview-5698859452) changes requested on `da0a24f` (fix in provider; done in `e4c4dcd`, not re-reviewed). [OzGav](https://github.com/music-assistant/server/pull/6944#issuecomment-6729979445) says the description shows the change as untested; the author's [real-hardware comment](https://github.com/music-assistant/server/pull/6944#issuecomment-6721582192) predates it, so hardware test stays `confirmed`. Waiting on maintainers.
+- Posted: review on `e4c4dcd` with the [PROBLEM] above.
+- Team only: GPT finding confirmed (rated problem, `player.py:156`). OHF-Sage minor (confirmed, not posted): legacy handling in `setup()` has no removal date; the project prefers a one-off migration step, see https://github.com/music-assistant/server/pull/6377#discussion_r4187349427.
+
+</details>
+
+<details><summary>server#7446 Power off idle players through their power control (L, almost ready, needs maintainer attention)</summary>
+
+Same review as the previous run (head `3edd4eb` unchanged): no critical or problem, GPT and Sage minors only. A short review saying so was posted on this head, with a note why it is not approved. Approval waits on the hardware-test decision above.
+
+</details>
+
+<details><summary>aioslimproto#597, #598 (auto approved, merged)</summary>
+
+Both only change one pinned dev dependency in `pyproject.toml` (patch bumps; no lockfile). Release notes show no breaking changes (ruff 0.17.4: preview features, bug fixes, performance; pytest-asyncio 1.4.1.post1: drops the pytest upper bound). CI green, GPT and Sage `ok` with no findings. Approved, then merged with squash.
+
+</details>
+
+## Previous run (00:45 UTC, Nov 9)
+
 **Run:** 2026-11-09T00:45:23Z
 
 - **Reviewed this run:** [server#7448](https://github.com/music-assistant/server/pull/7448) (new, ytmusic) and [server#7446](https://github.com/music-assistant/server/pull/7446) (new, marcelveldt). All other open PRs are unchanged, drafts, or only had bot activity. No backlog issue linked to an open PR changed.
