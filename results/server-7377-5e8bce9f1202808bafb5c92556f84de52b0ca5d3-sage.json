@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5e8bce9f1202808bafb5c92556f84de52b0ca5d3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 242,
+      "explanation": "The description says `-decryption_key` cannot be used and that the provider decrypts each segment in memory into one ffmpeg stream. The code does the opposite: it starts one ffmpeg per key and passes `-decryption_key`, and the tests check that. The description also says diagnostics show recent sessions and why each ended, but the code stores a single state dict with only the last error.",
+      "principle": "Keep the PR description short, specific and in your own words, covering what actually changed. A human must understand every line of the change and be able to explain it; a speculative or wrong narrative is not accepted.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/provider.py",
+      "line": 161,
+      "explanation": "Browse catches the `MusicAssistantError` base class, so errors such as `LoginFailed` are reduced to a warning that logs only the exception type name. Live stations then silently disappear from the folder. Catch only the transient errors you expect.",
+      "principle": "Catch specific, expected exception types and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 348,
+      "explanation": "Private methods such as `_get_license`, `_update_stream_metadata` and `_key_input` have multi-line docstrings with `:param:` or `:raises:` lists. Many inline comments also restate what the code already shows.",
+      "principle": "Write docstrings for the caller and comment only complex blocks. Private-method docstrings stay at one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/apple_music/live_radio.py",
+      "line": 53,
+      "explanation": "`_CDN_HEADERS` copies the spoofed Chrome user-agent, origin and referer that are already defined in `AppleMusicStreamingManager.decryption_headers`. Share one constant so the two copies cannot drift apart.",
+      "principle": "Reuse existing shared helpers and extract duplicated logic instead of reimplementing it.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
