@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a1c081e2190537e33d75a4c2694dd387e360135d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 936,
+      "explanation": "`except Exception` wraps the whole metadata read and the `send_metadata` call, then logs only at debug level. Real bugs, such as a wrong attribute on the metadata role or a broken conversion, would be hidden from users and developers. Catch the specific errors you expect and let anything unexpected surface.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 964,
+      "explanation": "The PR explains the bug as the bridged player's `current_media` not being populated and no media-update event firing for the track already playing. It works around that by pushing metadata straight from the Sendspin group role in the anchor path. It should instead populate the player's media or emit the missing update, so the existing metadata path handles it.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event. Fix the problem at its root cause and in the code that owns it, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 890,
+      "explanation": "This private method has a long docstring with a parameter list that walks through internals and the history of the bug. The multi-line comments at the new call site in `_anchor_stream` and inside the method repeat the same story. One line of docstring and much shorter comments would do.",
+      "principle": "MUST write caller-facing docstrings and comment only complex blocks; private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long root-cause essay that includes byte-count forensics. It should be a few sentences, in the author's own words, saying what changed and which problem it fixes.",
+      "principle": "MUST keep the PR description short, specific, and in your own words; a bloated AI-style essay is not accepted.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
