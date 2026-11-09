@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3edd4eb2b69e6ab6ec26d6589c4b2e696dec94c3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 3472,
+      "explanation": "Idle power-off is checked every second for every player in the poll loop, using a hand-kept monotonic timestamp. A simpler event-driven design would schedule the power-off with `mass.call_later` and a per-player `task_id` when the player becomes idle, then cancel or replace that task when playback or power changes.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id` for debouncing) over hand-rolled timers. Stay event-driven instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 5297,
+      "explanation": "Powering on a switched-off player when a source is selected is a separate behaviour change from idle power-off; the description lists it as its own item. It also means `_handle_cmd_play` now runs `_power_on_for_playback` twice, once directly and once through `_handle_select_source`.",
+      "principle": "Keep pull requests small and single-purpose. Move unrelated fixes or behaviour changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 3575,
+      "explanation": "The new private helpers (`_check_idle_power_off`, `_restart_idle_count`, `_power_off_idle_player`, `_is_idle_power_off_due`, `_get_idle_power_off_minutes`) all have multi-line docstrings with `:param:` lists. `_get_idle_power_off_minutes` also explains its internal conditions instead of what a caller needs.",
+      "principle": "Write caller-facing docstrings that say what the method does, not its internals. Private-method docstrings should be one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 3526,
+      "explanation": "`_restart_idle_count` is a separate method, with its own docstring, for a two-line check that has only one caller in `signal_player_state_update`. It could be written inline.",
+      "principle": "Prefer not introducing an abstraction (such as a helper method) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
