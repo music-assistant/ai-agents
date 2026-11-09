@@ -1,5 +1,55 @@
 ## Run summary
 
+**Run:** 2026-11-09T00:45:23Z
+
+- **Reviewed this run:** [server#7448](https://github.com/music-assistant/server/pull/7448) (new, ytmusic) and [server#7446](https://github.com/music-assistant/server/pull/7446) (new, marcelveldt). All other open PRs are unchanged, drafts, or only had bot activity. No backlog issue linked to an open PR changed.
+- **Newly needs maintainer attention:** server#7446 (L): the review found no critical or problem, and marcelveldt asked for approval with `@Bot-MArley approve` (head `3edd4eb` matches). **Not approved, a maintainer needs to decide:** the change makes Music Assistant power off a speaker through its power control (smart plug, HA entity, native), which may fall under the hardware-testing rule, and neither the body nor a comment says it ran on a real device (only the ticked checkbox). I did not ask or draft, as the rule is ambiguous for core code and the author is on the Team. If the maintainers consider it covered, a confirming comment from the author is enough, and the next run approves it. No 🔴 SLA breach new.
+- **Auto-approved this run:** [server#7448](https://github.com/music-assistant/server/pull/7448) (bbauti, ytmusic): approved on `8e26763` ([review](https://github.com/music-assistant/server/pull/7448#pullrequestreview-5820517526)) and added to the merge queue (`enqueued`). No backport (stable has no #7075).
+- **Feedback posted this run:** none beyond the approval above.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none (neither PR changes a schema constant).
+- **Failures / for a human:** none. No muted PRs. GPT and Sage both `ok` for both heads.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | [server#7446](https://github.com/music-assistant/server/pull/7446) Power off idle players through their power control (L, `approve requested`, hardware test unclear) | - | - |
+| waiting for author | - | - | - | [server#7448](https://github.com/music-assistant/server/pull/7448) Stop refreshing the YouTube Music session from Music Assistant (M, in merge queue; nothing waits on the author) |
+
+<details><summary>server#7446 Power off idle players through their power control (L, almost ready, needs maintainer attention)</summary>
+
+Summary: new per-player "Power off when idle (minutes)" setting (default 0 keeps today's behaviour). A stopped, powered, online player is switched off through its power control after that time; the countdown restarts on playback or power changes (event driven), after announcements and when a play, resume, set-members or select-source command powers the player on. Merges cleanly onto dev, CI green. Blast radius: the four inlined "power on if needed" blocks now go through `_power_on_for_playback`, which does the same plus clearing the idle timestamp; `_handle_cmd_power` takes no lock itself, so the strict lock in `_power_off_idle_player` cannot deadlock (`controller.py:4389`). Synced members mirror the leader's playback state (`models/player.py:2923`), so a member is not idle while its leader plays.
+
+- Human reviews: none yet. Copilot's five earlier criticals (poll-only reset, power-on in progress, non-strict lock, queued shutdown recheck, select_source auto play) are handled in later commits (`_restart_idle_count`, `offline_by_power_control` check, `strict=True` with recheck, `skip_auto_play=True`). Its last review on `3edd4eb` lists no open issues.
+- Approve request: marcelveldt, head matches. Not approved: hardware-test question above.
+- Claude: no critical or problem; 2 minor.
+- GPT: 1 minor, confirmed (private-method docstrings with parameter lists, `controller.py:3510`).
+- OHF-Sage: 1 problem rejected (polling every second with a monotonic timestamp instead of `mass.call_later`, [standard](https://github.com/music-assistant/server/pull/3020#discussion_r3102897247)): the resets are event driven, the expiry check follows the existing `_poll_players` pattern, and the scheduler variant would need the same cancel rules; a design preference, not a defect. 3 minor confirmed: select_source power-on is a separate behaviour and `_handle_cmd_play` now powers on twice (`controller.py:5297`), private docstrings (`:3575`), `_restart_idle_count` has one caller (`:3526`).
+- Minor: a stale `idle_power_off` value on a player whose control was later set to none only logs "Powering off idle player" every N minutes (the power command returns early).
+
+Ready-to-post minor (optional):
+
+```
+[!NOTE]
+This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Small style point: the new private helpers (`_check_idle_power_off`, `_restart_idle_count`, `_power_off_idle_player`, `_is_idle_power_off_due`, `_get_idle_power_off_minutes`) have multi-line docstrings with `:param:` lists. For private methods a one-line docstring is enough.
+```
+
+</details>
+
+<details><summary>server#7448 Stop refreshing the YouTube Music session from Music Assistant (M, auto approved, in merge queue)</summary>
+
+Summary: removes the `RotateCookies` refresh from #7075 (the author's test showed it signs out other copies of the session and does not extend it). Cookies YouTube changes during stream extraction are still stored; same setup key and format, no migration. Only `providers/ytmusic/` and its tests changed, imports left over are all still used, tests were removed or renamed together with the code, CI green, mergeable.
+
+- Human reviews: none. Claude, GPT and Sage: no findings. No backlog link.
+- Approved and queued by Bot-MArley on `8e26763` ([review](https://github.com/music-assistant/server/pull/7448#pullrequestreview-5820517526)). Not a backport candidate: stable does not contain #7075.
+
+</details>
+
+## Previous run (23:45 UTC, Nov 8)
+
 **Run:** 2026-11-08T23:45:14Z
 
 - **Reviewed this run:** [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) (new head `164861b`, only a merge of main; the PR's own files are unchanged, CI green). All other open PRs are unchanged or drafts. No backlog issue linked to a reviewed PR was edited.
