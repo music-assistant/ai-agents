@@ -1,5 +1,46 @@
 ## Run summary
 
+**Run:** 2026-11-09T05:44:58Z
+
+- **Reviewed this run:** [server#7456](https://github.com/music-assistant/server/pull/7456) (new to the state; head `65f6c02` already had a review from Bot-MArley at 04:48 UTC, so nothing was posted again). [server#6944](https://github.com/music-assistant/server/pull/6944) (head `e4c4dcd` unchanged; only new comments from lawrence-jeff and OzGav, so only the human-review step and verdict were redone).
+- **Newly needs maintainer attention:** server#7456, ready to merge (waits for OzGav's requested review and a maintainer to merge). No new 🔴 SLA breach from this run's changes.
+- **Auto-approved this run:** none. server#7456 is not eligible: `music_assistant/translations/en.json` is outside the provider folder.
+- **Feedback posted this run:** none (no new head; both PRs already have a review on the current head).
+- **Reporter replies / 7-day reminders:** none new. The replies still showing on drafts server#7152, #7115, #6912 and frontend#3004 were already recorded by earlier runs.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. No muted PRs. server#7446 (approve request) is closed, so the request is moot. The PRs with `review incomplete` were already retried on their current head, so they were not retried again.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7456](https://github.com/music-assistant/server/pull/7456) Subsonic setup refactor (M) | [server#6944](https://github.com/music-assistant/server/pull/6944) Keep the last Squeezelite volume when its cache entry expires (M, `open maintainer point`) | - | - |
+
+<details><summary>server#7456 Subsonic setup refactor (M, ready to merge, needs maintainer attention)</summary>
+
+Summary: makes OpenSubsonic setup errors friendlier. TLS certificate and secure-connection failures now raise a translated `LoginFailed`, and the default port comes from the URL scheme (80 for http, 443 otherwise). Tests cover both. Only the opensubsonic provider and new `en.json` keys change, so no other caller is affected. CI is green and it merges cleanly onto `dev`.
+
+Human reviews: none yet. OzGav's review was requested at 2026-11-09 04:08 UTC.
+
+Feedback posted: [review](https://github.com/music-assistant/server/pull/7456#pullrequestreview-5821750065), no changes requested.
+
+Team only: Claude no findings. GPT no findings. OHF-Sage one minor, **confirmed**: `_verify_connection` has a single caller and carries `msg`, `translation_key` and `cause` through each branch ([sonic_provider.py](https://github.com/music-assistant/server/pull/7456/files)); inline `except` clauses would read simpler. Not posted.
+
+```
+[MINOR] _verify_connection is only called from handle_async_init. Raising a LoginFailed from each except clause inline would avoid carrying msg/translation_key/cause through to one raise at the end.
+```
+
+</details>
+
+<details><summary>server#6944: update (almost ready, needs maintainer attention)</summary>
+
+Human reviews, added this run: [lawrence-jeff](https://github.com/music-assistant/server/pull/6944#issuecomment-6732275144) (not on the Team) reports a successful volume test on a piCorePlayer. They note that volume changes made on the client never reach `volume_set`, so they aren't stored, and suggest treating client-side mute as volume 0. The author hasn't replied. [OzGav](https://github.com/music-assistant/server/pull/6944#issuecomment-6731869707) linked server#2537 as related prior work. MarvinSchenkel's change request on `da0a24f` still waits for a re-review of `e4c4dcd`. Verdict unchanged: the legacy cache value still isn't copied into the player config (already posted on this head).
+
+</details>
+
+## Previous run (03:44 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T03:44:44Z
 
 - **Reviewed this run:** [server#6944](https://github.com/music-assistant/server/pull/6944) (head `e4c4dcd` unchanged; only a new comment from lawrence-jeff, so just the human-review step and verdict were redone). server#7453 only changed through the bot's own review at 02:47, nothing redone. New drafts server#7451 and #7452 (marcelveldt) were added to the state and not reviewed.
