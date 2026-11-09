@@ -1,5 +1,80 @@
 ## Run summary
 
+**Run:** 2026-11-09T13:45:47Z
+
+- **Reviewed this run:** [server#7464](https://github.com/music-assistant/server/pull/7464) (new, L, Raumfeld tests only, ready to merge), [frontend#3136](https://github.com/music-assistant/frontend/pull/3136) (new, M, ready to merge), [models#459](https://github.com/music-assistant/models/pull/459) (new head, code is fine, but MarvinSchenkel's change request on the previous commit is still outstanding), [server#7369](https://github.com/music-assistant/server/pull/7369) (out of draft, M, almost ready: one problem posted). Comment-only updates: [server#7224](https://github.com/music-assistant/server/pull/7224) (MarvinSchenkel asked to move the fix into `create_didl_metadata`, now waiting for author), [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) (MarvinSchenkel asks if the UART mapping is still needed, waiting for author), [server#7223](https://github.com/music-assistant/server/pull/7223) (responder reviewed it on request; ready to merge, depends on frontend#3051 landing together).
+- **Newly needs maintainer attention:** server#7464, frontend#3136, server#7223, models#459 (waiting for Marvin to re-review). **Newly waiting for author:** server#7369, server#7224, home-assistant-addon#50.
+- **SLA 🔴 (needs maintainer attention for more than 7 days, unchanged from earlier runs):** aioslimproto#558 (39 d), aioslimproto#581 (24 d), frontend#3004 (24 d), frontend#3033 (19 d), frontend#2710 (17 d), server#6948 (17 d), server#7076 (19 d), server#7124 (18 d), frontend#3035 (15 d), frontend#3040 (14 d), frontend#2809 (13 d), frontend#3014 (12 d); drafts server#6912 and server#7173 also pass 7 days.
+- **Auto-approved this run:** none (auto-approval is off).
+- **Feedback posted this run:** [server#7369](https://github.com/music-assistant/server/pull/7369#pullrequestreview-5826762747) (one requested change), no requested changes on [server#7464](https://github.com/music-assistant/server/pull/7464#pullrequestreview-5826774893), [frontend#3136](https://github.com/music-assistant/frontend/pull/3136#pullrequestreview-5826768215) and [models#459](https://github.com/music-assistant/models/pull/459#pullrequestreview-5826768264).
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none. No muted PRs.
+- **Failures / for a human:** none. Dropped from state because they are no longer open: server#7081, server#7411, frontend#3050, frontend#3135. New draft PRs not reviewed: server#7455, #7457, #7465, #7466, frontend#3133.
+- **Rejected second opinions:** OHF-Sage's critical on models#459 (equal URI means repeated plays compare equal) is what MarvinSchenkel asked for with `eq=False`, so rejected. GPT's wait-for-version point on server#7369 is real but minor: it costs up to 10 s once per connect, the same wait the existing serial read already has.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7464](https://github.com/music-assistant/server/pull/7464) Raumfeld: test connecting to the host, registering rooms and the setup flow (L); [frontend#3136](https://github.com/music-assistant/frontend/pull/3136) Use the title bar controls on collection pages (M); [server#7223](https://github.com/music-assistant/server/pull/7223) Hide source-only Sendspin devices from the player menu by default (S); server#7451, server#7453, server#7407 as before | [models#459](https://github.com/music-assistant/models/pull/459) Add dated listening history entries (S, `open maintainer point`) | - | - |
+| waiting for author | - | [server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld: show each speaker's software version (M); [server#7224](https://github.com/music-assistant/server/pull/7224) Raumfeld: give a zone the whole track's duration for a flow stream (S, `open maintainer point`); [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) addons: map serial devices into the add-on container (S, `open maintainer point`) | - | - |
+
+Entries for all other PRs are unchanged and listed in the earlier run sections below.
+
+<details><summary>server#7369 Raumfeld: show each speaker's software version (M, almost ready)</summary>
+
+Reads each speaker's software version from its Raumfeld setup service once per connect and shows it in the player's device info. Tested on six rooms by the author. One problem posted: the new test was inserted into the middle of `test_room_on_the_host_gets_its_ip_identifier`, so that test lost its closing `assert player.powered is False` ([test_player.py#L383](https://github.com/music-assistant/server/blob/02b01a6c54d8e80c09bf5e82dd49e0df82b6f078/tests/providers/raumfeld/test_player.py#L383)). No human reviews. Posted: [review](https://github.com/music-assistant/server/pull/7369#pullrequestreview-5826762747).
+
+For the team only: Claude found the same test problem; GPT: `provider.py:612` awaits all version reads before registering rooms (confirmed as minor, not posted); OHF-Sage: the test problem (confirmed). Ready-to-post minor comment:
+
+```
+The version reads are awaited before the rooms are registered, so one speaker that does not answer holds up the room sync for up to 10 s on each connect. The description says it does not hold it up; either read the versions in a background task or adjust the description.
+```
+
+Fix for almost ready (move the assertion back), as a self-contained prompt:
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7369 (Raumfeld software version). In tests/providers/raumfeld/test_player.py the new test test_a_software_version_read_later_is_shown sits inside test_room_on_the_host_gets_its_ip_identifier and took its last line, assert player.powered is False. Move that assertion back to the end of the original test and keep the new test below it. Check with pytest tests/providers/raumfeld/test_player.py.
+```
+</details>
+
+<details><summary>server#7464 Raumfeld tests (L, ready to merge)</summary>
+
+Tests only (connect, lose host, supervisor, room registering, shared serial, setup flow); every helper and symbol they use exists, lint and test are green (an earlier failed Verify run is superseded by a green one). No human reviews. Posted: [review](https://github.com/music-assistant/server/pull/7464#pullrequestreview-5826774893). Team only: GPT's two minors (helpers interleaved with tests, multi-line private docstring) are not posted.
+
+```
+Minor: the private helpers are placed between the tests, and `_registering_provider` has a parameter list in its docstring. Both could follow the file's usual order and a one-line docstring.
+```
+</details>
+
+<details><summary>frontend#3136 Use the title bar controls on collection pages (M, ready to merge)</summary>
+
+Collection page gets the shared title bar sort/search/filter; the sort menu falls back to a view-only menu when there are no sort options. Translation keys exist, tests cover both states, before/after screenshots are in the PR, all checks green. GPT and OHF-Sage found nothing. Posted: [review](https://github.com/music-assistant/frontend/pull/3136#pullrequestreview-5826768215).
+</details>
+
+<details><summary>models#459 Add dated listening history entries (S, almost ready)</summary>
+
+Adds `PlayHistoryItem` (event_id, played_at). The new head uses `eq=False` as MarvinSchenkel asked, so this is waiting for his re-review of [his change request](https://github.com/music-assistant/models/pull/459#pullrequestreview-5825884942). Posted: [review](https://github.com/music-assistant/models/pull/459#pullrequestreview-5826768264). Team only: OHF-Sage's critical and problem (repeated plays compare equal) rejected, since that is the requested behavior.
+</details>
+
+<details><summary>server#7224 Raumfeld: whole track duration for a flow stream (S, almost ready)</summary>
+
+Head unchanged (earlier review stands). New: [MarvinSchenkel's comment](https://github.com/music-assistant/server/pull/7224) says the fix belongs in `create_didl_metadata` (use `stream_duration` only when the url has no `/flow/`), with a test under `tests/helpers/`, which also answers OzGav's earlier point; waiting on the author.
+</details>
+
+<details><summary>home-assistant-addon#50 map serial devices into the add-on container (S, almost ready)</summary>
+
+Head unchanged: `uart: true` for the dev add-on only. MarvinSchenkel asks whether it is still needed since the Auracast provider is moving to an app; waiting on the author (first-time contributor, never auto-approved).
+</details>
+
+<details><summary>server#7223 Hide source-only Sendspin devices (S, ready to merge)</summary>
+
+Responder review on request ([review](https://github.com/music-assistant/server/pull/7223#pullrequestreview-5826182972)): both second opinions ok, no findings. It depends on frontend#3051 landing together; the body still has a template placeholder (minor).
+</details>
+
+---
+
+## Previous run (12:45 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T12:45:33Z
 
 - **Reviewed this run:** [server#7451](https://github.com/music-assistant/server/pull/7451) (out of draft, M, ready to merge: configurable pause timeout, default unchanged, minors only), [server#7453](https://github.com/music-assistant/server/pull/7453) (backport; new head adds the frontend GitHub-wheel pin, ready to merge; the only red check is the CodSpeed `Unsupported system` infra failure), [frontend#3135](https://github.com/music-assistant/frontend/pull/3135) (new, S, stable backport of the PyPI-stop workflow change, ready to merge). Comment-only updates: server#7459, #7407, #7377, frontend#3050, #3034, models#459, aioslimproto#596.
