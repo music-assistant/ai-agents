@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "aeed0a7be8cfac8e403fa6ca7f82632393eebfde",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 273,
+      "explanation": "The albums, singles/EPs and discography shelves now use the new `SortField.RELEASE_DATE` and the new `*_count` commands. If the previous stable server rejects the unknown sort field, those shelves load empty in the public web app, which can talk to a server one stable release behind. If the companion server PRs are needed for these rows to load at all, raise `MIN_SERVER_SCHEMA_VERSION` so those users are asked to update their server.",
+      "principle": "The frontend never gates on `schema_version`. When a change would break the previous stable server outright, raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts`.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 296,
+      "explanation": "The artist-tracks fallback now lives in two places: an inline async loader in `fetchTopTracks`, with its own `requestIsCurrent` checks and a separate `disposed` flag, and a second check in `loadRowData`. `useRowRequests` already drops stale and post-dispose responses, so a simpler single place for the fallback would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
