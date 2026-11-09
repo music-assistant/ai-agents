@@ -36,7 +36,7 @@ PENDING_TTL = timedelta(hours=1)
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
 COMMAND = re.compile(
-    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|stop|start|help|approve)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
+    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|stop|start|help|approve|merge)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
     re.I | re.M)
 MENTION = re.compile(r"@bot-marley\b", re.I)
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
@@ -50,10 +50,11 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
-- `@Bot-MArley approve` approves the current commit of your own PR and adds it to the merge queue once its review is clean, also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only).
+- `@Bot-MArley approve` approves the current commit of your own PR once its review is clean, except for dependency changes and new providers; you merge it (server PRs into dev, repo admins only).
+- `@Bot-MArley merge` approves the current commit and adds it to the merge queue once its review finds no critical issues (server PRs into dev that change one provider, that provider's codeowners only). XL PRs, dependency changes, new providers, changes to a manifest's codeowners, tier or support URL, and the Sonos, AirPlay, Spotify, Sendspin and Squeezelite providers still need a maintainer.
 - `@Bot-MArley help` shows this list.
 
-The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve`. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
+The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve` and `merge`. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
 
 DRY = os.environ.get("DRY_RUN") == "1"
 NOW = datetime.now(timezone.utc)
@@ -109,7 +110,7 @@ def is_bot(user):
 
 
 def find_command(body):
-    """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help/approve."""
+    """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help/approve/merge."""
     match = COMMAND.search(FENCED.sub("", body.replace("\r\n", "\n")))
     if not match:
         return None
@@ -157,6 +158,54 @@ def team_list(repo, token):
 def is_server_admin(login, token):
     permission = api("GET", f"repos/{ORG}/server/collaborators/{login}/permission", token)
     return bool(permission) and permission.get("permission") == "admin"
+
+
+# --- merge on request (post-review.yml uses these too) -------------------------------------------
+
+EXCLUDED_PROVIDERS = re.compile(r"sonos|airplay|spotify|sendspin|squeezelite", re.I)
+PROTECTED_MANIFEST_KEYS = ("codeowners", "tier", "support_url", "requirements")
+
+
+def provider_of(files):
+    """The one provider folder every changed file of a server PR is in (old names of renames included), else None."""
+    paths = [p for f in files for p in (f["filename"], f.get("previous_filename")) if p]
+    names = {m.group(1) if (m := re.match(r"(?:music_assistant|tests)/providers/([a-z0-9_]+)/", p)) else None
+             for p in paths}
+    return names.pop() if len(names) == 1 else None
+
+
+def is_codeowner(login, manifest, team):
+    """Whether login is a codeowner in this manifest; where @music-assistant is one, every Team member is."""
+    owners = {o.lstrip("@").lower() for o in (manifest or {}).get("codeowners", [])}
+    return login.lower() in owners or ("music-assistant" in owners and login.lower() in team)
+
+
+def merge_refusals(pr, files, base_manifest, head_manifest):
+    """Why a codeowner's merge request can't be granted for this server PR; empty when it can."""
+    name = provider_of(files)
+    reasons = []
+    if pr["base"]["ref"] != "dev":
+        reasons.append("it isn't a PR into dev")
+    if pr["additions"] + pr["deletions"] >= 1000:
+        reasons.append("it's an XL PR (1000+ changed lines)")
+    if not name:
+        reasons.append("it changes files outside a single provider's folders")
+    elif EXCLUDED_PROVIDERS.search(name):
+        reasons.append(f"`{name}` is one of the providers a maintainer always merges")
+    elif not base_manifest:
+        reasons.append("it adds a new provider")
+    elif not head_manifest:
+        reasons.append("it removes the provider's manifest")
+    elif changed := [k for k in PROTECTED_MANIFEST_KEYS if base_manifest.get(k) != head_manifest.get(k)]:
+        reasons.append(f"it changes the manifest's {', '.join(changed)}")
+    return reasons
+
+
+def manifest_at(name, ref, token):
+    """A server provider's manifest.json at a branch or commit, or None if it doesn't exist there."""
+    text = api("GET", f"repos/{ORG}/server/contents/music_assistant/providers/{name}/manifest.json?ref={ref}", token,
+               accept="application/vnd.github.raw", raw=True)
+    return json.loads(text) if text else None
 
 
 # --- GitHub writes (skipped in dry runs) ---------------------------------------------------------
@@ -225,16 +274,27 @@ def main():
     seen = set(seen_order)
     muted = set(state["muted"])
     approvals = state.setdefault("approve_requests", {})
+    merges = state.setdefault("merge_requests", {})
     team = team_list(triage_repo, state_token)
     if not team:
         log("warning: no Team list found in CLAUDE.md; only PR authors can use commands")
-    prs, bot_post_times = {}, {}
+    prs, bot_post_times, merge_targets = {}, {}, {}
 
     def pr_info(repo, number, fresh=False):
         key = (repo, number)
         if fresh or key not in prs:
             prs[key] = api("GET", f"repos/{ORG}/{repo}/pulls/{number}", bot_token)
         return prs[key]
+
+    def merge_target(repo, number, pr):
+        """A server PR's changed files, its one provider and that provider's manifest on the base branch."""
+        key = (repo, number)
+        if key not in merge_targets:
+            files = list(paged(f"repos/{ORG}/{repo}/pulls/{number}/files", bot_token)) if repo == "server" else []
+            # Shared files don't hide whose provider it is, so its codeowner hears why it can't be merged
+            provider = provider_of([f for f in files if re.match(r"(?:music_assistant|tests)/providers/", f["filename"])])
+            merge_targets[key] = (files, provider, manifest_at(provider, pr["base"]["ref"], bot_token) if provider else None)
+        return merge_targets[key]
 
     def last_bot_post(repo, number):
         """When the bot last reviewed or commented in the PR conversation (a draft-for-testing ask is only a comment)."""
@@ -282,8 +342,13 @@ def main():
 
         name = find_command(body)
         if name:
-            allowed = (is_server_admin(login, bot_token) if name == "approve"
-                       else is_maintainer or (is_author and name in AUTHOR_COMMANDS))
+            if name == "approve":
+                allowed = is_server_admin(login, bot_token)
+            elif name == "merge":
+                # Codeowners get an answer either way; the author and maintainers get told why not
+                allowed = is_maintainer or is_author or is_codeowner(login, merge_target(repo, number, pr)[2], team)
+            else:
+                allowed = is_maintainer or (is_author and name in AUTHOR_COMMANDS)
             if not allowed:
                 log(f"ignoring {name} from {login} on {key} (not allowed)")
                 return
@@ -301,6 +366,7 @@ def main():
                 muted.add(key)
                 state["pending"].pop(key, None)
                 approvals.pop(key, None)
+                merges.pop(key, None)
                 answer(bot_token, repo, number, comment, kind, "Muted on this PR. `@Bot-MArley start` turns me back on.")
             elif name == "start":
                 muted.discard(key)
@@ -317,9 +383,26 @@ def main():
                 # Bound to the head seen now; the hourly run approves only that commit
                 approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                 answer(bot_token, repo, number, comment, kind,
-                       f"Noted for {head[:7]}: I'll approve it and add it to the merge queue once my review of this commit "
-                       "is clean. Dependency changes and new providers still need a maintainer's approval. "
+                       f"Noted for {head[:7]}: I'll approve it once my review of this commit is clean, and you merge it. "
+                       "Dependency changes and new providers still need a maintainer's approval. "
                        "After a new push, ask again.")
+            elif name == "merge":
+                files, provider, base_manifest = merge_target(repo, number, pr)
+                if not is_codeowner(login, base_manifest, team):
+                    answer(bot_token, repo, number, comment, kind,
+                           "`merge` is for the codeowners of the one provider a server PR changes, as listed in its "
+                           "manifest on the base branch. A maintainer can merge this one.")
+                elif reasons := merge_refusals(pr, files, base_manifest, manifest_at(provider, head, bot_token)):
+                    answer(bot_token, repo, number, comment, kind,
+                           f"I can't merge this one because {'; '.join(reasons)}. A maintainer will need to merge it.")
+                else:
+                    # Bound to the head seen now; the hourly run approves and queues only that commit
+                    merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
+                                   "provider": provider, "time": NOW.isoformat()}
+                    answer(bot_token, repo, number, comment, kind,
+                           f"Noted for {head[:7]}: within the hour, once my review of this commit finds no critical "
+                           "issues, I'll approve it and add it to the merge queue. Open conversations still need "
+                           "resolving before it merges. After a new push, ask again.")
             elif name == "review" and not is_maintainer and any(
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
                 answer(bot_token, repo, number, comment, kind,
@@ -409,6 +492,7 @@ def main():
 
     state["author_reviews"] = [r for r in state["author_reviews"] if parse_time(r["time"]) > NOW - timedelta(days=30)]
     state["approve_requests"] = {k: r for k, r in approvals.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
+    state["merge_requests"] = {k: r for k, r in merges.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     store.save()
     if DRY:
         log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")
