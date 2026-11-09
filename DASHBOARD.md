@@ -1,5 +1,133 @@
 ## Run summary
 
+**Run:** 2026-11-09T23:45:46Z
+
+- **Reviewed this run (5):** [server#7489](https://github.com/music-assistant/server/pull/7489), [server#7488](https://github.com/music-assistant/server/pull/7488), [server#7321](https://github.com/music-assistant/server/pull/7321), [frontend#3141](https://github.com/music-assistant/frontend/pull/3141), [frontend#3138](https://github.com/music-assistant/frontend/pull/3138).
+- **Feedback posted (3):** [server#7489](https://github.com/music-assistant/server/pull/7489) (2 problems), [server#7488](https://github.com/music-assistant/server/pull/7488) (2 problems), [server#7321](https://github.com/music-assistant/server/pull/7321) (1 problem). Not posted: [frontend#3141](https://github.com/music-assistant/frontend/pull/3141) (a Bot-MArley review already exists on this head, the thread reply; the one new problem is below as a ready-to-post comment) and [frontend#3138](https://github.com/music-assistant/frontend/pull/3138) (head only moved by a merge of main, net diff identical, earlier points still open).
+- **Newly needs maintainer attention:** none. **SLA breaches 🔴:** see the earlier sections (no change).
+- **Approved this run:** none. **Queued on request:** none (the approve/merge requests in the poller, server#7446 and #7469, are for PRs that are no longer open).
+- **Reporter replies / 7-day reminders:** none new (support#7030, #6832, #6709, #6739 checked; the replies on #6709 and #6739 were already recorded).
+- **Schema collisions:** unchanged (server#7482 and server#7422 at 106). No muted PRs.
+- **Failures / for a human:** none. Maintainer decisions: server#7488 hardcodes DR's public web-app API key (unofficial API, flagged as such in the provider); server#7321 changes `Player.available` for all native players. Draft with new head, not reviewed: server#7477.
+- Entries for PRs not mentioned here are unchanged and in the earlier run sections below.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [models#464](https://github.com/music-assistant/models/pull/464) Add the player split fields (M) | [server#7377](https://github.com/music-assistant/server/pull/7377) Play the live Apple Music radio stations (XL, `open maintainer point`: Marvin hasn't confirmed); [frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters (XL, `behind main`, `open maintainer point`: fmunkes hasn't confirmed the layout) | [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) elapsed_offset for seeks (M, `open maintainer point`) | [server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld software version (S, approved by Bot-MArley on eb6e8be; MarvinSchenkel approved 03e3573) |
+| waiting for author | - | [server#7482](https://github.com/music-assistant/server/pull/7482) Resume progress rule (L, CI red until models#462 is released, `schema collision with #7422`); [server#7489](https://github.com/music-assistant/server/pull/7489) Bridged AirPlay now-playing metadata (M); [server#7488](https://github.com/music-assistant/server/pull/7488) Add DR LYD provider (XL, `behind dev`); [server#7321](https://github.com/music-assistant/server/pull/7321) Keep a device available when a linked output plays (L); [frontend#3138](https://github.com/music-assistant/frontend/pull/3138) Jump to a letter in the library (XL, `behind main`, needs server#7468 first) | - | - |
+
+### Per PR (this run)
+
+<details><summary>[server#7489](https://github.com/music-assistant/server/pull/7489) Bridged AirPlay now-playing metadata (M, almost ready, waiting for author)</summary>
+
+First-time contributor. Pushes the Sendspin group's metadata to the bridged stream before START. Clean merge, CI green, no schema change, hardware tested on an LG webOS TV only (PR body).
+
+**Human reviews:** none. Copilot is off.
+
+Feedback: [review](https://github.com/music-assistant/server/pull/7489#pullrequestreview-5834570420) with 2 problems (warm path, synthetic queue_item_id).
+
+Second opinions: GPT: critical (artwork lost because `stream.start()` bumps `_metadata_generation`) **unproven**: plausible from stream.py:713 vs :1017, but I could not settle it by reading; worth a hardware check. GPT minor (docstring) confirmed as minor. Sage: broad `except Exception` + debug log: minor in my view (cosmetic metadata, comment explains), not posted; "populate current_media instead" folded into posted problem 2. Sage minor on PR description length: not posted.
+
+Minor, not posted: private `_push_group_metadata` docstring is long with a param list; the two `PlayerMedia` branches duplicate fallbacks and `"Sendspin stream"` appears twice; `role.track_progress` may not exist in aiosendspin 10.3.0 (`role.metadata.track_progress` does).
+
+```text
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Minor: `_push_group_metadata` has a long docstring with a parameter list; private methods only need a one-line docstring, and the explanation can be a short inline comment. The two `PlayerMedia` branches could also share one construction (the `"Sendspin stream"` string appears twice).
+```
+
+Suggested fix (almost ready):
+
+```diff
+-        await self._push_group_metadata(stream)
++        if not warm:
++            await self._push_group_metadata(stream)
+```
+
+```text
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7489 (branch of malkstar, base dev), file music_assistant/providers/airplay/sendspin_bridge.py. Make _push_group_metadata run only on the cold anchor path (not warm re-anchors), and skip it when the bridged player already has current_media so the normal metadata path owns the queue_item_id; keep tests passing and extend the existing tests for both cases. Test with pytest tests/providers/airplay and pre-commit run --all-files.
+```
+</details>
+
+<details><summary>[server#7488](https://github.com/music-assistant/server/pull/7488) Add DR LYD provider (XL, almost ready, waiting for author)</summary>
+
+First-time contributor. New community provider for the Danish public broadcaster's audio service (live radio, podcasts, search/browse over a cached catalogue), no login, no requirements, only `providers/dr_lyd/` plus tests, a translation and a codespell skip. Clean merge (1 behind dev), CI green. Usage policy passes: audio URLs only in StreamDetails, no downloads, throttled and cached, no access bypass. Read in two parts (code, tests/global files).
+
+**Human reviews:** none. Copilot is off.
+
+Feedback: [review](https://github.com/music-assistant/server/pull/7488#pullrequestreview-5834571154) with 2 problems (404 deletes library podcasts; no 429 cooldown).
+
+Second opinions: GPT minor (multiline private docstrings in `_channel_name`, `_parse_artist`, `_get_episode`) confirmed, minor. Sage problem (use cached catalogue instead of one `_get_series` per podcast) confirmed and folded into posted problem 1; Sage minor docstrings = same as GPT.
+
+Minor, not posted: `is_streaming_provider` returns the base default; duplicated "no library of its own" comment (`__init__.py:33`, `constants.py:100`); `"default_value": True` already the base default; a few tests only re-assert constants (test_http.py:113, 175-183, test_provider.py:108-132).
+
+```text
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Minor: the docstrings of the private helpers `_get_episode`, `_channel_name` and `_parse_artist` are several lines long and explain internals; one line is enough. `is_streaming_provider` also just returns the base-class default and can be removed.
+```
+
+```text
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7488 (DR LYD provider by mikkelke, base dev). In music_assistant/providers/dr_lyd/provider.py (1) make get_library_podcasts keep a library podcast when DR returns 404 (re-yield it or call report_skipped_sync_item) and only drop it when DR says it is unavailable, ideally by looking it up in the cached catalogue; (2) replace the plain Throttler with ThrottlerManager and @throttle_with_retries from music_assistant/helpers/throttle_retry.py so a 429 sets a cooldown. Update tests/providers/dr_lyd accordingly (test_the_library_leaves_out_a_podcast_that_dr_no_longer_has asserts the old behaviour). Test with pytest tests/providers/dr_lyd and pre-commit run --all-files.
+```
+</details>
+
+<details><summary>[server#7321](https://github.com/music-assistant/server/pull/7321) Keep a device available when a linked output plays (L, almost ready, waiting for author)</summary>
+
+No longer a draft; head aec0481 (rebased). Adds `Player.own_available` and makes `available` also true while a linked output can play; announce, grouping, control target and snapcast `synced_to` follow `own_available`. Clean merge, CI green, no schema change. Hardware confirmed for Snapcast only (support#6951). Earlier Copilot points are fixed in code.
+
+**Human reviews:** none besides the author's notes. Earlier Bot-MArley review ([5728139524](https://github.com/music-assistant/server/pull/7321#pullrequestreview-5728139524)) on the old head requested no changes.
+
+Feedback: [review](https://github.com/music-assistant/server/pull/7321#pullrequestreview-5834570768) with 1 problem (aggregation in the base class affects all native players).
+
+Second opinions: GPT critical 1 (`active_output_protocol == "native"` branch in `_get_control_target` skips `own_available`): rejected as critical, only reachable for Snapcast, which stops a native queue when the client drops. GPT critical 2 (volume/mute/power still prefer native): confirmed in part and posted as part of the problem (not critical: for Snapcast it is harmless). Sage problem 1 (changed meaning of `available`) = posted problem. Sage minor (class-level mutable default with noqa) rejected: nothing mutates it in place, the list is rebound. Sage problem on PR description: not posted.
+
+Unproven: Snapcast `_publish_state` now fires `_stop_playing_queue` on every publish while own transport is down; guarded, but a race at playback start isn't settled by reading.
+
+```text
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7321 (branch of malkstar, base dev). In music_assistant/models/player.py Player.available now ORs in linked output protocols for every native player; restrict this (provider opt-in or Snapcast only) or make volume_control/power_control/mute selection (models/player.py ~1633-1675, controllers/players/controller.py ~4781 and ~4512) check own_available. Test with pytest tests/controllers tests/providers/snapcast and pre-commit run --all-files.
+```
+</details>
+
+<details><summary>[frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters in the player, queue and detail page (XL, almost ready, needs maintainer attention)</summary>
+
+Head 3c886d7 adds the gate back for Previous/Next (confirmed fixed by Bot-MArley on the thread) and implements fmunkes' layout (chapter title bold, book, author; "Chapter X of Y" under the timeline). Clean merge (31 behind main), CI green, before/after screenshots present, no server gating.
+
+**Human reviews:** fmunkes (comment): layout suggestion, open, waiting on fmunkes (author replied "Updated with your suggestions", [reply](https://github.com/music-assistant/frontend/pull/3141#issuecomment-6753808652)); he also mentions a Discord discussion that can't be seen here. 1 addressed (Previous/Next gate).
+
+Feedback: no new review posted: Bot-MArley already has a (thread-reply) review on this head, [5834140421](https://github.com/music-assistant/frontend/pull/3141#pullrequestreview-5834140421), and earlier [5830840231](https://github.com/music-assistant/frontend/pull/3141#pullrequestreview-5830840231).
+
+Second opinions: GPT problem (scoped CSS for opacity/hover) confirmed. Sage problems: duplicated playing-chapter logic in four places: minor in my view; removed chapter tick buttons (keyboard jump to chapter start) with the test deleted: minor, worth a question to the author; "one PR combines several features": rejected, they belong together. Sage minors: `queue_item_id !== null` vs `== null` (confirmed minor), storeMock reset in afterEach (minor), unticked AI policy box (informational).
+
+Ready-to-post (not posted):
+
+```text
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+[PROBLEM] The new `.queue-chapter--played` rules in `QueueChapterList.vue` (scoped CSS for opacity and hover) can be Tailwind utilities on the chapter button, e.g. `opacity-50 hover:opacity-70`. Scoped CSS is only for what Tailwind can't express.
+```
+
+Minor: PlayerTimeline.vue grows from 598 to 733 lines (chapter segments could be a sub-component); the removed chapter ticks and their keyboard seek need confirming as intentional; `usePlayingChapter.ts:36-40` rebuilds the URI list that `Chapters.vue:136` already builds.
+</details>
+
+<details><summary>[frontend#3138](https://github.com/music-assistant/frontend/pull/3138) Jump to a letter in the library (XL, almost ready, waiting for author)</summary>
+
+Head moved only by a merge of main (82430e7); the net diff is byte-identical to the reviewed head, so nothing new was posted. Clean merge (8 behind main), CI green. A-Z bar on library artists/albums/tracks sorted by name; the code is in good shape.
+
+**Human reviews:** no human reviews. Copilot's 6 threads are addressed. Both points of the earlier [review](https://github.com/music-assistant/frontend/pull/3138#pullrequestreview-5827639187) are still open: no "before" screenshot, and merge order, server#7468 (`letter_index` API) must land first (frontend `MIN_SERVER_SCHEMA_VERSION` 105 needs no raise as long as it ships in the same release).
+
+Second opinions: GPT critical (index not invalidated on MEDIA_ITEM_DELETED/UPDATED, so offsets go stale) rejected: needs a deletion in the open listing and only makes a jump fail, a minor edge. GPT problem (retry action after a failed upward page load) already raised by Copilot and declined by the author. Sage minor (unknown command on an older server shows an error toast) is the known merge-order point. Sage minor (merged comments above `onPointerDown`) confirmed minor.
+
+Minor, not posted: `AlphabetIndexBar.vue` uses `<div role="navigation">` instead of `<nav>`; two stacked comments above `onPointerDown` describe `onPointerEnter`.
+</details>
+
+## Previous run (22:44 UTC, Nov 9)
+
+## Run summary
+
 **Run:** 2026-11-09T22:44:56Z
 
 - **Reviewed this run (0):** nothing needed a new review. Since the last run, the only human activity on non-draft PRs was [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (author confirmed earlier test results, same head d027de5, no push; MarvinSchenkel's change request stays open and waits on a maintainer). Its entry is updated, the verdict is unchanged. Everything else on server#7377, server#7369 and models#464 was bot activity.
