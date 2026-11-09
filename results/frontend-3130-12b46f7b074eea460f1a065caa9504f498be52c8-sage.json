@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "12b46f7b074eea460f1a065caa9504f498be52c8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/layouts/CreatePlaylistDialog.test.ts",
+      "line": null,
+      "explanation": "The PR deletes the only tests for the queue's background-task toast, including the one that checks the full screen player closes before the task list opens. It adds no tests for the new queue mode in AddToPlaylistDialog or for the full screen player change now in `_notifyBackgroundTaskStarted`, so a regression in either would go unnoticed.",
+      "principle": "New frontend logic must ship with Vitest unit tests that cover edge cases, and every bug fix must add regression coverage.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/AddToPlaylistDialog.vue",
+      "line": 354,
+      "explanation": "`api.queueCommandAddToPlaylist(...)` is called without being awaited or wrapped in try/catch, and the sheet then closes. If the server rejects the command, the user gets no feedback. The removed `doSave` flow awaited the queue command inside a try block.",
+      "principle": "API-call failures must reach the user through the shared vue-sonner toast (`toast.error`) and must not be silently dropped.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+    }
+  ]
+}
