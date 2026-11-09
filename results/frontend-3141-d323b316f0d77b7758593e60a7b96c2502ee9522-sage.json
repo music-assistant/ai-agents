@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d323b316f0d77b7758593e60a7b96c2502ee9522",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useChapterNavigation.ts",
+      "line": 30,
+      "explanation": "The previous/next buttons now step through chapters even when chapter progress is turned off, and they also jump across gaps between chapters. The PR description does not mention either change, and the existing 'preference is disabled' test was edited to expect the new behaviour, so a user-visible change in navigation lands unnoticed.",
+      "principle": "Keep PRs small and single-purpose: one functional change per PR. Unannounced behaviour changes, with tests rewritten to match, belong in their own PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/usePlayingChapter.ts",
+      "line": 30,
+      "explanation": "`media.queue_item_id !== null` treats an omitted (`undefined`) queue_item_id as a mismatch, so the playing chapter is never highlighted. useChapterNavigation uses `== null` for the same check.",
+      "principle": "Prefer `== null` / `??` when reading optional server fields so both null and omitted values are handled.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/651#issuecomment-2354134511"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/usePlayingChapter.ts",
+      "line": 18,
+      "explanation": "The new usePlayingChapter composable (URI matching through provider mappings, queue-item mismatch, starting and stopping the tick) and the new segmentAt helper have no unit tests. A single component test only checks the case where the item is playing.",
+      "principle": "Ship Vitest unit tests with new composables/helpers, covering edge cases.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/components/Chapters.test.ts",
+      "line": 274,
+      "explanation": "The test resets the shared reactive storeMock at its own end instead of in an afterEach. If an assertion fails, the mocked playing state leaks into the tests that follow.",
+      "principle": "Restore any stubbed or overridden global state after each test to avoid cross-test pollution.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/PlayerOSD/PlayerFullscreen.vue",
+      "line": 682,
+      "explanation": "`playingChapterPosition` works out the playing chapter's position again, although the new usePlayingChapter composable already does this.",
+      "principle": "Prefer reusing existing shared helpers/composables over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/PlayerOSD/QueueChapterList.vue",
+      "line": 16,
+      "explanation": "The comment `<!-- the position it takes -->` only repeats what `formatDuration(position)` already says.",
+      "principle": "Comments should explain rationale or non-obvious decisions; comments restating the code are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
