@@ -1,5 +1,108 @@
 ## Run summary
 
+**Run:** 2026-11-09T06:45:05Z
+
+- **Reviewed this run:** new to the state: [server#7459](https://github.com/music-assistant/server/pull/7459), [server#7458](https://github.com/music-assistant/server/pull/7458), [frontend#3132](https://github.com/music-assistant/frontend/pull/3132), [models#459](https://github.com/music-assistant/models/pull/459). Head unchanged, only new comments (mostly `@Bot-MArley` commands already answered by the responder, so only human-review step and verdict redone): [server#7443](https://github.com/music-assistant/server/pull/7443), [server#7411](https://github.com/music-assistant/server/pull/7411), [server#7377](https://github.com/music-assistant/server/pull/7377), [server#7374](https://github.com/music-assistant/server/pull/7374), [server#7373](https://github.com/music-assistant/server/pull/7373), [server#7324](https://github.com/music-assistant/server/pull/7324), [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596).
+- **Newly needs maintainer attention:** [frontend#3132](https://github.com/music-assistant/frontend/pull/3132) and [models#459](https://github.com/music-assistant/models/pull/459), both ready to merge. No new 🔴 SLA breach from this run's changes.
+- **Auto-approved this run:** none. The only eligible-looking bumps ([server#7443](https://github.com/music-assistant/server/pull/7443) changes requirements, [server#7411](https://github.com/music-assistant/server/pull/7411) changes a workflow in `.github/` and its pinned SHA can't be checked from here) are not covered by the rules, so a maintainer decides.
+- **Feedback posted this run:** reviews on [server#7459](https://github.com/music-assistant/server/pull/7459) (missing test), [server#7458](https://github.com/music-assistant/server/pull/7458), [frontend#3132](https://github.com/music-assistant/frontend/pull/3132), [models#459](https://github.com/music-assistant/models/pull/459). Hardware-test question on [server#7458](https://github.com/music-assistant/server/pull/7458) (MusicCast, author is on the Team, so only asked, not moved to draft).
+- **Reporter replies / 7-day reminders:** none new. (The reply on support#6614 predates server#7451, so it isn't a reply to the PR.)
+- **Schema collisions:** none.
+- **Failures / for a human:** none. No muted PRs. [server#7373](https://github.com/music-assistant/server/pull/7373) now conflicts with `dev` (tests/providers/playlist_metadata/test_ai.py), so it is at best almost ready and waits for a rebase. [frontend#3132](https://github.com/music-assistant/frontend/pull/3132)'s `PR Labels` check shows a failure from before the author ticked the "Types of changes" box; the `enhancement` label is on, so a re-run should clear it. server#7440 was merged or closed and is dropped from the state.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [frontend#3132](https://github.com/music-assistant/frontend/pull/3132) Clarify library-based statistics (M); [models#459](https://github.com/music-assistant/models/pull/459) Add dated listening history entries (S); [server#7443](https://github.com/music-assistant/server/pull/7443) Bump music-assistant-libs group (S); [server#7411](https://github.com/music-assistant/server/pull/7411) Bump CodSpeedHQ/action (S); [server#7377](https://github.com/music-assistant/server/pull/7377) Play live Apple Music radio stations (XL); [server#7374](https://github.com/music-assistant/server/pull/7374) Browse every Discover row (L); [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) Map serial devices into add-on (S); [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) Add elapsed_offset and set_pending_position (L) | - | [server#7324](https://github.com/music-assistant/server/pull/7324) Bump av 18.1.0 to 19.0.2 (S) | - |
+| waiting for author | - | [server#7459](https://github.com/music-assistant/server/pull/7459) Handle m4a albumartists tag (S); [server#7458](https://github.com/music-assistant/server/pull/7458) Revert MusicCast MP3 default (S, hardware test asked); [server#7373](https://github.com/music-assistant/server/pull/7373) AI playlist artwork onto shared helpers (XL, `merge conflict`) | - | - |
+
+<details><summary>server#7459 Handle m4a albumartists tag (S, almost ready, waiting for author)</summary>
+
+Summary: parses the MP4 `----:com.apple.iTunes:ALBUMARTISTS` freeform tag so m4a files get multiple album artists like other formats. The code is right; it has no test although `tests/helpers/test_tags.py` already covers MP4 parsing. It also rewrites unrelated comments in `artists`/`album_artists`.
+
+Human reviews: none.
+
+Feedback posted: [review](https://github.com/music-assistant/server/pull/7459#pullrequestreview-5822461637) with one `[PROBLEM]` (missing test).
+
+Team only: Claude: 1 problem (no test), 1 minor. GPT: the missing test, **confirmed**. OHF-Sage: the missing test, **confirmed** (same point); minor, **confirmed**: unrelated comment churn in [tags.py](https://github.com/music-assistant/server/pull/7459/files) removes useful format notes. Not posted.
+
+```
+[MINOR] The comment edits in `artists` and `album_artists` aren't needed for this change; please keep the original per-format notes and only add what the new tag needs.
+```
+
+Suggested fix (add to `tests/helpers/test_tags.py`; self-contained prompt for a new session):
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it.
+Repo music-assistant/server, PR #7459 (branch NasaGeek:handle-m4a-albumartists). It adds parsing of the MP4 freeform tag ----:com.apple.iTunes:ALBUMARTISTS in music_assistant/helpers/tags.py (_parse_mp4_tags) but has no test. Add tests in tests/helpers/test_tags.py next to test_parse_metadata_from_mp4tags: a multi-value ALBUMARTISTS, a single semicolon-separated value, and the fallback to the plain albumartist tag when ALBUMARTISTS is absent, each checked through the album_artists property. Run pytest tests/helpers/test_tags.py and pre-commit run --all-files. Also restore the comments in artists/album_artists that the PR rewrote without need.
+```
+
+</details>
+
+<details><summary>server#7458 Revert MusicCast MP3 default (S, almost ready, waiting for author)</summary>
+
+Summary: reverts #7440, so MusicCast players default to FLAC again (MP3 still selectable). Clean revert; the maintainers' decision is stated in the PR. No findings from any reviewer. It touches a player provider, so it needs a real-device test: the body only has the ticked "tested locally" box, which doesn't count.
+
+Human reviews: none.
+
+Hardware test: asked at 2026-11-09 06:45 UTC ([comment](https://github.com/music-assistant/server/pull/7458#issuecomment-6734072581)). Team member's PR, so not moved to draft.
+
+Feedback posted: [review](https://github.com/music-assistant/server/pull/7458#pullrequestreview-5822461908), no changes requested.
+
+Team only: Claude, GPT and OHF-Sage: no findings. Once the author (or a maintainer) says it was run on a MusicCast device, this is ready to merge.
+
+</details>
+
+<details><summary>frontend#3132 Clarify library-based statistics (M, ready to merge, needs maintainer attention)</summary>
+
+Summary: adds a "Library-based" pill with an info popover to the album, genre, release-year and listening-time statistics. Follows the frontend standards (shadcn, lucide, `en.json` only, aria labels, tests, before/after screenshots). Merges cleanly; checks are green apart from a stale `PR Labels` run.
+
+Human reviews: none.
+
+Feedback posted: [review](https://github.com/music-assistant/frontend/pull/3132#pullrequestreview-5822461946), no changes requested.
+
+Team only: Claude: 1 minor, the popover uses magic numbers (`:collision-padding="12"`, `max-w-[calc(100vw-24px)]`). GPT: no findings. OHF-Sage: one minor, **rejected**: the pill-styled ghost button is a deliberate badge look, not a standards breach. Not posted.
+
+```
+[MINOR] `:collision-padding="12"` and `max-w-[calc(100vw-24px)]` repeat a magic number; consider one named constant.
+```
+
+</details>
+
+<details><summary>models#459 Add dated listening history entries (S, ready to merge, needs maintainer attention)</summary>
+
+Summary: adds `PlayHistoryItem(ItemMapping)` with `event_id`, `played_at` and play-time `artists`, plus a round-trip and compatibility test. Companion PRs: server#7457, frontend#3133. The models release must go out before the server PR can use it.
+
+Human reviews: none.
+
+Feedback posted: [review](https://github.com/music-assistant/models/pull/459#pullrequestreview-5822462589), no changes requested.
+
+Team only: Claude and GPT: no findings. OHF-Sage: (1) problem, **rejected**: a new subclass is justified because adding `event_id`/`played_at` to every `ItemMapping` would pollute the shared model; it stays compatible with existing readers. A maintainer may still want to weigh in on the design. (2) minor, **confirmed**: no inline `#` comments on the new fields. (3) minor, **confirmed**: the test never fills `artists`. Neither posted.
+
+```
+[MINOR] The new test doesn't set `artists`, so the play-time artist credits from the description are never serialized or checked. A second case with one `ItemMapping` in `artists` would cover it.
+```
+
+</details>
+
+<details><summary>Head unchanged, only comments (verdicts carried over)</summary>
+
+- [server#7443](https://github.com/music-assistant/server/pull/7443) (ready to merge): MarvinSchenkel asked for a review; the responder [reviewed it](https://github.com/music-assistant/server/pull/7443#pullrequestreview-5822262930) with no requested changes. For a maintainer: aiosonos 0.1.16 changes stop behaviour, so check Sonos stop/resume; aiosendspin 10.3.0 release notes could not be read from here.
+- [server#7411](https://github.com/music-assistant/server/pull/7411) (ready to merge): CodSpeedHQ/action 5.6.0 to 5.6.3, SHA-pinned; the SHA-to-tag mapping couldn't be verified from here. Responder [review](https://github.com/music-assistant/server/pull/7411#pullrequestreview-5822262864), no findings.
+- [server#7377](https://github.com/music-assistant/server/pull/7377) (ready to merge, XL): the responder's recheck confirmed both earlier requested changes are fixed. No open human points.
+- [server#7374](https://github.com/music-assistant/server/pull/7374) (ready to merge, L): the responder's recheck confirmed the random-seed fix. No open human points.
+- [server#7373](https://github.com/music-assistant/server/pull/7373) (almost ready, waiting for author): all earlier requested changes are fixed, but the branch conflicts with `dev` in `tests/providers/playlist_metadata/test_ai.py`; needs a rebase.
+- [server#7324](https://github.com/music-assistant/server/pull/7324) (not ready yet): still blocked: CI base image ships PyAV 18.1.0 while the PR needs 19.0.2, and nobody has confirmed aiosendspin works with PyAV 19 (ideally on a real Sendspin player).
+- [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50) (ready to merge): the requested change (uart only for the dev add-on) is fixed; first-time contributor, so a maintainer merges.
+- [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) (ready to merge, L): lawrence-jeff asked whether anything is needed; the responder replied that no changes were requested and a maintainer review is pending. Needs a maintainer review.
+
+</details>
+
+---
+
+## Earlier run summary (2026-11-09T05:44Z)
+
 **Run:** 2026-11-09T05:44:58Z
 
 - **Reviewed this run:** [server#7456](https://github.com/music-assistant/server/pull/7456) (new to the state; head `65f6c02` already had a review from Bot-MArley at 04:48 UTC, so nothing was posted again). [server#6944](https://github.com/music-assistant/server/pull/6944) (head `e4c4dcd` unchanged; only new comments from lawrence-jeff and OzGav, so only the human-review step and verdict were redone).
