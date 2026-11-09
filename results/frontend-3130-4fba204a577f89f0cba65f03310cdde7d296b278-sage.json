@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4fba204a577f89f0cba65f03310cdde7d296b278",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/plugins/api/index.ts",
+      "line": 2211,
+      "explanation": "The new `player_queues/add_to_playlist` command doesn't exist on the previous stable server, so the queue menu action will fail outright there. The PR description says `MIN_SERVER_SCHEMA_VERSION` goes to 105, but the diff never changes it.",
+      "principle": "The frontend must not gate on schema_version. When a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts instead.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/AddToPlaylistDialog.vue",
+      "line": 352,
+      "explanation": "`api.queueCommandAddToPlaylist` is called without await or catch, and the sheet closes right after. If the server rejects the call (for example an unsupported playlist or an older server), the rejection goes unhandled and the user is never told.",
+      "principle": "Surface API-call failures to the user via the shared vue-sonner toast (toast.error) instead of swallowing them.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/AddToPlaylistDialog.vue",
+      "line": 214,
+      "explanation": "`fetchQueueReferenceItem` is awaited in the event handler without error handling. If `getPlayerQueueItems` fails, `fetchPlaylists` never runs and the open sheet stays empty with no feedback.",
+      "principle": "Guard UI actions against disconnected, empty or missing state so the UI handles it instead of breaking.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/layouts/CreatePlaylistDialog.test.ts",
+      "line": null,
+      "explanation": "The deleted test was the only coverage for 'Open' closing the full screen player and for the scope-gated task-list action. That logic now lives in `_notifyBackgroundTaskStarted`, and the new queue mode of AddToPlaylistDialog, without any replacement tests.",
+      "principle": "Ship Vitest unit tests with new logic, covering edge cases, and add regression coverage with every bug fix.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+  ]
+}
