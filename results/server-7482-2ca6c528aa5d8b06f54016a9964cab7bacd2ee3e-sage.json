@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2ca6c528aa5d8b06f54016a9964cab7bacd2ee3e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/podcasts.py",
+      "line": 649,
+      "explanation": "Episode listings and the episode page used to let Music Assistant's own playlog win. Most podcast providers send no timestamp, so the new rule picks the furthest progress, finished first. If a user marks an episode unplayed or rewinds it in Music Assistant, and the provider cannot be reset (for example Spotify) or the best-effort report fails, the provider's further or 'played' state wins again. The removed test `test_native_resume_info_is_not_overwritten` and its rewritten replacement hide this regression.",
+      "principle": "Prior project decision: the local playlog state is applied on every listing, so a mark made in Music Assistant shows on the very next request, also for providers that keep their own progress. Any change to that rule must not lose the user's own resets.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6932#discussion_r4270182373"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/podcasts.py",
+      "line": 653,
+      "explanation": "This PR fills the new shared-model field `resume_position_timestamp` on episodes and audiobooks that the server returns to API clients, so it is the first PR to send the field. `API_SCHEMA_VERSION` is not bumped, so clients that are not bundled with the server cannot gate on it.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a new shared-model field the server now sends to clients; the bump belongs to the PR that first puts the field on the wire.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/audiobooks.py",
+      "line": 689,
+      "explanation": "The 'same played state and within the tolerance, then unchanged' check appears twice: here and in `AudiobookSyncDetails.resume_point_changed` in base.py. One shared helper next to `select_resume_point` would keep the two in step.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
