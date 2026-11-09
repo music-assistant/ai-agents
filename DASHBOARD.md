@@ -1,5 +1,36 @@
 ## Run summary
 
+**Run:** 2026-11-09T02:45:28Z
+
+- **Reviewed this run:** [server#7453](https://github.com/music-assistant/server/pull/7453) (new, the automated stable backport of server#7358). server#6944 only changed through the bot's own review at 01:47 UTC, so nothing was redone. server#7358, #7441, #7442, #7446, #7448, #7449, #7450 and aioslimproto#597/#598 are no longer open and were dropped from the state.
+- **Newly needs maintainer attention:** server#7453, ready to merge (waits for CI and a maintainer; base is `stable`, bot author, so not auto-approvable). No new 🔴 SLA breach.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** [server#7453](https://github.com/music-assistant/server/pull/7453#pullrequestreview-5821120037): short review, no findings.
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none.
+- **Failures / for a human:** none. No muted PRs. GPT and Sage both `ok` for server#7453. The open question on server#7446 from the previous run is moot (merged or closed).
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7453](https://github.com/music-assistant/server/pull/7453) [Backport to stable] 2.10.10 (M) | - | - | - |
+
+<details><summary>server#7453 [Backport to stable] 2.10.10 (M, ready to merge, needs maintainer attention)</summary>
+
+Summary: automated backport of merged server#7358 (a playing group stays on Sendspin when a Sendspin speaker joins) onto `stable`. The diff matches the dev PR line for line (4 files). Stable's pinned models (1.1.205) already supports `translation_key`/`translation_args`, `translation_owner` exists on the stable core controller, and no schema constant needs a bump.
+
+Human reviews: none on this PR. The original dev PR was approved by OzGav.
+
+Feedback posted: [review](https://github.com/music-assistant/server/pull/7453#pullrequestreview-5821120037), no changes requested.
+
+Team only: Claude no findings. GPT: one minor, **confirmed**: the three new private helpers (`_members_unable_to_follow`, `_get_previous_protocol_player`, `_get_protocol_group_members`) have multi-line docstrings with parameter lists, [protocol_linking.py:3202](https://github.com/music-assistant/server/pull/7453/files). Not posted (minor, and identical to the merged dev code). OHF-Sage: no findings.
+
+</details>
+
+## Previous run (01:45 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T01:45:32Z
 
 - **Reviewed this run:** [server#6944](https://github.com/music-assistant/server/pull/6944) (out of draft, head `e4c4dcd`), [server#7446](https://github.com/music-assistant/server/pull/7446) (approve request on head `3edd4eb`), and the two new dependabot bumps [aioslimproto#597](https://github.com/music-assistant/aioslimproto/pull/597) and [#598](https://github.com/music-assistant/aioslimproto/pull/598). New drafts (server#7447, #7449, #7450, frontend#3130) and the changed draft server#7430 were not reviewed. server#7448 merged.
