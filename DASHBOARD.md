@@ -1,5 +1,29 @@
 ## Run summary
 
+**Run:** 2026-11-09T12:45:33Z
+
+- **Reviewed this run:** [server#7451](https://github.com/music-assistant/server/pull/7451) (out of draft, M, ready to merge: configurable pause timeout, default unchanged, minors only), [server#7453](https://github.com/music-assistant/server/pull/7453) (backport; new head adds the frontend GitHub-wheel pin, ready to merge; the only red check is the CodSpeed `Unsupported system` infra failure), [frontend#3135](https://github.com/music-assistant/frontend/pull/3135) (new, S, stable backport of the PyPI-stop workflow change, ready to merge). Comment-only updates: server#7459, #7407, #7377, frontend#3050, #3034, models#459, aioslimproto#596.
+- **Newly needs maintainer attention:** server#7451, server#7453, frontend#3135 (marcelveldt / backport bot). No 🔴/🟡 SLA changes from this run.
+- **Newly waiting for author (maintainer open points):** server#7459 (OzGav wants tests), server#7377 (MarvinSchenkel asks to simplify, now almost ready), models#459 and aioslimproto#596 (MarvinSchenkel changes requested, now almost ready).
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** reviews with no requested changes on [server#7451](https://github.com/music-assistant/server/pull/7451#pullrequestreview-5826069576), [server#7453](https://github.com/music-assistant/server/pull/7453#pullrequestreview-5826069926) and [frontend#3135](https://github.com/music-assistant/frontend/pull/3135#pullrequestreview-5826070058).
+- **Reporter replies / 7-day reminders:** none new.
+- **Schema collisions:** none. No muted PRs.
+- **Failures / for a human:** none. Dropped from state because they are no longer open: server#7116, #7115, #7201, #7209, #7434, frontend#3127.
+- **Rejected second opinion:** GPT's critical on server#7453 (`protocol_linking.py:2978`, a rejected join after the child was already ungrouped) is not confirmed: the ungroup only happens when the child was synced to another group, the same state it would end in after moving, and the code is unchanged from the head reviewed as ready.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7451](https://github.com/music-assistant/server/pull/7451) Choose how long a paused player stays paused (M); [server#7453](https://github.com/music-assistant/server/pull/7453) Backport to stable 2.10.10 (M); [frontend#3135](https://github.com/music-assistant/frontend/pull/3135) Stop publishing stable patch builds to PyPI (S); server#7407, frontend#3050 (`maintainer approved`), frontend#3034 (`open maintainer point`) as before | - | - | - |
+| waiting for author | - | [server#7459](https://github.com/music-assistant/server/pull/7459) (`open maintainer point`); [server#7377](https://github.com/music-assistant/server/pull/7377); [models#459](https://github.com/music-assistant/models/pull/459); [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) | - | - |
+
+Entries for all other PRs are unchanged and listed in the earlier run sections below.
+
+---
+
+## Previous run (11:45 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T11:45:07Z
 
 - **Reviewed this run:** [server#7434](https://github.com/music-assistant/server/pull/7434) (new head, left draft; M, ready to merge: frontend pin moves from PyPI to the GitHub release wheel by sha256, GPT and Sage found nothing, CI green) and [frontend#3127](https://github.com/music-assistant/frontend/pull/3127) (M, almost ready only because it must merge after server#7434 and its stable backport). [server#7404](https://github.com/music-assistant/server/pull/7404): MarvinSchenkel requested changes (bump `DB_SCHEMA_VERSION` to 73, add a `prev_version <= 72` migration dropping the redundant old index), so it moves from ready to merge to almost ready, waiting for author.
