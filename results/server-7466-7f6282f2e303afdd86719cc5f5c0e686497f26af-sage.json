@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7f6282f2e303afdd86719cc5f5c0e686497f26af",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/music_quiz/__init__.py",
+      "line": 1527,
+      "explanation": "The lobby warm-up task is only cancelled after round one has started. If the game starts while the task is still waiting on `_get_playback_session` or `play_media`, it can still run `clear(skip_stop=True)` and `REPLACE_NEXT` on the queue the first round is already playing, and then set `_staged_item_id`. Before round one starts, cancel or await the task, or hold the playback lock while it changes the queue.",
+      "principle": "MUST manage background asyncio tasks: keep a reference to create_task, track and cancel them, and run teardown in a finally block so a background task cannot interfere with later state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/music_quiz/__init__.py",
+      "line": 1503,
+      "explanation": "`_warm_first_track` is private but has a multi-line docstring with a `:param:` block.",
+      "principle": "Private methods get a single-line docstring with no `:param:` block; explanations go in inline comments.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117409918"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/music_quiz/__init__.py",
+      "line": 1602,
+      "explanation": "The existing one-line docstring of the private `_advance_to_queued_track` was rewritten as a multi-line docstring with `:param:`/`:return:` entries. Adding a parameter doesn't call for this; keep it to one line.",
+      "principle": "Private methods get a single-line docstring with no `:param:` block; explanations go in inline comments.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6779#discussion_r4360377514"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/music_quiz/test_plugin.py",
+      "line": 6141,
+      "explanation": "The comment 'like the old replace start' describes what the code used to do, not what it does now.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
