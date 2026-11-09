@@ -212,7 +212,7 @@ If the verdict isn't ready to merge, don't approve: your review of this head and
 - you read the whole diff (no "review incomplete"), GPT's and OHF-Sage's results for this head are both `ok`, and it has no merge conflict;
 - where a hardware test is needed, the author confirmed it; the author isn't a first-time contributor; no maintainer has an outstanding "changes requested" review.
 
-Name who asked in the approval, e.g. `Thanks @OzGav :raised_hands: Merging at @jozefKruszynski's request: no critical issues found.` The workflow refuses one that doesn't name them. If it doesn't qualify, don't approve: your review of this head says what blocks it, and the dashboard shows the request with the reason. Record `merge_request` (who asked, for which head, and the outcome) in `state.json`.
+Name who asked in the approval, e.g. `Thanks @OzGav :raised_hands: Merging at @jozefKruszynski's request: no critical issues found.` The workflow refuses one that doesn't name them. If it doesn't qualify, don't approve: your review of this head says what blocks it, and the dashboard's `merge requested` badge gives the reason. Record `merge_request` (who asked, for which head, and the outcome) in `state.json`.
 
 When a PR qualifies:
 0. Check GitHub, not just `state.json`: if Bot-MArley already approved the current head, don't approve again. Go straight to step 2.
@@ -249,7 +249,7 @@ One combined report that is always up to date. Merge this run's results with the
 - schema collisions;
 - any failures.
 
-**Matrix.** Rows (status): needs maintainer attention, waiting for author. Columns: ready to merge, almost ready, not ready yet, auto approved. Each cell lists PRs as `repo#N title`, linked to the PR, with badges: size (S/M/L/XL), `draft` when the PR is in draft, `backport` when recommended, `review incomplete`, `waiting for Copilot`, `behind {base}`, `merge conflict`, `no GPT review`, `no Sage review`, `open maintainer point`, `maintainer approved`, `unresolved conversations`, `muted`, `approve requested` when an approve request covers the current head, and `spec 4/5` (requirements met out of those in scope) when a backlog item is linked. These badges exist only in the report, never as GitHub labels.
+**Matrix.** Rows (status): needs maintainer attention, waiting for author. Columns: ready to merge, almost ready, not ready yet, auto approved. Each cell lists PRs as `repo#N title`, linked to the PR, with badges: size (S/M/L/XL), `draft` when the PR is in draft, `backport` when recommended, `review incomplete`, `waiting for Copilot`, `behind {base}`, `merge conflict`, `no GPT review`, `no Sage review`, `open maintainer point`, `maintainer approved`, `unresolved conversations`, `muted`, `approve requested` when an approve request covers the current head, `merge requested` when a merge request does (with what blocks it, if anything), and `spec 4/5` (requirements met out of those in scope) when a backlog item is linked. These badges exist only in the report, never as GitHub labels.
 
 **SLA.** The team's SLA is 1 week. When a PR has needed maintainer attention for more than 7 days, mark it 🔴 with the number of days; for 5–7 days, mark it 🟡.
 
