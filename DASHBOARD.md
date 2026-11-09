@@ -1,5 +1,20 @@
 ## Run summary
 
+**Run:** 2026-11-09T10:44:53Z
+
+- **Reviewed this run:** [frontend#3116](https://github.com/music-assistant/frontend/pull/3116) (OzGav; new head `a3317fe` is only a merge of main, the PR's own diff is identical to the reviewed `09daf2e`, CI green; verdict stays ready to merge, no new post since nothing changed). [server#7404](https://github.com/music-assistant/server/pull/7404) only had a metadata update (head unchanged, no new comments or reviews); nothing to redo.
+- **Newly needs maintainer attention:** none. No new 🔴 SLA breach from this run's changes.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none.
+- **Reporter replies / 7-day reminders:** none new (the only reply found, support#6614 on server#7451, is from Oct 3 and already tracked).
+- **Schema collisions:** none. No muted PRs.
+- **Failures / for a human:** none. Dropped from state because they are no longer open: frontend#3085, client#343, client#344, models#460 (the last was waiting for a maintainer merge; it is now closed or merged). New draft PRs server#7457, server#7455 and frontend#3133 are not reviewed until they leave draft.
+
+Everything else is unchanged from the entries below.
+
+## Previous run (09:44 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T09:44:44Z
 
 - **Reviewed this run:** [models#460](https://github.com/music-assistant/models/pull/460) (new dependabot bump of peter-evans/create-pull-request 8.1.1 to 8.1.2 in the release workflow). [server#7407](https://github.com/music-assistant/server/pull/7407) (head unchanged; the author answered kieranhogg and kieranhogg replied "all looks good", so the one open point is addressed; verdict stays ready to merge). [server#7324](https://github.com/music-assistant/server/pull/7324) and [server#7209](https://github.com/music-assistant/server/pull/7209) were touched only by the responder's recheck and a review re-request; head unchanged, nothing new.
