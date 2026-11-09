@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0a47da4b48eab63cd6a92ad72605b48e033334d1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 1730,
+      "explanation": "The sync now updates a book only when `resume_point_changed` finds that the provider's point wins over the one playlog row in the sync details. In a multi-user setup, if that row belongs to a user who is ahead, users who are behind the provider never get its progress. `test_library_sync_reaches_every_user` calls `update_item_in_library` directly, so it skips this check and does not cover the case.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/opensubsonic/__snapshots__/test_parsers.ambr",
+      "line": 1659,
+      "explanation": "The snapshots now include a new `resume_position_timestamp` field on podcast episodes, and the code sets it. The diff does not bump the pinned `music-assistant-models` version, and it only links the companion models PR (#462) without noting that it has been released.",
+      "principle": "MUST ship a cross-repo change models-first: land the models PR, release the package, then bump the pinned version in the consumer repo alongside a paired companion PR.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    }
+  ]
+}
