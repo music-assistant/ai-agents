@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8cbeb58da653b52a70024aebf2b13e9b1d3a6980",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic/__init__.py",
+      "line": 755,
+      "explanation": "If `get_playback_tracking` fails with a timeout or a `YTMusicError`, the exception passes straight out of `on_stream_started`/`on_played`, and the new test expects that. Failed pings, by contrast, are only logged. This means a failed YouTube lookup is raised into the stream and playback hooks instead of being handled as a best-effort report.",
+      "principle": "Playback reports to YouTube are best effort: a failure is logged and does not affect playback (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/7293#issuecomment-6512095984"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic/helpers.py",
+      "line": 227,
+      "explanation": "The `signatureTimestamp` is built by hand with `int(time() // 86400) - 1`. ytmusicapi already has a datestamp helper that `get_song` uses for this value, so the raw `player` request could reuse it instead of duplicating the logic.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
