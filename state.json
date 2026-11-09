@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-09T22:44:56Z",
+ "last_run_at": "2026-11-09T23:45:46Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -3875,20 +3875,20 @@
    "number": 7321,
    "title": "Keep a device available when a linked output protocol plays",
    "author": "malkstar",
-   "draft": true,
-   "head_sha": "2f42f3ad56db33a27f2276a060cf51aadc93cae6",
-   "reviewed_head_sha": "2f42f3ad56db33a27f2276a060cf51aadc93cae6",
-   "last_activity_seen": "2026-11-01T11:53:35Z",
-   "size": "M",
-   "verdict": "ready to merge",
-   "status": "draft (not reviewed)",
-   "attention_since": "2026-11-01T12:44:56Z",
+   "draft": false,
+   "head_sha": "aec0481a40c1220b263b64f63453d3ea5ca54b4e",
+   "reviewed_head_sha": "aec0481a40c1220b263b64f63453d3ea5ca54b4e",
+   "last_activity_seen": "2026-11-09T23:17:35Z",
+   "size": "L",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
    "review_incomplete": false,
    "waiting_for_copilot": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "ci": "green",
    "support_issues": [
     "support#6951"
@@ -3903,33 +3903,34 @@
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 0,
-     "minor": 2
+     "problem": 1,
+     "minor": 1
     }
    },
    "gpt": {
     "status": "ok",
     "findings": 2,
-    "confirmed": 1,
-    "rejected": 1
+    "confirmed": 0,
+    "rejected": 2,
+    "note": "native-branch and volume/mute points folded into the one posted problem"
    },
    "sage": {
     "status": "ok",
-    "findings": 2,
+    "findings": 3,
     "confirmed": 1,
-    "rejected": 1
+    "rejected": 2
    },
    "unproven": [
-    "Player.available now aggregates over linked outputs; grouping (_can_use_native_grouping, group member checks) and native volume/power paths still read available/state.available and could target a dead native transport. Not settled by reading."
+    "Snapcast _publish_state now fires on every publish while own transport is down and an output is up; safe via _stop_playing_queue guard except possibly a race at playback start."
    ],
    "human_reviews": {},
    "posted_review": {
-    "id": 5728139524,
-    "url": "https://github.com/music-assistant/server/pull/7321#pullrequestreview-5728139524",
-    "head": "2f42f3ad56db33a27f2276a060cf51aadc93cae6"
+    "id": 5834570768,
+    "head": "aec0481a40c1220b263b64f63453d3ea5ca54b4e",
+    "posted_at": "2026-11-09T23:56:26Z"
    },
-   "last_run_reviewed": "2026-11-03T07:44:41Z",
-   "summary": "Native players stay available while a linked output protocol can play; native selection, control target and snapcast synced_to follow new Player.own_available."
+   "last_run_reviewed": "2026-11-09T23:45:46Z",
+   "summary": "Player.available aggregates over linked outputs; own_available used for native selection, control target, announce, grouping and snapcast synced_to. Earlier grouping/announce points fixed. One problem posted: aggregation in the base class affects all native players (stale AirPlay entry keeps a dead Sonos/WiiM 'available', native volume/power still hit dead transport)."
   },
   "server#7325": {
    "repo": "server",
@@ -6368,10 +6369,10 @@
    "size": "XL",
    "verdict": "almost ready",
    "status": "waiting for author",
-   "head_sha": "a0b8818f5a3836952fa6029fa016259fe0ddc1c1",
-   "reviewed_head_sha": "a0b8818f5a3836952fa6029fa016259fe0ddc1c1",
-   "last_activity_seen": "2026-11-09T14:39:43Z",
-   "last_run_reviewed": "2026-11-09T14:45:03Z",
+   "head_sha": "82430e795b76f4f4544ec59b8e5bdc2a2e902dca",
+   "reviewed_head_sha": "82430e795b76f4f4544ec59b8e5bdc2a2e902dca",
+   "last_activity_seen": "2026-11-09T22:49:55Z",
+   "last_run_reviewed": "2026-11-09T23:45:46Z",
    "findings": {
     "claude": {
      "critical": 0,
@@ -6384,10 +6385,18 @@
    "auto_approved_at": null,
    "attention_since": null,
    "gpt": {
-    "status": "ok"
+    "status": "ok",
+    "findings": 2,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "critical (index not invalidated on delete/update events) rejected as an unrealistic edge; upward-page failure already raised by Copilot and declined by author"
    },
    "sage": {
-    "status": "ok"
+    "status": "ok",
+    "findings": 2,
+    "confirmed": 0,
+    "rejected": 2,
+    "note": "minor only"
    },
    "review_incomplete": false,
    "merge_conflict": false,
@@ -6395,7 +6404,9 @@
     "url": "https://github.com/music-assistant/frontend/pull/3138#pullrequestreview-5827639187",
     "head_sha": "a0b8818f5a3836952fa6029fa016259fe0ddc1c1",
     "event": "COMMENT"
-   }
+   },
+   "behind": true,
+   "summary": "Head moved only by a merge of main; net diff identical to the reviewed head, so no new review posted. The earlier review's points are still open: no 'before' screenshot, and server#7468 (letter_index API) must merge first."
   },
   "server#7470": {
    "repo": "server",
@@ -6422,22 +6433,43 @@
    "title": "Rework chapters in the player, queue and detail page",
    "author": "pierosavi",
    "draft": false,
-   "head_sha": "d323b316f0d77b7758593e60a7b96c2502ee9522",
-   "reviewed_head_sha": "d323b316f0d77b7758593e60a7b96c2502ee9522",
-   "size": "L",
+   "head_sha": "3c886d745358207b9ea160b9faee22edaaa828f3",
+   "reviewed_head_sha": "3c886d745358207b9ea160b9faee22edaaa828f3",
+   "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
-   "summary": "Reworks chapters for audiobooks/podcasts (segmented timeline, queue and detail list). Clean, tested. Open: Previous/Next now always step through chapters even with chapter progress off (already raised by Bot-MArley on this head, author is asking on Discord) and fmunkes' layout suggestion awaits the author. CI green, 1 behind main.",
-   "last_run_reviewed": "2026-11-09T19:45:10Z",
-   "last_activity_seen": "2026-11-09T19:45:53Z",
+   "summary": "New head fixes the Previous/Next gate (confirmed by Bot-MArley) and implements fmunkes' layout request. Open: fmunkes hasn't confirmed the layout (author replied). One problem not posted (a Bot-MArley review already exists on this head, from the thread reply): scoped CSS for opacity/hover in QueueChapterList.vue should be Tailwind.",
+   "last_run_reviewed": "2026-11-09T23:45:46Z",
+   "last_activity_seen": "2026-11-09T23:07:56Z",
    "review_incomplete": false,
    "gpt": {
-    "status": "ok"
+    "status": "ok",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0
    },
    "sage": {
-    "status": "ok"
+    "status": "ok",
+    "findings": 6,
+    "confirmed": 1,
+    "rejected": 5,
+    "note": "others minor or already known"
    },
-   "attention_since": "2026-11-09T19:45:10Z"
+   "attention_since": "2026-11-09T19:45:10Z",
+   "behind": true,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 3
+    }
+   },
+   "human_reviews": {
+    "open": [
+     "fmunkes layout suggestion: https://github.com/music-assistant/frontend/pull/3141#issuecomment-6749723930 (author replied, waiting on fmunkes)"
+    ],
+    "addressed": 1
+   }
   },
   "models#462": {
    "repo": "models",
@@ -6718,6 +6750,114 @@
    "head_sha": "48d526599d8c142ff7155e1b53caacebbb1cce58",
    "status": "draft, not reviewed",
    "last_activity_seen": "2026-11-09T21:56:24Z"
+  },
+  "server#7489": {
+   "repo": "server",
+   "number": 7489,
+   "title": "Show the group's now-playing metadata on bridged AirPlay players",
+   "author": "malkstar",
+   "draft": false,
+   "head_sha": "a1c081e2190537e33d75a4c2694dd387e360135d",
+   "reviewed_head_sha": "a1c081e2190537e33d75a4c2694dd387e360135d",
+   "size": "M",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "merge_conflict": false,
+   "behind": false,
+   "review_incomplete": false,
+   "ci": "green",
+   "support_issues": [],
+   "backlog_links": [],
+   "schema": {},
+   "hardware_test": {
+    "value": "confirmed",
+    "evidence": "PR body: validated on a live 2.10.9 add-on with an LG webOS TV bridged into a Sendspin group (not Apple TV/Sonos)"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 2,
+     "minor": 2
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "findings": 2,
+    "confirmed": 0,
+    "rejected": 1,
+    "unproven": 1
+   },
+   "sage": {
+    "status": "ok",
+    "findings": 4,
+    "confirmed": 2,
+    "rejected": 0
+   },
+   "human_reviews": {},
+   "posted_review": {
+    "id": 5834570420,
+    "head": "a1c081e2190537e33d75a4c2694dd387e360135d",
+    "posted_at": "2026-11-09T23:56:24Z"
+   },
+   "last_run_reviewed": "2026-11-09T23:45:46Z",
+   "last_activity_seen": "2026-11-09T23:24:23Z",
+   "summary": "Pushes the Sendspin group's metadata to a bridged AirPlay stream before START so the receiver doesn't show the cliairplay placeholder. Two problems posted: it runs on warm re-anchors too (up to 1.5 s artwork wait before the anchor) and the synthetic queue_item_id causes a second full metadata replace."
+  },
+  "server#7488": {
+   "repo": "server",
+   "number": 7488,
+   "title": "Add DR LYD provider",
+   "author": "mikkelke",
+   "draft": false,
+   "head_sha": "943abe8412927bd2d7ca5055333a7332858c7a7b",
+   "reviewed_head_sha": "943abe8412927bd2d7ca5055333a7332858c7a7b",
+   "size": "XL",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "merge_conflict": false,
+   "behind": true,
+   "review_incomplete": false,
+   "ci": "green",
+   "support_issues": [],
+   "backlog_links": [],
+   "schema": {},
+   "hardware_test": {
+    "value": "not needed"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 2,
+     "minor": 3
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0
+   },
+   "sage": {
+    "status": "ok",
+    "findings": 2,
+    "confirmed": 2,
+    "rejected": 0
+   },
+   "human_reviews": {},
+   "posted_review": {
+    "id": 5834571154,
+    "head": "943abe8412927bd2d7ca5055333a7332858c7a7b",
+    "posted_at": "2026-11-09T23:56:29Z"
+   },
+   "last_run_reviewed": "2026-11-09T23:45:46Z",
+   "last_activity_seen": "2026-11-09T22:50:33Z",
+   "summary": "New community DR LYD provider (radio + podcasts, no login). Usage policy passes. Two problems posted: a 404 during library sync deletes podcasts from the library, and 429 back-off isn't honoured. Maintainers should decide on the hardcoded web-app API key."
   }
  }
 }
