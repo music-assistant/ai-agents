@@ -1,5 +1,26 @@
 ## Run summary
 
+**Run:** 2026-11-09T07:45:18Z
+
+- **Reviewed this run:** only [server#7373](https://github.com/music-assistant/server/pull/7373) had new human activity (OzGav's comment at 07:26 UTC asking the author to answer and resolve each conversation and fix the conflict). Head unchanged, so only the human-review step and verdict were redone. [server#7459](https://github.com/music-assistant/server/pull/7459), [frontend#3132](https://github.com/music-assistant/frontend/pull/3132) and [models#459](https://github.com/music-assistant/models/pull/459) were touched only by Bot-MArley's own reviews, which don't count. No PR has a failed, incomplete or missing second opinion to retry.
+- **Newly needs maintainer attention:** none. No new 🔴 SLA breach from this run's changes.
+- **Auto-approved this run:** none.
+- **Feedback posted this run:** none (server#7373 head already carries review entries, nothing new to add).
+- **Reporter replies / 7-day reminders:** none new (checked support#7030, #6614, #6847, #6845, #6832, #6816, #6828, #6709, #7007, #6739; existing replies on #6739, #6845, #6828, #6709 already tracked).
+- **Schema collisions:** none.
+- **Failures / for a human:** none. No muted PRs. The approve request on server#7446 is moot (PR no longer open). server#7458 was merged or closed and is dropped from the state.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| waiting for author | - | [server#7373](https://github.com/music-assistant/server/pull/7373) AI playlist artwork onto shared helpers (XL, `merge conflict`, `behind dev`) | - | - |
+
+Everything else is unchanged from the entries below.
+
+## Previous run (06:45 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T06:45:05Z
 
 - **Reviewed this run:** new to the state: [server#7459](https://github.com/music-assistant/server/pull/7459), [server#7458](https://github.com/music-assistant/server/pull/7458), [frontend#3132](https://github.com/music-assistant/frontend/pull/3132), [models#459](https://github.com/music-assistant/models/pull/459). Head unchanged, only new comments (mostly `@Bot-MArley` commands already answered by the responder, so only human-review step and verdict redone): [server#7443](https://github.com/music-assistant/server/pull/7443), [server#7411](https://github.com/music-assistant/server/pull/7411), [server#7377](https://github.com/music-assistant/server/pull/7377), [server#7374](https://github.com/music-assistant/server/pull/7374), [server#7373](https://github.com/music-assistant/server/pull/7373), [server#7324](https://github.com/music-assistant/server/pull/7324), [home-assistant-addon#50](https://github.com/music-assistant/home-assistant-addon/pull/50), [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596).
