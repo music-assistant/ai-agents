@@ -1,5 +1,26 @@
 ## Run summary
 
+**Run:** 2026-11-09T09:44:44Z
+
+- **Reviewed this run:** [models#460](https://github.com/music-assistant/models/pull/460) (new dependabot bump of peter-evans/create-pull-request 8.1.1 to 8.1.2 in the release workflow). [server#7407](https://github.com/music-assistant/server/pull/7407) (head unchanged; the author answered kieranhogg and kieranhogg replied "all looks good", so the one open point is addressed; verdict stays ready to merge). [server#7324](https://github.com/music-assistant/server/pull/7324) and [server#7209](https://github.com/music-assistant/server/pull/7209) were touched only by the responder's recheck and a review re-request; head unchanged, nothing new.
+- **Newly needs maintainer attention:** [models#460](https://github.com/music-assistant/models/pull/460), approved and waiting for a merge (see below). No new 🔴 SLA breach.
+- **Auto-approved this run:** [models#460](https://github.com/music-assistant/models/pull/460): patch bump, both `uses:` stay pinned to a commit SHA, only the bumped action changed, no breaking changes in release notes, CI green, GPT and Sage ok with no findings. Approval landed on head `8cb721f`.
+- **Failures / for a human:** the direct merge of models#460 was refused by this session's permission layer, so **a maintainer needs to merge models#460**. I did not retry or work around it. I also couldn't check that the new pinned SHA is the upstream v8.1.2 tag (repo out of scope).
+- **Feedback posted this run:** approval on models#460 only.
+- **Reporter replies / 7-day reminders:** none new from this run's changes (the full check is unchanged from the previous run).
+- **Schema collisions:** none. No muted PRs. server#7393 and server#7452 are no longer open and are dropped from the state.
+
+### Updated this run (supersedes the entries below)
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | - | - | - | [models#460](https://github.com/music-assistant/models/pull/460) Bump peter-evans/create-pull-request 8.1.1 to 8.1.2 (S, `needs a maintainer to merge`) |
+
+Everything else is unchanged from the entries below.
+
+## Previous run (08:44 UTC, Nov 9)
+## Run summary
+
 **Run:** 2026-11-09T08:44:32Z
 
 - **Reviewed this run:** [server#7407](https://github.com/music-assistant/server/pull/7407) (head unchanged; kieranhogg, not a maintainer, asked whether the live-delay offset could be exposed for metadata sync. Hedged, open, waits on the author; verdict stays ready to merge). [server#7324](https://github.com/music-assistant/server/pull/7324) (dependabot rebase, new head `98f50a1`; major bump, still not ready: CI base image needs PyAV 19.0.2, already raised in the earlier review). [client#343](https://github.com/music-assistant/client/pull/343) and [client#344](https://github.com/music-assistant/client/pull/344) (new dependabot dev-dependency bumps).
