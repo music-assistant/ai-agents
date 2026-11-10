@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "fde24ec841f1c787f8f2d4502cf1bcb150ebb5c1",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 630,
+      "explanation": "The round filter omits genre dislikes, although ManagedPool subsequently removes them through without_disliked_tracks. Tracks in disliked genres therefore remain perpetually unplayed, blocking round completion or starving playback when they fill the first batch."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 392,
+      "explanation": "Editing steps clears played_units but leaves unit_plays keyed by the old grouping. Adding flatten to an album rotation changes unit keys from album URIs to track URIs, so previously played tracks are replayed; migrate the recorded plays when grouping changes."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 541,
+      "explanation": "A provider listing failure sets ctx.fetch_failed without making step counts inexact, so a preview can report total_exact=true despite missing albums or tracks. Include fetch failures in the exactness calculation and invalidate affected step counts."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/engine.py",
+      "line": 445,
+      "explanation": "When a filter removes every track from an album, _prune drops the album together with its collected removed tracks. Consequently, include_removed=true cannot show those rejected tracks; preserve removed-only groups for preview without including them in playback."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 721,
+      "explanation": "Private helpers such as _started and _build_playlist have multiline docstrings with parameter lists, contrary to the review guidelines. Shorten private-method docstrings to one line."
+    }
+  ]
+}
