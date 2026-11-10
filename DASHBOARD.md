@@ -1,5 +1,65 @@
 ## Run summary
 
+**Run:** 2026-11-10T02:45:04Z
+
+- **Reviewed this run (8):** new: [server#7494](https://github.com/music-assistant/server/pull/7494), [server#7495](https://github.com/music-assistant/server/pull/7495), [server#7493](https://github.com/music-assistant/server/pull/7493), [frontend#3142](https://github.com/music-assistant/frontend/pull/3142), [client#345](https://github.com/music-assistant/client/pull/345). Comment-only re-checks: [server#7483](https://github.com/music-assistant/server/pull/7483) (OzGav asks the author to add Overcast, now waiting for author), [server#7482](https://github.com/music-assistant/server/pull/7482) (OzGav found no issues, left it to Marvin, now needs maintainer attention), [server#7432](https://github.com/music-assistant/server/pull/7432) (OzGav asked the author for a tweak). server#7490 only had the bot's own review activity.
+- **Feedback posted (no requested changes unless noted):** server#7494, server#7495, server#7493; frontend#3142 with one [PROBLEM] (French `bookmark_saved_in` lacks `{name}`, to fix in Lokalise).
+- **Newly needs maintainer attention:** server#7494 (ready to merge), server#7495 (ready to merge, requirements change), server#7493 (ready to merge; merging it turns CI green on server#7482 and server#7483), frontend#3142, client#345 (approved), server#7482. SLA 🔴/🟡 unchanged from the previous run section below.
+- **Approved this run:** [client#345](https://github.com/music-assistant/client/pull/345) (bot bump of models 1.1.237, CI green). **Queued on request:** none (poller requests for server#7446 and #7469 are for PRs no longer open). Dropped as closed: server#7447, server#7476, models#462.
+- **Reporter replies / 7-day reminders:** none new (checked support#6998, #7030, #6832, #6709, #6739).
+- **Schema collisions:** unchanged (server#7482 and server#7422 at 106).
+- **Failures / for a human:** none. Unproven, for a maintainer: server#7494 leaves the IP-based identifier matching unchanged (author says a separate PR), so the TV's AirPlay/DLNA players might still match the dongle in some cases.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7494](https://github.com/music-assistant/server/pull/7494) Stop a player taking over another device of its own type (L); [server#7495](https://github.com/music-assistant/server/pull/7495) Bump usearch and numkong (S, requirements change); [server#7493](https://github.com/music-assistant/server/pull/7493) Bump models to 1.1.237 (S); [client#345](https://github.com/music-assistant/client/pull/345) Bump models to 1.1.237 (S, approved by Bot-MArley); [server#7490](https://github.com/music-assistant/server/pull/7490) Grey out library podcasts/radio their provider no longer has (L, `behind dev`); [models#464](https://github.com/music-assistant/models/pull/464) Add the player split fields (M) | [frontend#3142](https://github.com/music-assistant/frontend/pull/3142) Lokalise translations update (L, French `bookmark_saved_in` lacks `{name}`, fix in Lokalise); [server#7482](https://github.com/music-assistant/server/pull/7482) Resume progress rule (L, CI red until server#7493 merges, `schema collision with #7422`, OzGav found no issues and asked Marvin to review); [server#7377](https://github.com/music-assistant/server/pull/7377) Play the live Apple Music radio stations (XL, `open maintainer point`: Marvin hasn't confirmed); [frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters (XL, `behind main`, `open maintainer point`: fmunkes hasn't confirmed the layout) | [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) elapsed_offset for seeks (M, `open maintainer point`) | [server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld software version (S, approved by Bot-MArley on eb6e8be; MarvinSchenkel approved 03e3573) |
+| waiting for author | - | [server#7489](https://github.com/music-assistant/server/pull/7489) Bridged AirPlay now-playing metadata (M); [server#7488](https://github.com/music-assistant/server/pull/7488) Add DR LYD provider (XL, `behind dev`, `open maintainer point`: OzGav requested changes); [server#7321](https://github.com/music-assistant/server/pull/7321) Keep a device available when a linked output plays (L); [frontend#3138](https://github.com/music-assistant/frontend/pull/3138) Jump to a letter in the library (XL, `behind main`, needs server#7468 first) | - | [server#7483](https://github.com/music-assistant/server/pull/7483) Resume timestamps for Audiobookshelf/gPodder (M, OzGav asks to add Overcast; CI red until server#7493 merges) | - |
+
+### Per PR (this run)
+
+<details><summary>[server#7494](https://github.com/music-assistant/server/pull/7494) Stop a player from taking over another device of the same type (L, ready to merge, needs maintainer attention)</summary>
+
+Refuses a same-domain base protocol link, keeps a native player from replacing a Universal Player that holds one, and adds an idempotent config migration releasing wrongly linked outputs (support#6998). Blast radius: derived (underlying) protocols and universal players are exempt. CI green, clean, no schema constant, no hardware test needed (controller logic). **Human reviews:** none besides the author (OzGav). Feedback: [review](https://github.com/music-assistant/server/pull/7494#pullrequestreview-5836207580).
+
+Review per model: GPT minor (private docstrings too long): minor, not posted. Sage problem (IP matching unchanged) rejected: author declares it out of scope, unproven. Sage minors, not posted: `_domain_of_player_config` duplicates `_player_config_domain` in migrations.py; private docstrings long.
+
+```text
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Minor: `_domain_of_player_config` here repeats `_player_config_domain` in `migrations.py`; consider one shared helper. The private helpers' docstrings could also be one line.
+```
+</details>
+
+<details><summary>[server#7495](https://github.com/music-assistant/server/pull/7495) Bump usearch to 2.26.6 and numkong to 7.8.7 (S, ready to merge, needs maintainer attention)</summary>
+
+Manifest and `requirements_all.txt` agree, nothing else pins either package, CI green. Changes requirements, so never auto-approved. GPT and Sage: no findings. Feedback: [review](https://github.com/music-assistant/server/pull/7495#pullrequestreview-5836207022).
+</details>
+
+<details><summary>[server#7493](https://github.com/music-assistant/server/pull/7493) Update music-assistant-models to 1.1.237 (S, ready to merge, needs maintainer attention)</summary>
+
+Bot bump plus snapshot updates for `resume_position_timestamp`. CI green; server changes outside a provider folder are not auto-approvable. GPT and Sage: no findings. Feedback: [review](https://github.com/music-assistant/server/pull/7493#pullrequestreview-5836206710).
+</details>
+
+<details><summary>[client#345](https://github.com/music-assistant/client/pull/345) Update music-assistant-models to 1.1.237 (S, auto approved)</summary>
+
+Bot bump of our own package, release notes show no breaking changes, only `pyproject.toml` changed, CI green. GPT and Sage: no findings. Approved: [review](https://github.com/music-assistant/client/pull/345#pullrequestreview-5836206695).
+</details>
+
+<details><summary>[frontend#3142](https://github.com/music-assistant/frontend/pull/3142) Lokalise translations update (L, almost ready, needs maintainer attention)</summary>
+
+Only the 12 locale files change; no lint/test checks run on this branch. Feedback: [review](https://github.com/music-assistant/frontend/pull/3142#pullrequestreview-5836207458) with one [PROBLEM] on `fr.json:931`.
+
+Review per model: GPT and Sage both raise the French missing `{name}`: confirmed. Other GPT/Sage points are language judgments I can't verify (zh_TW wording and TTS example, zh share wording): not confirmed, minor. Verifiable minors, not posted: `nl.json:2975` typo "tijt"; `fr.json:950` missing space in "{0}est". All to be fixed in Lokalise.
+</details>
+
+<details><summary>[server#7482](https://github.com/music-assistant/server/pull/7482), [server#7483](https://github.com/music-assistant/server/pull/7483), [server#7432](https://github.com/music-assistant/server/pull/7432) comment updates</summary>
+
+server#7482: OzGav (maintainer) saw no issues and asked MarvinSchenkel to take a look; moved to needs maintainer attention (almost ready, CI red until server#7493 merges). server#7483: OzGav asks the author to set `resume_position_timestamp` for Overcast; waiting for author. server#7432: OzGav asked remon1496 to make a tweak; waiting for author. Heads unchanged, earlier findings reused.
+</details>
+
+## Previous run (01:44 UTC, Nov 10)
+
 **Run:** 2026-11-10T01:44:50Z
 
 - **Reviewed this run (1):** [server#7490](https://github.com/music-assistant/server/pull/7490) (full review). Re-checked with no change: [server#7488](https://github.com/music-assistant/server/pull/7488) (only an FYI comment from OzGav), [frontend#3014](https://github.com/music-assistant/frontend/pull/3014) (label change only). [server#7491](https://github.com/music-assistant/server/pull/7491) is a new draft, not reviewed.
