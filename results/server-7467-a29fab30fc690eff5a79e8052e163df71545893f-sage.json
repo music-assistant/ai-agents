@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a29fab30fc690eff5a79e8052e163df71545893f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1945,
+      "explanation": "`on_first_audio_heard` makes the Sendspin provider look up its protocol parent, force that player's `update_state(force_update=True)`, and decide which player owns the queue. That changes state outside the provider's own player, and the parent/queue-owner logic belongs in the players controller.",
+      "principle": "Keep provider-specific quirks inside the provider and shared player logic in its controller. A provider must not mutate state outside its own domain, or read or mutate queue/player state directly; it reports playback through documented helpers and lets the controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 824,
+      "explanation": "The fix adds three interlocking nonlocal flags (`first_heard_scheduled`, `first_heard_reported`, `report_when_heard`) plus a timer that can reschedule itself through `_report_timeline`. This makes the commit/report state machine hard to follow; a single scheduled 'first heard' callback with one flag would likely do the same job.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2815,
+      "explanation": "`_timeline_track_anchor_us` has only one caller (`_send_beat_schedule`), and `_flow_track_offset_us` is now just a thin wrapper around the new `_flow_track_start`. Together that is three layers of helpers for one calculation.",
+      "principle": "Prefer not introducing an abstraction (such as a helper method) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2865,
+      "explanation": "The docstring of the private `_republish_position` is several paragraphs about internals: artwork contention, aborted sends, and what the role holds. The private `_timeline_anchored` and `_timeline_track_*` helpers likewise carry multi-line docstrings with parameter lists.",
+      "principle": "Docstrings should tell the caller what a method does, not explain its internals. Private-method docstrings should be at most one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description goes beyond a short summary of the change: it adds a long per-file walkthrough, measurement tables and a 'Not changed here' section.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
