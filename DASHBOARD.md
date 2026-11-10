@@ -1,5 +1,62 @@
 ## Run summary
 
+**Run:** 2026-11-10T00:44:53Z
+
+- **Reviewed this run (4):** [server#7032](https://github.com/music-assistant/server/pull/7032) (full review), plus re-checks of [server#7447](https://github.com/music-assistant/server/pull/7447), [server#7470](https://github.com/music-assistant/server/pull/7470) and [frontend#3130](https://github.com/music-assistant/frontend/pull/3130) (second-opinion results collected). server#7489, #7488 and #7321 only showed Bot-MArley's own posts; server#7488 also got a maintainer review (below).
+- **Feedback posted:** none beyond the approval. frontend#3130: nothing new confirmed (the missing-tests point is already on the PR).
+- **Newly needs maintainer attention:** [server#7032](https://github.com/music-assistant/server/pull/7032) (OzGav approved the head; ready to merge). **SLA breaches 🔴:** see earlier sections (no change).
+- **Approved this run:** [server#7032](https://github.com/music-assistant/server/pull/7032) (approval landed, review 5835010543). **Queued on request:** none (poller requests server#7446 and #7469 are for merged PRs).
+- **Reporter replies / 7-day reminders:** none checked as new; no change expected (not re-fetched in detail this run, see earlier entries).
+- **Schema collisions:** unchanged (server#7482 and server#7422 at 106). No muted PRs.
+- **Failures / for a human:** none. Notes: backlog#225 was closed "PR merged" at 00:44 while server#7032 was still open (it is ready for a maintainer to merge). server#7488: OzGav requested changes (~27 points, including whether DR's terms allow the web-app API key); waiting for author.
+- Entries for PRs not mentioned here are unchanged and in the earlier run sections below.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [models#464](https://github.com/music-assistant/models/pull/464) Add the player split fields (M) | [server#7377](https://github.com/music-assistant/server/pull/7377) Play the live Apple Music radio stations (XL, `open maintainer point`: Marvin hasn't confirmed); [frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters (XL, `behind main`, `open maintainer point`: fmunkes hasn't confirmed the layout) | [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) elapsed_offset for seeks (M, `open maintainer point`) | [server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld software version (S, approved by Bot-MArley on eb6e8be; MarvinSchenkel approved 03e3573); [server#7032](https://github.com/music-assistant/server/pull/7032) OpenSubsonic: move a track within a playlist (M, `maintainer approved`, `spec 5/5`, approved by Bot-MArley on 9ef8544 at 2026-11-10 00:5x UTC) |
+| waiting for author | - | [server#7482](https://github.com/music-assistant/server/pull/7482) Resume progress rule (L, CI red until models#462 is released, `schema collision with #7422`); [server#7489](https://github.com/music-assistant/server/pull/7489) Bridged AirPlay now-playing metadata (M); [server#7488](https://github.com/music-assistant/server/pull/7488) Add DR LYD provider (XL, `behind dev`, `open maintainer point`: OzGav requested changes); [server#7321](https://github.com/music-assistant/server/pull/7321) Keep a device available when a linked output plays (L); [frontend#3138](https://github.com/music-assistant/frontend/pull/3138) Jump to a letter in the library (XL, `behind main`, needs server#7468 first) | - | - |
+
+### Per PR (this run)
+
+<details><summary>[server#7032](https://github.com/music-assistant/server/pull/7032) OpenSubsonic: move a track within a playlist (M, ready to merge, needs maintainer attention, `maintainer approved`, `spec 5/5`)</summary>
+
+Adds `PLAYLIST_TRACKS_MOVE` to the OpenSubsonic provider: reads the song ids, reorders with the shared `move_playlist_block`, writes back in one `create_playlist` call. 6 mocked tests. Clean merge, not behind dev, CI green, no schema or manifest change, music provider so no hardware test needed.
+
+**Human reviews:** OzGav (Team) approved the current head 9ef8544; khers (provider owner, not Team) said it looks correct. No open points.
+
+Spec ([backlog#225](https://github.com/music-assistant/backlog/issues/225)): fetch ids/move/write back in one call: met; `move_playlist_track`: met; advertise feature (`__init__.py:31`): met; mocked tests incl. duplicates: met; add/remove unchanged: met. Beyond spec: block-move override (one write). The issue was closed "PR merged" while the PR is open.
+
+Feedback: [approval](https://github.com/music-assistant/server/pull/7032) by Bot-MArley (review 5835010543).
+
+Second opinions: GPT minor and Sage minor (same point: private `_connect` helper docstring has a `:param:` list, `test_playlist_move.py:22-28`): confirmed, minor, not posted. Claude minor (unproven): `move_playlist_tracks` ignores the return of `conn.create_playlist`, while the existing `create_playlist` treats a falsy return as failure; the controller re-reads the playlist so the UI shows the true order.
+
+```text
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Minor: the private `_connect` test helper has a multi-line docstring with a `:param:` list; private helpers only need a one-line docstring.
+```
+</details>
+
+<details><summary>[server#7488](https://github.com/music-assistant/server/pull/7488) Add DR LYD provider (XL, almost ready, waiting for author)</summary>
+
+Head unchanged. OzGav (Team) requested changes on 943abe8 with about 27 inline points (remove `LIBRARY_PODCASTS`, confirm DR's terms for the API key, match update interval to cache, use `ThrottlerManager`/`@throttle_with_retries`, simplify models, drop type-check helpers, docstring style, narrow `except`, test `type: ignore`s). All open, waiting on the author. Bot-MArley's earlier review stands. Full review details are in the earlier run sections.
+</details>
+
+<details><summary>[frontend#3130](https://github.com/music-assistant/frontend/pull/3130) Add the queue to a new or existing playlist (M, almost ready, waiting for author)</summary>
+
+Head unchanged. GPT and Sage results now in. Rejected: GPT critical (first queue item decides destination playlists; a queue mixing podcasts then tracks is unrealistic and the server filters items), Sage's `MIN_SERVER_SCHEMA_VERSION` point (already 105 on main), Sage's missing `toast.error` and `fetchQueueReferenceItem` error handling (the API client toasts command errors globally, `api/index.ts:3528`). Confirmed: missing tests after deleting `CreatePlaylistDialog.test.ts` (GPT and Sage), already raised in Bot-MArley's earlier review, so nothing new is posted. Still waits on server#7447.
+</details>
+
+<details><summary>[server#7447](https://github.com/music-assistant/server/pull/7447) and [server#7470](https://github.com/music-assistant/server/pull/7470): second opinions recorded</summary>
+
+server#7447: GPT and Sage ok with no findings; verdict unchanged (almost ready, waiting for author on the `API_SCHEMA_VERSION` point). server#7470: GPT ok with no findings; Sage's two minors (backport label wording, migrations not backported) are docs nitpicks, rejected as before; ready to merge, needs maintainer attention (not auto-approved: files outside a provider folder).
+</details>
+
+## Previous run (23:45 UTC, Nov 9)
+
+## Run summary
+
 **Run:** 2026-11-09T23:45:46Z
 
 - **Reviewed this run (5):** [server#7489](https://github.com/music-assistant/server/pull/7489), [server#7488](https://github.com/music-assistant/server/pull/7488), [server#7321](https://github.com/music-assistant/server/pull/7321), [frontend#3141](https://github.com/music-assistant/frontend/pull/3141), [frontend#3138](https://github.com/music-assistant/frontend/pull/3138).
