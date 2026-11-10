@@ -1,5 +1,49 @@
 ## Run summary
 
+**Run:** 2026-11-10T01:44:50Z
+
+- **Reviewed this run (1):** [server#7490](https://github.com/music-assistant/server/pull/7490) (full review). Re-checked with no change: [server#7488](https://github.com/music-assistant/server/pull/7488) (only an FYI comment from OzGav), [frontend#3014](https://github.com/music-assistant/frontend/pull/3014) (label change only). [server#7491](https://github.com/music-assistant/server/pull/7491) is a new draft, not reviewed.
+- **Feedback posted:** [server#7490](https://github.com/music-assistant/server/pull/7490#pullrequestreview-5835567579): no requested changes, waiting for a maintainer.
+- **Newly needs maintainer attention:** server#7490 (ready to merge). **SLA breaches 🔴 (>7 days, from state):** aioslimproto#558 (40d), frontend#3004 (24d), aioslimproto#581 (25d), frontend#3033 (20d), server#7076 (19d), server#7124 (18d), frontend#2710 (17d), server#6948 (17d), frontend#3035 / #3040 / #3049 (15d), frontend#2809 (13d), server#7235 (13d), frontend#3014 (12d), frontend#3072 (11d), frontend#3079 and aioslimproto#591 (7d). 🟡 (5-7d): client#334, frontend#3089, frontend#3105, frontend#3114, server#7353, server#7371, server#7374.
+- **Approved this run:** none. **Queued on request:** none (poller requests server#7446 and #7469 are for PRs that are no longer open). server#7032 is no longer open and was dropped.
+- **Reporter replies / 7-day reminders:** none new. Earlier open replies still stand: frontend#3004 (dentedbread on support#6739, unanswered) and server#6912 (bdeprez on support#6709, draft).
+- **Schema collisions:** unchanged (server#7482 and server#7422 at 106). No muted PRs. server#7490 changes no schema constant.
+- **Failures / for a human:** none. Note: Copilot's [CRITICAL] stale-cache thread on server#7490 is open, but OzGav (the author) declined it as a very narrow window; a maintainer may want to confirm.
+- Entries for PRs not mentioned here are unchanged and in the earlier run sections below.
+
+| Status | ready to merge | almost ready | not ready yet | auto approved |
+|---|---|---|---|---|
+| needs maintainer attention | [server#7490](https://github.com/music-assistant/server/pull/7490) Grey out library podcasts/radio their provider no longer has (L, `behind dev`); [models#464](https://github.com/music-assistant/models/pull/464) Add the player split fields (M) | [server#7377](https://github.com/music-assistant/server/pull/7377) Play the live Apple Music radio stations (XL, `open maintainer point`: Marvin hasn't confirmed); [frontend#3141](https://github.com/music-assistant/frontend/pull/3141) Rework chapters (XL, `behind main`, `open maintainer point`: fmunkes hasn't confirmed the layout) | [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) elapsed_offset for seeks (M, `open maintainer point`) | [server#7369](https://github.com/music-assistant/server/pull/7369) Raumfeld software version (S, approved by Bot-MArley on eb6e8be; MarvinSchenkel approved 03e3573) |
+| waiting for author | - | [server#7482](https://github.com/music-assistant/server/pull/7482) Resume progress rule (L, CI red until models#462 is released, `schema collision with #7422`); [server#7489](https://github.com/music-assistant/server/pull/7489) Bridged AirPlay now-playing metadata (M); [server#7488](https://github.com/music-assistant/server/pull/7488) Add DR LYD provider (XL, `behind dev`, `open maintainer point`: OzGav requested changes); [server#7321](https://github.com/music-assistant/server/pull/7321) Keep a device available when a linked output plays (L); [frontend#3138](https://github.com/music-assistant/frontend/pull/3138) Jump to a letter in the library (XL, `behind main`, needs server#7468 first) | - | - |
+
+### Per PR (this run)
+
+<details><summary>[server#7490](https://github.com/music-assistant/server/pull/7490) Grey out library podcasts and radio stations their provider no longer has (L, ready to merge, needs maintainer attention, `behind dev`)</summary>
+
+Adds `mark_provider_mapping_available`; podcast listing greys out a library podcast on MediaNotFoundError and restores it on success. A daily LOW-priority task rechecks greyed-out podcast/radio mappings one at a time with `force_refresh`. Feed outages and timeouts now raise ProviderUnavailableError (only 404/410 or invalid RSS mean gone); gpodder, overcast and itunes_podcasts sync loops skip on outage. Clean merge, behind dev by 2, CI green, no schema or data change, no hardware test needed, no backlog link.
+
+**Human reviews:** OzGav is the author (commented on 34c59c3). Copilot's [CRITICAL] stale-cache point on 4fb1bd3 was answered by OzGav (narrow window). No maintainer approval yet.
+
+Blast radius: safe because `remove_missing_provider_mappings` removes a mapping only on MediaNotFoundError and treats ProviderUnavailableError as unable to check (`controllers/music/media/base.py:1759-1769`). Callers of the podcast parser helpers (podcastfeed, itunes_podcasts, gpodder, overcast) were checked.
+
+Feedback: [review](https://github.com/music-assistant/server/pull/7490#pullrequestreview-5835567579) (no requested changes).
+
+Review per model: GPT critical (`podcasts.py:242`, episodes() can restore availability from a cached listing): rejected, already raised by Copilot and declined by the author as narrow and self-correcting. Sage problem (same point): rejected, same reason; Sage minor (PR description placeholder `related issue <link to issue>` and extra Follow-up section): minor, not posted. Claude minors, not posted:
+- `helpers/podcast_parsers.py:132-133`: a 200 response with a non-RSS body still raises MediaNotFoundError and greys the podcast out; the daily check restores it.
+- `controllers/music/controller.py:3647-3672` (`_found_on_provider`): only NotImplementedError and REFRESH_FETCH_ERRORS are caught, so another exception from one provider would end that day's run (unproven, no provider does this today).
+
+```text
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Minor: `_found_on_provider` only catches `NotImplementedError` and `REFRESH_FETCH_ERRORS`; consider also catching `MusicAssistantError` (debug log, return False) so one misbehaving provider doesn't end the daily recheck for everything after it.
+```
+</details>
+
+## Previous run (00:44 UTC, Nov 10)
+
+## Run summary (previous)
+
 **Run:** 2026-11-10T00:44:53Z
 
 - **Reviewed this run (4):** [server#7032](https://github.com/music-assistant/server/pull/7032) (full review), plus re-checks of [server#7447](https://github.com/music-assistant/server/pull/7447), [server#7470](https://github.com/music-assistant/server/pull/7470) and [frontend#3130](https://github.com/music-assistant/frontend/pull/3130) (second-opinion results collected). server#7489, #7488 and #7321 only showed Bot-MArley's own posts; server#7488 also got a maintainer review (below).
