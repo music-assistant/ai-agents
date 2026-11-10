@@ -7,16 +7,24 @@
       "severity": "problem",
       "file": "music_assistant/providers/airplay/stream_session.py",
       "line": 1330,
-      "explanation": "Every cold group start on the buffered route now sends two anchors: a seat START 9 s out, then the real one. This changes start behaviour for all buffered AirPlay 2 receivers, but the PR says it was tried only on one Sony and one Yamaha speaker, and not on others such as Sonos. Either verify it on more receivers or limit the new path to the cases where a member actually accepted its anchor late, so receivers that worked before are not affected.",
-      "principle": "Prior project decision: keep the existing behaviour for devices nobody has tested a change on, or gate the change on the device, instead of changing it for every receiver.",
-      "citation_url": "https://github.com/music-assistant/server/pull/6477#discussion_r4133104403"
+      "explanation": "Every cold buffered group now gets a 9 s START that is thrown away, followed by the real START. This works around the actual problem: the binary sends audio before every member has accepted its anchor. The description says the double anchor was only tried on two receivers (not Sonos and others), so this changes how all buffered groups start without that being tested.",
+      "principle": "Fix a problem at its root cause and in the code that owns it, not with a workaround that affects every group start.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/constants.py",
+      "line": 192,
+      "explanation": "The 9000 ms value is worked out by hand from AIRPLAY_START_ACK_TIMEOUT_MS (the 5.5 s retry span), the deepest CONF_BUFFER_DEPTH send window (3 s) and a 500 ms margin. If either of those changes, this number silently becomes too short, so it should be computed from those constants.",
+      "principle": "Do not hardcode a limit that can be exceeded; derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3111722897"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/airplay/stream_session.py",
       "line": 1313,
-      "explanation": "The docstring of the private `_seat_member_anchors` runs to several lines about receiver internals and includes a :param/:return list. It should be one line saying what the method does for its caller.",
-      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line with no parameter lists.",
+      "explanation": "The docstring on the private `_seat_member_anchors` helper explains how strict receivers and the binary's retries behave, and lists parameters. It should be a short summary of what the method does for its caller.",
+      "principle": "Write docstrings for the caller (what the method does, not its internals), and keep private-method docstrings short.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
