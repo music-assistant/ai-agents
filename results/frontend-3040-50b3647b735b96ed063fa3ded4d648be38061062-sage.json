@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "50b3647b735b96ed063fa3ded4d648be38061062",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useShareLinkPreviewMenuItem.ts",
+      "line": 13,
+      "explanation": "The PR description says playlists can be previewed and imported after confirmation. The code does not do this: SHAREABLE_MEDIA_TYPES and decodeSharePayload accept only track, album and artist, and the tests check that playlist payloads are rejected.",
+      "principle": "Keep the PR description short, specific and accurate to what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "src/helpers/share_links.ts",
+      "line": 84,
+      "explanation": "The frontend re-implements the server's share wire format: version prefix, raw DEFLATE, schema validation and provider/artwork host allowlists. ShareView decodes the payload only to validate it, then sends the encoded string to the server anyway. The server should validate the payload and return the preview data, so every API client gets the same behaviour.",
+      "principle": "Implement behavior that all API clients need in the server, not the frontend.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/ShareLinkDialog.vue",
+      "line": 72,
+      "explanation": "A simple preview-and-copy dialog tracks several hand-rolled request counters (requestId, copyRequestId) and saves and restores dialogActive. The streaming decompression in share_links.ts also has byte limits and cancellation. This is far more machinery than the feature needs and will be hard to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/ItemContextMenu.vue",
+      "line": 150,
+      "explanation": "The PR moves the existing `api` import below the eventbus import. This is reordering churn unrelated to the share feature.",
+      "principle": "Keep PRs small and single-purpose, with no unrelated formatting churn mixed in.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useShareLinkPreviewMenuItem.ts",
+      "line": 24,
+      "explanation": "`uri` is copied from `item.uri` on the line above, so the `item.uri === uri` check inside canShare can only fail in the narrow case where item.uri changes after the menu is built. It adds noise. The function also uses no reactivity, so it is a plain helper named like a composable.",
+      "principle": "Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
