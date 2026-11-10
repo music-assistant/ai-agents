@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9f669d5fddbd123ab1794a12fa3e1b0410214e8b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": null,
+      "explanation": "This PR has about 4,300 lines of provider code and 4,100 lines of tests. It also changes the core queue controller, managed pool and music controllers, and it builds on another unmerged PR. The queue-controller ordering change (`keeps_batch_order` / ORDERED fill mode) and the new library lookup helpers are separate concerns that can be reviewed and merged on their own before the plugin.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 677,
+      "explanation": "The provider reads queue internals directly: `queue_data_or_none`, `source_items`, `userid`, `current_item` and `queue_data.items` in `_current_items`, `_reported_item` and `on_media_item_played`. It also subscribes to QUEUE_UPDATED to count its own plays. This duplicates the SCROBBLE playback reports and ties the plugin to the queue controller's internal `PlayerQueueData`.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/explain.py",
+      "line": 47,
+      "explanation": "`explain_steps` builds hardcoded English sentences. They are returned by `rotations/explain` and stored as the playlist description. Field labels, recipes and errors go through strings.json, but these user-facing texts never get translated.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through `strings.json` / a `translation_key` (English source), never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/engine.py",
+      "line": 405,
+      "explanation": "Any sort that the library query can't do (for example popularity, audio quality or multiple keys) fails once more than BLOCKING_SORT_MAX_ITEMS (5000) items reach it. Many real libraries have more than 5000 tracks, so simple Rotations like 'all tracks by popularity' won't play for those users.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 279,
+      "explanation": "`get_playlist_tracks` returns an empty list for an unknown Rotation id (line 259). When the steps can't run, it catches StepsError, logs a warning and returns an empty list again. The queue then silently gets nothing to play and never sees the reason. `get_playlist` raises MediaNotFoundError for the same unknown id.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 125,
+      "explanation": "Round tracking spreads across several in-memory maps (`_pending_rounds`, `_ended_rounds`, `_started_items`, `_handed_units`), two play-detection paths and per-unit play bookkeeping. This is hard to follow and maintain for the stated goal of rotating albums in rounds; a simpler model of the round state would be easier to keep correct.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/rotation_playlist/rounds.py",
+      "line": 114,
+      "explanation": "The new provider handles an 'old format' of the progress file, and tests cover it, but this provider has never shipped. There is no stored data to migrate, so the legacy handling should be dropped.",
+      "principle": "Prefer a one-off step in the existing migrations module over a separate migration module or legacy-format handling inside the new code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6377#discussion_r4187349427"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay with a personal backstory, a pipeline analogy and an 'AI is a first-class user' pitch, which goes well beyond a short summary of what changed. The template sections are kept, but the quick description should be a few specific sentences.",
+      "principle": "MUST keep the PR description short, specific, and in your own words — a few sentences on what actually changed; a bloated AI-style essay is not accepted.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
