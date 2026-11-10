@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "760d964a42c57c73b13374e27c87129f7a0a0e62",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the PR adds playlist sharing, preview and import, and a 48 KiB playlist limit. The code does none of this: it rejects `playlist` payloads, its tests assert that playlists are unsupported, and the size limit is 64 KiB. The description also omits that the payload is deflate-compressed.",
+      "principle": "Keep the PR description short, specific and accurate about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/links.py",
+      "line": 11,
+      "explanation": "`ARTWORK_HOST_SUFFIXES` hard-codes the CDN hosts of specific streaming services, so the plugin carries knowledge of other providers. Artwork from any provider not in the list is silently dropped.",
+      "principle": "Treat providers as isolated units. A plugin must not build in knowledge of other providers, and it should only use the data core already holds for the item.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6429057909"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 242,
+      "explanation": "The resolver excludes the `builtin` provider by matching its domain string. This hard-codes another provider's name instead of relying on a generic feature or capability flag.",
+      "principle": "Providers must never reference each other by name. Coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 135,
+      "explanation": "`resolve_share_link` returns `None` both when the payload is malformed (the decode error is only logged at debug level) and when nothing matched. API clients therefore cannot tell an invalid link from an unresolved one.",
+      "principle": "Raise from MA's typed exception hierarchy (e.g. `InvalidDataError`, `MediaNotFoundError`). Never return `None` as an error or not-found signal.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 269,
+      "explanation": "Track matching goes through a `PlaylistItem` with a made-up `share://track/...` path and re-encodes the payload just to build a `Track`. That round trip adds indirection a direct `Track` construction would avoid.",
+      "principle": "Avoid fake `share://` paths. The plugin should only encode, decode and validate, then call into core with structured data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6418217269"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 213,
+      "explanation": "`_searchable_music_provider_instances` and `_playlist_item_from_payload` on `ShareProvider` only forward to private resolver methods. Their only callers are the tests.",
+      "principle": "Don't add an abstraction for logic that has only one real consumer, and avoid speculative indirection.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/uri.py",
+      "line": 273,
+      "explanation": "The shared URI parser now maps `OLAK5uy_` playlist IDs to `MediaType.ALBUM`. The previous comment and test deliberately rejected these because ytmusic album IDs are `MPRE` browse IDs. Every `parse_uri` caller can now get an album URI whose item_id the provider may not be able to fetch.",
+      "principle": "Fix a problem at its root and in the owning location, not with a change to a widely shared helper. An edited test that now passes against new behavior can hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 68,
+      "explanation": "The share base URL is a user-facing setting with no clear use case beyond the default landing page. If it is needed at all, it should go under the advanced category.",
+      "principle": "Prefer sane defaults over user-facing config options, and put genuinely technical ones under `category=\"advanced\"`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ]
+}
