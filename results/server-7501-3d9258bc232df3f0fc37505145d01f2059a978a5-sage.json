@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3d9258bc232df3f0fc37505145d01f2059a978a5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mcp_server/rotation_tools.py",
+      "line": 9,
+      "explanation": "The MCP server provider imports `RotationPlaylistProvider` and its models, looks it up by the hardcoded domain `rotation_playlist`, and calls its methods directly. The Rotation provider already registers `rotations/create`, `update`, `get`, `list`, `preview`, `explain`, `describe_steps` and `recipes` as API commands, so the MCP tools should use those commands instead of coupling the two providers and importing the Rotation package even when it is disabled.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name, reach into another provider or unrelated controller, or touch the database directly — coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/tools.py",
+      "line": 319,
+      "explanation": "`_compact_item` is renamed to the public `compact_item` and moved, but nothing outside `tools.py` uses it. The new Rotation tools use their own `_compact_entry`, so this change only adds churn to the diff.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
