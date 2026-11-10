@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "8172b07c5acae5d5f8a86507a527432679cd7bde",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 678,
+      "explanation": "An idle queue staged with ADD has a current_item even though playback never started, so this treats its first track as played and excludes it when the same user plays the Rotation elsewhere. Only include actually playing items when supplementing the stored progress."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/engine.py",
+      "line": 517,
+      "explanation": "Artist-to-track expansion ignores scope=\"providers\": artists.tracks() receives the library artist ID and therefore returns only library tracks. Honor the requested scope by including the artist's provider listings, or reject this unsupported combination."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 538,
+      "explanation": "A failed album expansion sets ctx.fetch_failed but can still produce total_exact=true with missing tracks, including an apparently exact zero. Include fetch failures in the exactness checks here and in round_status so unavailable listings are not presented as complete results."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/fields.py",
+      "line": 335,
+      "explanation": "Provider-mapping URIs have their provider and media type reversed: this generates artist://spotify--instance/id instead of spotify--instance://artist/id. Consequently, reference filters cannot match a referenced item's alternate provider mappings; use the shared create_uri helper."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/engine.py",
+      "line": 445,
+      "explanation": "When a filter removes every track in an album, _prune drops the entire node, including its collected removed tracks. Preserve removed-only groups during include_removed previews so an overrestrictive filter still shows the tracks it excluded."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 714,
+      "explanation": "The _started private-method docstring has a parameter list and explains internal bookkeeping, contrary to the review guidelines' one-line private-method convention. Shorten it to a single sentence; the same applies to _build_playlist."
+    }
+  ]
+}
