@@ -4,11 +4,19 @@
   "head_sha": "69ed11530a4a7a8929a5e7301e7a7c8a3367b595",
   "findings": [
     {
+      "severity": "problem",
+      "file": "music_assistant/helpers/player.py",
+      "line": 87,
+      "explanation": "The wrong value comes from core: `stream_duration` is set to the seconds left in the track even when the player gets a flow stream. This PR leaves that in place and makes each provider call `served_duration` to correct it. Any provider that still reads `media.stream_duration` directly, or a new one that forgets the helper (the demo provider now needs a comment warning about this), gets the wrong duration again.",
+      "principle": "MUST fix a problem at its root cause and in the location that owns it. A prior project decision on the predecessor PR said the flow-stream duration should be fixed in core, where `stream_duration` is set, not overridden per player.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7224#issuecomment-6543424001"
+    },
+    {
       "severity": "minor",
       "file": "music_assistant/providers/_demo_player_provider/player.py",
       "line": 270,
-      "explanation": "The demo provider gets four lines of comment explaining stream_duration and seek behavior. The demo never reports a duration, so this comment covers no code there. One line pointing to served_duration would be enough, or the rule could live only in the helper's docstring.",
-      "principle": "Use comments only to explain complex, multi-line blocks of code, and keep them short. When one or two lines would do, a longer comment is a style issue.",
+      "explanation": "This four-line comment repeats the helper's own docstring and explains internals where a one-line pointer to `served_duration` would do.",
+      "principle": "Comment only complex blocks and keep comments short; long comments that restate other documentation are noise.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
