@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5ef5c693988d93ad8a4a5f1b86c824814b199a56",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/library_values.py",
+      "line": 168,
+      "explanation": "The provider builds raw SQL against the core library tables (album_tracks, provider_mappings, favorites, and the artist, album and track tables) and runs it through mass.music.database. That ties a plugin to the database schema and bypasses the music controllers that own those tables.",
+      "principle": "Treat providers as isolated units: never reach into another provider or an unrelated controller, and never touch the database directly. Coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 307,
+      "explanation": "The provider reads queue internals directly: queue_data_or_none, source_items, items, userid, current_item, and player_queues.all(). It does this in on_media_item_played, _on_queue_updated and _current_items to track rounds, instead of relying only on the playback reports the queue controller sends.",
+      "principle": "Do not read or mutate queue or player state directly from a provider. Report playback through the documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/explain.py",
+      "line": 62,
+      "explanation": "The step sentences ('Take albums from my library', 'Order randomly', 'Play each album's tracks', and so on) are hardcoded in English. They are returned by rotations/explain and stored as the playlist description, so they reach users without going through strings.json, unlike the fields, errors and recipes.",
+      "principle": "Route all user-facing labels, descriptions and messages through strings.json or a translation_key, with English as the source text. Never hardcode display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/rounds.py",
+      "line": 310,
+      "explanation": "round_status, which runs on every rotations/get call, loops over up to 10,000 units. For each unplayed unit it awaits playable_tracks, which makes one albums.tracks or artists.tracks query per album or artist. The result is a large N+1 of sequential DB calls inside a single API request.",
+      "principle": "Never make a per-item API or DB call inside a loop over a listing (N+1). Batch the calls or reuse data that has already been fetched.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/constants.py",
+      "line": 14,
+      "explanation": "BLOCKING_SORT_MAX_ITEMS = 5000 makes any sort that cannot be pushed into SQL (for example a multi-key sort) fail with an error once more than 5,000 items reach it. Real libraries easily have more than 5,000 albums or tracks.",
+      "principle": "Do not hardcode a limit that a real user can exceed, such as a fixed library-size cap. Paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "problem",
+      "file": null,
+      "line": null,
+      "explanation": "The PR has about 4,300 lines of code plus 4,100 lines of tests. It bundles a core player-queue behaviour change (keeps_batch_order and the ORDERED fill mode) with a whole new provider and 11 API commands. Splitting the queue change from the provider, and the provider from its tooling (preview, explain, describe_steps, recipes), would make review practical.",
+      "principle": "Keep pull requests small and single-purpose, and move separable changes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 901,
+      "explanation": "The whole provider class, about 1,100 lines, sits in __init__.py. It would be easier to maintain if setup stayed in __init__.py and the class moved to a provider.py.",
+      "principle": "Prefer splitting a large provider into __init__.py, constants.py, helpers.py and provider.py instead of one big file.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3429#issuecomment-4095335341"
+    }
+  ]
+}
