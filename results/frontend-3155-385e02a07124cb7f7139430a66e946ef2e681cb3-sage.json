@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "385e02a07124cb7f7139430a66e946ef2e681cb3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/plugins/router.ts",
+      "line": null,
+      "explanation": "The PR is about 3,900 lines of code plus 2,500 lines of tests, and the author offers to split it. It also includes changes that are not part of the editor itself: the AI radio and visualizer route guards were refactored into a `requirePlugin` helper, and DialogDeleteConfirmation and the eventbus gained a generic `onCancel` change. This makes the PR hard to review.",
+      "principle": "Frontend PRs must be small and single-purpose. Split unrelated refactors and large features into separate PRs.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": 1352,
+      "explanation": "`deleteRotation`, `listRotations` and `explainRotation`, with the `RotationListEntry` type, are added but nothing in the app uses them; only tests call them. Add them when a feature needs them.",
+      "principle": "Remove unused methods. Don't add speculative API surface.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161912211"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/rotation/useRotationRefLabels.ts",
+      "line": null,
+      "explanation": "A bare catch around getItemByUri treats every failure, network errors included, as a removed item. The user sees a raw id and gets no error toast.",
+      "principle": "Catch specific exceptions instead of swallowing every error. Show failures to the user through toasts.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/rotation.ts",
+      "line": null,
+      "explanation": "`listStates`, the addable-step rules and `MAX_STEPS = 30` copy the server's rules on the client. They will drift if the server changes. The client should get these limits and rules from the server, not hardcode them.",
+      "principle": "Implement behaviour that all clients need in the server, not in the frontend.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/rotation/RotationValueInput.vue",
+      "line": null,
+      "explanation": "`PLURAL_COUNT = 2` is defined in both RotationConditionChip.vue and RotationValueInput.vue, and the `ExpandTarget` type is defined in three files. Move each into one shared module.",
+      "principle": "Reuse shared helpers and constants instead of duplicating them.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
