@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2eaeee4f88152a9056dca346ad2cecf3fd75efd5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mcp_server/rotation_tools.py",
+      "line": 9,
+      "explanation": "The MCP server provider imports `RotationPlaylistProvider`, looks it up by its domain name (`rotation_playlist`), and calls its methods (`create`, `update`, `preview`, `list_rotations`, and others) directly. The Rotation provider already registers API commands with scopes, and MCP should use those instead of depending on another provider's class and internals.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/library_values.py",
+      "line": 164,
+      "explanation": "The Rotation provider builds raw SQL against the library tables (provider mappings, album_tracks, favorites) and runs it through `mass.music.database`. That puts knowledge of the core schema inside a provider instead of going through the music controllers.",
+      "principle": "MUST treat providers as isolated units: never touch the database directly; coordinate through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/tools.py",
+      "line": 319,
+      "explanation": "`_compact_item` is renamed to the public `compact_item` and moved, but nothing outside tools.py uses it. Meanwhile, `rotation_tools._compact_entry` writes the same track-compacting logic again. Either reuse the helper or leave tools.py unchanged.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing, and avoid churn a PR doesn't need.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
