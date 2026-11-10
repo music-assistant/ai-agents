@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "79fa867bfba9d6a4497d597bb74dd80bccc58af7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mcp_server/rotation_tools.py",
+      "line": 9,
+      "explanation": "The MCP server provider imports `RotationPlaylistProvider` and its models, looks the provider up by its domain (`PROVIDER_DOMAIN = \"rotation_playlist\"`) and calls its methods directly. That ties two providers together, so changing the Rotation provider's internals can break the MCP server. The Rotation operations should go through a controller or registered API commands, or a generic feature or extension point that the MCP server discovers.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name, reach into another provider or unrelated controller, or touch the database directly. Coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/tools.py",
+      "line": 319,
+      "explanation": "`_compact_item` is renamed to the public `compact_item` and moved, which touches every call site. Nothing new uses it: `rotation_tools.py` writes its own `_compact_entry`. The rename and move add churn this PR doesn't need.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
