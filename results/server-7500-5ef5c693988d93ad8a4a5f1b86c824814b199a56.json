@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "5ef5c693988d93ad8a4a5f1b86c824814b199a56",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/rounds.py",
+      "line": 348,
+      "explanation": "Tracks are checked only against stored progress, not against tracks already collected in this batch. Shared albums under multiple artists, including in the favorite-artists recipe, can therefore enqueue the same tracks multiple times within one round; the ordered pool also preserves these duplicates."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/fields.py",
+      "line": 404,
+      "explanation": "A track's album can be an ItemMapping, as represented by this PR's own track fixtures, which has no year attribute. Filtering or sorting those tracks by year raises AttributeError instead of producing a playlist."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/engine.py",
+      "line": 519,
+      "explanation": "Artist-to-track expansion ignores step.scope and always requests tracks using the source item's provider, which is library for library artists. Selecting scope=\"providers\" consequently never fetches those artists' provider-only tracks."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/fields.py",
+      "line": 335,
+      "explanation": "Mapped reference URIs are constructed as artist://spotify/id rather than spotify://artist/id, reversing the provider and media type. Artist and album filters using a valid mapped-provider URI therefore fail to match references whose primary URI is different."
+    }
+  ]
+}
