@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "949a0c378789fa9e751e84c35e2e4ea30f434266",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1929,
+      "explanation": "`on_first_audio_heard` makes the Sendspin provider force a state update on its universal or native protocol parent and re-base that parent's queue. The real issue is that the queue ignores position corrections under 1 s, and this works around that from inside one provider. The PR description itself says the remaining parts of the problem are on the queue side.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state. Fix the problem at its root cause and in the location that owns it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 824,
+      "explanation": "Three new `nonlocal` flags (`first_heard_scheduled`, `first_heard_reported`, `report_when_heard`) are threaded through `_report_timeline` and `_report_when_heard`, and the timer can re-arm itself. That state machine is hard to follow. One scheduled 'first heard' callback, with the anchor recomputed when it fires, would be simpler.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2788,
+      "explanation": "The flow-offset logic is now split across four private helpers: `_flow_track_offset_us`, `_flow_track_start`, `_timeline_track_start_us` and `_timeline_track_anchor_us`. `_timeline_track_anchor_us` has a single caller, the beat schedule, and `_flow_track_offset_us` is reduced to a thin wrapper. That adds indirection without reuse.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2837,
+      "explanation": "The new private helpers (`_republish_position`, `_timeline_anchored`, `_timeline_track_start_us`, `_flow_track_start`) have multi-paragraph docstrings and parameter lists. Several describe internals, such as artwork decoding cost and why the role's metadata isn't used, rather than what a caller needs.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 846,
+      "explanation": "Long multi-line explanatory comments were added here and on the `update_state(force_update=heard)` call, as well as in `on_first_audio_heard`. One or two lines would be enough in each place.",
+      "principle": "Only use comments to explain complex, multi-line blocks of code; avoid verbose comments.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay. It includes a root-cause narrative, measurement tables and a section on what is not changed, where a few sentences on the problem and the fix would do.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
