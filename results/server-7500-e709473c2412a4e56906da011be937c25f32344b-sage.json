@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e709473c2412a4e56906da011be937c25f32344b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 677,
+      "explanation": "The plugin reads queue internals directly: `player_queues.all()`, `queue_data_or_none()`, `queue_data.items`, `current_item`, and its own `QUEUE_UPDATED` listener. It uses them to count plays and track rounds. The queue controller should own this state, and the plugin should rely on the playback reports it already receives through `on_media_item_played`.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/constants.py",
+      "line": 14,
+      "explanation": "`BLOCKING_SORT_MAX_ITEMS = 5000` is a fixed cap that many real libraries exceed. A plain rotation like 'Take tracks, order by year' fails with `sort_too_many_items` on a library of more than 5000 tracks.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 259,
+      "explanation": "`get_playlist_tracks` returns an empty list when the Rotation id cannot be resolved. `get_playlist` raises `MediaNotFoundError` in the same case, and so should this method.",
+      "principle": "MUST raise from MA's own typed exception hierarchy (MediaNotFoundError, …); never return None/empty as a not-found/error signal.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 280,
+      "explanation": "A runtime `StepsError`, such as the sort-size cap, is caught here, logged as a warning, and turned into an empty batch. Playback then silently gets nothing, and the user is not told that the Rotation cannot run.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": null,
+      "explanation": "The PR has about 8,400 lines. It mixes a new plugin, a core change to the queue controller and managed pool (`keeps_batch_order` / `DynamicFillMode.ORDERED`, add-to-end behaviour), and new library-controller lookups. The core queue behaviour change should go in its own PR so it can be reviewed on its own.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 125,
+      "explanation": "Round bookkeeping is spread across `_pending_rounds`, `_ended_rounds`, `_started_items`, `_handed_units`, round markers, alias URIs and per-queue-item unit plays. That is a lot of hard-to-follow logic to decide whether a track has played. A simpler model should be used to keep the plugin maintainable.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/explain.py",
+      "line": 47,
+      "explanation": "`explain_steps` builds user-facing sentences from hardcoded English text. They are returned by `rotations/explain` and stored as the library playlist description. Unlike the field labels and errors, this text does not go through `strings.json`.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key, never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    }
+  ]
+}
