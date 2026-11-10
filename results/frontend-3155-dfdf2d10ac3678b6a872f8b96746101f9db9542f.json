@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "dfdf2d10ac3678b6a872f8b96746101f9db9542f",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/composables/rotation/useRotationEditor.ts",
+      "line": 247,
+      "explanation": "Every save sends steps, even when only the name changed or nothing changed. The related backend clears played-unit progress whenever steps are supplied, so renaming a Rotation silently resets playback progress for all users; omit steps when they are unchanged."
+    },
+    {
+      "severity": "critical",
+      "file": "src/composables/rotation/useRotationEditor.ts",
+      "line": 165,
+      "explanation": "Overlapping loads have no request-generation or rotation-ID check before applying their results. Quickly navigating between Rotations on a slow connection can display an earlier Rotation's steps under the current ID, allowing Save to overwrite the wrong Rotation."
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/rotation/useRotationEditor.ts",
+      "line": 116,
+      "explanation": "When validateRotation rejects, this clears validationPending while retaining the previous validation errors, potentially enabling Save for steps that were never successfully validated. Distinguish validation failure from preview failure and keep saving blocked until the current steps pass validation."
+    }
+  ]
+}
