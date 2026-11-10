@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8f325187e5f8044169cbf332855f8bc203c01b0e",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_output_pacing.py",
+      "line": 135,
+      "explanation": "These tests set the process-wide `CACHE_ATTR_READRATE_CATCHUP` value (and the parametrized test sets it again through the real `check_ffmpeg_version`) without putting it back. Any later test that checks the exact `output_pacing_args` list, such as the near-realtime pacing test, would then pass or fail depending on test order and on which ffmpeg the CI host has. Use a fixture or `monkeypatch` to restore the previous value after each test.",
+      "principle": "Restore any stubbed or overridden global after each test so tests don't affect each other (closest standard on record, written for the frontend).",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    }
+  ]
+}
