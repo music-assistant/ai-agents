@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "460bf2f63718ff82533e91ab75520b2c5cdffc64",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1929,
+      "explanation": "`on_first_audio_heard` forces `update_state(force_update=True)` on the protocol parent, which is the universal player and is not owned by Sendspin. It then calls `on_player_position_jumped` itself to re-base the parent's queue. The provider is managing another player's state and the queue position directly, when it should report its own corrected elapsed time and let the players and queue controllers re-base it. That would also fix the jump threshold where the problem is, not with a provider-side workaround.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state (and keep shared player logic in its controller, not special-cased per provider).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 824,
+      "explanation": "This adds three interacting nonlocal flags (`first_heard_scheduled`, `first_heard_reported`, `report_when_heard`). It also adds a timer that calls back into `_report_timeline` and reschedules itself, plus a forced state update. A single state value, such as a 'heard-at' timestamp, would be much easier to follow and maintain.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2800,
+      "explanation": "The docstring for the private `_republish_position` runs to several paragraphs and covers internals: artwork decoding costs, aborting sends, and why it doesn't use the role's metadata. It should be a single caller-facing line. The docstring for `_timeline_anchored` has the same problem.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
