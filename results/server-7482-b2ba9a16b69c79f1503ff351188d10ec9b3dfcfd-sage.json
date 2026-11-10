@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b2ba9a16b69c79f1503ff351188d10ec9b3dfcfd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/audiobooks.py",
+      "line": 729,
+      "explanation": "`_sync_details_query_parts` now calls `_playlog_user`, which calls `mass.music._get_user_for_provider`, for every audiobook that the library sync checks. Before this PR, the user was only looked up when a playlog row was written. This adds a per-item user lookup to the sync loop, and the new tests mock `webserver.auth.list_users` for it. Look up the user once per sync run, or once per provider, and pass it in.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    }
+  ]
+}
