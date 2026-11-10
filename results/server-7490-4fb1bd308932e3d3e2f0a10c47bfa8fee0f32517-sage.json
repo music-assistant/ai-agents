@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4fb1bd308932e3d3e2f0a10c47bfa8fee0f32517",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/podcasts.py",
+      "line": 242,
+      "explanation": "`episodes()` marks the library podcast available after any successful `cached_listing`, including a cache hit. Suppose a podcast was just greyed out after `iter_episodes` got a 404. Opening it later can then serve an old cached listing and mark it available again, even though the provider still doesn't have it. The new daily check avoids this on purpose with `force_refresh` and the comment \"a cached answer may predate the not found\", so this path should not use a cached answer to mark availability either.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description still has the template placeholder \"related issue <link to issue>\". It also adds a 'Follow-up' section that is not part of the template.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6429#issuecomment-5786208386"
+    }
+  ]
+}
