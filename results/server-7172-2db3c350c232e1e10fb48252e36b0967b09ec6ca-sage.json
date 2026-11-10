@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2db3c350c232e1e10fb48252e36b0967b09ec6ca",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the PR adds playlist sharing, playlist previews, import after confirmation and a 48 KiB payload limit. The code does none of this: `share/generate` and `share/resolve` explicitly reject playlists, and the tests confirm that. The description does not match what the PR changes.",
+      "principle": "Keep the PR description short, specific, and in your own words, describing what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/builtin/test_import_matching.py",
+      "line": 590,
+      "explanation": "This adds a builtin-provider playlist-import test for `share://` items, but this PR includes no playlist import. It looks left over from the dropped playlist feature and is unrelated to this change.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/compare.py",
+      "line": 1245,
+      "explanation": "This makes `_track_artist_credits_match` public as `compare_track_artist_credits`, but nothing in the PR uses it. Meanwhile, `resolver._isrc_candidate_corroborated` writes its own artist-credit matching. Either reuse the shared helper or drop the rename.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic; avoid unrelated churn in shared helpers.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 129,
+      "explanation": "`resolve_share_link` catches decode and validation errors, logs them at debug level and returns None. To the caller, a malformed link then looks the same as a valid link with no match. It should raise a typed MA error such as `InvalidDataError` or `MediaNotFoundError` instead of returning None.",
+      "principle": "Never silently swallow errors; raise from MA's typed exception hierarchy instead of returning None as a not-found/error signal.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/links.py",
+      "line": 11,
+      "explanation": "The plugin hardcodes other providers by domain name (spotify, tidal, qobuz, ytmusic, deezer, apple_music), with their hosts and URL layouts. The resolver also special-cases `\"builtin\"`. The plugin is now tied to how those other providers work internally.",
+      "principle": "Treat providers as isolated units: never reference another provider by name; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 209,
+      "explanation": "`_searchable_music_provider_instances` and `_playlist_item_from_payload` on `ShareProvider` only forward to private methods of `ShareLinkResolver`, and only tests call them. They add indirection and nothing else.",
+      "principle": "Prefer the simplest solution that works; don't introduce abstractions with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 66,
+      "explanation": "Users can change the share base URL, but the PR doesn't say why anyone would need to. If the option stays, it should be under `category=\"advanced\"`; otherwise the default could just be fixed.",
+      "principle": "Prefer sane defaults over user-facing config options; hide genuinely technical ones under category=\"advanced\".",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ]
+}
