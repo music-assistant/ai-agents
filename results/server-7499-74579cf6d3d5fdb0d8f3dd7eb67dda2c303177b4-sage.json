@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "74579cf6d3d5fdb0d8f3dd7eb67dda2c303177b4",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1236,
+      "explanation": "The new comment says an added track goes to the end, but the line below only decides whether shuffle is on. The comment does not describe this code.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 974,
+      "explanation": "The `adds_tracks_literally` expression is copied from line 904 into the per-item loop. Computing it in one place, or recomputing it only where the option can change, would avoid the two copies drifting apart.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 166,
+      "explanation": "This ORDERED branch has a five-line comment that mostly repeats what the code does. One or two lines on why only the upcoming tail is deduped would be enough.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_enqueue_options.py",
+      "line": 667,
+      "explanation": "`test_enter_dynamic_mode_keeps_the_order_of_an_ordered_batch` never sets up a source that keeps its batch order: `source_items` is empty and shuffle stays forced on. It does not exercise the new ORDERED path and would also pass without this change.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
