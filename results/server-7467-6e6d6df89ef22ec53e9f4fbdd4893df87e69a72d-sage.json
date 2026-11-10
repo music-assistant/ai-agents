@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6e6d6df89ef22ec53e9f4fbdd4893df87e69a72d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1935,
+      "explanation": "`on_first_audio_heard` reaches up to the protocol parent, which can be a universal player owned by another provider, and forces `update_state(force_update=True)` on it before re-basing that parent's queue with `on_player_position_jumped`. Keeping the parent's state in sync with its protocol child, and taking a sub-threshold position correction, is player/queue controller logic. The PR itself says the remaining gaps are queue-side.",
+      "principle": "Keep provider-specific quirks inside the provider and shared player logic in its controller. A provider must not change state outside its own domain or drive queue/player state directly; it should report playback through documented helpers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 824,
+      "explanation": "Three interacting `nonlocal` flags (`first_heard_scheduled`, `first_heard_reported`, `report_when_heard`), plus a timer that reschedules itself, are hard to follow inside the already long `_report_timeline` closure. One 'pending first-heard' state, or a small helper, would make the flow easier to maintain.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2797,
+      "explanation": "`_timeline_track_anchor_us` has only one caller (`_send_beat_schedule`) and only subtracts the seek from `_timeline_track_start_us`. It adds a layer without being shared, although the PR description calls it shared.",
+      "principle": "Prefer not introducing an abstraction (such as a helper method) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2841,
+      "explanation": "The multi-paragraph docstring on the private `_republish_position` explains internals: artwork decoding cost, why it doesn't abort an in-flight send, and the role's metadata. Callers don't need that. `_timeline_anchored` and its siblings also carry long private docstrings with parameter lists.",
+      "principle": "Write caller-facing docstrings that say what the method does, not its internals. Keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
