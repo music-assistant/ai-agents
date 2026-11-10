@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a972c8c0b6d22c2c2c262eaa5f659d24caf5c71a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/uri.py",
+      "line": 274,
+      "explanation": "The PR changes the shared `parse_uri` helper for every caller. A YouTube Music `OLAK5uy_` release playlist URL used to be rejected; it is now parsed as an ALBUM. However, `valid_id` only accepts `MPRE` browse IDs, and the PR's own test shows that album cannot be loaded from that ID. Other callers that parse without validation will now get a ytmusic album URI that does not work, and plain playlist URLs are also reclassified. These are side effects for code outside this plugin.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius; keep PRs single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 133,
+      "explanation": "When a share payload is malformed or uses an unsupported version, `resolve_share_link` logs at debug level and returns None. The caller cannot tell a corrupt link apart from a valid share that simply has no match. `generate_share_link` already raises `InvalidDataError` for the same kind of input, so resolving should do the same.",
+      "principle": "MUST raise from MA's own typed exception hierarchy; never return None as a not-found/error signal, and never silently swallow errors or anomalous data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/links.py",
+      "line": 13,
+      "explanation": "The plugin hardcodes an allowlist of artwork CDN hosts tied to specific music and metadata providers, and the resolver separately excludes the `builtin` domain by name. The plugin now depends on other providers' internals. Artwork from any provider not on the list (for example a new provider or a CDN change) is silently dropped.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 212,
+      "explanation": "`_searchable_music_provider_instances` and `_playlist_item_from_payload` on `ShareProvider` only forward to private methods of `ShareLinkResolver`, and only the tests use them. They are indirection with no real consumer and should be removed, with the tests calling the resolver directly.",
+      "principle": "Prefer not introducing an abstraction (helper method) for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 249,
+      "explanation": "`_isrc_candidate_corroborated` adds plugin-local artist and title matching that is stricter than the core matcher's evidence check. As a result, the external-ID path and the core-search path accept different candidates for the same share, which the tests confirm. Most of the 392-line resolver repeats matching policy that belongs in the core compare helpers.",
+      "principle": "Prefer the simplest solution that works and reuse existing shared helpers over reimplementing the same logic per provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
