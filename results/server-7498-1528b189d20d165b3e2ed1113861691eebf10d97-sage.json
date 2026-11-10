@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1528b189d20d165b3e2ed1113861691eebf10d97",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/player.py",
+      "line": 87,
+      "explanation": "The wrong value comes from core: when a player gets a flow stream, `player_media_from_queue_item()` still sets `stream_duration` to the seconds left in the track. This PR leaves that alone and has each provider work around it by looking for `/flow/` in the stream URL. Any player not in this PR, or added later, will still get the shorter value. Core already decides between flow and single streams, so `stream_duration` should be set correctly there.",
+      "principle": "MUST fix a problem at its root cause and in the place that owns it, not with a per-call-site workaround. A prior project decision on #7224 said this exact `stream_duration` bug should be fixed in core, not overridden in providers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7224#issuecomment-6543424001"
+    }
+  ]
+}
