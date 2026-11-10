@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "ebfc4a97e18ca457c86e70b117b470d5ea24826b",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 785,
+      "explanation": "Image-download connection failures such as aiohttp.ClientConnectionError escape without becoming ProviderUnavailableError, so EngineThrottlers never starts its cooldown. Unlike the removed provider-level backoff, this lets every queued playlist retry the failing engine and consume generation slots; translate these transport failures into ProviderUnavailableError."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/runtime.py",
+      "line": 956,
+      "explanation": "AI Radio's caller-side timeout still raises without calling note_engine_outage(), and Music Quiz's timeout handlers likewise remain unwired. These cancellations bypass EngineThrottlers' exception handlers, so a user encountering a hung engine does not trigger the promised cooldown for background artwork."
+    }
+  ]
+}
