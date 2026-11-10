@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8172b07c5acae5d5f8a86507a527432679cd7bde",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mcp_server/rotation_tools.py",
+      "line": 9,
+      "explanation": "The MCP server provider imports `RotationPlaylistProvider` and its models, looks up the `rotation_playlist` domain by name, and calls that provider's methods directly. This ties one provider to another provider's internals. The Rotation provider already registers `rotations/*` API commands, so the MCP tools should go through that API or a generic core abstraction instead.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/tools.py",
+      "line": 319,
+      "explanation": "`_compact_item` is renamed to the public `compact_item` and moved, but only `tools.py` uses it, and the new `rotation_tools.py` never calls it. The change is churn that this feature does not need.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated refactors into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mcp_server/rotation_tools.py",
+      "line": 222,
+      "explanation": "`preview_rotation` always calls the provider with `include_removed=False`, so the `removed` field in each compact track is always false. The test only shows it as true because it mocks a response that cannot happen. Drop the field, or expose `include_removed` as a tool option.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
