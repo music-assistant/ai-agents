@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "e709473c2412a4e56906da011be937c25f32344b",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/fields.py",
+      "line": 417,
+      "explanation": "A track's album can be an ItemMapping, which has no year attribute, so filtering or sorting these tracks by year raises AttributeError and aborts the Rotation. Handle album references without a year instead of accessing it unconditionally."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 392,
+      "explanation": "Changing grouping, such as adding flatten after album expansion, leaves recorded plays keyed by the old album units while playback now looks them up by track units. Clearing only played_units therefore replays previously started tracks instead of preserving progress across the edit."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/engine.py",
+      "line": 686,
+      "explanation": "Transient listing failures set fetch_failed but leave step counts exact, and neither preview nor round_status checks this flag when reporting exactness. An unavailable provider can therefore produce an empty or partial result advertised as an exact count."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/rounds.py",
+      "line": 433,
+      "explanation": "When a library album has no library tracks, tracks and kept are both empty, so this condition still counts the album as an unplayed unit. Playback skips that album, leaving the reported round total inconsistent with the units that can actually play."
+    }
+  ]
+}
