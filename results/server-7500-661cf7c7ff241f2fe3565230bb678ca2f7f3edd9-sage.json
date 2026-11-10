@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "661cf7c7ff241f2fe3565230bb678ca2f7f3edd9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/library_values.py",
+      "line": 168,
+      "explanation": "The plugin builds raw SQL against the library database through `mass.music.database.get_rows_from_query`. It joins the album_tracks, provider_mappings (with `json_extract`) and favorites tables directly, so it now depends on the music controller's internal schema. These values (play stats, track counts, favorite dates, album quality) should come from a controller API, or be added to one.",
+      "principle": "MUST treat providers as isolated units: never reach into another provider or unrelated controller, or touch the database directly — coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 1023,
+      "explanation": "The provider reads queue internals directly: `queue_data_or_none`, `source_items`, `items` and `current_item` across every queue. It also subscribes to QUEUE_UPDATED to infer which tracks started, alongside the SCROBBLE reports. Playback tracking should come from the documented report helpers; the queue controller should own this state rather than having it reverse-engineered from queue internals.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/rounds.py",
+      "line": 431,
+      "explanation": "`round_status`, which every `rotations/get` call runs, walks up to PREVIEW_COUNT_CAP (10,000) units. For each one it awaits `playable_tracks`, which is a separate `albums.tracks` query per album. A single get can therefore issue thousands of sequential DB calls.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/engine.py",
+      "line": 405,
+      "explanation": "Any top-level sort that is not pushed into SQL (for example by year, or with several keys) raises once more than BLOCKING_SORT_MAX_ITEMS (5000) items reach it. A track library is commonly larger than that. `get_playlist_tracks` then logs a warning and returns no tracks, so the Rotation silently stops playing.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 165,
+      "explanation": "The PR changes core queue behaviour: a new ORDERED fill mode, the `Provider.keeps_batch_order` flag, different ADD semantics on dynamic queues, and the shuffle state on source retirement. These changes ship together with a roughly 4,300-line new plugin. The core queue change affects every user and should be its own PR, reviewed on its own.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/rotation_playlist/__init__.py",
+      "line": 676,
+      "explanation": "Round tracking has grown into a complex in-memory state machine: `_pending_rounds`, `_ended_rounds`, `_handed_units`, `_started_items`, `_RoundMarker`, late-report handling and unit-play matching. Other parts are also elaborate, such as the `_StepErrors` str subclass for translation. This is hard to maintain for a beta community plugin, and both the design and the PR size should be cut down.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/rotation_playlist/explain.py",
+      "line": 47,
+      "explanation": "`explain_steps` builds hardcoded English sentences. These are returned to API clients and stored as the library playlist description, while field labels and errors in the same plugin go through strings.json. The playlist description stays English for every user.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key (English source), never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/rotation_playlist/rounds.py",
+      "line": 114,
+      "explanation": "This new provider has no earlier stored format, yet the comment refers to 'all played tracks of the old format'. It describes a history that doesn't exist instead of the current behaviour.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
