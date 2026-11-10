@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "be6da178ab39914d0832c1c8a3d0b0773194548c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 771,
+      "explanation": "After `setup_done`, only the `_iter_pcm` generator's `finally` releases the opened line-in. If playback is cancelled or fails after setup but before the producer pulls its first chunk, that generator never starts, so its `finally` never runs. In that case `on_source_unselected` and the unstarted-source deselect never happen.",
+      "principle": "MUST manage background asyncio tasks and run teardown in a `finally`, so a resource opened for a task is released on every exit path.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    }
+  ]
+}
