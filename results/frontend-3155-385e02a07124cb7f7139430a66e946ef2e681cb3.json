@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "385e02a07124cb7f7139430a66e946ef2e681cb3",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/composables/rotation/useRotationEditor.ts",
+      "line": 247,
+      "explanation": "Every save sends steps, even when only the name changed or nothing changed. The backend clears played-unit progress for all users whenever steps are supplied, so renaming a Rotation unexpectedly resets its progress; omit steps unless they changed."
+    },
+    {
+      "severity": "critical",
+      "file": "src/components/rotation/RotationPreview.vue",
+      "line": 235,
+      "explanation": "When total_exact is false, total_tracks is only a lower bound and can equal the displayed count despite more tracks being available, such as when album previews fill the limit exactly. This hides Show more prematurely; allow pagination for inexact totals until the preview limit is reached."
+    },
+    {
+      "severity": "critical",
+      "file": "src/composables/rotation/useRotationEditor.ts",
+      "line": 165,
+      "explanation": "Loads have no request-generation or Rotation-ID check before applying their results. Navigating between Rotations while a request is pending can let an older response overwrite the current editor, after which Save writes the wrong Rotation's name and steps to the active ID."
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/rotation/RotationRefPicker.vue",
+      "line": 116,
+      "explanation": "The remote search watcher is installed for local genre pickers too, so typing a genre triggers getLibraryAlbums and hides locally available matches behind its loading state. Install this watcher only for artist and album fields."
+    }
+  ]
+}
