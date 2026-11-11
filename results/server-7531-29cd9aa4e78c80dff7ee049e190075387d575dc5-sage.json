@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "29cd9aa4e78c80dff7ee049e190075387d575dc5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": 92,
+      "explanation": "This PR adds new code that talks to Sonos speakers over the old UPnP API. Earlier project decisions moved the Sonos provider off that API: Sonos throttles it on S2 speakers and is phasing it out. Hitting it from several clients has also frozen older speakers.",
+      "principle": "Fix problems at the root cause in the correct owning location; the Sonos provider uses the local websocket API rather than the legacy UPnP API (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/support/issues/3088#issuecomment-2440002817"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 447,
+      "explanation": "Every Sonos player is now polled every 30 s, whether or not it is playing. While no UPnP events arrive, each poll refreshes the settings and makes about 20 UPnP calls one after another. The opt-in device settings are also polled every 30 s indefinitely. Older speakers are known to lock up when the UPnP API is hammered.",
+      "principle": "MUST stay event-driven: add or fix the missing event instead of polling, and poll hardware adaptively only while actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/manifest.json",
+      "line": 10,
+      "explanation": "The PR says it needs an unmerged aiosonos change (aiosonos#200) for refresh_settings, has_subwoofer, has_surrounds and set_home_theater_options. The manifest still pins aiosonos==0.1.16, so the requirement does not match the code it ships with.",
+      "principle": "MUST pin exact versions for provider-specific dependencies, and the pinned version must provide what the code uses.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": 48,
+      "explanation": "The PR adds a Sonos-specific UPnP notify server, subscription and renewal handling, and a LastChange parser. The description itself says this logic is already shared with the DLNA and Raumfeld providers, and leaves moving it into a common helper for later.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it per provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 341,
+      "explanation": "The new user-facing 'Show device settings' toggle mostly exists to control the cost of polling, which is a technical concern. Question whether it is needed; if it stays, hide it under category=\"advanced\".",
+      "principle": "Prefer sane defaults over user-facing config options; hide genuinely technical ones under category=\"advanced\".",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 269,
+      "explanation": "The comment says the speaker sends no event when its settings change, but the same PR subscribes to RenderingControl events for exactly that. The comment does not describe the current code.",
+      "principle": "Comments must describe current behavior accurately; comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
