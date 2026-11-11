@@ -3,7 +3,7 @@
 **Run:** 2026-11-11T20:44:57Z
 
 - **Reviewed this run (2):** server#7467 (new head 0c92a0e, a `dev` merge only: the PR's own files are unchanged and nothing merged in touches Sendspin or the players controller; verdict unchanged). server#7531 (only a new review request from fmunkes to Bot-MArley at 20:00Z on the unchanged head 2296568; verdict unchanged). New draft aiosonos#201 (marcelveldt) recorded, not reviewed; the responder reviewed it on request at 19:53Z with no findings.
-- **Posted this run:** nothing landed. ⚠️ The server#7467 "dev merge only, review not finished" comment was dispatched at 20:50Z, but its [Post review run](https://github.com/music-assistant/pr-triage/actions/runs/43098342287) was still queued after 5 minutes. Recorded as `post_failed` (attempt 1/3); if it runs later it posts on its own, otherwise the next run retries.
+- **Posted this run:** nothing landed. ⚠️ The server#7467 "dev merge only, review not finished" comment was dispatched at 20:50Z, but its [Post review run](https://github.com/music-assistant/pr-triage/actions/runs/43098342287) was still queued after 5 minutes. It landed late, at 2026-11-11T20:57:25Z ([review](https://github.com/music-assistant/server/pull/7467#pullrequestreview-5865221171)).
 - **Approved / queued this run:** none.
 - **Newly needs maintainer attention:** none.
 - **🔴 SLA breaches:** aioslimproto#558 (42d), server#6912 (29d), frontend#3004 (26d), frontend#3033 (22d), server#7076 (21d), server#7173 (18d), frontend#3035 (17d), frontend#3049 (17d), server#7228 (16d), frontend#2809 (15d), server#7220 (15d), server#7235 (14d), frontend#3014 (14d), server#7256 (14d), frontend#3072 (13d), frontend#3079 (9d), frontend#3089 (7d), frontend#3105 (7d), server#7371 (7d).
@@ -40,7 +40,7 @@ New head 0c92a0e merges `dev` (#7353, #7483, #7536, #7538, #7535). None of these
 #### Human reviews
 OzGav: two open points (the [before/after measurements](https://github.com/music-assistant/server/pull/7467#issuecomment-6758351022) and the [fix explanations](https://github.com/music-assistant/server/pull/7467#issuecomment-6784054056)). ivbeck answered both; waiting on OzGav. No new human comments since 13:50Z.
 
-**Posted:** earlier [review](https://github.com/music-assistant/server/pull/7467#pullrequestreview-5859775051) on 5431eb7. The comment for 0c92a0e was dispatched but hadn't landed (run queued); `post_failed` attempt 1.
+**Posted:** earlier [review](https://github.com/music-assistant/server/pull/7467#pullrequestreview-5859775051) on 5431eb7. [Comment](https://github.com/music-assistant/server/pull/7467#pullrequestreview-5865221171) on 0c92a0e (landed late, 2026-11-11T20:57:25Z).
 
 #### Per model (team only)
 - **Claude:** nothing new; the minors from earlier runs stand (private docstrings, `playback.py` flag/timer complexity).
