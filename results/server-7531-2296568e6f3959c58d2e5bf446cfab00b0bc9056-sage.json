@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2296568e6f3959c58d2e5bf446cfab00b0bc9056",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": 49,
+      "explanation": "This PR adds another UPnP NOTIFY server with subscribe/renew/unsubscribe handling inside the Sonos provider. The PR description says the Raumfeld and DLNA providers already have the same logic, and it leaves moving it into a common helper as a follow-up. The shared event handling should go into the existing `helpers/upnp.py` now, not be copied a third time.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider (prior project decision: logic that now exists in two places belongs in helpers/upnp.py).",
+      "citation_url": "https://github.com/music-assistant/server/pull/5573#discussion_r3758624912"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 2057,
+      "explanation": "A RenderingControl event already includes the new values in its LastChange data, such as Bass or Volume_LF. Even so, each event schedules `_update_options()`, which refreshes the settings and then reads every offered option over UPnP one request at a time. On bonded setups that can be more than 10 requests per change, when the event data could be used directly.",
+      "principle": "Reuse already-fetched data rather than issuing a request per item; stay event-driven instead of re-reading state the event already delivered.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3067#discussion_r2812747516"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 273,
+      "explanation": "The comment says the speaker sends no event when its settings change. The same PR subscribes to RenderingControl events that cover most of these options, so the comment no longer matches how the code works.",
+      "principle": "Comment only complex blocks and describe current behavior accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": 54,
+      "explanation": "The docstring says a speaker is reached with ``speaker``, but `SonosUpnp` has no such member. Speakers are reached through a separate `SonosSpeakerUpnp` instance, so the docstring points callers to an API that doesn't exist.",
+      "principle": "Write caller-facing docstrings that accurately describe what the method does.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
