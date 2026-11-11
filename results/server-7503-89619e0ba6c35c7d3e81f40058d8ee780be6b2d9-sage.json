@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "89619e0ba6c35c7d3e81f40058d8ee780be6b2d9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1331,
+      "explanation": "The seat step only runs after a player has already been seen to start late. That knowledge lives in a provider set held only in memory, so every MA restart costs one more drifting group session before the fix applies again. The PR says the hardware test ran the seat step on every start, so this late-acceptor gate was never exercised on real speakers. Because the real START is sent as soon as the seat acks arrive, it would be simpler to always seat cold buffered groups, or the PR should justify the extra state.",
+      "principle": "Prefer the simplest solution that works and keep the code simple and maintainable; fix the problem at its root cause instead of adding a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1314,
+      "explanation": "The docstring on the private `_seat_member_anchors` method runs to several paragraphs with a parameter list and explains receiver internals instead of what a caller needs. A one-line summary would be enough.",
+      "principle": "Write caller-facing docstrings that say what the method does, not its internals; comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/constants.py",
+      "line": 185,
+      "explanation": "The 7-line comment on `AIRPLAY_ANCHOR_SEAT_LEAD_MS` repeats the reasoning for the whole feature, which the README already documents. One or two lines would do.",
+      "principle": "Write caller-facing docstrings that say what the method does, not its internals; comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
