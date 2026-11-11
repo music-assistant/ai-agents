@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8f918e658ebcfea75005cd43633e79675571d4b8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 86,
+      "explanation": "The generic artists controller now imports `MUSICBRAINZ_WEB_URL` from the MusicBrainz provider package. It also builds MusicBrainz-specific lookup, URL and hint logic into core library matching. This ties the core controller to one provider's implementation instead of going through a generic provider or controller API.",
+      "principle": "A generic controller cannot know about any specific provider implementation. Providers are isolated units, and the core coordinates with them through a controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7124#discussion_r4346641063"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 115,
+      "explanation": "Lookups are stored in a controller dict keyed by `id(item)`, with `weakref.finalize` cleanup. The found MBID is kept off the item and applied only in `_add_library_item`. This hidden side channel is hard to reason about and maintain, when passing the lookup state explicitly through the add/match call would be simpler.",
+      "principle": "Prefer the simplest solution that works and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/logging.py",
+      "line": 99,
+      "explanation": "The new shared `log_once` helper has a single consumer (the artists controller) and adds a caller-managed `_logged_hints` set. A local check, or a plain logger call, would be enough.",
+      "principle": "Prefer not introducing an abstraction (helper method or separate file) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7314#pullrequestreview-5733572666"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/musicbrainz/api_client.py",
+      "line": 48,
+      "explanation": "`get_url_data` adds a second, hand-managed 'settled' cache tier with its own set and delete calls on top of `@use_cache`. The docstring mainly describes these caching internals. One `use_cache` TTL would be simpler.",
+      "principle": "Prefer the simplest solution that works, and route external-API lookups through MA's cache with a per-method TTL rather than custom cache layering.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 111,
+      "explanation": "This four-line comment above `_match_lookups` explains internals at length, where a one-line comment would do.",
+      "principle": "Comment only complex blocks, keep comments short, and describe current behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
