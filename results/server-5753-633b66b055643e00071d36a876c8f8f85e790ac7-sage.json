@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "633b66b055643e00071d36a876c8f8f85e790ac7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+      "line": 928,
+      "explanation": "This genre-image PR also adds remote-access inbound chunk reassembly, its README section and many gateway tests. The PR description says that work belongs to the separate chunking PR (#7537), so this PR also carries an unrelated transport change.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 569,
+      "explanation": "The new upload errors are raised as `InvalidDataError` with hardcoded English text. The same applies to the ones in `helpers/images.py`. Users see these messages in the frontend upload flow, but none has a `translation_key`/`translation_owner` or an entry in strings.json.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key (English source), never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 543,
+      "explanation": "The set/remove image logic, the `_get_default_images` hook, the `image_type` and `file_hint` parameters, and the per-type replace logic all sit on the generic media controller base. Only genres register the commands, so this adds flexibility for consumers that don't exist yet.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 3408,
+      "explanation": "Several new private helpers have multi-line docstrings that explain internals or list parameters, such as `_write_custom_image_file`, `_get_default_images` and genres' `_delete_custom_images_of_rows`. The project keeps private-method docstrings to one line and caller-facing.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
