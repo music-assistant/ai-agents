@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "152c74d962e0061dbe87a3f01ff550648625999b",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/media/audiobooks.py",
+      "line": 685,
+      "explanation": "The new timestamp comparison rejects genuinely newer provider progress because _set_playlog still timestamps imported progress with utc_timestamp(), not its original resume_position_timestamp. Importing an older point at noon can therefore block another copy’s newer 11am progress; preserve the provider timestamp when storing imported progress."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 1730,
+      "explanation": "For a shared provider without an owner, sync_details represents only the most recently updated user, so their winning progress can prevent reconciliation for every other user. For example, with that user at 30 seconds, another at 5, and the provider at 10 without a timestamp, this skips the update that should advance the second user; evaluate progress changes per affected user."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2374,
+      "explanation": "The new private session helpers have multi-line docstrings with parameter lists, contrary to the review guidelines. Use one-line summaries and keep necessary implementation details in inline comments."
+    }
+  ]
+}
