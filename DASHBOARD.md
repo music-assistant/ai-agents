@@ -1,13 +1,12 @@
 ## Run summary
 
-**Run:** 2026-11-11T04:45:11Z
+**Run:** 2026-11-11T05:45:02Z
 
-- **Reviewed this run:** none. No open, non-draft PR had new commits or activity from people since the last run. No backlog spec changes, no new support-issue activity, no failed second opinions or posts to retry.
-- **Drafts recorded, not reviewed:** server#7523 (new commits, marcelveldt).
+- **Reviewed this run:** none. No open PR had new commits or activity from people since the last run. No backlog spec changes, no new support-issue activity, no failed second opinions or posts to retry.
 - **Merged/closed since the last run:** none.
 - **Approved / auto-approved / queued this run:** none. No new approve or merge requests.
 - **Newly needs maintainer attention:** none.
-- **🔴 SLA breaches:** 🔴 aioslimproto#558 (41d), server#6912 (28d), frontend#3004 (25d), frontend#3033 (21d), server#7076 (21d), frontend#2710 (19d), server#7173 (18d), frontend#3049 (16d), frontend#3035 (16d), server#7228 (15d), server#7235 (14d), server#7220 (14d), frontend#2809 (14d), server#7256 (13d), frontend#3014 (13d), frontend#3072 (12d), frontend#3079 (8d). 🟡: server#7374 (6d), server#7371 (6d), server#7353 (6d), frontend#3114 (6d), frontend#3105 (6d), frontend#3089 (6d), server#7387 (5d), frontend#3103 (5d).
+- **🔴 SLA breaches:** 🔴 aioslimproto#558 (41d), server#6912 (28d), frontend#3004 (25d), frontend#3033 (21d), server#7076 (21d), frontend#2710 (19d), server#7173 (18d), frontend#3035 (16d), frontend#3049 (16d), server#7228 (15d), frontend#2809 (15d), server#7220 (14d), server#7235 (14d), frontend#3014 (13d), server#7256 (13d), frontend#3072 (12d), frontend#3079 (8d). 🟡: server#7353 (6d), frontend#3089 (6d), frontend#3105 (6d), server#7371 (6d), server#7374 (6d), frontend#3114 (6d), server#7387 (6d), frontend#3103 (5d).
 - **Reporter replies / 7-day reminders:** no new replies on support issues linked from Team PRs. None due yet (OzGav's test request on support#7030 for server#7455 reaches 7 days on Nov 16).
 - **Schema collisions:** none. No muted PRs.
 - **Failures:** none.
