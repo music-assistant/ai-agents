@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "97974629c83df325f89bfe06901d95ffc4c48567",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 1820,
+      "explanation": "The limiter is skipped whenever `DSPConfig.enabled` is true. The output limiter is now an optional DSP filter, so a player whose DSP runs only PEQ or stereo width has no limiting at all. That player still clips after a positive normalization gain, which is the bug this PR is meant to fix. Base the skip on a limiter actually being present in the DSP chain, not on DSP being enabled.",
+      "principle": "Fix a problem at its root cause and correct owning location; per a prior project decision, the limiter became an optional DSP filter, so enabling DSP does not mean limiting is in place.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4901#discussion_r3630159546"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 32,
+      "explanation": "A -2 dB ceiling also limits peaks between -2 and 0 dBFS, which would never clip. That contradicts the PR's claim that only the peaks that would clip are turned down, and it reduces dynamics on every positively gained track. Other anti-clipping limiters in the pipeline use -0.5 dBFS.",
+      "principle": "Apply loudness normalization as an EBU R128 integrated-loudness gain, not compression. Prior project decisions place anti-clipping limiters at -0.5 dBFS.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6469#discussion_r4121253989"
+    }
+  ]
+}
