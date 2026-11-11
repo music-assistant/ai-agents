@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fb58bb804be5f6e4a1118c330f8a738e974d8a75",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/plugins/remote/webrtc-transport.ts",
+      "line": 204,
+      "explanation": "This PR also adds outbound data-channel chunking to the WebRTC transport, along with about 190 lines of transport tests. That is a separate remote-access change, and the description says it is tracked in its own PR (frontend#3160). It does not belong in the genre-image feature PR.",
+      "principle": "Keep PRs small and single-purpose: one functional change per PR, with unrelated changes moved to their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/index.ts",
+      "line": 1701,
+      "explanation": "`removeGenreImage` does not pass `suppressGlobalError`, but `GenreImageDialog.removeImage` catches the failure and shows its own `custom_image_remove_failed` toast. A failed remove would therefore show two error toasts.",
+      "principle": "When a caller reports an API failure itself, pass `suppressGlobalError` so the caller's message is the only toast (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2750#discussion_r3999877183"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/customImage.ts",
+      "line": 7,
+      "explanation": "The new custom-image helper re-exports `readFileAsBase64` from the DSP impulse-response module (`dspIR`). This ties generic image uploads to unrelated DSP code.",
+      "principle": "Reuse shared helpers from a shared helper location instead of coupling features through an unrelated module.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
