@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f5aee77cc473433ae4bcc614f2b2c6a6b5ac9d54",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 323,
+      "explanation": "`get_playback_locks` adds a server-wide turn lock, a turn-skip rule, an unbounded loop that retries when grouping changes, and an early-release callback with shared-chain bookkeeping. This is a lot of hard-to-follow machinery for one queue-transfer race. Because of the global turn, one transfer waiting on a stuck player can also hold up every unrelated multi-player transfer for up to 120 s, after which they fail with ResourceBusyError.",
+      "principle": "Prefer the simplest solution that works; reject overengineered solutions and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 3514,
+      "explanation": "The private helper `_playback_lock_order` has a multi-line docstring with a `:param:` list. Private-method docstrings should be one line.",
+      "principle": "Write caller-facing docstrings and keep private-method docstrings to a single line without parameter lists; comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 4516,
+      "explanation": "The new comments are long and hard to read. Examples are the four-line deadlock explanation in `_transfer_ad_hoc_leadership`, the 'the source is done with; a group target starts its members…' comment in `transfer_queue`, and the single dense README paragraph. Each could be one or two clear lines.",
+      "principle": "Comment only complex blocks, concisely, describing current behavior; avoid long comments where one or two lines would do.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the README paragraph was recommended by Claude and asks a maintainer to confirm it, but does not put that AI-derived content in a quote block. It also reads more like a design essay than a short summary in the author's own words.",
+      "principle": "Keep the PR description short, specific and in your own words; AI-derived context must be disclosed in a quote block.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
