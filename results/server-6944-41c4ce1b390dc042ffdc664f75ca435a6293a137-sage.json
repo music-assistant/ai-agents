@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "41c4ce1b390dc042ffdc664f75ca435a6293a137",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 146,
+      "explanation": "The PR description says the change has not been tried on a real player yet, and the 'tested and works locally' checkbox is left unticked. Mocked unit tests do not show that the stored volume is actually restored on a Squeezelite reconnect.",
+      "principle": "Untested PRs are not accepted. Each change must be tested and shown to work locally before merge.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6944#issuecomment-6729979445"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 159,
+      "explanation": "The change stops restoring and storing the mute state: `client.mute(init_muted)` is removed and only the volume is written to config. The description says both volume and mute were moved into player config and that tests cover mute commands writing to config, but neither is in the diff.",
+      "principle": "Keep the PR description short, specific and accurate about what actually changed. The agreed fix for this issue was to store the last volume/mute without expiry.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6944#issuecomment-6498578645"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 151,
+      "explanation": "The new provider code permanently keeps a fallback that reads the legacy cache entry, with no marker saying when it can be removed. That legacy entry expires within 30 days anyway, so the fallback becomes dead code.",
+      "principle": "Prefer a one-off migration step over keeping legacy-format handling inside the new code. Tag temporary legacy handling with the release after which it can be removed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6377#discussion_r4187349427"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 152,
+      "explanation": "The comments '# older versions kept it in an (expiring) cache entry' and '# carries a volume from the legacy cache over...' describe change history instead of what the current code does.",
+      "principle": "Comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
