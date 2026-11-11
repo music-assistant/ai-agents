@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cfdcf553eae64f22c2d144d17c04dc643db1e821",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/zigbee.py",
+      "line": 57,
+      "explanation": "The Hue plugin finds the Home Assistant provider by its domain name (`get_provider(\"hass\")`) and then uses its internals directly: `hass.hass.send_command`, `get_area_registry` and `url`. This couples the Hue plugin to another provider's private connection object and websocket commands.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/zigbee.py",
+      "line": 74,
+      "explanation": "`zha_available` catches every exception and returns False. A real bug, such as a changed response shape or a wrong command, then looks the same as \"ZHA is not on Ziggurat\" and leaves no log.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a bool, None or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+      "line": 219,
+      "explanation": "The lamp check ends with `except Exception as err: errors = {\"base\": str(err)}`. This catches every error and shows the raw exception text as the form error instead of an error key from strings.json. The other handlers in the same block show the specific errors this should catch.",
+      "principle": "MUST catch specific, expected exception types (no broad except); user-facing error messages go through strings.json / translation keys.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+      "line": 245,
+      "explanation": "`_zha_lights` turns any exception from `hue_lights` into a `zha_unavailable` abort. A programming error then tells the user that ZHA is not available. `_ha_host` in zigbee.py also catches every exception.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "minor",
+      "file": null,
+      "line": null,
+      "explanation": "The PR description adds a long `## Changes` section that is not part of the PR template. Several of its bullets describe internal details.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
