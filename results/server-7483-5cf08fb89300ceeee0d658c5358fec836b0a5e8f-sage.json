@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5cf08fb89300ceeee0d658c5358fec836b0a5e8f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/overcast/provider.py",
+      "line": 436,
+      "explanation": "Overcast's progress is now applied only when the core's resume pick exactly equals `(state.played, progress_s * 1000)`, but this call passes only `mass_episode`, not the fresh `state.user_updated_at`. Unless the stored episode already holds this sync's state, newer Overcast progress never matches and is silently dropped. The PR also changed the existing test that applied Overcast progress ahead of the playlog (600s local, 1200s Overcast) to expect a skip, which can hide that regression.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a bool, None, or a silent default. When a PR changes an existing test so it passes against new behavior, check whether the change hides a regression.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+  ]
+}
