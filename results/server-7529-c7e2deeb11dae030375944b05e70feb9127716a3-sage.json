@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c7e2deeb11dae030375944b05e70feb9127716a3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 1841,
+      "explanation": "The new refresh calls aiosonos's private `client._handle_groups_event()` to push the `getGroups` reply into the client's state. This works around the library from the provider instead of adding a public refresh or groups-update call to aiosonos.",
+      "principle": "MUST fix a problem at its root cause and in the place that owns it, not with a workaround. A prior project decision on Sonos grouping asked for this kind of fix to go into aiosonos.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3538#discussion_r3028832886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 201,
+      "explanation": "The release timeout in the shared players controller doubles from 5 s to 10 s for every provider, and the reason given is Sonos's ~7 s late report. The Sonos refresh in this same PR already brings that report under 0.5 s, so a Sonos quirk ends up changing core behaviour for all players.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared logic in its controller. Don't special-case core controllers or change a widely shared helper.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/players/test_player_controller.py",
+      "line": 3244,
+      "explanation": "The `_fast_clock` fixture patches the event loop's private `_selector.select` and `time` to run the clock 50 times faster. That is fragile and hard to maintain, when lowering the timeout constant in the test would cover the same behaviour, as the Sonos tests already do with `GROUPS_REFRESH_TIMEOUT`.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable by humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR fixes a user-facing failure (playing on a speaker just taken out of its group failed), but it ticks 'Maintenance / chore' instead of 'Bugfix'. The 'Related issue' placeholder is also left unfilled. The ticked box sets the label and where the change appears in the release notes.",
+      "principle": "MUST use the PR template as-is and describe, for a fix, the concrete problem it resolves.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
