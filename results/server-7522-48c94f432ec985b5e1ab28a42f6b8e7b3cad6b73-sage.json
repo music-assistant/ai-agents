@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "48c94f432ec985b5e1ab28a42f6b8e7b3cad6b73",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mpd/player.py",
+      "line": 329,
+      "explanation": "`_handle_connection_lost` now runs for every `MPDError`, including `mpd.CommandError` (an ACK from a live server, such as a rejected stream URL in `play_media` or a bad seek position). A normal command rejection would mark a healthy player unavailable and force a reconnect. Only connection errors (`mpd.ConnectionError`/`OSError`) should trigger the reconnect path; `CommandError` should still just raise `PlayerCommandFailed`.",
+      "principle": "MUST catch specific, expected exception types; a broad catch hides real bugs. Reacting to the whole MPDError family as a connection loss mixes up protocol errors and transport errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mpd/player.py",
+      "line": 111,
+      "explanation": "`needs_poll` now always returns True, so every idle or stopped MPD player is polled every 30s just to check that it is alive. The project polls hardware only while it is actively playing. Detect dead sockets inside the connection layer instead, for example with a TCP keepalive/socket timeout or a timeout on the idle connection.",
+      "principle": "MUST stay event-driven: when state looks stale, fix the missing event instead of polling; poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mpd/player.py",
+      "line": 238,
+      "explanation": "The private `_handle_connection_lost` docstring takes several lines, explains a counterfactual ('Without this, ...') and lists parameters. The `needs_poll` docstring likewise describes internal reasoning instead of what a caller needs to know.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
