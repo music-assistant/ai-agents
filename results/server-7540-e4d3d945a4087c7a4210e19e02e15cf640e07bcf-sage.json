@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e4d3d945a4087c7a4210e19e02e15cf640e07bcf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+      "line": 220,
+      "explanation": "The lamp check catches every `Exception` and shows `str(err)` to the user as a form error. That hides real bugs behind a retry loop and puts raw, untranslated exception text in the UI. Catch only the errors you expect and give each a translated error key.",
+      "principle": "MUST catch specific, expected exception types; no broad or bare `except`. User-facing error text goes through strings.json / translation keys.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+      "line": 245,
+      "explanation": "`_zha_lights` turns any exception from `hue_lights()` into a `zha_unavailable` abort. A parsing bug or a KeyError in the ZHA device data would then look to the user like a missing plugin.",
+      "principle": "MUST never silently swallow errors or collapse failures into a generic result; catch specific exceptions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/zigbee.py",
+      "line": 74,
+      "explanation": "`zha_available` catches every `Exception` and returns False. Any bug in `_ziggurat_url`, or a Home Assistant command error, silently greys out the ZHA option and leaves nothing to diagnose it with.",
+      "principle": "MUST never silently swallow errors; don't collapse failures into a bool.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/targets.py",
+      "line": 330,
+      "explanation": "`_recover` is a hand-written `while True: sleep(2)` polling loop started with a bare `asyncio.create_task`, and it catches every `Exception` at debug level. Use the built-in scheduler (`mass.call_later` / `mass.create_task`), and make sure failures of the background task show up instead of being lost.",
+      "principle": "Prefer the built-in scheduler/debouncer over hand-rolled timers and sleep loops. Manage background tasks so their failures surface.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/targets.py",
+      "line": 198,
+      "explanation": "Process-wide mutable `ClassVar` state (`_holder`, `_restoring`) lets one provider instance release and take over another instance's session. That is hard to follow and maintain. Consider a simpler ownership model, such as one ZHA stream per provider.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a long `## Changes` section that is not in the PR template and goes into internal design details. Keep it to a few sentences in the template's own sections.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
