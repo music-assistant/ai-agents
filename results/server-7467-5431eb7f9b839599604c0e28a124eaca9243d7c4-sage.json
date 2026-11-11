@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5431eb7f9b839599604c0e28a124eaca9243d7c4",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1945,
+      "explanation": "In `on_first_audio_heard`, the Sendspin provider looks up the protocol parent, forces `update_state(force_update=True)` on that parent player, and then calls `on_player_position_jumped` so the queue skips its 1 s jump threshold. Deciding which player owns the queue and when to re-base its position is player/queue-controller logic. It belongs in the players controller, not in one provider forcing updates on another player.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; fix a problem at its root cause and in the location that owns it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2775,
+      "explanation": "The new private helpers (`_timeline_anchored`, `_timeline_track_anchor_us`, `_timeline_track_start_us`, `_flow_track_start`, `_republish_position`) have multi-paragraph docstrings that describe internals, and most also list parameters. Private-method docstrings should be one line that says what the method does for the caller.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": null,
+      "explanation": "`_timeline_track_anchor_us` is a thin wrapper around `_timeline_track_start_us` with a single caller (`_send_beat_schedule`). That adds a third layer next to `_flow_track_offset_us` and `_flow_track_start` without a second consumer.",
+      "principle": "Prefer not introducing an abstraction (helper method) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
