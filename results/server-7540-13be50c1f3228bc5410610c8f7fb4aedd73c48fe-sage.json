@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "13be50c1f3228bc5410610c8f7fb4aedd73c48fe",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/zigbee.py",
+      "line": 57,
+      "explanation": "The plugin looks up the Home Assistant provider by its domain name (\"hass\"), then calls that provider's internal websocket client (`hass.hass.send_command`) and its area registry. Hue Lights Sync now depends directly on another provider's internals instead of a controller API or a generic feature.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name, reach into another provider or unrelated controller, or touch the database directly — coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+      "line": 219,
+      "explanation": "The lamp check catches every `Exception` and shows `str(err)` to the user as the base form error. This hides real bugs, and the user sees an untranslated raw exception message instead of a `strings.json` error key.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/zigbee.py",
+      "line": 74,
+      "explanation": "`zha_available` turns any exception from the Home Assistant commands into `False`. A real bug or protocol change would then look like \"ZHA not on Ziggurat\": the option is just greyed out and nothing is logged.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/zigbee.py",
+      "line": 170,
+      "explanation": "`_ha_host` catches every exception from `network/url` and quietly falls back. Catching the expected timeout or command error would avoid hiding unrelated failures.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+      "line": 245,
+      "explanation": "`_zha_lights` catches every exception from `hue_lights` and turns it into a generic `zha_unavailable` abort. This also hides coding errors such as a `KeyError` while parsing a device.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/targets.py",
+      "line": 287,
+      "explanation": "Stream recovery uses its own `asyncio.create_task` loop that sleeps every 2 seconds, instead of the project's scheduler. The task also has no done-callback, so an unexpected failure would be lost without a trace.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, `mass.create_task`) over hand-rolled timers or sleep loops; background tasks need a done-callback so failures surface.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    }
+  ]
+}
