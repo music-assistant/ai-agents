@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "48c94f432ec985b5e1ab28a42f6b8e7b3cad6b73",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/mpd/player.py",
+      "line": 111,
+      "explanation": "The new idle health check awaits status() without a timeout, so a half-open connection can block instead of triggering recovery; the controller awaits polls sequentially, so this also stalls polling and elapsed-time updates for other players. Bound the status request with a timeout and reconnect when it expires."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/mpd/player.py",
+      "line": 249,
+      "explanation": "All command handlers now treat every MPDError as a connection loss, but CommandError also represents ordinary MPD rejections such as seeking without a current song or setting volume when no mixer exists. Preserve PlayerCommandFailed for those rejections without marking the healthy player unavailable or disconnecting both sessions."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/mpd/player.py",
+      "line": 240,
+      "explanation": "The new private-method docstring explains the previous implementation and includes a parameter list, contrary to the review guidelines. Reduce it to a single line describing the helper's current purpose."
+    }
+  ]
+}
