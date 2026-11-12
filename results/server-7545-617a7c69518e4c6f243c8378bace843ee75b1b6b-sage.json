@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "617a7c69518e4c6f243c8378bace843ee75b1b6b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 290,
+      "explanation": "The Sonos changes already fix the root cause: a session this server did not start no longer makes the queue active, so it reads IDLE, as the new Sonos tests assert. On top of that, `close()` now skips every playing or paused queue without a `session_id`, for every player provider. Any queue this server plays without a stream session of its own would no longer be stopped at shutdown.",
+      "principle": "MUST fix a problem at its root cause and in the location that owns it. Keep provider-specific quirks inside the provider, and don't make a change to a widely shared helper or core controller that affects far more than the bug.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 1636,
+      "explanation": "The private method `_plays_own_session` has a multi-line docstring with a `:param:` list, and an extra comment that explains how it works inside. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings that say what a method does, not how it works. Keep private-method docstrings to one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
