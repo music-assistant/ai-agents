@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d115bbc4853c54c4b93b9a81ab48b122a27bec59",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/protocol_linking.py",
+      "line": null,
+      "explanation": "This PR ships two separate behavior changes together: main-zone matching for multi-zone receivers, and demoting a Home Assistant twin to a control protocol under the vendor's protocol. They touch different code (matching/Bluesound vs. role ranking, config, merging and command routing), and the tests add about 1000 lines. Each change should go in its own PR so it can be reviewed and reverted separately.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/constants.py",
+      "line": 1072,
+      "explanation": "The core player-linking code now ranks protocols with a hardcoded provider domain (`\"hass_players\": 1`) in `NATIVE_PRIORITY`. A generic flag that the provider declares for itself (for example, \"stands in for devices of other makes\") would keep core controllers from special-casing one provider by name.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    }
+  ]
+}
