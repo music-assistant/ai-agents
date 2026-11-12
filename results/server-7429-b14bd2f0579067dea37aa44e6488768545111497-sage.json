@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b14bd2f0579067dea37aa44e6488768545111497",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 928,
+      "explanation": "The Sendspin provider reads queue state (`player_queues.get(...).corrected_elapsed_time`, `streams.audio.is_streaming_dop`) and then stops and seeks the queue itself to restart the DoP stream as PCM. DoP rules that cover players and groups belong in the queue and streams controllers, and the provider should only report the group change.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state. Shared/player logic belongs in its controller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6325,
+      "explanation": "`_get_dop_queue_item_stream` catches a bare `Exception`. It should catch the failures it expects here, such as `DoPError` and `OSError`, and let any other bug propagate.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 3513,
+      "explanation": "The `queue_item_plays_as_dop` docstring explains internals (buffer memory figures for DSD128, how protocol players are resolved) instead of what a caller needs to know. Several new private methods (`_get_dop_rate`, `_dop_transition`, `_get_dop_queue_item_stream`, `_restart_dop_stream_for_group`, `_format_for_rate`) also have multi-line docstrings with parameter lists.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings should be one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay with a dozen implementation bullets restating the code (buffer sizes, file descriptor handling, marker phases). A few sentences on what changed would be enough.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
