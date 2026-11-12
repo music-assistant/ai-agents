@@ -1,5 +1,5 @@
 {
-  "last_run_at": "2026-11-12T19:45:29Z",
+  "last_run_at": "2026-11-12T20:45:25Z",
   "prs": {
     "aioslimproto#558": {
       "repo": "aioslimproto",
@@ -6854,12 +6854,67 @@
       "number": 7556,
       "title": "Add CBC Listen provider",
       "author": "iwismer",
-      "draft": true,
+      "draft": false,
       "head_sha": "f9ca322502eee8ca9baa865671e6a2962ad7be5e",
       "base": "dev",
-      "verdict": "draft (not reviewed)",
-      "status": "draft (not reviewed)",
-      "last_activity_seen": "2026-11-12T18:45:51Z"
+      "verdict": "ready to merge",
+      "status": "needs maintainer attention",
+      "last_activity_seen": "2026-11-12T20:34:52Z",
+      "size": "XL",
+      "attention_since": "2026-11-12T20:34:52Z",
+      "backport": false,
+      "auto_approved_at": null,
+      "review_incomplete": false,
+      "merge_conflict": false,
+      "behind": true,
+      "behind_by": 3,
+      "schema": {},
+      "backlog_links": [],
+      "spec_result": null,
+      "hardware_test": "not needed",
+      "author_association": "FIRST_TIME_CONTRIBUTOR",
+      "reviewed_head_sha": "f9ca322502eee8ca9baa865671e6a2962ad7be5e",
+      "last_run_reviewed": "2026-11-12T20:45:25Z",
+      "last_activity": "2026-11-12T20:34:52Z",
+      "ci": "not checked",
+      "findings": {
+        "claude": {
+          "critical": 0,
+          "problem": 0,
+          "minor": 11
+        }
+      },
+      "gpt": {
+        "status": "ok",
+        "head_sha": "f9ca322502eee8ca9baa865671e6a2962ad7be5e",
+        "findings": 2,
+        "confirmed": 0,
+        "rejected": 1,
+        "unproven": 1,
+        "note": "rejected: SHOW_URL hardcodes network 1 (the /shows/1 segment is the base of every show and podcast lookup too, not a network id); unproven: playlog response may be data.tracks rather than a bare list (fixture uses a bare list; cannot settle by reading)"
+      },
+      "sage": {
+        "status": "ok",
+        "head_sha": "f9ca322502eee8ca9baa865671e6a2962ad7be5e",
+        "findings": 1,
+        "confirmed": 0,
+        "rejected": 1,
+        "note": "MAX_PAGES 10 x 500 clip cap: rejected as problem (deliberate bound, same pattern as dr_lyd; >5000 free clips not plausible), kept as minor"
+      },
+      "human_reviews": {
+        "reviewers": [],
+        "open_points": [],
+        "addressed_count": 0
+      },
+      "posted_review": {
+        "head": "f9ca322502eee8ca9baa865671e6a2962ad7be5e",
+        "url": "https://github.com/music-assistant/server/pull/7556#pullrequestreview-5881823494",
+        "event": "COMMENT",
+        "at": "2026-11-12T20:51:53Z"
+      },
+      "auto_approval": "not eligible: new provider (new manifest.json) and first-time contributor",
+      "skipped_files": [],
+      "summary": "New CBC Listen music provider (live radio with now-playing info, on-demand shows, podcasts; browse and search). Mirrors dr_lyd's structure: throttled, cached API calls, stream URLs only in StreamDetails.path, free-tier clips only, no new requirements. No criticals or problems; minors only (tests use the real rate limit, Retry-After value not asserted, one try block hides program metadata when the playlog fails, duplicated UA comment). New provider by a first-time contributor, so a maintainer reviews and merges."
     },
     "server#7557": {
       "repo": "server",
@@ -6926,21 +6981,21 @@
         "head": "8674934fd2a58c409d5359106069f54b96e5232c",
         "url": "https://github.com/music-assistant/server/pull/7558#pullrequestreview-5879221386",
         "event": "COMMENT",
-        "note": "Posted by the responder (review on request at 17:41Z, while still a draft): no requested changes. The devenv.nix problem found this run is not posted (one review per head); ready to post on the dashboard."
+        "note": "Responder posted two reviews on this head (17:41Z and a re-review on request at 20:40Z), both with no requested changes. The devenv.nix problem is still not posted (one review per head); ready to post on the dashboard."
       },
       "approve_request": {
         "head_sha": "8674934fd2a58c409d5359106069f54b96e5232c",
         "by": "marcelveldt",
-        "status": "blocked: verdict almost ready (devenv.nix still pins ffmpeg_7)"
+        "status": "blocked: verdict almost ready (devenv.nix:12 still installs pkgs.ffmpeg_7; the responder's 20:40Z re-review missed it)"
       },
       "blast_radius": "Removed get_ffmpeg_readrate_catchup_args, CACHE_ATTR_READRATE_CATCHUP and the -h long probe: no references left in the worktree. Always passing -readrate_catchup is safe because helpers/ffmpeg.py:892-897 refuses ffmpeg < 8 at startup. CI and the Docker base image use ffmpeg 9.0.1 (Dockerfile.base:57).",
       "ci": "green",
       "support_issues": [],
       "skipped_files": [],
       "summary": "Raises the minimum ffmpeg to 8.0, always passes -readrate_catchup for near-realtime pacing (pacing unchanged on 8.0+), removes the startup probe, updates docs and setup.sh. 1 problem, not posted: devenv.nix:12 still installs pkgs.ffmpeg_7, so the devenv setup gets a server that refuses to start. marcelveldt asked for approval on this head; blocked until that is fixed.",
-      "last_activity": "2026-11-12T19:15:42Z",
-      "last_activity_seen": "2026-11-12T19:15:42Z",
-      "last_run_reviewed": "2026-11-12T19:45:29Z",
+      "last_activity": "2026-11-12T20:40:52Z",
+      "last_activity_seen": "2026-11-12T20:40:52Z",
+      "last_run_reviewed": "2026-11-12T20:45:25Z",
       "reviewed_head_sha": "8674934fd2a58c409d5359106069f54b96e5232c"
     },
     "server#7559": {
@@ -6952,12 +7007,19 @@
       "head_sha": "2e7976ae84c091526d01c2280913490e45e99f48",
       "base": "require-ffmpeg-8",
       "verdict": "draft (not reviewed)",
-      "status": "draft (not reviewed)",
+      "status": "needs maintainer attention",
       "last_activity_seen": "2026-11-12T18:45:51Z",
       "support_issues": [
         "6882",
         "7065"
-      ]
+      ],
+      "attention_since": "2026-11-12T20:09:07Z",
+      "reporter_reply": {
+        "issue": "support#7065",
+        "by": "mashgundash",
+        "at": "2026-11-12T20:09:07Z",
+        "summary": "another user reports the same Cast drop-outs on a Samsung HW-Q990F soundbar with per-profile data that matches #7559's pacing explanation, and will test a 1.0x/10 s pacing build"
+      }
     },
     "server#7560": {
       "repo": "server",
@@ -6965,7 +7027,7 @@
       "title": "Replace the HTTP profile setting with a fixed content length toggle",
       "author": "marcelveldt",
       "draft": true,
-      "status": "waiting for author",
+      "status": "needs maintainer attention",
       "verdict": null,
       "head_sha": "5cc84795b5a9c02a65ec07628223ff9257f7bf53",
       "size": "XL",
@@ -6977,31 +7039,87 @@
         "6748",
         "7065"
       ],
-      "reporter_note": "support#3717 (closed 2026-02-16) has non-bot replies after marcelveldt's last comment there (latest ijc 2026-01-25), but they predate this PR by 10 months. Not marked needs maintainer attention: question for maintainers whether such stale replies on a closed issue count."
-    },
-    "server#7563": {
-      "repo": "server",
-      "number": 7563,
-      "title": "Reconnect a speaker's controls after it moves to another player",
-      "author": "marcelveldt",
-      "draft": true,
-      "head_sha": "085e2e16494357c4554adb0cce4b13cdf8f1f475",
-      "base": "feature/player-split",
-      "verdict": "draft (not reviewed)",
-      "status": "draft (not reviewed)",
-      "last_activity_seen": "2026-11-12T19:16:51Z"
+      "reporter_note": "support#3717 (closed 2026-02-16) has non-bot replies after marcelveldt's last comment there (latest ijc 2026-01-25), but they predate this PR by 10 months. Not marked needs maintainer attention: question for maintainers whether such stale replies on a closed issue count.",
+      "attention_since": "2026-11-12T20:09:07Z",
+      "reporter_reply": {
+        "issue": "support#7065",
+        "by": "mashgundash",
+        "at": "2026-11-12T20:09:07Z",
+        "summary": "another user reports the same Cast drop-outs on a Samsung HW-Q990F soundbar with per-profile data that matches #7559's pacing explanation, and will test a 1.0x/10 s pacing build"
+      }
     },
     "server#7564": {
       "repo": "server",
       "number": 7564,
       "title": "Keep playing while an Endless Mix fetches new tracks",
       "author": "marcelveldt",
-      "draft": true,
-      "head_sha": "7b57575101c13d41648b900683aeef7f3010b10c",
+      "draft": false,
+      "head_sha": "caefe78616abf711a38a7b12416ef63a3b50a0e8",
       "base": "dev",
-      "verdict": "draft (not reviewed)",
-      "status": "draft (not reviewed)",
-      "last_activity_seen": "2026-11-12T19:44:42Z"
+      "verdict": "ready to merge",
+      "status": "needs maintainer attention",
+      "last_activity_seen": "2026-11-12T20:00:33Z",
+      "size": "L",
+      "attention_since": "2026-11-12T20:51:43Z",
+      "backport": false,
+      "auto_approved_at": "2026-11-12T20:51:43Z",
+      "review_incomplete": false,
+      "merge_conflict": false,
+      "behind": false,
+      "schema": {},
+      "backlog_links": [],
+      "spec_result": null,
+      "hardware_test": "not needed",
+      "ci": "green",
+      "reviewed_head_sha": "caefe78616abf711a38a7b12416ef63a3b50a0e8",
+      "last_run_reviewed": "2026-11-12T20:45:25Z",
+      "last_activity": "2026-11-12T20:00:33Z",
+      "findings": {
+        "claude": {
+          "critical": 0,
+          "problem": 0,
+          "minor": 2
+        },
+        "copilot": {
+          "on_head": "none (Copilot reviews off)",
+          "summary": "4 [CRITICAL] threads on 177a5da/7b57575, all addressed on caefe78 (requested ids kept, song_keys filter, in-load flow item re-resolved, dropped prewarm cancelled and buffers cleared), each with a test"
+        }
+      },
+      "gpt": {
+        "status": "ok",
+        "head_sha": "caefe78616abf711a38a7b12416ef63a3b50a0e8",
+        "findings": 0,
+        "confirmed": 0,
+        "rejected": 0
+      },
+      "sage": {
+        "status": "ok",
+        "head_sha": "caefe78616abf711a38a7b12416ef63a3b50a0e8",
+        "findings": 4,
+        "confirmed": 3,
+        "rejected": 1,
+        "note": "404 debug logging unrelated (confirmed only as minor: listed in PR body); single-use decorator (rejected: 9 raise sites); requested_item_ids wrapper (minor); Maintenance box ticked for a bugfix (minor)"
+      },
+      "human_reviews": {
+        "reviewers": [],
+        "open_points": [],
+        "addressed_count": 0
+      },
+      "posted_review": {
+        "head": "caefe78616abf711a38a7b12416ef63a3b50a0e8",
+        "url": "https://github.com/music-assistant/server/pull/7564#pullrequestreview-5881821279",
+        "event": "APPROVE"
+      },
+      "approve_request": {
+        "head_sha": "caefe78616abf711a38a7b12416ef63a3b50a0e8",
+        "by": "marcelveldt",
+        "status": "approved"
+      },
+      "blast_radius": "fill(preceding_items=None) default keeps queue_data.items for the other caller (queue_loader.py:623); load_next_queue_item restart is gated on index_by_id(...) is None (controller.py:1649); fill inputs identical to the old truncated queue (queue_loader.py:1260-1262).",
+      "unproven": [
+        "non-crossfade flow mode: item returned by load_next_queue_item but not yet committed (before first chunk) can still be dropped by a swap landing in that sub-second gap (audio.py:2642-2647/2909-2915)"
+      ],
+      "summary": "Keeps an Endless Mix's upcoming tracks in place during the refill fetch and swaps the new tail in behind what the player took meanwhile; REPLACE keeps current music until the new mix is in. All four earlier Copilot criticals addressed with tests. Approved at marcelveldt's request."
     },
     "server#7565": {
       "repo": "server",
@@ -7014,6 +7132,97 @@
       "verdict": "draft (not reviewed)",
       "status": "draft (not reviewed)",
       "last_activity_seen": "2026-11-12T19:42:00Z"
+    },
+    "server#7567": {
+      "repo": "server",
+      "number": 7567,
+      "title": "Describe both Hue Lights Sync backends in the setup notes",
+      "author": "marcelveldt",
+      "draft": false,
+      "head_sha": "eb2e02440f745ef9ef7cd6bda10db17cd4d464d6",
+      "base": "dev",
+      "size": "S",
+      "verdict": "ready to merge",
+      "status": "needs maintainer attention",
+      "attention_since": "2026-11-12T20:48:37Z",
+      "backport": false,
+      "auto_approved_at": "2026-11-12T20:48:37Z",
+      "review_incomplete": false,
+      "merge_conflict": false,
+      "behind": false,
+      "schema": {},
+      "backlog_links": [],
+      "spec_result": null,
+      "hardware_test": "not needed (docs only)",
+      "ci": "green",
+      "support_issues": [],
+      "skipped_files": [],
+      "reviewed_head_sha": "eb2e02440f745ef9ef7cd6bda10db17cd4d464d6",
+      "last_run_reviewed": "2026-11-12T20:45:25Z",
+      "last_activity": "2026-11-12T20:13:27Z",
+      "last_activity_seen": "2026-11-12T20:13:27Z",
+      "findings": {
+        "claude": {
+          "critical": 0,
+          "problem": 0,
+          "minor": 0
+        }
+      },
+      "gpt": {
+        "status": "ok",
+        "head_sha": "eb2e02440f745ef9ef7cd6bda10db17cd4d464d6",
+        "findings": 0,
+        "confirmed": 0,
+        "rejected": 0
+      },
+      "sage": {
+        "status": "ok",
+        "head_sha": "eb2e02440f745ef9ef7cd6bda10db17cd4d464d6",
+        "findings": 0,
+        "confirmed": 0,
+        "rejected": 0
+      },
+      "human_reviews": {
+        "reviewers": [],
+        "open_points": [],
+        "addressed_count": 0
+      },
+      "posted_review": {
+        "head": "eb2e02440f745ef9ef7cd6bda10db17cd4d464d6",
+        "url": "https://github.com/music-assistant/server/pull/7567#pullrequestreview-5881783671",
+        "event": "APPROVE",
+        "earlier": "https://github.com/music-assistant/server/pull/7567#pullrequestreview-5881179685"
+      },
+      "approve_request": {
+        "head_sha": "eb2e02440f745ef9ef7cd6bda10db17cd4d464d6",
+        "by": "marcelveldt",
+        "status": "approved"
+      },
+      "summary": "Docs only: Hue Lights Sync README and the Light latency text now cover both backends (Hue bridge and ZHA via Ziggurat). Approved at marcelveldt's request."
+    },
+    "server#7566": {
+      "repo": "server",
+      "number": 7566,
+      "title": "Make a command wait for its turn on a player instead of running alongside another",
+      "author": "marcelveldt",
+      "draft": true,
+      "head_sha": "cd68b2a611adc216c468a69c97a7eb9231f8ebe1",
+      "verdict": "draft (not reviewed)",
+      "status": "draft (not reviewed)",
+      "last_activity_seen": "2026-11-12T20:45:25Z",
+      "base": "feature/player-split"
+    },
+    "server#7568": {
+      "repo": "server",
+      "number": 7568,
+      "title": "Fix Cast speakers dropping out during longer playback",
+      "author": "marcelveldt",
+      "draft": true,
+      "head_sha": "a9022443da584b29e07d98c2dbcf1ec981556e31",
+      "verdict": "draft (not reviewed)",
+      "status": "draft (not reviewed)",
+      "last_activity_seen": "2026-11-12T20:45:25Z",
+      "base": "backport/2.10.10"
     }
   }
 }
