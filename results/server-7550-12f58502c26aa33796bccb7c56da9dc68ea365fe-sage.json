@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "12f58502c26aa33796bccb7c56da9dc68ea365fe",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2523,
+      "explanation": "The lead-out now checks the player's position with a fixed `asyncio.sleep(1)` loop for up to 300 seconds. It does not wait for the player and queue state updates that already signal playback progress or a stop, so the handler wakes up every second for as long as five minutes per finished stream.",
+      "principle": "Stay event-driven, and prefer the built-in scheduler and the player controller's wait helpers (`wait_for_player_update` / `wait_for_state`) over hand-rolled timers, sleep loops or guessed `sleep` calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2758#discussion_r2594785911"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/streams/test_flow_stream_lead_out.py",
+      "line": 133,
+      "explanation": "The PR deletes the test that kept the lead-out below `DEFAULT_SHUTDOWN_TIMEOUT` and raises the cap to 300 seconds. A restart during a lead-out now waits out the whole webserver shutdown grace period before handlers are cancelled. The new cancellation test only checks that the coroutine can be cancelled, so it does not catch this regression.",
+      "principle": "An edited test that makes new behaviour pass can hide a regression. The flow-stream lead-out was sized as a short grace period, and a lead-aware drain was set aside as a separate change.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7355#discussion_r4457769360"
+    }
+  ]
+}
