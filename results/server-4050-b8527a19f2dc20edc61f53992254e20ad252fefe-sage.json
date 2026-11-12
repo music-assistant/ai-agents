@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b8527a19f2dc20edc61f53992254e20ad252fefe",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 857,
+      "explanation": "`WebRadioPlayer.play_media` sets `queue.flow_mode = True` on the queue directly, so it doesn't schedule `enqueue_next_media`. This puts queue-controller state inside a player provider. Advertise the needed behaviour through the player or the queue controller API instead.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 735,
+      "explanation": "`_join_at_live_position` writes `start_item.streamdetails.seek_position` from inside the provider, using `queue.elapsed_time`. That changes queue-item state owned by the queue/streams controllers. A late-join seek should go through the controller API.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 372,
+      "explanation": "The tests cover only `slugify` and the ICY frame helper. The core logic has no tests: the shared producer, subscriber fan-out, dropping slow listeners, starting and stopping the producer, and restarting it on skip. That logic has the most races and has enough statements to need a `# noqa: PLR0915` suppression.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 372,
+      "explanation": "Several pieces of state coordinate a single broadcast: locks, three asyncio Events, a pending-media slot, string exit reasons and a statement-count suppression. A simpler producer lifecycle would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/helpers.py",
+      "line": 8,
+      "explanation": "`slugify_station_name` only calls `slugify(name)` and adds a separate helpers module for that one line. Call `slugify` directly.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": null,
+      "explanation": "Many comments are multi-line explanations of history or rationale, such as \"was observed to confuse some clients\", the `_UnixReadPipeTransport` race and the readrate drift rationale. Some also restate obvious code. Shorten them to one or two lines that describe the current behaviour.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
