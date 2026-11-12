@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f9ca322502eee8ca9baa865671e6a2962ad7be5e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/cbc_listen/provider.py",
+      "line": 334,
+      "explanation": "`_get_clips` stops after `MAX_PAGES` (10) pages of `PAGE_SIZE` (500), so it never returns more than 5,000 clips. A long-running daily radio show with many segments can pass that cap, and older episodes would then be dropped from the listing without any warning. Keep paging until the API returns a short page or `clip_count` is reached, and use a guard against repeated pages instead of a fixed page cap.",
+      "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    }
+  ]
+}
