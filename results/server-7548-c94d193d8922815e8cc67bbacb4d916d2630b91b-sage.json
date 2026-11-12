@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c94d193d8922815e8cc67bbacb4d916d2630b91b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/filesystem_local/__init__.py",
+      "line": 2759,
+      "explanation": "`_unlink_stale_albums` queries `DB_TABLE_ALBUM_TRACKS` directly from the provider. It then decides which library album links to drop, but that table belongs to the tracks controller.",
+      "principle": "MUST treat providers as isolated units: never reach into another provider or unrelated controller, or touch the database directly — coordinate through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/filesystem_local/__init__.py",
+      "line": 2628,
+      "explanation": "The PR says the root cause is in the tracks controller: `_set_track_album` never removes rows, and `_update_library_item` skips the album step when there is no album. The fix instead adds a pre-lookup and an unlink pass in one provider's sync, so other providers that overwrite tracks keep producing stale links.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround elsewhere.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/filesystem_local/test_stale_album_links.py",
+      "line": null,
+      "explanation": "The checklist says the change was tested locally and that `pytest` passes, but the description says the new tests have not been run yet. The description is also an unedited AI-generated write-up, footer included.",
+      "principle": "Won't support unreviewed AI output: a human who understands the change must be in the loop, and the PR description must be accurate and in your own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/filesystem_local/__init__.py",
+      "line": 2740,
+      "explanation": "The docstring on the private helper `_unlink_stale_albums` runs to several lines and lists its parameters. The comment blocks inside it also explain internals at length.",
+      "principle": "MUST write caller-facing docstrings and comment only complex blocks; private-method docstrings should be one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
