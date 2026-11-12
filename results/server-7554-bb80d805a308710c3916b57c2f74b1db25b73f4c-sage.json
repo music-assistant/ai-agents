@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bb80d805a308710c3916b57c2f74b1db25b73f4c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/control_player.py",
+      "line": 486,
+      "explanation": "`_reconnect_delay` is reset before the `force` check, so the non-forced calls from `_handle_connection_closed` and `_handle_push_error` also reset it. Each time the working channel drops, the channel that keeps failing goes back to a 30 s retry. That breaks the PR's own rule that only forced reconnects and re-registration reset the backoff, and a receiver whose other channel keeps dropping will again be retried in quick succession.",
+      "principle": "Prior project decision: retries against a failing endpoint need a backoff so they don't happen in quick succession. Only reset the backoff in the cases that are meant to reset it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3061#discussion_r2817471474"
+    }
+  ]
+}
