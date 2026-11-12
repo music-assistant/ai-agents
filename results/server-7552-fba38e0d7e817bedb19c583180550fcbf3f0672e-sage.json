@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fba38e0d7e817bedb19c583180550fcbf3f0672e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 3403,
+      "explanation": "`_stop_player_that_is_merged` catches every `Exception` when stopping the queue, logs it and lets the merge continue. A real failure is hidden, and the player is dropped while still playing. `_merge_players` and `_unlink_protocol` also add broad `except Exception` blocks around the user-filter update and re-attach.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/plex_connect/__init__.py",
+      "line": 570,
+      "explanation": "The new log line `self.logger.info(f\"Player {event.object_id} was merged into {player_id}\")` uses an f-string inside a logger call. It should pass `%s` arguments instead.",
+      "principle": "MUST use `%s`-style positional logging arguments, not f-strings, inside logger calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3147#discussion_r2811140616"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 3406,
+      "explanation": "Several new private methods have long docstrings that describe internals rather than what a caller needs. `_merge_players` covers lock ownership, await ordering and crash behaviour, and `_is_unused` has a bulleted list. Keep them to a short caller-facing summary.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
