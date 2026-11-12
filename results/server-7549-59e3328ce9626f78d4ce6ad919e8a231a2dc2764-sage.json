@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "59e3328ce9626f78d4ce6ad919e8a231a2dc2764",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 428,
+      "explanation": "The queued `next` command item also recovers playback when a speaker fails to decode the flow stream: the speaker moves on to the item, and Music Assistant restarts the stream. This PR removes that recovery without mentioning it or replacing it, so a decode failure such as error 102 will leave playback stopped.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change that has wide blast radius. Prior project discussion treats the command item as the recovery path when the speaker cannot decode the flow stream.",
+      "citation_url": "https://github.com/music-assistant/support/issues/6512#issuecomment-5891612684"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1624,
+      "explanation": "The replay happens only when the speaker plays or preloads the command item at the end of the queue or before the session has streamed. Removing the whole endpoint and command item goes further and breaks on-device next and previous in flow mode for every user of Google's default receiver. A narrower fix, such as not queueing the item or not acting on it when the queue has no next item, would avoid that regression.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, rather than with a broad change that has a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    }
+  ]
+}
