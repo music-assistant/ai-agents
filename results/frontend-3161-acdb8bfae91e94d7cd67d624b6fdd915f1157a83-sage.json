@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "acdb8bfae91e94d7cd67d624b6fdd915f1157a83",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/plugins/api/index.ts",
+      "line": 2634,
+      "explanation": "The PR says it breaks the players settings on a server without the new player model, but it does not raise MIN_SERVER_SCHEMA_VERSION. The public web app can serve this frontend to a server one stable release behind, so those users would see broken settings instead of a prompt to update their server.",
+      "principle": "The frontend must not gate on schema_version. When a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "problem",
+      "file": "src/helpers/player_settings_actions.ts",
+      "line": 209,
+      "explanation": "getUnavailablePlayers repeats in the client the server's rules for which players `players/remove_unavailable` removes: the device is unavailable, no output protocol is available, and every provider is running. The button's visibility and the count in the confirmation can then differ from what the server actually removes, and every other API client would have to copy the same logic.",
+      "principle": "Behavior that all API clients need must be implemented in the server, not the frontend.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/Players.vue",
+      "line": 19,
+      "explanation": "The PR adds a new button and changes how players are managed, but the description says screenshots will come later and includes none of the result.",
+      "principle": "Any PR that changes UI must include screenshots (or a short video) of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/settings/Players.vue",
+      "line": 19,
+      "explanation": "Removing all unavailable players is a rare cleanup action, but the PR adds it as a permanent button in the page header next to the main add actions.",
+      "principle": "Prefer the context menu over new buttons for advanced or rarely used actions, and keep the UI deliberately minimal.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1476#issuecomment-3939803012"
+    }
+  ]
+}
