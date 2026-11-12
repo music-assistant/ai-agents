@@ -1,0 +1,16 @@
+[
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "30dbfaa118d37a36956b9f27abfaa7cf02b07e0b",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7566#pullrequestreview-5881511722"
+  ],
+  "summary": "Reviewed on request (PR is a draft, size L, base feature/player-split, clean merge, 1 behind). GPT ok (no findings), OHF-Sage ok. Posted one [PROBLEM]: player_queues/README.md:161-164 still describes the strict mode and 30 s lock-less fallback. Minor, not posted: constants.py:8-9 and players/README.md:217 say 120 s outlasts an announcement, but an announcement can hold PLAYBACK up to ~340 s (MAX_CLIP_SECONDS+10), so e.g. cmd_stop during a long TTS now fails busy (Sage minor confirmed); test_skip.py:264 docstring still says 'however long it takes' (Sage minor confirmed); test_commands.py:102 checks only that select_source wasn't sent, not that nothing was; _acquire_player_lock private docstring has a param list. Sage rejected: 'hardcoded 120 s limit' (intentional, documented trade-off; cited standard is about pagination) and 'PR description has extra Changes section' (not code). No schema constants changed. Spec check for backlog#412 not done: backlog issues aren't readable from this session.",
+  "still_open": [
+   "Design question for a maintainer: with no lock-less fallback, a provider call that hangs inside a locked command makes every later command on that player fail after 120 s until restart (before: ran at 30 s). Background lock users that never got ResourceBusyError before now can (sync_group re-join/idle grace, airplay _leave_group, _stop_queue_on_external_power_off, universal_group power-off which only suppresses PlayerUnavailableError and would stop powering off the remaining members). Confirm the trade-off and whether those sites need a catch.",
+   "Spec check against music-assistant/backlog#412 not done (no access)."
+  ],
+  "time": "2026-11-12T20:27:40Z"
+ }
+]
