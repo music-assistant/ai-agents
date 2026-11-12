@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1bf42dd08e43ef563ad9c2acf02847f3be7330db",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1208,
+      "explanation": "In a room with several speakers, `_renderer_serial` downloads every speaker's device description and caches it in `_renderer_descriptions`. `_ensure_room_serial` then downloads the chosen speaker's description again instead of reusing the cached copy. The PR now has two parallel paths for reading descriptions and serials, so the same speaker is fetched twice.",
+      "principle": "Prefer reusing existing helpers and moving duplicated logic into one helper instead of building the same thing twice.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1175,
+      "explanation": "`_renderer_location` only returns `self.host.location(rend_udn)`, and only one place calls it. The wrapper adds a layer without adding any behaviour.",
+      "principle": "Prefer not adding an abstraction, such as a helper method, for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 129,
+      "explanation": "The existing `_room_renderers` attribute is renamed to `_room_serial_renderers`. The old name is then reused for a new dict with a different key: room UDN instead of room name. This causes churn across the provider and the tests, and makes the two maps easy to confuse.",
+      "principle": "Follow existing naming conventions and avoid unneeded churn; keep changes minimal.",
+      "citation_url": "https://github.com/music-assistant/models/pull/217#discussion_r3179734631"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds long sections that are not in the PR template: a table explaining the Raumfeld architecture, 'What went wrong', 'Known limits' and a list of tests. It is no longer a short summary of what changed.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
