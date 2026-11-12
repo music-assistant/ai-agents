@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5cc84795b5a9c02a65ec07628223ff9257f7bf53",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 1123,
+      "explanation": "The new step drops every stored `http_profile` value, including the explicit `forced_content_length` choice and the `||protocol||http_profile` keys. It does not convert them to `requires_fixed_content_length=True`. DLNA users who picked forced content length to fix stalls will silently lose it, because the new DLNA toggle defaults to off, even though that conversion would be faithful.",
+      "principle": "MUST ship a migration when a change alters data existing installs already hold, converting it rather than silently switching and orphaning user choices; legacy keys are cleared or converted in a core migration step.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 644,
+      "explanation": "The flow-stream underrun handling and its support#5732 regression tests are removed on the grounds that Cast groups report the end of a stream themselves. That recovery also covers non-Google Cast devices wrapped by a universal player that sit in BUFFERING at end of queue. The PR now sends no Content-Length to every Cast device, which is the condition in which receivers kept buffering at EOF, so this risks bringing back the stuck-on-playing regression.",
+      "principle": "Prior project decision: the Cast end-of-flow BUFFERING-to-idle recovery is needed for wrapped non-Google Cast devices as well as groups. Removing a fix together with its regression tests needs evidence that the root cause is gone for every case it covered.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4878#issuecomment-5030277539"
+    }
+  ]
+}
