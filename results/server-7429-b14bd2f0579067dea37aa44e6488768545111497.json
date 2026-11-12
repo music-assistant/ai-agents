@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b14bd2f0579067dea37aa44e6488768545111497",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2915,
+      "explanation": "flow_dop is cached for the entire flow, but joining a group only restarts playback when a DoP item is currently streaming. If a member joins during a PCM track, a subsequent DSD track matching the flow rate still streams as DoP to the group because this check never revalidates membership."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2626,
+      "explanation": "The overlay guard is evaluated only when the flow starts, so an audio overlay activated during DoP playback can still be mixed into the DoP samples downstream. Prevent overlay mixing during DoP or restart playback as decoded PCM before activating it; otherwise announcements can turn playback into loud noise."
+    }
+  ]
+}
