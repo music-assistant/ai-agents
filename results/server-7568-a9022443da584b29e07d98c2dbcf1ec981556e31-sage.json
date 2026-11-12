@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a9022443da584b29e07d98c2dbcf1ec981556e31",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 96,
+      "explanation": "The PR sets every non-gapless stream to `-readrate 1.0` because it says ffmpeg 7.1 catches up after a stall by itself. A prior project decision found that ffmpeg 7.1's readrate does not catch up after a producer stall, and `-readrate_catchup` does not exist there. If so, each stall permanently uses part of the 10 s cushion until the player drops out, which is the failure this PR is meant to fix.",
+      "principle": "Fix the problem at its root cause. Changing pacing to exactly playback speed relies on ffmpeg 7.1 stall behaviour that a prior project decision found to be false.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5789#issuecomment-5329967639"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/streams/test_output_pacing.py",
+      "line": 56,
+      "explanation": "The PR deletes the test that the pace must 'never [be] realtime or slower', because that is now intended. It replaces it with a test that only matches the exact constants. Nothing checks that playback recovers after a stall, so the possible regression above goes untested.",
+      "principle": "Changed tests are a warning sign. A test edited to pass against new behaviour can hide a regression, and tests should not just restate constants.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 76,
+      "explanation": "The 10-line comment on `REALTIME` (Samsung timings, Sonos fetch behaviour, ffmpeg stall handling) is much longer than needed. Several test docstrings are essay-length too. One or two lines of rationale would do.",
+      "principle": "Write caller-facing docstrings and comment only complex blocks, briefly.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/musiccast/test_player.py",
+      "line": 8,
+      "explanation": "This new test only checks that a property hardcoded to `return True` returns True. In a manual backport to stable, tests like this add maintenance without adding coverage.",
+      "principle": "A prior project decision: tests are not needed in a manual backport, and tests should not just restate constants.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4840#discussion_r3608508945"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 160,
+      "explanation": "This PR also backports the separate Cast HTTP-profile default change from #7560 alongside the pacing fix from #7559. These are two independent changes that could each be reviewed and reverted on their own.",
+      "principle": "Keep pull requests small and single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
