@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "76ebca44017868e376d33585db7c7ef44f5d5e28",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1206,
+      "explanation": "The core streams controller now chooses a pacing profile from a hardcoded provider domain (`\"musiccast\"` in `GAPLESS_BURST_PROVIDERS`). This puts a MusicCast quirk inside a shared controller. The provider should declare this need through a generic player feature or attribute that the controller reads.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; don't special-case core controllers. Providers must never be referenced by name; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/streams/test_output_pacing.py",
+      "line": 27,
+      "explanation": "The PR loosens existing tests so the new values pass. The first-fade shortfall tolerance goes from 1 s to 4.5 s, the realtime burst ceiling goes from 5 to 10, and the test requiring a pace above playback is deleted. This hides a regression: a crossfade at the first track change of a slow just-in-time source (radio, Spotify Soloist) can now be cut up to 4.5 s short.",
+      "principle": "Changed tests are a warning sign: when a PR edits an existing test so it passes against new behavior, check whether that hides a regression and say so.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_output_pacing.py",
+      "line": 49,
+      "explanation": "The docstring still says the burst 'stays small too', but the assertion below it now allows a 10 s burst, which takes up to 4.5 s from the first crossfade. The docstring no longer matches what the test checks.",
+      "principle": "MUST write caller-facing docstrings and comments that describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 96,
+      "explanation": "The new 11-line comment on `REALTIME` covers device anecdotes (Samsung Music Frame, Sonos fetch behavior) and design rationale that one or two lines could summarise. The rest belongs in the PR description or the tests.",
+      "principle": "Comment only complex blocks, briefly; avoid long comments where one or two lines would do.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
