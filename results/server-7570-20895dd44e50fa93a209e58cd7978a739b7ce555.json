@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "20895dd44e50fa93a209e58cd7978a739b7ce555",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/mynoise/provider.py",
+      "line": 372,
+      "explanation": "Downloaded provider audio is retained indefinitely and reused across playbacks, contrary to AGENTS.md's prohibition on keeping copies of streaming-provider audio. Use playback-scoped temporary storage and clean it up when playback ends."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/mynoise/provider.py",
+      "line": 297,
+      "explanation": "Both variants are reconstructed from the same source, so stream_machine's alternate-take retry always reopens the original file or URL. Preserve both URLs so an unavailable selected take can actually fall back to the alternate."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/mynoise/streaming.py",
+      "line": 150,
+      "explanation": "After ffmpeg fails twice, the generator returns normally without checking its exit status or reporting the error, while AsyncProcess discards stderr by default. Capture the diagnostic and raise AudioError so failed playback is not reported as successful stream completion."
+    }
+  ]
+}
