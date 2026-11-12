@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fadfbd698cfed3691aa6705c9f59693ba064088a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description goes beyond the PR template. It adds long sections ('How Raumfeld is built', 'What went wrong', 'What this changes', 'Known limits', 'Tests'), a table and a root-cause narrative, instead of a few sentences in the author's own words.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1179,
+      "explanation": "`_renderer_location` only returns `self.host.location(rend_udn)` and has a single caller, so it adds indirection without adding anything. Call `self.host.location` directly in `_renderer_serial`.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1144,
+      "explanation": "Several new private helpers have multi-line docstrings with `:param:` lists, such as `_renderer_of_room_player`, `_settle_room_renderer`, `_renderer_serial`, `_read_description` and `_room_renderer_list`, plus `_offer_sources` in player.py. Private-method docstrings should be one line.",
+      "principle": "Docstrings are for callers; private-method docstrings should be one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/constants.py",
+      "line": 113,
+      "explanation": "The four-line comment above `CACHE_CATEGORY_ROOM_ID` explains the whole room-ordering bug at a constant definition. One line would do; the reasoning belongs where the pinning logic is.",
+      "principle": "Comment only complex blocks, and keep comments short.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
