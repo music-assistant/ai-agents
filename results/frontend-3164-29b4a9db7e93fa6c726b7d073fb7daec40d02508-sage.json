@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "29b4a9db7e93fa6c726b7d073fb7daec40d02508",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/users/EditUserDialog.vue",
+      "line": 307,
+      "explanation": "`allow_explicit` is declared as a required `boolean` on `User`, but the dialog reads it as `props.user.allow_explicit ?? true` here, at 263 and in `resetForm`. Because the frontend ships with the server, this fallback is unnecessary. If the field were missing, the fallback would hide the broken server contract and show a restricted user as allowed.",
+      "principle": "The frontend MUST NOT add a silent fallback default or an older-server fallback that hides a broken server wire contract, because the frontend ships in lockstep with the server.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/users/CreateUserDialog.vue",
+      "line": 246,
+      "explanation": "`value.allowExplicit ? undefined : false` turns a simple boolean into tri-state logic for no benefit. The server pairs with this frontend, so passing `value.allowExplicit` directly is simpler and clearer.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/UserManagement.vue",
+      "line": null,
+      "explanation": "The PR adds a new switch to both user dialogs and a new badge to the users list, but the description has no screenshots or video of the result.",
+      "principle": "Any PR that changes the UI MUST include screenshots or a short video of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    }
+  ]
+}
