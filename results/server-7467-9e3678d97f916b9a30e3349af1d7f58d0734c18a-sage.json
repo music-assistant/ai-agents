@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9e3678d97f916b9a30e3349af1d7f58d0734c18a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1934,
+      "explanation": "`on_first_audio_heard` makes the Sendspin provider force `update_state(force_update=True)` on its protocol parent and then call `on_player_position_jumped` on the queue. This works around the queue's 1 s jump threshold from inside one provider, while the PR description says the remaining inaccuracy is in the queue. Sub-second re-basing and propagating state to the parent player are player/queue controller concerns.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller, and fix a problem at its root cause and owning location.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 844,
+      "explanation": "The first-heard re-report adds four separate closure booleans (`first_heard_scheduled`, `first_heard_reported`, `report_when_heard`, `heard`) to `_report_timeline`, and a timer that calls back into it. That state machine is hard to follow and maintain for what is a single scheduled re-report.",
+      "principle": "Prefer the simplest solution that works and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2775,
+      "explanation": "The new private helpers (`_timeline_anchored`, `_timeline_track_anchor_us`, `_timeline_track_start_us`, `_flow_track_start`, `_republish_position`) have multi-paragraph docstrings with parameter lists. Several of them explain internals and design history instead of saying briefly what the caller gets.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2813,
+      "explanation": "`_timeline_track_anchor_us` has only one caller (`_send_beat_schedule`), even though the description calls it shared. With `_timeline_track_start_us` and `_flow_track_start`, it adds a third layer of indirection to compute a single subtraction.",
+      "principle": "Prefer not introducing an abstraction (helper method) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
