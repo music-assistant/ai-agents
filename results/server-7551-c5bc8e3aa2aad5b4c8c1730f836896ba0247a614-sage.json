@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c5bc8e3aa2aad5b4c8c1730f836896ba0247a614",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/scenarios/test_identity.py",
+      "line": null,
+      "explanation": "The PR removes the strict-xfail Raumfeld test, where a room stands for all of its DLNA renderers. It replaces it with a test where the room only joins its own renderer, rewrites the Raumfeld case in test_matching.py into a Chromecast one, and changes the harness docstring for multi-value identifiers. This changes the expected behaviour for Raumfeld rooms without any mention in the PR description, and it has nothing to do with zones or Home Assistant twins.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own PR (an edited existing test is a warning sign that a regression may be hidden)",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/protocol_linking.py",
+      "line": null,
+      "explanation": "The PR ships two separate behaviour changes together. One is matching zone-less receivers to the main zone (matching.py, Bluesound). The other is ranking a Home Assistant twin below the vendor protocol, which touches config, the controller, the player model and merge rules. Each could be reviewed and merged on its own.",
+      "principle": "MUST keep pull requests small and single-purpose",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/constants.py",
+      "line": 1072,
+      "explanation": "NATIVE_PRIORITY puts the 'hass_players' domain by name into core constants, and the player controllers then special-case that provider. A generic flag in the provider manifest, saying its protocol stands in for other vendors' devices, would keep core free of provider names.",
+      "principle": "Providers are isolated units and are never referenced by name; coordinate through the controller API or a generic feature flag",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/players.py",
+      "line": null,
+      "explanation": "_get_primary_protocol_id does its own parsing of the provider instance id (split on '--') and its own NATIVE_PRIORITY lookup. That duplicates the new _native_rank helper in protocol_linking.py, so the ranking logic now lives in two places.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing it",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/protocol_linking.py",
+      "line": null,
+      "explanation": "The new private helpers have multi-paragraph docstrings with parameter lists that explain internals. These include _attach_role, _attach_in_changed_roles, _own_ranks, _native_rank, _schedule_protocol_roles, _settle_protocol_roles and Player._commandable_protocol. A one-line docstring would do for each.",
+      "principle": "Docstrings tell the caller what a method does, not its internals; private-method docstrings stay to one line without parameter lists",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
