@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "12766da2d6863e01e1847f82933559564f92a853",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 960,
+      "explanation": "`play_media` sets `queue.flow_mode = True` directly on the queue object. The player already declares `requires_flow_mode`, so the queue controller should be the one to set flow mode.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 818,
+      "explanation": "`_join_at_live_position` changes `start_item.streamdetails.seek_position` on a queue item owned by the queue controller. Seeking to the live point should go through the queue controller's API instead of the provider editing queue items.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 331,
+      "explanation": "`except asyncio.CancelledError: pass` around `wait_for(shield(task))` also swallows cancellation of the caller, such as `unload` or `remove_player`. That caller's own cancellation is then lost.",
+      "principle": "MUST never silently swallow errors — let them propagate.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 281,
+      "explanation": "Renaming a station changes its slug and player_id. The old player is unregistered without removing its stored config, so its per-player settings (codec, ICY, HTTP profile) stay behind unused.",
+      "principle": "MUST ship a migration (or clean up) when a change alters data existing installs already hold instead of orphaning old rows or keys.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/helpers.py",
+      "line": 8,
+      "explanation": "`slugify_station_name` only calls `slugify(name)`, yet it gets its own helpers module and a test that checks the library's own behaviour. Calling `slugify` directly is simpler.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 901,
+      "explanation": "The `station_slug` property is never used; the provider reads `_station_slug` directly.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 410,
+      "explanation": "`_run_producer` needs `noqa: PLR0915` and handles resume flags, session-id comparisons, races and restart loops in one function. It is hard to maintain and should be simplified or split.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 97,
+      "explanation": "Several long comments explain internals or past observations (for example the `_UnixReadPipeTransport` race, \"was observed to confuse some clients\") when a line or two would do.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks, briefly, and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
