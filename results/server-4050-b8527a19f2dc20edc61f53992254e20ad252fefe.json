@@ -1,0 +1,37 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b8527a19f2dc20edc61f53992254e20ad252fefe",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 570,
+      "explanation": "After flow playback advances beyond the initial track, reconnecting after the last listener disconnects still resolves the original pending_media item, replaying an earlier track with the current track's elapsed offset. Resume from the actual broadcast item and re-anchor the player's elapsed time when restarting the producer."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 462,
+      "explanation": "When the queue finishes, the producer exits without changing the virtual player's PLAYING state or clearing pending_media. The queue therefore never receives its natural idle transition, and a reconnect can replay the completed broadcast."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 526,
+      "explanation": "Discarding every partial EOF chunk truncates the broadcast by up to 256,000 bytes in full metadata mode, and a shorter broadcast produces no audio at all. Preserve remaining audio and track each subscriber's ICY byte boundary across producer restarts instead."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 641,
+      "explanation": "This response still uses aiohttp's automatic chunked transfer encoding for HTTP/1.1 requests; Connection: close does not disable it. Explicitly implement close-delimited streaming so legacy radio clients without chunked-transfer support can consume the advertised Shoutcast stream."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": null,
+      "explanation": "The added tests cover only slugification and metadata formatting, leaving the entire broadcast lifecycle untested. Add focused coverage for shared listeners, disconnect/reconnect, track switches, natural EOF, and partial-chunk delivery."
+    }
+  ]
+}
