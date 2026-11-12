@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ef566b21f9569292c3825cdba78cbd2088381bd2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 566,
+      "explanation": "`_create_device` adds a new `while True` loop that uses `asyncio.sleep` with an exponential backoff (30s up to 600s) to keep retrying an unreachable speaker. Before this PR, a failed setup was retried when the speaker was discovered again. The loop is also new behaviour that is not part of the reattach fix described in the PR.",
+      "principle": "Stay event-driven and rely on mDNS/announcement discovery rather than polling. Prefer the built-in scheduler (`mass.call_later` with a `task_id`) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 264,
+      "explanation": "`on_detach` awaits `_connect_task` while suppressing only `CancelledError`. If that task already failed (for example, `add_device` or an unexpected SDK error raised), the await raises the error again. That aborts the detach before the native-group unregister and the device teardown run.",
+      "principle": "Manage background asyncio tasks: track and cancel them on unload, and run teardown in a `finally` so a failure in one step does not skip the rest.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 569,
+      "explanation": "The private helper `_disconnect_abandoned_device` has a multi-line docstring with a parameter list. One line would do for a private method.",
+      "principle": "Write caller-facing docstrings, and keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
