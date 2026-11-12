@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "510cd950c68b1951aab5232feb551e10ac18a794",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webdav/provider.py",
+      "line": 305,
+      "explanation": "Removing the `?cs=` cache-busting suffix in WebDAV `resolve_image` fixes a separate bug: WebDAV covers with a version suffix did not load. That fix is unrelated to letting providers accept stored playlist image paths, so it should be its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/metadata/test_image_proxy.py",
+      "line": 96,
+      "explanation": "The existing fixture was changed from returning a file path to returning image bytes so it passes the new check in `_fetch_source_image`. That check now runs on every image the provider resolves, not only on paths read back from playlists. Confirm that no filesystem-based provider still returns a local path from `resolve_image`, because this fixture change would hide that regression.",
+      "principle": "Changed tests are a warning sign: when a PR edits an existing test so it passes against new behavior, check whether that hides a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+  ]
+}
