@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "891dd4e8a6421c28d3bd50b211f52a12b496acab",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 86,
+      "explanation": "The new shared `ARTIST_ALBUMS_LIMIT = 100` silently drops part of the discography for any artist with more than 100 releases. The listing keeps whatever order the provider returns, so for some providers whole release types or arbitrary albums disappear from the artist view. Many real users will hit this with large classical and jazz catalogues.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic/helpers.py",
+      "line": 72,
+      "explanation": "Changing `limit=None` to `limit=ARTIST_ALBUMS_LIMIT` reverses a recent project decision to fetch each YouTube Music section in full, which was made because partial sections left most of a catalogue missing. Each section is also capped separately, so this provider can list up to 300 releases, which contradicts the PR's \"one shared limit\".",
+      "principle": "Prior project decision: YouTube Music artist sections are fetched in full via `get_artist_albums(..., limit=None)` because a capped list leaves most of the catalogue missing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6591#discussion_r4141676496"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/tidal/media.py",
+      "line": 272,
+      "explanation": "`group_quality_variants` runs again over every page collected so far each time a new page arrives, just to check the stop condition. That is quadratic work and harder to follow than counting the grouped albums as each page comes in, or grouping once after the loop.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
