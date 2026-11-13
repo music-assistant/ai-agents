@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2ee11e509bbfcdcb7b75cc0253f022bfdeb7bbfd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1380,
+      "explanation": "`transfer_queue` in the queue controller calls the players controller's private `_power_on_switched_off_player`. That ties the two controllers to each other's internals. If the queue controller needs this power-on step, the players controller should offer it as a public method.",
+      "principle": "Do not call another class's or controller's private methods from outside it. If something else needs the function, make it public on the class that owns it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3333#discussion_r2912346240"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/locks.py",
+      "line": 216,
+      "explanation": "The new private helpers `_enter_playback_locks`, `_enter_free_playback_locks` and `_player_busy_error` have multi-line docstrings with `:param:` lists that describe how the locking works inside. They should be one-line summaries, with any needed explanation moved to inline comments.",
+      "principle": "Docstrings tell the caller what a method does, not how it works inside. Private methods get one-line docstrings.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117409918"
+    }
+  ]
+}
