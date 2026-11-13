@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "409cd01f99fc6e96f2a7d11d0f0561ac1d7c2043",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 905,
+      "explanation": "The new `library_album_tracks` selection runs `_album_tracks_in_turn` over every library album of the artist. With the default album selection (`all_tracks`), each album's tracks come from the streaming provider, so playing one artist still costs one provider request per album. Users whose saved setting is migrated from `all_tracks` land on exactly this path, which is the per-release fan-out this PR says it removes.",
+      "principle": "MUST never make a per-item API call inside a loop over a listing (N+1), and never turn it into a burst against a rate-limited provider API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 1405,
+      "explanation": "The new comment (\"no fallback to the tracks of the artist's albums…\") describes the code that was removed rather than the current behaviour. The docstring already says the listing is empty without an artist tracks listing.",
+      "principle": "Comment only complex blocks and describe current behaviour, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 606,
+      "explanation": "The PR is labelled `bugfix`, but it adds a settings migration, changes a default and removes a user-facing option. Bugfix PRs can be auto-backported to `stable`, and a data migration must not be backported.",
+      "principle": "Won't support backporting a data migration to `stable`; it waits for the next release. Reserve `bugfix` + `backport-to-stable` for fixes that belong in stable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+    }
+  ]
+}
