@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "fa22b99f70da505e0300d860f36ac19e5b56ca60",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1430,
+      "explanation": "A short remaining queue can finish streaming within the initial 10-second burst while `_play_index` still suppresses queue updates, leaving its state IDLE or PAUSED despite playback starting. Treating that state as played out closes the connection immediately and reintroduces truncated playback; distinguish startup from a genuinely stopped session."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 169,
+      "explanation": "The volume-storage migration also removes persistence and restoration of mute state, so a previously muted speaker reconnects unmuted. Preserve the mute setting alongside the stored volume and restore both during setup."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 399,
+      "explanation": "Removing the command item breaks on-device Next controls in flow mode when `use_mass_app` is disabled: the stock receiver has only one continuous stream and cannot send the custom receiver commands. Retain a working fallback for that supported configuration rather than removing its only queue-advance mechanism."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/protocol_linking.py",
+      "line": 3244,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the review guidelines' one-line private-method convention. Shorten these docstrings."
+    }
+  ]
+}
