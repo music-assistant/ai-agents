@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9dfaec09e0e0a296173a62e74842eae56821570a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/cbc_listen/provider.py",
+      "line": null,
+      "explanation": "`_get_clips` stops after MAX_PAGES (10) × PAGE_SIZE (500), so a radio show with years of daily segments is silently cut off at 5,000 clips and older episodes never appear. Keep paging until a short page arrives or `clipCount` is reached, and protect against an endless loop directly rather than with a fixed page cap.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/cbc_listen/provider.py",
+      "line": null,
+      "explanation": "`_playlog_dates` is an in-memory cache dict that the provider builds, prunes and checks by hand. It sits on top of `_get_playlog_date`, which is already `@use_cache`'d, so there are two cache layers to reason about. Route this lookup through `mass.cache` / `@use_cache`, for example with a key that includes the program slot, instead of keeping a provider-owned cache.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`) with a per-method TTL; providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/cbc_listen/provider.py",
+      "line": null,
+      "explanation": "`browse` raises the Python built-in `KeyError` for an unknown subpath. Raise one of MA's typed errors, such as `MediaNotFoundError`, so callers get a consistent error type.",
+      "principle": "MUST raise from MA's own typed exception hierarchy (`MediaNotFoundError`, …) rather than Python built-ins.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    }
+  ]
+}
