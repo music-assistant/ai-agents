@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4dbbf560f413b4ac21ea2388b46b90dde811ab49",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/tags.py",
+      "line": 829,
+      "explanation": "The conditional `-rw_timeout` argument block is copied into both the ffprobe and ffmpeg argument lists. A small `network_timeout_args(source)` helper, like the existing `tls_verify_args` and `user_agent_args`, would keep the two commands in sync.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/tags.py",
+      "line": 46,
+      "explanation": "`-rw_timeout` already stops stalled network reads. The fixed 600-second limit on the full decode can therefore also fail long local files whose header has no duration, such as multi-hour audiobooks or mixes on slow hardware. Consider applying the hard limit only to network sources, or deriving it from the input.",
+      "principle": "MUST not hardcode a limit a real user can exceed; derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    }
+  ]
+}
