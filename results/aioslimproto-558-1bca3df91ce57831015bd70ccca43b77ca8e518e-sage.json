@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1bca3df91ce57831015bd70ccca43b77ca8e518e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": 224,
+      "explanation": "The PR ports LMS behavior closely, including tables for legacy device classes, capability properties that always return True, an unreachable `pauseFor` branch kept for LMS parity, and placeholders for SB1/SliMP3. This adds unused LMS quirk-handling instead of a clean base implementation for the reference client.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware — implement the protocol in its clean base form and support only the reference client (e.g. squeezelite).",
+      "citation_url": "https://github.com/music-assistant/support/issues/1490#issuecomment-2011834530"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/const.py",
+      "line": 32,
+      "explanation": "Commented-out constants are left in with `noqa: ERA001` until an unimplemented SB1/SliMP3 path is added. The `start_delay` and `play_delay` settings are also always 0 and nothing sets them, so they add flexibility that nothing uses yet.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 229,
+      "explanation": "The comment says the WiiM case is handled server-side with a pre-start pause. The PR description says that workaround is not implemented, and the companion server change removes the pre-start pause, so the comment describes behavior that no longer exists.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6477#discussion_r4133104403"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 51,
+      "explanation": "The docstrings for `SyncGroup.start` and `SyncGroup.resume` mostly cover internals. They include test observations (\"Squeezebox Radio starting ~276-441ms off\"), LMS volume-fade details and Music Assistant's volume ownership, which is out of place in a library. A caller needs only a short description of what the method does.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
