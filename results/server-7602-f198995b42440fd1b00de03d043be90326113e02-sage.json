@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f198995b42440fd1b00de03d043be90326113e02",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 914,
+      "explanation": "In shuffled order, the new `library_album_tracks` selection still makes one album-tracks lookup per library album. Under the default album selection (`all_tracks`), each lookup fetches the full tracklist from the provider. The migration moves everyone with a stored `all_tracks` artist setting onto this option, so an artist with many library albums still triggers a request burst per play. That is the behaviour this PR set out to remove; resolve from library tracks, or only the library tracks of those albums, instead.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of calls, and never turn an N+1 against a rate-limited provider API into an N-wide burst.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 1618,
+      "explanation": "Artist matching now skips any mapped provider that lacks `ARTIST_TOPTRACKS`. A provider that has its own `ARTIST_TRACKS` listing (a single call, no album fan-out) no longer gives any reference tracks, so matching gets worse for no rate-limit benefit. The existing test was edited to accept this, while Music Quiz in the same PR keeps the tracks listing and falls back to top tracks; matching should follow the same approach.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared path with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 1404,
+      "explanation": "This comment describes the removed fallback (history of the change) rather than what the code now does. The guard is already clear from the code and the docstring.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a `## Changes` section with a bullet list on top of the template's own 'What does this implement/fix?' section. Keep to the template as-is and fold this into a few sentences.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
