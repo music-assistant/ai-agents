@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "063fdd74433454273ebf6f878663e058fda350ac",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/lifecycle.py",
+      "line": 132,
+      "explanation": "When a browser or app client disconnects, detach() now calls keep_player() whenever the queue has items, so any browser or app player that ever played becomes a permanently stored, unavailable player. The spec says browser and app players still come and go with their session. Every new client id (a new browser, incognito, a reinstalled app) adds another record that is never cleaned up automatically.",
+      "principle": "Browser and app players are temporary players that can disappear at any time. A change of that lifecycle contradicts the requirement it should meet, so it needs a deliberate decision and a cleanup path rather than an implicit side effect of playback.",
+      "citation_url": "https://github.com/music-assistant/support/issues/5747#issuecomment-4867148374"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/player_split.py",
+      "line": 69,
+      "explanation": "SESSION_ONLY_DEFAULTS hardcodes the Sendspin client defaults (hidden, not exposed, private) in the core migration. The Sendspin provider has to be kept in line with it through three 'keep in line' comments, so the same knowledge now lives in two places that can silently drift apart.",
+      "principle": "Prefer reusing existing shared values and helpers, and extracting duplicated logic, over reimplementing the same thing in several places.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
