@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4d190037b2df77e7402a410e99973d5aee0b4a11",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1379,
+      "explanation": "`transfer_queue` calls `_power_on_switched_off_player`, a private method of the players controller, from the queue controller. That couples the two controllers to an internal detail. Make the power-on a public method on the players controller, or route it through an existing public command.",
+      "principle": "Don't call another class's or controller's private methods. Promote the function to a public one instead (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/1949#discussion_r1947973525"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/locks.py",
+      "line": 127,
+      "explanation": "The `get_playback_locks` docstring mostly explains how the locks are taken internally, such as never waiting for one lock while holding another. A caller only needs what the method holds, the rule about which locks the caller may already hold, and when it raises.",
+      "principle": "MUST write caller-facing docstrings that say what the method does, not how it works inside.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The 'What does this implement/fix?' section is one dense, essay-style paragraph that walks through every race and locking rule. The template asks for a quick description; the README and SCENARIOS changes already carry the detail.",
+      "principle": "MUST keep the PR description short, specific and in your own words, using the template's quick description.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
