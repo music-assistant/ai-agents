@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5b05b968788ee7970883d34292a9056805e0a330",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the PR was AI-generated and that the author does not fully understand the sync protocol it adds. A human contributor must understand the change and be able to explain every line in their own words.",
+      "principle": "Won't support autonomous-agent contributions or unreviewed AI output: a human who understands the change must be in the loop and able to explain every line in their own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/models.py",
+      "line": 73,
+      "explanation": "The PR copies LMS behaviour line by line, including separate tuning for end-of-life hardware (Squeezebox2, Transporter, Receiver, Boom, Radio/Touch). It also adds placeholders for SB1/SliMP3 support. The project prefers the protocol in its clean base form, aimed at the squeezelite reference client.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware — implement the protocol in its clean base form and support only the reference client (e.g. squeezelite).",
+      "citation_url": "https://github.com/music-assistant/support/issues/1490#issuecomment-2011834530"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": 206,
+      "explanation": "The comment admits the `pauseFor` branch can never run, because `can_skip_ahead` and `can_pause_for` always return True. It is kept only to match LMS, so it is dead code that adds maintenance cost with no effect.",
+      "principle": "Remove dead/unreachable branches instead of keeping them (prior project decision); prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3401#discussion_r2964128512"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/const.py",
+      "line": 27,
+      "explanation": "Commented-out constants for an SB1/SliMP3 path that does not exist are left in, with `noqa: ERA001` added to silence the linter. Speculative code like this should not be committed.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/client.py",
+      "line": 365,
+      "explanation": "Nothing in this PR uses the new public `song_elapsed_seconds` property. It also repeats the seconds/milliseconds reconciliation already done in `play_point`, so that logic exists twice.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility, and extract duplicated logic into a shared helper.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 103,
+      "explanation": "The `start`/`resume` docstrings read like design notes. They recount observed device timings, LMS internals and Music Assistant volume ownership, which is a consumer concern inside a general library. Docstrings should say what callers need in a line or two.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
