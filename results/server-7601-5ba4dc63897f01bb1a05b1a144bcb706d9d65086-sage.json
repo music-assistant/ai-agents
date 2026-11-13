@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5ba4dc63897f01bb1a05b1a144bcb706d9d65086",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1009,
+      "explanation": "The deadline covers a loop that changes the live queue before the slow lookup runs. It calls `_apply_shuffle`, clears the enqueued seed items (`_reset_enqueued_media_items`, line 966) and appends the new item, all before `_resolve_media_items` hits the deadline. A play request that times out can therefore change the shuffle state and the autoplay seeds of the queue that keeps playing, which contradicts the PR's claim that the queue is left alone. The tests only check `items` and `source_items`, so they don't catch this.",
+      "principle": "MUST fix a problem at its root cause and in the place that owns it. Never silently swallow errors or anomalous data: a failed request should leave no partial state behind.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/constants.py",
+      "line": 161,
+      "explanation": "A fixed 60-second limit on the whole lookup means a real user with a large artist, playlist or folder that legitimately takes longer can never play it, because every retry fails the same way. The deadline also works around the slow or throttled provider lookup that causes the delay instead of fixing it.",
+      "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    }
+  ]
+}
