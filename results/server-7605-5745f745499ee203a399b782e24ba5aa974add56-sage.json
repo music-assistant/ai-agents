@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5745f745499ee203a399b782e24ba5aa974add56",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 136,
+      "explanation": "The new `get` handles only HTTP 429. Other error responses, such as temporary 502/503 errors or HTML error pages, still go to `response.json()`, where they fail as raw aiohttp errors. `@throttle_with_retries` never retries those failures, and they never become a typed MA error.",
+      "principle": "When a request uses `throttle_with_retries`, convert 429 and temporary server errors (502/503) into the retryable error types, then check the status before reading the body. Do not let raw aiohttp errors escape.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5502#discussion_r3751108653"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 839,
+      "explanation": "If the batch tracks request returns anything other than a list, such as an error object, `isinstance(details, list)` silently drops it. The stubs stay in place, so the real cause is hidden behind later parse failures.",
+      "principle": "Never silently swallow errors or anomalous data. Let them propagate or raise instead of collapsing them into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 824,
+      "explanation": "The docstring of the private `_with_full_track_objects` runs over several lines and lists parameters. It also has an extra internal comment on the stub format, when a one-line docstring would do.",
+      "principle": "Docstrings should say what the method does for the caller, not explain its internals. Keep private-method docstrings to a single line with no parameter list.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
