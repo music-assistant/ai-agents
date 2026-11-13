@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0fe8175192a6740ce9d6e0d303e5a10e64fa020e",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 638,
+      "explanation": "After a cache miss, `_get_programme_segments` fetches and caches the segments but then returns `None` (the old code returned `segments`). So the first lookup for any on-demand programme shows no now-playing segment metadata.",
+      "principle": "Fix problems at the root without introducing broken functionality; never collapse a successful result into `None` or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": null,
+      "explanation": "The PR is labelled as a Radio 4 ID bugfix, but it also carries a major library bump (2.x to 3.x), API rewiring, new menu IDs and date folders, and removes pytz. By the PR's own note, it also leaves catch-up and schedule folders empty until a later PR. Either keep the change limited to what the fix needs or ship it in one working state.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 101,
+      "explanation": "New behaviour has no tests: `_ordinal`, `_schedule_date_title` (Today/Yesterday/Tomorrow and ordinal formatting), the date-folder logic in `_get_station_menu`, and the segment fetch/cache path in `_get_programme_segments`. A test on that last path would have caught the `None` return.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/bbc_sounds/conftest.py",
+      "line": 63,
+      "explanation": "The 'realistic' menu fixtures use the IDs `radio` and `schedule`, but the code dispatches on `live` (`ValidMenuIDs.LIVE`) and `schedules` (`ValidMenuIDs.SCHEDULES`). Either the fixtures don't match the real API or live/schedule menu items won't reach their browse branch or icon, and the tests can't tell which.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 1002,
+      "explanation": "The error message uses `type(prov_episode_id)`, which is always `str`, instead of `type(episode)`. The message therefore never names the unexpected type it is meant to report.",
+      "principle": "MUST raise from MA's own typed exception hierarchy with accurate context.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/metadata.py",
+      "line": 37,
+      "explanation": "The guard now checks only `titles.primary`, but the f-string also puts `titles.secondary` into the title. A station with no secondary title shows as \"None • <primary>\".",
+      "principle": "Never add a silent fallback that masks missing data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+      "line": 781,
+      "explanation": "`item_id` is already worked out with `_require_id` a few lines above, but `_require_id(item.item_id, item)` is called again here. Use the local `item_id`.",
+      "principle": "Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 499,
+      "explanation": "The private method's docstring runs to several lines with a `:param:` list, and the comment below it mentions \"the old stations menu\", which is change history rather than the current behaviour.",
+      "principle": "MUST write caller-facing docstrings and comments that describe current behaviour, never change history; keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
