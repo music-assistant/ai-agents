@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5333958063785c9a40ce0c3c5b5f78f4fb275f38",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": null,
+      "explanation": "This stable backport brings in features and refactors that are not fixes for stable bugs. Examples are the new `streams/info` API command and `/info` probe route (#6370), making Pocket Casts multi-instance (#7328), Tidal search enrichment (#7585) and the Subsonic setup refactor (#7456). These should wait for the next release.",
+      "principle": "The `bugfix` + `backport-to-stable` path is reserved for bugs that also exist in `stable`. Features are not backported.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4167#issuecomment-4754729283"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 411,
+      "explanation": "Adding `enable_legacy_auth` to the Open Subsonic setup-data keys is a stored-config data migration: on every existing install it moves the value from `values` to `setup_data`. That migration is now being shipped to `stable`.",
+      "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": null,
+      "explanation": "`_stop_departing_leader` and the new try block in `_dissolve_syncgroup` catch bare `Exception` and only log it. That hides real bugs along with the expected offline-leader failures (`PlayerUnavailableError`, `PlayerCommandFailed`).",
+      "principle": "MUST catch specific, expected exception types; no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": null,
+      "explanation": "The new code reads the volume from the old expiring cache entry as a fallback. This puts knowledge of the legacy format inside the new solution. Mute is also no longer stored or restored, so a player that was muted comes back unmuted after a reconnect.",
+      "principle": "Prefer a one-off step in the existing migrations module over handling the legacy format inside the new code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6377#discussion_r4187349427"
+    }
+  ]
+}
