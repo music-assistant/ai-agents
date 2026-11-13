@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9f1ea0fe1eef0804fce4e8a2be0c7f5a17afb3cf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/ItemsListing.vue",
+      "line": 1865,
+      "explanation": "The code calls `provider.supported_artist_types.includes(...)` directly, and the new `supportedAudiobookArtistTypes` computed in `CommandCenter.vue` does the same. This field only comes from the companion server PR, so the public web app connected to the previous stable server gets `undefined` and throws. That breaks the Artists provider filter and the search palette outright.",
+      "principle": "The frontend MUST NOT add schema_version gates or fallbacks for older servers. When a change would break the previous stable server outright, raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts` so those users are asked to update their server.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    }
+  ]
+}
