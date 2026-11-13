@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1c375796da7fb50725e4ba9b03f8566b3b16e27d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 308,
+      "explanation": "The PR adds a new `streams/info` API command and a public `/info` probe route to `stable`. That is a new feature, not a bug fix, and stable backports are reserved for bugs that also exist in stable.",
+      "principle": "MUST reserve the `bugfix` + `backport-to-stable` labels for bugs that also exist in `stable`; features are not backported.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4167#issuecomment-4754729283"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 308,
+      "explanation": "A new client-facing API command (`streams/info`) is registered without bumping `API_SCHEMA_VERSION`. Clients that are not bundled with the server have no way to check whether the command exists.",
+      "principle": "MUST bump `API_SCHEMA_VERSION` for a backwards-incompatible client-facing addition such as a new API command.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 86,
+      "explanation": "The diff contains changes that none of the listed cherry-picked commits cover: the stream pacing profiles are reworked, the Chromecast HTTP-profile default now applies to every receiver, the remote-access gateway drops hop-by-hop headers, and the frontend pin changes to a direct wheel URL. Each of these needs its own PR or must be listed in the description.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 990,
+      "explanation": "Every single-track, flow and universal-group stream moves from a 1.1x/60s or 1.03x/3s pace to 1.0x/10s; only MusicCast keeps the gapless burst. A playback-wide change like this should first be proven in beta, not shipped directly to stable.",
+      "principle": "Don't backport a change with broad playback side effects until beta testing confirms it doesn't break other playback.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3667#issuecomment-4232986060"
+    }
+  ]
+}
