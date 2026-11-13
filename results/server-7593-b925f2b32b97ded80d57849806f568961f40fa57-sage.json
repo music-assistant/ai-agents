@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b925f2b32b97ded80d57849806f568961f40fa57",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1380,
+      "explanation": "The queue controller calls the players controller's private `_power_on_switched_off_player` directly. That couples the two controllers through internal code. If it is needed here, make it a public method of the players controller.",
+      "principle": "Do not call private methods of another class or controller from outside it. Promote the function to a public one instead (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3333#discussion_r2912346240"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/SCENARIOS.md",
+      "line": 1102,
+      "explanation": "When the target gets another owner during the move, the transfer starts it after releasing both locks. BUSY-8 and BUSY-10 call the result a limit: Kitchen plays its own queue while it is still listed as a member of a sync group or of Patio's group. The new scenario tests assert that inconsistent end state, so a known incorrect outcome becomes expected behavior instead of being fixed at its source.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/locks.py",
+      "line": 216,
+      "explanation": "Several new parts add a lot of hard-to-follow locking logic: the multi-player lock routine with retries, a choice of which lock to wait for, a shared timeout, a deferred `functools.partial` start outside the locks, and a power-on step before the locks. Their behavior needs long README and scenario prose to explain, which makes the code hard to maintain. A simpler design, or a narrower fix for the three races, should be considered.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/locks.py",
+      "line": 216,
+      "explanation": "The new private helpers `_enter_playback_locks`, `_enter_free_playback_locks` and `_player_busy_error` have multi-line docstrings with `:param:` lists and descriptions of internals. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/scenarios/test_commands.py",
+      "line": 17,
+      "explanation": "The test imports the private helpers `_player_id` and `_speakers` from the sibling module `test_grouping`, which ties the two test modules together. Shared helpers belong in the scenario harness or `tests/common`.",
+      "principle": "Do not access private functions outside the module that defines them. Expose shared helpers publicly (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/1949#discussion_r1947973525"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The 'What does this implement/fix?' paragraph is long and dense, and the description adds extra narrative beyond the template. The change also fixes concrete races, yet it is labelled 'Maintenance / chore' rather than as a bugfix.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
