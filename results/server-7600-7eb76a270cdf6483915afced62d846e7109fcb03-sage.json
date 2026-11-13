@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7eb76a270cdf6483915afced62d846e7109fcb03",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/throttle_retry.py",
+      "line": 258,
+      "explanation": "Playback (HIGH priority) requests now fail during any cooldown longer than MAX_WAIT_TIME, so a 429 hit by a background sync blocks playback for that provider for as long as the cooldown lasts, which can be hours. The project chose to let playback bypass the cooldown on purpose: a 429 from sync is not necessarily endpoint-wide, and the stream request often succeeds. This PR reverses that choice without saying so. It also rewrites the tests that guarded the old behaviour.",
+      "principle": "Prior project decision: playback-critical calls bypass the shared cooldown because a cooldown armed by background sync could block playback for up to an hour and the 429 is not necessarily endpoint-wide. Fix at the root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6332#discussion_r4015698180"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR fixes user-visible playback behaviour: tracks were skipped and wrongly marked unavailable while a service rate-limited us. Yet it ticks 'Maintenance / chore' rather than 'Bugfix'. CI derives the release-notes label (and any stable backport) from that box, so this fix would be filed in the wrong place.",
+      "principle": "Reserve the `bugfix` (+ `backport-to-stable`) labels for real bug fixes; the ticked type drives the label used for release notes and backports.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
