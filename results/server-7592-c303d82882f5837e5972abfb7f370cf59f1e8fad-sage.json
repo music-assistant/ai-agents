@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c303d82882f5837e5972abfb7f370cf59f1e8fad",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "tests/scenarios/test_identity.py",
+      "line": 175,
+      "explanation": "This test is parametrized over six room names so that different hash orders of the stored protocols get covered. Python randomizes string hashes per process, so the room names do not choose an order and the test cannot reliably cover the case it is meant to cover. If the order matters, the code should sort explicitly; if it does not, this parametrization adds nothing.",
+      "principle": "MUST not depend on Python set ordering — sort explicitly for serialization/snapshot tests, and give listing/pagination queries a deterministic sort with a stable default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1485#issuecomment-2218106483"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/player.py",
+      "line": 1808,
+      "explanation": "The private `_followed_name` method has a docstring of several lines that explains its internal rules. Private method docstrings should stay at one line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/sendspin/test_reported_volume.py",
+      "line": 129,
+      "explanation": "The test binds seven private `SendspinProvider` methods onto the provider by hand and fills in about a dozen private attributes. Any internal refactor of the provider can break it, and it is far more setup than one volume sync needs.",
+      "principle": "Prefer the simplest solution that works; reject overengineered \"AI slop\" and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR bundles four separate fixes in different areas: bridge availability, Sendspin volume on attach, the default icon rule and the name rule. Each would be easier to review and revert as its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a `## Changes` section that is not in the PR template and repeats in detail what the README and SCENARIOS.md already document.",
+      "principle": "MUST keep the PR description short, specific, and in your own words and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
