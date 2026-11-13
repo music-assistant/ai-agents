@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0d6f9700adb0bc15eec17a71376100ba736c1c22",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": 152,
+      "explanation": "`SyncGroup.check` filters only on `maintain_sync` and never checks whether players are PLAYING. While paused, STMt heartbeats keep moving `_jiffies` but the song position is frozen (client.py ~1138), so each play point's apparent start drifts with heartbeat timing. Two such checks can make the group send `skip_over`/`pause_for` to paused players, so non-playing members should be skipped.",
+      "principle": "Bugs and broken functionality are critical issues that must be fixed before merge; group sync commands are only valid on members that are actually playing in sync.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": 239,
+      "explanation": "The `pause_for` branch is described in its own comment as unreachable, because `can_skip_ahead` and `can_pause_for` always return True (client.py ~390). It is kept only for LMS parity with SB1/SliMP3 hardware. That is speculative code for end-of-life devices, so it should be dropped until a real consumer needs it.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware; prefer not introducing abstractions or speculative flexibility without a real consumer.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2633#issuecomment-2708841956"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/const.py",
+      "line": 27,
+      "explanation": "Constants for the unimplemented SB1/SliMP3 weighted play points are committed commented out, with `noqa: ERA001` to silence the dead-code lint. They should be removed rather than left as dead code.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 105,
+      "explanation": "Several docstrings describe internals, test anecdotes and design history rather than what a caller needs: `SyncGroup.resume` has a long 'Known limitation' passage about Music Assistant's volume ownership, `start` reports observed millisecond offsets, and the `can_*` properties explain LMS gating. These are out of place in a library API.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
