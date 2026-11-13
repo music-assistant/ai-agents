@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "76d95d36d7cdbf16bc91e509af03939e9d2cdef2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 87,
+      "explanation": "The provider requirements are installed under `mass.cache_path`. The linked spec asks for them under the data directory, and the project treats the cache folder as non-persistent, so a cache purge would remove packages that installed providers need to import.",
+      "principle": "Persistent data goes in the data directory. The cache directory holds only non-persistent data (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2304#discussion_r2262399483"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 41,
+      "explanation": "The PR says a requirement must be a package name with a version, but `_PLAIN_REQUIREMENT` makes the version optional and accepts open ranges. The tests also pass unpinned names such as `uses-server` and `newdep`, so community providers can ship unpinned requirements.",
+      "principle": "MUST pin exact versions for provider-specific dependencies.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 173,
+      "explanation": "The private methods `_compile`, `_raise_conflict` and `_uv` have multi-line docstrings with full `:param:` lists. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings and keep comments concise; private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
