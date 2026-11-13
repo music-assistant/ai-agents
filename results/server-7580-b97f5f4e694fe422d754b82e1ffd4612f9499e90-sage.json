@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b97f5f4e694fe422d754b82e1ffd4612f9499e90",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ariacast_receiver/__init__.py",
+      "line": 1042,
+      "explanation": "The same lookup, player id first and protocol id only as a fallback, is now written out in three places: this provider's new `_get_player`, the inlined code in `playback_tracker._get_output_player_ids`, and `Player._collect_peer`. The shared `resolve_output_player_ids` helper was also dropped from the playback tracker. How a player id resolves is player-controller logic, so it should be one controller method that every caller uses.",
+      "principle": "Keep provider-specific quirks inside the provider and shared/player logic in its controller; prefer reusing existing shared helpers and extracting duplicated logic over reimplementing it per caller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5088,
+      "explanation": "`protocol_id` is now optional with a default of `None`, but it is required whenever `flow_mode` is False and the sample rates differ. That rule is only enforced by an `assert` deep inside `_may_mix_across_sample_rates`. If a non-flow caller leaves it out, it gets an AssertionError (or a `None` config lookup under `-O`) instead of a clear contract or typed error.",
+      "principle": "Raise from MA's own typed exception hierarchy instead of collapsing a misuse into an implicit failure path; prefer the simplest, explicit solution.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/base.py",
+      "line": 514,
+      "explanation": "The new private method `_command_player_id` has a multi-line docstring with a parameter list. Private-method docstrings should be a single caller-facing line.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ariacast_receiver/__init__.py",
+      "line": 1042,
+      "explanation": "The new private helper `_get_player` has a multi-line docstring with a parameter list, plus an inline comment that repeats what the one-line lookup already shows.",
+      "principle": "Write caller-facing docstrings and comment only complex, multi-line blocks; private-method docstrings stay one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/player_split.py",
+      "line": 540,
+      "explanation": "This PR combines several unrelated fixes: crossfade protocol lookup, legacy-id command resolution, group-member id lookup across four subsystems, a settings-migration hardening, and a separate queue-upgrade test. The migration fix in particular could ship on its own and be reviewed separately.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
