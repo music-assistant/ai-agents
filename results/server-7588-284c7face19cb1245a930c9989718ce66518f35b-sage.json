@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "284c7face19cb1245a930c9989718ce66518f35b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/lifecycle.py",
+      "line": 132,
+      "explanation": "The spec says browser and app players still come and go with their session. This PR instead keeps a browser or app player permanently, as an unavailable listed player, whenever its queue has items when it disconnects or a plugin calls keep_player. Nothing ever cleans these up, so a new client id (a private window, cleared storage, a new device) that plays once leaves another stored player behind.",
+      "principle": "A change must meet the requirements of the issue it implements. backlog#412 keeps browser and app players coming and going with their session.",
+      "citation_url": "https://github.com/music-assistant/backlog/issues/412"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/player_split.py",
+      "line": 69,
+      "explanation": "The core config migration hardcodes the Sendspin provider's hidden, expose and private defaults for each kind of client. Comments on both sides say to keep them in line, so the two copies of provider-specific knowledge can drift apart without anyone noticing.",
+      "principle": "Keep provider-specific quirks inside the provider and shared logic in its controller. Don't special-case core controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    }
+  ]
+}
