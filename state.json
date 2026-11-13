@@ -4777,15 +4777,15 @@
    "title": "[Backport to stable] 2.10.10",
    "author": "github-actions[bot]",
    "draft": false,
-   "head_sha": "1c375796da7fb50725e4ba9b03f8566b3b16e27d",
-   "reviewed_head_sha": "1c375796da7fb50725e4ba9b03f8566b3b16e27d",
-   "last_activity": "2026-11-13T08:17:16Z",
-   "last_activity_seen": "2026-11-13T08:17:16Z",
+   "head_sha": "21bae298834a4980ac80546e85af05a4158e7f35",
+   "reviewed_head_sha": "21bae298834a4980ac80546e85af05a4158e7f35",
+   "last_activity": "2026-11-13T09:16:51Z",
+   "last_activity_seen": "2026-11-13T09:16:51Z",
    "size": "XL",
    "base": "stable",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-09T02:45:28Z",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
+   "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
    "copilot_on_head": "n/a",
@@ -4797,7 +4797,8 @@
    "backlog_links": [],
    "schema": {
     "API_SCHEMA_VERSION": "65 (unchanged vs stable)",
-    "note": "#6370 adds the streams/info command; dev merged it without a bump too, maintainers to decide for stable"
+    "DB_SCHEMA_VERSION (music)": "58 (unchanged)",
+    "note": "no DB migration step; #6370 streams/info without API bump, same as dev"
    },
    "hardware_test": {
     "state": "confirmed",
@@ -4805,51 +4806,43 @@
    },
    "findings": {
     "claude": {
-     "critical": 0,
+     "critical": 1,
      "problem": 0,
-     "minor": 1
-    },
-    "gpt": {
-     "status": "ok",
-     "findings": 2,
-     "confirmed": 0,
-     "note": "critical rejected: the child is already synced elsewhere and is auto-ungrouped before the reject, standalone afterwards is the same state as after moving it; helper docstring minor"
-    },
-    "sage": {
-     "status": "ok",
-     "findings": 1,
-     "confirmed": 0,
-     "note": "minor: pin change in a backport, intentional per #7434 backport note"
+     "minor": 5
     }
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "1c375796da7fb50725e4ba9b03f8566b3b16e27d",
-    "findings": 2,
-    "confirmed": 0,
-    "rejected": 0,
-    "note": "2 minors on earlier commits (match dev originals)"
+    "head_sha": "21bae298834a4980ac80546e85af05a4158e7f35",
+    "findings": 4,
+    "confirmed": 2,
+    "rejected": 2,
+    "note": "2 seek criticals = our critical (counted once); Cast command-item critical rejected (deliberate, identical to dev #7549); protocol_linking docstring minor matches dev"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "1c375796da7fb50725e4ba9b03f8566b3b16e27d",
+    "head_sha": "21bae298834a4980ac80546e85af05a4158e7f35",
     "findings": 4,
     "confirmed": 0,
     "rejected": 4,
-    "note": "streams/info feature+schema, unlisted commits, pacing on stable: maintainer decisions, rejected as before"
+    "note": "migration backport = maintainer call (migration required + idempotent); cmd_ungroup_many suppress identical to dev; broad except + lead-out comment are dev originals"
    },
    "posted_review": {
-    "head_sha": "a9eaae885f07f374bfc94c16eddbbe688316d7d6",
-    "url": "https://github.com/music-assistant/server/pull/7453#pullrequestreview-5826069926",
-    "event": "COMMENT"
+    "head_sha": "21bae298834a4980ac80546e85af05a4158e7f35",
+    "url": "https://github.com/music-assistant/server/pull/7453#pullrequestreview-5889154295",
+    "event": "COMMENT",
+    "at": "2026-11-13T10:03Z",
+    "inline": [
+     "https://github.com/music-assistant/server/pull/7453#discussion_r4561975806"
+    ]
    },
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
     "addressed": 0
    },
-   "last_run_reviewed": "2026-11-13T08:45:16Z",
-   "summary": "Automated stable backport for 2.10.10 with 4 cherry-picks: #7358 (Sendspin join keeps group on Sendspin / refuses stranding join), #7434 (frontend pinned to GitHub release wheel, pyproject+requirements only), #7159 (Bluesound multi-zone MAC via SyncStatus fallback) and #7152 (HA players non-text media_content_id guard).\nThe code commits match their dev originals line for line. #7434 deliberately leaves out its workflow changes, which is safe because release.yml must be dispatched from dev and parses the URL pin with dev's tooling.\nNo code findings. CI has not run on the head yet: Test, CodSpeed and Dependency Security Check are 'action_required' (workflow approval pending). The prior head a9eaae885 passed lint/test/audit; only the CodSpeed benchmark failed.\nThe PR body lists only 3 commits and omits #7434 (auto-generated).\nThe reporters of #7159 and #7152 never confirmed their fixes (support#6847 was auto-closed, support#6845 is still waiting). Both changes are narrow and fail safe.\nNew head 648ffa7 adds the fifth cherry-pick, #6370 (streams/info command and /info CORS probe), line for line like its dev original. Checks on the new head are still pending. No review posted on this head: release-bot PR, nothing to request.\nNew head 864b2d1 adds the #7510 cherry-pick: frontend pin 2.17.297.post1 -> post2 in pyproject and requirements_all; sha256 equals the digest of the immutable GitHub release asset. lint/test/audit green; only the CodSpeed benchmark fails, as before.\nNew head 086f722 adds #7568: stable pacing fix (1.0x after 10 s burst, MusicCast keeps 1.1x/60s, live 1.0x/1s) and Cast default no_content_length. Clean on ffmpeg 7.1; no review posted (release-bot PR, nothing to request).",
+   "last_run_reviewed": "2026-11-13T09:45:05Z",
+   "summary": "Heads 5333958 + 21bae29 add 17 hand-picked cherry-picks (#7320 #7328 #7356 #7363 #6562 #7357 #7352 #7439 #7456 #7461 #7496 #7509 #7536 #7538 #7549 #7550 #6944) and a CodSpeed action bump. All match dev originals apart from import formatting and needed adaptations; nothing references removed symbols. One stable-only [CRITICAL] posted: #7363 makes seek() call _play_index, but stable's seek() lacks the @handle_play_action and _check_player_permission that dev's has, so player_queues/seek and skip bypass the player filter and the playback lock. Maintainer calls: backporting the Subsonic setup refactor with its setup_data migration; Cast on-device Next with the default receiver goes away (#7549, as on dev); Squeezelite no longer restores mute (#6944, as on dev).",
    "ci": "no check runs reported yet on 1c37579",
    "notes": "new commit 1c37579 backports #7585 (Tidal search includes albums.artists/playlists.owners), identical to dev 3c48d5069, works on stable; no findings. PR body still omits #7434/#7568."
   },
