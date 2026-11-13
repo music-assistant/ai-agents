@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "70e10320b897c6826401aa0a590beb2a89140d59",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/deezer/gql_client.py",
+      "line": 68,
+      "explanation": "Both GraphQL 429 paths discard Retry-After, so a response requesting a 30-second pause instead triggers the default roughly five-second backoff. Preserve the header from both authentication and query responses and pass its parsed value as backoff_time."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/deezer/gql_client.py",
+      "line": 61,
+      "explanation": "When the JWT needs refreshing, super().execute sends an authentication request and a GraphQL request using just one throttler slot, allowing the advertised account-wide limit to be exceeded. Apply throttling to each actual HTTP request, including token refreshes."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/streaming.py",
+      "line": 544,
+      "explanation": "Catching RetriesExhausted does not skip queue saving during rate limiting: the decorated GraphQL call first waits through cooldowns and retries up to five times. Add an explicit cooldown check and a no-retry path for this optional write so it actually yields instead of continuing to retry."
+    }
+  ]
+}
