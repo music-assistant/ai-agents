@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0b78d3af0e6076441731b3d840098bd27bd5cbaf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/lifecycle.py",
+      "line": 132,
+      "explanation": "`detach` now stores any browser or app player whose queue has items when its client disconnects. Every guest browser that played once is then kept for good: it is restored at startup, stays listed as unavailable and can be exposed to Home Assistant until someone removes it by hand. This goes against the requirement that browser and app players still come and go with their session.",
+      "principle": "A change must meet its linked requirements: \"Browser and app players still come and go with their session.\" It must also fix the problem in the owning place without broad side effects.",
+      "citation_url": "https://github.com/music-assistant/backlog/blob/main/docs/plans/player-split.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 117,
+      "explanation": "Switching on a DJ now makes the AI radio plugin call `keep_player()`, which writes a stored player config for a browser or app player. Switching the DJ off never undoes this, so a plugin ends up deciding whether a player config stays stored for good.",
+      "principle": "Won't support a provider changing state outside its own area, such as player config. Use the official abstraction instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/players.py",
+      "line": 197,
+      "explanation": "An accurate existing comment was replaced with \"filter out unavailable players\". The comment lines below it say temporarily unavailable players are allowed, so the new comment contradicts them and misdescribes the filter.",
+      "principle": "Comments must describe the current behaviour, and existing comments should not be rewritten without a good reason.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
