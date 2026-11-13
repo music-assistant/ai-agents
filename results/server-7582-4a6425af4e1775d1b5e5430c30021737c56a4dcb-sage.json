@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4a6425af4e1775d1b5e5430c30021737c56a4dcb",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/msx_bridge/http_server.py",
+      "line": 1899,
+      "explanation": "The `device_id` comes straight from the request query string as free-form text (the test sends \"Living Room\"). It is stored as an `IdentifierType.UUID`, which the players controller matches across providers when deciding which player a device belongs to. Two MSX installs that send the same name, or a client that sends another device's UUID, would be merged into, or join, that other player. Scope the value to MSX, for example with a provider prefix, or keep it out of the cross-provider identifiers.",
+      "principle": "Prior project decision: UUID is one of the identifiers the players controller uses to decide that two protocols are the same device, so only reliable device identities belong there.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5559#discussion_r3751875942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/heos/player.py",
+      "line": 117,
+      "explanation": "This PR bundles nine separate fixes across DLNA, Chromecast, Yandex, Squeezelite, Home Assistant, MSX, Raumfeld and HEOS, each with its own tests. Separate PRs, one per provider, would be easier to review and to revert.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
