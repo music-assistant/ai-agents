@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "5ba4dc63897f01bb1a05b1a144bcb706d9d65086",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 966,
+      "explanation": "Resolution still clears/replaces enqueued_media_items and applies shuffle changes before fetching finishes; a timeout therefore leaves autoplay seeded from the failed request and can reorder the existing queue. Stage these mutations until resolution succeeds so cancellation actually preserves the previous queue."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 914,
+      "explanation": "The deadline ends before _enter_dynamic_mode(), whose managed-pool fill fetches dynamic tracks and materializes finite sources added to an existing dynamic queue. Those provider lookups can still hold the playback lock for minutes without the promised timeout; include this resolution path in the deadline before committing queue changes."
+    }
+  ]
+}
