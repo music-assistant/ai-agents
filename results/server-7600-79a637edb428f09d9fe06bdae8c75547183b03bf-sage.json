@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "79a637edb428f09d9fe06bdae8c75547183b03bf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/throttle_retry.py",
+      "line": 258,
+      "explanation": "Playback (HIGH priority) calls now fail on any cooldown over 60 seconds. A background sync can set that cooldown, and a 429 often applies only to one endpoint, so this can block stream-detail resolution for up to an hour even when the playback call would succeed. A prior project decision deliberately exempted playback-critical calls from cooldowns for this reason; the fix belongs in the error classification in `_request_streamdetails` and the queue, not in removing the exemption.",
+      "principle": "Fix a problem at its root cause and in the location that owns it, not with a change to a broadly shared helper that affects many callers. Prior project decision: playback-critical calls bypass cooldowns because they could otherwise be blocked for up to an hour, and a 429 is not necessarily endpoint-wide.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6332#discussion_r4015698180"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR fixes a user-facing playback bug (queue skipping and items wrongly marked unavailable) but ticks 'Maintenance / chore'. CI derives the label from that box, so the fix is labelled wrongly in the release notes and will not be considered for a stable backport.",
+      "principle": "The `bugfix` and `backport-to-stable` labels are for bugs that also exist in `stable`, and the PR template's ticked type drives the labels.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
