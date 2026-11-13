@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "086f722a4b029f500a07c608a2d119f14e8782ae",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 160,
+      "explanation": "The description lists five cherry-picked commits, but the diff also contains changes from none of them: the Cast HTTP-profile default is now no_content_length for every device, the per-model logic is removed and its test rewritten, the output pacing profiles are reworked, a MusicCast gapless burst is added, and hop-by-hop headers are filtered in the remote-access gateway. Either list these commits and explain why each belongs in the backport, or drop them.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR (and keep the PR description specific about what actually changed).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 96,
+      "explanation": "The pacing rework changes playback behaviour on stable. It lowers the default readrate from 1.1/1.03 to 1.0 for the flow stream, single tracks and UGP streams. It also rewrites the test that required the readrate to stay above 1.0 because a player would otherwise underrun once its burst ran out. This is tuning rather than a fix for a bug known to exist in stable, so it should wait for the next release.",
+      "principle": "MUST reserve the bugfix + backport-to-stable labels for bugs that also exist in stable (they auto-backport there).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pyproject.toml",
+      "line": 30,
+      "explanation": "The frontend dependency changes from an exact version pin to a direct GitHub release-wheel URL. That ties the stable release to an artifact outside the package index. PyPI also rejects packages that declare direct-URL dependencies, so publishing the release would likely fail. Pin a published version (==2.17.297.post2) instead.",
+      "principle": "MUST pin exact versions for dependencies (closest standard; none covers direct-URL references).",
+      "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+    }
+  ]
+}
