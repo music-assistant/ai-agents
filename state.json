@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-13T18:45:05Z",
+ "last_run_at": "2026-11-13T19:45:09Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -7,48 +7,77 @@
    "title": "Add LMS logic for player synchronisation",
    "author": "Carunga",
    "draft": false,
-   "head_sha": "262a373ec12de8bbc38c508df27953edf010caaf",
-   "last_activity": "2026-10-29T10:29:27Z",
-   "size": "L",
+   "head_sha": "409ef9d5ff6b5edb2dfee93cf3519f1f70e66949",
+   "last_activity": "2026-11-13T18:49:00Z",
+   "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
-   "attention_since": "2026-09-30T20:28:21Z",
+   "attention_since": "2026-11-13T18:56:48Z",
    "backport": false,
    "auto_approved_at": null,
-   "copilot_on_head": "n/a",
+   "copilot_on_head": "n/a (Copilot reviews off)",
    "waiting_for_copilot": false,
    "review_incomplete": false,
    "support_issues": [
     "6550"
    ],
-   "reviewed_head_sha": "262a373ec12de8bbc38c508df27953edf010caaf",
-   "last_activity_seen": "2026-10-29T10:29:27Z",
+   "reviewed_head_sha": "409ef9d5ff6b5edb2dfee93cf3519f1f70e66949",
+   "last_activity_seen": "2026-11-13T18:49:00Z",
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
-     "minor": 3
-    },
-    "copilot": {
-     "on_head": "n/a",
-     "blocking": false,
-     "summary": "Per routine rules there is no Copilot gate for aioslimproto. A Copilot review does exist on the head SHA (2026-10-13), with 4 findings: 32-bit wrap in start_at (high), stale play_point when stopped, squeezeplay classed as 30ms vs LMS SqueezePlay inheriting Squeezebox2's 10ms, and missing resume tests. I assessed these myself: the wrap and stopped-state findings are minor, missing resume tests is a problem, and the 30ms software deadband is what Marvin explicitly asked for based on his traces, so it is not a finding."
+     "problem": 3,
+     "minor": 7,
+     "problems": [
+      "sync.py:121 resume() ignores play_delay (already posted)",
+      "models.py:79 Radio/Touch report dev_id 12 (squeezeplay) so get 30 ms, comment says 9 (already posted)",
+      "tests/sync_test.py:440 per-device min_sync_adjust never exercised: 5 ms case is caught by the fixed 10 ms MIN_DEVIATION_ADJUST floor (not posted, dashboard only)"
+     ]
     }
    },
-   "last_run_reviewed": "2026-10-30T03:45:01Z",
-   "merge_conflict": true,
+   "last_run_reviewed": "2026-11-13T19:45:09Z",
+   "merge_conflict": false,
    "gpt": {
     "status": "ok",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0
+    "head_sha": "409ef9d5ff6b5edb2dfee93cf3519f1f70e66949",
+    "findings": 2,
+    "confirmed": 2,
+    "rejected": 0,
+    "note": "resume play_delay downgraded critical->problem (play_delay defaults to 0); dev_id classification confirmed"
    },
    "sage": {
     "status": "ok",
+    "head_sha": "409ef9d5ff6b5edb2dfee93cf3519f1f70e66949",
     "findings": 6,
-    "confirmed": 3,
-    "rejected": 3
-   }
+    "confirmed": 4,
+    "rejected": 2,
+    "note": "AI-policy and LMS-quirk points rejected (maintainer owns the change, maintainers asked for per-device split); 4 minors confirmed"
+   },
+   "behind": 0,
+   "skipped_files": [],
+   "human_reviews": {
+    "reviewers": [
+     "MarvinSchenkel (commented b672dcd)",
+     "marcelveldt (pushed fixups, comment 18:48Z)"
+    ],
+    "open_points": [
+     "MarvinSchenkel's 4 inline threads (r4133104093, r4133104099, r4133104108, r4133104117): author replied, code addresses them, Marvin hasn't confirmed"
+    ],
+    "addressed": 0,
+    "team_open_point": true
+   },
+   "hardware_test": {
+    "status": "confirmed",
+    "link": "https://github.com/music-assistant/aioslimproto/pull/558 (PR body: Squeezebox Radio / Boom + squeezelite)"
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/aioslimproto/pull/558#pullrequestreview-5896438401",
+    "head": "409ef9d5ff6b5edb2dfee93cf3519f1f70e66949",
+    "by": "responder (on marcelveldt's request)",
+    "follow_up": null
+   },
+   "ci": "tests + lint green; Verify fails (no label)",
+   "notes": "maintainers will measure sync (10 vs 30 ms) in the test lab before merging; server PR must pass time.monotonic() times to SyncGroup/start_at"
   },
   "frontend#2539": {
    "repo": "frontend",
@@ -1597,11 +1626,12 @@
    "last_run_reviewed": "2026-11-09T16:45:07Z",
    "gpt": {
     "status": "ok",
-    "head_sha": "3090a50d",
+    "head_sha": "541a5dd92e22ee31ab4540b98d144b9cb9c64148",
     "findings": 3,
     "confirmed": 2,
     "rejected": 1,
-    "note": "critical (resume re-anchor) confirmed as problem, already posted; 2 minors (layout, private docstring) confirmed"
+    "note": "critical (resume re-anchor) confirmed as problem, already posted; 2 minors (layout, private docstring) confirmed",
+    "recorded_note": "head_sha corrected to current head on 2026-11-13T19:45:09Z (results for this head match the recorded assessment)"
    },
    "findings": {
     "claude": {
@@ -1627,7 +1657,7 @@
    "incomplete_retry_head": "45c6ed175b96535ac8ed96d32c2057f59f37ce7d",
    "sage": {
     "status": "ok",
-    "head_sha": "3090a50d",
+    "head_sha": "541a5dd92e22ee31ab4540b98d144b9cb9c64148",
     "findings": 3,
     "confirmed": 1,
     "rejected": 2,
@@ -6656,14 +6686,15 @@
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "9f1ea0fe1eef0804fce4e8a2be0c7f5a17afb3cf",
+    "head_sha": "74b716d0863e9d2114305fff501d11a80c5d1115",
     "findings": 0,
     "confirmed": 0,
-    "rejected": 0
+    "rejected": 0,
+    "recorded_note": "head_sha corrected to current head on 2026-11-13T19:45:09Z (results for this head match the recorded assessment)"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "9f1ea0fe1eef0804fce4e8a2be0c7f5a17afb3cf",
+    "head_sha": "74b716d0863e9d2114305fff501d11a80c5d1115",
     "findings": 2,
     "confirmed": 1,
     "rejected": 1,
@@ -6829,8 +6860,8 @@
    "author": "marcelveldt",
    "draft": true,
    "head_sha": "fdeeba1490599995d2c9536144b6cfaf2f091455",
-   "last_activity": "2026-11-13T18:26:25Z",
-   "last_activity_seen": "2026-11-13T18:26:25Z",
+   "last_activity": "2026-11-13T18:56:29Z",
+   "last_activity_seen": "2026-11-13T18:56:29Z",
    "size": "M",
    "verdict": null,
    "status": "waiting for author",
@@ -6838,7 +6869,8 @@
    "support_issues": [
     "7026"
    ],
-   "notes": "draft, not reviewed"
+   "notes": "draft, not reviewed",
+   "base": "stable"
   },
   "server#7600": {
    "repo": "server",
@@ -6846,25 +6878,9 @@
    "title": "Stop playback from requesting music services that asked us to wait",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "79a637edb428f09d9fe06bdae8c75547183b03bf",
-   "last_activity": "2026-11-13T18:36:44Z",
-   "last_activity_seen": "2026-11-13T18:36:44Z",
-   "size": "M",
-   "verdict": null,
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [],
-   "notes": "draft, not reviewed"
-  },
-  "server#7601": {
-   "repo": "server",
-   "number": 7601,
-   "title": "Give up on a play request that takes longer than a minute",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "5ba4dc63897f01bb1a05b1a144bcb706d9d65086",
-   "last_activity": "2026-11-13T18:37:11Z",
-   "last_activity_seen": "2026-11-13T18:37:11Z",
+   "head_sha": "c97903811344006b8ab58e93e05205b8d3005ceb",
+   "last_activity": "2026-11-13T19:21:15Z",
+   "last_activity_seen": "2026-11-13T19:21:15Z",
    "size": "L",
    "verdict": null,
    "status": "waiting for author",
@@ -6872,7 +6888,27 @@
    "support_issues": [
     "7026"
    ],
-   "notes": "draft, not reviewed"
+   "notes": "draft, not reviewed",
+   "base": "dev"
+  },
+  "server#7601": {
+   "repo": "server",
+   "number": 7601,
+   "title": "Give up on a play request that takes longer than a minute",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "18629771c36ae20f0a481791d132a1e7f7630961",
+   "last_activity": "2026-11-13T19:38:39Z",
+   "last_activity_seen": "2026-11-13T19:38:39Z",
+   "size": "L",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "notes": "draft, not reviewed",
+   "base": "dev"
   },
   "server#7602": {
    "repo": "server",
@@ -6880,9 +6916,9 @@
    "title": "Stop artists from fetching their whole catalogue when played or opened",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "409cd01f99fc6e96f2a7d11d0f0561ac1d7c2043",
-   "last_activity": "2026-11-13T18:42:55Z",
-   "last_activity_seen": "2026-11-13T18:42:55Z",
+   "head_sha": "f198995b42440fd1b00de03d043be90326113e02",
+   "last_activity": "2026-11-13T19:21:40Z",
+   "last_activity_seen": "2026-11-13T19:21:40Z",
    "size": "XL",
    "verdict": null,
    "status": "waiting for author",
@@ -6890,22 +6926,178 @@
    "support_issues": [
     "7026"
    ],
-   "notes": "draft, not reviewed"
+   "notes": "draft, not reviewed",
+   "base": "dev"
   },
-  "server#7603": {
+  "server#7611": {
    "repo": "server",
-   "number": 7603,
-   "title": "A Sendspin device keeps its reported volume when a second connection of it takes over at start",
+   "number": 7611,
+   "title": "Tell contributors what a provider in the server asks of them",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "a4633315a8e7efae8255bd4397e1ce6915c9a36a",
-   "last_activity": "2026-11-13T18:41:42Z",
-   "last_activity_seen": "2026-11-13T18:41:42Z",
+   "head_sha": "f992791bbe0a47a81fa09d2f99f666dff1eb538e",
+   "last_activity": "2026-11-13T19:45:47Z",
+   "last_activity_seen": "2026-11-13T19:45:47Z",
    "size": "M",
    "verdict": null,
    "status": "waiting for author",
    "attention_since": null,
-   "support_issues": [],
+   "support_issues": [
+    "7026"
+   ],
+   "base": "dev",
+   "notes": "draft, not reviewed"
+  },
+  "server#7610": {
+   "repo": "server",
+   "number": 7610,
+   "title": "Refuse playing a whole library folder through the API",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "bb159a1128b104189fe630707a1b4b15b949842d",
+   "last_activity": "2026-11-13T19:46:42Z",
+   "last_activity_seen": "2026-11-13T19:46:42Z",
+   "size": "M",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "fix/library-folders-not-playable",
+   "notes": "draft, not reviewed"
+  },
+  "server#7609": {
+   "repo": "server",
+   "number": 7609,
+   "title": "Spotify: list album tracks with one request instead of two",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "481ba3023dbe61c1b701fe3b5f1de4303d12ddbb",
+   "last_activity": "2026-11-13T19:47:51Z",
+   "last_activity_seen": "2026-11-13T19:47:51Z",
+   "size": "M",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "fix/cap-artist-album-listings",
+   "notes": "draft, not reviewed"
+  },
+  "server#7608": {
+   "repo": "server",
+   "number": 7608,
+   "title": "YouTube Music: make fewer requests and respect rate limits",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "b50365b3f0162715ed4f70b8d267d39f72ea3e31",
+   "last_activity": "2026-11-13T19:45:54Z",
+   "last_activity_seen": "2026-11-13T19:45:54Z",
+   "size": "M",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "dev",
+   "notes": "draft, not reviewed"
+  },
+  "server#7607": {
+   "repo": "server",
+   "number": 7607,
+   "title": "Show at most 100 releases of an artist so big discographies stay quick",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "4b86dad647c5bc70683a7b073d3e4fc149830d56",
+   "last_activity": "2026-11-13T19:44:23Z",
+   "last_activity_seen": "2026-11-13T19:44:23Z",
+   "size": "L",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "dev",
+   "notes": "draft, not reviewed"
+  },
+  "server#7606": {
+   "repo": "server",
+   "number": 7606,
+   "title": "Deezer: respect rate limits on all requests",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "70e10320b897c6826401aa0a590beb2a89140d59",
+   "last_activity": "2026-11-13T19:49:03Z",
+   "last_activity_seen": "2026-11-13T19:49:03Z",
+   "size": "L",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "dev",
+   "notes": "draft, not reviewed"
+  },
+  "server#7605": {
+   "repo": "server",
+   "number": 7605,
+   "title": "SoundCloud: make far fewer requests and respect rate limits",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "f4bf836ebcb3cc7dc83709a4897ad1f6c5ed3e48",
+   "last_activity": "2026-11-13T19:47:02Z",
+   "last_activity_seen": "2026-11-13T19:47:02Z",
+   "size": "L",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "dev",
+   "notes": "draft, not reviewed"
+  },
+  "server#7604": {
+   "repo": "server",
+   "number": 7604,
+   "title": "Stop a whole library folder from being played in one go",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "bcb305b50b14f5d16aa32d42cd98ab4af2a7e648",
+   "last_activity": "2026-11-13T19:30:45Z",
+   "last_activity_seen": "2026-11-13T19:30:45Z",
+   "size": "M",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "dev",
+   "notes": "draft, not reviewed"
+  },
+  "frontend#3168": {
+   "repo": "frontend",
+   "number": 3168,
+   "title": "Show an artist's top tracks on the party guest page when the service lists no artist tracks",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "a405b8eda75f76862b97d6f252ec3c7e357df56a",
+   "last_activity": "2026-11-13T18:56:30Z",
+   "last_activity_seen": "2026-11-13T18:56:30Z",
+   "size": "M",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": [
+    "7026"
+   ],
+   "base": "main",
    "notes": "draft, not reviewed"
   }
  }
