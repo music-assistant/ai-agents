@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "18629771c36ae20f0a481791d132a1e7f7630961",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/constants.py",
+      "line": 161,
+      "explanation": "The fixed 60-second limit stops large artists, playlists and folders on slow or throttled providers from ever playing, and the PR says these lookups can take minutes. The play now always fails, and retrying hits the same limit, so the real cause (a slow lookup holding the playback lock) is still there.",
+      "principle": "MUST not hardcode a limit a real user can exceed (e.g. a fixed library-size cap); paginate or derive the value instead. Also: MUST fix a problem at its root cause and correct owning location, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    }
+  ]
+}
