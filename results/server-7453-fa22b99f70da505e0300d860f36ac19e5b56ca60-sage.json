@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fa22b99f70da505e0300d860f36ac19e5b56ca60",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 411,
+      "explanation": "Adding `enable_legacy_auth` to the Open Subsonic setup-data migration moves a stored option out of `values` and into `setup_data` on existing installs. That is a data migration, and this PR backports it to stable.",
+      "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 306,
+      "explanation": "The new `streams/info` API command and `/info` probe route (#6370) are new features, as are multi-instance Pocket Casts (#7328) and the Tidal search enrichment (#7585). None of them fixes a bug in stable, yet all three are in this stable backport.",
+      "principle": "Features are not backported to stable; backport-to-stable is reserved for bugfixes that also exist in stable (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/4167#issuecomment-4754729283"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1261,
+      "explanation": "`_stop_departing_leader` catches a broad `except Exception`, and so does the ungroup in `_dissolve_syncgroup` (around line 925). The failure is only logged and the code carries on, which hides real bugs along with the expected unreachable-leader errors. It should catch the specific errors instead, such as PlayerUnavailableError and PlayerCommandFailed.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2258,
+      "explanation": "The lead-out is now a hand-rolled loop that sleeps one second at a time for up to 300 seconds, polling playback position. The resume-on-idle loop now also polls for up to 360 seconds. The player controller's wait helpers or the scheduler would avoid this busy polling.",
+      "principle": "Prefer the built-in scheduler/debouncer and the player controller's wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2758#discussion_r2594785911"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 127,
+      "explanation": "The new comment says the flow stream is paced slightly faster than playback, about 2%. This same PR moves the flow stream to the REALTIME profile, which uses readrate 1.0, so the comment is wrong about the current code.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 160,
+      "explanation": "The new player-config volume storage also reads the old cache format, and that legacy handling sits inside the provider's setup path. It also changes where stored state lives in a stable backport, and the stored mute state is no longer restored.",
+      "principle": "Prefer a one-off step in the existing migrations module over a separate migration module or legacy-format handling inside the new code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6377#discussion_r4187349427"
+    }
+  ]
+}
