@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "648aec6711fb8e0df555492a0ddb357f32914c98",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": 244,
+      "explanation": "The `pauseFor` branch is unreachable because `can_skip_ahead` always returns True, as its own comment says. It is kept only \"for LMS parity\". The commented-out SB1/SliMP3 constants in const.py and the always-True `can_skip_ahead`/`can_pause_for` stubs are the same kind of code: they mirror LMS hardware without adding any behaviour.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware — implement the protocol in its clean base form and support only the reference client (e.g. squeezelite).",
+      "citation_url": "https://github.com/music-assistant/support/issues/1490#issuecomment-2011834530"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/const.py",
+      "line": 26,
+      "explanation": "Commented-out constants (with `noqa: ERA001`) are kept \"until that path is implemented\". Together with the unreachable pause branch, this is dead code. It should be removed rather than kept in the library.",
+      "principle": "Prior project decision: dead code that can never run should be removed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3401#discussion_r2964128512"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/client.py",
+      "line": 140,
+      "explanation": "`start_delay`, `play_delay`, `maintain_sync` and `packet_latency` are new public tuning knobs. Nothing in the PR sets them; they keep the LMS defaults, and `start_delay`/`play_delay` stay at 0. `song_elapsed_seconds` is also new public API that nothing calls. All of this adds surface area for possible future use rather than a current need.",
+      "principle": "Prefer not introducing an abstraction for logic with no real consumer; avoid speculative flexibility, and prefer sane defaults over configuration options.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/models.py",
+      "line": 75,
+      "explanation": "Device-class deadbands are tuned for Transporter, Receiver, SoftSqueeze, SoftBoom and other legacy LMS player classes. This copies LMS's class hierarchy for end-of-life hardware instead of a clean base implementation aimed at squeezelite.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2633#issuecomment-2708841956"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": null,
+      "explanation": "The description says the code was AI-generated and that the author does not fully understand the sync protocol. The code also contains many long, agent-style explanations. A human contributor must understand and be able to explain every line of the change.",
+      "principle": "Won't support unreviewed AI output: a human who understands the change must be in the loop and able to explain every line in their own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 95,
+      "explanation": "Docstrings such as `resume` and `start` describe LMS internals, field observations and a downstream consumer's volume handling (\"MA owns the volume…\"). They do not tell the caller what the method does. Many block comments also restate porting history.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/client_test.py",
+      "line": 708,
+      "explanation": "This existing test was changed so it passes against the new behaviour: the paused position now comes from the STMp payload (10_350) instead of being held at the extrapolated position (10_400). The PR should state explicitly that this behaviour change for non-grouped players is intended.",
+      "principle": "Prefer the simplest solution that works and keep AI-assisted code simple and human-maintainable; edits to existing tests can hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
