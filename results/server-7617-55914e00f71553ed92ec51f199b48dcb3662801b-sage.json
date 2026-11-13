@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "55914e00f71553ed92ec51f199b48dcb3662801b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/grouping.py",
+      "line": 161,
+      "explanation": "`_join` uses `# noqa: PLR0915` to get around the statement limit. It mixes the protocol leg, the stranded release, the old-protocol hand-over, resume, re-add and the native call in one function, with several `run.read()` refreshes in between. That makes it hard to follow and easy to break. Splitting the hand-over and the stranded-member steps into their own helpers would keep the function within the limit without the noqa.",
+      "principle": "MUST keep function complexity bounded: cyclomatic ≤25, plus arg/branch/return/statement caps. Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/pyproject.toml"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a `## Changes` section that is not in the template, plus a long write-up of the differential testing (seeds, case counts, topologies). It also says behaviour does not change and then describes a deliberate change to how the takeover is aborted.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/grouping.py",
+      "line": 221,
+      "explanation": "`handover` is only set inside the `if leg is not None:` block, so the `leg is not None` check in `if leg is not None and handover is not None and handover.handing_over` is redundant. Checking `handover is not None and handover.handing_over` is enough.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
