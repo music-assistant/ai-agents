@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d76269b3ced0b3b2af721206aab3b5a631f19233",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic/__init__.py",
+      "line": 285,
+      "explanation": "`get_visitor_id()` now goes through the shared throttler. An HTTP 429 or an active cooldown there raises `RetriesExhausted`, not `RequestException`, so it escapes this handler and skips the retryable `SetupFailedError` path that the PR says it adds for a temporarily unavailable YouTube.",
+      "principle": "MUST raise from MA's own typed exception hierarchy (`SetupFailedError`, `ProviderUnavailableError`, …), chaining with `raise ... from err`. Catch the specific transient errors the call can actually raise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic/__init__.py",
+      "line": 500,
+      "explanation": "`get_artist` caches the raw artist under `self.language`, while albums, top tracks and similar artists cache it under \"en\". Any non-English user still fetches each artist twice, so the PR's claim that the page shares one fetch only holds for English.",
+      "principle": "MUST never make redundant per-item API calls against a rate-limited provider API; reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    }
+  ]
+}
