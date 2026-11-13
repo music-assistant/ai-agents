@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-13T22:45:35Z",
+ "last_run_at": "2026-11-13T23:45:11Z",
  "prs": {
   "aioslimproto#558": {
    "repo": "aioslimproto",
@@ -7,8 +7,8 @@
    "title": "Add LMS logic for player synchronisation",
    "author": "Carunga",
    "draft": false,
-   "head_sha": "e7a34280667c165354f41d9c8d2ef5c53f1e61a8",
-   "last_activity": "2026-11-13T22:17:13Z",
+   "head_sha": "3693edec09a956e1c9aae743183fc363f78cd884",
+   "last_activity": "2026-11-13T23:44:53Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -21,38 +21,43 @@
    "support_issues": [
     "6550"
    ],
-   "reviewed_head_sha": "e7a34280667c165354f41d9c8d2ef5c53f1e61a8",
-   "last_activity_seen": "2026-11-13T22:17:13Z",
+   "reviewed_head_sha": "3693edec09a956e1c9aae743183fc363f78cd884",
+   "last_activity_seen": "2026-11-13T23:44:53Z",
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 6,
+     "minor": 9,
      "minors": [
-      "aioslimproto/sync.py:152 check() has no PLAYING-state guard",
-      "aioslimproto/sync.py:181 Unreachable 'if not play_points' (still present)",
+      "aioslimproto/sync.py:191 Unreachable 'if not play_points' (still present)",
       "aioslimproto/const.py:27 Commented-out constants (still present)",
-      "aioslimproto/sync.py:105 Long internal docstrings in start()/resume() (still present)",
-      "tests/sync_test.py:442 Resume-holdoff test passes without the holdoff",
-      "tests/sync_test.py:None Epoch wrap-around reset still untested"
+      "aioslimproto/sync.py:53 Long internal docstrings in start()/resume() (still present)",
+      "aioslimproto/client.py:1143 Private _store_status docstring with :param list",
+      "tests/sync_test.py:540 test_throttles_repeated_checks passes without the CHECK_SYNC_INTERVAL throttle",
+      "tests/sync_test.py:495 test_ignores_deviation_below_min_adjust doesn't exercise the per-player min_sync_adjust gate (no 30 ms test)",
+      "tests/sync_test.py Epoch reset on jiffies wrap/jump (client.py:314) still untested",
+      "tests/sync_test.py maintain_sync=False filter (sync.py:154) untested",
+      "tests/sync_test.py:426 Resume-holdoff test doesn't pin where the holdoff starts (earlier 'passes without holdoff' minor resolved)"
      ]
     }
    },
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
+   "last_run_reviewed": "2026-11-13T23:45:11Z",
    "merge_conflict": false,
    "gpt": {
     "status": "ok",
-    "head_sha": "e7a34280667c165354f41d9c8d2ef5c53f1e61a8",
+    "head_sha": "3693edec09a956e1c9aae743183fc363f78cd884",
     "findings": 2,
-    "confirmed": 2,
-    "rejected": 0
+    "confirmed": 1,
+    "rejected": 1,
+    "note": "critical rejected: resume() skips a negative pause delta while subtracting play_delay; this is LMS _Resume's own formula and only matters for a player with a configured play_delay and a negative delta. minor confirmed: resume docstring explains internals"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "e7a34280667c165354f41d9c8d2ef5c53f1e61a8",
-    "findings": 6,
+    "head_sha": "3693edec09a956e1c9aae743183fc363f78cd884",
+    "findings": 8,
     "confirmed": 3,
-    "rejected": 3
+    "rejected": 5,
+    "note": "confirmed minors: commented-out constants (const.py:27), public members with no consumer (tics_per_sec, can_skip_ahead/can_pause_for always True, song_elapsed_seconds test-only), docstrings about LMS/MA internals. rejected: LMS-quirk-for-quirk policy (maintainer question, marcelveldt drives this port), unreachable pause_for (already raised by MarvinSchenkel), start() no-op for one client (callers group >=2; minor at most), changed STMp test (intentional: STMp now stores the player's own position, verified), AI-policy note (a maintainer now owns the fixups)"
    },
    "behind": 0,
    "skipped_files": [],
@@ -111,15 +116,16 @@
     "link": "https://github.com/music-assistant/aioslimproto/pull/558"
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/aioslimproto/pull/558#pullrequestreview-5897418770",
-    "head": "5b05b968788ee7970883d34292a9056805e0a330",
-    "by": "responder (thread reply on this head; triage review skipped by the workflow as already posted)",
-    "follow_up": null
+    "url": "https://github.com/music-assistant/aioslimproto/pull/558#pullrequestreview-5899736807",
+    "head": "3693edec09a956e1c9aae743183fc363f78cd884",
+    "event": "COMMENT",
+    "at": "2026-11-13T23:55Z"
    },
    "ci": "lint, tests, Verify green; label bugfix",
    "notes": "Marvin 4 threads await confirmation; marcelveldt wants lab sync measurements",
    "base": "main",
-   "schema": {}
+   "schema": {},
+   "summary": "New head 3693ede (4 commits by marcelveldt): heartbeats during a pause keep the paused position, the sync check runs only while all players are PLAYING or BUFFERING, so a player rebuffering after an STMo underrun is still corrected (fixes the problem posted on 648aec6). No new criticals/problems. Still waits on MarvinSchenkel's four threads and the team's lab measurements (marcelveldt's results support 10 ms for squeezelite)."
   },
   "frontend#2539": {
    "repo": "frontend",
@@ -5638,10 +5644,10 @@
    "title": "Manage players whose provider is not running, and remove all unavailable players at once",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "26a8e46a4e3ea698e25adf21dc1fee0fc9e9c683",
-   "last_activity": "2026-11-13T19:52:14Z",
-   "last_activity_seen": "2026-11-13T19:52:14Z",
-   "size": "L",
+   "head_sha": "7fcf61ad3d131d5b0aa1f3b5506beb3d7be9bd66",
+   "last_activity": "2026-11-13T23:00:17Z",
+   "last_activity_seen": "2026-11-13T23:00:17Z",
+   "size": "XL",
    "verdict": "not ready yet",
    "status": "waiting for author",
    "attention_since": null,
@@ -5659,7 +5665,8 @@
     "posted": "https://github.com/music-assistant/frontend/pull/3161#pullrequestreview-5867485125",
     "summary": "3 problems posted, no criticals; GPT and OHF-Sage ok; spec check not done"
    },
-   "note": "draft, new; reviewed by the responder on request; do not merge before server#7528 lands; new head 779f185 at 11:13Z (draft, not reviewed)"
+   "note": "draft, new; reviewed by the responder on request; do not merge before server#7528 lands; new head 779f185 at 11:13Z (draft, not reviewed)",
+   "base": "main"
   },
   "server#7548": {
    "repo": "server",
@@ -6243,12 +6250,12 @@
   "server#7571": {
    "repo": "server",
    "number": 7571,
-   "title": "Ensure Radio 4's ID is consistent in BBC Sounds provider",
+   "title": "Update BBC Sounds provider to library v3.0.1",
    "author": "kieranhogg",
    "draft": true,
-   "head_sha": "0fe8175192a6740ce9d6e0d303e5a10e64fa020e",
+   "head_sha": "ae6e71155a9fd5e2bd11c7b3ede79a582463f74e",
    "reviewed_head_sha": "0fe8175192a6740ce9d6e0d303e5a10e64fa020e",
-   "size": "L",
+   "size": "XL",
    "verdict": "not ready yet",
    "status": "waiting for author",
    "attention_since": null,
@@ -6297,8 +6304,8 @@
     "open_points": [],
     "addressed_count": 0
    },
-   "last_activity": "2026-11-13T08:06:15Z",
-   "last_activity_seen": "2026-11-13T08:06:15Z",
+   "last_activity": "2026-11-13T21:16:22Z",
+   "last_activity_seen": "2026-11-13T21:16:22Z",
    "last_run_reviewed": "2026-11-13T06:45:31Z",
    "summary": "auntie-sounds 2.x -> 3.0.1 (requirements change, so no auto-approval). Radio 4 ID mapping verified against the library: stored IDs still resolve. 1 critical (catch-up/schedule folders empty: routing never reaches _browse_stations) + 4 problems (nested playlists empty, RadioClip episodes rejected, segments not returned on cache miss, no tests) posted.",
    "posted_review": {
@@ -6313,7 +6320,8 @@
     "time": "2026-11-13T07:26:32Z",
     "summary": "author comment addressed to a maintainer; nothing posted"
    },
-   "note_0845": "author confirmed at 08:06Z he will roll the fixes in"
+   "note_0845": "author confirmed at 08:06Z he will roll the fixes in",
+   "base": "dev"
   },
   "frontend#3166": {
    "repo": "frontend",
@@ -6377,90 +6385,6 @@
    "last_run_reviewed": "2026-11-13T07:45:18Z",
    "backlog_links": [],
    "skipped_files": []
-  },
-  "server#7584": {
-   "repo": "server",
-   "number": 7584,
-   "title": "Bound ffprobe/ffmpeg tag probes with a timeout",
-   "author": "OzGav",
-   "base": "dev",
-   "head_sha": "4dbbf560f413b4ac21ea2388b46b90dde811ab49",
-   "reviewed_head_sha": "4dbbf560f413b4ac21ea2388b46b90dde811ab49",
-   "last_activity": "2026-11-13T22:44:18Z",
-   "last_activity_seen": "2026-11-13T22:44:18Z",
-   "size": "L",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "backport": false,
-   "backport_note": "bugfix, but it does not cherry-pick cleanly onto stable (tags.py and test_tags.py conflict)",
-   "behind": true,
-   "behind_by": 15,
-   "support_issues": [
-    "7047"
-   ],
-   "reporter_reply": {
-    "at": "2026-11-13T07:11:44Z",
-    "summary": "reporter thanked and says they added an ffprobe check to their import script"
-   },
-   "schema": {},
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2,
-     "minors": [
-      "music_assistant/helpers/tags.py:829 -rw_timeout argument block duplicated",
-      "music_assistant/helpers/tags.py:818 Cancellation can turn into InvalidDataError"
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "4dbbf560f413b4ac21ea2388b46b90dde811ab49",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "4dbbf560f413b4ac21ea2388b46b90dde811ab49",
-    "findings": 2,
-    "confirmed": 1,
-    "rejected": 1
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_open_point": false,
-    "team_changes_requested": false,
-    "team_approved_head": false,
-    "team_approved_older": false
-   },
-   "blast_radius": "parse_tags/get_file_duration timeouts surface as InvalidDataError (tags.py:861-864, :917-919), the exception every caller already handles for broken files/URLs",
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7584#pullrequestreview-5887768422",
-    "head": "115253d54d5b46ba562fb599cb646f09d8babff1",
-    "event": "COMMENT",
-    "at": "2026-11-13T07:58Z"
-   },
-   "auto_approval_note": "not eligible: changes shared code (music_assistant/helpers/tags.py)",
-   "summary": "Adds 60 s timeout to the ffprobe tag probe and 600 s to the full ffmpeg duration decode; timeouts raise InvalidDataError. Fixes stuck radio sync from support#7047.",
-   "draft": false,
-   "attention_since": "2026-11-13T07:11:44Z",
-   "auto_approved_at": null,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "waiting_for_copilot": false,
-   "review_incomplete": false,
-   "merge_conflict": false,
-   "hardware_test": {
-    "status": "not needed",
-    "link": null
-   },
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
-   "backlog_links": [],
-   "skipped_files": [],
-   "notes": "Bot-MArley already reviewed this head; backport-to-stable label but patch does not apply to stable"
   },
   "server#7586": {
    "repo": "server",
@@ -6658,14 +6582,14 @@
    "author": "rahlquist",
    "author_association": "FIRST_TIME_CONTRIBUTOR",
    "draft": false,
-   "head_sha": "4f72e73cce448121765679595f54aec5872d60dc",
-   "reviewed_head_sha": "4f72e73cce448121765679595f54aec5872d60dc",
-   "last_activity": "2026-11-13T17:30:09Z",
-   "last_activity_seen": "2026-11-13T17:30:09Z",
+   "head_sha": "eda773fd3d196562cbf99b89765e008dbe93723d",
+   "reviewed_head_sha": "eda773fd3d196562cbf99b89765e008dbe93723d",
+   "last_activity": "2026-11-13T23:44:28Z",
+   "last_activity_seen": "2026-11-13T23:44:28Z",
    "size": "L",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-13T23:45:11Z",
    "backport": false,
    "auto_approved_at": null,
    "merge_conflict": false,
@@ -6675,32 +6599,40 @@
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 4,
-     "minor": 6
+     "problem": 0,
+     "minor": 7,
+     "minors": [
+      "music_assistant/providers/hermes_agent_radio/manifest.json:6 description advertises song requests and a weekly chart",
+      "music_assistant/providers/hermes_agent_radio/__init__.py:70 class docstring claims song library/chart browse",
+      "music_assistant/providers/hermes_agent_radio/__init__.py:74 redundant is_streaming_provider with a wrong docstring",
+      "music_assistant/providers/hermes_agent_radio/__init__.py:132 bit_rate=320 hardcoded",
+      "music_assistant/providers/hermes_agent_radio/__init__.py:122 no STREAMDETAILS_INBAND_TITLE_HANDOFF_KEY (unproven double writer if mounts send ICY)",
+      "music_assistant/providers/hermes_agent_radio/__init__.py:63 no supported_media_types override",
+      "PR description still describes removed e2e tests and 'Up next' line"
+     ]
     }
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "4f72e73cce448121765679595f54aec5872d60dc",
+    "head_sha": "eda773fd3d196562cbf99b89765e008dbe93723d",
     "findings": 3,
-    "confirmed": 2,
-    "rejected": 1,
-    "note": "supported_media_types 'critical' downgraded to minor (radiobrowser/sverigesradio omit it too, only affects matching/versions); per-station now-playing fetch and same now-playing on every genre station confirmed, folded into problem 1"
+    "confirmed": 1,
+    "rejected": 2,
+    "note": "supported_media_types kept as minor (radiobrowser/sverigesradio omit it too); 'bypasses throttling' rejected (1 GET/min per playing queue on the station's own feed, no catalogue walk); obvious comments confirmed minor"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "4f72e73cce448121765679595f54aec5872d60dc",
-    "findings": 10,
-    "confirmed": 8,
-    "rejected": 2,
-    "note": "rejected: PR-description length (not code); 'is a dedicated provider needed' left to maintainers as a question"
+    "head_sha": "eda773fd3d196562cbf99b89765e008dbe93723d",
+    "findings": 5,
+    "confirmed": 4,
+    "rejected": 1,
+    "note": "confirmed as minors: hardcoded 320 kbps, is_streaming_provider override/docstring wrong, class docstring and manifest description claim song requests/chart, stale PR description. rejected: none beyond downgrades"
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7596#pullrequestreview-5896371169",
-    "head": "4f72e73cce448121765679595f54aec5872d60dc",
+    "url": "https://github.com/music-assistant/server/pull/7596#pullrequestreview-5899747969",
+    "head": "eda773fd3d196562cbf99b89765e008dbe93723d",
     "event": "COMMENT",
-    "at": "2026-11-13T18:51Z",
-    "inline": 3
+    "at": "2026-11-13T23:58Z"
    },
    "hardware_test": "not needed",
    "schema": {},
@@ -6710,221 +6642,9 @@
     "open_points": [],
     "team_open_point": false
    },
-   "last_run_reviewed": "2026-11-13T18:45:05Z",
-   "notes": "new provider by a first-time contributor: a maintainer must sign off on the usage policy; question whether a dedicated provider is wanted for one site's six static mounts"
-  },
-  "server#7597": {
-   "repo": "server",
-   "number": 7597,
-   "title": "Bump peter-evans/create-pull-request from 8.1.2 to 8.1.3",
-   "author": "dependabot[bot]",
-   "draft": false,
-   "head_sha": "85c00d03f30c70c40a97a76dc997d5f133ff981a",
-   "reviewed_head_sha": "85c00d03f30c70c40a97a76dc997d5f133ff981a",
-   "last_activity": "2026-11-13T17:52:49Z",
-   "last_activity_seen": "2026-11-13T17:52:49Z",
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T17:52:49Z",
-   "backport": false,
-   "auto_approved_at": null,
-   "merge_conflict": false,
-   "behind": 0,
-   "review_incomplete": false,
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "85c00d03f30c70c40a97a76dc997d5f133ff981a",
-    "findings": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "85c00d03f30c70c40a97a76dc997d5f133ff981a",
-    "findings": 0
-   },
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7597#pullrequestreview-5896371335",
-    "head": "85c00d03f30c70c40a97a76dc997d5f133ff981a",
-    "event": "COMMENT",
-    "at": "2026-11-13T18:51Z"
-   },
-   "hardware_test": "not needed",
-   "schema": {},
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "team_open_point": false
-   },
-   "last_run_reviewed": "2026-11-13T18:45:05Z",
-   "notes": "workflow file (.github/) change: outside server auto-approval scope; SHA-pinned patch bump, CI green"
-  },
-  "server#7598": {
-   "repo": "server",
-   "number": 7598,
-   "title": "Document that one action never fans out over a music service's catalogue",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "bf29a6a6fe6ee2d8aa6e75ae6d24154ce3c88481",
-   "last_activity": "2026-11-13T22:02:16Z",
-   "last_activity_seen": "2026-11-13T22:02:16Z",
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T22:54:10Z",
-   "support_issues": [
-    "7026"
-   ],
-   "notes": "approved at marcelveldt request; earlier problem fixed; critical-gate drafted it at 21:56 from our own [PROBLEM] comment text containing \"[CRITICAL]\": resolve thread r4569066058",
-   "reviewed_head_sha": "bf29a6a6fe6ee2d8aa6e75ae6d24154ce3c88481",
-   "backport": false,
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "behind": 2,
-   "waiting_for_copilot": false,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
-   "hardware_test": {
-    "status": "not needed",
-    "link": null
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2,
-     "minors": [
-      "AGENTS.md:23 'a service listing' is undefined (playlists?)",
-      "DEVELOPMENT.md:160 Provider-author guidance omits the listing cap"
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "bf29a6a6fe6ee2d8aa6e75ae6d24154ce3c88481",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "bf29a6a6fe6ee2d8aa6e75ae6d24154ce3c88481",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7598#pullrequestreview-5899200630",
-    "head": "bf29a6a6fe6ee2d8aa6e75ae6d24154ce3c88481",
-    "event": "APPROVE",
-    "at": "2026-11-13T22:54:10Z"
-   },
-   "auto_approved_at": "2026-11-13T22:54:10Z",
-   "schema": {},
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_open_point": false,
-    "team_changes_requested": false,
-    "team_approved_head": false,
-    "team_approved_older": false
-   },
-   "base": "dev",
-   "approve_request": {
-    "by": "marcelveldt",
-    "head_sha": "bf29a6a6fe6ee2d8aa6e75ae6d24154ce3c88481",
-    "honoured": true
-   }
-  },
-  "server#7600": {
-   "repo": "server",
-   "number": 7600,
-   "title": "Stop playback from requesting music services that asked us to wait",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "7eb76a270cdf6483915afced62d846e7109fcb03",
-   "last_activity": "2026-11-13T22:02:13Z",
-   "last_activity_seen": "2026-11-13T22:02:13Z",
-   "size": "L",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T22:54:10Z",
-   "support_issues": [
-    "7026"
-   ],
-   "notes": "approved at marcelveldt request; earlier problem fixed",
-   "base": "dev",
-   "reviewed_head_sha": "7eb76a270cdf6483915afced62d846e7109fcb03",
-   "backport": false,
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "behind": 2,
-   "waiting_for_copilot": false,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
-   "hardware_test": {
-    "status": "not needed",
-    "link": null
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 3,
-     "minors": [
-      "music_assistant/controllers/streams/audio.py:2644 Flow stream ends on a back-off error from load_next_queue_item",
-      "tests/controllers/streams/test_streamdetails_unavailable_mapping.py:126 Test docstring still mentions 'temporarily unavailable'",
-      "pr.md:None Types-of-changes box: Bugfix fits better than Maintenance"
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "7eb76a270cdf6483915afced62d846e7109fcb03",
-    "findings": 1,
-    "confirmed": 0,
-    "rejected": 1
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "7eb76a270cdf6483915afced62d846e7109fcb03",
-    "findings": 2,
-    "confirmed": 1,
-    "rejected": 1
-   },
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7600#pullrequestreview-5899201425",
-    "head": "7eb76a270cdf6483915afced62d846e7109fcb03",
-    "event": "APPROVE",
-    "at": "2026-11-13T22:54:10Z"
-   },
-   "auto_approved_at": "2026-11-13T22:54:10Z",
-   "schema": {},
-   "human_reviews": {
-    "reviewers": [
-     "marcelveldt (author; replied to bot thread on throttle_retry.py, review comment on c979038)"
-    ],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_open_point": false,
-    "team_changes_requested": false,
-    "team_approved_head": false,
-    "team_approved_older": false
-   },
-   "approve_request": {
-    "by": "marcelveldt",
-    "head_sha": "7eb76a270cdf6483915afced62d846e7109fcb03",
-    "honoured": true
-   }
+   "last_run_reviewed": "2026-11-13T23:45:11Z",
+   "notes": "new provider by a first-time contributor (no auto-approval: new manifest): a maintainer must decide whether to add a provider for this AI-produced community station (six static mounts) and sign off on the usage policy",
+   "summary": "New head eda773f fixes all 4 posted problems: _parse_radio has no I/O, live metadata via a per-mount now-playing callback every 60 s (1 GET per playing queue per minute, no fan-out), mocked tests under tests/providers, docs link to music-assistant.io. Minors only (stale manifest/class docstring claims, no inband-title handoff key, stale PR description). Looks-good review posted; needs a maintainer decision."
   },
   "server#7611": {
    "repo": "server",
@@ -6944,402 +6664,6 @@
    ],
    "base": "dev",
    "notes": "draft, not reviewed"
-  },
-  "server#7609": {
-   "repo": "server",
-   "number": 7609,
-   "title": "Spotify: list album tracks with one request instead of two",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "36301d1795e5957057161146348d63c29ceef224",
-   "last_activity": "2026-11-13T22:31:38Z",
-   "last_activity_seen": "2026-11-13T22:31:38Z",
-   "size": "M",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T22:54:10Z",
-   "support_issues": [
-    "7026"
-   ],
-   "base": "dev",
-   "notes": "approved at marcelveldt request; out of draft",
-   "reviewed_head_sha": "36301d1795e5957057161146348d63c29ceef224",
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
-   "merge_conflict": false,
-   "review_incomplete": false,
-   "waiting_for_copilot": false,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "backport": false,
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 1,
-     "minors": [
-      "music_assistant/providers/spotify/provider.py:1809 Forced refresh of long audiobooks now costs one request per 50 chapters"
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "36301d1795e5957057161146348d63c29ceef224",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "36301d1795e5957057161146348d63c29ceef224",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_open_point": false,
-    "team_changes_requested": false,
-    "team_approved_head": false,
-    "team_approved_older": false
-   },
-   "hardware_test": {
-    "status": "not needed",
-    "link": null
-   },
-   "schema": {},
-   "skipped_files": [],
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7609#pullrequestreview-5899200448",
-    "head": "36301d1795e5957057161146348d63c29ceef224",
-    "event": "APPROVE",
-    "at": "2026-11-13T22:54:10Z"
-   },
-   "auto_approved_at": "2026-11-13T22:54:10Z",
-   "approve_request": {
-    "by": "marcelveldt",
-    "head_sha": "36301d1795e5957057161146348d63c29ceef224",
-    "honoured": true
-   }
-  },
-  "server#7608": {
-   "repo": "server",
-   "number": 7608,
-   "title": "YouTube Music: make fewer requests and respect rate limits",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "d76269b3ced0b3b2af721206aab3b5a631f19233",
-   "last_activity": "2026-11-13T22:31:35Z",
-   "last_activity_seen": "2026-11-13T22:31:35Z",
-   "size": "M",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T22:54:10Z",
-   "support_issues": [
-    "7026"
-   ],
-   "base": "dev",
-   "notes": "approved at marcelveldt request; out of draft",
-   "reviewed_head_sha": "d76269b3ced0b3b2af721206aab3b5a631f19233",
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
-   "merge_conflict": false,
-   "review_incomplete": false,
-   "waiting_for_copilot": false,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "backport": false,
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 1,
-     "minors": [
-      "music_assistant/providers/ytmusic/__init__.py:1711 Private-method docstrings with param lists"
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "d76269b3ced0b3b2af721206aab3b5a631f19233",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "d76269b3ced0b3b2af721206aab3b5a631f19233",
-    "findings": 2,
-    "confirmed": 0,
-    "rejected": 2
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_open_point": false,
-    "team_changes_requested": false,
-    "team_approved_head": false,
-    "team_approved_older": false
-   },
-   "hardware_test": {
-    "status": "not needed",
-    "link": null
-   },
-   "schema": {},
-   "skipped_files": [],
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7608#pullrequestreview-5899201092",
-    "head": "d76269b3ced0b3b2af721206aab3b5a631f19233",
-    "event": "APPROVE",
-    "at": "2026-11-13T22:54:10Z"
-   },
-   "auto_approved_at": "2026-11-13T22:54:10Z",
-   "approve_request": {
-    "by": "marcelveldt",
-    "head_sha": "d76269b3ced0b3b2af721206aab3b5a631f19233",
-    "honoured": true
-   }
-  },
-  "frontend#3168": {
-   "repo": "frontend",
-   "number": 3168,
-   "title": "Show an artist's top tracks on the party guest page when the service lists no artist tracks",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "a405b8eda75f76862b97d6f252ec3c7e357df56a",
-   "last_activity": "2026-11-13T18:56:30Z",
-   "last_activity_seen": "2026-11-13T18:56:30Z",
-   "size": "M",
-   "verdict": null,
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": [
-    "7026"
-   ],
-   "base": "main",
-   "notes": "draft, not reviewed"
-  },
-  "server#7616": {
-   "repo": "server",
-   "number": 7616,
-   "title": "Install the requirements of community providers next to the server, never over it",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "df039b14a579ee1e786bce7a35732d321b254edd",
-   "last_activity": "2026-11-13T22:02:10Z",
-   "last_activity_seen": "2026-11-13T22:02:10Z",
-   "size": "L",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T22:54:10Z",
-   "backport": false,
-   "auto_approved_at": "2026-11-13T22:54:10Z",
-   "support_issues": [],
-   "notes": "approved at marcelveldt request; earlier problem fixed",
-   "reviewed_head_sha": "df039b14a579ee1e786bce7a35732d321b254edd",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "behind": 2,
-   "waiting_for_copilot": false,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
-   "hardware_test": {
-    "status": "not needed",
-    "link": null
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 4,
-     "minors": [
-      "music_assistant/controllers/community_catalog/dependencies.py:44 \\s* in the plain-requirement regex accepts newlines",
-      "music_assistant/controllers/community_catalog/dependencies.py:245 --no-cache refetches on every resolve/diagnosis",
-      "music_assistant/controllers/community_catalog/dependencies.py:183 Private method docstrings with :param: lists",
-      "tests/controllers/community_catalog/test_dependencies.py:121 Removing the last community provider is untested"
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "df039b14a579ee1e786bce7a35732d321b254edd",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "df039b14a579ee1e786bce7a35732d321b254edd",
-    "findings": 3,
-    "confirmed": 1,
-    "rejected": 2
-   },
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7616#pullrequestreview-5899201023",
-    "head": "df039b14a579ee1e786bce7a35732d321b254edd",
-    "event": "APPROVE",
-    "at": "2026-11-13T22:54:10Z"
-   },
-   "backlog_links": [
-    "437"
-   ],
-   "spec_result": {
-    "issues": [
-     437
-    ],
-    "rows": [
-     {
-      "req": "Dependencies resolved together under the data directory with the server's pins as constraints",
-      "status": "met",
-      "evidence": "resolve() compiles the union of all providers' requirements in one uv run with server.txt (installed server distributions as exact pins) as --constraint (dependencies.py:112-135, 183-197). Folder is <cache>/community_deps; the default cache dir is <data>/.cache (__main__.py:52) unless XDG_CACHE_HOME is set."
-     },
-     {
-      "req": "The two settings with own-risk text",
-      "status": "not applicable",
-      "evidence": "later PR"
-     },
-     {
-      "req": "Index fetch, kept copy, choice of file by server version",
-      "status": "not applicable",
-      "evidence": "later PR"
-     },
-     {
-      "req": "Download, content hash, atomic swap, rollback",
-      "status": "not applicable",
-      "evidence": "later PR (lock itself is written atomically after a successful install, dependencies.py:174)"
-     },
-     {
-      "req": "Second location for providers / tier community / builtin forced off",
-      "status": "not applicable",
-      "evidence": "later PR"
-     },
-     {
-      "req": "Blocked, unlisted and failed versions",
-      "status": "not applicable",
-      "evidence": "later PR"
-     },
-     {
-      "req": "Settings entry without provider shown as unavailable, removable",
-      "status": "not applicable",
-      "evidence": "later PR"
-     },
-     {
-      "req": "Provider texts merged at load",
-      "status": "not applicable",
-      "evidence": "later PR"
-     },
-     {
-      "req": "Local folder in development mode only",
-      "status": "not applicable",
-      "evidence": "later PR"
-     },
-     {
-      "req": "Admin commands to list, install, update and remove",
-      "status": "not applicable",
-      "evidence": "later PR"
-     }
-    ],
-    "beyond_spec": "Within spec. Extras beyond the issue text: plain-requirement validation (no URLs/uv options), culprit naming on clashes, touches_imported() to decide on a restart, and reinstall on interpreter/platform change. All serve the dependency checkbox."
-   },
-   "spec_checked_at": "2026-11-13T22:45:35Z",
-   "schema": {},
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_open_point": false,
-    "team_changes_requested": false,
-    "team_approved_head": false,
-    "team_approved_older": false
-   },
-   "base": "dev",
-   "approve_request": {
-    "by": "marcelveldt",
-    "head_sha": "df039b14a579ee1e786bce7a35732d321b254edd",
-    "honoured": true
-   }
-  },
-  "frontend#3169": {
-   "repo": "frontend",
-   "number": 3169,
-   "title": "Make first-time setup clearer",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "8e29a1c71301ae24ce10ffa5b905aade8d61dbff",
-   "last_activity": "2026-11-13T22:40:48Z",
-   "last_activity_seen": "2026-11-13T22:40:48Z",
-   "size": null,
-   "verdict": null,
-   "status": "waiting for author",
-   "attention_since": null,
-   "backport": false,
-   "auto_approved_at": null,
-   "support_issues": [],
-   "notes": "draft, not reviewed"
-  },
-  "server#7612": {
-   "repo": "server",
-   "number": 7612,
-   "title": "Skip post load work for a provider unloaded while registering",
-   "author": "jozefKruszynski",
-   "draft": false,
-   "head_sha": "7770dae4723a9f6374ef0dc68a567710a5e6da05",
-   "reviewed_head_sha": "7770dae4723a9f6374ef0dc68a567710a5e6da05",
-   "last_activity": "2026-11-13T19:58:44Z",
-   "last_activity_seen": "2026-11-13T20:49:54Z",
-   "size": "S",
-   "backport": false,
-   "auto_approved_at": null,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "waiting_for_copilot": false,
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "last_run_reviewed": "2026-11-13T21:45:08Z",
-   "support_issues": [],
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-13T20:49:30Z",
-   "behind": 1,
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "7770dae4723a9f6374ef0dc68a567710a5e6da05",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0,
-    "note": ""
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "7770dae4723a9f6374ef0dc68a567710a5e6da05",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0,
-    "note": ""
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed": 0,
-    "team_open_point": false
-   },
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "schema": {},
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7612#pullrequestreview-5897874704",
-    "head": "7770dae4723a9f6374ef0dc68a567710a5e6da05",
-    "follow_up": null
-   },
-   "notes": "core mass.py change (outside providers), so no auto-approval; a maintainer merges. Unproven: a dependent could start loading while a separate-task unload is mid-way (not shown to happen)."
   },
   "frontend#3170": {
    "repo": "frontend",
@@ -7432,78 +6756,6 @@
    "status": "waiting for author",
    "attention_since": null,
    "note": "draft, recorded not reviewed"
-  },
-  "server#7621": {
-   "repo": "server",
-   "number": 7621,
-   "title": "Fix a test-order failure in the built-in favorites playlist tests",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "943fb2bf504ef3bf6856cbed0ac05219cce7621d",
-   "last_activity": "2026-11-13T22:22:48Z",
-   "last_activity_seen": "2026-11-13T22:22:48Z",
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "base": "dev",
-   "reviewed_head_sha": "943fb2bf504ef3bf6856cbed0ac05219cce7621d",
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
-   "merge_conflict": false,
-   "review_incomplete": false,
-   "waiting_for_copilot": false,
-   "copilot_on_head": "n/a (Copilot reviews off)",
-   "backport": false,
-   "notes": "approved at marcelveldt request; maintainer merges",
-   "attention_since": "2026-11-13T22:54:10Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0,
-     "minors": []
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "943fb2bf504ef3bf6856cbed0ac05219cce7621d",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "943fb2bf504ef3bf6856cbed0ac05219cce7621d",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_open_point": false,
-    "team_changes_requested": false,
-    "team_approved_head": false,
-    "team_approved_older": false
-   },
-   "hardware_test": {
-    "status": "not needed",
-    "link": null
-   },
-   "schema": {},
-   "skipped_files": [],
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7621#pullrequestreview-5899200112",
-    "head": "943fb2bf504ef3bf6856cbed0ac05219cce7621d",
-    "event": "APPROVE",
-    "at": "2026-11-13T22:54:10Z"
-   },
-   "auto_approved_at": "2026-11-13T22:54:10Z",
-   "approve_request": {
-    "by": "marcelveldt",
-    "head_sha": "943fb2bf504ef3bf6856cbed0ac05219cce7621d",
-    "honoured": true
-   }
   },
   "server#7622": {
    "repo": "server",
@@ -7714,50 +6966,58 @@
    "title": "[Backport to stable] 2.10.12",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "c4b032b12441f934432a159e50172a9e4331c8e3",
-   "last_activity": "2026-11-13T22:32:31Z",
-   "last_activity_seen": "2026-11-13T22:32:31Z",
+   "head_sha": "9e9c44d8dbd7363eeac5687bda874f874165edcf",
+   "last_activity": "2026-11-13T22:18:11Z",
+   "last_activity_seen": "2026-11-13T22:18:11Z",
    "size": "XL",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "waiting for author",
    "base": "stable",
-   "reviewed_head_sha": "c4b032b12441f934432a159e50172a9e4331c8e3",
-   "last_run_reviewed": "2026-11-13T22:45:35Z",
+   "reviewed_head_sha": "9e9c44d8dbd7363eeac5687bda874f874165edcf",
+   "last_run_reviewed": "2026-11-13T23:45:11Z",
    "merge_conflict": false,
    "review_incomplete": false,
    "waiting_for_copilot": false,
    "copilot_on_head": "n/a (Copilot reviews off)",
    "backport": false,
-   "notes": "QUESTION for maintainer: backport adds a config migration to stable (precedent #6715 kept data migrations off stable) and bumps airplay-cli without AirPlay hardware confirmation; not posted",
-   "attention_since": "2026-11-13T22:45:35Z",
+   "notes": "QUESTION for maintainer (unchanged): backport adds a config migration to stable (precedent #6715 kept data migrations off stable; Sage cites the same) and bumps airplay-cli without AirPlay hardware confirmation; not posted",
+   "attention_since": null,
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
-     "minor": 3,
-     "minors": [
-      "music_assistant/controllers/player_queues/media_resolver.py:143 Name+version dedup now drops distinct same-titled tracks in every artist mode",
-      "music_assistant/controllers/player_queues/media_resolver.py:677 library_album_tracks still makes a provider call per library album",
-      "music_assistant/controllers/player_queues/controller.py:1910 Private-method docstring with a parameter list"
-     ],
+     "problem": 2,
+     "minor": 8,
      "problems": [
-      "music_assistant/controllers/config/migrations.py:2014 Config data migration backported to stable"
+      "music_assistant/controllers/player_queues/queue_loader.py:793 queue_data.userid switched before the play-request deadline and not restored on timeout (posted)",
+      "music_assistant/controllers/config/migrations.py:2014 Config data migration backported to stable (maintainer question, not posted)"
+     ],
+     "minors": [
+      "music_assistant/controllers/player_queues/media_resolver.py:143 Name+version dedup drops distinct same-titled tracks",
+      "music_assistant/controllers/player_queues/media_resolver.py:677 library_album_tracks one provider call per library album",
+      "music_assistant/controllers/player_queues/controller.py:1912 Private-method docstring with a parameter list (also media_resolver.py:664)",
+      "music_assistant/controllers/streams/audio.py:3859 _request_streamdetails still tries other mappings on an instance that just asked us to wait",
+      "music_assistant/controllers/streams/stream_feeder.py:124 prepare-next task logs RateLimited/RetriesExhausted with a traceback",
+      "tests/controllers/streams/test_stream_capacity.py:723 final-pass test passes without the change",
+      "tests/controllers/player_queues/test_rate_limited_load.py:601 next-item test passes without the change",
+      "tests/controllers/streams/test_streamdetails_provider_attempts.py:792 docstring names the wrong error"
      ]
     }
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "c4b032b12441f934432a159e50172a9e4331c8e3",
-    "findings": 2,
+    "head_sha": "9e9c44d8dbd7363eeac5687bda874f874165edcf",
+    "findings": 3,
     "confirmed": 2,
-    "rejected": 0
+    "rejected": 1,
+    "note": "critical (album lookups per saved album) rejected as critical: user's own saved albums, not the default, same as dev; kept as the existing minor. critical userid-on-timeout confirmed as a problem (backport-only; dev fixed). minor private docstring confirmed"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "c4b032b12441f934432a159e50172a9e4331c8e3",
-    "findings": 3,
+    "head_sha": "9e9c44d8dbd7363eeac5687bda874f874165edcf",
+    "findings": 1,
     "confirmed": 1,
-    "rejected": 0
+    "rejected": 0,
+    "note": "data migration on stable: same as the existing maintainer question"
    },
    "human_reviews": {
     "reviewers": [],
@@ -7774,23 +7034,155 @@
     "note": "airplay-cli v0.5.8->v0.5.10 (#7615) not confirmed on AirPlay hardware; team PR, maintainer to decide"
    },
    "schema": {},
-   "skipped_files": []
+   "skipped_files": [],
+   "summary": "New head 9e9c44d (backport of 'Stop playback from requesting music services that asked us to wait'): back-off errors now reach play_index/load_next_queue_item instead of becoming MediaNotFound and skipping to more items; throttler intact. 1 problem posted: play_media sets queue_data.userid before the new one-minute deadline and never restores it on timeout (dev keeps a local playback_userid). Migration/airplay-cli questions remain for the maintainer.",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7620#pullrequestreview-5899737122",
+    "head": "9e9c44d8dbd7363eeac5687bda874f874165edcf",
+    "event": "COMMENT",
+    "at": "2026-11-13T23:55Z",
+    "inline": 1
+   }
   },
-  "server#7619": {
-   "repo": "server",
-   "number": 7619,
-   "title": "Merge dev into the player split branch (8)",
+  "frontend#3174": {
+   "repo": "frontend",
+   "number": 3174,
+   "title": "[Backport to stable] 2.17.297.post3",
+   "author": "musicassistant-bot[bot]",
+   "draft": false,
+   "base": "stable",
+   "head_sha": "aa3bc023b66b5b7641805374190204c53f987702",
+   "reviewed_head_sha": "aa3bc023b66b5b7641805374190204c53f987702",
+   "last_activity": "2026-11-13T23:50:26Z",
+   "last_activity_seen": "2026-11-13T23:50:26Z",
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-13T23:45:11Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "copilot_on_head": "n/a (Copilot reviews off)",
+   "waiting_for_copilot": false,
+   "support_issues": [],
+   "summary": "Bot backport of #3168 (party guest page falls back to the artist's top tracks) for stable 2.17.297.post3; faithful cherry-pick, getArtistTopTracks exists on stable, CI green. Not a dependency bump, so no auto-approval; maintainer merges with Rebase and merge.",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "head_sha": "aa3bc023b66b5b7641805374190204c53f987702",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "aa3bc023b66b5b7641805374190204c53f987702",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/frontend/pull/3174#pullrequestreview-5899702189",
+    "head": "aa3bc023b66b5b7641805374190204c53f987702",
+    "event": "COMMENT",
+    "at": "2026-11-13T23:50Z"
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": "not needed",
+   "last_run_reviewed": "2026-11-13T23:45:11Z"
+  },
+  "frontend#3175": {
+   "repo": "frontend",
+   "number": 3175,
    "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "c784c206b49e2bebdbde78614a015f4bb088dc59",
-   "last_activity": "2026-11-13T22:05:24Z",
-   "last_activity_seen": "2026-11-13T22:05:24Z",
-   "size": null,
    "verdict": null,
    "status": "waiting for author",
    "attention_since": null,
+   "notes": "draft, not reviewed",
+   "title": "Make setup choices easier to understand",
+   "draft": true,
+   "head_sha": "db34fc1bfcae71123d2e2441214c94356ebaac42",
+   "last_activity": "2026-11-13T23:45:36Z",
+   "last_activity_seen": "2026-11-13T23:45:36Z",
+   "size": "M",
+   "base": "main"
+  },
+  "server#7623": {
+   "repo": "server",
+   "number": 7623,
+   "author": "marcelveldt",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "notes": "draft, not reviewed",
+   "title": "A provider registers its protocol with the players controller, which attaches it",
+   "draft": true,
+   "head_sha": "2949e7a818605d8ee4bc6fc2353ebee5e26779ec",
+   "last_activity": "2026-11-13T23:45:52Z",
+   "last_activity_seen": "2026-11-13T23:45:52Z",
+   "size": "XL",
+   "base": "feature/player-split"
+  },
+  "server#7624": {
+   "repo": "server",
+   "number": 7624,
+   "author": "marcelveldt",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "notes": "draft, not reviewed",
+   "title": "A player shows which of its protocols an app from outside Music Assistant plays on",
+   "draft": true,
+   "head_sha": "04d4b8d93a6278c23110452a047064997ba70b75",
+   "last_activity": "2026-11-13T23:47:14Z",
+   "last_activity_seen": "2026-11-13T23:47:14Z",
+   "size": "M",
    "base": "feature/player-split",
-   "notes": "draft, not reviewed"
+   "responder": "responder reviewed on request (04d4b8d): https://github.com/music-assistant/server/pull/7624#pullrequestreview-5899676150"
+  },
+  "server#7625": {
+   "repo": "server",
+   "number": 7625,
+   "author": "marcelveldt",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "notes": "draft, not reviewed",
+   "title": "Merge dev into the player split branch (9)",
+   "draft": true,
+   "head_sha": "3b17f0e9862c3f96777206a96175baa74c23d429",
+   "last_activity": "2026-11-13T23:49:08Z",
+   "last_activity_seen": "2026-11-13T23:49:08Z",
+   "size": "XL",
+   "base": "feature/player-split",
+   "responder": "responder reviewed on request (3b17f0e): https://github.com/music-assistant/server/pull/7625#pullrequestreview-5899691447"
+  },
+  "server#7626": {
+   "repo": "server",
+   "number": 7626,
+   "author": "marcelveldt",
+   "verdict": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "notes": "draft, not reviewed",
+   "title": "Make the queue transfer tests independent of how fast the machine is",
+   "draft": true,
+   "head_sha": "24479e883bc25a923e76cd259cbae61c8394ed15",
+   "last_activity": "2026-11-13T23:46:33Z",
+   "last_activity_seen": "2026-11-13T23:46:33Z",
+   "size": "S",
+   "base": "dev"
   }
  }
 }
