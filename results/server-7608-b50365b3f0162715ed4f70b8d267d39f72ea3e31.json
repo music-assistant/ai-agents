@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b50365b3f0162715ed4f70b8d267d39f72ea3e31",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic/helpers.py",
+      "line": 574,
+      "explanation": "The gate throttles an entire blocking operation, but library and playlist fetches issue many pagination requests inside that operation without acquiring further slots or checking shared cooldowns. Apply throttling at the HTTP request boundary so large syncs cannot continue sending requests while another call has armed a cooldown."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic/helpers.py",
+      "line": 575,
+      "explanation": "Not every HTTP 429 reaches this handler: get_album catches YTMusicError from its playlist fetch and returns the album, swallowing YTMusicServerError too. Translate rate limits before that catch, or explicitly re-raise 429 errors, so these failures trigger the shared cooldown instead of appearing successful."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic/__init__.py",
+      "line": 1706,
+      "explanation": "The new private-method docstrings describe caching internals and include parameter lists, contrary to the review guidelines. Reduce both raw-fetch helper docstrings to one-line descriptions."
+    }
+  ]
+}
