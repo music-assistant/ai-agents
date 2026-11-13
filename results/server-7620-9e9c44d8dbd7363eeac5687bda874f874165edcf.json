@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "9e9c44d8dbd7363eeac5687bda874f874165edcf",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 679,
+      "explanation": "With the default album selection, each get_album_tracks call fetches provider tracklists, so playing an artist still generates requests proportional to its saved albums; batching five at a time limits concurrency, not total service load. Resolve these albums from library tracks instead of performing per-album service lookups."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 793,
+      "explanation": "queue_data.userid is overwritten before this deadline, but a timeout never restores it, so another user's failed play request changes the account preferences and playback attribution of the queue that continues playing. Keep the requesting user provisional until resolution succeeds, or restore the previous userid on failure."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 665,
+      "explanation": "The private _library_album_tracks helper has a multiline docstring with a parameter list, contrary to the project's private-method documentation convention. Reduce it to a single-line description."
+    }
+  ]
+}
