@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "4f72e73cce448121765679595f54aec5872d60dc",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 49,
+      "explanation": "Override supported_media_types to return {MediaType.RADIO}: the inherited implementation derives it from LIBRARY_* features, so this provider currently reports no supported media types. Radio matching and search-based lookups consequently skip it despite its SEARCH implementation."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 89,
+      "explanation": "Each station synchronously fetches optional now-playing metadata, and failed requests are not cached, so a metadata endpoint timeout makes browsing six stations take roughly 60 seconds even when the station list is cached. Fetch enrichment once per listing and reuse the failure fallback, or keep it out of the listing path."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 181,
+      "explanation": "Every genre station receives the same main-broadcast now-playing response because neither the request nor its cache key includes the station ID. Use station-specific metadata where available, or omit the on-air/up-next lines for genre streams rather than displaying another station's programme."
+    }
+  ]
+}
