@@ -28,5 +28,21 @@
    "Min sync adjust for squeezeplay/controller: 30ms vs 10ms in LMS"
   ],
   "time": "2026-10-29T10:29:44Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "409ef9d5ff6b5edb2dfee93cf3519f1f70e66949",
+  "posted": [
+   "https://github.com/music-assistant/aioslimproto/pull/558#pullrequestreview-5896438401"
+  ],
+  "summary": "XL review of head 409ef9d, merged cleanly onto main and not behind. Tests and lint pass; Verify fails only because the PR has no label. GPT and OHF-Sage both came back ok for this head. The earlier threads (resume holdoff, start_at fallback, 32-bit wrap, stopped guard, resume tests) are addressed in code. Verdict: almost ready. Two problems were posted: resume() ignores play_delay (sync.py:121), and Radio/Touch report dev_id 12 (squeezeplay), so they get 30 ms instead of the intended 10 ms (models.py:79). Rejected: GPT rated the play_delay point critical (it's a problem, since play_delay defaults to 0); OHF-Sage's AI-policy point (a maintainer now owns the change) and its 'no LMS quirk-for-quirk' point (maintainers asked for the per-device split); the subagent's 'start() is a no-op for 1 client' point (deliberate and tested). Minor items not posted: commented-out constants in const.py:25-28; long internal docstrings on start()/resume() (sync.py:55-61, 90-107); a dead 'if not play_points' check (sync.py:166); untested epoch wrap reset and seconds/ms reconciliation; the pauseFor branch is unreachable (already raised by Marvin). Note for the server PR: the sync API now runs on time.monotonic() while SlimClient.jiffies still uses time.time(), so any time.time() value passed to start_at or now= silently schedules a far-off start.",
+  "still_open": [
+   "Marvin's 4 threads: the author replied and the code addresses them, but Marvin hasn't confirmed",
+   "Copilot 10 vs 30 ms for squeezeplay types: maintainers to settle with their lab measurements",
+   "the PR needs a label for the Verify check",
+   "the server PR must pass time.monotonic() times to SyncGroup and start_at"
+  ],
+  "time": "2026-11-13T18:57:15Z"
  }
 ]
