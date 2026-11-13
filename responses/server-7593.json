@@ -28,5 +28,20 @@
    "PR is a draft"
   ],
   "time": "2026-11-13T15:08:17Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "798c920f5ec622927591b0d7fb020c0d207cb84c",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7593#pullrequestreview-5893876990"
+  ],
+  "summary": "Reviewed on request (XL, draft, merges cleanly onto feature/player-split; no schema change: API 109, DB 73). New since bbba300: cmd_set_members holds its target plus every added/removed player via get_playback_locks, BUSY-8..11 scenarios, and the transfer pre-check rewritten into plays_on_target (fixes the earlier readability minor). No critical or problem findings; posted COMMENT with no requested changes and one optional note. Deadlock analysis: every nested cmd_set_members caller (hand-over regroup, transfer ungroup, power off, select source, play-media release, announcements, group providers) already holds the locks it names (re-entrant per task); worst case is 120 s then ResourceBusyError. GPT ok: critical REJECTED as a blocker (route_group_change detaches a synced target before any lock, but that is unchanged from base and the transfer ungroups its own target under its locks), kept as a minor about the README sentence 'no player that a command holds gets another owner under it' (README.md ~658), mentioned in the post as optional; GPT minor confirmed (multi-line private docstrings in locks.py ~204). Sage ok: docstring minor confirmed (same point); private _power_on_switched_off_player call rejected (same call exists on base); PR-description-format minor noted, not posted. Tests: existing-test edits are fixture adaptations, none weakened; minors: test_commands.py:23 imports private helpers from test_grouping, :389 reads harness private _timeline, :272 _kitchen naming, no test that a removed member is locked, test_transfer_queue.py:709 doesn't assert the transfer actually waited. Spec check against backlog#412 NOT done: backlog issues not readable from this session. Hardware test not needed. CI: lint ok, pytest running at post time.",
+  "still_open": [
+   "Spec check against music-assistant/backlog#412 not done (backlog issues not readable from responder)",
+   "pytest still running at post time",
+   "PR is a draft"
+  ],
+  "time": "2026-11-13T15:38:22Z"
  }
 ]
