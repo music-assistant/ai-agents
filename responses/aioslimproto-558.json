@@ -55,5 +55,20 @@
   "summary": "marcelveldt disputed the [PROBLEM] on models.py:79 (Radio/Touch dev_id). Verified against SqueezePlay LocalPlayer.lua: setDeviceType() sets DEVICE_ID = 9, so Radio/Touch report controller. Conceded in the thread; finding withdrawn. 10 vs 30 ms split left to measurements per maintainer.",
   "still_open": [],
   "time": "2026-11-13T20:17:11Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "1bca3df91ce57831015bd70ccca43b77ca8e518e",
+  "posted": [
+   "https://github.com/music-assistant/aioslimproto/pull/558#pullrequestreview-5898630327"
+  ],
+  "summary": "XL review of head 1bca3df (3 new maintainer commits since 5b05b96: two-check sync confirmation, 10 ms deadband for SqueezePlay-derived types, STMp stores the player's paused position). Merges cleanly onto main, not behind, CI green. GPT and OHF-Sage both ok for this head. Verdict: almost ready. One problem posted: the two-check confirmation can confirm on the same play point (sync.py:217), so a single noisy reading can still trigger a skip; fix is to keep play_point[0] with the side and confirm only on a newer reading. Rejected: GPT's critical on song_elapsed_seconds extrapolating across the pause after a resume (client.py:384) - real but nothing calls it outside the paused resume path and the next STMt corrects it, so minor at most (STMr could also store status); OHF-Sage's LMS quirk-for-quirk problem (maintainers chose the LMS port and now own it). Minor, not posted: _deviating not cleared on the <2 clients early return (sync.py:151); start() docstring still says first correction ~1s in (now ~2s); long internal docstrings on start/resume/song_elapsed_seconds/play_point; duplicated seconds/ms reconciliation (client.py:354,373); constant-returning capability properties and commented-out constants (const.py:25-28); WiiM 'handled server-side' comment at sync.py:229 may be stale; _stmp_payload duplicates _stmt_payload in tests; no test for a bailing check resetting a pending deviation.",
+  "still_open": [
+   "confirmation reuses the same play point (sync.py:217)",
+   "Marvin's 4 earlier threads: addressed in code, not confirmed by Marvin",
+   "10 vs 30 ms deadband: maintainers to settle with lab measurements"
+  ],
+  "time": "2026-11-13T21:59:21Z"
  }
 ]
