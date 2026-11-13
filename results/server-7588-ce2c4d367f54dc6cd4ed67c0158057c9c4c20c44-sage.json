@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ce2c4d367f54dc6cd4ed67c0158057c9c4c20c44",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/lifecycle.py",
+      "line": 609,
+      "explanation": "Spec backlog#412 says, under \"What stays\", that browser and app players still come and go with their session. This PR keeps a customised browser or app player as a stored player: it is restored at startup and stays listed, unavailable, after its client disconnects. It also rewrites two Sendspin tests that checked these players leave the list when they disconnect, so they now expect the new behaviour.",
+      "principle": "A change must meet its spec. Edited tests that hide a change in behaviour need a justification or need to be reverted (fix at the root, not with a workaround).",
+      "citation_url": "https://github.com/music-assistant/backlog/blob/main/docs/plans/player-split.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ai_radio/queue_dj.py",
+      "line": 260,
+      "explanation": "Every PLAYER_REMOVED now permanently deletes the stored DJ for that queue. This includes a player the user only disabled and a browser that briefly disconnected. The player's saved queue is still kept (`permanent=False`), so after re-enabling or reconnecting the queue returns but its DJ does not. The tests that covered the DJ surviving these cases were deleted.",
+      "principle": "Stored records are live user data: a change must not silently orphan or drop them. Edited or deleted tests that hide a regression must be justified.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/players.py",
+      "line": 197,
+      "explanation": "The comment now says \"filter out unavailable players\". The code does not do that, and the lines right below it say temporarily unavailable players are allowed. The old wording was accurate and was rewritten for no reason.",
+      "principle": "Comments must describe the current behaviour accurately. Do not rewrite existing comments without a good reason.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
