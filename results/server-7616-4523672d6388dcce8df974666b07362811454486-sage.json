@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4523672d6388dcce8df974666b07362811454486",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 34,
+      "explanation": "The PR description says a requirement must be a package name with a version, but the version part of `_PLAIN_REQUIREMENT` is optional and ranges like `>=` are allowed. The tests even resolve bare names such as `newdep`, so a provider can bring unpinned dependencies that move with the package index.",
+      "principle": "MUST pin exact versions for provider-specific dependencies.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 80,
+      "explanation": "The spec asks for the dependencies to be resolved under the data directory, but the folder and its lock are placed in `mass.cache_path`. The cache folder is meant for data that can be thrown away. If it is cleared, installed providers lose their dependencies and the pins the lock is supposed to keep stable.",
+      "principle": "The project keeps persistent data in the data directory and non-persistent data in the cache directory.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2304#discussion_r2262399483"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 236,
+      "explanation": "Every exit code 1 is treated as a resolver conflict, including `python -m uv` failing with exit code 1 because the uv module is missing. That failure then shows up as a `DependencyConflict` that blames the first provider. Check that the output really is a resolution failure before reporting a conflict, or report it as `DependenciesUnavailable` instead.",
+      "principle": "MUST never silently swallow errors or collapse different failures into one misleading signal.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 166,
+      "explanation": "The private methods `_compile`, `_raise_conflict` and `_uv` have docstrings of several lines with `:param:` lists. Private methods should have a one-line docstring.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings stay to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
