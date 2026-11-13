@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5e04e88f65334aa672f358caa52c6e5c8b50b035",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/cbc_listen/provider.py",
+      "line": 360,
+      "explanation": "`_get_program_tracks` keeps its own in-memory cache, the `_playlog_dates` dict, with custom pruning and invalidation logic in the provider. The project's cache (`@use_cache`/`mass.cache`) is meant to handle this, and the extra state makes the now-playing path harder to maintain.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`) with a per-method TTL; providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/cbc_listen/provider.py",
+      "line": 338,
+      "explanation": "`_get_clips` stops after `MAX_PAGES` (10 pages × 500 = 5000 clips) with no warning. Long-running radio shows that publish daily segments can exceed this, and their older episodes would then be dropped without notice. Stop on the API's own end condition, keep only a much higher safety cap, and log a warning when that cap is hit.",
+      "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead. A prior project decision on pagination caps asks for a guard against the real failure mode and a warning if the safety cap is reached.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5502#discussion_r4225839100"
+    }
+  ]
+}
