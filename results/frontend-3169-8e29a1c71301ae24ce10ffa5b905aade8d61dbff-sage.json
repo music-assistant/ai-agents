@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8e29a1c71301ae24ce10ffa5b905aade8d61dbff",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/onboarding.ts",
+      "line": 171,
+      "explanation": "Choosing \"phone_apps\" now removes the music sources, server settings and invite steps from the wizard and the pending list. The project previously chose to defer these steps rather than hide them, so they stay listed until they are done. This PR reverses that without discussion and deletes the tests that guarded it (\"never which steps are available\").",
+      "principle": "Prior project decision: the phone-apps answer defers the music sources rather than hiding them, so they stay listed and counted until added. A change to a deliberate earlier design needs discussion first.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2733#discussion_r3997229227"
+    },
+    {
+      "severity": "problem",
+      "file": "src/helpers/onboarding.ts",
+      "line": 185,
+      "explanation": "On the phone-apps path the plugins step becomes essential, and only the hardcoded spotify_connect and airplay_receiver domains can mark it done. A household that uses another plugin, or none, keeps a \"still to do\" entry that never clears. The project previously decided against exactly this for the plugins step.",
+      "principle": "Prior project decision: the always-optional plugins step stays out of the to-do count, because counting it would keep a \"1 to go\" badge forever. Don't hardcode a limit a real user can exceed.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2733#discussion_r3997229227"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/onboarding/steps/CoreSettingsStep.vue",
+      "line": 7,
+      "explanation": "This PR bundles several separate changes. Alongside the intent-path rework it folds network details into an accordion, adds receivers to the global Popular list in AddProviderDialog (which also affects Settings), makes own_sources optional, and changes the card layout and auto-advance behavior. Each could be reviewed and merged on its own.",
+      "principle": "Keep PRs small and single-purpose, with one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/onboarding/OnboardingWizard.vue",
+      "line": 214,
+      "explanation": "The existing comments on stepBusy and next() are rewritten even though the guarded behavior did not change. This adds churn without making the code clearer.",
+      "principle": "Comments describe current behavior and explain non-obvious decisions. Don't rewrite existing comments without a reason.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
