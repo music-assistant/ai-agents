@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ef8c29431b5b1e569fb3c6c842d9cbafc8c79c39",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/providers/universal_group/test_universal_group.py",
+      "line": 950,
+      "explanation": "This test is called `..._the_command_returns_at_once`, but it now only checks that no player lock was waited for. If the command started awaiting the members' playback, a confirmation or a sleep, the test would still pass. Running `await call` under `virtual_loop_clock()` and asserting that `loop.time()` did not move would keep the original guarantee without depending on machine speed, as the source-selection test in this PR does.",
+      "principle": "A changed test should still fail on the regression it guards against. Editing a test so it passes under the new approach must not quietly narrow what it proves. A prior project decision replaced a timing assertion only once the new check was shown to fail against the old behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6010#discussion_r3860800131"
+    }
+  ]
+}
