@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "70e10320b897c6826401aa0a590beb2a89140d59",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": 160,
+      "explanation": "Each provider instance creates its own throttler, but Family-profile instances reach Deezer through the admin's ARL. Several profiles on one account each get a separate 10 req/s budget, so the account can still exceed Deezer's limit even though the PR says all requests of an account share one limit.",
+      "principle": "Scope a throttler to the unit the remote API rate-limits on. If the limit is per account or token, share the throttler at that level instead of creating one per instance by default (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/6902#discussion_r4244003033"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/gw_client.py",
+      "line": 98,
+      "explanation": "The provider and the new tests always pass a shared throttler. The `throttler or ThrottlerManager(...)` fallback adds a code path nothing needs, and it would quietly leave a client off the account's shared limit.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
