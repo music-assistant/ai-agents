@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e7a34280667c165354f41d9c8d2ef5c53f1e61a8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says the change was AI-generated and that the author does not understand all details of the sync protocol. This is a large timing-critical port, and the project requires a human who can explain every line.",
+      "principle": "Won't support autonomous-agent contributions or unreviewed AI output: a human who understands the change must be in the loop and able to explain every line in their own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/models.py",
+      "line": 75,
+      "explanation": "The PR copies LMS's per-player-class quirks, including Transporter, Receiver, SoftSqueeze and SoftBoom deadbands, and the comments and commented-out constants in const.py reserve room for SB1/SliMP3 weighted play points. The project has chosen not to clone LMS quirk-for-quirk or support end-of-life hardware.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware — implement the protocol in its clean base form and support only the reference client (e.g. squeezelite).",
+      "citation_url": "https://github.com/music-assistant/support/issues/1490#issuecomment-2011834530"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": 239,
+      "explanation": "The pauseFor branch is unreachable, as its own comment admits, because can_skip_ahead and can_pause_for always return True. The code is kept only for LMS parity and adds untested complexity.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/sync.py",
+      "line": 68,
+      "explanation": "SyncGroup.start silently returns with fewer than two clients. If a group shrinks to one member after play_url(autostart=False), that player is never unpaused and stays stuck. resume() handles the single-player case with a plain unpause, but start() does not.",
+      "principle": "MUST never silently swallow errors or anomalous data — don't collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/client.py",
+      "line": 365,
+      "explanation": "song_elapsed_seconds and the public tuning attributes start_delay, play_delay, maintain_sync and packet_latency are added, but nothing in the library uses or sets them beyond their defaults. This adds public API without a demonstrated need.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/sync.py",
+      "line": 108,
+      "explanation": "The start() and resume() docstrings include long internal notes: LMS history, observed test measurements, and Music Assistant volume ownership and WiiM handling. A protocol library's docstrings should tell callers what the method does.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
