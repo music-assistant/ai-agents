@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4f72e73cce448121765679595f54aec5872d60dc",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 176,
+      "explanation": "`_parse_radio` is async and fetches `now-playing.json`. Every station built by browse, search or `get_radio` makes a network call. That single feed's 'On air / Up next' text is also put on every genre mount, so those stations may show what the main mix is playing.",
+      "principle": "MUST keep parsers lightweight, synchronous, and IO-free (raw provider data → MA models); making a parser async or giving it network calls is a hard no.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2472#discussion_r2400974607"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 194,
+      "explanation": "`except ProviderUnavailableError: pass` hides now-playing failures with no log or other trace. A broken or changed feed would go unnoticed. Moving the enrichment out of the parser would remove the need for this.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 94,
+      "explanation": "`browse` raises the built-in `KeyError` for an unknown subpath. It should raise one of MA's typed errors, such as `MediaNotFoundError`.",
+      "principle": "MUST raise from MA's own typed exception hierarchy (`MediaNotFoundError`, …) rather than Python built-ins.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 135,
+      "explanation": "`bit_rate=320` is hardcoded for every mount, and nothing in the feed confirms it. Only set audio-quality fields in StreamDetails that are known to be accurate.",
+      "principle": "MUST keep `StreamDetails` audio-quality fields accurate since they drive playback — don't guess.",
+      "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 178,
+      "explanation": "A missing station `id` or `name` silently becomes `main` or `Hermes Agent Radio`. A malformed feed entry would then pose as the main station and point to the main stream URL instead of being rejected.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 67,
+      "explanation": "The class docstring says the provider exposes the community song library and chart as browse metadata. The manifest also mentions song requests and a weekly chart. Neither feature is implemented: browse only lists stations.",
+      "principle": "MUST write caller-facing docstrings that describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hermes_agent_radio/manifest.json",
+      "line": 9,
+      "explanation": "`documentation` points to a third-party plugin repository. Other providers link to their page on music-assistant.io, and this PR already has a docs PR open there.",
+      "principle": "Prior project decision: a provider's documentation URL points to its music-assistant.io docs page.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3180#discussion_r2828026541"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/integration/test_hermes_agent_radio_e2e.py",
+      "line": 287,
+      "explanation": "Every test calls the live hermesagentradio.com station: browse expects at least six stations, search expects 'Hip-Hop' as the first result, and the stream test pulls real audio. The suite will fail whenever the external site is down, slow or changes its station list. The HTTP layer should be mocked.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green (each test under the 120-second CI timeout).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay that adds sections beyond the PR template ('What the provider does', 'Test plan / evidence', 'Honesty note'). It should be a few sentences on what changed.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 66,
+      "explanation": "This adds a whole provider for one website's handful of static stream URLs. Those mounts could probably be added as radio stations directly, which would avoid maintaining a provider.",
+      "principle": "Prior project decision: question whether a dedicated provider is needed when the station can simply be added manually.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3836#issuecomment-4374335476"
+    }
+  ]
+}
