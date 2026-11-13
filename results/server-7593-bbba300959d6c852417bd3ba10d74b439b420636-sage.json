@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bbba300959d6c852417bd3ba10d74b439b420636",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1379,
+      "explanation": "The queue controller calls the players controller's private `_power_on_switched_off_player` directly. Make that method public, or route the power-on through an existing public players-controller API.",
+      "principle": "Do not call another controller's private methods. If another class needs the method, make it public.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3333#discussion_r2912346240"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/locks.py",
+      "line": 202,
+      "explanation": "The new private helpers `_enter_playback_locks`, `_enter_free_playback_locks` and `_player_busy_error` have multi-paragraph docstrings with parameter lists that describe internal locking mechanics. The public `get_playback_locks` docstring also explains internals rather than what the caller needs.",
+      "principle": "Docstrings should tell the caller what the method does, not how it works internally. Private methods get single-line docstrings.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117409918"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1393,
+      "explanation": "The new `PlayerUnavailableError(\"Player ... is switched off\")` is a user-facing typed error with hardcoded English text. The new `ResourceBusyError` in this PR uses a `translation_key`, but this error has none.",
+      "principle": "Route user-facing labels, descriptions and typed error messages through `strings.json` with a `translation_key`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a `## Changes` section that is not in the PR template, and its long technical narrative goes beyond a short summary of what changed.",
+      "principle": "Keep the PR description short and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
