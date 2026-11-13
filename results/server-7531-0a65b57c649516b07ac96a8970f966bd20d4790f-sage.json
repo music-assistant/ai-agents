@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0a65b57c649516b07ac96a8970f966bd20d4790f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 452,
+      "explanation": "`poll()` makes every Sonos player poll for good. If the UPnP events never arrive, each speaker does a websocket settings refresh and about 20 UPnP reads one after another every 30 seconds, even when idle. When events do arrive, it still wakes every 300 seconds. Option state should come from the events, with subscription renewal scheduled separately, not from a permanent full poll fallback.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling; poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": 49,
+      "explanation": "`SonosUpnp`/`SonosSpeakerUpnp` add another UPnP NOTIFY server and subscribe/renew/unsubscribe handling inside the Sonos provider. The PR description itself says this logic is shared with the DLNA and Raumfeld providers. It should be extracted into a shared helper now instead of adding a third per-provider copy and leaving the extraction as a possible follow-up.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 344,
+      "explanation": "The new `show_device_settings` toggle is a technical opt-in that turns on 30-second polling, but it appears in the main player settings. It should be under `category=\"advanced\"`, or dropped if a sane default can be chosen.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed and hide genuinely technical ones under category=\"advanced\".",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": 280,
+      "explanation": "`parse_last_change` turns a malformed LastChange payload into an empty dict without logging anything. A speaker's option change is then lost with no trace. Malformed requests are already caught and logged in `_handle_request`.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a bool, None, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/options.py",
+      "line": 156,
+      "explanation": "Private helpers have multi-line docstrings with parameter lists: `_on_off_option`, and `_update_options` at player.py line 2043. Private-method docstrings should be one line at most.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": 54,
+      "explanation": "The `SonosUpnp.__init__` docstring says a speaker \"is reached with ``speaker``\", but there is no `speaker` member. Speakers are reached through `SonosSpeakerUpnp`, so the docstring misleads callers.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
