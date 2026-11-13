@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "704d1e97b812f0ab43269af1c46652895a1fc474",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1380,
+      "explanation": "The queue controller calls the players controller's private method `_power_on_switched_off_player` directly. That couples the two controllers through a private method instead of a public API.",
+      "principle": "Do not access another class's private functions; promote the function to a public method if it is needed outside its class (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3333#discussion_r2912346240"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/scenarios/test_commands.py",
+      "line": null,
+      "explanation": "Some new scenarios assert end states where the device plays the moved queue but the player still shows as a member of another group. In the hand-over 'resume' case, Kitchen shows as idle in Patio's group while its speaker plays. In the sync-group 'capture first' case, Kitchen is still listed in Downstairs at another track. These tests lock in a split between what the server reports and what the device plays.",
+      "principle": "Sync/grouping is a virtual layer over native protocol sync, and group or sync commands go through the sync leader. A member must not play on its own while it is listed under another leader.",
+      "citation_url": "https://github.com/music-assistant/support/issues/4422#issuecomment-3577606442"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": null,
+      "explanation": "The lock-taking machinery is complex: an ordering heuristic, retry attempts, a non-blocking second-lock path and a deferred `start` that runs after the locks are released. The deferred start also brings back the gap where a play action can run between the move and the start. Consider a simpler design, or explain why this complexity is needed.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
