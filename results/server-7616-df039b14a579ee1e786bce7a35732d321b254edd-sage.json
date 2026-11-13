@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "df039b14a579ee1e786bce7a35732d321b254edd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 44,
+      "explanation": "`_PLAIN_REQUIREMENT` makes the version optional and accepts ranges such as `>=`, `<`, `~=` and `!=`, and the tests pass bare names like `uses-server`. The PR description says a requirement must be a package name with a version, but this check lets providers ship unpinned dependencies.",
+      "principle": "MUST pin exact versions for provider-specific dependencies.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 91,
+      "explanation": "The spec asks for dependencies resolved under the data directory, but the folder and its `requirements.lock` go under `mass.cache_path`. If the cache is cleared, the lock that keeps pins stable is lost, and the next resolve can move every pin.",
+      "principle": "Persistent data belongs in the data storage dir (`mass.storage_path`), not the cache dir (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2210#discussion_r2161902833"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 183,
+      "explanation": "The private methods `_compile`, `_raise_conflict` and `_uv` have multi-line docstrings with `:param:` lists. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings; keep private-method docstrings to one line with no parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
