@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a4633315a8e7efae8255bd4397e1ce6915c9a36a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 1735,
+      "explanation": "The PR removes the `on_attach` read of the role's stored volume, mute and controls. Now the protocol only gets a reported volume if a `VolumeChangedEvent` arrives after `take_volume_reports()` registers its listener. A device that sends `client/state` right after its hello, before `_handle_client_added` reaches this line (for example during its earlier awaits or before the task runs), loses that volume and its synced volume controls. This was the case `on_attach` covered. Keeping the read of the stored state, and using the listener only for the second-connection case, would cover both timings.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that only covers one timing window.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    }
+  ]
+}
