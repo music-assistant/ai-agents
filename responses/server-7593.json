@@ -72,5 +72,18 @@
    "Maintainer question: BUSY-8 'capture first' with a sync group expects Kitchen to play the moved queue while the server still lists it in the sync group at the other track (tests/scenarios/test_commands.py:481-494). Is that end state intended, or should it be a known limitation?"
   ],
   "time": "2026-11-13T17:01:07Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "704d1e97b812f0ab43269af1c46652895a1fc474",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7593#pullrequestreview-5895478193"
+  ],
+  "summary": "Reviewed head 704d1e9 (XL, draft, merges cleanly onto feature/player-split, not behind; no schema change: API 109, DB music 73). Since 2ee11e5 the hand-over locking in group_commands.py was dropped again (hand-over identical to base; its transfer re-enters the caller's old-leader lock, then takes the new leader: no cycle). No critical or problem findings; COMMENT posted with no requested changes, plus one non-blocking question about BUSY-8/BUSY-10 end states. Earlier BUSY renumbering point is fixed (BUSY-1..10 contiguous); PR description matches. GPT ok: critical (switched-off target fails as 'switched off' when the source starts playing while the transfer waits) kept as minor as in earlier reviews (narrow, fails cleanly; could fall back to auto_play=False); minor docstrings in locks.py confirmed. Sage ok: private _power_on_switched_off_player call rejected (base does the same); problem about tests asserting a split end state (Kitchen plays moved queue while listed in another group, BUSY-8 capture-first and BUSY-10 resume) not counted as a blocker: race exists on base and the author documents it, raised as a question instead; complexity minor noted. Other minors (dashboard only): test_commands.py:595 cmd_set_members awaited outside scenario.command(); test_transfer_queue.py:689 doesn't prove the transfer reached the lock wait; no test for 'pause and clear take no lock'; holds_playback_owner_lock docstring (locks.py:101) explains internals; multi-line private test-helper docstrings; _kitchen used despite underscore (test_commands.py:274). Existing-test edits only adapt a fixture or add a case. Spec backlog#412: locks part only, no stored data changed. Looks ready apart from being a draft; the hourly run takes it from there.",
+  "still_open": [
+   "Maintainer question: are BUSY-8 'capture first' and BUSY-10 'resume' end states (Kitchen plays the moved queue while listed in another group) intended or a known limitation (xfail)?"
+  ],
+  "time": "2026-11-13T17:37:40Z"
  }
 ]
