@@ -13,5 +13,20 @@
    "question for maintainer: should Sonos's own hand-over (sonos/player.py:1555) also hold both players' locks?"
   ],
   "time": "2026-11-13T14:24:07Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "bbba300959d6c852417bd3ba10d74b439b420636",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7593#pullrequestreview-5893397373"
+  ],
+  "summary": "Reviewed on request (XL, draft, merges cleanly onto feature/player-split, not behind). No critical or problem findings; the earlier power-on-under-locks point is fixed in bbba300. GPT and Sage both ok. Rejected: GPT critical (switched-off target fails as 'switched off' when the source starts playing while the transfer waits for the lock): real but narrow and fails cleanly before anything changes, so counted as minor; Sage problem (call to private _power_on_switched_off_player): same call already exists on base at controller.py:807 and helpers.py:150; Sage minor (translation_key on PlayerUnavailableError): neighbouring raises have none. Minors for the dashboard: that race (fix: treat ATTR_PLAY_ACTION_IN_PROGRESS as will-play, or retry after power-on); hard-to-read pre-check condition at controller.py:1366-1379; multi-line private docstrings with :param: in locks.py; no real-lock scenario test for a transfer to a grouped target or a real hand-over; a universal_group test named after a transfer but not calling transfer_queue; two no-wait tests in test_playback_locks.py not on virtual_loop_clock; a hard-coded 3-attempt sequence. Unproven: a plug-switched universal-group member target could still be powered on under the locks after cmd_ungroup powers it off. Spec check against backlog#412 not done: the backlog repo isn't readable from the responder session. Hardware test not needed. CI: lint ok, pytest running at post time.",
+  "still_open": [
+   "Spec check against music-assistant/backlog#412 not done (backlog not readable from responder)",
+   "pytest still running at post time",
+   "PR is a draft"
+  ],
+  "time": "2026-11-13T15:08:17Z"
  }
 ]
