@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fc31dff5496ad33e180eb78204ef8051883affb5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/plex/playback_reporter.py",
+      "line": 89,
+      "explanation": "The Plex music provider subscribes to QUEUE_UPDATED/QUEUE_TIME_UPDATED for all players, walks every player queue and reads controller internals (`player_queues.queue_data(...).served_item_ids`). It should report playback through the provider's own `on_played`/`on_streamed` callbacks. If those callbacks lack the per-player context this feature needs, the fix is to extend them in the core rather than add a separate queue watcher.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state. An earlier review of this same Plex provider rejected a queue-event playback handler as redundant with the on_played callback.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2512#discussion_r2441404319"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/plex/playback_reporter.py",
+      "line": 131,
+      "explanation": "This adds a custom scheduler: a forever loop with `asyncio.Event` and `asyncio.timeout`, plus a 10-second report interval and its own retry queue for stops (`_unsent_stops`, `STOP_RETRIES`). That is a lot of timing and retry state for a best-effort report. The core already calls on_played periodically during playback, and an earlier review noted that extra reporting on top of it adds overhead.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`) over hand-rolled timers and sleep loops, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2512#discussion_r2441402371"
+    }
+  ]
+}
