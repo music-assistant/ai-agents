@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d401804dc0c7178abeae4f12a86ad5266ce7d1b0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/users/EditUserDialog.vue",
+      "line": 263,
+      "explanation": "`User.allow_explicit` is declared as a required boolean, but the form falls back with `props.user?.allow_explicit ?? true`. That default hides a missing field from the server. `resetForm` (line 340) reads the raw value without the fallback, so the two paths disagree. If the field is absent, the submit comparison `true !== undefined` also sends an `allow_explicit` change the admin never made.",
+      "principle": "MUST guard UI actions against disconnected/empty/missing state and never add a silent fallback default that masks a broken server wire-contract.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/UserManagement.vue",
+      "line": 121,
+      "explanation": "This PR adds a new switch to the create and edit dialogs and a new badge to the user list. The description has no screenshots or video of the result.",
+      "principle": "MUST include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    }
+  ]
+}
