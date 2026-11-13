@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "eda773fd3d196562cbf99b89765e008dbe93723d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 132,
+      "explanation": "The stream's bitrate is hardcoded to 320 kbps without checking the mount, and the codec is assumed rather than detected. For live radio, the project convention is to avoid guessing: either leave the format as ContentType.UNKNOWN so the stream is probed, or set only values the station guarantees.",
+      "principle": "MUST keep StreamDetails audio-quality fields accurate since they drive playback — set ContentType.UNKNOWN rather than guess wrong.",
+      "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 74,
+      "explanation": "The base MusicProvider already returns True for is_streaming_provider, so this override is redundant. Its docstring is also wrong: the flag means the catalog differs from the library and controls library sync behaviour. It does not stop audio caching.",
+      "principle": "A prior project decision asked new radio providers to state their intent for is_streaming_provider, because the flag only affects library sync and deletion behaviour; docstrings must describe what a method does for the caller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4180#issuecomment-4747203237"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/__init__.py",
+      "line": 70,
+      "explanation": "The class docstring says the provider exposes the community song library and chart as browse metadata. The code only lists stations, so the docstring describes behaviour that does not exist.",
+      "principle": "MUST write caller-facing docstrings that describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hermes_agent_radio/manifest.json",
+      "line": 6,
+      "explanation": "The manifest description advertises song requests and a weekly community chart. The provider supports neither, so users are told about features they cannot use.",
+      "principle": "MUST have every provider manifest.json stay internally consistent.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.pre-commit-config.yaml"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description cites tests/integration/test_hermes_agent_radio_e2e.py as the main evidence, but that file is not in the diff. It also says station detail pages show a cached 'On air / Up next' line, while the code only sets this as stream metadata during playback. The essay-style text, including an 'honesty note', is longer than the template asks for.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, describing what actually changed, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
