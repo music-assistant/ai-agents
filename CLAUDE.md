@@ -20,6 +20,7 @@ apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE
 - **Minimal changes.** Flag unrelated refactors or churn that a PR doesn't need.
 - **Changed tests are a warning sign.** If a PR edits an existing test so it passes against new behavior, check whether that hides a regression and say so.
 - **Project standards first.** Before reviewing a PR, read that repo's own `CLAUDE.md` / `AGENTS.md` and `.github/copilot-instructions.md` where they exist (server has all three, frontend has `CLAUDE.md`), and review against them.
+- **Load on music services is critical.** A change that makes one user action or background job fan out over a catalogue, library or listing, so its requests grow with the size of that listing, or that bypasses a throttler or a server-imposed cooldown for more than the single playback call, is a critical finding. See the [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md).
 - **Severity**, the same scale as server's `.github/copilot-instructions.md` (a repo's own instructions may name more criticals):
   - **critical**: must fix before merge: bugs, security issues, broken functionality.
   - **problem**: should fix: bad patterns, missing tests, deviations from the project's standards.
