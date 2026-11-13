@@ -117,5 +117,20 @@
    "10 vs 30 ms deadband measurement pending"
   ],
   "time": "2026-11-13T23:41:40Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "3693edec09a956e1c9aae743183fc363f78cd884",
+  "posted": [
+   "https://github.com/music-assistant/aioslimproto/pull/558#issuecomment-6868000998"
+  ],
+  "summary": "Bot-MArley had already posted a review on this head (https://github.com/music-assistant/aioslimproto/pull/558#pullrequestreview-5899736807, 23:54Z, no requested changes), so per the review rule only a one-line link was posted. This run's own review of the merged head (clean merge onto main, GPT and OHF-Sage results for this head reused) found two problems that review does not contain; they were not posted and need a maintainer to decide whether to raise them: (1) GPT finding confirmed (as PROBLEM, not critical): SyncGroup.resume() subtracts play_delay and also drops negative position deltas (sync.py:129-132). With paused_at taken from the leader (server#6477 uses self.client.song_elapsed_seconds) and a non-zero sync adjust on the leader, members resume off by that play_delay and the first check after the 2 s holdoff skips them. The previous head fixed the member-delay case and broke the leader-delay case. Fix: align on each player's paused position less its play_delay and delay each by how far it is past the lowest of those, without subtracting play_delay again. Add a test with paused_at = the delayed player's position. (2) OHF-Sage finding confirmed: SyncGroup.start() returns silently for a single client (sync.py:69) while resume() unpauses it. server's _handle_buffer_ready calls start() whenever group_members is set, and _get_sync_clients skips members that aren't connected, so a group whose members are all offline leaves the leader loaded with autostart=False stuck in BUFFER_READY. Fix: unpause a single client plainly, as resume() does. Rejected: OHF-Sage LMS-parity/legacy device classes and AI-policy points (maintainer design decision, maintainer now drives the PR); the changed client_test paused-position assertion (needed for the new STMp payload, intended behaviour); the unreachable pauseFor branch (already raised by Marvin). Minor, not posted: commented-out constants with noqa (const.py:27), always-constant public members (tics_per_sec, can_skip_ahead, can_pause_for), MA-specific internals in the start/resume docstrings. Verdict: almost ready. Not approved (responder never approves); an @Bot-MArley approve request came in at 23:55Z for the hourly run.",
+  "still_open": [
+   "resume() misaligns when the leader has a play_delay (sync.py:129-132), not posted, already-posted review on this head",
+   "start() is a silent no-op for a single client, can strand the leader in BUFFER_READY (sync.py:69), not posted",
+   "MarvinSchenkel's earlier threads need his sign-off"
+  ],
+  "time": "2026-11-13T23:57:54Z"
  }
 ]
