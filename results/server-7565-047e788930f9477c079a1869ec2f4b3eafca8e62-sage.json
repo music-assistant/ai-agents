@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "047e788930f9477c079a1869ec2f4b3eafca8e62",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay that adds a differential-run story, a benchmark table and long 'Tests added' and 'Risks' sections on top of the template. It is not a short summary of what changed.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/grouping_plan.py",
+      "line": 679,
+      "explanation": "The direct grouping code is replaced by a 2,148-line pure planner. It has about 16 step types, 8 change kinds, multi-phase JoinProgress/GroupProgress state machines that are re-planned between calls, and control flow driven by exceptions (_Boundary/_Refused with contextlib.suppress). This is far harder to follow and maintain than the code it replaces.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/grouping_plan.py",
+      "line": null,
+      "explanation": "About 4,000 lines are added across a new planner, an executor, rewritten tests and a new scenario suite, while about 1,700 lines are removed, all in one PR. It should be split into smaller pieces that can be reviewed one at a time, for example the scenario tests first and then the planner.",
+      "principle": "Keep pull requests small and single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/players/test_grouping_translation.py",
+      "line": 596,
+      "explanation": "The PR claims no behaviour change, yet existing tests had their setup changed so they pass. Leaders now need can_group_with on their protocols. The idle-over-protocol test moved its member to another household and dropped native can_group_with. The fake harness now makes a joining device leave its old group. These edits suggest the admission rules changed, which would be a behaviour change slipped into a refactor.",
+      "principle": "Do not smuggle a behaviour change into a refactor; when a refactor needs existing tests changed, call it out or split it out.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5017#discussion_r3650760387"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/players/test_grouping_plan.py",
+      "line": 5,
+      "explanation": "The test names and docstrings use row IDs (D5, T11, RP15, …) from a design doc, 9a-design.md, that is not in the repository. Several tests also deliberately lock in 'kept defects', such as a member being dropped silently. Without that doc the tests are hard to understand, and they cement known bugs.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
