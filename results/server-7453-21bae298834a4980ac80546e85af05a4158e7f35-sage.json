@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "21bae298834a4980ac80546e85af05a4158e7f35",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 411,
+      "explanation": "This stable backport includes a config data migration from #7439/#7456. `migrate_provider_setup_data` now moves the stored `enable_legacy_auth` value from an Open Subsonic provider's values into setup_data. The Subsonic setup changes depend on this migration, so they should be left out of 2.10.10 and ship in the next release instead of rewriting stored user config in a patch release.",
+      "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/controller.py",
+      "line": 1534,
+      "explanation": "`cmd_ungroup_many` now suppresses `PlayerUnavailableError` without logging it. That includes the new error `_detach_member` raises when a member synced to an offline leader cannot leave the group. A bulk ungroup can therefore report success while a player stays grouped, and nothing is recorded.",
+      "principle": "MUST never silently swallow errors or anomalous data — let it propagate or raise; don't collapse failures into a bool, `None`, or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1261,
+      "explanation": "`_stop_departing_leader` catches a bare `Exception`, and so does the new try block in `_dissolve_syncgroup`. Both handle offline or failed leaders. Catching the specific player errors here (for example `PlayerUnavailableError` or `PlayerCommandFailed`) would avoid hiding real bugs during a dissolve.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 128,
+      "explanation": "The new comment justifies the 300 s lead-out by saying the flow stream is \"paced slightly faster than playback\". In the same change the flow stream moves to `PacingProfile.REALTIME` (readrate 1.0), so that is no longer true. The longer lead-out and idle timeout (`FLOW_PLAYOUT_IDLE_TIMEOUT`) now rest on an outdated reason.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
