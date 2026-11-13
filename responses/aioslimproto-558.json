@@ -102,5 +102,20 @@
    "the pause_for branch is unreachable (acknowledged, kept for LMS parity)"
   ],
   "time": "2026-11-13T23:26:08Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "648aec6711fb8e0df555492a0ddb357f32914c98",
+  "posted": [
+   "https://github.com/music-assistant/aioslimproto/pull/558#pullrequestreview-5899627318"
+  ],
+  "summary": "Full review of head 648aec67 (XL, 2 new commits since 0d6f970: check() skips unless all members PLAYING; STMp->STMr->STMt position test). Both previous problems fixed. Merges cleanly onto main, not behind, CI green, GPT and OHF-Sage both ok for this head. Posted 1 problem (inline at sync.py:159): the all-PLAYING guard also blocks correction after a mid-track STMo underrun, since STMo sets BUFFERING and nothing moves it back to PLAYING before the next STMs (play() only unpauses PAUSED; STMt doesn't touch state) - suggested guarding on PAUSED only or restoring PLAYING when elapsed advances. Unproven part: that squeezelite recovers from STMo without a new STMr/STMs (believed, not checked against its source). Rejected: GPT critical on song_elapsed_seconds after resume (client.py:384), same as previous rounds; OHF-Sage LMS quirk-for-quirk/legacy device classes and public tuning knobs (maintainer design decision, maintainer wants to reuse for a Sendspin bridge); OHF-Sage AI-policy point (a maintainer took over the PR); OHF-Sage unreachable pauseFor/commented-out constants (already raised by Marvin). Minor, not posted: _deviating not cleared when the not-playing guard returns, so a pending deviation can survive a pause that ends without SyncGroup.resume() (sync.py:159); test_leaves_a_paused_group_alone only covers all-paused, not a mixed group (sync_test.py:554); multi-line private _store_status docstring (client.py:1147); long internal docstrings on start/resume; client_test.py:708 paused-position change for non-grouped players is intended but worth noting in the PR. Verdict: almost ready.",
+  "still_open": [
+   "check() guard blocks sync correction after an STMo underrun (sync.py:159)",
+   "MarvinSchenkel's 4 earlier threads need his sign-off",
+   "10 vs 30 ms deadband measurement pending"
+  ],
+  "time": "2026-11-13T23:41:40Z"
  }
 ]
