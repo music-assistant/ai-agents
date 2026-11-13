@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f0435242c30514cbd41b6b7aa99042f98e09c10c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/tags.py",
+      "line": 771,
+      "explanation": "`async_parse_tags` now repeats the whole `parse_tags` flow: opening the descriptor, building the ffprobe command, handling errors and timeouts, falling back to a duration decode, and closing the descriptor. The project now has two copies of the same probe logic, and they can drift apart; for example, only the sync path passes `get_subprocess_env()` explicitly. Keep a single implementation that both entry points share, or remove the sync path if nothing still needs it.",
+      "principle": "Prefer the simplest solution that works and avoid duplicated code; extract shared logic instead of reimplementing it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/tags.py",
+      "line": 918,
+      "explanation": "The `-rw_timeout` argument block is copied unchanged into both `_get_ffprobe_args` and `_get_duration_args`. A small shared helper, like the existing `tls_verify_args` and `user_agent_args`, would remove the copy.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
