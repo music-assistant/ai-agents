@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d92818c6a4cd297681152cb10599fc1f6f1fcb5b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 452,
+      "explanation": "Every connected Sonos speaker is polled every 30 s, whether it is playing or idle. If no event has come in yet, each poll reads every option over UPnP, about 15 sequential requests per speaker. The poll should back off while the speaker is idle, and setting changes should come from the RenderingControl events where possible.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling; poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": null,
+      "explanation": "This adds a third copy of UPnP event subscription and NOTIFY handling; the PR description says the same logic already exists in the Raumfeld and DLNA providers. That shared logic should be extracted into a common helper now rather than left as a follow-up.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 272,
+      "explanation": "The comment says the speaker sends no event when its settings change, but this PR subscribes to RenderingControl events for exactly those settings. The comment does not match how the code now works.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 2043,
+      "explanation": "Private helpers have multi-line docstrings with :param lists, including `_update_options` here and `_on_off_option` in options.py. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay short.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
