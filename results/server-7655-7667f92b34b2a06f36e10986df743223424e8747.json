@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "7667f92b34b2a06f36e10986df743223424e8747",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/genius_lyrics/__init__.py",
+      "line": 103,
+      "explanation": "Throttling fetch_lyrics limits whole lookups, not HTTP requests: lyricsgenius performs a search and a lyrics-page request per successful lookup, and the fallback can perform another search within the same slot. Apply the shared throttler at the HTTP-request boundary so these requests cannot bypass the one-request-per-second limit or an active cooldown."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/genius_lyrics/__init__.py",
+      "line": 153,
+      "explanation": "The Genius 429 handler discards Retry-After, so a response asking for a 60-second pause is retried after approximately two seconds and only arms a four-second cooldown after exhaustion. Capture the response headers and pass the parsed delay to RateLimited so retries and other lookups respect the service's requested wait."
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/metadata/test_metadata_radio.py",
+      "line": 296,
+      "explanation": "The new private _setup method precedes the public test methods, contrary to the project's file-structure convention. Move it below the public methods."
+    }
+  ]
+}
