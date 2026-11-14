@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "900025fc18697437c9a9904529201ba8f3c62f5f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/visualizer/state.ts",
+      "line": 20,
+      "explanation": "Whole-picture recoloring now defaults to 75% and the waveform colouring defaults to on, while the server's existing color-tint opt-out is dropped. Users who had turned the tint off will see the artwork colours again after updating, and the PR description notes this without giving a reason for not carrying their choice over.",
+      "principle": "Ship a migration when a change alters data that existing installs already hold, such as a config key or where a value lives. Skipping one is only acceptable when it can't be done faithfully or installs recover on their own, and that trade-off must be explained in the PR description.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/visualizer/useVisualizerPalette.test.ts",
+      "line": 16,
+      "explanation": "The preferences are fixed at colors=true and ramp=75 in every test, so the off paths are never tested. Nothing checks that turning off `visualizer_palette_colors` or setting the ramp to 0 returns null, which is what tells the engine to fade the recoloring out and skip the shader work.",
+      "principle": "New composables/helpers must ship with Vitest unit tests that cover their edge cases.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/visualizer/useVisualizerEngine.ts",
+      "line": 43,
+      "explanation": "The new `setPaletteColors` and `setPaletteRamp` doc comments use the Python `:param` style, while the rest of this TypeScript file (for example `setPaused`) uses `@param`.",
+      "principle": "Prior project decision: `@param` is the convention in this TypeScript repo, and `:param` is the Python convention.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2281#issuecomment-5198738508"
+    }
+  ]
+}
