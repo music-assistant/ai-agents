@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "431adb991d43f844c55f985d970d81ec0fb74b8f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/audio_analysis.py",
+      "line": 41,
+      "explanation": "The integrated loudness of the track gets a 0.35 weight, so energy_level still largely follows the mastering level. That is the same flaw the PR fixes in the `energy` field. Playback is normalized to -14 LUFS, so users never hear that difference, and a loud modern ballad will outscore a quieter rock anthem.",
+      "principle": "Prior project decision on the energy level: mastering loudness should not drive perceived energy. Brightness, roughness, arousal and the high-band share should be weighted by fitting them to reference data, not picked by hand.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6918#issuecomment-6311701394"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/audio_analysis.py",
+      "line": 222,
+      "explanation": "The score is mapped linearly from the clipped z-score range of ±3 onto 1 to 10, with an average track at 5.5. A weighted sum of z-scores rarely gets near ±3, so the rounded levels will bunch in the middle and the outer levels will hardly ever be used.",
+      "principle": "Prior project decision: map energy to 1 to 10 with fixed decile breakpoints taken from a sample, so it doesn't bunch in the middle.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6918#issuecomment-6311701394"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 71,
+      "explanation": "Adding the loudness domains to the shared TRACK_EXPORT_AA_PRIORITY makes them trusted for every exported field (bpm, key and waveform), not just loudness. The existing test expectation had to change from None to (90.0, None) because a bpm stored under a loudness domain now reaches clients. Only loudness_integrated should be taken from LOUDNESS_PROVIDER_PRIORITY.",
+      "principle": "Fix a problem at its root cause and in the place that owns it, not by changing a widely shared setting with a large blast radius. An existing test edited to match new behavior points to a regression.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/streams/test_audio_analysis_database.py",
+      "line": 625,
+      "explanation": "This existing expectation changed from None to (90.0, None) to fit the new priority tuple. The test used to check that bpm from a domain outside the trusted list is not exported, and that check is now gone.",
+      "principle": "Add or update tests for new functionality without weakening existing coverage. An existing test changed so it passes against new behavior can hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/audio_analysis.py",
+      "line": 240,
+      "explanation": "The code sets AudioMetadata.energy_level, which comes from the companion PR music-assistant/models#468. The diff does not bump the pinned music-assistant-models version, so the server depends on an unreleased models change.",
+      "principle": "Ship cross-repo changes models-first: merge the models PR, release the package, then bump the exact pin in the server.",
+      "citation_url": "https://github.com/music-assistant/models/pull/163#issuecomment-3867979673"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 72,
+      "explanation": "Because the PR uses `*LOUDNESS_PROVIDER_PRIORITY`, a music provider's reported loudness wins over Loudness Analysis. The prior project decision preferred Loudness Analysis, which measures to BS.1770 and covers more tracks.",
+      "principle": "Prior project decision: take the LUFS used for energy from Loudness Analysis, the actual BS.1770 measurement with better coverage, and never use Sonic's value.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6918#issuecomment-6311701394"
+    }
+  ]
+}
