@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "83a65bffa983b7a265a96e8bb6fca730426953bc",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 127,
+      "explanation": "The new `_paused_at` comment explains why the queue position used to be wrong ('using it added the stream headroom as a resume delay'). That describes what changed, not what the current code does, and it is longer than the field needs.",
+      "principle": "Comments should describe current behaviour, not change history, and only explain complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 697,
+      "explanation": "The `_group_needs_restream` docstring explains how it mirrors LMS internals (`_Resume`/`_syncStart`) instead of telling a caller what it returns. The inline comments in `play`, `pause` and `set_members` also repeat LMS internal names at length.",
+      "principle": "Docstrings should tell the caller what the method does, not explain its internals. Verbose comments that restate the code are noise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 692,
+      "explanation": "`_handle_sync` starts a new `SyncGroup.check` task on every leader heartbeat with no task_id. If a check that is still applying a correction overlaps the next one, both can correct the same drift.",
+      "principle": "Prefer the built-in scheduler/debouncer (a `task_id` with `mass.create_task`) over firing untracked repeated tasks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    }
+  ]
+}
