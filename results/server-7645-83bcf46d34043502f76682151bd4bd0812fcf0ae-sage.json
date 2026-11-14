@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "83bcf46d34043502f76682151bd4bd0812fcf0ae",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 35,
+      "explanation": "The account link poses as ARD's own TV app by using its client id (`clientId=at`) and its Firebase API key. The PR says ARD now rejects sign-ins from third parties, so this works around ARD's authentication policy instead of identifying as Music Assistant with a sanctioned client.",
+      "principle": "Won't support bypassing a provider's authentication or ToS. A prior project decision rejected using a first-party app's client ID and asked for an MA-registered client that identifies as Music Assistant.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5584#discussion_r3758101506"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 685,
+      "explanation": "`_drop_password_login` clears the legacy email/password/token setup keys from the provider on every startup. It also wraps this in a broad `except Exception`. This cleanup belongs in a core config migration step.",
+      "principle": "MUST clear or convert legacy stored config keys in a core migration step (`controllers/config/migrations.py`), not in the provider or its setup flow.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175696071"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 320,
+      "explanation": "A non-transient Firestore failure raises a bare `RuntimeError`. `ACCOUNT_ERRORS` in `__init__.py` then catches `RuntimeError` and logs it as a warning, which also hides unrelated programming errors.",
+      "principle": "MUST raise from MA's own typed exception hierarchy and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 404,
+      "explanation": "`except Exception` around `get_podcast` catches every error, including bugs, when the expected cases are specific ones such as `MediaNotFoundError`.",
+      "principle": "MUST catch specific, expected exception types, with no broad or bare `except`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 728,
+      "explanation": "The provider builds its own cache layer: a 60-second timestamp check on the play history plus unbounded in-memory `_asset_ids`/`_durations` dicts. It does not use `mass.cache`/`@use_cache`.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`); providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 367,
+      "explanation": "The PR is labelled a non-breaking bugfix, but it also adds new features: subscribing and unsubscribing through library add/remove, two-way progress sync and removing unplayed episodes from the ARD play history. It also forces existing password users to sign in again. These should be split from the login fix and labelled correctly.",
+      "principle": "MUST keep pull requests small and single-purpose; reserve the `bugfix` label for actual bug fixes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long AI-generated essay with extra sections, such as the 'Note for review', that the PR template does not have. It is not a short summary in the author's own words.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
