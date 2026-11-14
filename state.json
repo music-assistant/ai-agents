@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-14T09:45:04Z",
+ "last_run_at": "2026-11-14T10:44:55Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -6685,15 +6685,15 @@
    "title": "[Backport to stable] 2.10.12",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "9f574177bda1847aabb35810bcf6777ff85e609c",
-   "last_activity": "2026-11-14T01:49:14Z",
-   "last_activity_seen": "2026-11-14T01:49:14Z",
+   "head_sha": "66120affdf5f3669db13dcfa13601eff1f1f7909",
+   "last_activity": "2026-11-14T10:29:58Z",
+   "last_activity_seen": "2026-11-14T10:29:58Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
    "base": "stable",
-   "reviewed_head_sha": "9f574177bda1847aabb35810bcf6777ff85e609c",
-   "last_run_reviewed": "2026-11-14T01:45:06Z",
+   "reviewed_head_sha": "66120affdf5f3669db13dcfa13601eff1f1f7909",
+   "last_run_reviewed": "2026-11-14T10:44:55Z",
    "merge_conflict": false,
    "review_incomplete": false,
    "waiting_for_copilot": false,
@@ -6705,7 +6705,7 @@
     "claude": {
      "critical": 0,
      "problem": 1,
-     "minor": 8,
+     "minor": 10,
      "problems": [
       "music_assistant/controllers/config/migrations.py:2014 Config data migration backported to stable (maintainer question, not posted)"
      ],
@@ -6717,30 +6717,33 @@
       "music_assistant/controllers/streams/stream_feeder.py:124 prepare-next task logs RateLimited/RetriesExhausted with a traceback",
       "tests/controllers/streams/test_stream_capacity.py:723 final-pass test passes without the change",
       "tests/controllers/player_queues/test_rate_limited_load.py:601 next-item test passes without the change",
-      "tests/controllers/streams/test_streamdetails_provider_attempts.py:792 docstring names the wrong error"
+      "tests/controllers/streams/test_streamdetails_provider_attempts.py:792 docstring names the wrong error",
+      "music_assistant/providers/airplay/stream_session.py:1325 seat START runs stream.start outside _member_start_step, so a failing member isn't named in the log",
+      "music_assistant/providers/airplay/stream_session.py:1309 private-method docstring with a parameter list (_seat_member_anchors; same as dev)"
      ],
      "resolved": [
       "queue_loader.py userid switched before the play-request deadline: fixed in 33e4e98 (#7601 backport), responder confirmed"
      ],
      "interdiff_78187775": "cb039f9 probe timeouts (#7584), 33e4e98 userid fix (#7601), 7818777 frontend 2.17.297.post3: no findings; removed parse_tags/get_file_duration have no remaining callers; AsyncProcess.communicate now releases its stream locks (close() no longer waits 2x5s)",
-     "interdiff_9f574177": "9f57417 airplay-cli v0.5.10 -> v0.5.11 Dockerfile bump (#7633 backport): version and checksum identical to dev; no findings"
+     "interdiff_9f574177": "9f57417 airplay-cli v0.5.10 -> v0.5.11 Dockerfile bump (#7633 backport): version and checksum identical to dev; no findings",
+     "interdiff_66120aff": "66120af backport of #7503 (AirPlay cold buffered group seat-then-real START): identical to dev 2afca9d; every symbol exists on stable; needs airplay-cli buffered= status, pinned v0.5.11. Minors only."
     }
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "9f574177bda1847aabb35810bcf6777ff85e609c",
-    "findings": 2,
-    "confirmed": 2,
-    "rejected": 0,
-    "note": "two minors confirmed: private-method docstrings with params (_settled_shuffle controller.py:1913, _library_album_tracks media_resolver.py:665), already in Claude minors"
+    "head_sha": "66120affdf5f3669db13dcfa13601eff1f1f7909",
+    "findings": 3,
+    "confirmed": 1,
+    "rejected": 2,
+    "note": "critical audio.py:3869 (BYPASS_THROTTLER ignores cooldowns <=60s) rejected: unchanged by this commit and identical on stable and dev (throttle_retry.py:142-146, deliberate since #7600, a cooldown >60s still raises); critical music_provider.py:895 (folder URIs from automations still expand) rejected: the backport matches dev's #7604 exactly and dev's _get_folder_items has the same gap, so not a backport defect (follow-up idea for dev); minor private docstring stream_session.py:1309 confirmed"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "9f574177bda1847aabb35810bcf6777ff85e609c",
+    "head_sha": "66120affdf5f3669db13dcfa13601eff1f1f7909",
     "findings": 1,
     "confirmed": 1,
     "rejected": 0,
-    "note": "problem confirmed = existing maintainer question (data migration on stable, precedent #6715)"
+    "note": "problem confirmed = existing maintainer question (config data migration on stable, precedent #6715)"
    },
    "human_reviews": {
     "reviewers": [
@@ -6755,21 +6758,21 @@
    },
    "hardware_test": {
     "status": "question",
-    "link": null,
-    "note": "airplay-cli v0.5.8->v0.5.10 (#7615) not confirmed on AirPlay hardware; team PR, maintainer to decide"
+    "link": "https://github.com/music-assistant/server/pull/7503#issuecomment-6868769609",
+    "note": "#7503 confirmed by marcelveldt on HomePod mini 2, Sonos Era 100 and Samsung Music Frame (final design); cTopher asked to retest on the Sony TA-AN1000 + Yamaha group that originally drifted. airplay-cli bump (#7615) still without AirPlay hardware confirmation; team PR, maintainer to decide"
    },
    "schema": {},
    "skipped_files": [],
-   "summary": "New head 9f57417 backports the airplay-cli v0.5.11 Dockerfile bump (#7633), identical to dev. No new findings; GPT/Sage ok. Looks-good COMMENT posted. Still the maintainer question (config migration on stable, airplay-cli without AirPlay hardware confirmation). CI on the new head awaits approval to run.",
+   "summary": "New head 66120af backports #7503 (AirPlay cold buffered group seats every member on an anchor first, then commands the real start), identical to dev. Minors only; GPT's two criticals rejected (pre-existing, identical on dev). Looks-good COMMENT posted. Still the maintainer question (config migration on stable, airplay-cli without AirPlay hardware confirmation). CI on the new head waits for a maintainer to approve the runs.",
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7620#pullrequestreview-5900586403",
-    "head": "9f574177bda1847aabb35810bcf6777ff85e609c",
+    "url": "https://github.com/music-assistant/server/pull/7620#pullrequestreview-5903927547",
+    "head": "66120affdf5f3669db13dcfa13601eff1f1f7909",
     "event": "COMMENT",
-    "at": "2026-11-14T01:49Z"
+    "at": "2026-11-14T10:44:55Z"
    },
-   "behind": 0,
+   "behind": 10,
    "responder": "responder confirmed the userid fix on 33e4e98 (00:06Z); ignored '/approve-dependencies' (00:49Z)",
-   "ci": "action_required: Test, Dependency Security Check and CodSpeed runs on 9f57417 wait for a maintainer to approve them (head commit pushed by musicassistant-bot)"
+   "ci": "action_required: Test, Dependency Security Check and CodSpeed on 66120af wait for a maintainer to approve them"
   },
   "server#7632": {
    "repo": "server",
@@ -7136,35 +7139,11 @@
    "reviewed_head_sha": null,
    "last_run_reviewed": null,
    "draft": true,
-   "head_sha": "9208c027ebf426fce76e818644d1ac41fe61d3dc",
-   "last_activity": "2026-11-14T07:50:05Z",
-   "last_activity_seen": "2026-11-14T07:50:05Z",
+   "head_sha": "9513c13beaf2cd63af617862acf66e75f0409ede",
+   "last_activity": "2026-11-14T10:20:03Z",
+   "last_activity_seen": "2026-11-14T10:20:03Z",
    "status": "draft (not reviewed)",
    "note": "Draft, recorded not reviewed. XL (the player split), base dev. New head 9208c02 brings in #7650."
-  },
-  "server#7651": {
-   "repo": "server",
-   "number": 7651,
-   "title": "A queue that was paused or stopped is not taken for one that ended, and playing it again plays on",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "3946656910eb8be5b357dcab51d69b77db6987fe",
-   "last_activity": "2026-11-14T09:34:46Z",
-   "last_activity_seen": "2026-11-14T08:39:54Z",
-   "size": "XL",
-   "verdict": null,
-   "status": "waiting for author",
-   "attention_since": null,
-   "base": "feature/player-split",
-   "note": "draft, not reviewed",
-   "notes": "draft into feature/player-split, not reviewed by the hourly run (draft). Responder reviewed 56e0f05 on request: earlier problem fixed, looks-good COMMENT posted (pullrequestreview-5903219381).",
-   "responder_latest": {
-    "action": "review",
-    "requested_by": "marcelveldt",
-    "time": "2026-11-14T09:34:46Z",
-    "url": "https://github.com/music-assistant/server/pull/7651#pullrequestreview-5903453668",
-    "summary": "looks-good review on 3946656 (draft into feature/player-split)"
-   }
   },
   "server#7652": {
    "repo": "server",
@@ -7173,8 +7152,8 @@
    "author": "marcelveldt",
    "draft": true,
    "base": "feature/player-split",
-   "head_sha": "38e451fcc540012c634b4304ae94e7907667d779",
-   "last_activity": "2026-11-14T09:32:21Z",
+   "head_sha": "72a8dce56a5364a71e17b912c4e4de3731027775",
+   "last_activity": "2026-11-14T10:44:59Z",
    "size": "XL",
    "verdict": null,
    "status": "draft (not reviewed)",
@@ -7186,7 +7165,108 @@
    "backlog_links": [
     "backlog#412"
    ],
-   "summary": null
+   "summary": null,
+   "last_activity_seen": "2026-11-14T10:44:59Z"
+  },
+  "server#7653": {
+   "repo": "server",
+   "number": 7653,
+   "title": "A pause or stop right after the last track no longer keeps a queue from ending",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "9961764ad3d36260f951094296fbd4f6eef2c09d",
+   "last_activity": "2026-11-14T10:23:03Z",
+   "last_activity_seen": "2026-11-14T10:23:03Z",
+   "size": "M",
+   "base": "feature/player-split",
+   "verdict": null,
+   "status": "waiting for author",
+   "notes": "draft, not reviewed",
+   "responder": "responder reviewed on request at 10:23Z (9961764): looks good, no criticals or problems; spec check against backlog#412 not done",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7653#pullrequestreview-5903754843",
+    "head": "9961764ad3d36260f951094296fbd4f6eef2c09d",
+    "event": "COMMENT",
+    "by": "responder"
+   }
+  },
+  "frontend#3180": {
+   "repo": "frontend",
+   "number": 3180,
+   "title": "Add a black theme for OLED screens",
+   "author": "Reznov6896",
+   "author_association": "FIRST_TIME_CONTRIBUTOR",
+   "draft": false,
+   "head_sha": "262d99dac8d75a79dbee47e879738c407a1f89df",
+   "reviewed_head_sha": "262d99dac8d75a79dbee47e879738c407a1f89df",
+   "last_activity": "2026-11-14T10:31:51Z",
+   "last_activity_seen": "2026-11-14T10:31:51Z",
+   "size": "M",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "base": "main",
+   "behind": 1,
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "waiting_for_copilot": false,
+   "copilot_on_head": "n/a (Copilot reviews off)",
+   "last_run_reviewed": "2026-11-14T10:44:55Z",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 1,
+     "problems": [
+      "src/composables/useThemePreference.ts:32-35 initialValue 'black' makes useColorMode drop the dark class; GuestLayout's second instance never resets it, so guests on Black get light Tailwind tokens after reload"
+     ],
+     "minors": [
+      "src/composables/useThemePreference.ts:56,64,71 repeated 'black' literal (no magic strings)"
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "head_sha": "262d99dac8d75a79dbee47e879738c407a1f89df",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0,
+    "note": "critical (initialValue black drops the dark class, GuestLayout) confirmed as problem: same as Claude; guest sessions only"
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "262d99dac8d75a79dbee47e879738c407a1f89df",
+    "findings": 2,
+    "confirmed": 1,
+    "rejected": 1,
+    "note": "problem (new Vuetify black theme = new Vuetify code) rejected: a theme config entry, not a component; the Vuetify-rendered views need it to get the black surface; minor (same OLED comment in three files) confirmed"
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0,
+    "team_open_point": false,
+    "team_changes_requested": false,
+    "team_approved_head": false,
+    "team_approved_older": false
+   },
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "schema": {},
+   "skipped_files": [],
+   "support_issues": [],
+   "posted_review": {
+    "url": "https://github.com/music-assistant/frontend/pull/3180#pullrequestreview-5903952923",
+    "head": "262d99dac8d75a79dbee47e879738c407a1f89df",
+    "event": "COMMENT",
+    "at": "2026-11-14T10:44:55Z",
+    "note": "first attempt failed: inline comment on lines 32-35 not in the diff (422); reposted with the point in the body"
+   },
+   "ci": "green",
+   "summary": "Adds a Black theme (dark with pure black background and sidebar) for OLED screens: new 'black' preference resolves to dark, a .dark.black Tailwind override and a Vuetify black theme. Clean, tested, CI green, screenshots present. One problem posted: initialValue 'black' drops the dark class in GuestLayout's instance."
   }
  }
 }
