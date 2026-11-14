@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f851156a7b15fdeb29c373b5eefd7577a65546ec",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/lastfm_recommendations/recommendations.py",
+      "line": 930,
+      "explanation": "The new pre-pass awaits two cache reads and a library lookup (an external-ID query plus a name search) one entry at a time for all 50 Last.fm entries. The old code gathered these calls. These are local, independent calls, so running them sequentially makes every similar-tracks listing and radio top-up slower for no gain in service load. Only the music-service lookups need to run one at a time.",
+      "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or asyncio.gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    }
+  ]
+}
