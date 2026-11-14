@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "dda5a541304137b8e76d1df860c85a4d2194a977",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/controllers/player_queues/test_play_request_timeout.py",
+      "line": 172,
+      "explanation": "Both new tests set the requesting user by patching `get_current_user` on the queue loader module. The rest of the test suite sets the user with `set_current_user()` on the context variable. Patching ties these tests to how the module imports the function, so they should set the user through the context variable instead (same at line 223).",
+      "principle": "Tests set the current user with `set_current_user()` on the context variable rather than `patch()`-ing `get_current_user`, and production code imports `get_current_user` directly (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/5700#discussion_r4324084957"
+    }
+  ]
+}
