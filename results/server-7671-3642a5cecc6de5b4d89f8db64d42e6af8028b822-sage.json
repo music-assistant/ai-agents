@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3642a5cecc6de5b4d89f8db64d42e6af8028b822",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream.py",
+      "line": 425,
+      "explanation": "This PR does not update the bundled airplay-cli binary, and the current binary never sends `[STATUS] stopped`. As a result, every forced stop will wait up to `AIRPLAY_STOP_ACK_TIMEOUT` (2 s) while holding `_stop_lock` and `_metadata_lock` before it kills the process, unless that binary exits on its own. The two existing tests had to be changed to fake the stop confirmation, which shows this delay. That conflicts with the description's claim that nothing changes with the current binary, so either land this together with the airplay-cli v0.5.13 binary bump or wait only when the binary is known to send the confirmation.",
+      "principle": "The PR description must accurately describe what actually changed and the concrete problem it fixes, without speculative claims.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
