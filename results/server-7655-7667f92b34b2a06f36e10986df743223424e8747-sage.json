@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7667f92b34b2a06f36e10986df743223424e8747",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/genius_lyrics/__init__.py",
+      "line": 152,
+      "explanation": "The pinned lyricsgenius calls `raise_for_status()` and raises `requests.HTTPError` for any 4xx, so a real 429 reaches the `RequestException` branch as `ResourceTemporarilyUnavailable`. The `AssertionError` 429 check never runs, and no cooldown is set when Genius rate limits. The new test only passes because it mocks an `AssertionError` that the library does not raise; check `err.response.status_code == 429` in the `RequestException` handler instead.",
+      "principle": "A provider must turn the service's rate-limit responses into RateLimited/ResourceTemporarilyUnavailable at the point where they actually occur. Otherwise `@throttle_with_retries` never handles the rate limit.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5502#discussion_r3751108653"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/genius_lyrics/__init__.py",
+      "line": 104,
+      "explanation": "One `fetch_lyrics` call takes one throttler slot but can make up to four Genius requests: two `search_song` attempts, each running a search and then fetching the lyrics page. Genius can therefore get several requests a second, not the one a second the PR describes.",
+      "principle": "Load on music and metadata services must stay bounded and go through the throttler, with every outgoing request counted against the rate limit.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/genius_lyrics/test_genius_lyrics.py",
+      "line": 58,
+      "explanation": "The `*_takes_a_slot_of_the_shared_throttler` tests in both the Genius and iTunes test files assert the throttler's configured `rate_limit` and `period` constants. That only repeats the class attribute next to them; the `acquire` check is the part that tests behaviour.",
+      "principle": "Tests should check behaviour, not repeat constants or configuration tables from the code under test.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6204#issuecomment-5559685426"
+    }
+  ]
+}
