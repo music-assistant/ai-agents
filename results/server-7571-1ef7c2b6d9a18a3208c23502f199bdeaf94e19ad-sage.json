@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1ef7c2b6d9a18a3208c23502f199bdeaf94e19ad",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": null,
+      "explanation": "This PR is labelled a bugfix, but it also bumps the library a major version, adds Local/International radio and Catch-up/Schedules browse trees, removes two config options, adds an `unload` with a cookie jar, primes metadata on first frame and changes the refresh interval. Splitting these into separate PRs would make them reviewable and keep the bugfix label meaningful.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 488,
+      "explanation": "The PR description says the new Catch-up Radio and Station Schedules folders will be empty until a follow-up PR. Merging this as is ships browse entries users can see but that do not work, and the schedules route even reuses `_get_station_catch_up_menu` for future dates.",
+      "principle": "Critical: broken functionality must be fixed before merge.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 151,
+      "explanation": "The `show_local` and `stream_format` config entries are removed without a config migration. Existing installs keep the stale keys forever, and users who picked DASH silently get HLS. `Constants.CONF_SHOW_LOCAL` and `CONF_STREAM_FORMAT` are also left behind as dead code.",
+      "principle": "MUST clear or convert legacy stored config keys in a core migration step (controllers/config/migrations.py), not leave them orphaned.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175662425"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/bbc_sounds/test_browse.py",
+      "line": null,
+      "explanation": "New behaviour has no tests: `_schedule_date_title`/`_ordinal`, the local/international station folders and their path handling, the backwards-compatible `stations` route, and `unload` closing the client. The existing tests were only renamed and adapted to the new API.",
+      "principle": "MUST add or update tests under tests/ for new functionality and keep pytest green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 182,
+      "explanation": "Login cookies are saved to `bbc_sounds_<instance_id>.jar` in storage, but `unload` does not delete the file when `is_removed` is true. A removed provider leaves its session credentials on disk.",
+      "principle": "MUST handle secrets carefully.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 995,
+      "explanation": "`sub_menu.item_id is not None` is checked twice in a row, and `_convert_menu_item` (adaptor.py, line 783) calls `_require_id` again after computing `item_id` above. `LIBRARY_LOGGER` and the `station_menu_paths` test fixture are added but never used.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 667,
+      "explanation": "The comment '(stolen from siriusxm provider)' records where the code came from rather than explaining the current behaviour, and the three-line comment could be one line.",
+      "principle": "MUST comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
