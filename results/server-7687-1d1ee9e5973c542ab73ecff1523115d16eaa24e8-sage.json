@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1d1ee9e5973c542ab73ecff1523115d16eaa24e8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lastfm_recommendations/recommendations.py",
+      "line": 957,
+      "explanation": "`_resolve_similar` now looks up the remaining titles one at a time instead of using the previous `asyncio.gather`. Before that, it also does sequential cache, MBID and fuzzy library lookups for up to 50 Last.fm entries. A 25-item similar-tracks listing can therefore take 25 or more sequential music-service searches plus about 200 sequential cache and database calls, which can make the listing and radio top-ups much slower to respond.",
+      "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1). Batch the calls, reuse data already fetched, or use `asyncio.gather` on a bounded number of independent calls. For example, gather only the number of lookups still needed to fill the listing, instead of running every lookup one after another.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/lastfm_recommendations/recommendations.py",
+      "line": 915,
+      "explanation": "The new private helpers `_resolve_similar`, `_get_cached` and `_resolution_cache_key` have multi-line docstrings with `:param:` lists, and the new `_find_library_item` docstring also explains internals. Private helpers should have a one-line docstring.",
+      "principle": "Write caller-facing docstrings that say what a method does, not how it works. Private-method docstrings should be one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
