@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "1e4fc2a1102e08bef5e7c66c3c1334c7e8cdcf69",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1060,
+      "explanation": "The paused flag is set before the pause command succeeds and is not rolled back if that command raises. If playback continues after a failed pause, no PLAYING transition clears the flag, so the subsequent natural end incorrectly skips queue completion and dynamic refill."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 613,
+      "explanation": "The delayed worker checks only IDLE, not the new paused flag: if playback starts and is paused again while a dynamic-source fetch is outstanding, it can refill and restart the paused queue or mark it ended. Recheck paused after each wait, including in the debounce loop, before resuming or finishing."
+    },
+    {
+      "severity": "minor",
+      "file": "tests/scenarios/test_paused_queue.py",
+      "line": 81,
+      "explanation": "This private helper's multiline docstring describes the fake stream's implementation rather than its caller-facing contract. Keep the docstring to one line and move necessary implementation rationale beside the relevant code."
+    }
+  ]
+}
