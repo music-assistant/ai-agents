@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "4322d70bbf47be9d87e7e8e4750c5fee7f04b29c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2241,
+      "explanation": "A stale reset skips the database deletion but still reaches _forward_play_report; without provider_instance_id, it resets the user's provider progress despite preserving the newer local row. Both timestamped mark-played and mark-unplayed calls must suppress provider forwarding when their report is rejected."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2115,
+      "explanation": "An unowned provider report can now update some users while skipping others with newer progress, but the event still uses userid=None and announces the incoming state to everyone. Emit user-specific events for the rows actually changed in both methods, otherwise clients overwrite the displayed progress that the database deliberately preserved."
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_playlog_cleanup.py",
+      "line": 20,
+      "explanation": "Move _episode below the public tests, as the project's file-ordering guidelines require; the new _add_audiobook helper in test_playlog_unchanged_provider_report.py has the same issue."
+    }
+  ]
+}
