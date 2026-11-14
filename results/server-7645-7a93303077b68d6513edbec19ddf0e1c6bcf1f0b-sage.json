@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7a93303077b68d6513edbec19ddf0e1c6bcf1f0b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 34,
+      "explanation": "Device login uses the ARD Sounds TV app's client id (`clientId=at`), its public API key and a generic User-Agent. ARD rejects logins from other clients, so this signs in as ARD's own app instead of as Music Assistant. The PR discloses this, but maintainers need to make an explicit decision before merge.",
+      "principle": "Integrations must identify as Music Assistant and must not reuse a first-party app's client credentials to get around a provider's restrictions on third-party access. If no sanctioned path exists, say so and let the project decide. Bypassing a provider's authentication is a won't-support.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5584#discussion_r3758101506"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 404,
+      "explanation": "`except Exception` around `get_podcast` in `get_library_podcasts` catches every error, including `LoginFailed` and programming bugs, and turns them into a skipped sync item. Catch only the expected errors, such as `MediaNotFoundError`.",
+      "principle": "MUST catch specific, expected exception types; no broad or bare `except`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 316,
+      "explanation": "`_raise_for_firestore_error` raises a bare `RuntimeError` for Firestore failures. These errors reach `on_played`, `library_add` and `library_remove`, so the core cannot tell them apart from crashes. Use MA's typed errors, such as `ProviderUnavailableError` or `MediaNotFoundError`.",
+      "principle": "MUST raise from MA's own typed exception hierarchy instead of Python built-ins.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 168,
+      "explanation": "Legacy `email` and `password` setup values are only cleared when the user reruns the setup flow. Anyone who never does keeps a stored plaintext password indefinitely, and the provider needs an ongoing check for the old key. Remove these keys in a core config migration instead.",
+      "principle": "MUST clear or convert legacy stored config keys in a core migration step (`controllers/config/migrations.py`), not in the provider or its setup flow.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175696071"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/setup_flow.py",
+      "line": 82,
+      "explanation": "Setup errors are shown as `str(err)`, so hardcoded English exception text such as \"ARD device login failed (HTTP 400)\" goes straight to the form. It should go through a `translation_key` instead.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through `strings.json` / a `translation_key`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 363,
+      "explanation": "The PR is labelled a bugfix for the broken login, but it also adds new features: library add/remove that writes subscriptions back to ARD, two-way progress sync, and mark-as-unplayed. These could go in a separate follow-up PR.",
+      "principle": "MUST keep pull requests small and single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
