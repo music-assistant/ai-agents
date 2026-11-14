@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9dd3becc316e409b9adb149a6ad290fd09c4ac31",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/database.py",
+      "line": 182,
+      "explanation": "The daily cleanup now permanently deletes every stored bookmark whose mapping has `in_library = 0`. That flag is not always reliable for genuine library copies: rows rebuilt with `in_library` unset fall back to the column default of 0. The existing test fixtures also had to gain `in_library=True` before their library audiobook and podcast kept their bookmarks. Existing installs could therefore lose bookmarks for items that really are in the library, and the PR does not show that every path that adds an audiobook or podcast to the library sets the flag.",
+      "principle": "Prior project decision: a mapping rebuilt with `in_library` unset falls back to the column default of 0. Changes to stored user data must match exactly the data they own and must not sweep up other rows.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5628#discussion_r3775865750"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/music/test_bookmarks.py",
+      "line": 88,
+      "explanation": "The existing fixtures for a library book and a library podcast were changed to set `in_library=True` so they pass against the new rule. This hides the fact that library items created without the flag now lose their bookmarks. Add a test showing that a normal add-to-library or sync path sets `in_library`, instead of only editing the fixtures.",
+      "principle": "Add or update tests under `tests/` for new functionality. An existing test changed to pass against new behavior is a warning sign of a hidden regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
