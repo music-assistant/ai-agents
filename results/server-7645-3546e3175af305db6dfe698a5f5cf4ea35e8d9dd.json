@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "3546e3175af305db6dfe698a5f5cf4ea35e8d9dd",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 354,
+      "explanation": "Firestore 429 responses discard Retry-After and never arm the shared throttler's cooldown, so subsequent progress or subscription requests continue while Google has asked clients to wait. Parse the response header and enforce its cooldown across all callers."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ard_audiothek/setup_flow.py",
+      "line": 123,
+      "explanation": "When Retry-After exceeds the device code's remaining lifetime, external_until cancels the polling backoff and this loop immediately requests another code and resumes polling. Preserve the server-imposed cooldown across code replacement instead of sending requests before it expires."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 746,
+      "explanation": "Episode listings discard updated_on, leaving PodcastEpisode.resume_position_timestamp unset; the podcast controller therefore chooses the furthest or completed position instead of the newest one. Propagate the timestamp into parsed episodes so a newer ARD rewind or replay is not overridden by older local progress."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/setup_flow.py",
+      "line": 101,
+      "explanation": "The private _device_login helper has a multiline docstring with a parameter list, contrary to the review guidelines; _get_account also has a multiline private-method docstring. Reduce these to one-line summaries."
+    }
+  ]
+}
