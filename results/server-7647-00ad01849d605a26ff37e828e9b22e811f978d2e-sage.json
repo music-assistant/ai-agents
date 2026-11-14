@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "00ad01849d605a26ff37e828e9b22e811f978d2e",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/versions.py",
+      "line": 20,
+      "explanation": "After the split, `_REASONS` from gate.py and `_folder_hash` from installer.py are imported by controller.py and versions.py, so private names are now shared across modules. These are part of the API between modules now and should be public names, or each should stay with the code that uses it.",
+      "principle": "A module should not import another module's private helpers. Prior project decision: removing a private-function import from another module counts as a cleanup.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117417643"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/versions.py",
+      "line": 42,
+      "explanation": "`VersionChanger` takes nine constructor arguments. Two of them are the controller's mutable `_decisions` and `_folder_hashes` dicts, which `ProviderLoader`, `VersionChanger` and the controller all change in place. Ownership of that state is unclear, and the objects only stay in sync while every holder keeps the same dict object instead of assigning a new one.",
+      "principle": "Prefer the simplest solution that works and keep the code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
