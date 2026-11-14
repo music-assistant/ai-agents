@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "2fddb1765f0d475e3fcbf560bc0f8937b2571945",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/lastfm_recommendations/api_client.py",
+      "line": 193,
+      "explanation": "This also swallows Last.fm's rate-limit exception, allowing the recommendation refresh to continue requesting similar tracks and other categories after Last.fm has refused requests. Preserve rate-limit failures separately and arm the shared throttler's cooldown before returning an empty result for other transient failures."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lastfm_recommendations/api_client.py",
+      "line": 149,
+      "explanation": "Raising prevents new failed lookups from being cached, but existing failure-generated empty rankings remain fresh in the unchanged 90-day cache, so affected artists still show no top tracks after upgrading. Invalidate the old negative entries once, while retaining cached nonempty rankings."
+    }
+  ]
+}
