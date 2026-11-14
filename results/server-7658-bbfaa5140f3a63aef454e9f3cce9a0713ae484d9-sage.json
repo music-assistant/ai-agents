@@ -5,19 +5,19 @@
   "findings": [
     {
       "severity": "problem",
-      "file": "music_assistant/controllers/music/controller.py",
-      "line": 2087,
-      "explanation": "`mark_item_played` only checks for newer stored progress inside the `if provider_instance_id` branch. A `music/mark_played` call that passes `progress_timestamp` without a provider instance can still overwrite newer progress, even though the docstring promises otherwise. `mark_item_unplayed` applies the same check with or without a provider, so the two commands behave differently, and the tests only cover the provider path.",
-      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that leaves the behaviour inconsistent between callers.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+      "file": "music_assistant/controllers/music/migrations.py",
+      "line": 1447,
+      "explanation": "The new migration step catches every `Exception` and then decides whether to re-raise by searching the error text for \"duplicate column\" or \"no such table\". It should catch the specific database error the driver raises, such as sqlite's `OperationalError`, or check the table's columns before running the ALTER.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
     },
     {
       "severity": "minor",
-      "file": "music_assistant/controllers/music/migrations.py",
-      "line": 1446,
-      "explanation": "The migration catches a bare `Exception` and then checks the error message text. Catching the specific database error (for example `sqlite3.OperationalError`) would state what is expected without depending on message strings.",
-      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2086,
+      "explanation": "The check that keeps newer stored progress only runs when `provider_instance_id` is set. An API caller that sends only `progress_timestamp` can still overwrite newer stored progress, even though the docstring says an older report leaves that progress alone. Either apply the check whenever `progress_timestamp` is given or document that it needs `provider_instance_id`.",
+      "principle": "MUST write caller-facing docstrings that accurately describe what the method does.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
     }
   ]
 }
