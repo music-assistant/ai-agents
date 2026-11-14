@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e008945ae869a964449160a0745b74da0a3146c5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 237,
+      "explanation": "`play()` fires `cmd_resume` without a `task_id`/`abort_existing`. `_group_needs_restream()` stays true until the stream is rebuilt, so pressing play twice starts two back-to-back restarts. `set_members` already deduplicates this same call to avoid that.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` or `create_task` with a `task_id`) over hand-rolled or duplicate task scheduling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 682,
+      "explanation": "Each leader heartbeat schedules a new `SyncGroup.check` task with no `task_id`. If a check that sends a correction is still running when the next one starts, both can correct the same drift.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` or `create_task` with a `task_id`) over hand-rolled or duplicate task scheduling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 130,
+      "explanation": "The `_paused_at` comment explains what the old code did wrong (\"using it added the stream headroom as a resume delay\") instead of the current behaviour. The new comments also lean heavily on LMS internals such as `_Resume` and `_syncStart`, and several run to multiple lines where one would do.",
+      "principle": "Comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 685,
+      "explanation": "The private `_group_needs_restream` has a multi-line docstring that explains internals (how it mirrors LMS's stream-state check) instead of a one-line summary.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/squeezelite/test_player.py",
+      "line": null,
+      "explanation": "No test covers the new re-stream path: `set_members` setting `_restream_needed` while paused, or `play()` going through `cmd_resume` when `_group_needs_restream()` is true. That leaves the main fix for membership changes during a pause untested.",
+      "principle": "Add or update tests under `tests/` for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
