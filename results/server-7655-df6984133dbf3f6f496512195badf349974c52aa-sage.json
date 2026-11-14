@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "df6984133dbf3f6f496512195badf349974c52aa",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/genius_lyrics/__init__.py",
+      "line": 103,
+      "explanation": "Wrapping `fetch_lyrics` (and iTunes `_get_artwork_url`) in `@throttle_with_retries` means a failed lookup now raises `RetriesExhausted`, not `ResourceTemporarilyUnavailable`. The PR updates only the two radio.py catch blocks and edits the existing Genius test to expect the new exception. Any other caller that catches only `ResourceTemporarilyUnavailable`, such as the lyrics provider loop, now stops at the first failing provider and passes the error up instead of trying the next one.",
+      "principle": "Transient provider failures must not stop a metadata/lyrics lookup at the remaining providers. Raise an exception type that existing callers already handle, or update every caller, not just one path.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4636#discussion_r3536289868"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/genius_lyrics/__init__.py",
+      "line": 57,
+      "explanation": "The throttler counts one slot per `fetch_lyrics` call, but each lookup runs a search and then fetches the lyrics page, so at least two requests reach Genius. The real rate is therefore above the 'one a second' that the comment and PR description claim.",
+      "principle": "Put the throttle on the function that actually sends each request, so the configured limit matches the load on the external service.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3213#discussion_r2845348368"
+    }
+  ]
+}
