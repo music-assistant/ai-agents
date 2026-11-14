@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "bbfaa5140f3a63aef454e9f3cce9a0713ae484d9",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2086,
+      "explanation": "The stale-progress check only runs when provider_instance_id is supplied, so music/mark_played callers passing progress_timestamp and userid can still overwrite newer progress with an older report. Apply timestamp protection independently of provider_instance_id, as mark_item_unplayed already does."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2114,
+      "explanation": "When an unowned provider updates multiple users, some users can reject the stale report while others accept it, but the resulting userid=None event announces the incoming progress for everyone, including users whose newer progress was preserved; mark_item_unplayed has the same issue. Emit user-scoped events only for the users actually updated."
+    }
+  ]
+}
