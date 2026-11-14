@@ -20,5 +20,18 @@
   "summary": "Reviewed again on request after the new commit 'Pause Last.fm requests after a rate limit' (draft, size M, 3 files, all in lastfm_recommendations). No critical or problem findings, so the verdict is ready to merge once it is out of draft. It merges cleanly (7 commits behind dev), CI is green, and no hardware test or schema change is involved. GPT and OHF-Sage came back ok for this head. Rejected GPT critical (requests already waiting for a throttler slot sit out a short Retry-After): that is the shared ThrottlerManager's designed behaviour, bounded by MAX_WAIT_TIME (60 s), and nothing is sent during the wait; a longer cooldown (the 300 s default) raises RateLimited. Rejected GPT problem (MBID request fails, the by-name fallback answers 'not found', and _get_list still raises so nothing is cached): that is one extra request on the next visit, a conservative outcome, and the logic is from the first commit, not this one. Confirmed minors (dashboard only, not posted): _rate_limited (api_client.py:532) and the test helper _use_http_responses have multi-line private docstrings with parameter lists. Not posted, minor: during the top-genres fan-out, a rate limit makes the remaining artist tag lookups return empty, so a partial genre ranking can be cached for a day; before this PR, error 29 aborted the run instead.",
   "still_open": [],
   "time": "2026-11-14T18:19:56Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "1b53186b27043b0fcb3b5e4e9cfd8fdd5175f62e",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7685#pullrequestreview-5906850628"
+  ],
+  "summary": "Re-reviewed head 1b53186 (reused GPT and OHF-Sage results on gpt-results). Posted one [PROBLEM] with an inline comment: an error response with an empty body makes response.json(content_type=None) return None, so `\"error\" not in data` raises TypeError (api_client.py:98-105), which escapes _get_list and the recommendations refresh; dev raised ClientResponseError there. This is the empty-body point the hourly run found but could not post. GPT critical (requests waiting for a slot sit out a short cooldown) rejected: they send nothing while waiting and a 300 s default cooldown exceeds MAX_WAIT_TIME, so they fail; GPT problem (MBID fail plus name 'not found' raises) rejected: conservative, one extra request on the next visit. Docstring minors (GPT, OHF-Sage) confirmed, not posted. Not approved.",
+  "still_open": [
+   "[PROBLEM] api_client.py:98-105 empty error body raises TypeError instead of a failed request"
+  ],
+  "time": "2026-11-14T20:11:01Z"
  }
 ]
