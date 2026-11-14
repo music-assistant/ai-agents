@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4cbc68c925d5709d39d8faefb9ec711d0c1cc6c2",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/installer.py",
+      "line": 207,
+      "explanation": "`_activate` moves the live folder to `.previous` before it renames the staged folder. If `staged.rename(live)` fails, the provider is left with no live code and nothing moves the previous version back. The spec asks for an atomic swap with rollback.",
+      "principle": "A staged swap must never leave the live folder half-replaced or destroy a working install; restore the previous state when the final step fails.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5918#discussion_r3837355982"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/installer.py",
+      "line": 140,
+      "explanation": "Private helpers (`_stage`, `_download`, `_folders`, `_unpack`, `_verify`) have multi-line docstrings with `:param:` lists. Private-method docstrings should be a single line.",
+      "principle": "Write caller-facing docstrings and keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/installer.py",
+      "line": 35,
+      "explanation": "`InstallError` carries only hardcoded English messages and no `translation_key`. Once the admin install commands surface it, users will see an error that isn't localized.",
+      "principle": "Send user-facing typed error messages through strings.json and a translation_key instead of hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3431963656"
+    }
+  ]
+}
