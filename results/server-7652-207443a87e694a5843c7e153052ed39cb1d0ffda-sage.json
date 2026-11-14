@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "207443a87e694a5843c7e153052ed39cb1d0ffda",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 617,
+      "explanation": "`_power_on_member` catches every `Exception`, logs it, and turns it into `False`, so the member is quietly left out. That also hides real bugs, such as a TypeError or AttributeError inside `_power_on_switched_off_player` or the controller. Catch only the expected errors (`PlayerUnavailableError`, `PlayerCommandFailed`, and the control's provider errors through MA's typed exceptions) and let anything else propagate.",
+      "principle": "MUST catch specific, expected exception types, with no broad or bare except. MUST never silently swallow errors or collapse failures into a bool.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 676,
+      "explanation": "New private helpers such as `_is_powered_on_for_a_start`, `_still_boots` and `_cancel_member_power_ons` have multi-line docstrings with `:param:` lists that explain internals. A one-line docstring is enough for a private method.",
+      "principle": "Write docstrings for the caller, keep private-method docstrings to one line, and comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/universal_group/player.py",
+      "line": null,
+      "explanation": "`sync_group/player.py` adds an `_is_online` helper, but the same `available and not offline_by_power_control` check is written out again inline in `sync_group/provider.py` and twice in `universal_group/player.py`. Put this check in one shared place (for example, a property or helper on the player) so the rule is defined once.",
+      "principle": "Prefer reusing shared helpers and extracting duplicated logic over reimplementing it in each provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds its own long `## Changes` section and a 'Not in this pull request' section to the template. A few sentences in the template's own section would cover what changed.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without adding sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
