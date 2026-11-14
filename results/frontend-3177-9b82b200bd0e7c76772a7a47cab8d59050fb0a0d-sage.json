@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9b82b200bd0e7c76772a7a47cab8d59050fb0a0d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/settings/Catalog.vue",
+      "line": null,
+      "explanation": "This PR adds a lot of new UI: the switch, the install note, the Installed section and the community cards. The description says screenshots will come later, and the 'tested and works locally' checkbox is not ticked.",
+      "principle": "MUST include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/settings/catalog/CatalogCommunityInstalled.vue",
+      "line": null,
+      "explanation": "Installed community providers in RESTART_REQUIRED or UPDATE_AVAILABLE state show no label and no action, so the user is not told to restart or update. The `notice` field is never shown, and there is no update action or automatic-update setting, all of which the linked requirement asks for. The PR description does not say this work is left out.",
+      "principle": "Meet the linked requirement: installed community contributions show their version and an update action, and notices are shown.",
+      "citation_url": "https://github.com/music-assistant/backlog/issues/438"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+      "line": 1228,
+      "explanation": "`load()` catches every error and turns it into the 'unavailable' state without telling the user. That includes failures during reloads triggered by events. A broken response or a network fault looks the same as the expected safe-mode refusal, and no error is reported.",
+      "principle": "MUST surface API-call failures to the user via the shared vue-sonner toast instead of swallowing them.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+    }
+  ]
+}
