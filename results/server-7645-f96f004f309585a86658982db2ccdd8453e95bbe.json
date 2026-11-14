@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "f96f004f309585a86658982db2ccdd8453e95bbe",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 90,
+      "explanation": "Device-login requests bypass a shared throttler, and requesting a code ignores HTTP status and Retry-After entirely, so retrying sign-in after a 429 can send requests while ARD has asked callers to wait. Throttle these requests and preserve the server-imposed cooldown across login attempts."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 493,
+      "explanation": "Episode listings and individual episode results still omit resume_position_timestamp, despite fetching updated_on from ARD. Consequently, an older completed Music Assistant playlog overrides a newer rewind in ARD; propagate the history timestamp onto PodcastEpisode objects so the newer progress actually wins."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 717,
+      "explanation": "The new private _get_account and _device_login methods have multiline docstrings with exception or parameter sections, contrary to the project's private-method docstring convention. Reduce them to one-line summaries."
+    }
+  ]
+}
