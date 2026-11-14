@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7077dbdad99f555d7528bcd4503a47c899fbf212",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 606,
+      "explanation": "`_power_on_member` catches every `Exception` (the comment calls this deliberately broad) and turns it into `False` with a log line. A bug in the controller's own power-on and wait code would then be logged as a member being left out instead of being raised. Catch the errors that are actually expected here, such as `PlayerUnavailableError`, `PlayerCommandFailed` and the errors the power control raises, and let any other error propagate.",
+      "principle": "MUST catch specific, expected exception types (no broad `except`), and never silently swallow errors by collapsing them into a bool.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 62,
+      "explanation": "The check \"available and not offline_by_power_control\" is written four times: as a private `_is_online` helper in sync_group/player.py, inline in sync_group/provider.py, and twice inline in universal_group/player.py. One shared helper or `Player` property would keep the group providers from drifting apart on this rule.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
