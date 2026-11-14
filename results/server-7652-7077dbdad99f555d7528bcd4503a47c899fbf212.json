@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "7077dbdad99f555d7528bcd4503a47c899fbf212",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/helpers.py",
+      "line": 164,
+      "explanation": "For resume and play_index, this powers group members on under system authentication before the wrapped method checks player permissions. A user with queue-control scope but no access to that group can therefore switch its speakers on; check access before starting the power-on."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/group_commands.py",
+      "line": 111,
+      "explanation": "The public players/cmd/group entry point still uses @handle_player_command with the default REFUSE policy, so adding a switched-off speaker through that endpoint fails before reaching this new logic. Allow that command to reach cmd_set_members so it can power on and wait for the speaker."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2927,
+      "explanation": "The new private _move_to_index method has a multiline docstring with parameter documentation, contrary to the review guidelines' single-line private-method docstring convention. Shorten it to one line."
+    }
+  ]
+}
