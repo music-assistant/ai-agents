@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "4d3038a11e85b5856dd7664546afd0efb97485c1",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/community_catalog/loader.py",
+      "line": 132,
+      "explanation": "Unregistering cancels pending retry timers but not a provider load already awaiting setup; that load can subsequently register an instance after the provider is blocked or removed. Cancel and await in-flight loads, or reject their completion once the manifest is unregistered."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/community_catalog/versions.py",
+      "line": 194,
+      "explanation": "Judgment runs only immediately after catalog-controlled loads: if an update initially fails with a handled connection error and its automatic retry subsequently encounters a bug, the unverified version never rolls back. Invoke judgment after subsequent load attempts too, until the version is verified or restored."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/community_catalog/versions.py",
+      "line": 324,
+      "explanation": "If saving state fails after activation, such as when storage fills up, the new code remains live while state still identifies the old version; the update's finally block even reloads it without reaching judgment. Restore the previous folder and dependencies when persistence fails so an unsuccessful update cannot leave mismatched code and state."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/controller.py",
+      "line": 442,
+      "explanation": "Private helpers such as _reinstall and _install have lengthy docstrings with parameter lists, contrary to the review guidelines. Shorten private-method docstrings to one line."
+    }
+  ]
+}
