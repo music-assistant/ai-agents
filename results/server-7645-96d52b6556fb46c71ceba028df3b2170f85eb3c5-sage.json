@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "96d52b6556fb46c71ceba028df3b2170f85eb3c5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 695,
+      "explanation": "`_drop_password_login` removes the old email, password and token setup keys from inside the provider on every startup. This is cleanup of stored settings, so it should be a one-off step in the core config migrations, tagged with the release after which it can be removed.",
+      "principle": "MUST clear or convert legacy stored config keys in a core migration step (`controllers/config/migrations.py`), not in the provider or its setup flow.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175696071"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 713,
+      "explanation": "`except Exception` around the credential cleanup only writes a debug log, so a real bug in clearing the stored credentials would go unnoticed.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 411,
+      "explanation": "The library sync catches every `Exception` when fetching a subscribed podcast, so coding errors (KeyError, TypeError and the like) are hidden as skipped items. Catch the expected errors instead, such as MediaNotFoundError and the temporary or network errors.",
+      "principle": "MUST catch specific, expected exception types — no broad `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 328,
+      "explanation": "Firestore errors that are neither auth failures nor temporary are raised as a plain built-in `RuntimeError`. `ACCOUNT_ERRORS` then catches `RuntimeError` broadly, which also swallows unrelated runtime bugs. Raise an error from MA's own exception types instead.",
+      "principle": "MUST raise from MA's own typed exception hierarchy (`MediaNotFoundError`, `LoginFailed`, `ProviderUnavailableError`, …), not Python built-ins.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 98,
+      "explanation": "The provider builds its own cache layer: a 60-second cache of the play history based on time.monotonic, plus asset-id and duration dicts that only ever grow. Cached external lookups should go through `mass.cache` / `@use_cache` instead.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`); providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 717,
+      "explanation": "The private method `_get_account` has a multi-line docstring with `:raises:` sections, and so does `_device_login` in setup_flow.py. Private-method docstrings should be a single line.",
+      "principle": "Private-method docstrings must not be longer than one line or carry parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long AI-style essay with a detailed cause narrative, a long list of changes and an extra 'Note for review'. It should be a few sentences, in the author's own words, on what changed and which problem it fixes.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
