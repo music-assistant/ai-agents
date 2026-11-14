@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "bf760f179363d0668c099b77609990c837bca886",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 885,
+      "explanation": "Removing the playable flag only hides the UI action: play_media still accepts a folder URI, and _get_folder_tracks expands its playable albums or playlists without validating the parent folder. Existing API callers or saved shortcuts can therefore still trigger a request per library album or playlist; enforce the restriction in server-side folder resolution."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 3860,
+      "explanation": "Stream-detail requests still set BYPASS_THROTTLER, whose acquire path rejects only cooldowns longer than 60 seconds and immediately permits shorter ones. Consequently, playback during a typical short Retry-After still sends requests while the service has asked us to wait; exception propagation does not fix that bypass."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 143,
+      "explanation": "Deduplicating solely by name and version now drops distinct tracks from library_tracks and prefer_library, which previously preserved them—for example, different songs named Intro on the same artist's albums. Use track identity or recording identifiers to distinguish separate recordings from duplicate album appearances."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 664,
+      "explanation": "The new private-method docstrings in _library_album_tracks, _settled_shuffle and _seat_member_anchors are multiline and include parameter lists, contrary to the review guidelines. Keep private-method docstrings to one line and move necessary implementation explanations into concise comments."
+    }
+  ]
+}
