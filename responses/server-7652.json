@@ -16,5 +16,22 @@
    "Spec check against backlog#412 not done (no access)"
   ],
   "time": "2026-11-14T09:32:39Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "7077dbdad99f555d7528bcd4503a47c899fbf212",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7652#pullrequestreview-5905044220"
+  ],
+  "summary": "Review on request of the new head (draft, XL, base feature/player-split, merges cleanly, not behind, no schema changes: only ATTR_POWER_ON_DEADLINE added, an extra_data key, no bump needed). Design changed to 'wait for all members, start once'; all 4 earlier points fixed or no longer applicable. Verdict: almost ready: 1 critical, 3 problems posted. GPT and OHF-Sage both ok for this head. Confirmed: GPT critical (queue resume/play_index power on group members under system auth before the permission check); GPT problem (players/cmd/group still REFUSE for a switched-off speaker). Rejected: OHF-Sage broad except in _power_on_member (provider power-control call, logged at WARNING with the error). Minor, dashboard only: second waiter on a shared member gives up when the first command is stopped (power.py _wait_for_device); yandex_station intercept mutes the Station while a switched-off target boots; ATTR_POWER_ON_DEADLINE belongs in controllers/players/constants.py; available-and-not-offline check repeated 4x in group providers (OHF-Sage); long private docstrings (_power_on_members, _wait_for_device, _move_to_index etc.); untested without_member_power_on callers (sleep timer/speed resume, raumfeld); dynamic sync group missing from some parametrized scenario tests; tautological constant assertion test_live_announcements.py:260; live-announcement tests mock play_announcement; helpers added to test_grouping.py used only by test_group_power_on.py. Unproven: snapcast announcement restore play_index on a group queue outside the group lock; grouping.py:240 cmd_resume during a protocol handover. PR says not tested on real speakers yet. Spec check of backlog#412 not done: no API access to music-assistant/backlog from this session.",
+  "still_open": [
+   "player_queues/helpers.py:164 group members powered on before the queue permission check (critical)",
+   "players/helpers.py:173 play/resume on an already playing group switches members back on and waits",
+   "group_commands.py:165 players/cmd/group refuses a switched-off speaker",
+   "no test that next/previous leave a switched-off member off",
+   "Spec check against backlog#412 not done (no access)"
+  ],
+  "time": "2026-11-14T14:46:42Z"
  }
 ]
