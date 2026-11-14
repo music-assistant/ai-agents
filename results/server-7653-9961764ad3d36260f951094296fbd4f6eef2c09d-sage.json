@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9961764ad3d36260f951094296fbd4f6eef2c09d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1068,
+      "explanation": "The new rule assumes that an idle player has always played its queue out. In track-by-track mode, a player can also be briefly idle between two items while the queue still reads as playing. A pause or stop in that gap would no longer set halted_by_command, so the queue could carry on to the next item or be taken for ended even though the user halted it. The check should also require that the current item is the last one and has played to its end, which is the actual played-out condition.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that has a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/scenarios/test_stopped_queue.py",
+      "line": 596,
+      "explanation": "The new PAUSE-10 test only plays in flow mode, but the scenario covers both a flow stream and track-by-track playback. Track-by-track is where a player goes idle between items, so the change is not tested in the mode most likely to break. Add a track-by-track case to the parametrization.",
+      "principle": "MUST add or update tests under tests/ for new functionality and keep pytest green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
