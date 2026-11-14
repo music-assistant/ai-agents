@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "012a24301ff29d0ee689aa2f6f6f875734a8758d",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 291,
+      "explanation": "After Automatic selects a provider, library-change notifications retain the cached library count of zero and reload only that provider, so adding the artist's first library release never switches the shelf back to the library. Refresh the library decision data for automatic rows on library changes; useAlbumRowData has the same stale-decision problem."
+    },
+    {
+      "severity": "critical",
+      "file": "src/composables/useArtistRowData.ts",
+      "line": 128,
+      "explanation": "A failed library-count request stores undefined, which now leaves an automatic shelf permanently loading even when its library releases loaded successfully. Distinguish a failed count from a pending request and expose an error or retry path."
+    },
+    {
+      "severity": "critical",
+      "file": "src/components/album/albumRows.ts",
+      "line": 103,
+      "explanation": "If the full-artist lookup fails, AlbumDetails sets fullArtist to null but retains the slim library artist, so albumArtistSourcesKnown remains false. With no other library releases, the new automatic source consequently leaves the shelf loading forever instead of handling the completed lookup failure."
+    }
+  ]
+}
