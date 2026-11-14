@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a71a1eb70a8e158900e1bda47b29e3900e5611d8",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+      "line": 149,
+      "explanation": "If the canvas is covered or unmounted while the engine is still being created, `teardown()` bumps `engineRequestId`, so `createEngine()` returns with no engine. `initialize()` then reports \"visualizer engine failed to start\" to the server even though nothing failed. The report is sent only once per page load, so the false negative replaces the real result.",
+      "principle": "Never silently swallow errors or anomalous data, and don't collapse distinct outcomes into one signal: a cancelled build must not be reported as an engine failure.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/VisualizerCanvas.vue",
+      "line": 30,
+      "explanation": "Alongside the cast-dashboard feature, the PR moves about 200 lines of engine and relay lifecycle out of the component into a new composable. It also adds frame-rate pacing, GL context release and a capability-reporting channel. That makes the behaviour change hard to review on its own; the refactor and the unrelated engine changes would be easier to review as separate PRs.",
+      "principle": "Keep PRs small and single-purpose: one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/VisualizerCanvas.vue",
+      "line": 263,
+      "explanation": "Cast displays now render a square buffer that is cover-cropped, which is a visible change to the output, but the PR description has no screenshot or video of the result.",
+      "principle": "Include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/visualizer-relay.ts",
+      "line": 104,
+      "explanation": "The new docstrings use the Python `:param x:` style. The rest of this TypeScript codebase, including `createVisualizerEngine` in this same PR, uses JSDoc `@param`. The same applies to `boundedRenderSize` in `src/helpers/visualizer/quality.ts`.",
+      "principle": "Prior project decision: `@param` is the docstring convention in the frontend repo; `:param` is the Python convention.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2281#issuecomment-5198738508"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/visualizer-relay.ts",
+      "line": 121,
+      "explanation": "`webgl2` is set from `isVisualizerSupported()`, which also requires WebAssembly. A display that has WebGL2 but no WebAssembly is therefore logged as having no WebGL2, and the PR description already acknowledges this. Either report the two capabilities separately or rename the field so the logged data is accurate.",
+      "principle": "Fix a problem at its root rather than leaving known-wrong data in place.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/visualizer/useVisualizer.ts",
+      "line": 60,
+      "explanation": "Several new comments are long multi-line explanations of implementation details or of what the code plainly does, for example the module-singleton and watch rationale and \"show_on_dashboards deliberately does not reach here\". One line each would be enough.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating the code are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/VisualizerCanvas.vue",
+      "line": 263,
+      "explanation": "`object-fit: cover` is added to the scoped `<style>` block, but the Tailwind utility `object-cover` on the canvas element does the same thing.",
+      "principle": "Style with Tailwind utility classes first; a scoped `<style>` block is for what utilities cannot express (\"Tailwind first\" in the frontend README).",
+      "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/README.md"
+    }
+  ]
+}
