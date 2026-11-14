@@ -24,5 +24,25 @@
   "summary": "Rechecked the 4 requested changes from review 5901636457 (head 43f2903) against 79baf42: all 4 fixed (unavailable_reason KeyError, starting/safe-mode reason, _stop leaves built-in provider alone, message-less error now rolls back). Edited tests strengthen coverage, not weaken it.",
   "still_open": [],
   "time": "2026-11-14T05:02:54Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "49a6eea4b80952f1d071c6673fc0aea22ae29ff5",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7641#pullrequestreview-5904389728"
+  ],
+  "summary": "Reviewed on request (XL, draft, team PR; merges cleanly onto dev, behind by 5; API_SCHEMA_VERSION 110 vs dev 109, warranted). Split over 4 review subagents (controller/versions, support modules, shared code with blast radius, tests). GPT and Sage both ok for this head: GPT's 3 criticals rejected (coordinated shared-dependency upgrade across two community providers: unrealistic and fails safe; 3-level depends_on chain not reloaded: unrealistic and matches core's direct-dependents-only reload; rollback after a retry: edge case), GPT minor docstrings and Sage's broad except in _read_dev_providers already raised as minor earlier. Earlier 4 problems stay fixed; new switch-off rule (49a6eea) correct, no stuck state. Spec backlog#437 (read via public page; backlog API not reachable from this session): all 10 items met. No criticals/problems, posted a COMMENT saying it looks good to go once out of draft and green. Verdict: ready to merge (not approved: responder never approves; draft).",
+  "still_open": [
+   "Minor: _installed_by_admin uses state.moved, so a moved provider the admin later reinstalls doesn't keep the switch on (controller.py:366-369)",
+   "Minor: switch-off check in update_config doesn't take _lock, can race a running install (controller.py:143-150 vs 258-262)",
+   "Minor: nonexistent --dev-providers-dir makes os.listdir raise in start(), so no catalog providers load (loader.py:158, dev mode only)",
+   "Minor: staged update shows UNAVAILABLE instead of restart-required when the provider was not loading (listing.py:64-67)",
+   "Minor: community_provider_* error texts in common.errors rather than the controller's strings.json; _REASONS duplicates them for logs (strings.json:1213, gate.py:62-112)",
+   "Minor: _folder_hash private name but imported by controller.py and versions.py (installer.py:371)",
+   "Minor tests: poll loop in test_update.py:320-324 never fails if SWITCH not seen; no controller test for WITHDRAWN listing; builtin-forced-off assert at test_controller.py:103 proves nothing",
+   "Earlier minors still apply (private docstrings, broad except in _read_dev_providers, no download size cap, etc.)"
+  ],
+  "time": "2026-11-14T12:46:36Z"
  }
 ]
