@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "581d9ff3233983c4229b82eb39ee22b437515c69",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 238,
+      "explanation": "`_paused_at` is set only in `pause()` and never cleared after a resume, a stop or a new stream. If the player is paused another way (its own button or a CLI event), the next group `play()` with a live stream calls `SyncGroup.resume` with an old position and lines the members up to the wrong point.",
+      "principle": "Prior project decision: playback paths must not act on stale paused state left over from an earlier session. Guard or reset it so it can never drive a later action.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6607#discussion_r4145550322"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": null,
+      "explanation": "The PR replaces the whole sync algorithm and adds new resume and re-stream branching (`_paused_at`, `_restream_needed`, `_group_needs_restream`), yet the diff contains no tests under `tests/`, even though the checklist says tests were added.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 127,
+      "explanation": "The multi-line comments above `_paused_at`, in `play()` and in `pause()` describe change history ('so using it added the stream headroom as a resume delay') and LMS internals (`_Resume`, `_syncStart`). They do not explain the current code briefly.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 679,
+      "explanation": "The docstring of the private `_group_needs_restream` runs to several lines and explains how it mirrors LMS's internal stream-state check. It should be a one-line summary of what the method returns.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
