@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f2f2c189f0c3b262cf4cfa6ca1727c995529f32f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/settings/Settings.vue",
+      "line": 304,
+      "explanation": "This PR mixes several independent changes: the network-details layout, moving the tour button, clickable recap rows, the Settings link now restarting at the `intent` step instead of resuming, and new conditions for showing app playback tips. The behavior changes to the Settings link and to the playback tips should each be a separate PR so they can be reviewed and reverted on their own.",
+      "principle": "MUST keep PRs small and single-purpose: one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/onboarding/OnboardingWizard.vue",
+      "line": 269,
+      "explanation": "`offerTour` writes out its own `isMember || intent !== \"phone_apps\"` check, while FinishStep decides the same app-first question with its own `appFirst`. Two copies can drift apart, so the tour offer and the playback tips could end up disagreeing. Derive this in one shared place, such as the onboarding composable.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing it.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": null,
+      "line": null,
+      "explanation": "The PR is ticked as a Bugfix, but it redesigns wizard controls and changes navigation. CI will label it `bugfix` and the release notes will list it in the wrong section; it should be ticked as an Enhancement.",
+      "principle": "Prior project decision: UI or behavior changes that add or rework functionality are enhancements, not bugfixes, and must be labelled that way.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4383#issuecomment-4762987408"
+    }
+  ]
+}
