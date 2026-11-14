@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2e9899929fb594c16b4b924bd525097f98f53a46",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 298,
+      "explanation": "This PR does several things at once. It makes a major library bump, rebuilds the browse tree into new Live, Catch-up and Schedules folders with local and international radio, removes config options, and changes play-status reporting. By its own description, it also ships the catch-up and schedule folders empty until a later PR. The library bump and the Radio 4 fix should be separate from the browse restructure, and the new folders should only appear once they return content.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/manifest.json",
+      "line": 15,
+      "explanation": "The PR is ticked as a Bugfix, but it is a major dependency bump plus new features and removed settings. If it gets the bugfix and backport-to-stable labels, this whole rework will be auto-backported to stable. Use the correct change type and limit any backport to the Radio 4 ID fix.",
+      "principle": "MUST reserve the `bugfix` + `backport-to-stable` labels for bugs that also exist in `stable` (they auto-backport there).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/manifest.json",
+      "line": 15,
+      "explanation": "The fix makes one Radio 4 ID consistent across all endpoints, so any Radio 4 item already saved under the other ID will no longer match. No migration is included, and the PR doesn't say why one isn't needed.",
+      "principle": "MUST ship a migration when a change alters data existing installs already hold — a stored provider item id, a config key or its type — instead of silently switching and orphaning the old rows or keys.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 152,
+      "explanation": "The `show_local` and `stream_format` config entries are removed, but their values stay in every existing install's stored config. Nothing clears them.",
+      "principle": "MUST clear or convert legacy stored config keys in a core migration step (`controllers/config/migrations.py`), not in the provider or its setup flow.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175662425"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 165,
+      "explanation": "Logging in now saves a per-instance session cookie jar (`bbc_sounds_<instance>.jar`) to MA storage. `unload` ignores `is_removed`, so these account cookies stay on disk after the provider is removed.",
+      "principle": "MUST handle secrets carefully: decrypt before any outbound third-party call, mask secure config values in serialization, persist rotated tokens immediately, and never write credentials to logs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+      "line": 518,
+      "explanation": "The guard used to check the progress value itself, so a missing value was safe. It now checks only that `episode.progress` exists. Since `_get_attr` returns None for a missing `value`, `None * 1000` raises a TypeError instead of falling back to None. The same pattern is in `_convert_radio_show`.",
+      "principle": "Prefer early guard clauses / returns over nested if/else blocks; add a guard in the code so that it does not completely crash.",
+      "citation_url": "https://github.com/music-assistant/support/issues/150#issuecomment-1124984025"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 110,
+      "explanation": "The new behaviour has no tests: date-folder titles (`_ordinal` / `_schedule_date_title`), the local/international live branches, and the separate handling of international `Station` objects in `_station_list` and stream details. The existing tests were only updated to match the new library.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 996,
+      "explanation": "`_browse_catch_up` and `_browse_schedules` are nearly identical, and `_station_list_as_folders` and `_station_list` repeat the same folder-building logic. In the playlist branch, `sub_menu.item_id is not None` is checked twice in a row.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 668,
+      "explanation": "The '(stolen from siriusxm provider)' comment records where the code came from, not what it does. The `unload` docstring describes the library's internals instead of what the method does for a caller.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+      "line": 64,
+      "explanation": "The new docstring on the private `_date_convertor` uses `:arg` instead of the Sphinx `:param:` syntax. It also adds a multi-line parameter list where a one-line private docstring would do.",
+      "principle": "MUST write Sphinx-style docstrings with `:param:` syntax (summary on its own next line); no Google-style or bullet-style.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
