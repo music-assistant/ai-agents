@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "38e451fcc540012c634b4304ae94e7907667d779",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 605,
+      "explanation": "A manually added member that comes online while its owner is busy waits inside cmd_set_members, but stopping or pausing the owner only removes its pending join record. Unlike the other branch, this path never rechecks cancellation after acquiring the lock, so the speaker still joins after the stop or pause."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1675,
+      "explanation": "For a fixed-membership sync group, pausing cancels the pending power-on but leaves the sync leader and static member list intact. When the speaker subsequently returns, the existing member-update callback schedules its rejoin from this static list, violating the requirement that a speaker whose wait was cancelled stays out."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 535,
+      "explanation": "The new private power helpers have multi-line docstrings with parameter lists and implementation details. The review guidelines require private-method docstrings to remain one line without parameter lists."
+    }
+  ]
+}
