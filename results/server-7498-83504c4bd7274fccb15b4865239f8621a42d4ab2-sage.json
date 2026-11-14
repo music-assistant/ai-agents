@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "83504c4bd7274fccb15b4865239f8621a42d4ab2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/player.py",
+      "line": 97,
+      "explanation": "The helper decides whether a stream is a flow stream by checking for \"/flow/\" in the URL, but the wrong value comes from core, which sets `stream_duration` to the time left in the track even when the player gets a flow stream. The URL check already misses a case: Squeezelite sync groups play a flow from a URL without \"/flow/\" in it, so that provider needs its own special case. Every current and future provider also has to remember to call this helper. Setting `stream_duration` correctly where the PlayerMedia is built would fix every caller at once.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround (a prior project decision on #7224 said this duration should be fixed in core rather than overridden per player).",
+      "citation_url": "https://github.com/music-assistant/server/pull/7224#issuecomment-6543424001"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 537,
+      "explanation": "A sync group needs its own `is_group_playback` branch because the shared helper cannot tell from the URL that this stream is a flow. The rule now lives in two places, which undoes the stated goal of keeping it in one place.",
+      "principle": "MUST keep shared/player logic in one owning location; don't special-case around a shared helper.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/_demo_player_provider/player.py",
+      "line": 270,
+      "explanation": "This four-line comment explains `stream_duration` behaviour inside a method that never sends a duration. It would be unneeded if the value were correct at the source, and one line would do otherwise.",
+      "principle": "MUST comment only complex blocks and keep comments concise; avoid long comments where one or two lines would do.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
