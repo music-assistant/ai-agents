@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3546e3175af305db6dfe698a5f5cf4ea35e8d9dd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 685,
+      "explanation": "The legacy email/password keys are cleared by the provider on startup (`_drop_password_login`), not by a core config migration step. Because this cleanup also swallows any failure, the stale password can stay stored indefinitely.",
+      "principle": "MUST clear or convert legacy stored config keys in a core migration step (`controllers/config/migrations.py`), not in the provider or its setup flow, and tag the step with the release after which it can be removed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175696071"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 703,
+      "explanation": "`except Exception` around the credential cleanup only logs at debug level. Real bugs and failed persistence are hidden, so the user is never told that the old credentials were not removed.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 404,
+      "explanation": "The per-podcast loop in `get_library_podcasts` catches `Exception`, which also hides programming errors as 'skipped podcasts'. Catch the expected errors instead, such as `MediaNotFoundError` and the transport or GraphQL errors.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 355,
+      "explanation": "Firestore failures raise a built-in `RuntimeError`, which forces `ACCOUNT_ERRORS` in `__init__.py` to catch all `RuntimeError`s, including unrelated bugs. Raise a typed MA exception such as `ProviderUnavailableError` or `InvalidDataError` instead.",
+      "principle": "MUST raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 728,
+      "explanation": "The provider builds its own caching layer: a 60-second monotonic-time cache of the play history (`_progress_fetched_at`) and in-memory `_asset_ids`/`_durations` dicts. These lookups should go through `mass.cache` / `@use_cache` instead.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`); providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/setup_flow.py",
+      "line": 81,
+      "explanation": "The raw English `LoginFailed` message is shown to the user as the form error, not a translated string. Elsewhere this flow uses `translation_key`.",
+      "principle": "MUST route all user-facing labels, descriptions and typed error messages through `strings.json` / a `translation_key`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 708,
+      "explanation": "Private helpers such as `_get_account` (and `_device_login` in `setup_flow.py`) have multi-line docstrings with `:raises:`/`:param:` lists. Private-method docstrings should be one line.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings should be one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long, AI-style list of bullets with a detailed root-cause narrative. A few sentences on what changed and the concrete problem it fixes would be enough.",
+      "principle": "MUST keep the PR description short, specific, and in your own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
