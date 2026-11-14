@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0c98ca9c537da43758940231f9708fad9b7f86fb",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/audible_helper.py",
+      "line": 1263,
+      "explanation": "The docstring on the private `_request` helper runs to several lines and lists every parameter. Private methods here take a one-line docstring.",
+      "principle": "Write docstrings for the caller and keep comments short. Private-method docstrings should be one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/audible/audible_helper.py",
+      "line": 1274,
+      "explanation": "Only `RatelimitError` becomes something `@throttle_with_retries` will retry. Temporary Audible server errors such as 502 or 503 still fail at once instead of being raised as `ResourceTemporarilyUnavailable` with a backoff.",
+      "principle": "A prior project decision says throttled API helpers should turn 429 into `RateLimited` using `parse_retry_after`, and turn 502/503 into `ResourceTemporarilyUnavailable`, so the retry decorator handles both.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5502#discussion_r3751108653"
+    }
+  ]
+}
