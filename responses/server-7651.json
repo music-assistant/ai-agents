@@ -50,5 +50,18 @@
    "Spec check against music-assistant/backlog#412 not done (no access from responder session)"
   ],
   "time": "2026-11-14T08:40:15Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "3946656910eb8be5b357dcab51d69b77db6987fe",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7651#pullrequestreview-5903453668"
+  ],
+  "summary": "Reviewed head 3946656 on request (XL, draft, merges cleanly onto feature/player-split, not behind). Delta since the last reviewed head 56e0f05 is one commit: the running end-of-queue check no longer reads halted_by_command, plus docs and a new PAUSE-5 scenario for a refused play. Read the delta in full and reused the earlier full review for the unchanged rest. Safe because pause() and the stop handler only set the flag on a non-idle queue (controller.py:1060, 2464-2470), and the check gives up when the queue is not idle or started_session_id changed (playback_tracker.py:570-572). No criticals or problems; posted COMMENT saying it looks good, still a draft, pytest running. GPT and OHF-Sage both ok. GPT critical rejected: the remaining window between the last check and load/play_index in the dynamic refill (playback_tracker.py:623-650) predates this PR, which narrows it, and needs a user play within milliseconds of an auto-refill. GPT minor confirmed, not posted: multi-line docstring on private test helper (tests/scenarios/test_paused_queue.py:86). Sage problem rejected: PR scope (the stop behaviour change and the check rework serve the same bug and are documented). Sage problem rejected: PR description length (style, not code). Sage minor not posted: lock wait in _still_at_its_end can stall a round up to the lock timeout (documented and needed, PAUSE-9). No schema constants changed. Spec check against backlog#412 not done: backlog issues aren't readable from this session (PR links it as context only). Verdict: ready to merge once out of draft and CI green.",
+  "still_open": [
+   "Spec check against music-assistant/backlog#412 not done (no API access to backlog issues from this session)"
+  ],
+  "time": "2026-11-14T09:35:14Z"
  }
 ]
