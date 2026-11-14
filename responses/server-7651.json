@@ -22,5 +22,20 @@
   "summary": "Author said the failed-pause finding (paused flag left set when _handle_cmd_pause raises) was fixed; confirmed on the current head (reset in except + re-raise, new test) and replied that it is resolved.",
   "still_open": [],
   "time": "2026-11-14T06:20:32Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "2c74547077c3c8b43a76eae94ec05c1978fab274",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7651#pullrequestreview-5903035073",
+   "https://github.com/music-assistant/server/pull/7651#discussion_r4572482721"
+  ],
+  "summary": "Reviewed head 2c74547 (XL, draft, merges cleanly onto feature/player-split, 1 commit behind). Posted COMMENT with one [PROBLEM]: a play then a stop before the speaker reports playing, within 5 s of a natural end, leaves halted_by_command unset and session_id None, so the pending end-of-queue check ends or refills the stopped queue (GPT raised it as critical; confirmed by reading, downgraded to problem as it needs a slow speaker and a narrow window). Earlier refused-pause point is fixed. GPT and OHF-Sage both ok for this head. Rejected: OHF-Sage's PR-description length/extra '## Changes' section (description style, not code; left for maintainers). Minor, not posted: scenario tests reach into queue internals (halted_by_command asserts, _resolve_play_media_entry patch; PAUSE-12 reads as a unit test), test_stopped_queue imports private helpers from test_paused_queue, multi-line private helper docstrings with :param: lists, hardcoded SETTLE_SECONDS/pause timeout, player_queues README says 'playing' where code records playing or paused, SCENARIOS PAUSE-9 'as before' wording, _still_at_its_end lock wait can raise ResourceBusyError inside the background task. Spec check against backlog#412 not done: this session cannot read the backlog repo's issues (API access refused). No schema constants changed. Looks close to ready once the problem is fixed.",
+  "still_open": [
+   "[PROBLEM] play then stop before the speaker reports playing can let the delayed end-of-queue check end or refill a stopped queue (controller.py L2459-2465, playback_tracker.py L570)",
+   "spec check against backlog#412 not done (no read access to backlog issues from this session)"
+  ],
+  "time": "2026-11-14T08:12:19Z"
  }
 ]
