@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "516a39ad287f1d6a01dea3644a3db90d598834f6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 614,
+      "explanation": "`_power_on_member` catches a bare `Exception` and turns every failure into a `False`, which only gets a log line. A real bug in the power-on path would then look like a speaker that did not come online. Catch the errors that are expected here (`PlayerUnavailableError`, `PlayerCommandFailed` and the control's own errors) and let the rest propagate.",
+      "principle": "MUST catch specific, expected exception types, with no broad or bare `except`. MUST never silently swallow errors or collapse them into a bool.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/yandex_station/player.py",
+      "line": 970,
+      "explanation": "The intercept target check changed from `available_for_playback` to `available`. A Station now hands playback to a target that is switched off at its plug, and it can stay silent for up to 90 s or fail outright. The PR description does not mention this behaviour change. The existing test, whose docstring says a target 'that can not be played to right now must not silence the Station', was edited to pass against the new behaviour.",
+      "principle": "MUST keep pull requests small and single-purpose. Unrelated behaviour changes go into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 119,
+      "explanation": "Power-on of members is on by default, and a ContextVar (`without_member_power_on`) switches it off. That wrapper had to be added at about 10 call sites in the queue controller, the config code and a provider (raumfeld), and any automatic restart path added later that misses the wrapper will switch on users' smart plugs. Together with `_still_boots`, the `ATTR_POWER_ON_DEADLINE` bookkeeping and the shielded debounce task, this is much more machinery than needed. Calling the power-on only from the few explicit user start commands would be simpler.",
+      "principle": "Prefer the simplest solution that works, and keep the code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sync_group/provider.py",
+      "line": 47,
+      "explanation": "The check `available and not offline_by_power_control` is written as a `_is_online` helper in sync_group/player.py and written out again inline here and twice in universal_group/player.py. One shared helper or Player property would keep them in step.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing per provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 537,
+      "explanation": "The new private methods (`_power_on_members`, `_still_boots`, `_wait_for_device`, `_move_to_index`) have long docstrings that explain internals such as locking and timing, and list their parameters. Many new inline comments are long and restate the code. Cut them to short one-liners.",
+      "principle": "MUST write caller-facing docstrings that say what the method does, not its internals, and comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a long 'Changes' section to the template with a dense list of behaviours. A few sentences on what changed, kept to the template, would be easier to review.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
