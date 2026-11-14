@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bf760f179363d0668c099b77609990c837bca886",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 693,
+      "explanation": "This stable backport adds a settings migration, `_migrate_artist_catalogue_selection`, which rewrites the stored artist selection for existing installs. The project does not backport data migrations to stable; they wait for the next release.",
+      "principle": "Won't support backporting a data migration to `stable`; it waits for the next release.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6715#issuecomment-6010795110"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 675,
+      "explanation": "`_library_album_tracks` calls `get_album_tracks` once for every library album of the artist. With the default album selection (`all_tracks`, the album's tracks on the streaming provider), one artist play sends one provider request per album; the batch of 5 only limits how many run at once. The new migration also moves every `all_tracks` user onto this path.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 692,
+      "explanation": "The migration step is tagged for removal after 2.13, while it ships in 2.10.12. That is three releases out, not the nearest sensible release.",
+      "principle": "MUST tag each settings migration step with the release after which it can be deleted, choosing the nearest sensible release rather than a distant one.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5167#discussion_r3712632224"
+    }
+  ]
+}
