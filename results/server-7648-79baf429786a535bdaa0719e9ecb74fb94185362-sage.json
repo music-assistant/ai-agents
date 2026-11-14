@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "79baf429786a535bdaa0719e9ecb74fb94185362",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/mass.py",
+      "line": 168,
+      "explanation": "This adds a private SetupFailedError subclass to the shared provider-loading code only so that `_provider_error_from_exc` can swap the error code. The change gives message-less load failures from every provider error code 999 while they keep SetupFailedError's translation key. A narrower fix would be to check the chained cause (`exc.__cause__`) where the community catalog decides whether to roll back.",
+      "principle": "Fix a problem at its root cause in the owning location, not with a change to a broadly-shared helper with a wide blast radius; prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/controller.py",
+      "line": 218,
+      "explanation": "`_started` is set only when `start()` reaches the end without an error. If the start background task raises earlier, every installed community provider will say it is \"still starting… runs in a moment\" until restart. Setting the flag in a `finally` block would prevent that message from being shown indefinitely.",
+      "principle": "Manage background asyncio tasks so failures surface, and run teardown or state finalisation in a `finally` block.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/community_catalog/test_controller.py",
+      "line": 535,
+      "explanation": "`test_remove_leaves_a_provider_of_the_server_alone` removes the catalog folder from `providers_package.__path__`, adds a provider location and imports a module into `sys.modules`. It never restores any of these, and unlike the neighbouring tests it has no `finally: _forget_imports(...)`. That state can leak into later tests.",
+      "principle": "Restore any stubbed or overridden global after each test to avoid cross-test pollution.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    }
+  ]
+}
