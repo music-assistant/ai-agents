@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3946656910eb8be5b357dcab51d69b77db6987fe",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 555,
+      "explanation": "The PR combines three separate changes: the pause-on-the-last-track bugfix; a deliberate behaviour change where a stop no longer ends or refills a flow-mode queue; and a rework of the delayed end-of-queue check to handle a concurrent play, using session-id tracking and waiting on the player lock. Splitting them would let each one be reviewed and reverted on its own, especially the behaviour change shipped under a \"Bugfix\" label.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 563,
+      "explanation": "The end-of-queue check takes the group and player lock and releases it straight away (`async with ...: pass`) only to wait for whatever command holds it. This can stall each of the five check rounds for up to the 2-minute lock timeout and logs a 'Gave up waiting' message from a background task. The added fields (`halted_by_command`, `started_session_id`, `played_session_id`) and the lock wait make the end-of-queue logic hard to follow; a simpler mechanism should be considered.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long narrative essay with an added 'Changes' section of dense prose bullets, rather than a few sentences in the contributor's own words about what changed and the concrete problem it fixes.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
