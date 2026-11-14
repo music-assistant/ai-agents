@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "06f328e7fb19381d50de9c63040104b5fffda1c5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR is ticked as a Bugfix, but it has no linked user report. It is a UI enhancement to the setup wizard, so the `bugfix` label would put it in the wrong release-notes section.",
+      "principle": "The bugfix label is reserved for bugs that users actually reported; other changes use the matching label, here enhancement.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2853#discussion_r4120327584"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/Settings.vue",
+      "line": 304,
+      "explanation": "Making the Settings link always restart at the intent step is a separate change from the layout work, which merges the network sections, moves the tour button and makes recap rows clickable. It should go in its own PR so each change can be reviewed and reverted on its own.",
+      "principle": "MUST keep PRs small and single-purpose, with one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/onboarding/OnboardingWizard.vue",
+      "line": 269,
+      "explanation": "`offerTour` rebuilds the tour-eligibility rule inline as `isMember || intent !== 'phone_apps'`, replacing FinishStep's `!appFirst` check. Two copies of this predicate can drift apart; derive it from one shared place such as `useOnboarding`.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/onboarding/steps/FinishStep.vue",
+      "line": 32,
+      "explanation": "The account recap row is rendered as a permanently disabled `<button>`. Assistive technology will announce an unavailable action for a row that can never be used; render that row as a plain non-interactive item instead.",
+      "principle": "MUST make custom interactive elements accessible and use correct semantics.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+    }
+  ]
+}
