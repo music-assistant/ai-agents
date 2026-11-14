@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-14T08:45:15Z",
+ "last_run_at": "2026-11-14T09:45:04Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -5192,21 +5192,21 @@
    "title": "Add player options to the Sonos provider",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "d92818c6a4cd297681152cb10599fc1f6f1fcb5b",
-   "reviewed_head_sha": "d92818c6a4cd297681152cb10599fc1f6f1fcb5b",
-   "last_activity": "2026-11-14T03:07:38Z",
-   "last_activity_seen": "2026-11-14T03:07:38Z",
+   "head_sha": "411adea3909684b5dba14eea1e7e9d793377ba89",
+   "reviewed_head_sha": "411adea3909684b5dba14eea1e7e9d793377ba89",
+   "last_activity": "2026-11-14T09:02:41Z",
+   "last_activity_seen": "2026-11-14T09:02:41Z",
    "size": "XL",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-14T09:02:41Z",
    "backport": false,
    "auto_approved_at": null,
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
-     "minor": 3
+     "problem": 0,
+     "minor": 5
     },
     "copilot": {
      "on_head": "n/a (reviews off)"
@@ -5215,20 +5215,21 @@
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "d92818c6a4cd297681152cb10599fc1f6f1fcb5b",
-    "findings": 2,
+    "head_sha": "411adea3909684b5dba14eea1e7e9d793377ba89",
+    "findings": 4,
     "confirmed": 2,
-    "rejected": 0,
-    "note": "UPnP keeps setup IP (critical, confirmed as the known problem, counted once); private docstring minor confirmed"
+    "rejected": 1,
+    "unproven": 1,
+    "note": "critical (failed full options read never retried while events work, player.py:459) confirmed as minor: a timed-out read keeps previous values; only a transient timeout on the very first read leaves an option missing, until the next RenderingControl option event, a reconnect or a config change. critical (mono/spatial audio stale, options.py:283) unproven, listed as minor: on_player_event never re-reads options and websocket settings are never polled while events work, but whether a Sonos-app change also fires a RenderingControl option event can't be settled by reading. minor dialogue_level translation rejected: en.json:654 has it. private docstring minor confirmed (known)."
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "d92818c6a4cd297681152cb10599fc1f6f1fcb5b",
-    "findings": 4,
-    "confirmed": 2,
+    "head_sha": "411adea3909684b5dba14eea1e7e9d793377ba89",
+    "findings": 5,
+    "confirmed": 3,
     "rejected": 2,
-    "note": "rejected again: 30 s polling (local LAN, only for the device settings), shared UPnP helper (unrelated refactor). Confirmed minors: player.py:272 comment says no events though RenderingControl events are followed; private docstrings"
+    "note": "rejected again: polling (300 s while events work, OPTIONS_EVENTS_POLL_INTERVAL const.py:162; 30 s only without events), shared UPnP helper (unrelated refactor, follow-up). Confirmed minors: CONF_SHOW_DEVICE_SETTINGS has no category=advanced (player.py:343), player.py:272 comment says no events, private docstrings."
    },
    "gpt_status": "ok",
    "sage_status": "ok",
@@ -5245,31 +5246,31 @@
    },
    "human_reviews": {
     "reviewers": [
-     "OzGav (conflict note, recheck request)"
+     "OzGav (conflict note, recheck request; addressed)",
+     "fmunkes (author, replied to the UPnP thread 08:54Z)"
     ],
     "open_points": [],
-    "addressed": 2,
-    "note": "author replies only; pin thread fixed with aiosonos 0.2.0"
+    "addressed": 3,
+    "note": "UPnP address [PROBLEM] fixed in 411adea; responder confirmed at 09:02Z"
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7531#pullrequestreview-5901408554",
-    "head": "d92818c6a4cd297681152cb10599fc1f6f1fcb5b",
-    "event": "COMMENT",
-    "at": "2026-11-14T03:50Z",
-    "note": "posts the earlier unposted UPnP IP [PROBLEM] inline at upnp.py:109"
+    "url": "https://github.com/music-assistant/server/pull/7531#discussion_r4572715502",
+    "head": "411adea3909684b5dba14eea1e7e9d793377ba89",
+    "event": "REPLY",
+    "at": "2026-11-14T09:02:41Z",
+    "by": "responder",
+    "note": "responder reply on this head counts as the post; earlier review on d92818c: https://github.com/music-assistant/server/pull/7531#pullrequestreview-5901408554. No new confirmed criticals or problems, so no follow-up."
    },
-   "summary": "New head d92818c only merges dev; the PR's own diff is unchanged from 0a65b57. The UPnP IP problem (SonosSpeakerUpnp keeps the setup IP after a DHCP change) is now posted. Hardware confirmed (Sonos Ray). Not auto-approvable (sonos, requirements).",
-   "note": "OzGav flagged the conflict at 08:11Z (dev pins aiosonos 0.1.17). aiosonos#200 merged 2026-11-12 and released in aiosonos 0.2.0; the pin CRITICAL can now be fixed. Unposted UPnP problem stays unposted.",
-   "last_run_reviewed": "2026-11-14T03:44:55Z",
+   "summary": "New head 411adea fixes the posted UPnP problem: _connect rebuilds SonosSpeakerUpnp when the client reconnects at a new IP (player.py:1369), with a test; the old subscription is still unfollowed. aiosonos 0.2.0 pin in place, CI green, hardware confirmed (Sonos Ray). No confirmed criticals or problems; minors only. Not auto-approvable (sonos excluded, requirements change): waits for a maintainer to approve and merge.",
+   "last_run_reviewed": "2026-11-14T09:45:04Z",
    "responder_latest": {
-    "action": "recheck",
-    "requested_by": "MarvinSchenkel",
-    "time": "2026-11-12T06:13:05Z",
-    "url": "https://github.com/music-assistant/server/pull/7531#issuecomment-6816217697",
-    "summary": "unload unsubscribe fixed; aiosonos pin still 0.1.16 (aiosonos#200 not merged)"
+    "action": "reply",
+    "requested_by": "fmunkes",
+    "time": "2026-11-14T09:03:01Z",
+    "url": "https://github.com/music-assistant/server/pull/7531#discussion_r4572715502",
+    "summary": "confirmed the UPnP address fix in 411adea and replied it is resolved"
    },
    "conflict_files": [],
-   "question": "Post the IP-change problem to the author? It never reached the PR: the responder's posts on each head blocked it.",
    "ci": "green"
   },
   "aioslimproto#599": {
@@ -5948,12 +5949,12 @@
    "title": "Add an allow explicit setting to the user record",
    "author": "realroywalker",
    "draft": true,
-   "head_sha": "880bb98e73c82a099501f961834b087b94051d13",
+   "head_sha": "2d3ce58b682a5c083660d6d112ef8802143ef5ac",
    "base": "dev",
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
    "last_activity_seen": "2026-11-14T05:25:19Z",
-   "last_activity": "2026-11-14T05:25:19Z"
+   "last_activity": "2026-11-14T09:23:23Z"
   },
   "server#7570": {
    "repo": "server",
@@ -6026,7 +6027,7 @@
    "title": "Update BBC Sounds provider to library v3.0.1",
    "author": "kieranhogg",
    "draft": true,
-   "head_sha": "87bcbb5",
+   "head_sha": "87bcbb52eaecebde7beb3cb5b36e358480aa1429",
    "reviewed_head_sha": "2e9899929fb594c16b4b924bd525097f98f53a46",
    "size": "XL",
    "verdict": "not ready yet",
@@ -7135,7 +7136,7 @@
    "reviewed_head_sha": null,
    "last_run_reviewed": null,
    "draft": true,
-   "head_sha": "9208c02",
+   "head_sha": "9208c027ebf426fce76e818644d1ac41fe61d3dc",
    "last_activity": "2026-11-14T07:50:05Z",
    "last_activity_seen": "2026-11-14T07:50:05Z",
    "status": "draft (not reviewed)",
@@ -7147,8 +7148,8 @@
    "title": "A queue that was paused or stopped is not taken for one that ended, and playing it again plays on",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "56e0f05",
-   "last_activity": "2026-11-14T08:39:54Z",
+   "head_sha": "3946656910eb8be5b357dcab51d69b77db6987fe",
+   "last_activity": "2026-11-14T09:34:46Z",
    "last_activity_seen": "2026-11-14T08:39:54Z",
    "size": "XL",
    "verdict": null,
@@ -7156,7 +7157,36 @@
    "attention_since": null,
    "base": "feature/player-split",
    "note": "draft, not reviewed",
-   "notes": "draft into feature/player-split, not reviewed by the hourly run (draft). Responder reviewed 56e0f05 on request: earlier problem fixed, looks-good COMMENT posted (pullrequestreview-5903219381)."
+   "notes": "draft into feature/player-split, not reviewed by the hourly run (draft). Responder reviewed 56e0f05 on request: earlier problem fixed, looks-good COMMENT posted (pullrequestreview-5903219381).",
+   "responder_latest": {
+    "action": "review",
+    "requested_by": "marcelveldt",
+    "time": "2026-11-14T09:34:46Z",
+    "url": "https://github.com/music-assistant/server/pull/7651#pullrequestreview-5903453668",
+    "summary": "looks-good review on 3946656 (draft into feature/player-split)"
+   }
+  },
+  "server#7652": {
+   "repo": "server",
+   "number": 7652,
+   "title": "A group switches on a speaker that is off at its power control and lets it join",
+   "author": "marcelveldt",
+   "draft": true,
+   "base": "feature/player-split",
+   "head_sha": "38e451fcc540012c634b4304ae94e7907667d779",
+   "last_activity": "2026-11-14T09:32:21Z",
+   "size": "XL",
+   "verdict": null,
+   "status": "draft (not reviewed)",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "reviewed_head_sha": null,
+   "support_issues": [],
+   "backlog_links": [
+    "backlog#412"
+   ],
+   "summary": null
   }
  }
 }
