@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a8cd83037835ac991346f96fc0d05c688bbe41f0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 418,
+      "explanation": "The PR is labelled maintenance and described as a rename, but it also changes behaviour. Sync groups, universal groups, live announcements, the regroup at a fresh start and the Yandex handoff now leave out players that still need setup. It also changes which control a power-on switches and how Snapcast routes its volume. These behaviour changes are hidden inside a large mechanical diff and will not show up correctly in the release notes, so they should go in their own PRs.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/player.py",
+      "line": 1794,
+      "explanation": "The properties that are now private (`_hide_in_ui`, `_expose_to_ha`, `_extra_attributes`, `_has_setup_flow`, `_output_protocols`) still have the multi-line docstrings written for callers of the old public API, such as \"This is a convenience property based on the config entry\". Private members should have short one-line docstrings.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
