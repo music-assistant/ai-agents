@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bbfaa5140f3a63aef454e9f3cce9a0713ae484d9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2087,
+      "explanation": "`mark_item_played` only checks for newer stored progress inside the `if provider_instance_id` branch. A `music/mark_played` call that passes `progress_timestamp` without a provider instance can still overwrite newer progress, even though the docstring promises otherwise. `mark_item_unplayed` applies the same check with or without a provider, so the two commands behave differently, and the tests only cover the provider path.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that leaves the behaviour inconsistent between callers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/migrations.py",
+      "line": 1446,
+      "explanation": "The migration catches a bare `Exception` and then checks the error message text. Catching the specific database error (for example `sqlite3.OperationalError`) would state what is expected without depending on message strings.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    }
+  ]
+}
