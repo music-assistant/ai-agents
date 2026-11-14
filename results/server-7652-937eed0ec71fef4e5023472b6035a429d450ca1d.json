@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "937eed0ec71fef4e5023472b6035a429d450ca1d",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/group_commands.py",
+      "line": 107,
+      "explanation": "When adding multiple speakers, removing one that has already come online while another still boots does not cancel its pending addition: its power-on flag is already cleared, and the original command retains it in player_ids_to_add. Track removals against pending additions so the original command cannot add the removed speaker back."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 489,
+      "explanation": "If two groups sharing a switched-off speaker start concurrently, stopping the first group clears the shared power_on_in_progress flag even though the second group still waits for that speaker. The second group's wait then fails and starts without the speaker; give the shared boot operation ownership independent of any individual group's waiter."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 494,
+      "explanation": "The newly added private helpers have lengthy docstrings with parameter lists and implementation details, contrary to the project's private-method docstring guidance. Reduce them to single-line descriptions."
+    }
+  ]
+}
