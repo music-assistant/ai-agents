@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e06da4bfd11619cf239bc60af5e2af94813dc860",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/settings/catalog/useCatalogDetail.ts",
+      "line": 41,
+      "explanation": "The new `detail` route query opens the Catalog's entry dialog. The moved notice links to it, and `router.replace` drops the query again afterwards. This adds a way to open a dialog from a route instead of opening it directly from the notice or through a store value.",
+      "principle": "MUST not open dialogs from route paths or pass page parameters via the eventbus — pages take router props/query params (or a store value); the eventbus is for dialogs.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/506#issuecomment-2116241233"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR adds a lot of new UI (update buttons, a count badge, moved notices, new Catalog rows and menu items) but has no screenshots yet. It only says they 'follow before this is marked ready', and the linked spec also requires them.",
+      "principle": "MUST include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+      "line": 78,
+      "explanation": "`auto_update` falls back to `?? null`, which quietly hides the setting if the server leaves it out. The paired server PR is required for this change, and the enabled switch entry right above it has no such fallback.",
+      "principle": "MUST never add a silent fallback default that masks a broken server wire-contract; the frontend ships in lockstep with the server and must not add older-server fallbacks.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/settings/Providers.vue",
+      "line": 207,
+      "explanation": "Providers.vue now creates the whole `useCommunityCatalog()` composable just to read `moved`. For every admin, each Providers page load fetches the core config and the full community list and subscribes to its events, even with the community catalog switched off.",
+      "principle": "MUST avoid needless background work — no fetches for hidden/off-by-default content.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/settings/catalog/CatalogEntryDialog.vue",
+      "line": 123,
+      "explanation": "The decorative `Download` icon in the new detail Update button is missing `aria-hidden=\"true\"`, which the same icons in CatalogCommunityInstalled.vue have.",
+      "principle": "MUST make custom interactive elements accessible and mark decorative icons aria-hidden.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+    }
+  ]
+}
