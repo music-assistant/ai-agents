@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f9f76ecc2e8fcee0407afefa4713e93537ab46bf",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "src/composables/visualizer/useVisualizerEngine.ts",
+      "line": 251,
+      "explanation": "`loadPreset` is now awaited, so `destroy()` can run before the load finishes. `redrawIfHalted()` still runs after the await without checking `destroyed`, and `loadRandomPreset` has the same gap. A preset that finishes loading after teardown can therefore still trigger a redraw on the torn-down visualizer. Check `destroyed` before redrawing.",
+      "principle": "Async work that continues after an await must not act on a component that has been torn down in the meantime; prior project decision on unmount and teardown races",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2481#discussion_r3774086226"
+    }
+  ]
+}
