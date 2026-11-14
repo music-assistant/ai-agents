@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f96f004f309585a86658982db2ccdd8453e95bbe",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 35,
+      "explanation": "The device login sends the ARD Sounds TV app's client id (`clientId=at`) and that app's Firebase API key, so Music Assistant is presenting itself as ARD's own app. That client can log in from Music Assistant only because it borrows a first-party identity, so the project needs to decide whether to accept this before it merges.",
+      "principle": "Integrations must identify as Music Assistant and use an MA-registered client rather than borrowing a first-party app's client credentials. When no registered path exists, the PR should explain why and leave the decision to the project. Bypassing a provider's authentication is not supported.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5584#discussion_r3758101506"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 695,
+      "explanation": "`_drop_password_login` deletes the old email, password and token keys from inside the provider at startup, and the setup flow clears them again. That cleanup belongs in a core config migration step marked with a removal release. Doing it here also leaves dead legacy-handling code in the provider.",
+      "principle": "Clear or convert legacy stored config keys in a core migration step (controllers/config/migrations.py), not in the provider or its setup flow.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175696071"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 412,
+      "explanation": "The library sync wraps `get_podcast` in `except Exception`, which also skips real bugs (type errors, key errors) as 'unavailable podcasts'. It should catch only the errors it expects, such as MediaNotFoundError and ResourceTemporarilyUnavailable.",
+      "principle": "MUST catch specific, expected exception types; no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 713,
+      "explanation": "If clearing the old credentials fails, `except Exception` logs it only at debug level, so the failure is hidden and the stale password stays stored without any visible sign.",
+      "principle": "MUST never silently swallow errors; catch specific exceptions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/auth.py",
+      "line": 328,
+      "explanation": "Firestore failures raise a bare `RuntimeError`, and `ACCOUNT_ERRORS` then catches `RuntimeError` broadly, which can also hide unrelated bugs. They should raise MA's typed errors (e.g. ProviderUnavailableError/InvalidDataError) chained with `from`.",
+      "principle": "MUST raise from MA's own typed exception hierarchy rather than Python built-ins.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 738,
+      "explanation": "The provider builds its own cache: the play history is reused for 60 seconds (`PROGRESS_CACHE_SECONDS`) and the asset-id and duration dicts are never cleared, so they keep growing. External API lookups such as the asset id should go through `mass.cache`/`@use_cache`.",
+      "principle": "MUST route external-API lookups through MA's cache; providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "problem",
+      "file": null,
+      "line": null,
+      "explanation": "The PR is labelled as a bugfix but also adds subscribe/unsubscribe through the library (new LIBRARY_PODCASTS_EDIT), two-way progress sync and mark-as-unplayed, and it forces existing account users to sign in again. The login fix should be split from the new features, and the breaking nature should be labelled.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/setup_flow.py",
+      "line": 81,
+      "explanation": "A failed login shows the raw English exception text (`str(err)`) as the form error, instead of a translated error from strings.json.",
+      "principle": "Route all user-facing labels, descriptions and typed error messages through strings.json / a translation_key.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": null,
+      "line": null,
+      "explanation": "The PR description is a long, AI-written list of implementation details. It should be a short summary in the author's own words of what changed and the problem it fixes.",
+      "principle": "Keep the PR description short, specific and in your own words.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
