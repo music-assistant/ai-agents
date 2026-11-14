@@ -48,5 +48,22 @@
    "Maintainer to decide whether the yandex_station intercept should accept a switched-off target"
   ],
   "time": "2026-11-14T16:12:31Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "516a39ad287f1d6a01dea3644a3db90d598834f6",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7652#pullrequestreview-5906884029"
+  ],
+  "summary": "Review on request. Requested on 937eed0; during the review the head moved to 516a39a, a merge of feature/player-split with the PR's own diff unchanged, so posted on 516a39a (draft, XL, merges cleanly, no longer behind, no schema bump needed: API 112 and every DB schema unchanged). Verdict: almost ready, 1 problem posted: a deferred next/previous on a group that doesn't play now waits for members as a task that the cancel_timer calls in _handle_play_media/_play_index no longer reach, so a play_media or resume during the wait is followed by a jump to the stale index (controller.py:2963, queue_loader.py:858; fix: cancel_task in _handle_play_media and resume, not in _play_index). Earlier fixes all still hold, and the edited tests hide no regression. GPT and OHF-Sage both ok for 937eed0 and 516a39a. Confirmed: none new. Rejected or kept minor: GPT group_commands.py:107 re-add of a member removed while another boots (unlikely, as before); GPT power.py:489 shared boot flag cleared by stopping one of two groups (rare, minor); Sage broad except in power.py:614 (logged at WARNING with reason); Sage yandex_station intercept target (still a maintainer question); Sage problem that the opt-out without_member_power_on ContextVar is more machinery than needed and a future restart path missing it would switch plugs on (design concern for the maintainers: every current path checked and covered). Minor, dashboard only: seek on a paused group switches plugs on before validating the seek (controller.py:1264); queue transitioning stays True for the whole wait (controller.py:1148/1194); DSP-restart scenario test (test_group_power_on.py:1500) doesn't prove the stop/play branch ran; next-during-wait test (test_group_power_on.py:559) doesn't count starts; no test for next/previous on a member whose play goes to its group, or for a stop calling off a start of a group that plays; long private docstrings; duplicated available-and-not-offline check. Plugins (party, music_quiz, plex_connect, msx_bridge) that start a playing group now wait for switched-off members, as GROUP-37 intends. CI on 937eed0: pytest 3/3 failed only on tests/providers/sonos/test_group_leave.py (timing assertion 1.69 < 1, not touched by this PR); CI on 516a39a still running at post time.",
+  "still_open": [
+   "player_queues/controller.py:2963 deferred next/previous runs after a newer start during the member wait (problem)",
+   "Not tested on real speakers with a power control yet (PR body)",
+   "Spec check against backlog#412 not done: backlog issues not readable from the responder session",
+   "Maintainer question: yandex_station intercept accepts a switched-off target",
+   "Maintainer question: resume/play_media/queue play on a group that plays switches back on a member turned off at the plug on purpose (GROUP-37), and the opt-out ContextVar design"
+  ],
+  "time": "2026-11-14T20:14:15Z"
  }
 ]
