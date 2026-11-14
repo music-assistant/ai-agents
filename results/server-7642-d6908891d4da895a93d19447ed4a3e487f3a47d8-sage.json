@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d6908891d4da895a93d19447ed4a3e487f3a47d8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/controller.py",
+      "line": 527,
+      "explanation": "Moved providers are downloaded and run, with their requirements installed, even while the community catalog switch is off. That skips the admin's own-risk opt-in, which the spec makes the gate for community code. The admin cannot opt out; they can only remove the provider after it has already been installed and loaded.",
+      "principle": "Prefer gating an optional provider feature behind a config entry so users can opt out (no standard covers installing third-party code without the opt-in; this is the closest one)",
+      "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/community_catalog/controller.py",
+      "line": 313,
+      "explanation": "The new `community_catalog/dismiss_notice` command and the `moved` notice in the list exist only to be shown and dismissed in the UI, but the PR links no frontend companion PR and leaves that checkbox unticked.",
+      "principle": "MUST link the companion PR for cross-repo changes: UI-affecting changes need one in frontend",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/constants.py",
+      "line": 14,
+      "explanation": "`MOVED_PROVIDER_DOMAINS` is empty and the description says no provider has moved yet. This adds new state fields, a new verdict, a notice and an API command for a case that does not exist, and the spec's checklist does not ask for any of it. Consider adding it with the first provider that actually moves.",
+      "principle": "Prefer not introducing abstractions with no real consumer; avoid speculative flexibility",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/controller.py",
+      "line": 494,
+      "explanation": "The docstrings of the private helpers `_install`, `_install_moved` and `_load_installed` run several lines and include parameter lists. Private-method docstrings should stay at one line.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings stay a single line without parameter lists",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
