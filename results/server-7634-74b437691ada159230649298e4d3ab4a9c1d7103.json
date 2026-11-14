@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "74b437691ada159230649298e4d3ab4a9c1d7103",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/helpers/throttle_retry.py",
+      "line": 258,
+      "explanation": "Playback still bypasses server-imposed cooldowns of 60 seconds or less, sending requests during an active Retry-After period in violation of the usage policy. Honor every active cooldown and recheck it after acquiring a throttler slot."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/ytmusic/helpers.py",
+      "line": 576,
+      "explanation": "The gate throttles whole operations rather than HTTP requests: get_library_songs(limit=9999), for example, fetches continuation pages inside this single thread call without acquiring further slots. Apply throttling at the request transport so pagination respects the configured rate and any cooldown armed by another caller."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/community_catalog/dependencies.py",
+      "line": 183,
+      "explanation": "The new private methods _compile, _raise_conflict and _uv have multiline docstrings with parameter lists, contrary to the project's private-method documentation standard. Reduce these to single-line summaries."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ytmusic/__init__.py",
+      "line": 1712,
+      "explanation": "The private helpers _get_artist_obj and _get_album_obj have multiline docstrings with parameter lists and caching implementation details. Use single-line summaries and reserve comments for non-obvious implementation details."
+    }
+  ]
+}
