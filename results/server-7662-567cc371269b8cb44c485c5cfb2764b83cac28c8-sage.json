@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "567cc371269b8cb44c485c5cfb2764b83cac28c8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 252,
+      "explanation": "`supported_sample_rates` now only allows the 24-bit rates a receiver lists. That contradicts the PR's own constant comment that receivers understate their formats. A receiver that lists only one rate but plays both, like the Apple TV case removed from the tests, now has all 44.1 kHz music resampled to 48 kHz. The Shairport Sync quirk is being fixed by changing behaviour for every AirPlay 2 receiver instead of only where the quirk occurs.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared path with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/airplay/test_player.py",
+      "line": 672,
+      "explanation": "Two existing tests were edited to fit the new behaviour: the 'Apple TV advertises 24-bit for its buffered stream only' case was dropped, and `test_get_stream_pcm_format_hires` now advertises both rates. The original single-rate scenario now gives a different, narrower result, and the edits hide that regression.",
+      "principle": "Changed tests are a warning sign: check whether editing an existing test to pass against new behaviour hides a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 443,
+      "explanation": "Showing the 24-bit toggle on every AirPlay 2 speaker and moving the format check into its default is a separate enhancement. It is not needed for the Shairport Sync silence fix, because Shairport Sync already lists 48 kHz/24-bit. It also adds a user-facing toggle where a sane default would do.",
+      "principle": "MUST keep pull requests small and single-purpose; prefer sane defaults over user-facing config options.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 944,
+      "explanation": "The comment 'an unsupported session rate falls back to the first supported one' only repeats what the conditional expression below it already says.",
+      "principle": "Only use comments to explain complex, multi-line blocks of code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
