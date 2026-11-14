@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "411adea3909684b5dba14eea1e7e9d793377ba89",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 273,
+      "explanation": "Every Sonos player is now polled all the time, whether or not it is playing. If events don't arrive, each poll reads about 20 options one at a time over UPnP every 30 s, and each request can take up to the 10 s UPnP timeout. The comment in const.py says the poll loop shared by all players waits for each request. Rely on the RenderingControl events, and only poll the settings that send no events, adaptively.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling; poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/upnp.py",
+      "line": null,
+      "explanation": "This adds a third copy of the UPnP event subscription and notify handling, which the PR description says the Raumfeld and DLNA providers already have, and leaves moving it into a shared helper as a follow-up. Put it in a shared helper now, or reuse an existing one, instead of adding more provider-specific code.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 343,
+      "explanation": "The new 'Show device settings' toggle exists only to opt in to extra polling. It has no category=\"advanced\", so this technical setting is shown to every user. Either choose a sane default and drop it, or hide it under advanced.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each toggle is needed and hide genuinely technical ones under category=\"advanced\".",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 272,
+      "explanation": "The comment says the speaker sends no event when its settings change. The same PR subscribes to RenderingControl events that cover most of these settings, so the comment is wrong about the current code.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 2046,
+      "explanation": "The private helpers `_update_options` here and `_on_off_option` in options.py have multi-line docstrings with `:param:` lists. Private-method docstrings should be a single line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
