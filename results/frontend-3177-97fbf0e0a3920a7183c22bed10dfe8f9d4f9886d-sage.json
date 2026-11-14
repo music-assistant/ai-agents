@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "97fbf0e0a3920a7183c22bed10dfe8f9d4f9886d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "This PR adds a lot of new UI: a banner, a Catalog menu, community cards, an install note, an Installed section and removable unavailable rows. The description has no screenshots and only says they will follow later.",
+      "principle": "Any PR that changes UI must include screenshots or a short video of the end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/settings/catalog/useCommunityCatalog.ts",
+      "line": 62,
+      "explanation": "`load()` turns every failure of `getCommunityProviders`/`getCoreConfig` into the status \"unavailable\". This includes the reload after `COMMUNITY_CATALOG_UPDATED`, and the global error toast is suppressed, so one passing error can hide the installed list and the switch. The server's reason is also dropped without being logged or shown.",
+      "principle": "Never silently swallow errors or collapse failures into a bool or silent default. Surface API-call failures to the user.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/settings/Catalog.vue",
+      "line": 29,
+      "explanation": "The new `MoreVertical` icon in the menu button, and the new `FolderGit2` icon in CatalogEntryDialog, are decorative but are not marked `aria-hidden`. The other new icons in this PR are marked.",
+      "principle": "Make custom interactive elements accessible and mark decorative icons aria-hidden.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/settings/catalog/CatalogCommunityInstalled.vue",
+      "line": null,
+      "explanation": "Several new comments only repeat what the code already says. Examples are `// the domains being removed` on `removing`, `// what it is and which version is installed` above `getSummary`, and `<!-- actions on what the section lists -->` on a bare `<slot>`.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions. Verbose comments that restate what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
