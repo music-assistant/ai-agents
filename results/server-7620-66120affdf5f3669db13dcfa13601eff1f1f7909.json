@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "66120affdf5f3669db13dcfa13601eff1f1f7909",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 3869,
+      "explanation": "Playback still sets BYPASS_THROTTLER before requesting stream details, and the throttler's bypass ignores active server cooldowns of 60 seconds or less. Propagating backoff errors therefore does not prevent playback requests during an ordinary Retry-After cooldown; honor that cooldown before requesting."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 895,
+      "explanation": "Removing is_playable only hides the folder's play action; existing folder URIs used by automations can still reach _get_folder_tracks, which never checks the requested folder's playability and expands every album or playlist. Reject these library-folder playback requests server-side to actually prevent catalogue-sized service traffic."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1309,
+      "explanation": "The new private-method docstring includes a parameter list and return documentation, contrary to the review guidelines' single-line convention for private methods. Reduce it to a concise description."
+    }
+  ]
+}
