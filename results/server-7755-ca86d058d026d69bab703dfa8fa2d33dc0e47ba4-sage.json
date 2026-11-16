@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ca86d058d026d69bab703dfa8fa2d33dc0e47ba4",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 678,
+      "explanation": "The restore starts after every AirPlay start on a grouped coordinator, including when the session is already playing and Sonos kept the members. Members that never left stay in the restore set for up to 30 seconds, so a speaker the user ungroups in the Sonos app during that time gets added back without anyone asking for it.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and maintainable. The restore should only track members that actually left the group.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 665,
+      "explanation": "Before AirPlay starts, prepare_play_media now stops the native session, clears the queue, and takes members out of the group. The PR description never mentions this change, which goes beyond restoring the group afterwards.",
+      "principle": "Keep the PR description short and specific about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 656,
+      "explanation": "Calling mass.cancel_task on the restore task is redundant. _start_airplay_group_restore already creates the same task_id with abort_existing=True.",
+      "principle": "Prefer the simplest solution that works; avoid redundant logic.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 658,
+      "explanation": "A seven-line comment block, plus several other multi-line comments in the new helpers, explains Sonos internals at length. One or two lines would be enough for each.",
+      "principle": "Only comment complex blocks, and keep comments short.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 1930,
+      "explanation": "The new private helpers have multi-line docstrings with parameter lists that describe internals. These include _airplay_output, _remove_native_members, _start_airplay_group_restore, _restore_airplay_group and _rejoin_returned_members. A one-line summary each would be enough.",
+      "principle": "Docstrings should tell the caller what the method does, not explain its internals.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
