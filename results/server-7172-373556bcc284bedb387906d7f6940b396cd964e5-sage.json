@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "373556bcc284bedb387906d7f6940b396cd964e5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 124,
+      "explanation": "`generate_share_link` loads any URI without the hidden-source and access checks that `get_item_share_info` applies. A user could therefore create a share link containing metadata and provider URLs from a provider they are not allowed to see.",
+      "principle": "Treat providers as isolated units and handle access-sensitive data carefully. Apply the same visibility rules on every path that exposes item data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 204,
+      "explanation": "`resolve_share_link` catches decode errors, logs them at debug level and returns `None`, and it also returns `None` when nothing matches. Callers cannot tell a malformed link from an unmatched item. It should raise `InvalidDataError` or `MediaNotFoundError` instead.",
+      "principle": "MUST raise from MA's own typed exception hierarchy and never return None as a not-found or error signal. Never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/uri.py",
+      "line": 292,
+      "explanation": "This PR changes the shared `parse_uri` helper to parse YouTube Music `playlist?list=` URLs as playlists and as OLAK albums. That reverses a deliberate rejection, which the removed comment explained, and the existing test case was edited to match. The PR says playlist sharing is out of scope, so this broad helper change belongs in its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose and avoid changing a broadly shared helper as a side effect. Edited existing tests are a warning sign.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 164,
+      "explanation": "The plugin reads raw provider config dicts and compares the `domain` and `type` keys itself to decide whether a mapping is visible. That logic belongs to the config and music controllers, through APIs such as `get_visible_provider` or `visible_music_sources`, which `resolver.py` already uses.",
+      "principle": "MUST treat providers as isolated units and coordinate through the controller API instead of reaching into other providers' config.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 282,
+      "explanation": "`_searchable_music_provider_instances` and `_playlist_item_from_payload` are wrappers that only forward to the resolver's private methods, and only the tests call them. The tests should use `ShareLinkResolver` directly.",
+      "principle": "Prefer not introducing an abstraction for logic with no real consumer, and keep the code simple.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
