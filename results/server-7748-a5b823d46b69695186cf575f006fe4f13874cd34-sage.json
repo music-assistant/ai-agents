@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a5b823d46b69695186cf575f006fe4f13874cd34",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "pyproject.toml",
+      "line": 45,
+      "explanation": "This bumps numpy to 2.5.4. Any numpy release from 2.4.0 on needs the X86_V2 CPU baseline (SSE4.2), so Music Assistant would break on older CPUs. The comment on this same line warns about exactly that.",
+      "principle": "MUST build against CPU-only PyTorch, keep numpy ≤2.3.5 (2.4.0+ needs SSE4.2), and build urllib3-future from source.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/pyproject.toml"
+    },
+    {
+      "severity": "critical",
+      "file": "requirements_all.txt",
+      "line": 60,
+      "explanation": "The numpy pin here is also raised to 2.5.4, past the ≤2.3.5 ceiling. Installs from this file would get a numpy that fails on CPUs without SSE4.2.",
+      "principle": "MUST build against CPU-only PyTorch, keep numpy ≤2.3.5 (2.4.0+ needs SSE4.2), and build urllib3-future from source.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/pyproject.toml"
+    }
+  ]
+}
