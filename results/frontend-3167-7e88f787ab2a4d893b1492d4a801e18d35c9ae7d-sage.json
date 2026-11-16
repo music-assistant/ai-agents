@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7e88f787ab2a4d893b1492d4a801e18d35c9ae7d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/CommandCenter.vue",
+      "line": 489,
+      "explanation": "The new `supportedAudiobookArtistTypes` computed, and the artist provider filter in ItemsListing.vue, call `provider.supported_artist_types.includes(...)` without checking whether the field exists. The previous stable server does not send this field (it comes from server#7595), so on the public web app the command center and the Artists filter would throw. Raise `MIN_SERVER_SCHEMA_VERSION` so users of the older server are asked to update.",
+      "principle": "The frontend must not gate on `schema_version` or add an older-server fallback, but when a change would break the previous stable server outright, it must raise `MIN_SERVER_SCHEMA_VERSION` in `src/plugins/api/index.ts`.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/InfoHeader.vue",
+      "line": 214,
+      "explanation": "Authors and narrators on an audiobook's page now link to the artist page, and a string entry still falls back to plain text. No test covers either case, while the CommandCenter and ItemsListing changes in this PR do have tests.",
+      "principle": "New behavior ships with Vitest coverage, including its edge cases.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+  ]
+}
