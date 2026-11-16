@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b3ebce665c34d79199ad6e99da7304cc9b59e5ef",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 321,
+      "explanation": "`_listen_from_start` returns `None` without an error when `player_id` is missing or the URI resolves to a `BrowseFolder`. The user picked an action, nothing plays, and they are not told why. Raise a typed MA error instead, such as `MediaNotFoundError` or `InvalidDataError`.",
+      "principle": "MUST raise from MA's own typed exception hierarchy and never return None as a not-found/error signal; never silently swallow errors or anomalous data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 329,
+      "explanation": "The new menu action raises user-facing error text as hardcoded f-strings (\"Couldn't find station…\", \"Nothing is on air on…\", \"Error when trying to play from start…\"). This text should come from strings.json through a translation key.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key, never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 11,
+      "explanation": "The single-name `ProviderConfig` import was rewrapped across several lines. The feature doesn't need this formatting change.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
