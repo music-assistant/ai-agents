@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4136d98e5b6c68e6c37ad1f211513f1d7c319ce7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/playlists.py",
+      "line": 2318,
+      "explanation": "`_after_tracks_change` catches every `Exception` from `forget_playlist_tracks` and only logs a warning. This can hide real bugs in a provider's override. It should catch the specific cache or provider errors it expects.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/cache/helpers.py",
+      "line": 56,
+      "explanation": "The fix adds per-family drop counters, a weak-keyed table of locks, drop-count-dependent flight ids and a prefix scan to the shared `use_cache` wrapper. Every cached call in every provider now runs `_drop_count`, and `_drops` keeps an entry for each edited playlist until restart. Deleting the playlist's cache entries after an edit would be a much simpler fix for this bug.",
+      "principle": "Prefer the simplest solution that works; reject overengineered solutions and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/cache/helpers.py",
+      "line": 52,
+      "explanation": "The multi-line comments on `_drops` and `_locks`, and several docstrings such as `forget_cached` and `_flight_id`, describe internal mechanics in roundabout wording. They should say briefly what a caller needs to know.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR fixes a bug, since tracks were being added to playlists twice, but the 'Maintenance / chore' box is ticked, so CI will label it maintenance and the fix will be filed under the wrong heading in the release notes. The related-issue placeholder was also left as is.",
+      "principle": "Bugfix PRs carry the `bugfix` label, which drives release notes and backports to `stable`; use the PR template as intended.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
