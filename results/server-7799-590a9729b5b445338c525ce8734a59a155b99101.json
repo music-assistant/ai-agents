@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "590a9729b5b445338c525ce8734a59a155b99101",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 417,
+      "explanation": "Removing check_device without implementing the new power hooks leaves Sonos on its existing connection/reconnect schedule. A speaker that boots within its configured start-up time can still fail playback because on_power_restored inherits the no-op implementation instead of reconnecting immediately, as required."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 360,
+      "explanation": "Chromecast loses its immediate reconnect path but implements neither replacement power hook. After a sufficiently long power cut, the existing client's reconnect backoff can outlast the configured start-up time, so playback fails even though the device is ready."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 469,
+      "explanation": "Removing the availability override without replacing it with connection-aware availability or power hooks lets a disconnected Sendspin client continue reporting available during its reconnect grace period. If it is still disconnected when start-up ends, the controller can dispatch playback instead of reporting that the player could not be reached."
+    }
+  ]
+}
