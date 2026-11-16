@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "31d6cf1d5b20bc77b32de8941decd775101fe1a3",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna/provider.py",
+      "line": 85,
+      "explanation": "Discovery invoked through run_provider_discovery is not tracked under _manual_rescan_task_id, so unloading during that discovery does not cancel it; it can subsequently schedule a new recurring scan against the unloaded provider. Track every discovery invocation or check the provider's unloading state before scanning and rescheduling."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/dlna/provider.py",
+      "line": 156,
+      "explanation": "In the pinned async-upnp-client 0.49.0, async_search closes its UDP listener only after its sleep, without a finally block, so cancelling an active rescan during unload leaks the listener. Manage SsdpSearchListener directly with async_stop in a finally block so cancellation releases the socket."
+    }
+  ]
+}
