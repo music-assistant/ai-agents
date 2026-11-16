@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3281b9f439953f0f199d2289e8e7fb7c8798d469",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 265,
+      "explanation": "This filters the materialized source's tracks for the current queue owner and then overwrites `source.tracks` with the result. Once a restricted member owns the queue, the explicit tracks are gone from that source for good. If ownership later returns to an allowed user, their refills still leave those tracks out, so filter a copy instead of the cached source.",
+      "principle": "Refills follow the queue owner. Each refill should be filtered for whoever owns the queue now, without changing the shared source for later owners.",
+      "citation_url": "https://github.com/music-assistant/backlog/issues/424"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/provider_access.py",
+      "line": 468,
+      "explanation": "For a restricted user, every library `ItemMapping` in a listing triggers its own `get_library_item` query. `without_disallowed_explicit` loops over recently played, in-progress and recommendation rows one at a time, so this is one database round trip per row. Fetch the referenced library items in a single query instead.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, or reuse data already fetched.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/listing.py",
+      "line": 112,
+      "explanation": "`apply_listing` is a generic in-memory search, sort and page helper, and it now reads the request's current user to filter explicit items. Browse's `_listed` already runs `without_disallowed_explicit` before calling it, so the same filter runs twice behind a hidden context dependency. Filter at the callers only.",
+      "principle": "Prefer the simplest solution that works; avoid overly complex solutions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/builtin/__init__.py",
+      "line": 1630,
+      "explanation": "Several new private helpers have multi-line docstrings with `:param:` lists that describe internals. Examples are `_random_tracks`, `_random_album_tracks`, `_random_artist_tracks`, `_recently_added_tracks` and `_library_holds_items_of`, plus text like \"Only shapes the cache key\". Private methods should have a one-line docstring.",
+      "principle": "MUST write caller-facing docstrings that say what the method does, not how it works; private-method docstrings stay one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
