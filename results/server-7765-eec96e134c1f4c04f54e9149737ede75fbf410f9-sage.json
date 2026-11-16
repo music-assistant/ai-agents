@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "eec96e134c1f4c04f54e9149737ede75fbf410f9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 320,
+      "explanation": "When there is no player_id, or the URI resolves to a BrowseFolder, `_listen_from_start` returns None and does nothing. The user gets no feedback that the action failed. The manifest says `requires_player`, so a missing player is an unexpected case and should raise a typed MA error.",
+      "principle": "MUST raise from MA's own typed exception hierarchy and never return None as a not-found/error signal; never silently swallow anomalous data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 333,
+      "explanation": "The new user-facing error messages are hardcoded English f-strings: \"Couldn't find station…\", \"Nothing is on air on…\" and \"Error when trying to play from start…\". They have no `translation_key` or matching entry under errors in strings.json, so they can't be localized.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key, never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 11,
+      "explanation": "The single-line `ProviderConfig` import is rewrapped into a multi-line parenthesised import. This is formatting churn that the feature doesn't need.",
+      "principle": "MUST keep pull requests small and single-purpose; no unrelated refactors or formatting churn.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
