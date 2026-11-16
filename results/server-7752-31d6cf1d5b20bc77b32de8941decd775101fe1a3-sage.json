@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "31d6cf1d5b20bc77b32de8941decd775101fe1a3",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dlna/provider.py",
+      "line": 91,
+      "explanation": "The 60-second rescan never stops for a manual device that is reachable but intentionally not set up, such as an ignored passive speaker or a device `wants_protocol` declines. `_is_manual_player_connected` only becomes true when a player exists, so these devices keep getting a unicast SSDP search or a `_device_discovered` call every minute for as long as the provider runs. Stop rescanning addresses whose UDN is in `_ignored_udns` or was declined.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling; prefer mDNS/announcement discovery, and poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    }
+  ]
+}
