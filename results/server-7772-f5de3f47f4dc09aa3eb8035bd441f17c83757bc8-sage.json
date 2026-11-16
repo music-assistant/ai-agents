@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f5de3f47f4dc09aa3eb8035bd441f17c83757bc8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 544,
+      "explanation": "The new `fully_played` check in `_get_resume_position` overrides the resume point that the resolver already computed. To work around that, the PR has to set `fully_played = False` in five other places: the resolver's audiobook and next-book paths and the playback tracker. A simpler root-cause fix is to zero `resume_position_ms` for finished episodes where the following episodes are resolved, as the resolver already does elsewhere with `0 if fully_played else resume_position_ms`.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround; Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 1008,
+      "explanation": "Setting `fully_played = False` on a finished audiobook's media item only to control seeking also changes the played state that the queue item sends to API clients. A book the user finished then shows as unplayed. The start position should be handled through `resume_position_ms` without overwriting the item's real played state.",
+      "principle": "MUST never silently swallow anomalous data or collapse it into a silent default; fix at the owning location rather than mutating shared state as a side channel.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    }
+  ]
+}
