@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ffa9ec816d42d0d0c89f0808562178fdf4d9b3a8",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/webserver/sendspin_proxy.py",
+      "line": 110,
+      "explanation": "The retry loop that only covered transient connection errors now also polls with growing sleeps until the Sendspin provider is registered. When the provider has failed to load, every web player connection waits about 5 seconds before it fails. It would be simpler to close right away when no Sendspin URL exists, or to rely on the provider lifecycle, than to poll for it with sleeps.",
+      "principle": "Prefer the built-in scheduler and wait helpers, and keep the code event-driven, over hand-rolled sleep loops and arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    }
+  ]
+}
