@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5bdbd5eafa70b49c58a05af36a1b4e5f9f10973b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 320,
+      "explanation": "`_listen_from_start` returns `None` without an error when there is no `player_id` or when the URI resolves to a `BrowseFolder`. The user clicks 'Listen from start' and nothing happens. These cases should raise a typed MA error such as `MediaNotFoundError` or `InvalidDataError`, as the other failure paths in this method already do.",
+      "principle": "MUST never silently swallow errors or anomalous data. Raise from MA's typed exception hierarchy instead of returning None as a not-found or error signal.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 11,
+      "explanation": "The single-line `ProviderConfig` import is split across several lines for no reason. This formatting change has nothing to do with the menu-action feature and only adds noise to the diff.",
+      "principle": "MUST keep pull requests small and single-purpose, with no unrelated formatting churn mixed in.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
