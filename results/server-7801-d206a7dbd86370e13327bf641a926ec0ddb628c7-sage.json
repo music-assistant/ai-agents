@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d206a7dbd86370e13327bf641a926ec0ddb628c7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2094,
+      "explanation": "The new radio reader catches every `Exception` from `read_chunk_for_analysis`, logs it only at debug level and moves on to another buffer. This also hides real bugs in the read path. The failover case that is expected and tested is a producer `AudioError`, so the handler should catch only that type and its siblings.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2060,
+      "explanation": "The private `_radio_reader_worker` (like `_start_radio_analysis` at line 1830) has a multi-paragraph docstring that describes internals, such as reading one buffer at a time, skipping audio and choosing finalize or cancel, plus a parameter list. Private-method docstrings should be one caller-facing line.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings should be one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
