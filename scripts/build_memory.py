@@ -32,6 +32,9 @@ SKILL_VERSION = re.compile(r"^Skill version: (\d+)$", re.M)
 PRIVATE_ADDRESS = re.compile(
     r"(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}(?!\d|\.\d)")
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")
+HEADING = re.compile(r"^ {0,3}#", re.M)
+# Characters some tools read as a line break; one could start a line that looks like another entry's heading
+LINE_SEPARATORS = tuple(chr(code) for code in (0x0B, 0x0C, 0x85, 0x2028, 0x2029))
 
 
 @dataclass(frozen=True)
@@ -53,7 +56,17 @@ def read_text(path):
         text = path.read_bytes().decode("utf-8")
     except UnicodeDecodeError:
         return None
-    return text.removeprefix("﻿").replace("\r\n", "\n")
+    return text.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+
+
+def unpublishable(text):
+    """What in a text about to be published looks like someone's own details."""
+    found = []
+    if PRIVATE_ADDRESS.search(text):
+        found.append("looks like a private network address")
+    if EMAIL.search(text):
+        found.append("looks like an email address")
+    return found
 
 
 def unquote(value):
@@ -100,6 +113,8 @@ def check_entry(path):
     text = read_text(path)
     if text is None:
         return None, ["not UTF-8 text"]
+    if any(separator in text for separator in LINE_SEPARATORS):
+        return None, ["contains a line separator character"]
     parts = split_entry(text, problems)
     if parts is None:
         return None, problems
@@ -117,6 +132,9 @@ def check_entry(path):
     description = fields.get("description", "")
     if len(description) > DESCRIPTION_LIMIT:
         problems.append(f"description is {len(description)} characters; the limit is {DESCRIPTION_LIMIT}")
+    # It gets a line of its own in memory.md, where a "#" would read as a heading
+    if description.lstrip().startswith("#"):
+        problems.append("description must not start with #")
 
     scope = parse_list(fields["scope"]) if fields.get("scope") else []
     if scope is None or any(repo != "all" and not REPO.fullmatch(repo) for repo in scope):
@@ -165,13 +183,9 @@ def check_entry(path):
 
     if not body:
         problems.append("body is empty")
-    if any(line.startswith("#") for line in body.split("\n")):
+    if HEADING.search(body):
         problems.append("body must not contain heading lines")
-    published = description + "\n" + body
-    if PRIVATE_ADDRESS.search(published):
-        problems.append("looks like a private network address")
-    if EMAIL.search(published):
-        problems.append("looks like an email address")
+    problems += unpublishable(description + "\n" + body)
 
     if problems:
         return None, problems
@@ -194,6 +208,12 @@ def check(memory_dir):
     if not (memory_dir / "README.md").is_file():
         problems.append("README.md: missing")
     version = skill_version(memory_dir, problems)
+    # These two are published as they are, so they get the same screening as an entry
+    for rel in ("README.md", "skill/SKILL.md"):
+        if (memory_dir / rel).is_file():
+            text = read_text(memory_dir / rel)
+            found = ["not UTF-8 text"] if text is None else unpublishable(text)
+            problems += [f"{rel}: {message}" for message in found]
     for path in sorted(memory_dir.rglob("*")):
         rel = path.relative_to(memory_dir).as_posix()
         # A link could point outside memory/, and its target would be published

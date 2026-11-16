@@ -13,7 +13,7 @@ Bot-MArley, the OHF Sage second opinion and maintainers' own agents read it. Age
 
 People with the Maintain or Admin role on this repository, and org admins. A push ruleset ("Protect shared memory") rejects anyone else, Bot-MArley included.
 
-Changes go through a PR titled `Memory: <summary>`. A maintainer merges it. An agent never does.
+Changes go through a PR titled `Memory: <summary>`. A maintainer merges it. An agent never does. If you close one without merging it, delete its branch, so nobody merges it later by mistake.
 
 ## Adding an entry
 

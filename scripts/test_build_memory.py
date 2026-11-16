@@ -221,3 +221,41 @@ class Build(unittest.TestCase):
         problems = bm.build(self.root, self.out, *BUILT)
         self.assertTrue(any("already exists" in p for p in problems), problems)
         self.assertEqual([p.name for p in self.out.iterdir()], ["state.json"])
+
+
+LINE_SEPARATOR = chr(0x2028)
+MORE_BAD = [
+    ("description forging an anchor", {RULE_FILE: R.replace(RULE_DESC, "## rule: some-other-rule")}, "description must not start with #"),
+    ("indented heading in body", {RULE_FILE: R + "\n   ## More\n"}, "body must not contain heading lines"),
+    ("lone carriage return", {RULE_FILE: R.replace(RULE_DESC, "First\r## rule: some-other-rule")}, "unknown key ## rule"),
+    ("unicode line separator", {RULE_FILE: R.replace(RULE_DESC, "First" + LINE_SEPARATOR + "## rule: some-other-rule")}, "contains a line separator character"),
+    ("address in the README", {"README.md": "Reach it on 192.168.1.20.\n"}, "README.md: looks like a private network address"),
+    ("email in the skill", {"skill/SKILL.md": SKILL + "\nAsk someone@example.com.\n"}, "skill/SKILL.md: looks like an email address"),
+]
+
+
+class Hardening(unittest.TestCase):
+    def test_each_problem_is_reported(self):
+        for label, files, message in MORE_BAD:
+            with self.subTest(label):
+                problems = bm.check(tree(files))[2]
+                self.assertTrue(any(message in p for p in problems), problems)
+
+    def test_linked_readme_skill_and_skill_folder_are_refused(self):
+        # These two files are published as they are, so a link in their place would publish its target
+        for rel in ("README.md", "skill/SKILL.md", "skill"):
+            with self.subTest(rel):
+                root = tree({"README.md" if rel == "README.md" else "skill/SKILL.md": None})
+                outside = root.parent / "outside"
+                (outside / "skill").mkdir(parents=True)
+                (outside / "README.md").write_text("readme\n")
+                (outside / "skill" / "SKILL.md").write_text(SKILL)
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    os.symlink(outside / rel, root / rel, target_is_directory=(rel == "skill"))
+                except OSError:
+                    self.skipTest("symlinks are not available here")
+                self.assertIn(f"{rel}: not a regular file", bm.check(root)[2])
+                site = root.parent / "_site"
+                self.assertNotEqual(bm.build(root, site, *BUILT), [])
+                self.assertFalse(site.exists())
