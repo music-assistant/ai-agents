@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8fa99bbca991ae8f8515300b07f41f921a37b914",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 612,
+      "explanation": "The new upload errors are hardcoded English text, and the frontend shows them to the user: \"Image exceeds the size limit\", \"Image data is not valid base64\", the SVG and dimension errors in validate_custom_image, and the \"(file: …)\" suffix. They need specific translation_keys with matching entries under errors in strings.json, because server-side errors are localized from the key.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key (English source), never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117423480"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 586,
+      "explanation": "The whole custom-image feature sits on the generic media controller base. That includes a per-controller lock, an overridable _get_default_images hook, an image_type parameter and file_hint, which is used only in error messages. Genres is the only consumer and the only controller that registers the commands, so this flexibility is speculative and could live in the genre controller until a second media type needs it.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/base.py",
+      "line": 3894,
+      "explanation": "Several private-method docstrings span multiple lines and describe internals rather than what a caller needs. _write_custom_image_file explains the filename and cache rationale, _get_default_images is multi-line, and _delete_custom_images_of_rows in genres.py has a :param: list. Private helpers should have a one-line docstring.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
