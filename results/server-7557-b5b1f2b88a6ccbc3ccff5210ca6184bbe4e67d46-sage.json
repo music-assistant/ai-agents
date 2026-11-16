@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b5b1f2b88a6ccbc3ccff5210ca6184bbe4e67d46",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/provider_access.py",
+      "line": 467,
+      "explanation": "For a restricted user, `recently_played`, `in_progress_items`, recommendation rows and resolved queue entries go through `explicit_allowed`. That function looks up each library `ItemMapping` separately with `get_library_item`, so every listing makes one database query per entry. Fetch the referenced library items in one batched query, or carry the flag on the mapping, instead of looking them up one at a time.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/listing.py",
+      "line": 113,
+      "explanation": "`apply_listing` is a widely shared, in-memory search/sort/page helper, and it now reads the request user and filters explicit items itself. Browse `_listed` and `cached_listing` have already filtered the same items, so the check runs twice through two different predicates, and every caller of the helper now depends on request context. Keep the filter at the explicit choke points only.",
+      "principle": "Prefer the simplest solution that works; fix at the owning location rather than changing a broadly-shared helper with a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    }
+  ]
+}
