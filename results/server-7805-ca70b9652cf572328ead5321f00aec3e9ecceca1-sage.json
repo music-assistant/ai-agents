@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ca70b9652cf572328ead5321f00aec3e9ecceca1",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "tests/providers/sendspin/test_session_sample_rate.py",
+      "line": 14,
+      "explanation": "The new tone test imports private aiosendspin internals (`_create_resampler_state`, `_processing_format_for_roles`, `_resample_pcm_standalone`, `_ResamplerKey`) and rebuilds the library's resampling chain itself. Any internal refactor in the dependency will break this test. The test also mostly checks how ffmpeg and aiosendspin resample, not the PR's rate-selection logic, which the other new tests already cover.",
+      "principle": "Don't depend on a third-party library's private internals, because that is brittle. Keep tests simple and aimed at the behavior the change introduces.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3732#discussion_r3106011990"
+    }
+  ]
+}
