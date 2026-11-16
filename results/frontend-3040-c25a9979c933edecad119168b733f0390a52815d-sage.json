@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c25a9979c933edecad119168b733f0390a52815d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/share_links.ts",
+      "line": 28,
+      "explanation": "The frontend has its own decoder for the server's compressed share-link format: version prefix, base64url, raw DEFLATE with size limits, and payload validation. This builds the preview only for this client and ties it to the server's wire format. The PR already adds `share/item` (`getItemShareInfo`), which returns the title and provider links, so the server can supply the preview data instead.",
+      "principle": "MUST implement behavior that all API clients need in the server, not the frontend; frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/ShareView.vue",
+      "line": 56,
+      "explanation": "`ShareView` fully decodes and validates the payload on the client only to reject it before calling `share/resolve`. The server has to validate the payload anyway, so this adds a second validation path and a 150-line decoder for little benefit.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep it simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "src/plugins/api/index.ts",
+      "line": 1276,
+      "explanation": "`getItemShareInfo` and the new `ItemShareInfo`/`ItemShareLink` interfaces are not used anywhere in the PR; only a test calls them. The `allow_search` parameter of `resolveSharedItem` is also never passed. This is speculative API surface.",
+      "principle": "Prefer not introducing abstractions or speculative flexibility without a real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/ItemContextMenu.vue",
+      "line": 150,
+      "explanation": "The `api` import is moved below the `eventbus` import for no functional reason. This is unrelated churn in a feature PR.",
+      "principle": "MUST keep PRs small and single-purpose with no unrelated formatting churn mixed in.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useShareLinkPreviewMenuItem.ts",
+      "line": 24,
+      "explanation": "`canShare` captures `uri` from `item.uri` and then checks `item.uri === uri`, which is always true unless the item is mutated. It also checks the plugin, scope and availability twice. The guard can be simplified.",
+      "principle": "Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/ShareLinkDialog.vue",
+      "line": 77,
+      "explanation": "The dialog manages its own `requestId`, `copyRequestId` and `dialogActiveBeforeOpen` state and uses an extra `dialogKey` remount. This is much more state than a share dialog needs, and other dialogs do not juggle `store.dialogActive` this way.",
+      "principle": "Prefer the simplest solution that works and keep new UI consistent with equivalent existing views.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/api/errorToast.test.ts",
+      "line": 64,
+      "explanation": "`vi.spyOn(console, \"error\")` is never restored, so the stub can leak into later tests. The new test also only checks the existing `suppressGlobalError` behavior, not anything this feature adds.",
+      "principle": "MUST restore any stubbed/overridden global after each test to avoid cross-test pollution.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/queue_item_menu_items.ts",
+      "line": 47,
+      "explanation": "The share action is inserted under the existing comment \"go to this item's radio\", which now describes the wrong block.",
+      "principle": "Comments must describe the current code accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/translations/en.json",
+      "line": 2348,
+      "explanation": "`share.link_copy` is added but never used; the dialog uses `share.copy_share_link`.",
+      "principle": "Prefer the simplest solution that works; avoid speculative additions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
