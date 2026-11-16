@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "836722863891b0c870883b82cbd595223064a187",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream.py",
+      "line": 1769,
+      "explanation": "The RAOP progress anchor starts a task with `create_task` and then waits for the audible instant with `asyncio.sleep`. The built-in scheduler, `mass.call_later` with a `task_id`, already handles a delayed, debounced task like this. The generation check would still be needed for stop and flush.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id` for debouncing) over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    }
+  ]
+}
