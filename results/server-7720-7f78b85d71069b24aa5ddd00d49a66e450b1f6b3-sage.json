@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7f78b85d71069b24aa5ddd00d49a66e450b1f6b3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 419,
+      "explanation": "Overriding `browse` turns off the server's paged reading of the standard library folders. `_browse_library_folder` works around that by loading every library item with `limit=0, summary=False`, or by listing the whole SoundCloud library live. This copies the base browse and loads full objects for a listing instead of fixing how the override interacts with paging, for example by handling only the `following` path and delegating everything else unchanged.",
+      "principle": "MUST fix a problem at its root cause and in the location that owns it, not with a workaround; prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 946,
+      "explanation": "`USER_SETS_LIMIT = 100` fixes how many playlists and albums are fetched for a user, with no paging. Users with more than 100 sets are cut off silently, while the followed-users list is paged through in full.",
+      "principle": "MUST not hardcode a limit a real user can exceed; paginate or derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 995,
+      "explanation": "`_resolve_user_segment` also accepts any numeric user id under `following/`, so the folder can browse users the account does not follow. Nothing in the feature generates such paths, so this is flexibility added just in case.",
+      "principle": "Prefer not introducing speculative flexibility; keep the solution as simple as the problem needs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
