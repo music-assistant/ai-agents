@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "1c7cb7dd8b9321981b6363305186f9946360213e",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/party/audio_stems.py",
+      "line": 255,
+      "explanation": "Reloading the plugin closes the separator still referenced by filling buffers, but excluding it from equality makes the replacement transform appear unchanged, so those buffers are reused and subsequent separation fails or is cancelled. Retain the old separator until its producers finish, or invalidate and rebuild its buffers."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 560,
+      "explanation": "For seeks up to 60 seconds, _new_buffer normally starts decoding at zero, so changing vocal volume near the first minute requires separating all the skipped audio within the existing 15–30-second readiness deadline and can time out even above realtime processing speed. Start transformed replacement buffers at the requested seek position for seekable sources."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 520,
+      "explanation": "Disabling the provider bypasses update_config, leaving self.config.enabled true during unload, so switched_off remains false and venue playback retains its already-buffered instrumental audio without a restart. Read the persisted enabled state, as the existing guest-token teardown does."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1201,
+      "explanation": "The new private methods have multiline docstrings with parameter lists or implementation details, contrary to the review guidelines. Reduce these private-method docstrings to one-line descriptions."
+    }
+  ]
+}
