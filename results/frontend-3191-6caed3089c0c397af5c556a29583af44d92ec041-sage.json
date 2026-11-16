@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6caed3089c0c397af5c556a29583af44d92ec041",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/ArtistDetails.vue",
+      "line": 88,
+      "explanation": "The row is now always rendered, even when the discography is empty only because MusicBrainz is not loaded or does not know the artist. Before this PR that case was hidden on purpose, and the removed test says so. Now the page shows one or two rows that read \"No releases of the selected types.\", which is not true, and picking other types cannot fix it. Keep the row and its picker only when the types filtered out the releases, and hide it or use a neutral message when there is no discography at all.",
+      "principle": "Empty rows use a neutral message that does not contradict what the row actually represents. A row stays mounted when it comes up empty only so its picker stays usable.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2802#discussion_r4056610233"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/views/ArtistDetails.test.ts",
+      "line": 427,
+      "explanation": "The test \"hides the discography once it comes up empty\" was rewritten to accept the new behaviour. That removes the only coverage for MusicBrainz being unavailable or not knowing the artist, so the misleading empty rows above go unnoticed.",
+      "principle": "Add regression coverage with every bug fix. A changed test must not hide a regression in existing behaviour.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR adds a visible empty state to the artist page but includes no screenshot of the result. The related-issue and backend-PR lines also still hold the template placeholders.",
+      "principle": "Any PR that changes UI must include screenshots or a short video of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    }
+  ]
+}
