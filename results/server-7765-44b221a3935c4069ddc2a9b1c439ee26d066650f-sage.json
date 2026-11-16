@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "44b221a3935c4069ddc2a9b1c439ee26d066650f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 329,
+      "explanation": "The new menu action raises errors with hardcoded English text, such as \"Couldn't find station …\", \"Nothing is on air on …\" and \"Error when trying to play from start on …\". These messages reach the user from the menu, but none has a translation_key or a matching entry in the provider's strings.json, so they can't be translated.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through `strings.json` / a `translation_key` (English source), never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4494#discussion_r3496745285"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 308,
+      "explanation": "The PR adds a new `handle_menu_action` / `_listen_from_start` flow but no tests under `tests/`, even though the PR description has the tests checkbox ticked. Nothing tests the paths where the station is missing, nothing is on air, or an error is converted.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/__init__.py",
+      "line": 11,
+      "explanation": "The PR splits the single-name `ProviderConfig` import over several lines. This formatting change is unrelated to the menu-action feature and should be removed.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
