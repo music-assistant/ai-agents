@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ebb0235e5548ab7bc4123ca98ea2556eeeae40a1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 942,
+      "explanation": "`_report_delivered_format` gets the queue item through `mass.player_queues.get_item` and reads `streamdetails.audio_processing.outputs` to find the format the stream controller chose. That means the provider depends on queue and stream-controller internals. The output format should reach the player through the stream or play path instead.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 551,
+      "explanation": "`handle_slim_event` now runs a queue-item lookup on every slimproto event, including the periodic status updates. It does this until the stream controller has recorded an output format, so it is really polling for a fact the server already has when the player requests the stream. Setting the format at that point would be event-driven.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
+      "line": 2160,
+      "explanation": "The one-line docstring of the private helper `_metadata` was rewritten as a multi-line docstring with a `:param:` list. `_player_streamed` in test_player.py adds the same kind of docstring. Private helpers should keep a one-line docstring.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay a single line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
