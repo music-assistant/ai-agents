@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "3281b9f439953f0f199d2289e8e7fb7c8798d469",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 970,
+      "explanation": "Podcast autoplay bypasses this filter: `_fill_autoplay_next_in_series` calls `get_next_podcast_episode` and loads its result directly, allowing an explicitly flagged episode after a clean one. Apply the predicate when selecting autoplay successors, skipping disallowed episodes."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/listing.py",
+      "line": 114,
+      "explanation": "Built-in playlist listings bypass `cached_listing` and reach only this synchronous predicate, which cannot resolve an episode's parent podcast mapping. Episodes from explicitly flagged podcasts therefore remain visible in user-created built-in playlists; apply the asynchronous predicate before paging those listings."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/builtin/__init__.py",
+      "line": 1633,
+      "explanation": "The new private playlist helpers have multi-line, parameterized docstrings describing cache-key internals. Shorten these to one-line caller-facing descriptions, as required by the project's docstring conventions."
+    }
+  ]
+}
