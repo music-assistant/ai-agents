@@ -1,0 +1,59 @@
+# Checks the shared memory (memory/) and publishes it, and nothing else in this repo, to GitHub Pages.
+name: Publish memory
+
+on:
+  push:
+    branches: [main]
+    paths: ["memory/**"]
+  pull_request:
+    paths: ["memory/**"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-memory-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check entries
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - name: Test the build script
+        run: python3 -m unittest discover -s scripts -p "test_*.py"
+      - name: Check every entry
+        run: python3 scripts/build_memory.py check
+
+  publish:
+    name: Publish
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      # Only what the script writes into _site is uploaded
+      - name: Build the site folder
+        run: |
+          python3 scripts/build_memory.py build --out _site --commit "$GITHUB_SHA" --date "$(date -u +%F)"
+          echo "Published files:"; (cd _site && find . -type f | sort)
+          echo "index.md: $(wc -c < _site/index.md) bytes"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
