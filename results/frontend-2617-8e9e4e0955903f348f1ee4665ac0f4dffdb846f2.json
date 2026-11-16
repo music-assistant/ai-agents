@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "8e9e4e0955903f348f1ee4665ac0f4dffdb846f2",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/composables/visualizer/useVisualizer.ts",
+      "line": 130,
+      "explanation": "During an authenticated recast, App.vue does not await router.replace before exposing the dashboard, so this singleton can fetch using the previous route's now-invalid viewer key. Watch dashboard_id and viewer_key too; otherwise completing the navigation does not retry, leaving caster preferences at defaults until another session event or reconnect."
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/visualizer/useVisualizerCanvasEngine.ts",
+      "line": 248,
+      "explanation": "teardown leaves initialized true while the dashboard is covered, so switching players in the fullscreen player now reconnects the hidden dashboard's relay as well. Check !options.covered() before reconnecting to preserve the existing suspension behavior and avoid an unused waveform subscription."
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/visualizer/useVisualizerEngine.ts",
+      "line": 275,
+      "explanation": "Multiplying the frame interval by 0.75 makes the advertised 30 FPS maximum a 25 ms gate, allowing 40 FPS on a 120 Hz display. Preserve the full interval with accumulated timing error rather than shortening it, so the fixed TV profile actually respects its render budget."
+    }
+  ]
+}
