@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b5b1f2b88a6ccbc3ccff5210ca6184bbe4e67d46",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1271,
+      "explanation": "The check trusts metadata on client-supplied MediaItem objects, which are not reloaded here, so a restricted user can enqueue an explicit track by submitting its object with metadata.explicit omitted or false. Resolve authoritative library/provider metadata before checking the restriction."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 292,
+      "explanation": "Finite sources are filtered only when materialized; subsequent refills reuse the cached source.tracks without checking the owner's current setting. Turning allow_explicit off therefore still permits explicit tracks in later refills; filter candidates on every fill."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 930,
+      "explanation": "Podcast autoplay bypasses this filtered resolver: _fill_autoplay_next_in_series calls get_next_podcast_episode and loads its result directly, allowing an explicit episode after a clean one. Apply the predicate when selecting autoplay successors and skip disallowed episodes."
+    }
+  ]
+}
