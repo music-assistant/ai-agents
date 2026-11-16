@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a7333c40dfd76568b728318b742823338f57a7aa",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 104,
+      "explanation": "`set_favorite` reads aiojellyfin's private `_session_config`, `_user_id` and `_access_token`. If the library changes those internals, the write can fail silently or send the wrong token. Read the needed values through the provider's own state, or fetch them in a small helper that relies on the public client surface.",
+      "principle": "Do not reach into another object's private attributes; use a public interface (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255769015"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 114,
+      "explanation": "`raise_for_status=True` lets a raw aiohttp `ClientResponseError` escape from the provider. A 401/403/404 should be translated into MA's typed exceptions with `raise ... from err`.",
+      "principle": "MUST raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 118,
+      "explanation": "Each Favorite toggle clears every cached read for the provider instance, including library listings, searches and artist albums. The next browse then fetches all of them again from Jellyfin. Invalidate only the entries that hold the changed track's Favorite flag.",
+      "principle": "MUST route external-API lookups through MA's cache with a per-method TTL to avoid hammering the provider; fix at the narrowest owning location rather than with a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    }
+  ]
+}
