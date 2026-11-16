@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "83105cc7efdf33adb96d2310db802eadd6bb4355",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/CommandCenter.vue",
+      "line": 490,
+      "explanation": "The code calls `provider.supported_artist_types.includes(...)` without a guard. The same unguarded call is also in ItemsListing's `musicProviders`. `supported_artist_types` is a new field from the companion server/models change. The public web app serves the latest stable frontend to servers up to one stable release behind, so against an older server the field is undefined and these computeds throw, breaking the command center and the Artists provider filter. If old servers must not be supported, raise `MIN_SERVER_SCHEMA_VERSION`; otherwise make these reads null-safe.",
+      "principle": "The frontend does not gate on schema_version. When a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts so those users are asked to update their server. Guard UI against missing state instead of crashing.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/components/ItemsListing.test.ts",
+      "line": 1516,
+      "explanation": "The new test clears and replaces the shared `api.providers` object but never restores it. Any later test that relies on the original providers may then pass or fail depending on test order. Restore the object afterwards, or reset it in a beforeEach/afterEach as CommandCenter.test.ts does.",
+      "principle": "Restore any stubbed or overridden global after each test to avoid cross-test pollution.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    }
+  ]
+}
