@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "28db4431389eda11d66829426fa4ba00e23e206e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/metadata/controller.py",
+      "line": 509,
+      "explanation": "If a library track still has no LRC lyrics after the refresh, the code no longer returns. It goes on to query the own provider and every metadata provider live, and it does this on every lyrics request, even though the enrichment refresh has just asked LRCLIB. Return after the refresh instead of repeating the provider lookups.",
+      "principle": "Prior project decision: because enrichment now asks LRCLIB anyway, library tracks should return after the refresh instead of falling through to live providers on every request. This also follows the rule against avoidable repeated per-item API calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lrclib/__init__.py",
+      "line": 83,
+      "explanation": "LRCLIB now skips a track only when it already has LRC lyrics. Plain lyrics embedded in a local file therefore get LRCLIB's synced lyrics attached, and the updated enrichment test now expects `\"lrc_lyrics\": \"[00:01.00]sync\"` on local plain lyrics. Until now, a user's own embedded lyrics were final, so LRCLIB should be skipped when the plain lyrics come from a local file.",
+      "principle": "Prior project decision: a user's own embedded (local file) lyrics stay the final word, so LRCLIB should not add synced lyrics to them.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/metadata/test_enrichment.py",
+      "line": 281,
+      "explanation": "The existing test `test_track_refresh_that_is_not_forced_keeps_the_stored_lyrics` checked that a provider's plain result does not overwrite stored lyrics. It was rewritten to cover the new LRC case, so that guarantee is no longer tested. `test_forced_track_refresh_takes_the_lyrics_of_the_local_file_first` also had its plain provider input replaced with LRC lyrics, which hides how a plain result is handled. Keep the original tests and add the LRC cases as new tests.",
+      "principle": "Prior project decision: keep existing tests that guard behaviour and add new cases as separate tests instead of rewriting the old ones; editing a test so it passes against new behaviour can hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/controller.py",
+      "line": 547,
+      "explanation": "The new `_select_track_lyrics` helper is inserted in the middle of the class instead of at the bottom of the file with the other private methods.",
+      "principle": "Order file and class contents with public methods first and private or helper methods at the bottom. A prior project decision asked for this helper to move to the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
+    }
+  ]
+}
