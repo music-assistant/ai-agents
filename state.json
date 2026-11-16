@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-16T15:45:04Z",
+ "last_run_at": "2026-11-16T16:45:00Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -7,8 +7,8 @@
    "title": "Add custom genre image upload and rendering",
    "author": "jozefKruszynski",
    "draft": false,
-   "head_sha": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
-   "last_activity": "2026-11-16T13:23:25Z",
+   "head_sha": "cc1a2d9ce22506b5cd6f28efe82a4c8138268b2e",
+   "last_activity": "2026-11-16T15:49:25Z",
    "size": "L",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -19,16 +19,32 @@
    "waiting_for_copilot": false,
    "review_incomplete": false,
    "support_issues": [],
-   "reviewed_head_sha": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
-   "last_activity_seen": "2026-11-16T13:23:25Z",
+   "reviewed_head_sha": "cc1a2d9ce22506b5cd6f28efe82a4c8138268b2e",
+   "last_activity_seen": "2026-11-16T15:49:25Z",
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 2
+     "minor": 2,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "src/plugins/api/index.ts",
+       "line": 1789,
+       "summary": "Remove failure shows two error toasts: removeGenreImage does not pass suppressGlobalError, while GenreImageDialog.vue:167 catches and shows its own toast.error(custom_image_remove_failed). When the server rejects the remove, the global handler (index.ts:3735) toasts the server error and the dialog toasts again. Other callers that report failures themselves opt out (index.ts:1368, 3007).",
+       "fix": "Pass { suppressGlobalError: true } as the third sendCommand argument in removeGenreImage, with a short comment that the dialog shows its own toast."
+      },
+      {
+       "severity": "minor",
+       "file": "tests/components/genre/GenreImageDialog.test.ts",
+       "line": 18,
+       "summary": "Leftover schema_version in api mocks: Both new mocks still set `serverInfo: { value: { schema_version: ... } }` (here and in src/components/discover/editorialArtwork.test.ts:19), left over from the schema_version gate that was removed after review. Nothing under test reads schema_version, so the field is dead and suggests a gate the project forbids.",
+       "fix": "Drop the `serverInfo` entry from both api mocks (or keep only what the code under test reads)."
+      }
+     ]
     }
    },
-   "last_run_reviewed": "2026-11-16T13:46:16Z",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
    "merge_conflict": false,
    "posted_review": {
     "head": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
@@ -42,23 +58,23 @@
    "hardware_test": "not needed",
    "gpt": {
     "status": "ok",
-    "head_sha": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
     "model": "gpt-6.1-sol",
+    "head_sha": "cc1a2d9ce22506b5cd6f28efe82a4c8138268b2e",
     "findings": 0
    },
    "sage": {
     "status": "ok",
-    "head_sha": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
     "model": "claude-opus-5.5",
-    "findings": 1
+    "head_sha": "cc1a2d9ce22506b5cd6f28efe82a4c8138268b2e",
+    "findings": 3
    },
-   "summary": "Custom genre image upload and rendering. New head only merges main; earlier remove-error fix confirmed. Posted [PROBLEM]: bundles an older copy of frontend#3160's chunking, which has diverged and will conflict; merge #3160 first. stvncode's (Team) question was answered by the author and waits on him. Merge order: #3160, server#5753, then this. Minor: double toast on remove (missing suppressGlobalError).",
+   "summary": "Custom genre image upload and rendering. Earlier [PROBLEM] (stale copy of frontend#3160) resolved: the author merged #3160's head c0dc4a9 and the shared files now match it exactly; Sage's repeat of that point rejected. No critical/problem. Minors: double error toast on a failed remove (removeGenreImage lacks suppressGlobalError; Sage also), leftover schema_version in test mocks, MB vs MiB wording. stvncode's (Team) question answered by the author, waits on him. Merge order: #3160, server#5753, then this (it now contains all of #3160).",
    "human_reviews": {
     "reviewers": [
      {
       "login": "jozefKruszynski",
-      "latest_state": "COMMENTED (PR author, replies in threads)",
-      "commit": "fb58bb804be5f6e4a1118c330f8a738e974d8a75",
+      "state": "COMMENTED (PR author, thread replies)",
+      "commit": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
       "team": true
      }
     ],
@@ -66,61 +82,25 @@
      {
       "by": "stvncode",
       "url": "https://github.com/music-assistant/frontend/pull/2539#issuecomment-6563885263",
-      "summary": "Asked for news on the backend PR (server#5753). The author answered on 2026-11-11 16:04Z (comment 6800762434) with the merge order, and stvncode has not come back yet.",
+      "summary": "Asked for news on the backend PR. Author answered 2026-11-11 (issuecomment-6800762434) with the merge order; stvncode has not come back.",
       "waiting_on": "maintainer",
       "team": true
      }
     ],
-    "addressed_count": 5,
-    "already_raised": [
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#discussion_r4152113000",
-      "summary": "localized fallback when upload error has no details (fixed, test covers it)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#discussion_r4152113024",
-      "summary": "remove schema_version gate in context menu (removed)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#discussion_r4152113047",
-      "summary": "remove schema_version gate in api (removed)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#discussion_r4209495937",
-      "summary": "resolve custom image before generic first thumb. Author: the server replaces all thumbs of the type, so the state can't occur"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#discussion_r4209496030",
-      "summary": "dialog preview may show builtin icon instead of custom. Same answer from the author"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#pullrequestreview-5445182268",
-      "summary": "missing component tests for upload/remove (added)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#pullrequestreview-5446034992",
-      "summary": "2 MiB upload vs WebRTC payload limits (author: chunking in frontend#3160/server#7537)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#discussion_r4540049843",
-      "summary": "removeImage has no catch (fixed in fb58bb8, confirmed)"
-     }
-    ]
+    "addressed_count": 0
    },
    "skipped_files": [],
    "updated": "2026-11-16T13:23:25Z",
    "base": "main",
    "schema": {
     "MIN_SERVER_SCHEMA_VERSION": 113
-   }
+   },
+   "blast_radius": "Shared code changed by the genre part: itemArtwork's gradient and EditorialMediaCard's isGenre now go through usesGenreIconTreatment (editorialArtwork.ts:62). Callers: EditorialGenreTile.vue, EditorialMediaCard.vue, EditorialHeroCard.vue:70. It is safe because usesGenreIconTreatment returns exactly the old `media_type === GENRE` result unless getCustomImage finds a builtin image under custom_images/ (customImage.ts:24-30), a path only the new server set_image writes; non-genre items and genres without an upload are unchanged. Eventbus gets a new event type only. The sendCommand catch change (index.ts ~4196) and webrtc send chunking are #3160's code, identical to its head; MessageTooLargeError is rethrown only from WebRTCTransport.send, every other transport error still becomes ConnectionLostError. | Test-only scope; no runtime code. The webrtc-transport and pendingCommands additions only add cases (no existing assertion changed) and match the constants in src/plugins/remote/webrtc-transport.ts:61-65 and the >= 4 MiB refusal at :209.",
+   "unproven": [
+    "Merge order: this PR now contains #3160's full change. Merging this before #3160 would land the chunking without #3160's own review/approval; maintainers should decide whether #3160 merges first (author's stated order: #3160, server#5753, then this).",
+    "server#5753 (music/genres/set_image, remove_image) is still open; this PR must not merge before it.",
+    "The 'reports a failed remove' test rejects with a plain Error and mocks the whole api, so it cannot catch the double toast the earlier bot run noted as a minor (removeGenreImage at src/plugins/api/index.ts:1789 sends without suppressGlobalError while the dialog also toasts). That minor was never posted; it belongs to part 1's source review."
+   ]
   },
   "frontend#2617": {
    "repo": "frontend",
@@ -207,10 +187,10 @@
      }
     ]
    },
-   "summary": "MilkDrop visualizer on cast dashboards (TV profile, 30 fps cap, caster's preferences via server#5928's viewer key, capability reporting). Both problems from the previous review are fixed with tests (bot already confirmed both threads). Merges cleanly now, 0 behind. One new problem: the maxFps pacing has no test. GPT and Sage results never arrived for this head. Depends on server#5928 (still open).",
+   "summary": "MilkDrop visualizer on cast dashboards (TV profile, 30 fps cap, caster's preferences via server#5928's viewer key, capability reporting). Both problems from the previous review are fixed with tests (bot already confirmed both threads). Merges cleanly now, 0 behind. One new problem: the maxFps pacing has no test. GPT and Sage now in (16:47 run): no confirmed critical/problem; GPT's legacy_ids \"critical\" and 0.75 pacing-slack \"problem\" (37.5 fps on 75 Hz displays) confirmed as minors only. Depends on server#5928 (still open).",
    "next": "Check the schema version question and update the branch.",
    "skipped_files": [],
-   "last_run_reviewed": "2026-11-16T15:45:04Z",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
    "merge_conflict": false,
    "backlog_links": [],
    "behind": false,
@@ -279,24 +259,30 @@
     "maintainer_changes_requested": false
    },
    "gpt": {
-    "status": "missing",
-    "model": null,
+    "status": "ok",
+    "model": "gpt-6.1-sol",
     "head_sha": "b0fe9fa2637aa764291f847ecc05fc8faff0289a",
-    "findings": 0,
-    "confirmed": 0,
+    "findings": 2,
+    "confirmed": 2,
     "rejected": 0,
-    "detail": [],
-    "error": "no result for head b0fe9fa2 on gpt-results by 16:07Z (dispatched 15:47Z)"
+    "detail": [
+     "confirmed: critical src/composables/visualizer/useVisualizer.ts:183 (Real asymmetry: the viewer branch (181-185) reads only visualizer_enabled.<playerId>, while the regular branch (189-196) also tries legacy_ids. It only matters if the caster set a per-player override before a player merge and then casts that player, and the display then falls back to show_on_dashboards. That is a narrow case with nothing broken, so it is not critical. prior_state already rated it minor, at the same line, in the unposted minor_comment.)",
+     "confirmed: problem src/composables/visualizer/useVisualizerEngine.ts:275 (The arithmetic holds. The gate is 1000/30*0.75 = 25.0 ms. At 60 Hz (16.67 ms ticks) the 16.67 ms tick is skipped and the 33.3 ms tick renders, so 30 fps. At 75 Hz (13.33 ms ticks) the 13.33 ms tick is skipped and 26.67 ms is >= 25, so every other tick renders: 37.5 fps, above maxFps 30. At 144 Hz, 4 ticks are 27.8 ms, so 36 fps. At 120 Hz, 3 ticks are exactly 25.0 ms, so it jitters between 30 and 40 fps. At 50 Hz the 40 ms tick renders, so 25 fps. Cast and TV receivers almost always run at 50/60 Hz, where the cap holds. The worst case is about 25% extra GPU work on uncommon panels, so this is minor, not a problem.)"
+    ]
    },
    "sage": {
-    "status": "missing",
-    "model": null,
+    "status": "ok",
+    "model": "claude-opus-5.5",
     "head_sha": "b0fe9fa2637aa764291f847ecc05fc8faff0289a",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0,
-    "detail": [],
-    "error": "no -sage result for head b0fe9fa2 on gpt-results by 16:07Z (dispatched 15:47Z)"
+    "findings": 4,
+    "confirmed": 3,
+    "rejected": 1,
+    "detail": [
+     "confirmed: minor src/composables/visualizer/useVisualizer.ts:82 (show_on_dashboards is fetched only when visualizerProviderAvailable() changes (watch at 71-84). Unless saving the plugin config makes enabledPlugins drop the plugin and add it back, an open cast display keeps the old value until it is recast or reloaded. Viewer preferences, by contrast, refresh on DASHBOARD_SESSIONS_UPDATED. The impact is low and recasting fixes it.)",
+     "confirmed: minor src/translations/en.json:984 (The diff drops the 'tapped from the Sendspin stream, only offered for players with a Sendspin output' sentence without explaining why. The frontend menu does not gate on Sendspin (player_menu_items.ts:401 checks only visualizerProviderAvailable), so the sentence may be stale, but whether it is depends on the server. Worth one question to the author.)",
+     "rejected: minor src/helpers/visualizer/quality.ts:6 (package.json is unchanged and already pins butterchurn 3.0.0-beta.5.ma.4, so the 'CPU-bound on the v2 engine' note was already stale on main. Removing a wrong claim in a file the PR edits anyway is fine and not churn worth flagging.)",
+     "confirmed: minor tests/composables/visualizer/useVisualizer.test.ts:2 (The header (lines 2-5) says any session with no stored preference follows show_on_dashboards and that an explicit preference always wins. The code applies show_on_dashboards only to dashboard viewers (useVisualizer.ts:186 vs 197), and viewers ignore the caster's global toggle. prior_state already raised this (test line 176 item: 'fix the header').)"
+    ]
    },
    "updated": "2026-11-15T19:37:05Z",
    "base": "main",
@@ -331,7 +317,7 @@
    "last_activity": "2026-10-29T16:58:40Z",
    "size": "L",
    "verdict": "not ready yet",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -631,7 +617,7 @@
    "last_activity": "2026-10-29T23:57:44Z",
    "size": "M",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -696,7 +682,7 @@
    "last_activity": "2026-11-10T01:04:15Z",
    "size": "L",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-10-28T12:50:27Z",
    "backport": false,
    "auto_approved_at": null,
@@ -975,7 +961,7 @@
    "draft": true,
    "head_sha": "2b24d4606fb5230aaa7d1d279454820b334c844c",
    "last_activity": "2026-10-12T05:58:09Z",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-10-13T20:17:14Z",
    "reporter_note": "reporter bdeprez posted AirPlay verbose logs on support#6709 (2026-10-13T20:17:14Z) after MarvinSchenkel asked; no reply since",
    "verdict": null,
@@ -1095,7 +1081,7 @@
    "head_sha": "1b46860350fe9040a1c3758d898c75de65d429e4",
    "last_activity": "2026-10-21T08:36:39Z",
    "last_activity_seen": "2026-10-21T08:36:39Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "verdict": null,
    "reviewed_head_sha": "1b46860350fe9040a1c3758d898c75de65d429e4",
    "attention_since": null,
@@ -1114,7 +1100,7 @@
    "head_sha": "33ea1bc1fe0de4f831d32f2e815cadd54d1387f6",
    "last_activity": "2026-10-10T06:33:25Z",
    "last_activity_seen": "2026-10-10T06:33:25Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "verdict": null,
    "reviewed_head_sha": "33ea1bc1fe0de4f831d32f2e815cadd54d1387f6",
    "attention_since": null,
@@ -1208,7 +1194,7 @@
    "head_sha": "4ba77ae22070555a293b41c9db1cf31481784e03",
    "last_activity": "2026-11-11T02:00:23Z",
    "last_activity_seen": "2026-11-11T02:00:23Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "verdict": null,
    "reviewed_head_sha": "4ba77ae22070555a293b41c9db1cf31481784e03",
    "attention_since": null,
@@ -1628,7 +1614,7 @@
    "head_sha": "a878b958779f1198bb3cefb86f1355e3fe01f667",
    "last_activity": "2026-09-30T22:02:39Z",
    "last_activity_seen": "2026-09-30T22:02:39Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "verdict": null,
    "reviewed_head_sha": "a878b958779f1198bb3cefb86f1355e3fe01f667",
    "attention_since": null,
@@ -1962,7 +1948,7 @@
    "last_activity_seen": "2026-11-09T15:53:16Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-09T16:45:07Z",
    "backport": false,
    "auto_approved_at": null,
@@ -2218,9 +2204,9 @@
    "title": "Add provider-independent share links for tracks, albums and artists",
    "author": "dmoo500",
    "draft": false,
-   "head_sha": "373556bcc284bedb387906d7f6940b396cd964e5",
-   "reviewed_head_sha": "373556bcc284bedb387906d7f6940b396cd964e5",
-   "last_activity_seen": "2026-11-16T14:27:03Z",
+   "head_sha": "600b6772952c22b37809bf6f6abdb047018dc94d",
+   "reviewed_head_sha": "600b6772952c22b37809bf6f6abdb047018dc94d",
+   "last_activity_seen": "2026-11-16T16:16:27Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -2241,110 +2227,59 @@
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "373556bcc284bedb387906d7f6940b396cd964e5",
+    "head_sha": "600b6772952c22b37809bf6f6abdb047018dc94d",
     "findings": 1,
-    "confirmed": 0,
-    "rejected": 1,
+    "confirmed": 1,
+    "rejected": 0,
     "detail": [
-     "rejected: critical music_assistant/providers/share_provider/resolver.py:210 Ambiguity only checked per provider, so a no-MBID artist share can pick arbitrarily when services return same-name artists with conflicting MBIDs. (Per-provider grouping is what our review 5848374398 asked for; provider search results rarely carry MBIDs, albums/artists try the exact provider_urls first, and without MBIDs the conflict isn't detectable anyway. Edge case, not a plausible bug.)"
+     "confirmed: problem music_assistant/providers/share_provider/links.py:71 (True that share/generate (__init__.py:237/241/250 -> build_provider_links) skips the hidden-source filter that share/item applies. But a URL is kept only if is_valid_provider_link passes: https, no userinfo, and share_url_provider(url)==domain. _parse_share_url (uri.py:247-279) matches the exact netloc against open.spotify.com, open/play.qobuz.com, (www.)qobuz.com, (listen.)tidal.com, music.youtube.com, music/itunes/geo.itunes.apple.com and (www.)deezer.com, and returns None for any other host, so a URL with a port also fails. A Plex/Jellyfin/Subsonic/filesystem mapping can never yield a URL, and no private host or path can leak. The most a hidden mapping (another user's Spotify/Tidal/Apple instance) adds is a public catalogue URL; an Apple link carries a storefront country. This is a consistency issue, not a leak.)"
     ]
    },
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 2,
-     "minor": 8
-    },
-    "claude_items": [
-     {
-      "severity": "problem",
-      "file": "music_assistant/providers/share_provider/__init__.py",
-      "line": 164,
-      "summary": "share/item decides mapping visibility by reading raw provider configs (domain, type, access) itself, although provider_access already gives this: hidden_music_sources() is computed two lines up (line 147) and has_visible_source() covers the 'any visible' check. Project standard: providers use the shared helpers instead of reimplementing them. (Same point as Sage.)",
-      "fix": "hidden = hidden_music_sources(self.mass, user); skip mappings whose provider_instance is in hidden; raise MediaNotFoundError when none is left.",
-      "already_raised": null
-     },
-     {
-      "severity": "problem",
-      "file": "tests/providers/share_provider/test_share_resolution.py",
-      "line": 510,
-      "summary": "(from part 2, verified) test_resolve_unversioned_track_rejects_versioned_recording_id passes whatever the versions are: the payload has no duration, so an ISRC hit can never reach LIKELY (compare.py:693-697 needs both durations); test_legacy_isrc_share_without_duration_is_not_resolved (line 388) shows the same payload against an unversioned candidate is also None.",
-      "fix": "Add duration=218 to the payload, ideally with an unversioned candidate as positive control.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/share_provider/resolver.py",
-      "line": 127,
-      "summary": "The stricter private ISRC check (_isrc_candidate_corroborated) on the direct ISRC lookup is undone by the core fallback: a rejected candidate is found again by enrich_provider_mappings (library/ISRC match at LIKELY). Either the guard matters (then it is bypassed) or it does not (then it is dead complexity). Not posted: our own review 5670894441 told the author to keep it for the direct lookup only; prior run rated this a problem. Left for a maintainer.",
-      "fix": "Drop _isrc_candidate_corroborated and trust core's confidence on both paths.",
-      "already_raised": {
-       "by": "Bot-MArley (review 5670894441 set this design)",
-       "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5670894441"
+     "problem": 1,
+     "minor": 4,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "music_assistant/constants.py",
+       "line": 73,
+       "summary": "share/item added without an API_SCHEMA_VERSION bump: The comment at constants.py:65-72 says to bump API_SCHEMA_VERSION for a new API command that a client not bundled with the server will use. share/item (share_provider/__init__.py:98-101) replaces server#7173's music/share_item, which bumped the schema so the mobile app (mobile-app#1241) could detect support. The PR does not touch constants.py (still 114), so companion apps have no way to gate on it. This only applies if maintainers accept share/item in the plugin; a plugin-only command also needs a 'plugin loaded' check on top of the schema gate.",
+       "fix": "Bump API_SCHEMA_VERSION in music_assistant/constants.py (114 -> 115, or the next free number after rebasing on dev), once maintainers confirm share/item stays in the plugin."
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/share_provider/__init__.py",
+       "line": 237,
+       "summary": "share/generate includes mapping URLs from sources hidden from the user: _build_payload calls build_provider_links(item) on every mapping, while share/item (line 160-168) now drops mappings in hidden_music_sources(). The two commands disagree about which links a user may share. These are public catalogue URLs only, so this is a consistency issue, not a leak.",
+       "fix": "Filter item.provider_mappings with the same hidden_music_sources() set before build_provider_links, or share one helper between the two commands."
+      },
+      {
+       "severity": "minor",
+       "file": "tests/providers/share_provider/test_share_resolution.py",
+       "line": 635,
+       "summary": "Core-search tests mock the confidence they claim to test: test_core_search_accepts_matching_artist_with_featured_credit_drift (606), ..._rejects_reused_isrc_with_different_lead_artist (635) and ..._accepts_core_match_with_different_featured_artist_credits (663) stub enrich_provider_mappings to return the confidence they want, so no artist comparison runs; together with test_track_resolution_rejects_core_loose_match (773) they only re-test the >= LIKELY filter.",
+       "fix": "Merge into one parametrized threshold test (LOOSE -> None, LIKELY/EXACT -> match) with a name that says that."
+      },
+      {
+       "severity": "minor",
+       "file": "tests/providers/share_provider/test_share_resolution.py",
+       "line": 795,
+       "summary": "Equal-confidence tie-break is untested: The docstring promises 'deterministic mapping selection', but the test only has one match per confidence tier, so the availability/quality/domain ordering in resolver.py _resolve_track_with_core (primary_match = min(...)) is never exercised.",
+       "fix": "Add two LIKELY matches, one with an unavailable or lower-quality mapping, and assert the available/higher-quality one is returned."
+      },
+      {
+       "severity": "minor",
+       "file": "tests/providers/share_provider/test_share_payload.py",
+       "line": 178,
+       "summary": "Duplicate tests, garbled module docstrings, references to an unreleased old format: test_share_base_url_is_an_instance_config_option duplicates test_share_provider.py:21, and the two Apple URL tests at 201 and 217 test the same thing. Module docstrings read 'Test share payload tests.' / 'Test share resolution tests.'. Tests still talk about the unreleased old format ('art_ref'/'provider_refs' asserts at 282, docstring at 401, test_legacy_isrc_share_without_duration_is_not_resolved at test_share_resolution.py:388).",
+       "fix": "Drop the duplicates, fix the two module docstrings, and remove the old-format/'legacy' wording (rename the 388 test to ..._isrc_share_without_duration_...)."
       }
-     },
-     {
-      "severity": "minor",
-      "file": "tests/providers/share_provider/test_share_resolution.py",
-      "line": 612,
-      "summary": "(part 2, verified, downgraded from problem) Three core-search tests (583, 612, 640) mock enrich_provider_mappings to the confidence they want, so names like 'rejects reused ISRC with different lead artist' promise an artist check that never runs; they only re-test the >= LIKELY filter.",
-      "fix": "Merge into one threshold test with an honest name.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/share_provider/__init__.py",
-      "line": 282,
-      "summary": "_searchable_music_provider_instances and _playlist_item_from_payload are wrappers only tests call (also Sage, part 2; similar to earlier review 5672499784).",
-      "fix": "Remove and test ShareLinkResolver directly.",
-      "already_raised": {
-       "by": "Bot-MArley",
-       "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5672499784"
-      }
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/share_provider/__init__.py",
-      "line": 204,
-      "summary": "resolve_share_link returns None for a malformed payload as well as for no match, so clients can't tell them apart (Sage, downgraded).",
-      "fix": "Raise InvalidDataError on decode failure.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/share_provider/__init__.py",
-      "line": 240,
-      "summary": "generate_share_link puts URLs of every mapping into the payload, including mappings on sources hidden from the user, while share/item filters them. Public catalogue URLs only, but inconsistent.",
-      "fix": "Filter mappings with the same hidden set in build_provider_links' caller.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/helpers/uri.py",
-      "line": 292,
-      "summary": "Without validate_id, an OLAK5uy_ URL parses as a ytmusic ALBUM that get_album can't load (e.g. pasted into play_media). On dev it raised InvalidProviderURI, so it's an error either way; not a regression.",
-      "fix": "Optional: keep raising for OLAK in the parser.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/share_provider/payload.py",
-      "line": 87,
-      "summary": "(part 2) from_base64 raises TypeError for some invalid shapes and ValueError for others.",
-      "fix": "Raise ValueError throughout.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "tests/providers/share_provider/test_share_payload.py",
-      "line": 258,
-      "summary": "(part 2) Tests and docstrings refer to an unreleased old format ('art_ref', 'provider_refs', 'legacy' shares); duplicate tests (test_share_payload.py:178 vs test_share_provider.py:21, 201 vs 217, 331 vs 102); garbled module docstrings; uncovered tie-break (resolver.py:236-245) and some validation paths.",
-      "fix": "Trim history/duplicates, fix docstrings, add a few parametrized cases.",
-      "already_raised": null
-     }
-    ]
+     ]
+    }
    },
-   "summary": "New head adds a plugin-only share/item API returning ItemShareInfo (consolidating server#7173 per Marvin) and drops manifest 'tier'. Earlier provider-URL test gap is now covered. 2 problems: share/item reimplements provider visibility from raw configs instead of hidden_music_sources (Sage agrees); a version test passes vacuously (no duration). GPT's critical rejected. Maintainers must decide whether share/item may live in the plugin (callers need it loaded; mobile app/API schema) and confirm Marvin's/OzGav's earlier points. CI green, merges cleanly, 4 behind.",
+   "summary": "Plugin share links: both earlier [PROBLEM]s fixed on 600b677 (share/item now uses hidden_music_sources; version test has matching durations plus a positive control). New [PROBLEM] (own, not posted: the head already carries bot reviews, so post-review skips): share/item is a new API command meant for the mobile app (replacing server#7173) but API_SCHEMA_VERSION stays 114; constants.py:65-72 says that needs a bump. GPT's hidden-mapping point confirmed as minor only (only public streaming-service URLs can be encoded). Sage: 5 minors confirmed, 2 rejected (models#447 already released in 1.1.239). Three Team points (Marvin x2, OzGav) still wait on maintainers.",
    "copilot_on_head": true,
    "waiting_for_copilot": false,
    "copilot_requested_head": "bb8a4cbbc06dda38f36058227609ce55ef70604f",
@@ -2354,20 +2289,19 @@
     "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5923043413",
     "by": "triage"
    },
-   "last_run_reviewed": "2026-11-16T15:45:04Z",
-   "incomplete_retry_head": null,
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
    "human_reviews": {
     "reviewers": [
      {
       "login": "OzGav",
-      "latest_state": "COMMENTED (issue comments)",
-      "commit": null,
+      "state": "COMMENTED (issue comments only)",
+      "commit": "",
       "team": true
      },
      {
       "login": "MarvinSchenkel",
-      "latest_state": "COMMENTED (issue comments)",
-      "commit": null,
+      "state": "COMMENTED (issue comments only)",
+      "commit": "",
       "team": true
      }
     ],
@@ -2375,78 +2309,46 @@
      {
       "by": "MarvinSchenkel",
       "url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6917058502",
-      "summary": "Consolidate server#7173 (ItemShareInfo) into this PR. Author added share/item inside the plugin (14:27Z) and asked whether a plugin-only command is OK; Marvin/jetersen to confirm.",
+      "summary": "Consolidate server#7173 (ItemShareInfo) into this PR. Author added share/item inside the plugin and asked (issuecomment-6919203572) whether a plugin-only command works for jetersen; no maintainer reply yet. Ties into the API_SCHEMA_VERSION finding.",
       "waiting_on": "maintainer",
       "team": true
      },
      {
       "by": "MarvinSchenkel",
       "url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6767867098",
-      "summary": "Link format, base URL, drop playlists: done in code; Marvin never confirmed (only bot rechecks).",
+      "summary": "Full provider URLs validated with share_url_provider, teach uri.py ytmusic shapes, drop host codes, raw deflate, drop playlists: all done in code (links.py, payload.py, uri.py:289-293); Marvin has not confirmed (only asked for bot rechecks).",
       "waiting_on": "maintainer",
       "team": true
      },
      {
       "by": "OzGav",
       "url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6429057909",
-      "summary": "Use core matching, no service-specific code: done in code (core matcher, share_url_provider); OzGav to confirm.",
+      "summary": "Use core matching and remove service-specific code: done in code (resolver uses enrich_provider_mappings/compare_*, no per-service lookups); OzGav has not confirmed.",
       "waiting_on": "maintainer",
       "team": true
      }
     ],
-    "addressed_count": 1,
-    "already_raised": [
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5670894441",
-      "summary": "ISRC corroboration: keep it for the direct ISRC lookup only (current design)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5672499784",
-      "summary": "Test-only wrappers in __init__.py"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5848374398",
-      "summary": "OLAK album ids, per-provider ambiguity, manifest stage/docs (all fixed)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5674816356",
-      "summary": "share/generate + URL validation tests (fixed)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5847540522",
-      "summary": "playlist leftovers in compare.py / import test, title+body (fixed)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7172#pullrequestreview-5648209882",
-      "summary": "enrichment timeouts, vacuous cache test (fixed, code later removed)"
-     }
-    ],
-    "maintainer_approved_head": false,
-    "maintainer_changes_requested": false
+    "addressed_count": 1
    },
-   "last_activity": "2026-11-16T14:27:03Z",
+   "last_activity": "2026-11-16T16:16:27Z",
    "open_maintainer_point": true,
    "posted_review_note": "No new review posted on 8bada73: the head only adds the tests the earlier review (22be284) asked for, no new confirmed problems; the earlier review and OzGav open point stand.",
    "ci": "green",
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "373556bcc284bedb387906d7f6940b396cd964e5",
-    "findings": 5,
-    "confirmed": 3,
+    "head_sha": "600b6772952c22b37809bf6f6abdb047018dc94d",
+    "findings": 7,
+    "confirmed": 5,
     "rejected": 2,
     "detail": [
-     "rejected: problem music_assistant/providers/share_provider/__init__.py:124 generate_share_link loads any URI without hidden-source checks. (Core enforces it: get_item -> ctrl.get uses get_visible_library_item_by_prov_id and resolve_visible_provider (base.py:848, 1496). Only the mapping-URL inconsistency remains, kept as a minor.)",
-     "confirmed: problem music_assistant/providers/share_provider/__init__.py:204 resolve_share_link returns None on malformed payload. (True, but the documented contract returns None for no match and the frontend treats both as 'not found'; downgraded to minor (as in the previous run).)",
-     "rejected: problem music_assistant/helpers/uri.py:292 uri.py ytmusic playlist/OLAK parsing belongs in its own PR; edited test. (MarvinSchenkel explicitly asked to teach uri.py the playlist?list= and browse/ shapes in this PR (issuecomment-6767867098); OLAK is rejected by valid_id on every validating caller.)",
-     "confirmed: problem music_assistant/providers/share_provider/__init__.py:164 share/item reads raw provider configs to decide visibility instead of provider_access helpers. (hidden_music_sources is already computed at line 147; copilot-instructions make reimplementing helpers a PROBLEM. Merged with own finding.)",
-     "confirmed: minor music_assistant/providers/share_provider/__init__.py:282 Test-only wrappers. (Only tests call them.)"
+     "confirmed: problem music_assistant/providers/share_provider/__init__.py:200 (Malformed and unmatched payloads both return None. The documented contract is 'None if nothing matched', and the frontend treats both as 'not found', so this is a nicety. The previous run already downgraded it to minor.)",
+     "rejected: problem music_assistant/providers/share_provider/__init__.py:161 (The visibility part now uses hidden_music_sources(). The leftover raw domain/type check covers mappings on missing or non-music instances, which that helper does not list, and Bot-MArley already accepted that on the PR. get_visible_provider would wrongly drop disabled-but-visible sources, which the author tests.)",
+     "confirmed: problem music_assistant/providers/share_provider/resolver.py:308 (OzGav's objection to share:// paths was about M3U playlist import, which is gone. Building the reference Track via core's construct_media_item_from_playlist_item reuses core parsing, as OzGav suggested in issuecomment-6429057909. The share:// path only ends up as a placeholder item_id (playlists.py:542), so re-encoding the whole payload into it is needless but harmless. A fixed placeholder would be simpler.)",
+     "rejected: problem music_assistant/providers/share_provider/__init__.py:24 (music_assistant_models.sharing (ItemShareInfo/ItemShareLink) came from models#447 (commit b852dfd), which is merged and first released in 1.1.239. Dev pins music-assistant-models==1.1.242 (pyproject.toml:30, requirements_all.txt:55), so the import works. The PR adds no new model; only the checklist line is unticked, which is cosmetic.)",
+     "confirmed: minor music_assistant/providers/share_provider/__init__.py:279 (These wrappers are still only called by tests.)",
+     "confirmed: minor music_assistant/providers/share_provider/README.md:49 ('Earlier unversioned development links are not supported' and the legacy/art_ref/provider_refs mentions in tests describe unreleased development history, against the AGENTS.md comment rule.)",
+     "confirmed: minor tests/providers/share_provider/test_share_payload.py:178 (It duplicates the share_base_url config test in test_share_provider.py.)"
     ]
    },
    "gpt_status": "ok",
@@ -2454,7 +2356,7 @@
    "schema": {},
    "note": "Responder recheck at Marvin's request (06:09Z): the 3 problems from review 5848374398 are fixed. The 2 newer problems from the 23:48 run (ISRC fallback, missing provider-URL tests) are still not posted; Marvin and OzGav still to confirm their points.",
    "hardware_test": "not needed",
-   "blast_radius": "helpers/uri.py (shared): valid_id now rejects non-MPRE ytmusic album ids, and _parse_ytmusic_url now parses browse/MPRE… as ALBUM and playlist?list= as ALBUM (OLAK5uy_) or PLAYLIST. Callers checked: controllers/music/helpers.py:377 (MusicBrainz URL relations -> mappings) uses validate_id=True, so OLAK links raise InvalidProviderID and are skipped (caught at :378); MPRE links now become ytmusic album mappings, which is correct since ytmusic albums use MPRE browse ids (ytmusic/__init__.py:670-678). albums.py:1873 share_url_provider(url, ALBUM) -> OLAK fails valid_id -> None; MPRE counts as a linked ytmusic edition (correct). albums.py:1936 suppresses InvalidProviderID. controller.py:3271 search by URL: an OLAK URL now logs a warning and returns empty results instead of falling back to a text search of the URL (harmless); ytmusic is not in PROVIDERS_WITH_SHAREABLE_URLS (constants.py:401), so ytmusic URLs still fall through to regular search. Non-validating parse_uri (get_item_by_uri/play_media): OLAK URL now reaches ytmusic get_album and fails there instead of InvalidProviderURI: error either way (minor). No caller relied on the old KeyError for browse/ or playlist?list=. New in head: share/item API (plugin-only), manifest drops 'tier' (correct per DEVELOPMENT.md:298). Models 1.1.241 (pinned on dev) contains music_assistant_models.sharing.",
+   "blast_radius": "Only shared file is music_assistant/helpers/uri.py. valid_id now accepts only MPRE… ytmusic album ids; _parse_ytmusic_url now parses browse/MPRE… as ALBUM and playlist?list= as ALBUM (OLAK5uy_) or PLAYLIST instead of raising KeyError. Callers: controllers/music/helpers.py:377 (parse_uri validate_id=True; OLAK raises InvalidProviderID and is skipped, MPRE becomes a correct ytmusic album mapping), controllers/music/media/albums.py:1873 (share_url_provider(url, ALBUM): OLAK -> None, MPRE -> ytmusic) and albums.py:1936 (validate_id=True, error suppressed), plus the plugin's own links.py:40 and resolver.py:152/157. No caller relied on the old KeyError for these shapes. Safe because every storing caller validates: helpers.py:377 and albums.py:1936 pass validate_id=True, so OLAK playlist ids never become album mappings (uri.py:84-85). browse/ with no id raises IndexError, which parse_uri (uri.py:121) and share_url_provider (uri.py:145) catch. The test change in test_uri.py moves the OLAK URL from the 'unsupported' list to 'parses as ALBUM' plus 'rejected when validating'; this matches the intended new behavior (Marvin asked for it in issuecomment-6767867098) and hides no regression.",
    "needs_post": true,
    "responder_latest": {
     "action": "recheck",
@@ -2470,6 +2372,10 @@
     "share/item lives in the Share Links plugin, so callers (mobile app, frontend) only get it while the plugin is loaded. Is that an acceptable consolidation of server#7173's core music/share_item, and if companion apps will use it, does it need an API_SCHEMA_VERSION bump?",
     "The private ISRC corroboration on the direct ISRC lookup (resolver.py:96-131) is undone by the core fallback (resolver.py:216-246); our earlier review asked to keep it there. Keep, or drop it and trust core on both paths?",
     "MarvinSchenkel's link-format points and OzGav's core-matching point look done in code but were never confirmed by them."
+   ],
+   "unproven": [
+    "Could not read mobile-app#1241 (no access): it was written against server#7173's music/share_item; if it is meant to use this PR's share/item instead, the command name and plugin dependency differ, so the mobile PR needs changes too.",
+    "Non-validating parse_uri callers (get_item_by_uri / play_media) now send an OLAK5uy_ URL to ytmusic get_album, where it fails instead of raising InvalidProviderURI: an error either way (minor noted in the earlier run, not repeated)."
    ]
   },
   "frontend#3040": {
@@ -2478,9 +2384,9 @@
    "title": "Add share links for tracks, albums and artists",
    "author": "dmoo500",
    "draft": false,
-   "head_sha": "c25a9979c933edecad119168b733f0390a52815d",
-   "reviewed_head_sha": "c25a9979c933edecad119168b733f0390a52815d",
-   "last_activity_seen": "2026-11-16T14:29:40Z",
+   "head_sha": "5c3f5c7b1b886497747b28d4b4d7886f583ed739",
+   "reviewed_head_sha": "5c3f5c7b1b886497747b28d4b4d7886f583ed739",
+   "last_activity_seen": "2026-11-16T16:21:12Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
@@ -2488,126 +2394,42 @@
    "backport": false,
    "auto_approved_at": null,
    "review_incomplete": false,
-   "merge_conflict": true,
-   "behind": true,
+   "merge_conflict": false,
+   "behind": false,
    "skipped_files": [],
    "support_issues": [],
    "backlog_links": [],
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "c25a9979c933edecad119168b733f0390a52815d",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0,
-    "detail": []
+    "head_sha": "5c3f5c7b1b886497747b28d4b4d7886f583ed739",
+    "findings": 0
    },
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 3,
-     "minor": 8
-    },
-    "claude_items": [
-     {
-      "severity": "problem",
-      "file": "src/plugins/api/index.ts",
-      "line": 1276,
-      "summary": "New in c25a997: getItemShareInfo plus ItemShareInfo/ItemShareLink (interfaces.ts:1027-1037) have no caller in the frontend; only shareItem.test.ts uses them. Speculative API surface in a feature PR (the frontend API class has no other consumers).",
-      "fix": "Remove the method, interfaces and test, or add them with a UI that uses them.",
-      "already_raised": null
-     },
-     {
-      "severity": "problem",
-      "file": "tests/views/ShareView.test.ts",
-      "line": 39,
-      "summary": "(part2, verified) ShareView's three share.resolve_failed paths (ShareView.vue:72-80,96) are untested; with suppressGlobalError this inline message is the only user feedback.",
-      "fix": "Add it.each for rejection, null and unsupported media_type expecting share.resolve_failed and no router.replace.",
-      "already_raised": null
-     },
-     {
-      "severity": "problem",
-      "file": "tests/layouts/ShareLinkDialog.test.ts",
-      "line": 106,
-      "summary": "(part2, verified) Dialog tests only cover stale-request silence; no test for failed generateShareLink (close + toast.error details/fallback), successful copy (toast.success + close), failed copy, or copyAllLinks text.",
-      "fix": "Add those cases.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/translations/en.json",
-      "line": 2348,
-      "summary": "share.link_copy is never used (dialog uses share.copy_share_link).",
-      "fix": "Remove the key.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/helpers/queue_item_menu_items.ts",
-      "line": 47,
-      "summary": "Share block inserted between the 'go to this item's radio' comment and the radio block, so the comment now sits over the wrong code.",
-      "fix": "Move the share block above the comment.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/plugins/api/index.ts",
-      "line": 1286,
-      "summary": "resolveSharedItem's allow_search parameter is never passed by any caller.",
-      "fix": "Drop the parameter until needed.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/layouts/default/ItemContextMenu.vue",
-      "line": 150,
-      "summary": "Unrelated reorder of the api import; also one of the two conflict hunks with main.",
-      "fix": "Restore original import order when rebasing.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/composables/useShareLinkPreviewMenuItem.ts",
-      "line": 24,
-      "summary": "item.uri === uri check is a no-op and the guard re-runs in the action; it is a plain function named use* in composables rather than a helper.",
-      "fix": "Simplify guard; consider moving to helpers.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/components/share/ShareArtworkPreview.vue",
-      "line": 63,
-      "summary": "hideFailedArtwork mutates element style directly instead of a ref + v-if; only safe because the dialog remounts per open via dialogKey.",
-      "fix": "Use a reactive artFailed flag.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "tests/layouts/ItemContextMenuScopes.test.ts",
-      "line": 101,
-      "summary": "(part2) 'unavailable playlist' case passes regardless since playlists are never shareable; 'unavailable or missing' test only covers missing.",
-      "fix": "Use an artist row / add available:false case or rename.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/helpers/share_links.test.ts",
-      "line": 148,
-      "summary": "(part2) trailing-bytes test asserts whatever the runtime does, can never fail; isSafeShareUrl tables carry an unused domain column; misleading test names in useShareLinkPreviewMenuItem.test.ts:40 and ShareLinkDialog.test.ts describe block.",
-      "fix": "Remove/rename as noted.",
-      "already_raised": null
-     }
-    ]
+     "problem": 0,
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "tests/helpers/queue_item_menu_items.test.ts",
+       "line": 74,
+       "summary": "share_provider added to the shared store mock and never cleared: The new test calls storeMock.enabledPlugins.add(\"share_provider\"), but beforeEach (around line 44) only resets activePlayerQueue. Existing tests compare exact label lists with toEqual. They pass only because this test runs last. A test added after it, or a shuffled run, would get share.open_preview in its list and fail.",
+       "fix": "Add `storeMock.enabledPlugins.clear();` to the beforeEach."
+      }
+     ]
+    }
    },
-   "summary": "Only new commit adds a typed share/item wrapper (getItemShareInfo + ItemShareInfo) that nothing in the frontend uses. Now conflicts with main in ItemContextMenu.vue (import lines only, trivial rebase), 51 behind. Prepared 2 problems: drop the unused API surface; add tests for resolve/generate/copy failure and feedback paths. GPT 0 findings, Sage 3 problems (1 confirmed, 2 rejected as already settled). Still blocked on server#7172 and the maintainer decision on overlap with #3035.",
+   "summary": "Share links UI. All three earlier [PROBLEM]s fixed on 5c3f5c7 (unused getItemShareInfo removed; ShareView resolve_failed paths and ShareLinkDialog failure/clipboard paths tested). The merge conflict with main is gone. No critical/problem; GPT clean, Sage 4 minors (all already on the dashboard). New minor: queue_item_menu_items.test.ts leaks share_provider into the shared store mock. Blocked only on OzGav's open question about overlap with frontend#3035 (maintainer decision). Depends on server#7172.",
    "copilot_on_head": "off",
    "waiting_for_copilot": false,
    "human_reviews": {
     "reviewers": [
      {
       "login": "OzGav",
-      "latest_state": "COMMENTED (issue comment)",
-      "commit": null,
+      "state": "COMMENTED (issue comment, no formal review)",
+      "commit": "",
       "team": true
      }
     ],
@@ -2615,31 +2437,12 @@
      {
       "by": "OzGav",
       "url": "https://github.com/music-assistant/frontend/pull/3040#issuecomment-6394973410",
-      "summary": "Overlap/clash with frontend#3035. Author updated 2026-11-16 (queue + fullscreen entry points now here; server#7172 adds a share/item plugin API using models#447; asked jetersen). Needs a maintainer decision.",
+      "summary": "Does this clash with frontend#3035? The author replied (issuecomment-6397656533, -6398978303) and posted an update on 2026-11-16 (issuecomment-6919270891): the queue and fullscreen entry points are now in this PR, using the same dialog; server#7172 also exposes a share plugin API built on models#447; jetersen was asked whether it fits #3035's use case. OzGav has not replied. A maintainer needs to decide which PR goes forward.",
       "waiting_on": "maintainer",
       "team": true
      }
     ],
-    "addressed_count": 0,
-    "already_raised": [
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/frontend/pull/3040#discussion_r4375314293",
-      "summary": "share/generate could return preview fields instead of the client decoding the fragment (author declined)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/frontend/pull/3040#discussion_r4529760241",
-      "summary": "Duplicated provider host list in share_links.ts (resolved in fd35681)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/frontend/pull/3040#pullrequestreview-5850731234",
-      "summary": "Earlier reviews: DetailHero, single decoder, isUnresolvedSharedTrack, z-index, search confirmation, DialogDeleteConfirmation churn, pluralisation, stale description - all addressed"
-     }
-    ],
-    "maintainer_approved_head": false,
-    "maintainer_changes_requested": false
+    "addressed_count": 0
    },
    "posted_review": {
     "head": "c25a9979c933edecad119168b733f0390a52815d",
@@ -2647,32 +2450,18 @@
     "url": "https://github.com/music-assistant/frontend/pull/3040#pullrequestreview-5922997314",
     "by": "triage"
    },
-   "last_run_reviewed": "2026-11-16T15:45:04Z",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
    "spec_result": [],
    "next": "Maintainers decide #3040 vs #3035; merge server#7172 first; author pluralises track count.",
    "ci": "running on new head",
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "c25a9979c933edecad119168b733f0390a52815d",
-    "findings": 9,
-    "confirmed": 7,
-    "rejected": 2,
-    "detail": [
-     "rejected: problem src/helpers/share_links.ts:28 Client-side decoder of the server's share wire format; server should supply preview data (e.g. via share/item). (Already raised by Bot-MArley (r4375314293); author declined with a reason later reviews accepted, and lockstep shipping limits drift. The new share/item does revive the question (it lacks artist/album/art though) — left to maintainers.)",
-     "rejected: problem src/views/ShareView.vue:56 ShareView decodes the payload only to pre-validate before share/resolve. (Reuses the one shared decoder to give a distinct 'invalid link' message without a round trip; duplication is small. Minor at most, and part of the already-settled decoder discussion.)",
-     "confirmed: problem src/plugins/api/index.ts:1276 getItemShareInfo/ItemShareInfo/ItemShareLink unused; allow_search never passed. (git grep shows only the test uses them; posted as problem 1 (allow_search kept as minor).)",
-     "confirmed: minor src/layouts/default/ItemContextMenu.vue:150 api import moved for no reason. (Pure reorder; also part of the conflict with main.)",
-     "confirmed: minor src/composables/useShareLinkPreviewMenuItem.ts:24 No-op uri equality and duplicated guard. (uri is captured from item.uri and compared to it.)",
-     "confirmed: minor src/layouts/default/ShareLinkDialog.vue:77 Too much request/dialogActive state. (Minor; the counters were added in response to earlier race findings, so kept as optional.)",
-     "confirmed: minor src/plugins/api/errorToast.test.ts:64 console.error spy never restored; test covers existing suppressGlobalError. (No restoreMocks in vitest.config.ts; impact limited to this file (beforeEach spy pre-exists). Minor.)",
-     "confirmed: minor src/helpers/queue_item_menu_items.ts:47 Share block under the radio comment. (Comment at line 45 now precedes the share block.)",
-     "confirmed: minor src/translations/en.json:2348 share.link_copy unused. (No reference in src.)"
-    ]
+    "head_sha": "5c3f5c7b1b886497747b28d4b4d7886f583ed739",
+    "findings": 4
    },
    "hardware_test": "not needed",
-   "incomplete_retry_head": null,
-   "last_activity": "2026-11-16T14:29:40Z",
+   "last_activity": "2026-11-16T16:21:12Z",
    "note": "Author answered problem 1 (host allowlist) and the responder confirmed it resolved in fd35681. Still open: OzGav's overlap question with #3035 (maintainer decision).",
    "open_maintainer_point": true,
    "gpt_status": "ok",
@@ -2680,7 +2469,7 @@
    "responder_latest": "2026-11-11T07:34Z: confirmed in thread that the duplicated provider-host allowlist is gone in fd35681 (problem 1 resolved)",
    "base": "main",
    "behind_by": 51,
-   "blast_radius": "Additive only; nothing removed. Shared code touched: getContextMenuItems (ItemContextMenu.vue:657), getQueueItemMenuItems (queue_item_menu_items.ts:47), PlayerFullscreen openQueueMenu, MusicAssistantApi (3 new methods), interfaces/eventbus/router additions. Existing menus and their exact-list tests are unaffected because useShareLinkPreviewMenuItem returns undefined unless store.enabledPlugins has 'share_provider' plus LIBRARY_READ and an available track/album/artist (useShareLinkPreviewMenuItem.ts:24-31). New 'share' block in en.json does not collide with an existing key.",
+   "blast_radius": "Additive only; nothing is removed. Shared code touched: getContextMenuItems (ItemContextMenu.vue:670-673, only when exactly one item is selected), getQueueItemMenuItems (queue_item_menu_items.ts:49-52), PlayerFullscreen openQueueMenu (PlayerFullscreen.vue:1336-1340), two new MusicAssistantApi methods, one eventbus event, the /share route and a new top-level 'share' block in en.json that collides with no existing key. Existing menus are unchanged for users without the plugin, because useShareLinkPreviewMenuItem returns undefined unless store.enabledPlugins has 'share_provider', LIBRARY_READ is granted, and the item is an available track, album or artist (useShareLinkPreviewMenuItem.ts:23-32). The ShareView plugin check is safe on a cold deep link because /share has meta.requiresScope, so the global guard waits for ConnectionState.INITIALIZED (router.ts:833-845) before the view mounts. INITIALIZED follows fetchState, which runs fetchProviders (api/index.ts:4211), so store.enabledPlugins is populated by then. | Only the test files are in this scope. Changes to existing test files are additive. queue_item_menu_items.test.ts changes its api mock (providers {} becomes one available provider) and adds an auth mock and an enabledPlugins field. The existing exact-list tests keep the same expectations and still pass, because share stays off while enabledPlugins is empty. ItemContextMenuScopes.test.ts and errorToast.test.ts only add tests.",
    "schema": {},
    "conflicting_files": [
     "src/layouts/default/ItemContextMenu.vue"
@@ -2689,6 +2478,10 @@
    "questions": [
     "Overlap with frontend#3035 (OzGav's question): author now proposes #3040 as the single Share action with queue/fullscreen entry points, and server#7172 also exposes share/item for other clients (asked jetersen). Which PR goes forward?",
     "Design: the dialog decodes the server's compressed share fragment client-side to build the preview. Raised before and declined by the author; now that server#7172 has share/item, do you want the preview served by the server instead (it currently lacks artist/album/art)?"
+   ],
+   "unproven": [
+    "Not checked: whether api.state reaches INITIALIZED strictly after fetchState resolves. The INITIALIZED assignment site was not read. If providers can arrive later, a cold-loaded /share link could briefly show share.plugin_unavailable.",
+    "Not checked: the end-to-end flow with server#7172 and the external landing page (dmoo500/music-assistant-share) that turns the #fragment into /share?payload=. It depends on a server PR that is still open."
    ]
   },
   "server#7173": {
@@ -2762,7 +2555,7 @@
    "incomplete_retry_head": null,
    "size": "M",
    "verdict": "not ready yet",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "copilot_on_head": true,
@@ -2815,7 +2608,7 @@
    "last_run_reviewed": "2026-11-13T15:26:18Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-13T14:18:53Z",
    "backport": false,
    "auto_approved_at": null,
@@ -3111,7 +2904,7 @@
    "backlog_links": [],
    "size": "S",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-10-26T19:32:13Z",
    "copilot_on_head": true,
    "waiting_for_copilot": false,
@@ -3250,7 +3043,7 @@
    "reviewed_head_sha": "b18f46b03a141f8db469256ed98fefddb2beecbe",
    "size": "S",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -3317,7 +3110,7 @@
    "last_run_reviewed": "2026-10-28T20:47:57Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-10-28T18:09:00Z",
    "backport": false,
    "auto_approved_at": null,
@@ -3414,7 +3207,7 @@
    "last_activity_seen": "2026-11-13T03:31:48Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -3543,7 +3336,7 @@
    "last_activity_seen": "2026-11-07T13:57:19Z",
    "size": "S",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -3606,7 +3399,7 @@
    "size": "L",
    "last_run_reviewed": "2026-11-02T20:44:43Z",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-02T20:22:54Z",
    "last_activity_seen": "2026-11-02T21:05:13Z",
    "backport": false,
@@ -3797,7 +3590,7 @@
    "last_activity_seen": "2026-11-09T23:56:27Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -3930,7 +3723,7 @@
    "draft": true,
    "head_sha": "d76d712d8a820e09a48c77088cfbcdd7e5a67ed8",
    "last_activity_seen": "2026-11-02T18:42:00Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "last_activity": "2026-11-02T18:42:00Z",
    "closed": true
   },
@@ -4013,7 +3806,7 @@
    "draft": true,
    "head_sha": "d9aab3c881179c7718740f9da9521eb5aa0eda15",
    "last_activity_seen": "2026-11-03T02:06:30Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "last_activity": "2026-11-03T02:06:30Z",
    "closed": true
   },
@@ -4186,7 +3979,7 @@
    "last_run_reviewed": "2026-11-04T17:44:52Z",
    "last_activity_seen": "2026-11-11T07:59:56Z",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-04T17:44:52Z",
    "findings": {
     "claude": {
@@ -4401,7 +4194,7 @@
    "head_sha": "88833449a4b825ad12341536c9ea91168150d655",
    "size": "L",
    "verdict": "ready to merge",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -4961,7 +4754,7 @@
    "repo": "server",
    "number": 7455,
    "draft": true,
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "verdict": null,
    "last_run_reviewed": null,
    "title": "Fix URL-encoded titles for untagged files on filesystem providers",
@@ -4995,7 +4788,7 @@
    "draft": false,
    "size": "L",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "closed",
    "head_sha": "ec120bd032ffbf4858845449ea69ed6e3c6e5ffd",
    "reviewed_head_sha": "ec120bd032ffbf4858845449ea69ed6e3c6e5ffd",
    "last_activity_seen": "2026-11-13T08:33:10Z",
@@ -5085,7 +4878,7 @@
    "reviewed_head_sha": "3c886d745358207b9ea160b9faee22edaaa828f3",
    "size": "XL",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "summary": "New head fixes the Previous/Next gate (confirmed by Bot-MArley) and implements fmunkes' layout request. Open: fmunkes hasn't confirmed the layout (author replied). One problem not posted (a Bot-MArley review already exists on this head, from the thread reply): scoped CSS for opacity/hover in QueueChapterList.vue should be Tailwind.",
    "last_run_reviewed": "2026-11-11T11:44:57Z",
    "last_activity_seen": "2026-11-11T11:21:22Z",
@@ -5201,7 +4994,7 @@
    "last_run_reviewed": "2026-11-14T13:45:09Z",
    "size": "M",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-13T08:16:48Z",
    "backport": false,
    "auto_approved_at": null,
@@ -5794,7 +5587,7 @@
    "last_activity_seen": "2026-11-14T16:36:23Z",
    "size": "XL",
    "verdict": "not ready yet",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -5980,7 +5773,7 @@
    "last_activity_seen": "2026-11-13T22:54:14Z",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-12T17:01:59Z",
    "backport": false,
    "auto_approved_at": null,
@@ -6188,7 +5981,7 @@
    "reviewed_head_sha": "2e9899929fb594c16b4b924bd525097f98f53a46",
    "size": "XL",
    "verdict": "not ready yet",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -6580,7 +6373,7 @@
    "last_activity_seen": "2026-11-13T19:56:37Z",
    "size": "M",
    "verdict": null,
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "support_issues": [
     "7026"
@@ -6674,7 +6467,7 @@
    "attention_since": null,
    "draft": true,
    "last_activity": "2026-11-14T18:33:21Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "last_activity_seen": "2026-11-14T18:33:21Z",
    "size": "XL",
    "verdict": null,
@@ -6699,7 +6492,7 @@
    "last_activity_seen": "2026-11-14T02:50:17Z",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "last_run_reviewed": "2026-11-14T02:45:40Z",
    "ci": "green (lint 3.13/3.14, workflow-pins)",
    "hardware_test": "not needed",
@@ -6743,7 +6536,7 @@
    "head_sha": "4d3038a11e85b5856dd7664546afd0efb97485c1",
    "last_activity": "2026-11-14T18:50:06Z",
    "last_activity_seen": "2026-11-14T18:50:06Z",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "verdict": "ready to merge",
    "attention_since": "2026-11-14T18:50:06Z",
    "auto_approved_at": "2026-11-14T18:50:06Z",
@@ -6845,7 +6638,7 @@
    "head_sha": "7381a249a069ab5c0266dfe25ca5e2d6e6764cb0",
    "last_activity": "2026-11-14T18:53:08Z",
    "last_activity_seen": "2026-11-14T18:53:08Z",
-   "status": "waiting for author",
+   "status": "closed",
    "verdict": null,
    "attention_since": null,
    "auto_approved_at": null,
@@ -6950,7 +6743,7 @@
    "head_sha": "bb7eb4dcdf812a33512c2bc5282361b27ce0f22a",
    "last_activity": "2026-11-14T18:53:02Z",
    "last_activity_seen": "2026-11-14T18:53:02Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "note": "Draft; responder rechecked bb7eb4d/7381a24 at 18:53Z (requested changes fixed).",
    "size": "XL",
    "base": "main",
@@ -6969,7 +6762,7 @@
    "last_activity_seen": "2026-11-14T18:53:42Z",
    "size": "XL",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-14T15:38:14Z",
    "backport": false,
    "auto_approved_at": null,
@@ -7070,7 +6863,7 @@
    "head_sha": "17228f63c481b77896dba9dd471d4ca1df261c67",
    "last_activity": "2026-11-14T19:30:15Z",
    "last_activity_seen": "2026-11-14T19:30:15Z",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "note": "Draft, recorded not reviewed (new head, dev merge 18).",
    "closed": true
   },
@@ -7085,7 +6878,7 @@
    "last_activity": "2026-11-14T20:15:12Z",
    "size": "XL",
    "verdict": null,
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
@@ -7202,7 +6995,7 @@
    "last_activity_seen": "2026-11-14T15:54:39Z",
    "size": "M",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-14T15:49:01Z",
    "backport": false,
    "auto_approved_at": null,
@@ -7277,7 +7070,7 @@
    "last_activity_seen": "2026-11-14T16:05:41Z",
    "size": "M",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-14T16:45:26Z",
    "backport": false,
    "auto_approved_at": null,
@@ -7441,7 +7234,7 @@
    "base": "dev",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-14T19:51:40Z",
    "reviewed_head_sha": "973068f989cdf3c7e06bfbc6f97aa84e3de3915f",
    "last_run_reviewed": "2026-11-14T20:45:11Z",
@@ -7524,7 +7317,7 @@
    "base": "dev",
    "size": "M",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-14T20:52:00Z",
    "reviewed_head_sha": "2a39a825ce6662ed2fc8e6aa36eeeeb84af7725f",
    "last_run_reviewed": "2026-11-14T20:45:11Z",
@@ -8215,7 +8008,7 @@
    "author": "marcelveldt",
    "base": "dev",
    "title": "Notice sooner when an AirPlay speaker behind a smart plug has lost its power",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "verdict": null,
    "last_activity": "2026-11-16T13:37:42Z",
    "last_activity_seen": "2026-11-16T13:37:42Z",
@@ -8245,7 +8038,7 @@
    "author": "marcelveldt",
    "base": "dev",
    "title": "Keep a speaker's Sendspin delay per bridge when another bridge takes the output over",
-   "status": "draft (not reviewed)",
+   "status": "closed",
    "verdict": null,
    "last_activity": "2026-11-16T12:51:06Z",
    "last_activity_seen": "2026-11-16T12:51:06Z",
@@ -8286,16 +8079,89 @@
    "repo": "server",
    "number": 7755,
    "draft": false,
-   "head_sha": "9833cc595252f3f616b7e7074e882c4bd1177309",
+   "head_sha": "707316f5aebba8032a707470d5ed89102d8df37c",
    "updated": "2026-11-15T20:39:17Z",
    "author": "marcelveldt",
    "base": "dev",
    "title": "Bring Sonos speakers back into their group after an AirPlay speaker joins",
-   "status": "draft (not reviewed)",
-   "verdict": null,
-   "last_activity": "2026-11-15T20:39:17Z",
-   "last_activity_seen": "2026-11-15T20:39:17Z",
-   "auto_approved_at": null
+   "status": "needs maintainer attention",
+   "verdict": "ready to merge",
+   "last_activity": "2026-11-16T16:16:30Z",
+   "last_activity_seen": "2026-11-16T16:16:30Z",
+   "auto_approved_at": "2026-11-16T16:52:53Z",
+   "reviewed_head_sha": "707316f5aebba8032a707470d5ed89102d8df37c",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "blast_radius": "No shared code changes. The base PlayerProtocol.prepare_play_media hook (models/player_protocol.py:626) already exists on dev and is used by sync_group, and the controller already wraps power-on and play_media in it (controllers/players/playback.py:757). The hook runs after _activate_output_protocol, so active_output_protocol already points at AirPlay when Sonos inspects it. Sonos drops its on_protocol_playback override and falls back to the base no-op (player_protocol.py:763). No other code referenced the removed _streams_over_airplay. Safe because prepare_play_media is the existing base hook, called at playback.py:757 for every start. | Test-only scope. Removed Sonos on_protocol_playback/_streams_over_airplay have no remaining references in tests/ or music_assistant/ (only the base PlayerProtocol.on_protocol_playback and its controller call at controllers/players/playback.py:764 remain). The tests call prepare_play_media directly; that matches the controller, which activates the output protocol first and then wraps play_media in own.prepare_play_media() (controllers/players/playback.py:747-757), so active_output_protocol is already set when the hook runs, as the _Household fixture assumes.",
+   "unproven": [
+    "If MA ungroups a single member through that member's own ungroup() (a grouping_plan Ungroup step on the member, grouping_plan.py:1642/1732) instead of leader.set_members(remove=...), only the member's own empty _airplay_rejoin_members is cleared. If the coordinator's restore still lists the member within the 30 s window, it could re-add it. I did not confirm which path MA takes for a native Sonos member, and the window is short.",
+    "_rejoin_returned_members catches only SonosException/ClientError/OSError around set_members. Another exception type from modify_group_members would end the restore task early, logged by mass.create_task. No concrete trigger found.",
+    "_Household stubs _airplay_output with a lambda, so the restore scenarios never exercise the real resolution; that is covered separately by the parametrized test_airplay_output_is_the_airplay_protocol_the_active_output_plays_over (airplay, sendspin derived from airplay, dlna). The branch where a derived transport's base is not an AirPlay player (and derived_from == 'native') is not tested, as it was not before either."
+   ],
+   "review_incomplete": false,
+   "waiting_for_copilot": false,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "707316f5aebba8032a707470d5ed89102d8df37c",
+    "findings": 3,
+    "confirmed": 1,
+    "rejected": 2,
+    "detail": [
+     "rejected: critical music_assistant/providers/sonos/player.py:2078 (Rejected: Sonos drops the members once, when the AirPlay session starts. On the direct path they are taken out before the start and rejoin after it, and on a derived transport they stay in the set until the drop (test_a_derived_transport_leaves_the_session_and_keeps_the_members). Nothing plausible drops a rejoined member a second time, and the hardware retest had 20 of 20 members back for good. Since ca86d058, player.py only changed docstrings and a comment, so the earlier rejection reasoning still holds.)",
+     "rejected: critical music_assistant/providers/sonos/player.py:2054 (Rejected: this needs the user to start separate AirPlay playback on a speaker that was in the group seconds ago, within the 30 s window and while it is still pending (not yet rejoined). That is a narrow window, the old 6 s blind re-add behaved the same way, and a deliberate removal through set_members/ungroup clears it (player.py:1067/1081). The responder rejected the same point on ca86d058, and the code has not changed since.)",
+     "confirmed: minor music_assistant/providers/sonos/player.py:1985 (Confirmed: _restore_airplay_group (1984) and _rejoin_returned_members (2042) still have multi-line private docstrings with :param: lists. b425dd53 shortened only the others.)"
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "707316f5aebba8032a707470d5ed89102d8df37c",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0,
+    "detail": [
+     "confirmed: minor music_assistant/providers/sonos/player.py:1984 (Confirmed: this duplicates the GPT docstring minor, and it adds that _airplay_output (1928) also has a multi-line docstring.)"
+    ]
+   },
+   "size": "L",
+   "attention_since": "2026-11-16T16:52:53Z",
+   "backport": false,
+   "behind": true,
+   "merge_conflict": false,
+   "support_issues": [
+    "https://github.com/music-assistant/support/issues/7104"
+   ],
+   "schema": {},
+   "hardware_test": {
+    "value": "confirmed",
+    "url": "https://github.com/music-assistant/server/pull/7755#issuecomment-6921095412",
+    "note": "tested at ca86d058; later commits only docstrings/comment and a test"
+   },
+   "posted_review": {
+    "head": "707316f5aebba8032a707470d5ed89102d8df37c",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/server/pull/7755#pullrequestreview-5923902780",
+    "by": "triage"
+   },
+   "approve_request": {
+    "head_sha": "707316f5aebba8032a707470d5ed89102d8df37c",
+    "by": "marcelveldt",
+    "outcome": "approved 16:52:53Z"
+   },
+   "summary": "Replaces the one-shot 6 s AirPlay group restore on Sonos with an event-driven restore in prepare_play_media that rejoins dropped members for up to 30 s; deliberate removals (set_members/ungroup) stay out. Earlier requested ungroup() test added. No critical/problem; GPT's two criticals rejected (narrow-window/unreachable, same as responder's earlier verdict), docstring minors remain. Hardware tested by the author (20/20 starts). Approved at marcelveldt's request (sonos exclusion and size rule waived by the approve request; no dependency change)."
   },
   "server#7740": {
    "repo": "server",
@@ -8336,7 +8202,7 @@
    "author": "marcelveldt",
    "base": "dev",
    "title": "Announce only reachable addresses for the AirPlay Receiver",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "verdict": "ready to merge",
    "last_activity": "2026-11-16T14:30:24Z",
    "last_activity_seen": "2026-11-16T14:30:24Z",
@@ -8471,7 +8337,7 @@
    "author": "marcelveldt",
    "base": "dev",
    "title": "Pass Sonos volume changes through quickly during AirPlay playback",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "verdict": "ready to merge",
    "last_activity": "2026-11-16T14:30:26Z",
    "last_activity_seen": "2026-11-16T14:30:26Z",
@@ -8754,7 +8620,7 @@
    },
    "size": "L",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-15T19:51:37Z",
    "behind": true,
    "backport": false,
@@ -8853,7 +8719,7 @@
    },
    "size": "M",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-16T15:26:40Z",
    "behind": true,
    "backport": true,
@@ -9010,11 +8876,11 @@
    "title": "Forget a Sendspin device's pairing when its player is removed",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "4a86b24fc1c26a6280c3f3a9a9d9a4456fe91457",
-   "reviewed_head_sha": "4a86b24fc1c26a6280c3f3a9a9d9a4456fe91457",
-   "last_activity": "2026-11-16T13:39:38Z",
-   "last_activity_seen": "2026-11-16T13:39:38Z",
-   "last_run_reviewed": "2026-11-16T14:44:58Z",
+   "head_sha": "7cd9da54ab5e7cd173e5098e7b24857b772b5c2c",
+   "reviewed_head_sha": "7cd9da54ab5e7cd173e5098e7b24857b772b5c2c",
+   "last_activity": "2026-11-16T15:38:29Z",
+   "last_activity_seen": "2026-11-16T15:38:29Z",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -9022,8 +8888,17 @@
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
-     "minor": 1
+     "problem": 0,
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "DEVELOPMENT.md",
+       "line": 254,
+       "summary": "Provider contract in DEVELOPMENT.md doesn't mention on_protocol_removed: The players README (line 884) says the provider contract lives in DEVELOPMENT.md, and the PR updates the README and the on_remove docstring but not DEVELOPMENT.md:254. That line still points authors only to on_remove() for forgetting device state, so a provider author won't learn about the hook for devices they hold no object for.",
+       "fix": "Add a sentence after DEVELOPMENT.md:254, e.g.: \"For a device the provider may hold no object for (an offline device after a restart), forget what it stores in `PlayerProvider.on_protocol_removed(protocol_id)`, which runs for every removed protocol after its config is deleted.\""
+      }
+     ]
     }
    },
    "claude_findings": [
@@ -9034,51 +8909,45 @@
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
-    "addressed_count": 0,
-    "already_raised": []
+    "addressed_count": 0
    },
-   "blast_radius": "Shared code changed: lifecycle._remove_player now calls PlayerProvider.on_protocol_removed(protocol_id) for every protocol record it deletes, after config deletion and after on_remove(), before rediscovery. The base implementation is a no-op (player_provider.py:104), and only Sendspin overrides it (grep across music_assistant/), so every other provider behaves as before. Callers of _remove_player: players/remove (lifecycle.py:205), remove_unavailable (:252), and remove_protocol when no record is left (:194). On the remove_protocol path the forgotten record is already gone, so only the remaining records get the hook. With remove_unavailable, every offline paired Sendspin device now loses its pairing and guest approval, which matches the PR's intent. The hook is wrapped in try/except per protocol, so a failing provider can't break the removal (tested). It's safe because deleted_protocol_ids is taken after the awaits (lifecycle.py:870), so a protocol found again by another player before deletion is excluded. Unproven: unlike on_remove, the hook has no 'found again meanwhile' guard for the short window between config deletion and the hook (on_remove awaits); a Sendspin device re-registered in that window would be unpaired. That's unlikely, since discovery only runs afterwards. For bridge client ids (Chromecast/AirPlay bridges) the hook finds no pairing record, calls untrust_unpaired (unconditional, as set_trusted_unpaired already does), and _refresh_player returns because there is no protocol, so no harm. The discover_players refactor into _add_client_without_protocol keeps the same logic. The _evict_pairings_for_owner refactor into _drop_pairing keeps the same behaviour.",
+   "blast_radius": "Shared code: lifecycle._remove_player now records each deleted protocol's provider (lifecycle.py:870-875) and, after on_remove(), awaits PlayerProvider.on_protocol_removed(protocol_id) for each, wrapped in a per-protocol try/except (lifecycle.py:890-896). The base implementation is a no-op (player_provider.py:104), and only Sendspin overrides it (grep across music_assistant/), so every other provider behaves as before. Callers of _remove_player (players/remove, remove_unavailable, remove_protocol when no record is left) all get the hook. With remove_unavailable, each offline paired Sendspin device loses its pairing and guest approval, which is what the PR intends. The change is safe because deleted_protocol_ids is read after the awaits (lifecycle.py:870), so a protocol found again by another player in the meantime is excluded. The new commit 7cd9da5 only touches sendspin/provider.py's event_cb: _handle_client_updated already returned for a client without a protocol (provider.py:1945), so skipping the event only removes the version bump that cancelled an in-flight add.",
    "gpt": {
     "status": "ok",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0,
-    "detail": [
-     "confirmed: Removed device reconnecting with a changed hello: ClientUpdatedEvent makes the scheduled add stale and the update handler returns without a protocol, so the dev — aiosendspin 10.3.0 client.py:517-519 emits Connected then Updated synchronously; the add bails as stale and _handle_client_updated returns at provider.py:1944. It needs a changed hello, so it's a prob"
-    ],
-    "head_sha": "4a86b24fc1c26a6280c3f3a9a9d9a4456fe91457",
-    "model": "gpt-6.1-sol"
+    "model": "gpt-6.1-sol",
+    "head_sha": "7cd9da54ab5e7cd173e5098e7b24857b772b5c2c",
+    "findings": 0
    },
    "sage": {
     "status": "ok",
-    "findings": 1,
-    "confirmed": 0,
-    "rejected": 1,
-    "detail": [
-     "rejected: _announced_clients duplicates aiosendspin state; fix in the library (announce again / drop on unpair) instead — aiosendspin announces a client once per persistent client by design (_fire_client_added_event_once). The re-add is needed because MA removed the player, which is MA-side state, and tracking it takes 3"
-    ],
-    "head_sha": "4a86b24fc1c26a6280c3f3a9a9d9a4456fe91457",
-    "model": "claude-opus-5.5"
+    "model": "claude-opus-5.5",
+    "head_sha": "7cd9da54ab5e7cd173e5098e7b24857b772b5c2c",
+    "findings": 0
    },
    "size": "M",
    "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-16T15:38:29Z",
    "behind": true,
    "backport": false,
    "auto_approved_at": null,
    "hardware_test": {
     "value": "question for maintainer",
-    "note": "Tested with sendspin-cpp-cli (software reference client) against a local server; no physical device named. Not asked on the PR: unsure whether the reference client counts for a pairing-protocol change."
+    "note": "Tested with sendspin-cpp-cli (software reference client); no physical device named. Team author, so only an ask would apply; left to a maintainer whether the reference client counts."
    },
    "posted_review": {
-    "head": "4a86b24fc1c26a6280c3f3a9a9d9a4456fe91457",
+    "head": "7cd9da54ab5e7cd173e5098e7b24857b772b5c2c",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7773#pullrequestreview-5922035032",
-    "at": "2026-11-16T14:54Z",
+    "url": "https://github.com/music-assistant/server/pull/7773#pullrequestreview-5923902461",
     "by": "triage"
    },
-   "summary": "Forgets a Sendspin pairing via a new on_protocol_removed hook when its player is removed; re-adds a player for a reconnecting removed client. Posted [PROBLEM] (from GPT, confirmed): reconnect with a changed hello fires Connected then Updated, the add goes stale and the update returns with no protocol, so no player until next discovery (provider.py:554). Minor: DEVELOPMENT.md:254 should mention the new hook. Sage finding rejected."
+   "summary": "Forgets a Sendspin pairing via a new PlayerProvider.on_protocol_removed hook when its player is removed, also for offline devices. The earlier [PROBLEM] (reconnect with a changed hello left no player) is fixed in 7cd9da5 with a test. No critical/problem; GPT and Sage clean. Minor: DEVELOPMENT.md:254 should mention the new hook. Posted a COMMENT with no requested changes. Only open question: does a test with the sendspin-cpp-cli reference client count as the hardware test?",
+   "unproven": [
+    "With 7cd9da5, an update that arrives while a client's add is in flight (after _create_player has read the hello, during the guest-approval or HA-enrichment awaits) no longer cancels the add, so the player registers with the older hello until the next update. This needs a reconnect with a changed hello inside a sub-second window during the first add, so it isn't flagged.",
+    "Unlike on_remove, the hook has no 'found again in the meantime' guard for the short window between config deletion and the hook; a Sendspin device re-registered in that window would be unpaired. That's unlikely, since discovery only runs afterwards (carried over from the earlier run).",
+    "Hardware test: is a test with sendspin-cpp-cli (the software reference client) against a local server enough for this pairing-protocol change, or is a physical Sendspin device needed? Question for a maintainer."
+   ],
+   "waiting_for_copilot": false
   },
   "server#7772": {
    "repo": "server",
@@ -9947,11 +9816,11 @@
    "author": "marcelveldt",
    "base": "dev",
    "draft": false,
-   "head_sha": "ebb0235e5548ab7bc4123ca98ea2556eeeae40a1",
-   "reviewed_head_sha": "ebb0235e5548ab7bc4123ca98ea2556eeeae40a1",
-   "last_activity": "2026-11-16T15:36:46Z",
-   "last_activity_seen": "2026-11-16T15:36:46Z",
-   "last_run_reviewed": "2026-11-16T15:45:04Z",
+   "head_sha": "47531c8486ed0f43d8de52e6dc055dd37a64a8ac",
+   "reviewed_head_sha": "47531c8486ed0f43d8de52e6dc055dd37a64a8ac",
+   "last_activity": "2026-11-16T15:57:04Z",
+   "last_activity_seen": "2026-11-16T15:57:04Z",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
    "size": "M",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
@@ -9962,26 +9831,18 @@
    "behind_by": 3,
    "review_incomplete": false,
    "skipped_files": [],
-   "blast_radius": "Not shared code: all changes are under music_assistant/providers/squeezelite/ and tests/. Existing bridge tests' _metadata helper now expects samplerate/samplesize (default 44100/16), matching the new bridge behaviour of adding the session format; that is the intended change, not a hidden regression. Keys samplerate/samplesize exist in aioslimproto MediaMetadata (added in aioslimproto #571, an ancestor of #613 update_metadata which dev already uses with the pinned 3.6.1), and aioslimproto's CLI reports them to clients.",
+   "blast_radius": "Not shared code: all changes are under music_assistant/providers/squeezelite/ and tests/providers/squeezelite/. The bridge's existing tests now expect samplerate/samplesize in the metadata (_metadata defaults 44100/16), matching the intended new behaviour. It is safe because the native path only reads the queue item (mass.player_queues.get_item, already used in play_media in the same file) and then calls client.update_metadata once, guarded by `if metadata.get(\"samplerate\"): return` (music_assistant/providers/squeezelite/player.py:935).",
    "schema": {},
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
-    "addressed_count": 0,
-    "already_raised": [],
-    "maintainer_approved_head": false,
-    "maintainer_changes_requested": false,
-    "bot_reviews": [
-     {
-      "url": "https://github.com/music-assistant/server/pull/7790#pullrequestreview-5922011069",
-      "commit": "ebb0235e5548ab7bc4123ca98ea2556eeeae40a1",
-      "state": "COMMENTED",
-      "raised": "none (looks good; noted still draft)"
-     }
-    ]
+    "addressed_count": 0
    },
-   "hardware_test": "confirmed",
-   "summary": "Squeezelite players (e.g. WiiM) now get the real sample rate/bit depth MA streams to them, natively (from the recorded output format, once per stream) and via the Sendspin bridge (session PCM format). Size M, provider-only, no dependency/manifest/schema change, CI green, merges cleanly (3 behind dev). GPT and Sage ok; only a docstring minor confirmed. Hardware tested by the author on a WiiM Pro (comment 6920648340). Not a draft anymore. `@Bot-MArley approve` requested for this head: all approve gates pass.",
+   "hardware_test": {
+    "value": "confirmed",
+    "url": "https://github.com/music-assistant/server/pull/7790#issuecomment-6920648340"
+   },
+   "summary": "Squeezelite players (e.g. WiiM) show the real sample rate/bit depth streamed to them, natively and via the Sendspin bridge. New head 47531c8 is a pure rebase onto dev (range-diff identical). GPT/Sage ok, only docstring minors. Hardware tested on a WiiM Pro. Bot-MArley's approval is recorded on 47531c8 (dispatched for ebb0235, raced with the push; patch identical), so the approve request for 47531c8 is satisfied. Waits for a maintainer to merge.",
    "backlog_links": [],
    "spec_result": [],
    "hardware_link": "https://github.com/music-assistant/server/pull/7790#issuecomment-6920648340",
@@ -9989,50 +9850,29 @@
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 2
-    },
-    "claude_items": [
-     {
-      "severity": "minor",
-      "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
-      "line": 2160,
-      "summary": "Private test helpers _metadata (one-line docstring rewritten) and _player_streamed (tests/providers/squeezelite/test_player.py:1111) get multi-line docstrings with :param: lists; project style keeps private-helper docstrings to one line.",
-      "fix": "Keep one-line docstrings on both helpers.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/providers/squeezelite/player.py",
-      "line": 930,
-      "summary": "_report_delivered_format reads client.current_media but aioslimproto's update_metadata writes to _buffering_media or _current_media; if a next stream were already buffering while the current one still lacked a samplerate, the current item's metadata (title etc.) would land on the buffering stream. Not realistic in practice: STMs promotes the buffering media and fires PLAYER_UPDATED right after the player fetched the stream, so the current item gets its format long before a next one buffers; the author's inline comment acknowledges it. Dashboard only.",
-      "fix": "None needed.",
-      "already_raised": null
-     }
-    ]
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "tests/providers/squeezelite/test_sendspin_bridge.py",
+       "line": 2352,
+       "summary": "Private test helpers get multi-line :param: docstrings: The one-line docstring of the private helper `_metadata` is rewritten as a multi-line docstring with a :param: list, and the new private helper `_player_streamed` (tests/providers/squeezelite/test_player.py:1111) has one too. The project style keeps private-method docstrings to a single line.",
+       "fix": "Keep a one-line docstring on both helpers, e.g. \"Return the metadata a slimproto player gets for that media.\""
+      }
+     ]
+    }
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "ebb0235e5548ab7bc4123ca98ea2556eeeae40a1",
-    "findings": 1,
-    "confirmed": 1,
-    "rejected": 0,
-    "detail": [
-     "confirmed: minor tests/providers/squeezelite/test_sendspin_bridge.py:2161 Private helper docstrings (_metadata, _player_streamed) expanded to :param: lists instead of one line. (Both helpers are private and now carry multi-line :param: docstrings; same as own minor.)"
-    ]
+    "head_sha": "47531c8486ed0f43d8de52e6dc055dd37a64a8ac",
+    "findings": 1
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "ebb0235e5548ab7bc4123ca98ea2556eeeae40a1",
-    "findings": 3,
-    "confirmed": 1,
-    "rejected": 2,
-    "detail": [
-     "rejected: problem music_assistant/providers/squeezelite/player.py:942 Provider reads queue item streamdetails.audio_processing (queue/stream-controller internals). (Read-only access to the public StreamDetails.audio_processing model; the same provider already calls mass.player_queues.get_item in play_media (player.py:355). The cited rule is about reading/mutating queue state to report playback, which this does not do.)",
-     "rejected: minor music_assistant/providers/squeezelite/player.py:551 Queue-item lookup on every slim event until the format is recorded (polling). (Heartbeats return early (player.py:532-537); other events do a cheap dict lookup only until samplerate is set, then return at player.py:935. Not polling in a meaningful sense.)",
-     "confirmed: minor tests/providers/squeezelite/test_sendspin_bridge.py:2160 Private helper docstrings rewritten to multi-line with :param: lists. (Same as GPT's and own minor; counted once.)"
-    ]
+    "head_sha": "47531c8486ed0f43d8de52e6dc055dd37a64a8ac",
+    "findings": 2
    },
    "minor_comment": "Small style nit, optional: the private test helpers `_metadata` (tests/providers/squeezelite/test_sendspin_bridge.py) and `_player_streamed` (tests/providers/squeezelite/test_player.py) now have multi-line docstrings with `:param:` lists; we keep private-helper docstrings to a single line.",
    "auto_approved_at": "2026-11-16T15:53:25Z",
@@ -10042,10 +9882,20 @@
     "requested_by": "marcelveldt"
    },
    "posted_review": {
-    "head": "ebb0235e5548ab7bc4123ca98ea2556eeeae40a1",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7790#pullrequestreview-5922011069",
-    "by": "responder"
+    "head": "47531c8486ed0f43d8de52e6dc055dd37a64a8ac",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/server/pull/7790#pullrequestreview-5922971322",
+    "by": "triage"
+   },
+   "unproven": [
+    "Bot-MArley's APPROVED review 5922971322 (https://github.com/music-assistant/server/pull/7790#pullrequestreview-5922971322) is recorded by GitHub against commit 47531c84, although prior_state says it was meant for ebb0235 (the push and the approval raced). Since the rebase is patch-identical, the approval is substantively valid for the new head; the bot then replied 'Noted for 47531c8' to the author's second approve request, so a maintainer may want to confirm whether a fresh approval is still expected.",
+    "Edge case from the earlier review, not a finding: _report_delivered_format reads client.current_media while aioslimproto's update_metadata targets the buffering stream when one exists; in practice the current stream gets its format long before a next one buffers (the author's inline comment at player.py:933-934 acknowledges this)."
+   ],
+   "waiting_for_copilot": false,
+   "approve_request": {
+    "head_sha": "47531c8486ed0f43d8de52e6dc055dd37a64a8ac",
+    "by": "marcelveldt",
+    "outcome": "already approved on this head (review 5922971322)"
    }
   },
   "server#7783": {
@@ -10149,6 +9999,135 @@
     "url": "https://github.com/music-assistant/server/pull/7783#pullrequestreview-5921725447",
     "by": "responder"
    }
+  },
+  "server#7792": {
+   "repo": "server",
+   "number": 7792,
+   "head_sha": "ffa9ec816d42d0d0c89f0808562178fdf4d9b3a8",
+   "reviewed_head_sha": "ffa9ec816d42d0d0c89f0808562178fdf4d9b3a8",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "blast_radius": "Removed: music_assistant.constants.SENDSPIN_SERVER_PORT and gateway.DEFAULT_SENDSPIN_URL. A grep of the merged tree finds no remaining references outside the files this PR updates. Changed: WebserverController.internal_sendspin_url is now str | None. Its only callers are sendspin_proxy.py:110, which retries while the URL is None, and remote_access/__init__.py:241, which passes it as a lambda that gateway._bridge_sendspin checks for None at gateway.py:1002-1006 and then closes the channel the same way a failed dial does. WebRTCGateway's sendspin_url parameter is now sendspin_url_callback, and its only constructor call is remote_access/__init__.py:241. This is safe mainly because server_port is set in SendspinProvider.__init__ and finalized in handle_async_init (provider.py:436 and 515-533), before the provider is registered. The listener binds that same value in loaded_in_mass (provider.py:1240), so every URL built after registration names the port actually bound. A provider reload unloads the old instance first (mass.py:1639, _load_provider calls unload_provider), so a reload does not see its own old listener and move the port.",
+   "unproven": [
+    "aiosendspin's start_server announces the port it was given over mDNS. The PR depends on this so clients can find a server on the fallback port. It is an external library, so I did not check it here; the author's test with two servers suggests it works.",
+    "Hardware clients or apps set up by hand with ws://<ip>:8927/sendspin will not reach a server that fell back to another port. Before this PR that server would have had no Sendspin at all, so this is no worse than before."
+   ],
+   "review_incomplete": false,
+   "draft": false,
+   "waiting_for_copilot": false,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "ffa9ec816d42d0d0c89f0808562178fdf4d9b3a8",
+    "findings": 0
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "ffa9ec816d42d0d0c89f0808562178fdf4d9b3a8",
+    "findings": 1
+   },
+   "title": "Fix Sendspin failing to start when port 8927 is taken",
+   "author": "maximmaxim345",
+   "base": "dev",
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-16T15:40:37Z",
+   "backport": false,
+   "behind": true,
+   "merge_conflict": false,
+   "auto_approved_at": null,
+   "hardware_test": "not needed",
+   "support_issues": [],
+   "schema": {},
+   "last_activity": "2026-11-16T15:40:37Z",
+   "last_activity_seen": "2026-11-16T15:40:37Z",
+   "posted_review": {
+    "head": "ffa9ec816d42d0d0c89f0808562178fdf4d9b3a8",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7792#pullrequestreview-5922772974",
+    "by": "responder"
+   },
+   "summary": "Sendspin falls back to a free port from 8929 up when 8927 is taken instead of failing to load; all internal URL builders (web player proxy, remote access gateway, Cast bridge, demo clients) read the provider's actual port. No critical/problem; GPT clean, Sage 1 minor (proxy polls ~5 s when Sendspin is not loaded, already noted by the responder). Team author, core files, so not auto-approvable. Waits for a maintainer to merge. Behind dev by 5, merges cleanly."
+  },
+  "server#7791": {
+   "repo": "server",
+   "number": 7791,
+   "head_sha": "822f4ec0ba2301eb07757c8292aab7abe3898b7e",
+   "reviewed_head_sha": "822f4ec0ba2301eb07757c8292aab7abe3898b7e",
+   "last_run_reviewed": "2026-11-16T16:45:00Z",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "blast_radius": "Shared helper music_assistant/helpers/oauth.py:32 changes the `state` value returned by hosted_bounce_redirect. Callers: spotify/setup_flow.py:786, filesystem_google_drive/auth.py:43, filesystem_onedrive/auth.py:45, yoto/setup_flow.py:85. Each only puts `state` in the authorize URL params and never reads or validates it on callback (callback params go straight to authorization_code_from_params, oauth.py:36-47), and redirect_uri is unchanged so the token exchange is unaffected. Safe on the server side because no caller compares the returned state (e.g. spotify/setup_flow.py:786-800). It is NOT safe on the hosted side until the callback page decodes base64 state (music-assistant.io#1242). Other flows using session.callback_url (lastfm, plex, apple_music, hass, alexa) do not use this helper and are untouched.",
+   "unproven": [
+    "Whether music-assistant.io#1242 is merged and deployed: that repo is not readable from this session. Per the PR body and the responder notes, it was not deployed at review time.",
+    "If this is backported to stable, stable servers send base64 state too. That is fine only once the hosted page accepts both formats, which the PR body says #1242 does."
+   ],
+   "review_incomplete": false,
+   "draft": false,
+   "waiting_for_copilot": false,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "822f4ec0ba2301eb07757c8292aab7abe3898b7e",
+    "findings": 0
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "822f4ec0ba2301eb07757c8292aab7abe3898b7e",
+    "findings": 0
+   },
+   "title": "Fix sign-in being blocked by Cloudflare for Tailscale and CGNAT addresses",
+   "author": "MarvinSchenkel",
+   "base": "dev",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-16T15:45:36Z",
+   "backport": false,
+   "behind": true,
+   "merge_conflict": false,
+   "auto_approved_at": null,
+   "hardware_test": "not needed",
+   "support_issues": [
+    "https://github.com/music-assistant/support/issues/6903"
+   ],
+   "schema": {},
+   "last_activity": "2026-11-16T15:45:36Z",
+   "last_activity_seen": "2026-11-16T15:45:36Z",
+   "posted_review": {
+    "head": "822f4ec0ba2301eb07757c8292aab7abe3898b7e",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7791#pullrequestreview-5922750369",
+    "by": "responder"
+   },
+   "merge_blocker": "merge only after music-assistant.io#1242 is deployed (the live hosted callback page still reads state as a raw URL)",
+   "summary": "OAuth state now carries the local callback URL as unpadded base64url so Cloudflare stops blocking hosted sign-in for Tailscale/CGNAT/link-local base URLs. No findings; GPT and Sage clean. All four hosted-callback callers (Spotify, Google Drive, OneDrive, Yoto) only pass state through. Must not merge before music-assistant.io#1242 is deployed (could not verify that repo from here). Changed test follows the encoding change, no hidden regression."
   }
  }
 }
