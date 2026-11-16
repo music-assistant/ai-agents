@@ -95,6 +95,18 @@ jobs:
             --output review-corpus.jsonl --clobber || : > review-corpus.jsonl
           echo "standards: $(wc -c < standards.md) bytes, corpus: $(wc -c < review-corpus.jsonl) bytes"
 
+      # OHF-Sage: the maintainers' shared memory (memory/ in this repo), as published
+      - name: Fetch the shared memory
+        if: matrix.label == 'Sage'
+        working-directory: review
+        run: |
+          set -uo pipefail
+          base=https://music-assistant.github.io/pr-triage
+          curl -fsSL --max-time 30 "$base/index.md" -o memory-index.md || : > memory-index.md
+          curl -fsSL --max-time 30 "$base/memory.md" -o memory.md || : > memory.md
+          printf '%s\n' "$REPO" > repo.txt
+          echo "memory: index $(wc -c < memory-index.md) bytes, entries $(wc -c < memory.md) bytes"
+
       - name: Install Copilot CLI
         run: npm install -g @github/copilot
 
@@ -127,7 +139,15 @@ jobs:
           standards and the review protocol), guidelines.md (how to review), pr.md (title and description),
           spec.md (the requirements it should meet; may be empty) and the WHOLE of pr.diff. When no standard
           covers something you see, grep review-corpus.jsonl (case-insensitive keyword alternation) for a prior
-          project decision and cite its html_url. Present every finding as a project standard; never name
+          project decision and cite its html_url.
+          Also read memory-index.md, the maintainers' shared memory (it may be empty), and repo.txt, the
+          repository this PR is in. Under "Rules", for each rule whose scope lists that repository or "all"
+          and whose description bears on the diff, grep -A 30 "^## rule: <name>$" memory.md and apply it as a
+          project standard; cite its citation link, or https://music-assistant.github.io/pr-triage/<name>.md
+          when it has none. Under "Areas with notes", for each area of that repository that contains a file
+          the diff touches, grep -A 60 "^## area: <area>$" memory.md and use those notes as background on how
+          the code behaves; check them against the diff, and never cite a note as a standard.
+          Present every finding as a project standard; never name
           individual maintainers, and never invent a standard or a citation.
           Output ONLY a JSON array of findings, each:
           {"severity":"critical|problem|minor","file":"path","line":<int or null>,"explanation":"1-2 sentences","principle":"the standard","citation_url":"its source link"}
