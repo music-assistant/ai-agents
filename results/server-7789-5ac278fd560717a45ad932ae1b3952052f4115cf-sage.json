@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5ac278fd560717a45ad932ae1b3952052f4115cf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+      "line": 777,
+      "explanation": "The Chromecast provider now looks up the Sendspin provider by its domain name, casts it to `SendspinProvider` and reads its `server_port` property. This makes one provider depend on another provider's internals. The port should come from a controller or other shared core API instead.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/_demo_sendspin_clients/provider.py",
+      "line": 165,
+      "explanation": "The demo Sendspin clients provider also looks up the Sendspin provider by domain and reads its `server_port` property directly. It should get the URL from a core API, such as the webserver's `internal_sendspin_url`, rather than reaching into another provider.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 446,
+      "explanation": "The new TCP Port `ConfigEntry` is an unbounded integer. A user could enter 0, a negative number or a value above 65535, and the Sendspin provider would then fail to start. Adding a `range` such as (1024, 65535) would block those values.",
+      "principle": "Prior project decision: restrict numeric config entries with `range=` to limit the possible values.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5230#discussion_r3703257257"
+    }
+  ]
+}
