@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5a0b2c6ebd8c6b6030219a5f28e3a72e9d325bea",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/audio_analysis_provider.py",
+      "line": 313,
+      "explanation": "Removing an unloading provider from running sessions is a separate fix: a reloaded provider being fed its predecessor's sessions has nothing to do with media types, because `media_types` is a class attribute that cannot change on reload. It is also bundled into a PR labelled maintenance.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 1612,
+      "explanation": "`_is_offered` is a static method with a one-line body and only one caller. Checking `streamdetails.media_type in provider.media_types` directly in the loop is simpler.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/_demo_audio_analysis_provider/__init__.py",
+      "line": 93,
+      "explanation": "The demo provider is the ground-truth template. Here it adds a dangling comment with no attribute under it, plus a docstring bullet that points to that comment. Declaring `media_types = frozenset({MediaType.TRACK})` explicitly would show the pattern more clearly in fewer lines.",
+      "principle": "MUST review a new provider PR against the matching demo provider as ground truth; comment only where needed and keep it concise.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a '## Changes' section that is not in the PR template, and it repeats the summary above it.",
+      "principle": "MUST keep the PR description short, specific, and in your own words and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
