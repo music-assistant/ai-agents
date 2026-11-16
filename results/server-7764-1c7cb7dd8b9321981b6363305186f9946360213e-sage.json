@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1c7cb7dd8b9321981b6363305186f9946360213e",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/party/audio_stems.py",
+      "line": 322,
+      "explanation": "When the plugin reloads after any Party setting change, `close()` cancels queued futures. The awaiting `extract_stem` then raises `CancelledError`, which the `except Exception` fallback does not catch, so the fill of the playing or prepared buffer dies. Because `StemAttenuation` compares equal across reloads, `get_buffer` and `_sync_playing_track` also keep that broken buffer instead of rebuilding it.",
+      "principle": "MUST fix a problem at its root cause: cleanup must not break in-flight playback.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 497,
+      "explanation": "Live separation runs at 0.82x playback speed on a 4-core machine, according to the PR's own figures, so the playing track can stall. The only safeguard is a warning logged after the track ends. Nothing stops the setting from being turned on when the hardware is too weak.",
+      "principle": "Won't support letting users run resource-heavy optional features on underpowered hardware; they must be gated behind minimum requirements because playback would be at risk.",
+      "citation_url": "https://github.com/music-assistant/support/issues/5633#issuecomment-4705682915"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1269,
+      "explanation": "With automatic player selection, `_is_party_queue` returns True for any queue when nothing is playing. So the first track started on any player has its vocals removed, even outside a party. A second queue that starts later is treated the same way.",
+      "principle": "Won't support a provider mutating state outside its own domain.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2356#discussion_r2311917075"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1234,
+      "explanation": "`_sync_playing_track` loops over every queue and reads `current_item.streamdetails.buffer.pcm_transform`, which is internal stream-controller state. It then seeks to force a rebuild. The streams controller should invalidate buffers itself when a transform changes.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1210,
+      "explanation": "Any exception from loading the model, including bugs and import errors, is reduced to a one-line warning with no traceback, and the feature quietly does nothing. Only the expected download and load errors should be caught.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 738,
+      "explanation": "`resolve_pcm_transform` catches every exception that any registered resolver raises. A bug in a resolver is reduced to a log line and the track plays untransformed, so the bug goes unnoticed.",
+      "principle": "MUST catch specific, expected exception types; no broad except that hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/audio_stems.py",
+      "line": 345,
+      "explanation": "The code imports `julius` directly, but only `demucs` is listed in the manifest requirements. That leaves a dependency the code calls directly unpinned and dependent on demucs' internals.",
+      "principle": "MUST pin exact versions for provider-specific dependencies in the plugin's own manifest.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1222,
+      "explanation": "Several private methods have multi-line docstrings or `:param:` lists that explain internals: `_load_stem_separator`, `_sync_playing_track`, `_resolve_vocal_removal` and `_is_party_queue`. `_extract_stem` and `_segment_weights` in audio_stems.py do the same.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds an 'Open questions for review' section and long performance notes on top of the PR template, and reads as AI-written.",
+      "principle": "MUST keep the PR description short, specific, in your own words, and use the template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
