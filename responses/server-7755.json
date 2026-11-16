@@ -41,5 +41,21 @@
   "summary": "Rechecked the one requested change from review 5922979253 (missing test for ungroup() clearing the pending AirPlay rejoin members). Fixed: 707316f adds test_a_member_of_an_ungrouped_leader_is_not_restored, mirroring the set_members test. Merge onto dev is clean.",
   "still_open": [],
   "time": "2026-11-16T16:16:51Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "b425dd53ec7d78e7726bab3399671ab4aabb4127",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7755#pullrequestreview-5922979253"
+  ],
+  "summary": "Re-reviewed on request (L, Sonos only, clean merge onto dev, behind dev by 3, CI green, no schema changes). Hardware confirmed by the author (Team member) at ca86d058d; b425dd5 only shortens docstrings/comments. GPT and Sage both ok for this head. Posted COMMENT with one [PROBLEM]: no test covers ungroup() clearing _airplay_rejoin_members (player.py:1081), the guard that stops a running restore re-adding members after the user splits the group. Rejected: GPT critical 'restored members untracked, later drop not repaired' (members are taken out before the start, so no second drop is expected; unproven, 20/20 on hardware); GPT critical 'retry after refusal waits for an event' (event-driven retry is tested, reconnecting speakers keep sending events; unproven). Confirmed minors (not posted): _restore_airplay_group/_rejoin_returned_members/_airplay_output still have multi-line private docstrings with params; long comment in prepare_play_media; restore watches all members for 30 s even when AirPlay already renders, so an outside ungroup in that window is undone; no log when the speaker is not coordinator at timeout; 30 s window not pinned by a test; stale call_later unload test at test_player.py:350; _airplay_output parametrize misses some branches. Question for author: set_members(remove) cannot tell the controller's automatic removal of an unavailable member from a user removal (derived-transport path). Verdict: almost ready (missing test). An approve request for this head exists; not approved here (responder never approves), the hourly run decides. Not auto-approvable on rules alone (sonos excluded), only via the approve request.",
+  "still_open": [
+   "[PROBLEM] Add a test for ungroup() clearing the pending AirPlay rejoin members (player.py:1081)",
+   "Minor: private helper docstrings still multi-line with params",
+   "Minor: restore also watches members when AirPlay already renders, so an outside ungroup within 30 s is undone",
+   "Question: controller's automatic set_members(remove) of an unavailable member also drops it from the restore"
+  ],
+  "time": "2026-11-16T16:52:51Z"
  }
 ]
