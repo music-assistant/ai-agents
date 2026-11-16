@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "b3650eb0d36e4b7bcf8d25aaab9d74918da83941",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 420,
+      "explanation": "Removing check_device without implementing on_power_cut/on_power_restored leaves Sonos using the base no-op hooks. A powered-up speaker can remain on its reconnect backoff after the configured start-up time, causing playback to fail or the member to be excluded despite the device being ready."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 363,
+      "explanation": "The immediate reconnect path is removed, but Chromecast never implements the replacement power hooks. After a prolonged power cut, its client can still be waiting on reconnect backoff when start-up finishes, so an otherwise ready Chromecast fails playback instead of reconnecting immediately as required."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 472,
+      "explanation": "Removing the availability override without replacement power hooks makes a disconnected Sendspin client retained during its cleanup delay report available again. If it has not reconnected when start-up ends, the controller can accept playback instead of reporting that the device could not be reached."
+    }
+  ]
+}
