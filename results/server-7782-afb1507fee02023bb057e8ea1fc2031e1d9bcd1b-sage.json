@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "afb1507fee02023bb057e8ea1fc2031e1d9bcd1b",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 762,
+      "explanation": "The private helper `_needs_power_on` has a multi-paragraph docstring with a `:param:` list, and it explains internals (which method powers the player on) rather than what a caller needs. A one-line docstring would do.",
+      "principle": "Write caller-facing docstrings that describe what a method does, not its internals. Private-method docstrings should be one line, with no parameter list.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_atomic_replace.py",
+      "line": 72,
+      "explanation": "The same stub, `mass.players._needs_power_on = lambda player: player.offline_by_power_control`, is pasted into about 30 test modules and copies the old logic. That is a lot of churn, and it means the queue unit tests never exercise the new still-booting path. A shared fixture or helper would avoid the repetition.",
+      "principle": "Prefer reusing shared helpers and moving duplicated logic into one place over repeating it in every file. Tests should not assert against a copy of the implementation.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3611#discussion_r3665162911"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/player.py",
+      "line": 2133,
+      "explanation": "The PR combines two separate behaviour changes. One makes a start wait again for a device that is still booting after a stop. The other makes a detached native protocol count the player as switched off, whatever its other outputs report. Each could be reviewed and reverted on its own.",
+      "principle": "Keep pull requests small and single-purpose. Move separate fixes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
