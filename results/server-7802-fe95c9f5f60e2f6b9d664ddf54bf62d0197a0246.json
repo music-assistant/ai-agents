@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "fe95c9f5f60e2f6b9d664ddf54bf62d0197a0246",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 464,
+      "explanation": "Stopped players retain their queue's current item for resuming, so this endpoint returns the last queued track even when nothing is playing. Check the player's playback state before resolving the queue."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 475,
+      "explanation": "If the queued track belongs exclusively to another user's private source, the visible-library lookup returns None and this fallback returns the queued object's favorite state from that other user. Recompute or clear favorite on the fallback rather than returning another user's saved state."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 958,
+      "explanation": "Queued AUDIO_SOURCE items are returned directly, and the URI branch similarly returns external radio stations, so the new endpoint rejects these non-Track objects without resolving their reported song metadata. Resolve artist/title for these source types when requesting the currently playing track."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 946,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the review guidelines' private-method convention. Reduce both helper docstrings to a single line."
+    }
+  ]
+}
