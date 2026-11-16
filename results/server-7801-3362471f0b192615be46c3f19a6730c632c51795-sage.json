@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3362471f0b192615be46c3f19a6730c632c51795",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2091,
+      "explanation": "The new radio reader worker catches every `Exception` from `read_chunk_for_analysis`, logs it only at debug level and then treats it as a normal buffer failure. Real bugs, such as programming errors, are hidden behind a silent switch to another buffer. Catch the specific errors the buffer raises when its producer fails, such as `AudioError`, and let anything else propagate.",
+      "principle": "MUST catch specific, expected exception types, with no broad or bare except. MUST never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    }
+  ]
+}
