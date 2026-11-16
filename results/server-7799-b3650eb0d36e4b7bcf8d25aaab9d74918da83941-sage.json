@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b3650eb0d36e4b7bcf8d25aaab9d74918da83941",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 696,
+      "explanation": "`_tell_protocols` catches a bare `Exception` from the provider's `on_power_cut`/`on_power_restored` hooks and logs it only at debug level. A bug in a provider's reconnect code is effectively swallowed, and the play goes on as though the protocol handled the restored power. Catch the expected errors (for example `TimeoutError`) and let anything unexpected show up.",
+      "principle": "MUST catch specific, expected exception types; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 238,
+      "explanation": "`_stop_queue_on_external_power_off` polls `_has_waiting_start` with `asyncio.sleep(1)` for as long as a start waits, which can be over 300 seconds. The wait is already an `asyncio.Event` (`_PowerOnWait.over`) or a future in `_member_power_ons`, so the code could await those instead of polling.",
+      "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled sleep loops; stay event-driven instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 673,
+      "explanation": "`_finish_startup` waits for attaching protocols by polling `_is_attaching` every 0.1 s instead of waiting on an event for the attach finishing.",
+      "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled sleep loops; stay event-driven instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description adds a `## Changes` section that is not in the PR template. Long change lists beyond the template's short description are not accepted.",
+      "principle": "MUST keep the PR description short and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
