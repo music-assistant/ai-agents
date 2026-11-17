@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0d35fa18472b01960d3be2337278dd25932bbc6c",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/strings.json",
+      "line": 31,
+      "explanation": "One generic text, \"{0} does not support this.\", now replaces specific English messages such as \"does not support muting/seeking/volume control/source selection\". The server sends the resolved translation as the error message, so users get a less specific reason than before, which works against this PR's goal.",
+      "principle": "Errors are translated on the server: it fills in the message from translation_key/translation_args and the client shows that message. So the translated text must carry at least the detail of the message it replaces (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1927#discussion_r3420721554"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/translations/test_translations.py",
+      "line": 719,
+      "explanation": "The new test reads the controller source code to collect translation keys. It depends on a hardcoded table of owner expressions and on argument positions (`_refuse`: 2, `_refused`: 1), so it fails with a KeyError or misses keys when the code is rearranged or a new owner expression appears. A simpler and sturdier check would be better.",
+      "principle": "Prefer the simplest solution that works; keep code simple and easy for people to maintain.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
