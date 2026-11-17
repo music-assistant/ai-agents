@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c8466f458e70982ad86c3bc95c33e3a891bac724",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3100,
+      "explanation": "This PR adds `_announcement_in_progress()` and uses it in `play_pause`, `resume` and `_handle_stop`. The new guard in `_move_to_index` still reads `player.extra_data.get(ATTR_ANNOUNCEMENT_IN_PROGRESS)` directly, so the same check now exists in two forms in this class.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2611,
+      "explanation": "The docstrings of the new private methods `_park_for_announcement` and `_announcement_in_progress` span several lines and include `:param:` lists. One line each is enough for private helpers.",
+      "principle": "Write caller-facing docstrings and keep private-method docstrings to one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2629,
+      "explanation": "`_park_for_announcement` edits `queue_data.prev_state` by hand so the next comparison publishes a change. That ties the fix to how the update-diffing works inside the controller, and it will break quietly if that comparison changes.",
+      "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2569,
+      "explanation": "Several new inline comments are vague or restate the code, for example \"what the queue resumes from, and what an announcement's park reports\" and \"hold the reported position still for the length of the clip\". Comments are meant for complex blocks only.",
+      "principle": "Only use comments to explain complex, multi-line blocks of code, and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
