@@ -1,0 +1,17 @@
+[
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "0042ed153bf651b1f18f437700574c4fa92a143e",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7803#pullrequestreview-5930708249",
+   "https://github.com/music-assistant/server/pull/7803#discussion_r4593801502"
+  ],
+  "summary": "Reviewed on request (L, merges cleanly onto dev, 4 behind; CI green; GPT and Sage both ok and reused). Verdict: almost ready. One posted [PROBLEM]: the 429 path on the shared client and on background dev work reads the body (up to 2 s) before arming the cooldown, a regression from dev where the gate closed at once; tests at test_session.py:173/275 pin it. Throttler blast radius safe: the new flag defaults to old behaviour, only Spotify dev passes it. Sage's critical tagged as PROBLEM, not CRITICAL, because the window is normally milliseconds: a maintainer may want to raise it under the 'requests while a service asked to wait' rule. Dashboard-only minors: private docstrings with param lists (_raise_on_cooldown, _warn_quota_exceeded); acquire docstring still says MAX_WAIT_TIME; fallback log now in seconds (prints thousands for hour-long quota blocks); raw Retry-After not capped at MAX_RETRY_AFTER on the fallback path (pre-existing); fallback 'stood in line' test only covers NORMAL, not HIGH where the session check is the only guard; comment at session.py:249 is accurate for HIGH and token refresh. No approval given; the approve request stays with the hourly run once the problem is fixed.",
+  "still_open": [
+   "[PROBLEM] arm the 429 cooldown before reading the body for every 429 (session.py:261-265), and update test_session.py:173/275",
+   "Question for maintainers: should this be CRITICAL under the 'sending requests while a service asked us to wait' rule?"
+  ],
+  "time": "2026-11-17T00:55:24Z"
+ }
+]
