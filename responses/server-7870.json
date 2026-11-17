@@ -1,0 +1,16 @@
+[
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "07c33ce5ae1b877c365c6beaaabb3e16e2d25c32",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7870#pullrequestreview-5945462866"
+  ],
+  "summary": "Reviewed on request (draft, stacked on queue-audio-scope-2, XL). Merges cleanly; no schema changes; no hardware test needed. Verdict: almost ready. One [PROBLEM] posted in the body (inline comment on stream_feeder.py:611 got a 422, line not in diff): during a reservation has_available_stream_slot reports free, so refuse_held_stream_slot skips its immediate refusal and another speaker can wait its full 15 s budget and get the generic capacity error instead of the named-player refusal the README promises. GPT and Sage both ok. Rejected: Sage problem that the format probe spends the reservation (probe skips realtime sources, audio_buffer.py:1160). Minors (dashboard only): private _StreamSlots docstrings with param lists (music_provider.py _is_free_for/_grant); hand-rolled call_later timer vs mass.call_later; 'Maintenance' box ticked for a behaviour change; keeps_stream_slot reserves whenever any upcoming item has no streamdetails, which delays other players 5 s even when unused (e.g. released stale capture, test_stale_capture_slot now asserts that delay) or when the next track turns out to come from another provider; STREAM_SLOT_RESERVATION equals STREAM_SLOT_WAIT_TIMEOUT (5 s) so a preview waiting before give-back times out before an unused reservation lapses; test cleanup in test_a_track_a_stream_decided_to_play_keeps_the_stream not in finally; no coverage of index_in_buffer != current_index. Edited existing tests checked: none hide a regression. Spec check of backlog#481 not done: this session has no API access to music-assistant/backlog.",
+  "still_open": [
+   "[PROBLEM] reserved slot counts as free in has_available_stream_slot, skipping the named-player refusal (stream_feeder.py:611 / music_provider.py:441)",
+   "Spec check against music-assistant/backlog#481 not done (no backlog API access in responder session)"
+  ],
+  "time": "2026-11-17T19:49:15Z"
+ }
+]
