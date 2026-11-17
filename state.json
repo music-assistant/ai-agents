@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-17T03:44:54Z",
+ "last_run_at": "2026-11-17T04:45:34Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -4047,11 +4047,11 @@
    "draft": false,
    "head_sha": "a310c2a129e2fefb0ac7001b697ee832adee231a",
    "reviewed_head_sha": "a310c2a129e2fefb0ac7001b697ee832adee231a",
-   "last_activity_seen": "2026-11-09T14:14:18Z",
+   "last_activity_seen": "2026-11-17T04:12:33Z",
    "size": "L",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-04T17:47:17Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
    "review_incomplete": false,
@@ -4096,20 +4096,23 @@
    ],
    "human_reviews": {
     "reviewers": [
-     "arturpragacz (changes requested on 3f8bc2d)",
+     "arturpragacz (changes requested on a310c2a, current head, 04:12Z)",
      "chrisuthe (author)"
     ],
     "open_points": [
-     "arturpragacz: is the local_pairing setting needed? (author replied, waits on maintainer) https://github.com/music-assistant/server/pull/7371#discussion_r4469891123"
+     "arturpragacz: drop the hidden local_pairing entry, CONF_LOCAL_PAIRING, its two strings and the enabled test parameter (it does nothing on Docker and cannot be toggled) — waits on author https://github.com/music-assistant/server/pull/7371#discussion_r4595203585",
+     "arturpragacz: log a refused connection or timeout of the local token fetch at debug, keep the warning for a bad status or body (local_pair.py:88) — waits on author https://github.com/music-assistant/server/pull/7371#discussion_r4595161290",
+     "arturpragacz: suggestion to only request an attempt when the token port is known (local_pair.py:38) — waits on author https://github.com/music-assistant/server/pull/7371#discussion_r4595162367"
     ],
     "addressed": 1
    },
-   "last_run_reviewed": "2026-11-05T23:44:43Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
    "merge_conflict": false,
    "behind_base": 8,
    "backlog_links": [],
    "spec_result": "Sendspin/backlog#86 is outside music-assistant/backlog: not checked",
-   "last_activity": "2026-11-09T14:14:18Z"
+   "last_activity": "2026-11-17T04:12:33Z",
+   "summary": "Pairs Sendspin players on the HA host with their local token. arturpragacz requested changes on the current head (04:12Z): drop the hidden local_pairing setting, quieter logging for expected fetch failures, one suggestion. Hardware test still only asked."
   },
   "aioslimproto#596": {
    "repo": "aioslimproto",
@@ -11466,16 +11469,16 @@
    "draft": false,
    "head_sha": "8844c48340159bd404a4b5cf2dbddb627530bbf4",
    "base": "dev",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "last_activity": "2026-11-17T02:10:47Z",
-   "last_activity_seen": "2026-11-17T02:10:47Z",
-   "auto_approved_at": null,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "last_activity": "2026-11-17T03:55:48Z",
+   "last_activity_seen": "2026-11-17T03:55:48Z",
+   "auto_approved_at": "2026-11-17T04:48:58Z",
    "support_issues": [],
    "reviewed_head_sha": "8844c48340159bd404a4b5cf2dbddb627530bbf4",
-   "last_run_reviewed": "2026-11-17T02:45:23Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
    "size": "XL",
-   "attention_since": null,
+   "attention_since": "2026-11-17T04:48:58Z",
    "backport": false,
    "author_association": "MEMBER",
    "review_incomplete": false,
@@ -11491,14 +11494,14 @@
    "backlog_links": [
     481
    ],
-   "spec_checked_at": "2026-11-17T02:45:23Z",
+   "spec_checked_at": "2026-11-17T04:45:34Z",
    "spec_result": {
-    "met": 8,
+    "met": 9,
     "in_scope": 9,
     "items": {
      "buffer tracks its users": "met (audio_buffer.py:94-127, 631-658; test_buffer_users.py)",
      "service tracks holders of its streams": "met (music_provider.py:278, 325-360)",
-     "rule: off-queue source always gives way": "partly met: _may_release_source returns False whenever the provider has a free slot (audio.py:4325-4327), so a removed track keeps loading on a multi-slot provider; pinned by test_stale_capture_slot.py:883",
+     "rule: off-queue source always gives way": "met by maintainer decision: the open question (removed track keeps loading while its provider has a free slot, audio.py:4325-4327) was answered by marcelveldt re-sending '@Bot-MArley approve' at 03:52Z, as the dashboard question asked; the immediate release at the queue change is Step 2",
      "rule: otherwise only when no stream to spare": "met",
      "playing / plays next / speaker receiving keeps its stream": "met (audio_buffer.py:270; controller.py:2333-2361)",
      "rule applied when a track needs a stream": "met (audio.py:4198-4202, 4390-4421)",
@@ -11543,9 +11546,16 @@
    "approve_request": {
     "by": "marcelveldt",
     "head_sha": "8844c48340159bd404a4b5cf2dbddb627530bbf4",
-    "outcome": "held: spec requirement partly met (question for maintainer)"
+    "requested_at": "2026-11-17T03:52:05Z",
+    "outcome": "approved on request"
    },
-   "summary": "Audio buffers track their users and providers track which buffers hold their stream slots; a loading source nobody needs gives way when a track needs a slot, when its last user leaves, or when its claim ends. Fixes stalls after queue edits on one-stream services. Step 1 of backlog#481."
+   "summary": "Audio buffers track their users and providers track which buffers hold their stream slots; a loading source nobody needs gives way when a track needs a slot, when its last user leaves, or when its claim ends. Fixes stalls after queue edits on one-stream services. Step 1 of backlog#481. Approved at marcelveldt's request on 8844c48 after he answered the backlog#481 spec question by asking again; a maintainer merges it.",
+   "approval": {
+    "url": "https://github.com/music-assistant/server/pull/7800#pullrequestreview-5933052138",
+    "head": "8844c48340159bd404a4b5cf2dbddb627530bbf4",
+    "at": "2026-11-17T04:48:58Z",
+    "on_request_by": "marcelveldt"
+   }
   },
   "server#7801": {
    "repo": "server",
@@ -12677,12 +12687,18 @@
     }
    },
    "gpt": {
-    "status": "pending",
-    "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa"
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa",
+    "findings": 0,
+    "items": []
    },
    "sage": {
-    "status": "pending",
-    "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa"
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa",
+    "findings": 0,
+    "items": []
    },
    "reviewed_head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa",
    "review_incomplete": false,
@@ -13199,6 +13215,734 @@
    "blast_radius": "Only the release workflow's 'Create Pull Request' step (release.yml:541) that opens the frontend-pin PR on the server repo; inputs unchanged.",
    "unproven": [],
    "skipped_files": []
+  },
+  "frontend#3209": {
+   "repo": "frontend",
+   "number": 3209,
+   "title": "Bump vue-tsc from 3.3.13 to 3.3.14",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "369a392a5ff4555246e4524085b46248d2205d10",
+   "base": "main",
+   "last_activity": "2026-11-17T03:45:36Z",
+   "last_activity_seen": "2026-11-17T03:45:36Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 1,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": [
+      {
+       "severity": "critical",
+       "file": "src/views/settings/About.vue",
+       "line": 160,
+       "summary": "vue-tsc 3.3.14 fails the build with 5x TS2339 \"Property 'value' does not exist on type 'Store'\" at About.vue lines 160, 171, 182, 193 and 204 ({{ (store.libraryXCount || 0).toLocaleString() }}). store is a reactive() object, not a ref, and main builds cleanly with 3.3.13, so this looks like an upstream regression from the new dot-value template codegen.",
+       "fix": "Don't merge 3.3.14. Wait for a vue-tsc release that fixes it (comment '@dependabot ignore this patch version' or let Dependabot supersede the PR). Changing the five interpolations would also work, but that works around a tool bug."
+      }
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "369a392a5ff4555246e4524085b46248d2205d10",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "369a392a5ff4555246e4524085b46248d2205d10",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "369a392a5ff4555246e4524085b46248d2205d10",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Patch bump of vue-tsc, which also pulls @volar/* 2.4.28->2.4.30 and new vscode-languageserver-* transitive deps, all from registry.npmjs.org. CI Build fails: the new vue-tsc reports false TS2339 errors on the reactive store in About.vue, so this version can't land as is.",
+   "semver": "patch",
+   "ci": "failed: Build (vue-tsc --noEmit), and so the Test and Lint aggregate. Lint, Tests 1-4, Security Checks and Verify are green",
+   "other_packages_changed": [
+    "@babel/parser 7.29.13->7.29.14 (with @babel/types and @babel/helper-string-parser 7.29.14), dependency of @vue/compiler-core and @vue/compiler-sfc, still in range ^7.29.12",
+    "postcss 8.5.32->8.5.33, dependency of @vue/compiler-sfc, still in range ^8.5.32",
+    "@rolldown/pluginutils 1.0.1->1.1.1, dependency of rolldown 1.2.16, still in range ^1.0.0"
+   ],
+   "maintainer_notes": [
+    "Decide whether to wait for an upstream vue-tsc fix (and close or ignore 3.3.14) or to change About.vue to work around it. A tool regression is normally not worked around in app code."
+   ],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "369a392a5ff4555246e4524085b46248d2205d10"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "Dev only: vue-tsc runs in 'pnpm build' (vue-tsc --noEmit) and isn't shipped, but a failing type check blocks every build and release.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "369a392a5ff4555246e4524085b46248d2205d10",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3209#pullrequestreview-5933091503",
+    "by": "triage",
+    "at": "2026-11-17T04:52:44Z"
+   }
+  },
+  "frontend#3210": {
+   "repo": "frontend",
+   "number": 3210,
+   "title": "Bump prettier from 3.9.10 to 3.10.1",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "bdeda9fea8d95e2b1f987fbaaaacd91d5efd55ae",
+   "base": "main",
+   "last_activity": "2026-11-17T03:46:58Z",
+   "last_activity_seen": "2026-11-17T03:46:58Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 0,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "package.json",
+       "line": 84,
+       "summary": "Prettier 3.10 formats src/components/InfoHeader.vue differently, so 'pnpm format:check' (CI Lint) fails. Merging as is turns main's lint red.",
+       "fix": "Run 'prettier --write src/components/InfoHeader.vue' (or 'pnpm format') with 3.10.1 and commit the result together with the bump.",
+       "note": "agent rated critical; a one-file reformat in a single commit, so problem"
+      }
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "bdeda9fea8d95e2b1f987fbaaaacd91d5efd55ae",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "problem",
+      "file": "pnpm-lock.yaml",
+      "line": 7261,
+      "explanation": "This Prettier-only bump also updates Babel and PostCSS dependencies used by Vue, plus Rolldown's pluginutils dependency. These unrelated toolchain changes are unnecessary for Prettier and should retain their previous resolutions to keep the upgrade scoped.",
+      "verdict": "rejected",
+      "reason": "in-range transitive refresh (@babel/parser 7.29.14, postcss 8.5.33, @rolldown/pluginutils 1.1.1) that Dependabot pulls into every bump this round; all from registry.npmjs.org with matching hashes and CI green. It only rules out auto-approval."
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "bdeda9fea8d95e2b1f987fbaaaacd91d5efd55ae",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "bdeda9fea8d95e2b1f987fbaaaacd91d5efd55ae",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Minor bump of prettier, a dev-only formatter. The lockfile is clean apart from three in-range transitive refreshes, all from registry.npmjs.org. CI Lint fails because 3.10 reformats src/components/InfoHeader.vue, so the bump needs a one-file reformat before it can merge.",
+   "semver": "minor",
+   "ci": "failed: Lint (prettier --check flags src/components/InfoHeader.vue), and so the Test and Lint aggregate. Build, Tests 1-4, Security Checks and Verify are green",
+   "other_packages_changed": [
+    "@babel/parser 7.29.13->7.29.14 (with @babel/types and @babel/helper-string-parser 7.29.14), dependency of @vue/compiler-core and @vue/compiler-sfc, still in range ^7.29.12",
+    "postcss 8.5.32->8.5.33, dependency of @vue/compiler-sfc, still in range ^8.5.32",
+    "@rolldown/pluginutils 1.0.1->1.1.1, dependency of rolldown 1.2.16, still in range ^1.0.0"
+   ],
+   "maintainer_notes": [
+    "Fixing it means pushing a reformat commit of src/components/InfoHeader.vue to the Dependabot branch, which stops Dependabot from rebasing the PR. A maintainer can instead do the bump and the reformat in a separate PR."
+   ],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "bdeda9fea8d95e2b1f987fbaaaacd91d5efd55ae"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "Dev only: prettier runs in format/format:check and lint-staged and isn't shipped. The only effect is formatting, currently one file.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "bdeda9fea8d95e2b1f987fbaaaacd91d5efd55ae",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3210#pullrequestreview-5933091575",
+    "by": "triage",
+    "at": "2026-11-17T04:52:45Z"
+   }
+  },
+  "frontend#3211": {
+   "repo": "frontend",
+   "number": 3211,
+   "title": "Bump vue-router from 5.4.0 to 5.5.1",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "8a7c58cccb31fb0fc18776ce995d7c4543c383b3",
+   "base": "main",
+   "last_activity": "2026-11-17T03:47:24Z",
+   "last_activity_seen": "2026-11-17T03:47:24Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "8a7c58cccb31fb0fc18776ce995d7c4543c383b3",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "8a7c58cccb31fb0fc18776ce995d7c4543c383b3",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "8a7c58cccb31fb0fc18776ce995d7c4543c383b3",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T04:52:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Minor bump of vue-router, the app's router (createRouter + createWebHashHistory, plus a custom Home Assistant history that only imports types). Its own deps move a major (chokidar 6, local-pkg 2), and the lockfile also has in-range @babel/postcss refreshes, all from registry.npmjs.org. CI is green and nothing in the release notes touches the APIs this repo uses. Not auto-approved: the lockfile also moves packages other than the bumped one (in-range transitive refreshes).",
+   "semver": "minor",
+   "ci": "green (Build, Lint, Tests 1-4, Security Checks, Verify; CodeQL neutral)",
+   "other_packages_changed": [
+    "vue-router's own deps: chokidar 5.0.0->6.0.0, local-pkg 1.2.1->2.0.0 (adds quansync 1.0.0), unplugin 3.4.0->3.7.0, confbox 0.3.1->0.3.2, magic-string 1.4.3->1.4.5 (already in the lockfile)",
+    "through ast-walker-scope/ast-kit (vue-router deps): ast-kit 3.0.0->3.0.1, @babel/parser 8.0.7->8.1.2, @babel/types 8.0.6->8.1.2, @babel/helper-string-parser 8.0.6->8.1.2",
+    "pkg-types 2.3.3->2.4.0 and exsolve 1.1.3->1.2.0 (shared with local-pkg 1.2.1)",
+    "unrelated in-range refreshes: the @babel 7.x tree (generator, traverse, template, helpers, plugin helpers) moves @babel/types 7.29.8/7.29.11 and @babel/parser 7.29.13 to 7.29.14, removing @babel/types@7.29.8; postcss 8.5.32->8.5.33 (@vue/compiler-sfc); @rolldown/pluginutils 1.0.1->1.1.1 (rolldown, unplugin)"
+   ],
+   "maintainer_notes": [
+    "chokidar 6.0.0 declares engines node >= 22.22 (the babel 8 deps already need ^22.18). CI uses 22.x, so this only means an engines warning for contributors on an older Node 22."
+   ],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "8a7c58cccb31fb0fc18776ce995d7c4543c383b3"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "Runtime: src/plugins/router.ts and about 90 files import vue-router, all through the stable API (no experimental router, no definePage/unplugin). The changes are fixes and dev warnings, and CI is green.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "8a7c58cccb31fb0fc18776ce995d7c4543c383b3",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3211#pullrequestreview-5933092149",
+    "by": "triage",
+    "at": "2026-11-17T04:52:49Z"
+   }
+  },
+  "frontend#3212": {
+   "repo": "frontend",
+   "number": 3212,
+   "title": "Bump @vitejs/plugin-vue from 6.0.10 to 6.0.11",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "03dc4a18309e7061056a8ac10151803d755877bc",
+   "base": "main",
+   "last_activity": "2026-11-17T03:47:51Z",
+   "last_activity_seen": "2026-11-17T03:47:51Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "03dc4a18309e7061056a8ac10151803d755877bc",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "03dc4a18309e7061056a8ac10151803d755877bc",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "03dc4a18309e7061056a8ac10151803d755877bc",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T04:52:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Patch bump of @vitejs/plugin-vue with an HMR fix and a Vapor-only refactor. The lockfile only moves its own @rolldown/pluginutils plus in-range @babel/parser and postcss refreshes, all from registry.npmjs.org. CI is green, so it's safe to merge. Not auto-approved: the lockfile also moves packages other than the bumped one (in-range transitive refreshes).",
+   "semver": "patch",
+   "ci": "green (Build, Lint, Tests 1-4, Security Checks, Verify; CodeQL neutral)",
+   "other_packages_changed": [
+    "@rolldown/pluginutils 1.0.1->1.1.1 (plugin-vue's own dependency, ^1.0.1; rolldown dedupes onto it)",
+    "@babel/parser 7.29.13->7.29.14 (with @babel/types and @babel/helper-string-parser 7.29.14), dependency of @vue/compiler-core and @vue/compiler-sfc, still in range",
+    "postcss 8.5.32->8.5.33, dependency of @vue/compiler-sfc, still in range"
+   ],
+   "maintainer_notes": [],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "03dc4a18309e7061056a8ac10151803d755877bc"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "Build tooling: used once in vite.config.ts (vue() plugin). The repo uses Vue 3.5.45 without Vapor, so only the HMR fix applies, and the build passes in CI.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "03dc4a18309e7061056a8ac10151803d755877bc",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3212#pullrequestreview-5933092534",
+    "by": "triage",
+    "at": "2026-11-17T04:52:52Z"
+   }
+  },
+  "frontend#3213": {
+   "repo": "frontend",
+   "number": 3213,
+   "title": "Bump marked from 18.1.2 to 18.2.0",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "ad6316341bf318af27f99bf7b4d93b29f30d68b9",
+   "base": "main",
+   "last_activity": "2026-11-17T03:48:21Z",
+   "last_activity_seen": "2026-11-17T03:48:21Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "ad6316341bf318af27f99bf7b4d93b29f30d68b9",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "problem",
+      "file": "pnpm-lock.yaml",
+      "line": 7261,
+      "explanation": "The lockfile also upgrades Babel parser/types, PostCSS, and Rolldown plugin utilities, none of which are dependencies of marked. Revert these unrelated dependency changes to keep this bump scoped and avoid changing the Vue compilation and bundling toolchain.",
+      "verdict": "rejected",
+      "reason": "in-range transitive refresh (@babel/parser 7.29.14, postcss 8.5.33, @rolldown/pluginutils 1.1.1) that Dependabot pulls into every bump this round; all from registry.npmjs.org with matching hashes and CI green. It only rules out auto-approval."
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "ad6316341bf318af27f99bf7b4d93b29f30d68b9",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "ad6316341bf318af27f99bf7b4d93b29f30d68b9",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T04:52:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Minor bump of marked (18.1.2 -> 18.2.0). It only brings parser bug fixes and one additive lexer field. The lockfile is clean and from the npm registry, and CI is green. Safe to merge. Not auto-approved: the lockfile also moves packages other than the bumped one (in-range transitive refreshes).",
+   "semver": "minor",
+   "ci": "green (all check runs succeeded; CodeQL neutral; no legacy commit statuses)",
+   "other_packages_changed": [
+    "@babel/parser 7.29.13->7.29.14 (dep of @vue/compiler-core and @vue/compiler-sfc 3.5.45, range ^7.29.12)",
+    "@babel/types 7.29.14 and @babel/helper-string-parser 7.29.14 (added, deps of @babel/parser 7.29.14)",
+    "postcss 8.5.33 (@vue/compiler-sfc, range ^8.5.32)",
+    "@rolldown/pluginutils 1.0.1->1.1.1 under rolldown (range ^1.0.0)"
+   ],
+   "maintainer_notes": [
+    "The lockfile also re-resolves a few transitive deps unrelated to this package to newer in-range versions: @babel/parser/types/helper-string-parser 7.29.14, postcss 8.5.33 and @rolldown/pluginutils 1.1.1. All of them come from registry.npmjs.org with integrity hashes that match, and CI is green, so this is low risk, just more than a pure bump.",
+    "mergeable_state is 'blocked' even though CI is green and github-actions approved, while the devDependency bumps #3214/#3216 are 'clean'. This is probably branch protection requiring a maintainer review for runtime dependencies. A maintainer needs to approve it.",
+    "All four open dependabot bumps (#3213-#3216) touch the same lockfile entries, so merge them one at a time and let dependabot rebase the rest."
+   ],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "ad6316341bf318af27f99bf7b4d93b29f30d68b9"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "marked is used only in src/helpers/utils.ts markdownToHtml (marked(source,{breaks:true}) and then a DOMPurify sanitize) for provider credits/authors, player group help and MarkdownText. The output stays sanitized and only edge-case markdown renders differently.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "ad6316341bf318af27f99bf7b4d93b29f30d68b9",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3213#pullrequestreview-5933093012",
+    "by": "triage",
+    "at": "2026-11-17T04:52:55Z"
+   }
+  },
+  "frontend#3214": {
+   "repo": "frontend",
+   "number": 3214,
+   "title": "Bump vite from 8.3.6 to 8.3.8",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "2531f69e528514266c46402699031d11e9dfed13",
+   "base": "main",
+   "last_activity": "2026-11-17T03:48:49Z",
+   "last_activity_seen": "2026-11-17T03:48:49Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "2531f69e528514266c46402699031d11e9dfed13",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "2531f69e528514266c46402699031d11e9dfed13",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "2531f69e528514266c46402699031d11e9dfed13",
+   "review_incomplete": false,
+   "size": "L",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T04:52:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Patch bump of vite (8.3.6 -> 8.3.8) with rolldown 1.2.16 -> 1.2.19. It only brings bug fixes and perf work. The lockfile is from the npm registry with hashes that match, and Build/Test/Lint are green. Safe to merge. Not auto-approved: the lockfile also moves packages other than the bumped one (in-range transitive refreshes).",
+   "semver": "patch",
+   "ci": "green (all check runs succeeded; CodeQL neutral; no legacy commit statuses)",
+   "other_packages_changed": [
+    "rolldown 1.2.16->1.2.19 and all @rolldown/binding-* 1.2.19 (vite's own dep, ~1.2.18)",
+    "@rolldown/binding-wasm32-wasi 1.2.19 (new optional binding) with @emnapi/core 2.0.0-beta.2, @emnapi/runtime 2.0.0-beta.2, @emnapi/wasi-threads 2.2.0, @napi-rs/wasm-runtime 1.2.6, @tybys/wasm-util 0.10.4, tslib 2.9.1, all optional and installed only on wasm32",
+    "postcss 8.5.32->8.5.33 (vite's dep)",
+    "@babel/parser 7.29.13->7.29.14 (dep of @vue/compiler-core and @vue/compiler-sfc 3.5.45, range ^7.29.12)",
+    "@babel/types 7.29.14 and @babel/helper-string-parser 7.29.14 (added, deps of @babel/parser 7.29.14)",
+    "@rolldown/pluginutils 1.0.1->1.1.1 under rolldown (range ^1.0.0)"
+   ],
+   "maintainer_notes": [
+    "The lockfile also refreshes @babel/parser/types/helper-string-parser to 7.29.14 for @vue/compiler-*, which is not a vite dependency. It is in range, comes from registry.npmjs.org with integrity hashes that match, and CI is green.",
+    "The new optional wasm32 rolldown binding pulls @emnapi/* 2.0.0-beta.2 (prerelease), pinned exactly by @rolldown/binding-wasm32-wasi. It installs only on wasm32 platforms, not on CI or normal dev machines.",
+    "All four open dependabot bumps (#3213-#3216) touch the same lockfile entries, so merge them one at a time and let dependabot rebase the rest."
+   ],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "2531f69e528514266c46402699031d11e9dfed13"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "vite is the dev server and build tool (vite.config.ts: vue, vuetify, pwa, webfont-dl, tailwind, rolldown codeSplitting groups). It is dev-only and a passing Build check covers the production bundle.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "2531f69e528514266c46402699031d11e9dfed13",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3214#pullrequestreview-5933093123",
+    "by": "triage",
+    "at": "2026-11-17T04:52:56Z"
+   }
+  },
+  "frontend#3215": {
+   "repo": "frontend",
+   "number": 3215,
+   "title": "Bump @lucide/vue from 1.66.0 to 1.72.0",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "3ec1fe09cc233ec2bd217d6a8e5467ffd9300978",
+   "base": "main",
+   "last_activity": "2026-11-17T03:49:19Z",
+   "last_activity_seen": "2026-11-17T03:49:19Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "3ec1fe09cc233ec2bd217d6a8e5467ffd9300978",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "3ec1fe09cc233ec2bd217d6a8e5467ffd9300978",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "3ec1fe09cc233ec2bd217d6a8e5467ffd9300978",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T04:52:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Minor bump of @lucide/vue (1.66.0 -> 1.72.0), which only adds icons. I checked every icon the frontend imports against the 1.72.0 exports and none was renamed, removed or deprecated. The lockfile is clean and CI is green. Safe to merge. Not auto-approved: the lockfile also moves packages other than the bumped one (in-range transitive refreshes).",
+   "semver": "minor",
+   "ci": "green (all check runs succeeded; CodeQL neutral; no legacy commit statuses)",
+   "other_packages_changed": [
+    "@babel/parser 7.29.13->7.29.14 (dep of @vue/compiler-core and @vue/compiler-sfc 3.5.45, range ^7.29.12)",
+    "@babel/types 7.29.14 and @babel/helper-string-parser 7.29.14 (added, deps of @babel/parser 7.29.14)",
+    "postcss 8.5.33 (@vue/compiler-sfc, range ^8.5.32)",
+    "@rolldown/pluginutils 1.0.1->1.1.1 under rolldown (range ^1.0.0)"
+   ],
+   "maintainer_notes": [
+    "The lockfile also re-resolves a few transitive deps unrelated to this package to newer in-range versions: @babel/parser/types/helper-string-parser 7.29.14, postcss 8.5.33 and @rolldown/pluginutils 1.1.1. All of them come from registry.npmjs.org with integrity hashes that match, and CI is green, so this is low risk, just more than a pure bump.",
+    "mergeable_state is 'blocked' even though CI is green and github-actions approved, while the devDependency bumps #3214/#3216 are 'clean'. This is probably branch protection requiring a maintainer review for runtime dependencies. A maintainer needs to approve it.",
+    "All four open dependabot bumps (#3213-#3216) touch the same lockfile entries, so merge them one at a time and let dependabot rebase the rest."
+   ],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "3ec1fe09cc233ec2bd217d6a8e5467ffd9300978"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "Icons are imported by name across ~316 src files (246 distinct icons). The frontend does not use the lucide icons namespace or any dynamic lookup (getLucideIcon resolves via the local ma-icons registry), so only named exports matter, and all of them are present.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "3ec1fe09cc233ec2bd217d6a8e5467ffd9300978",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3215#pullrequestreview-5933093715",
+    "by": "triage",
+    "at": "2026-11-17T04:53:00Z"
+   }
+  },
+  "frontend#3216": {
+   "repo": "frontend",
+   "number": 3216,
+   "title": "Bump sass from 1.107.1 to 1.108.2",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "471b9624572179e3654ca8841f59adee9a9a982d",
+   "base": "main",
+   "last_activity": "2026-11-17T03:49:49Z",
+   "last_activity_seen": "2026-11-17T03:49:49Z",
+   "last_run_reviewed": "2026-11-17T04:45:34Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "471b9624572179e3654ca8841f59adee9a9a982d",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "471b9624572179e3654ca8841f59adee9a9a982d",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "471b9624572179e3654ca8841f59adee9a9a982d",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T04:52:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Minor bump of sass (1.107.1 -> 1.108.2), pinned exactly. It only reverts unintended 1.106 changes and fixes packaging, with no new deprecations. The rest of the lockfile diff is the vite peer string and in-range transitive refreshes, all from the npm registry, and CI is green. Safe to merge. Not auto-approved: the lockfile also moves packages other than the bumped one (in-range transitive refreshes).",
+   "semver": "minor",
+   "ci": "green (all check runs succeeded; CodeQL neutral; no legacy commit statuses)",
+   "other_packages_changed": [
+    "immutable 5.1.9->5.2.1 (sass's own dep, ^5.1.5)",
+    "@babel/parser 7.29.13->7.29.14 (dep of @vue/compiler-core and @vue/compiler-sfc 3.5.45, range ^7.29.12)",
+    "@babel/types 7.29.14 and @babel/helper-string-parser 7.29.14 (added, deps of @babel/parser 7.29.14)",
+    "postcss 8.5.33 (@vue/compiler-sfc, range ^8.5.32)",
+    "@rolldown/pluginutils 1.0.1->1.1.1 under rolldown (range ^1.0.0)"
+   ],
+   "maintainer_notes": [
+    "The lockfile also re-resolves a few transitive deps unrelated to this package to newer in-range versions: @babel/parser/types/helper-string-parser 7.29.14, postcss 8.5.33 and @rolldown/pluginutils 1.1.1. All of them come from registry.npmjs.org with integrity hashes that match, and CI is green, so this is low risk, just more than a pure bump.",
+    "All four open dependabot bumps (#3213-#3216) touch the same lockfile entries, so merge them one at a time and let dependabot rebase the rest."
+   ],
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "471b9624572179e3654ca8841f59adee9a9a982d"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "dependency bump",
+    "url": ""
+   },
+   "blast_radius": "sass compiles only src/styles/settings.scss (@use vuetify/settings with variable overrides) and one scoped lang=scss block in PlayerOSD/Player.vue. Neither uses sass:meta reflection or escaped identifiers, so the changes do not reach this repo.",
+   "unproven": [],
+   "skipped_files": [],
+   "posted_review": {
+    "head": "471b9624572179e3654ca8841f59adee9a9a982d",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3216#pullrequestreview-5933093723",
+    "by": "triage",
+    "at": "2026-11-17T04:53:00Z"
+   }
   }
  }
 }
