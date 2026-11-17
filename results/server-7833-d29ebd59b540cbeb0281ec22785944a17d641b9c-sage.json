@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d29ebd59b540cbeb0281ec22785944a17d641b9c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 192,
+      "explanation": "The core music controller imports `refresh_musicbrainz` from the MusicBrainz provider package and special-cases a single named provider in `refresh_item`. That ties the core controller to one provider's internals. A generic way to signal a refresh, for example through the cache or metadata controller, would let any provider that needs it take part.",
+      "principle": "Keep provider-specific quirks inside the provider and shared logic in its controller. Don't special-case core controllers, and coordinate through the controller API or a generic flag instead of referencing a provider by name.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/musicbrainz/api_client.py",
+      "line": 43,
+      "explanation": "The private decorator `_refresh_when_asked` has a multi-line docstring that explains internals: the BYPASS_CACHE handling, why it is safe, and how the stored entry is replaced. Private-method docstrings should be a single line that says what the function does for a caller.",
+      "principle": "Write caller-facing docstrings that say what the method does, not how it works, and keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
