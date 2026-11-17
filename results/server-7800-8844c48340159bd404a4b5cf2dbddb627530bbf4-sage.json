@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8844c48340159bd404a4b5cf2dbddb627530bbf4",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 279,
+      "explanation": "`release_if_unneeded()` starts `clear()` with a raw `loop.create_task`, and it has no done-callback. When the last user leaves, the call comes from `_drop_user`, which never awaits the task, so if it fails the error is lost. The task is also not tracked or cancelled when the server unloads.",
+      "principle": "MUST manage background asyncio tasks: keep a reference to `create_task`, track and cancel them on unload, run teardown in a `finally`, and give them a done-callback so failures surface.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 425,
+      "explanation": "The fix adds several overlapping mechanisms to decide whether a prepared buffer may release its stream: BufferUser counting, item claims tied to a playback session, the queue's `plays_now_or_next` check, `stream_slot_holders` and a `may_release` callback. It also re-indents about 250 lines of `get_queue_item_stream` to fit a try/finally. Check whether fewer mechanisms could cover the same cases, so the code stays maintainable.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
