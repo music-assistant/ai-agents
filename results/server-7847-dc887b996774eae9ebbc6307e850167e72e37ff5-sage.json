@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "dc887b996774eae9ebbc6307e850167e72e37ff5",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2618,
+      "explanation": "The new private helpers `_park_for_announcement` and `_announcement_in_progress` have multi-line docstrings with `:param:` lists. `_park_for_announcement` also says which internal caller reaches it (\"Only the stop an announcement asks for gets here\"), which isn't information a caller needs. A one-line docstring is enough for each.",
+      "principle": "Docstrings should tell the caller what the method does, not describe its internals. Comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_announcement_position.py",
+      "line": 2,
+      "explanation": "The module docstring and several test comments talk about \"the live report\", \"the jump the live queue showed\" and what would happen \"without the guard\". That is the bug's history, not what the code does now, and it won't make sense once the PR is merged.",
+      "principle": "Comments should describe current behavior and never the history of a change.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_announcement_position.py",
+      "line": null,
+      "explanation": "The fix is about 40 lines, but the new test file is nearly 500 lines. It builds controllers through `__new__`, mocks many private members and adds several near-duplicate cases, such as both directions of the saved position versus the running clock. A smaller set of tests would cover the same behavior and be easier to maintain.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
