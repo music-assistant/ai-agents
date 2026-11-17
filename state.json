@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-17T13:45:49Z",
+ "last_run_at": "2026-11-17T14:45:08Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -9831,11 +9831,11 @@
    "title": "Forget a Sendspin device's pairing when its player is removed",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
-   "reviewed_head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
-   "last_activity": "2026-11-17T10:45:07Z",
-   "last_activity_seen": "2026-11-17T10:45:07Z",
-   "last_run_reviewed": "2026-11-17T10:45:07Z",
+   "head_sha": "bdd4446aeafeae88f202a00be38d1a4f90162743",
+   "reviewed_head_sha": "bdd4446aeafeae88f202a00be38d1a4f90162743",
+   "last_activity": "2026-11-17T14:39:51Z",
+   "last_activity_seen": "2026-11-17T14:39:51Z",
+   "last_run_reviewed": "2026-11-17T14:45:08Z",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -9866,35 +9866,28 @@
     "addressed_count": 2,
     "team_approval_of_head": null
    },
-   "blast_radius": "Safe: PlayerProvider.on_protocol_removed is a no-op by default (music_assistant/models/player_provider.py:104) and Sendspin is the only override (music_assistant/providers/sendspin/provider.py:1056); the controller calls it after config deletion inside per-provider try/except (music_assistant/controllers/players/lifecycle.py:891-898), so no existing provider's removal behavior changes.",
+   "blast_radius": "Shared code changed: (1) PlayerLifecycleMixin._remove_player (controllers/players/lifecycle.py:868-898) now collects protocol->provider ids from the protocol records just before _delete_player_config, adds in-memory (session-only) protocols via setdefault, and after the on_remove() loop calls provider.on_protocol_removed(protocol_id) for every one, each wrapped in try/except with logger.exception. No existing behaviour is removed: the delete set and on_remove/rediscover logic are unchanged. Callers of _remove_player: lifecycle.py:195 (remove_protocol when the last protocol goes; the forgotten protocol's record and _unattached entry are already gone, so it is not re-reported to its provider), lifecycle.py:206 (players/remove API, rediscover=True), lifecycle.py:253 (remove_unavailable). (2) New PlayerProvider.on_protocol_removed (models/player_provider.py:104) is a no-op default; the only override is sendspin/provider.py:1056, the only caller is lifecycle.py:896, and no other provider already defined a method of that name. (3) Docstring/README-only changes in models/player_protocol.py:1064-1066 and controllers/players/README.md. Merged dev commits: none touch the PR's files; 2211a9a (squeezelite sendspin bridge) and c143521/8d3b034 (tests) touch Sendspin-adjacent code but add nothing around pairing, trust, Client*Event handling or player removal. A Sendspin bridge protocol reaching on_protocol_removed only does a pairing lookup that finds nothing plus untrust_unpaired, and any exception is caught. aiosendspin is not installed locally, so untrust_unpaired on an unknown id could not be read, but the call is inside the controller's try/except.",
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
+    "head_sha": "bdd4446aeafeae88f202a00be38d1a4f90162743",
     "findings": 0,
+    "note": "0 findings",
     "items": []
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
-    "findings": 1,
-    "items": [
-     {
-      "severity": "minor",
-      "file": "tests/providers/sendspin/test_discover_players.py",
-      "line": 77,
-      "explanation": "The private test helper `_connect` has a multi-line docstring with a full `:param:` list. Under the project's docstring rules, private helpers get a one-line docstring.",
-      "principle": "Write caller-facing docstrings. Private-method docstrings should be one line, with no parameter list.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
-     }
-    ]
+    "head_sha": "bdd4446aeafeae88f202a00be38d1a4f90162743",
+    "findings": 0,
+    "note": "0 findings",
+    "items": []
    },
    "size": "M",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
    "attention_since": "2026-11-17T10:45:07Z",
-   "behind": 8,
+   "behind": false,
    "backport": false,
    "auto_approved_at": null,
    "hardware_test": {
@@ -9905,10 +9898,12 @@
     "bot_already_asked": false
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7773#pullrequestreview-5937003535",
-    "head": "df271f66eae8c41859fd03eb02465202a0685fc7",
+    "head": "bdd4446aeafeae88f202a00be38d1a4f90162743",
     "event": "COMMENT",
-    "by": "responder"
+    "url": "https://github.com/music-assistant/server/pull/7773#pullrequestreview-5940674659",
+    "at": "2026-11-17T14:50:05Z",
+    "by": "triage",
+    "note": "dev merge only; PR diff unchanged"
    },
    "summary": "Adds PlayerProvider.on_protocol_removed(protocol_id), called by _remove_player for every protocol record it deletes and (since df271f66) for session-only protocols the controller held and did not find again. Sendspin overrides it to drop the device's pairing (unpairing in-band when connected) and guest approval. Sendspin also tracks announced clients so a removed device that reconnects gets a new player, and skips ClientUpdatedEvent for a client without a protocol. The 09:54Z [PROBLEM] (session-only players) is fixed at lifecycle.py:885 with a test in test_attach_detach.py:630; Bot-MArley's 10:45Z review on df271f66 already confirmed this. No new critical/problem findings; one earlier minor (DEVELOPMENT.md) is still open.",
    "unproven": [
@@ -9931,11 +9926,11 @@
     }
    ],
    "notes": "New head is a dev merge only; PR diff identical to 7cd9da5. Responder recheck (MarvinSchenkel request, 09:16Z) confirmed the earlier reconnect fix still holds. GPT finding at this head is new (GPT had 0 findings at 7cd9da5). message.md + comments.json prepared for a COMMENT review on 9108d47.",
-   "post_failed": null,
    "badges": [
     "behind dev"
    ],
-   "question": "hardware: does sendspin-cpp-cli (software client) count? bot did not ask (Team PR, carried question)"
+   "question": "hardware: does sendspin-cpp-cli (software client) count? bot did not ask (Team PR, carried question)",
+   "safe_because": "music_assistant/models/player_provider.py:104 (default is a no-op, so every provider except Sendspin is unaffected); music_assistant/controllers/players/lifecycle.py:892-898 (non-PlayerProvider skipped, exceptions caught after the config is already deleted, so removal cannot fail); music_assistant/controllers/players/lifecycle.py:176-178 (remove_protocol drops the record and _unattached entry before _remove_player, so a provider-initiated forget is not echoed back)."
   },
   "server#7772": {
    "repo": "server",
@@ -13107,11 +13102,11 @@
    "title": "Fix detecting providers for similar autoplay",
    "author": "G74v3Dw31137",
    "draft": false,
-   "head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
+   "head_sha": "8f32597f30f09cc0be2555da46eecd757d903707",
    "base": "dev",
-   "last_activity": "2026-11-17T10:18:09Z",
-   "last_activity_seen": "2026-11-17T10:18:09Z",
-   "last_run_reviewed": "2026-11-17T10:45:07Z",
+   "last_activity": "2026-11-17T14:16:47Z",
+   "last_activity_seen": "2026-11-17T14:16:47Z",
+   "last_run_reviewed": "2026-11-17T14:45:08Z",
    "copilot_on_head": null,
    "waiting_for_copilot": false,
    "merge_conflict": false,
@@ -13124,57 +13119,50 @@
       "text": "Test volume is large for a 2-line change: test_similar_autoplay_provider_availability expands to 40 cases (2x2x10) plus 8 more in the visibility test, and builds a real MusicController with Mock providers. It mostly re-tests get_providers_supporting_feature's filtering.",
       "fix": "Optionally trim to a few representative cases (metadata provider available -> enabled, unavailable -> disabled, player provider -> disabled).",
       "already_raised_by": null
-     },
-     {
-      "severity": "minor",
-      "file": "tests/controllers/player_queues/test_config_entries.py",
-      "line": 72,
-      "text": "_mass() still sets mass.music.providers, which the config builder no longer reads.",
-      "fix": "Drop the mass.music.providers line from the helper.",
-      "already_raised_by": null
      }
     ]
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
-    "findings": 0,
-    "items": []
+    "head_sha": "8f32597f30f09cc0be2555da46eecd757d903707",
+    "findings": 1,
+    "note": "critical (visibility filter dropped) rejected: the option is a global/per-queue setting, so the old per-user filter made it depend on who opened the settings; the runtime similar lookup uses the same unfiltered helper (tracks.py:2139) and mass.py:849-882 skips unavailable providers. Same question already on the dashboard for a maintainer.",
+    "items": [
+     {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/config.py",
+      "line": 383,
+      "explanation": "get_providers_supporting_feature includes private music sources hidden from the current user, so both similarity modes become selectable even when their only capable provider is inaccessible and cannot supply recommendations. Preserve the music-provider visibility filter while including metadata/plugin providers, and update the new visibility test to expect hidden-only music providers not to enable these modes."
+     }
+    ]
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
-    "findings": 3,
+    "head_sha": "8f32597f30f09cc0be2555da46eecd757d903707",
+    "findings": 2,
+    "note": "problem (PR description adds sections, contradicts tests) kept as minor; minor test volume confirmed (same as ours)",
     "items": [
      {
-      "severity": "minor",
+      "severity": "problem",
       "file": "pr.md",
       "line": null,
-      "explanation": "The description adds 'Changes' and 'Testing' sections and a long note about pre-commit and mypy that are not part of the PR template. It also says the PR preserves music-provider visibility checks, but `test_similar_autoplay_uses_server_provider_capabilities` asserts that a hidden provider still enables the option, so the description contradicts the code.",
-      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "explanation": "The description adds sections the template doesn't have (\"Changes\", \"Testing\") and ends with a long paragraph about unrelated pre-commit and mypy failures. It also says the change keeps the music-provider visibility checks, but the new test asserts that availability is the same whether or not the source is visible.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, use the PR template as-is without adding extra sections, and avoid a speculative or inaccurate narrative.",
       "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
      },
      {
       "severity": "minor",
       "file": "tests/controllers/player_queues/test_config_entries.py",
-      "line": 241,
-      "explanation": "The new parametrized tests multiply out to about 48 cases and hand-build `mass._providers` for a one-line switch to `get_providers_supporting_feature`. A few targeted cases (a metadata or plugin provider enables the option, an unavailable provider does not) would cover the fix and be easier to maintain.",
+      "line": 242,
+      "explanation": "This three-way parametrized matrix (10 provider rows × 2 features × 2 schemas = 40 cases) mostly re-tests how `get_providers_supporting_feature` filters by provider type and availability. The regression it needs to catch is narrower: a metadata or plugin provider that supports the feature should enable the mode. A few focused cases would be easier to maintain.",
       "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
-     },
-     {
-      "severity": "minor",
-      "file": "tests/controllers/player_queues/test_config_entries.py",
-      "line": 72,
-      "explanation": "The builder no longer reads `mass.music.providers`, but the `_mass` helper still sets it, and `test_autoplay.py` still sets `fake.mass.music.providers`. These are now dead mock setup that could mislead readers about what the code depends on.",
-      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
      }
     ]
    },
-   "reviewed_head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
+   "reviewed_head_sha": "8f32597f30f09cc0be2555da46eecd757d903707",
    "review_incomplete": false,
    "size": "M",
    "verdict": "almost ready",
@@ -13182,16 +13170,17 @@
    "attention_since": "2026-11-17T10:18:09Z",
    "backport": false,
    "auto_approved_at": null,
-   "behind": true,
+   "behind": 1,
    "schema": {},
    "support_issues": [],
    "summary": "Fixes the autoplay config so 'similar' and 'similar_artists' are enabled when any available music, metadata or plugin provider supports SIMILAR_TRACKS / SIMILAR_ARTISTS, matching the runtime fallbacks in tracks.py/artists.py.\nHead cc2bd821 replaces the any(...) loops over mass.music.providers with bool(mass.get_providers_supporting_feature(...)) for BOTH checks, exactly as OzGav proposed (config.py:383-386).\nTests: parametrized coverage over provider type/availability/feature for global and per-queue entries; the edited old test is only broadened (also asserts similar_artists disabled), no regression hidden. test_autoplay.py mock tweak is needed because MagicMock is truthy.\nNo critical/problem findings. OzGav's point looks addressed in code but still waits on OzGav to accept.",
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7816#pullrequestreview-5937081726",
-    "head": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
+    "head": "8f32597f30f09cc0be2555da46eecd757d903707",
     "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7816#pullrequestreview-5940673408",
+    "at": "2026-11-17T14:50:01Z",
     "by": "triage",
-    "at": "2026-11-17T10:58Z"
+    "note": "dev merge only; PR diff unchanged"
    },
    "notes": "Not auto-approved: first-time contributor and shared controller code. Follow-up idea (not a finding): 'similar artists' option (config.py:393) has no availability check.",
    "human_reviews": {
@@ -13215,15 +13204,15 @@
     "device": null,
     "author_said": "Config-only change in player_queues; no device communication."
    },
-   "blast_radius": "Only _autoplay_entries changes (music_assistant/controllers/player_queues/config.py:383-386), called from core_config_entries (config.py:134) and queue_config_entries (config.py:162); it only sets the disabled flag of two options. Behaviour change: availability now ignores per-user music-source visibility (get_providers_supporting_feature, mass.py:849, includes every source), whereas mass.music.providers filtered by the current user. A non-admin whose only similar-capable source is private to someone else could see the option enabled while the runtime (tracks.py:2146 get_visible_provider) skips that source. Unproven edge case; the PR's own test asserts this intentionally and the PR body ('Preserve music-provider visibility') is now stale on this point.",
+   "blast_radius": "Only shared change: _autoplay_entries in music_assistant/controllers/player_queues/config.py:383-386 now uses mass.get_providers_supporting_feature(...) instead of scanning mass.music.providers. Behaviour change: (a) metadata and plugin providers with SIMILAR_TRACKS/SIMILAR_ARTISTS now count (before only MUSIC-type providers, via mass.music.providers); (b) unavailable providers no longer count; (c) the check is no longer narrowed by the current user's music-source visibility (mass.music.providers is user-filtered, controller.py:570-583), which fits a global/per-queue setting rather than a per-user one. Callers: _autoplay_entries is called only from config.py:134 (core entries) and config.py:162 (queue entries). The runtime similar-tracks path already uses the same helper for plugin/metadata candidates (tracks.py:2139-2141), so the config now matches what autoplay can actually use. None of the dev commits merged since cc2bd82 touch config.py, mass.py, the player_queues controller or MusicController.providers (git diff 8f32597..HEAD on those paths is empty).",
    "unproven": [],
    "skipped_files": [],
-   "post_failed": null,
    "badges": [
     "open maintainer point",
     "behind dev"
    ],
-   "backport_note": "bug also in stable but does not cherry-pick (no similar_artists there)"
+   "backport_note": "bug also in stable but does not cherry-pick (no similar_artists there)",
+   "safe_because": "music_assistant/mass.py:849-882 get_providers_supporting_feature skips unavailable providers and defaults to MUSIC/METADATA/PLUGIN tiers; music_assistant/controllers/music/media/tracks.py:2139 the runtime similar-tracks lookup uses the same helper, so the option is enabled exactly when a source autoplay can use exists."
   },
   "server#7818": {
    "repo": "server",
@@ -13404,7 +13393,7 @@
    "review_incomplete": false,
    "size": "XL",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "attention_since": "2026-11-17T03:50:00Z",
    "backport": false,
    "auto_approved_at": null,
@@ -13451,7 +13440,10 @@
     "music_assistant/translations/zh_TW.json"
    ],
    "note": "maintainer approved (OzGav, current head); strings to fix in Lokalise; pytest (2/3) fails on the nl community_catalog test, fix the test on dev first",
-   "maintainer_approved": true
+   "maintainer_approved": true,
+   "closed": true,
+   "merged": true,
+   "merged_by": "OzGav"
   },
   "frontend#3208": {
    "repo": "frontend",
@@ -15350,20 +15342,20 @@
    "title": "Log ISRCs that MusicBrainz lacks for an album",
    "author": "OzGav",
    "draft": false,
-   "head_sha": "be1202ec097400ead8f2684f3112431b753353b9",
-   "last_activity_seen": "2026-11-17T13:09:08Z",
-   "last_activity": "2026-11-17T13:09:08Z",
+   "head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
+   "last_activity_seen": "2026-11-17T14:11:32Z",
+   "last_activity": "2026-11-17T14:11:32Z",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "reviewed_head_sha": "be1202ec097400ead8f2684f3112431b753353b9",
-   "last_run_reviewed": "2026-11-17T13:45:49Z",
+   "reviewed_head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
+   "last_run_reviewed": "2026-11-17T14:45:08Z",
    "backport": false,
    "auto_approved_at": null,
    "waiting_for_copilot": false,
    "attention_since": "2026-11-17T11:45:06Z",
    "size": "M",
    "merge_conflict": false,
-   "behind": false,
+   "behind": 2,
    "review_incomplete": false,
    "summary": "Adds a debug log during MusicBrainz release linking with a MagicISRC link listing the library ISRCs that the matched MB recordings lack (numbered across mediums, one per position), and makes both that hint and the existing length-mismatch hint log once per release via log_once. Refactors _recordings_in_order to return release tracks so the cross-medium track number is known. Copilot's [CRITICAL] (mismatched mbid in the positional fallback) is fixed at head by the `db_track.mbid in (None, recording.id)` guard. Clean, small, well-tested; only minor nits. CI: pytest 1/3 fails on unrelated stream tests that also fail on dev.",
    "human_reviews": {
@@ -15394,45 +15386,69 @@
       "line": 1242,
       "title": "No test for the mbid guard on the ISRC hint",
       "explanation": "The new test doesn't cover a library track with a different recording id reaching the positional fallback, which is the case this guard exists for.",
-      "fix": "Add a case to test_release_tracks_log_the_isrcs_musicbrainz_lacks_once where a track's mbid differs from the release recording and assert its ISRC is not in the link.",
-      "suggestion": null,
-      "already_raised_by": null
+      "fix": "Add a case to test_release_tracks_log_the_isrcs_musicbrainz_lacks_once where a track's mbid differs from the release recording and assert its ISRC is not in the link."
      },
      {
       "severity": "minor",
       "file": "music_assistant/controllers/music/media/albums.py",
-      "line": 1216,
-      "start_line": 1213,
+      "line": 1213,
       "title": "Private method docstring grew to multiple lines",
       "explanation": "The private _link_tracks_to_release docstring was one line; the added paragraph describes internal logging behaviour rather than what a caller needs.",
-      "fix": "Keep the one-line docstring and drop the second sentence.",
-      "suggestion": null,
-      "already_raised_by": null
+      "fix": "Keep the one-line docstring and drop the second sentence."
      }
     ]
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7831#pullrequestreview-5939687195",
-    "head": "be1202ec097400ead8f2684f3112431b753353b9",
+    "head": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
     "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7831#pullrequestreview-5940672891",
+    "at": "2026-11-17T14:49:59Z",
     "by": "triage",
-    "at": "2026-11-17T13:52:41Z"
+    "note": "dev merge only; PR diff unchanged"
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "be1202ec097400ead8f2684f3112431b753353b9",
+    "head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
     "findings": 1,
-    "note": "minor (private _link_tracks_to_release docstring grew to two paragraphs) confirmed, same as ours"
+    "note": "minor docstring confirmed, same as ours",
+    "items": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1213,
+      "explanation": "Keep this private method's docstring to one line, as required by the review guidelines; the added logging detail does not need a separate paragraph."
+     }
+    ]
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "be1202ec097400ead8f2684f3112431b753353b9",
-    "findings": 1,
-    "note": "minor, same docstring point, confirmed (counted once)"
+    "head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
+    "findings": 2,
+    "note": "minor docstring confirmed (counted once); minor: no test for once-per-release length-mismatch log, confirmed as minor",
+    "items": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1213,
+      "explanation": "The private `_link_tracks_to_release` method's one-line docstring is now a multi-line docstring that describes an internal detail: the ISRC hint is logged once per release. A caller doesn't need that. Keep the one-line summary.",
+      "principle": "Write docstrings for the caller, saying what the method does rather than how it works inside. Docstrings on private methods should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+     },
+     {
+      "severity": "minor",
+      "file": "tests/controllers/music/test_musicbrainz_linking.py",
+      "line": 516,
+      "explanation": "The PR description says track-length mismatch hints are now logged once per release and service, but no test covers that. The new test only checks the MagicISRC line.",
+      "principle": "Add or update tests under `tests/` for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+     }
+    ]
    },
-   "note": "New head be1202e is only a merge of dev; the PR diff is byte-identical to bc98743, so earlier findings were reused. CI: pytest (1/3) fails, the same failure as on dev."
+   "note": "New head be1202e is only a merge of dev; the PR diff is byte-identical to bc98743, so earlier findings were reused. CI: pytest (1/3) fails, the same failure as on dev.",
+   "blast_radius": "Shared code changed: AlbumsController (albums.py) gains self._logged_hints in __init__; private _recordings_in_order renamed to _release_tracks_in_order and now returns MusicBrainzTrack instead of MusicBrainzRecording; _link_tracks_to_release logs a once-per-release MagicISRC hint; the release-length mismatch debug log becomes once per (release, domain) instead of every call. musicbrainz/constants.py only adds MAGICISRC_URL. Callers: _link_tracks_to_release is only called at albums.py:803; _release_tracks_in_order only at albums.py:1228 (no remaining references to _recordings_in_order anywhere). Tests that build AlbumsController via __new__ without _logged_hints (test_albums_match.py, test_album_versions.py, test_remove_provider_images.py, test_musicbrainz_release_group.py, test_musicbrainz_linking.py:201) never call link_album_tracks/_link_tracks_to_release; the only harness that does (_album_harness) sets _logged_hints (test_musicbrainz_linking.py:476). The five merged dev commits (55985c6 translations, d4dd079 community catalog test, 8d3b034 slow-CI tests, c143521 sendspin bridge test, 892d959 WiiM mute) touch none of these files or code paths; no interaction.",
+   "safe_because": "albums.py:803 is the sole caller of _link_tracks_to_release and albums.py:1228 the sole caller of _release_tracks_in_order (both updated in the PR); MusicBrainzTrack.id is a required str (providers/musicbrainz/models.py:177) so track_numbers lookups cannot collide on None; log_once (helpers/logging.py:99) already exists and is used the same way in artists.py:119/2203; tests/controllers/music/test_musicbrainz_linking.py:476 sets _logged_hints for the only harness reaching the new code."
   },
   "server#7830": {
    "repo": "server",
@@ -15584,12 +15600,12 @@
    "title": "Bypass the MusicBrainz cache when refreshing a library item",
    "author": "OzGav",
    "draft": false,
-   "head_sha": "a7daf06a6a60c2f2102ba1382498ee1c0b93464d",
-   "reviewed_head_sha": "a7daf06a6a60c2f2102ba1382498ee1c0b93464d",
+   "head_sha": "d29ebd59b540cbeb0281ec22785944a17d641b9c",
+   "reviewed_head_sha": "d29ebd59b540cbeb0281ec22785944a17d641b9c",
    "base": "dev",
-   "last_activity": "2026-11-17T12:14:56Z",
-   "last_activity_seen": "2026-11-17T12:14:56Z",
-   "last_run_reviewed": "2026-11-17T12:45:28Z",
+   "last_activity": "2026-11-17T14:11:41Z",
+   "last_activity_seen": "2026-11-17T14:11:41Z",
+   "last_run_reviewed": "2026-11-17T14:45:08Z",
    "size": "M",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
@@ -15599,7 +15615,7 @@
    "waiting_for_copilot": false,
    "review_incomplete": false,
    "merge_conflict": false,
-   "behind": true,
+   "behind": 2,
    "support_issues": [],
    "schema": {},
    "hardware_test": {
@@ -15609,7 +15625,7 @@
     "author_said": "MusicBrainz cache path and library refresh only"
    },
    "summary": "Adds refresh_musicbrainz(), a ContextVar-scoped context manager, and a _refresh_when_asked decorator on MusicBrainzAPIClient.get_data that bypasses only the MusicBrainz cache during music/refresh_item. Throttler kept (decorator order cache->throttle_with_retries), fresh result written back, lookups per refresh capped by MB constants, so no catalogue walk. get_url_data/get_browse_data not bypassed (stated in the PR body). Not eligible for auto-approval: touches core controllers/music/controller.py.",
-   "blast_radius": "Only refresh_item's update_metadata call is wrapped (controllers/music/controller.py:2014); only production caller is the music/refresh_item command (controller.py:1900). Safe because the flag only affects MusicBrainzAPIClient.get_data (api_client.py:72), which stays throttled, and the ContextVar is reset in finally (api_client.py:36-39).",
+   "blast_radius": "Shared code changed: MusicController.refresh_item (controllers/music/controller.py:1901, API command music/refresh_item) now runs mass.metadata.update_metadata(force_refresh=True) inside refresh_musicbrainz() (controller.py:2014). Nothing is removed. The only behavior change is that MusicBrainzAPIClient.get_data calls made inside that block skip the 30-day cache read and overwrite the cached entry. Callers: refresh_item is reached only through the music/refresh_item API command (also listed in fastmcp_server/target_filters.py:109). refresh_musicbrainz has one caller (controller.py:2014). get_data is called only from providers/musicbrainz/provider.py (lines 295 to 782). The ContextVar defaults to False, so every other path (scheduled metadata updates, the hourly MusicBrainz link task, playback) behaves as before. update_metadata spawns no MusicBrainz work in child tasks: the only create_task on that path is the image-id persist (metadata/images.py:132), which makes no MusicBrainz calls. So the bypass cannot leak into background jobs. Load: this is one user action, every request still goes through throttle_with_retries (api_client.py:74), and artist identification is bounded (identify_artist does a few requests per attempt, enrichment.py:1075-1116), so no catalogue walk is added. Dev commits merged since the last review (55985c6, d4dd079, 8d3b034, c143521, 892d959, d4f339c) touch none of the PR's files and do not touch cache, metadata or MusicBrainz code, so they do not interact with this change.",
    "human_reviews": {
     "reviewers": [
      {
@@ -15631,20 +15647,23 @@
       "file": "music_assistant/providers/musicbrainz/api_client.py",
       "line": 43,
       "title": "Private decorator docstring explains internals",
-      "fix": "One-line docstring; move the safety reasoning into an inline comment above handle_refresh."
+      "explanation": "_refresh_when_asked has a multi-line docstring that explains how it works and why it is safe (handle_refresh, BYPASS_CACHE, no nested cached calls). Server CLAUDE.md asks docstrings to address the caller only, and private-method docstrings to be one line.",
+      "fix": "Use a one-line docstring, and move the safety reasoning into a short inline comment above the handle_refresh call."
      },
      {
       "severity": "minor",
       "file": "music_assistant/controllers/music/controller.py",
       "line": 192,
       "title": "Core music controller imports the MusicBrainz provider",
-      "fix": "Optionally enter refresh_musicbrainz() in MetadataController.update_metadata when force_refresh, where MusicBrainz is already imported (enrichment.py:55)."
+      "explanation": "The music controller now imports a provider module to wrap update_metadata. The metadata controller already depends on MusicBrainz (enrichment.py:55), and force_refresh there means the same thing, so the coupling could live in that controller instead.",
+      "fix": "Optionally enter refresh_musicbrainz() inside MetadataController.update_metadata when force_refresh is set, and leave the music controller unchanged."
      },
      {
       "severity": "minor",
       "file": "tests/controllers/music/test_refresh_item.py",
-      "line": 24,
+      "line": 21,
       "title": "Dead options in test helpers",
+      "explanation": "_album(provider) has a 'library' branch that no call uses (both calls pass 'filesystem_1'), and _file_track(**kwargs) is only called without arguments.",
       "fix": "Drop the unused provider branch in _album and **kwargs in _file_track."
      }
     ]
@@ -15652,24 +15671,52 @@
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "a7daf06a6a60c2f2102ba1382498ee1c0b93464d",
+    "head_sha": "d29ebd59b540cbeb0281ec22785944a17d641b9c",
     "findings": 1,
-    "note": "minor (private docstring) confirmed, same as ours"
+    "note": "minor (private docstring) confirmed, same as ours",
+    "items": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/musicbrainz/api_client.py",
+      "line": 44,
+      "explanation": "The private decorator's multiline docstring explains implementation details, contrary to the project's single-line private-docstring convention. Keep a one-line summary and move any necessary implementation rationale to a short inline comment."
+     }
+    ]
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "a7daf06a6a60c2f2102ba1382498ee1c0b93464d",
+    "head_sha": "d29ebd59b540cbeb0281ec22785944a17d641b9c",
     "findings": 2,
-    "note": "problem (core controller imports a provider) downgraded to minor: controllers already import providers by name (metadata/enrichment.py:55 MusicBrainz, config/players.py:94, webserver/auth.py:82), and the effect is fully scoped; kept as an optional suggestion. minor docstring confirmed (same as ours)"
+    "note": "problem (core controller imports a provider) kept as minor, as before: controllers already import providers (metadata/enrichment.py:55); minor docstring confirmed (same as ours)",
+    "items": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 192,
+      "explanation": "The core music controller imports `refresh_musicbrainz` from the MusicBrainz provider package and special-cases a single named provider in `refresh_item`. That ties the core controller to one provider's internals. A generic way to signal a refresh, for example through the cache or metadata controller, would let any provider that needs it take part.",
+      "principle": "Keep provider-specific quirks inside the provider and shared logic in its controller. Don't special-case core controllers, and coordinate through the controller API or a generic flag instead of referencing a provider by name.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/musicbrainz/api_client.py",
+      "line": 43,
+      "explanation": "The private decorator `_refresh_when_asked` has a multi-line docstring that explains internals: the BYPASS_CACHE handling, why it is safe, and how the stored entry is replaced. Private-method docstrings should be a single line that says what the function does for a caller.",
+      "principle": "Write caller-facing docstrings that say what the method does, not how it works, and keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+     }
+    ]
    },
    "posted_review": {
-    "head": "a7daf06a6a60c2f2102ba1382498ee1c0b93464d",
+    "head": "d29ebd59b540cbeb0281ec22785944a17d641b9c",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7833#pullrequestreview-5938719969",
-    "at": "2026-11-17T12:50:38Z",
-    "by": "triage"
-   }
+    "url": "https://github.com/music-assistant/server/pull/7833#pullrequestreview-5940672285",
+    "at": "2026-11-17T14:49:57Z",
+    "by": "triage",
+    "note": "dev merge only; PR diff unchanged"
+   },
+   "safe_because": "music_assistant/providers/musicbrainz/api_client.py:29 (_REFRESH_MB defaults to False, so only code inside refresh_musicbrainz() is affected); music_assistant/controllers/music/controller.py:2014 (the only entry into refresh_musicbrainz); music_assistant/controllers/cache/controller.py:411 (handle_refresh resets BYPASS_CACHE in finally)"
   },
   "frontend#3218": {
    "repo": "frontend",
@@ -15692,9 +15739,12 @@
    "head_sha": "1e889afa7653a419a9991d74d813a474e089f440",
    "base": "dev",
    "verdict": "draft (not reviewed)",
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "last_activity_seen": "2026-11-17T13:35:22Z",
-   "last_activity": "2026-11-17T13:35:22Z"
+   "last_activity": "2026-11-17T13:35:22Z",
+   "closed": true,
+   "merged": true,
+   "merged_by": "MarvinSchenkel"
   },
   "server#7837": {
    "repo": "server",
@@ -15705,9 +15755,12 @@
    "head_sha": "08a9ca7382dc01013655c7ee1e523fb521945f2c",
    "base": "dev",
    "verdict": "draft (not reviewed)",
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "last_activity_seen": "2026-11-17T13:35:25Z",
-   "last_activity": "2026-11-17T13:35:25Z"
+   "last_activity": "2026-11-17T13:35:25Z",
+   "closed": true,
+   "merged": true,
+   "merged_by": "MarvinSchenkel"
   },
   "server#7835": {
    "repo": "server",
@@ -15740,7 +15793,7 @@
    "last_run_reviewed": "2026-11-17T13:45:49Z",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "attention_since": "2026-11-17T13:45:49Z",
    "backport": false,
    "auto_approved_at": null,
@@ -15798,7 +15851,75 @@
     "event": "COMMENT",
     "by": "responder"
    },
-   "note": "maintainer approved, ready to merge; not auto-approval eligible (tests/providers/squeezelite, Sendspin bridge)"
+   "note": "maintainer approved, ready to merge; not auto-approval eligible (tests/providers/squeezelite, Sendspin bridge)",
+   "closed": true,
+   "merged": true,
+   "merged_by": "MarvinSchenkel"
+  },
+  "server#7839": {
+   "repo": "server",
+   "number": 7839,
+   "title": "Keep smart fades beatmatched through long blends",
+   "author": "MarvinSchenkel",
+   "draft": true,
+   "head_sha": "cbeef04e849cff70b8464829b6d29e57ced79016",
+   "last_activity": "2026-11-17T14:43:31Z",
+   "last_activity_seen": "2026-11-17T14:43:31Z",
+   "verdict": null,
+   "status": "draft, not reviewed",
+   "reviewed_head_sha": null
+  },
+  "server#7840": {
+   "repo": "server",
+   "number": 7840,
+   "title": "Keep the smart fades tempo ramp when a deck without a kick keeps its hi-hats",
+   "author": "MarvinSchenkel",
+   "draft": true,
+   "head_sha": "8560722e058f304391ed8ee352ee3db5d59e253f",
+   "last_activity": "2026-11-17T14:42:41Z",
+   "last_activity_seen": "2026-11-17T14:42:41Z",
+   "verdict": null,
+   "status": "draft, not reviewed",
+   "reviewed_head_sha": null
+  },
+  "server#7841": {
+   "repo": "server",
+   "number": 7841,
+   "title": "Keep a squeezelite speaker in its Sendspin group while its restarted stream plays",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "c9219d3fc2dca67bbfe9c1be919d07b1c661ea95",
+   "last_activity": "2026-11-17T14:42:34Z",
+   "last_activity_seen": "2026-11-17T14:42:34Z",
+   "verdict": null,
+   "status": "draft, not reviewed",
+   "reviewed_head_sha": null
+  },
+  "server#7842": {
+   "repo": "server",
+   "number": 7842,
+   "title": "Send a squeezelite speaker in a Sendspin group FLAC and no more bits than its music has",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "d22060fa07a2e2e89cf2d5cf3e1f5ed9ca5791e4",
+   "last_activity": "2026-11-17T14:42:39Z",
+   "last_activity_seen": "2026-11-17T14:42:39Z",
+   "verdict": null,
+   "status": "draft, not reviewed",
+   "reviewed_head_sha": null
+  },
+  "server#7843": {
+   "repo": "server",
+   "number": 7843,
+   "title": "Start a Sendspin group on the beat when the server is slow in the first moments",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "6d8ba3c92d0d96222adab7b7e8c8f708d58866e8",
+   "last_activity": "2026-11-17T14:42:44Z",
+   "last_activity_seen": "2026-11-17T14:42:44Z",
+   "verdict": null,
+   "status": "draft, not reviewed",
+   "reviewed_head_sha": null
   }
  }
 }
