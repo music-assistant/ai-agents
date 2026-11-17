@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "07c33ce5ae1b877c365c6beaaabb3e16e2d25c32",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 1190,
+      "explanation": "The format probe now takes its slot with the queue's `queue_id`, so `_grant` ends that queue's reservation. The probe then returns the slot without `reserve`, and `_serve_waiters` gives it straight to the other waiting queue or preview. When the next track's format is unknown, the probe therefore spends the reservation and the next track loses the stream anyway, which is the failure this PR is meant to fix.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that leaves the failing sequence in place.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 320,
+      "explanation": "`_StreamSlots.give_back` sets its own timer with `asyncio.get_running_loop().call_later` to end a reservation. The project's scheduler (`mass.call_later` with a `task_id`) already supports a keyed timer that can be replaced or cancelled, and the provider has `self.mass` available.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id` for debouncing) over hand-rolled timers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+      "line": 625,
+      "explanation": "`_held_stream_slots` is rewritten to read `provider.stream_slot_holders` instead of the queue items. This changes who counts as a slot holder: a source with no audio yet no longer counts, and a source whose track left the queue now does. Existing tests were edited to register buffers for it. The PR description does not mention this change, and it is separate from the reservation feature.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 255,
+      "explanation": "`asyncio.BoundedSemaphore` is replaced by a custom ~110-line slot scheduler with its own waiter queue, cancellation hand-off and per-queue timers. This is a large piece of concurrency code to maintain for a five-second hand-over between tracks.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR ticks 'Maintenance / chore', but it changes user-visible playback behaviour: a speaker now keeps its stream and other speakers wait longer. The label taken from that box decides where the change appears in the release notes, so this one would be listed in the wrong place.",
+      "principle": "MUST use the PR template as-is, with the change described accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
