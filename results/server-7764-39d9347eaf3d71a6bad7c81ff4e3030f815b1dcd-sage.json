@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "39d9347eaf3d71a6bad7c81ff4e3030f815b1dcd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 497,
+      "explanation": "Vocal removal is a heavy CPU and memory feature. The only guard is the user setting, and on slow systems it just logs a warning. The PR's own test shows it runs at 0.82x playback speed on a 4-core machine, which interrupts playback. Like audio analysis, it should be blocked when the hardware does not meet a minimum requirement.",
+      "principle": "Won't support letting users run resource-heavy optional features on underpowered hardware. They are gated behind minimum requirements because playback would be at risk.",
+      "citation_url": "https://github.com/music-assistant/support/issues/5633#issuecomment-4705682915"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1214,
+      "explanation": "`_load_stem_separator` catches every `Exception` and logs only a one-line warning without the traceback. A download failure, an import error or a real bug all end up as 'Vocal removal is unavailable', so the cause is lost.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1226,
+      "explanation": "`_sync_playing_track` goes through every player queue, reads `current_item.streamdetails.buffer` and its `pcm_transform`, and then calls seek to restart the track. The plugin is reading the internals of the queue and streams controllers and forcing a restart. The streams controller should decide when a buffer is out of date.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider. Let the queue controller own that state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 737,
+      "explanation": "`resolve_pcm_transform` is in a core controller and catches every `Exception` from any registered resolver, so a bug in a provider's resolver is hidden and the item plays untouched. Catching only the errors a resolver is expected to raise would keep real bugs visible.",
+      "principle": "MUST catch specific, expected exception types. No broad `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 499,
+      "explanation": "The model-load task is started with `create_task` but no reference is kept, and `unload` does not cancel it. If the plugin is unloaded while the model loads, the task can still finish and call `_sync_playing_track` on the unloaded plugin.",
+      "principle": "MUST manage background asyncio tasks: keep a reference, and track and cancel them on unload.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/audio_stems.py",
+      "line": 289,
+      "explanation": "Several private methods have multi-line docstrings with `:param:` lists: `_extract_stem`, `_segment_weights`, `_resolve_vocal_removal`, `_is_party_queue` and `_load_stem_separator`. The module docstring and the `StemAttenuation` docstring also describe internals rather than what a caller needs.",
+      "principle": "MUST write caller-facing docstrings and comment only complex blocks. Private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
