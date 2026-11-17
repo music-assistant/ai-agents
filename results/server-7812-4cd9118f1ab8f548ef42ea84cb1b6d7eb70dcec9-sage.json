@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4cd9118f1ab8f548ef42ea84cb1b6d7eb70dcec9",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/power.py",
+      "line": 643,
+      "explanation": "When `control` is None, the new branch raises `player_stopped_during_startup`. That happens when the user turns off or clears the player's power-control setting while it starts up. In that case the user sees \"Den was stopped while it was starting up\" even though nobody stopped it. The edited test in `test_power_control.py` now expects this wording instead of catching the wrong reason.",
+      "principle": "Never collapse different failures into one wrong signal. Each refusal should report its real cause (closest standard: never silently swallow errors or collapse them).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/translations/test_translations.py",
+      "line": 720,
+      "explanation": "The AST walker relies on hardcoded owner expressions and positional tables for `_refuse` and `_refused`. It is brittle: a new owner expression raises KeyError, and a new helper is silently skipped. It is also harder to maintain than the problem needs. A simpler check, or one through the existing translation-resolution tests, would be easier to keep up to date.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
