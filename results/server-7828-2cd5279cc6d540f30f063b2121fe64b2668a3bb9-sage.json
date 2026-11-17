@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2cd5279cc6d540f30f063b2121fe64b2668a3bb9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1578,
+      "explanation": "The new reconnect check fires on any GET with a Range for the same path that starts at or below the bytes already sent. It does not check that the earlier response has ended, because `_flow_bytes_sent` is updated live while that response is still streaming. Some players open the flow URL more than once, so a second Range request could restart the queue and cut off a stream that is still playing; only treat the request as a reconnect after the player's earlier flow response has disconnected.",
+      "principle": "Only raise realistic failure modes. Prior project discussions record that players open the flow stream more than once (probe connections, re-requests), so stream handling must tolerate this.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4105#issuecomment-4637884462"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 818,
+      "explanation": "The private `_restart_lost_stream` method has a multi-line docstring with a `:param:` list. Private-method docstrings should be one line.",
+      "principle": "Write caller-facing docstrings, and keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
