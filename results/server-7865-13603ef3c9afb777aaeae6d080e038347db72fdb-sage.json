@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "13603ef3c9afb777aaeae6d080e038347db72fdb",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3406,
+      "explanation": "`_show_play_action` is a private method, but its docstring runs to several lines, describes refcounting internals and lists its parameters. One summary line would be enough for a private method.",
+      "principle": "Write caller-facing docstrings that say what a method does, not how it works inside. Keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/helpers.py",
+      "line": 179,
+      "explanation": "Four places now repeat the same steps: check `_members_to_power_on` or `offline_by_power_control`, enter `_show_play_action`, then await the power-on. They are `play_media`, `transfer_queue`, `handle_play_action` and `handle_player_command`. One helper that powers on and shows the play action would remove the copies and keep their conditions from drifting apart.",
+      "principle": "Prefer reusing existing shared helpers and moving duplicated logic into one helper over writing the same thing again in each place.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
