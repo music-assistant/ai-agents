@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c9219d3fc2dca67bbfe9c1be919d07b1c661ea95",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+      "line": 1437,
+      "explanation": "`_rejoined` is set when the bridge is put back into its group and is only cleared by a later status report showing 10 s played. A new stream start, an explicit leave, or a regroup by the user never clears it. The old time-based guard expired after 30 s, but this flag can stay set for hours: if the speaker is put back, sits idle, and is later grouped again by the user, its next give-up skips the re-join and it stays out of the group.",
+      "principle": "State flags must be cleared on every path that starts over. A flag that is never cleared silently changes later behaviour (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/5626#discussion_r3774834123"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+      "line": 185,
+      "explanation": "The six-line comment on MIN_PLAYED_US walks through the timing of stream starts and leads. One or two lines saying what the threshold is for would be enough.",
+      "principle": "Only comment complex blocks, and keep comments short. Long comments that restate internals are noise.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
