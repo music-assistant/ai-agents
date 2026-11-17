@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "7ef565e518802c61e6dc0a7790c14dfe3e8252ce",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 637,
+      "explanation": "The delay uses the reader's cursor when recognition finishes, not the position of the sampled audio, although recognisers are explicitly instructed to run asynchronously. If recognition takes longer than the playback lead, the listener has already heard the sample, but its metadata is unnecessarily delayed by another full lead; reports need a sample position or capture timestamp."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 670,
+      "explanation": "All joined queues receive the same shown metadata after a deadline calculated solely from the buffer being analysed. Independently playing queues can have different playback delays, so another listener can see the next song before hearing it; metadata visibility must account for each queue's playback position."
+    }
+  ]
+}
