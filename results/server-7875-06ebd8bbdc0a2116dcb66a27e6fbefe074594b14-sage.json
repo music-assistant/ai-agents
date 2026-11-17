@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "06ebd8bbdc0a2116dcb66a27e6fbefe074594b14",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 1831,
+      "explanation": "Several new private helpers have multi-line docstrings with parameter lists that describe internals, not what a caller needs. Examples are `_fold_sendspin_outputs`, `_stored_provider` and `_sendspin_carrier` here, and `_settle_output` and `_settle_carrier` in `bridge_manager.py`. The ranking and folding rules belong in short comments, or in the README that already explains them.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings should be one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/bridge_manager.py",
+      "line": 64,
+      "explanation": "The Sendspin provider now holds a hardcoded list of other providers by domain (`BRIDGE_ORDER` = airplay, squeezelite, chromecast). `_get_connections` also reads their stored protocol records by matching the domain prefix of the provider instance id. A generic option would be a priority attribute that each bridge manager declares, like the new `experimental_note` class attribute.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    }
+  ]
+}
