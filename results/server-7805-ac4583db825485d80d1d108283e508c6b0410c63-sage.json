@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ac4583db825485d80d1d108283e508c6b0410c63",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2669,
+      "explanation": "`_requested_format` reads `player_role._client_format`, a private attribute of aiosendspin's `PlayerV1Role`. The group's next-session rate prediction now depends on a library internal that can change in any release. The `AttributeError` fallback and the class-wide warning flag only cover the case where the attribute disappears. Add a public accessor to aiosendspin instead.",
+      "principle": "Don't reach into a third-party library's private attributes, because the code breaks when that library changes. Prefer a public API and fix the problem at its source.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/sendspin/test_session_sample_rate.py",
+      "line": 17,
+      "explanation": "The tests import aiosendspin's private resampler internals (`_create_resampler_state`, `_processing_format_for_roles`, `_resample_pcm_standalone`, `_ResamplerKey`). `test_player_role_keeps_the_requested_format` also asserts on the library's private `_client_format`. Any internal refactor of the library will break these tests.",
+      "principle": "Don't depend on a library's private internals, because they break when the library changes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 1446,
+      "explanation": "Several new private methods have multi-line docstrings that describe internals or list parameters, for example `_flow_sample_rate_of_this_playback`, `_pick_session_sample_rate`, `_get_member_sample_rate`, `_default_format` and `_requested_format`. The text about calling from the playback task and teardown behavior is an implementation detail.",
+      "principle": "Private methods get a short single-line docstring that says what the method does for the caller. Implementation detail goes in inline comments, if it's needed at all.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7406#discussion_r4501818185"
+    }
+  ]
+}
