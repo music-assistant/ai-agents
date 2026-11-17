@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a0677a37f4f5af1ff26a706496900034f1f98381",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/throttle_retry.py",
+      "line": 448,
+      "explanation": "The rate-limit wait is carried by assigning an undeclared `backoff_time` attribute to a `RetriesExhausted` from the models package and hiding the type error with `# type: ignore[attr-defined]`. `is_rate_limit_error` then detects the rate limit by comparing translation keys. This works around the error type at the call site. The cleaner fix is in the owning code: give the model a real field, or raise a `RateLimited` that carries the wait.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/builtin/__init__.py",
+      "line": 1073,
+      "explanation": "The rate-limit report text (\"Rate limited on X, retry in N seconds\") is built inline here, repeating `PlaylistController._migration_rate_limit_issue`. Playlist import and migration share this path, so one helper (for example on `ProviderRateLimit`) would keep the two reports from drifting apart.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 120,
+      "explanation": "Several new comments are multi-line explanations of simple constants or single statements. Examples are the 3-line comment on `PROVIDER_UNUSABLE_ERRORS`, the 2-line comments on `MAX_CONSECUTIVE_PROVIDER_FAILURES` and on `give_up.backoff_time`, and the builtin-branch comment in `_resolve_migration_track`. One line would do for each.",
+      "principle": "MUST comment only complex blocks and keep comments concise",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
