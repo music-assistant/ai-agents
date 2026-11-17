@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1a22529beb690ab23049f5379b93147f59d5d1e2",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/bbc_sounds/browse.py",
+      "line": 463,
+      "explanation": "The bulk swap from `self.domain` to `self.instance_id` also changed `ProviderMapping.provider_domain`, so these mappings now hold an instance id such as `bbc_sounds--xyz` in the domain field, next to `provider_instance`. That breaks lookups by domain for live station items and doesn't match the adaptor's `_create_provider_mapping`. `provider_domain` should stay `self.domain`.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, and keep provider mappings correct: `provider_domain` holds the provider domain and `provider_instance` holds the instance id.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+      "line": 718,
+      "explanation": "Adding `_require_id` in `_programme_id` has nothing to do with enabling multiple instances. It is also redundant, because the guard just above already returns when `item.item_id` is falsy.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
