@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "467f859ea93c72a3d24fb345941f1da098ab38ea",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/useRadioSongFavorite.ts",
+      "line": 33,
+      "explanation": "The song entries are hidden unless `schema_version >= 116` (`CURRENTLY_PLAYING_TRACK_SCHEMA_VERSION`), which keeps an older-server fallback in the frontend. The frontend ships with the server, so the gate and its constant should go. If an older server would break outright, raise `MIN_SERVER_SCHEMA_VERSION` instead.",
+      "principle": "The frontend must not gate commands or fields on the API schema_version or add an older-server fallback. It ships in lockstep with the server.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6523"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/layouts/FavoriteMenuBtn.test.ts",
+      "line": 416,
+      "explanation": "The 'older server' test and the `serverInfo` schema_version mock only exist to cover the schema gate. They should be removed along with the gate.",
+      "principle": "The frontend must not gate commands or fields on the API schema_version or add an older-server fallback.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6523"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/useRadioSongFavorite.ts",
+      "line": 80,
+      "explanation": "`like`, `addToPlaylist` and `findSong` await `getCurrentlyPlayingTrack` and `addItemToFavorites` without handling a rejected call. A server or provider error during the lookup becomes an unhandled rejection from a menu click, and the user gets no feedback.",
+      "principle": "Surface API-call failures to the user via the shared vue-sonner toast (toast.error) instead of swallowing them.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+    }
+  ]
+}
