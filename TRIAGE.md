@@ -232,6 +232,8 @@ One combined report that is always up to date. Merge this run's results with the
 - A PR stays in the report until it is merged or closed. If an earlier run marked it 'almost ready' and nobody has acted, it's still there.
 - Auto-approved PRs show in the auto approved column for 7 days after `auto_approved_at`, then drop off.
 
+**One report, not a history.** The file holds one run summary, one matrix and one entry per PR, and nothing else. Never keep an earlier run's summary, matrix or entries below the current ones (no "Previous run" sections): git has every earlier version. Replacing those parts, and removing the entry of a merged or closed PR, is updating the report, not deleting or resetting it. GitHub shows Markdown files over 512 KB as plain text, so if the file passes 450 KB, say so in the run summary.
+
 **Run summary**, at the top, replaced each run:
 - the time of this run;
 - PRs that newly need maintainer attention, and every 🔴 SLA breach;
@@ -246,7 +248,14 @@ One combined report that is always up to date. Merge this run's results with the
 
 **Schema collisions.** Every run, compare `schema` across the open server PRs in `state.json`. Two PRs that set the same constant to the same number collide: whichever merges second loses its bump. Give both a "schema collision with #N" badge. This is for maintainers only; don't post it on the PRs.
 
-**Per PR**, below the matrix, a collapsible `<details>` section containing:
+**Per PR**, below the matrix under `### Per PR`, one collapsible `<details>` entry for each open PR you have reviewed, ordered by repo, then PR number. Edit the entries in place:
+- When you review a PR, replace its entry with the new one.
+- When a run changes only part of an entry (the human reviews, the verdict, a responder note) and the head is unchanged, update that part and keep the rest, so every entry is complete on its own.
+- Leave the entries of PRs with no activity this run as they are.
+- Remove the entry when the PR is merged or closed.
+- Under the summary line, say which run last changed the entry, like `_Entry written in the 12:45 UTC, Nov 17 run._`
+
+Each entry contains:
 - a summary of 5–6 lines at most;
 - **Human reviews:** who reviewed and their latest verdict (approved, changes requested, commented, and on which commit), every open point with a link to the comment and who it's waiting on, and a one-line count of addressed points;
 - when a backlog item is linked, the spec check: a link to the backlog issue, then a table of its requirements with met / partly met / not met / not applicable and the evidence, then anything the PR does beyond the spec;
