@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fa56fb4b8bf3ccd5e7e9318072c4d46efd1e7480",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 151,
+      "explanation": "The PR removes the `asyncio.timeout(Constants.ARTWORK_TIMEOUT)` guard, and the Spotify oEmbed call `ensure_segment_image` now runs inline with no timeout or error handling. A slow or failing response from that outside service can stall the now-playing update. It can also raise an unhandled exception into the metadata task and stop the segment metadata from being set.",
+      "principle": "A third-party artwork lookup must not let raw network errors or hangs escape into the bbc_sounds now-playing or background task path. Bound the call with a timeout and catch the specific errors it can raise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4636#discussion_r3536289875"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 156,
+      "explanation": "The fallback to `self.mass.metadata.update_radio_stream_artwork` is gone. Tracks that Spotify has no thumbnail for now get no artwork, even though the shared metadata helper used to fill them in. That is a regression next to the stated goal of only adding the Spotify lookup.",
+      "principle": "Reuse existing shared helpers rather than dropping or reimplementing them per provider. Check `helpers/` and the controllers before writing new code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 156,
+      "explanation": "The old code only assigned `_segment_to_metadata(segment)` when it was truthy. The new code assigns it unconditionally, so a `None` result overwrites the existing `stream_metadata`.",
+      "principle": "Prefer early guard clauses or returns. Keep the guard against an empty result before mutating state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2180#discussion_r2078576454"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": null,
+      "explanation": "Nothing under `tests/` was added or updated for the new once-per-segment image lookup or for re-caching updated segments, yet the checklist says tests were added.",
+      "principle": "Add or update tests under `tests/` for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 181,
+      "explanation": "The docstring \"To cache segments initially, but also after any segment is updated.\" describes when the method is called, not what it does for the caller.",
+      "principle": "Write docstrings for the caller, saying what the method does rather than how it is used internally.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 151,
+      "explanation": "The Spotify oEmbed lookup was removed once before over rate limiting, and it is now always on. Consider putting it behind a provider config entry so users can turn off the extra outside requests.",
+      "principle": "Prefer gating an expensive or optional provider feature behind a config entry, as was done for radio metadata lookup.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3110#issuecomment-4277049207"
+    }
+  ]
+}
