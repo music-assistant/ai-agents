@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-17T09:45:43Z",
+ "last_run_at": "2026-11-17T10:45:07Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -866,8 +866,8 @@
    "support_issues": [
     "https://github.com/music-assistant/support/issues/6739"
    ],
-   "last_activity": "2026-11-17T07:10:19Z",
-   "last_activity_seen": "2026-11-17T07:10:19Z",
+   "last_activity": "2026-11-17T09:59:27Z",
+   "last_activity_seen": "2026-11-17T09:59:27Z",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
    "attention_since": "2026-11-12T15:21:58Z",
@@ -889,7 +889,7 @@
     }
    },
    "summary": "Restores the artist page scroll position on history back (useHistoryScrollRestore). The timeout now just stops restoring (8a84d32, fixing stvncode's point); ebdd708 merges main, no effect on the scroll path. Screenshots/videos now in the body. CI green. Only open: stvncode to accept the timeout fix. One minor (no test for the skipped scroll-to-top when returning).",
-   "last_run_reviewed": "2026-11-17T07:45:00Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
    "reporter_note": "dentedbread on support#6739 asks whether the fix is global (2026-10-16T12:45Z); unanswered, marked needs maintainer attention per reporter-reply rule",
    "gpt": {
     "status": "ok",
@@ -918,6 +918,11 @@
       "login": "OzGav",
       "state": "COMMENTED (replied, pushed 8a84d32)",
       "commit": "9f55d7f"
+     },
+     {
+      "login": "OzGav",
+      "state": "APPROVED",
+      "commit": "ebdd708a"
      }
     ],
     "open_points": [
@@ -957,7 +962,12 @@
    "minors": [
     "tests/views/ArtistDetails.test.ts:119 no case with returning() true covering the skipped scroll-to-top"
    ],
-   "notes": "OzGav answered dentedbread on support#6739 at 15:23 (team reply, not a reporter reply)"
+   "notes": "OzGav answered dentedbread on support#6739 at 15:23 (team reply, not a reporter reply)",
+   "note": "maintainer approved (OzGav, current head 09:59Z); stvncode timeout point still open",
+   "badges": [
+    "maintainer approved",
+    "open maintainer point"
+   ]
   },
   "server#6912": {
    "repo": "server",
@@ -9663,11 +9673,11 @@
    "title": "Forget a Sendspin device's pairing when its player is removed",
    "author": "maximmaxim345",
    "draft": false,
-   "head_sha": "9108d478a749a73212dd8081ba883abb3ebd676a",
-   "reviewed_head_sha": "9108d478a749a73212dd8081ba883abb3ebd676a",
-   "last_activity": "2026-11-17T09:54:17Z",
-   "last_activity_seen": "2026-11-17T09:54:17Z",
-   "last_run_reviewed": "2026-11-17T09:45:43Z",
+   "head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
+   "reviewed_head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
+   "last_activity": "2026-11-17T10:45:07Z",
+   "last_activity_seen": "2026-11-17T10:45:07Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -9675,19 +9685,14 @@
    "findings": {
     "claude": [
      {
-      "severity": "problem",
-      "file": "music_assistant/controllers/players/lifecycle.py",
-      "line": 870,
-      "text": "(same as GPT's, confirmed) on_protocol_removed only reaches protocols with a stored record; session-only Sendspin protocols (displays/visualizers, source-only devices, web players: player.py:2329, 3261, 3392) get no record (protocol_linking.py:551-558, 597-598) and Sendspin has no on_remove, so removing a connected one keeps its pairing and it comes straight back paired."
-     },
-     {
       "severity": "minor",
       "file": "DEVELOPMENT.md",
       "line": 254,
-      "text": "Provider contract in DEVELOPMENT.md still only points to on_remove() for forgetting device state; mention on_protocol_removed for devices the provider holds no object for (carried over)."
+      "text": "The provider contract in DEVELOPMENT.md still says only that on_remove() reaches a protocol whose object the provider holds; it doesn't mention the new PlayerProvider.on_protocol_removed() for devices the provider holds no object for (controllers/players/README.md and the on_remove docstring were updated, DEVELOPMENT.md was not).",
+      "fix": "Append to the line 254 bullet: 'What the provider keeps about a device it holds no object for (one that has not connected since the server started, or one that only exists while connected) goes in PlayerProvider.on_protocol_removed(), which the server calls for every protocol of a removed player.'",
+      "already_raised_by": null
      }
-    ],
-    "copilot": []
+    ]
    },
    "claude_findings": [
     "[problem] music_assistant/providers/sendspin/provider.py:554 A removed client that reconnects with a changed hello still gets no player",
@@ -9696,58 +9701,58 @@
    "schema": {},
    "human_reviews": {
     "reviewers": [
-     {
-      "login": "maximmaxim345",
-      "state": "COMMENTED (author reply)",
-      "commit": "4a86b24"
-     }
+     "maximmaxim345 (author, replies only)",
+     "MarvinSchenkel (recheck request only, no review)"
     ],
     "open_points": [],
-    "addressed_count": 0
+    "addressed_count": 2,
+    "team_approval_of_head": null
    },
-   "blast_radius": "Shared code: _remove_player (lifecycle.py:870-875, 890-896) now collects provider ids from the protocol records it deletes and, after on_remove(), awaits PlayerProvider.on_protocol_removed per protocol in a try/except. Base hook is a no-op (player_provider.py:104), only Sendspin overrides it (grep over the merged tree), so other providers are unchanged. Callers: players/remove (lifecycle.py:206), remove_unavailable (:253) and remove_protocol (:195). remove_protocol deletes the removed protocol's record before calling _remove_player (lifecycle.py:174) and only reaches it when no record is left, so provider-initiated removals and provider uninstall (config/providers.py:531) never fire the hook. Safe because deleted_protocol_ids is read after the awaits (lifecycle.py:870), excluding protocols found again by another player. The dev merge changed only unrelated lines in lifecycle.py (_drop_power_state, removed device check) and sendspin provider.py (dropped on_client_connected call), with no interaction.",
+   "blast_radius": "Safe: PlayerProvider.on_protocol_removed is a no-op by default (music_assistant/models/player_provider.py:104) and Sendspin is the only override (music_assistant/providers/sendspin/provider.py:1056); the controller calls it after config deletion inside per-provider try/except (music_assistant/controllers/players/lifecycle.py:891-898), so no existing provider's removal behavior changes.",
    "gpt": {
     "status": "ok",
-    "head_sha": "9108d478a749a73212dd8081ba883abb3ebd676a",
-    "findings": 1,
-    "items": [
-     {
-      "severity": "critical",
-      "file": "music_assistant/controllers/players/lifecycle.py",
-      "line": 871,
-      "text": "Session-only Sendspin players (web players, visualizers, sources) have no protocol record, so removing them never clears pairing/guest approval; include removed in-memory protocols or have Sendspin's on_remove() do the cleanup.",
-      "verdict": "confirmed (as problem)",
-      "reason": "_mint_player/_store_protocol store no record for a session-only player without config (protocol_linking.py:551-558, 597-598) and SendspinBasePlayer has no on_remove, so the hook never runs for them; downgraded because it's an uncovered subset of the new fix, not a regression or broken behaviour."
-     }
-    ]
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "9108d478a749a73212dd8081ba883abb3ebd676a",
+    "model": "gpt-6.1-sol",
+    "head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
     "findings": 0,
     "items": []
    },
-   "size": "M (233+22=255)",
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "df271f66eae8c41859fd03eb02465202a0685fc7",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "minor",
+      "file": "tests/providers/sendspin/test_discover_players.py",
+      "line": 77,
+      "explanation": "The private test helper `_connect` has a multi-line docstring with a full `:param:` list. Under the project's docstring rules, private helpers get a one-line docstring.",
+      "principle": "Write caller-facing docstrings. Private-method docstrings should be one line, with no parameter list.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+     }
+    ]
+   },
+   "size": "M",
    "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T10:45:07Z",
    "behind": 8,
    "backport": false,
    "auto_approved_at": null,
    "hardware_test": {
     "value": "not confirmed",
     "url": "https://github.com/music-assistant/server/pull/7773",
-    "device": "sendspin-cpp-cli (software reference client)",
-    "author_said": "Tested with sendspin-cpp-cli against a local server, connected and offline across a restart; no physical device named.",
-    "bot_already_asked": false,
-    "bot_already_drafted": false
+    "device": "sendspin-cpp-cli (software client) against a local server",
+    "author_said": "PR body: 'Tested with sendspin-cpp-cli against a local server: removing its player while it was connected, and while it was offline across a server restart, both dropped the pairing, and it came back as a new player that needs pairing.' No physical Sendspin device named. Reported as-is; maintainers decide whether a real software client counts.",
+    "bot_already_asked": false
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7773#pullrequestreview-5936278251",
-    "head": "9108d478a749a73212dd8081ba883abb3ebd676a",
-    "event": "COMMENT"
+    "url": "https://github.com/music-assistant/server/pull/7773#pullrequestreview-5937003535",
+    "head": "df271f66eae8c41859fd03eb02465202a0685fc7",
+    "event": "COMMENT",
+    "by": "responder"
    },
-   "summary": "Adds PlayerProvider.on_protocol_removed, called by the players controller for each removed protocol record, and Sendspin uses it to drop a removed player's pairing and guest approval (also for offline devices); a reconnecting removed client gets a new player. New head 9108d47 is only a dev merge: the PR's own diff is byte-identical to 7cd9da5, and dev's overlapping changes (lifecycle power-state, sendspin on_client_connected removal) don't interact. GPT (new at this head) found that session-only Sendspin players (displays/visualizers, source-only devices, web players) have no protocol record and Sendspin has no on_remove, so their pairing is kept: confirmed, downgraded to PROBLEM. Sage clean. CI green. Hardware: tested with sendspin-cpp-cli reference client only; still a maintainer question.",
+   "summary": "Adds PlayerProvider.on_protocol_removed(protocol_id), called by _remove_player for every protocol record it deletes and (since df271f66) for session-only protocols the controller held and did not find again. Sendspin overrides it to drop the device's pairing (unpairing in-band when connected) and guest approval. Sendspin also tracks announced clients so a removed device that reconnects gets a new player, and skips ClientUpdatedEvent for a client without a protocol. The 09:54Z [PROBLEM] (session-only players) is fixed at lifecycle.py:885 with a test in test_attach_detach.py:630; Bot-MArley's 10:45Z review on df271f66 already confirmed this. No new critical/problem findings; one earlier minor (DEVELOPMENT.md) is still open.",
    "unproven": [
     "An update arriving while a client's add is in flight (after the hello is read, during guest-approval/HA awaits) no longer cancels the add, so the player registers with the older hello until the next update; sub-second window during first add (carried over).",
     "Unlike on_remove, the hook has no 'found again in the meantime' guard for the window between config deletion and the hook; unlikely since discovery runs afterwards (carried over).",
@@ -9767,7 +9772,12 @@
      "text": "The provider contract here still only points to `on_remove()` for forgetting device state. Could you add a sentence about `PlayerProvider.on_protocol_removed(protocol_id)`, which runs for every removed protocol after its config is deleted, for a device the provider may hold no object for (an offline device after a restart)?"
     }
    ],
-   "notes": "New head is a dev merge only; PR diff identical to 7cd9da5. Responder recheck (MarvinSchenkel request, 09:16Z) confirmed the earlier reconnect fix still holds. GPT finding at this head is new (GPT had 0 findings at 7cd9da5). message.md + comments.json prepared for a COMMENT review on 9108d47."
+   "notes": "New head is a dev merge only; PR diff identical to 7cd9da5. Responder recheck (MarvinSchenkel request, 09:16Z) confirmed the earlier reconnect fix still holds. GPT finding at this head is new (GPT had 0 findings at 7cd9da5). message.md + comments.json prepared for a COMMENT review on 9108d47.",
+   "post_failed": null,
+   "badges": [
+    "behind dev"
+   ],
+   "question": "hardware: does sendspin-cpp-cli (software client) count? bot did not ask (Team PR, carried question)"
   },
   "server#7772": {
    "repo": "server",
@@ -10731,9 +10741,9 @@
    "draft": false,
    "head_sha": "af226c03cb825dbdbfedecad9cfeb3054bfa28db",
    "reviewed_head_sha": "af226c03cb825dbdbfedecad9cfeb3054bfa28db",
-   "last_activity": "2026-11-17T07:03:18Z",
-   "last_activity_seen": "2026-11-17T07:03:18Z",
-   "last_run_reviewed": "2026-11-16T15:45:04Z",
+   "last_activity": "2026-11-17T10:30:52Z",
+   "last_activity_seen": "2026-11-17T10:30:52Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
    "size": "L",
    "verdict": "almost ready",
    "status": "waiting for author",
@@ -10758,9 +10768,9 @@
     "open_points": [
      {
       "who": "OzGav",
-      "link": "https://github.com/music-assistant/server/pull/7783#issuecomment-6941219282",
+      "link": "https://github.com/music-assistant/server/issues/7783",
       "waiting_on": "author",
-      "text": "questions the practical value (niche providers) and the extra rate-limited searches; asks for the setup where it matters"
+      "text": "OzGav (10:30Z) asks which streaming service the custom provider connects to before upstream changes; author (10:06Z) described a custom stateless search-only provider"
      }
     ],
     "addressed_count": 0,
@@ -10829,7 +10839,10 @@
     "event": "COMMENT",
     "url": "https://github.com/music-assistant/server/pull/7783#pullrequestreview-5921725447",
     "by": "responder"
-   }
+   },
+   "badges": [
+    "open maintainer point"
+   ]
   },
   "server#7792": {
    "repo": "server",
@@ -11385,15 +11398,95 @@
    "number": 353,
    "title": "Drop a soft linked user on servers older than schema 101",
    "author": "fmunkes",
-   "draft": true,
-   "head_sha": "fd6850692a82ac35088cf76dba25fe1277805472",
+   "draft": false,
+   "head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
    "base": "main",
-   "verdict": "draft (not reviewed)",
-   "status": "draft (not reviewed)",
-   "last_activity": "2026-11-16T20:23:46Z",
-   "last_activity_seen": "2026-11-16T20:23:46Z",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "last_activity": "2026-11-17T10:42:45Z",
+   "last_activity_seen": "2026-11-17T10:42:45Z",
    "auto_approved_at": null,
-   "support_issues": []
+   "support_issues": [],
+   "reviewed_head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
+   "size": "M (143+47=190)",
+   "summary": "Adds helpers.acting_user(): on servers older than the schema a command accepts `user` from (101 here), a soft LinkedUser (required=False) is dropped so the command runs as the connected account instead of raising InvalidServerVersion; usernames and required LinkedUsers are kept and still fail. Applied to ~40 music/queue methods; IMPERSONATION_SCHEMA_VERSION removed and replaced by literal 101 (each command names its own schema, prepares for client#354 where some commands accept user from a later schema). Tests added for the helper and the queue path. Clean, small and consistent with impersonation_arg's existing soft-degrade logic, but player_queues.transfer was missed.",
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": [
+     {
+      "severity": "problem",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 619,
+      "text": "transfer() accepts a user since schema 101 (require_schema=101 if user is not None else 25) but did not get the acting_user() call, so a soft LinkedUser still raises InvalidServerVersion on a server older than 101. That contradicts the PR's stated behavior for 'commands that accept user since schema 101' and HA passing the calling user to transfer_queue would still break on older servers.",
+      "fix": "Add `user = acting_user(self.client.server_info, user, since=101)` at the top of transfer() (before send_command at line 614), and ideally a test case for it.",
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 137,
+      "text": "Each converted method repeats the schema twice (acting_user(..., since=101) and require_schema=101 if user ...), across ~40 call sites; the two numbers can drift apart when one is changed (relevant for client#354, which changes some of them).",
+      "fix": "Optional: have one helper return both the (possibly dropped) user and its require_schema, or derive require_schema from the same `since` variable.",
+      "already_raised_by": null
+     }
+    ]
+   },
+   "blast_radius": "IMPERSONATION_SCHEMA_VERSION (public in constants.py since v1.8.0) is removed; GitHub code search finds no usage outside this repo (none in home-assistant org), and the only other impersonation_arg caller, metadata.get_track_lyrics (metadata.py:89), requires schema 101 unconditionally so it needs no acting_user.",
+   "schema": {},
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0,
+    "team_approval_of_head": null
+   },
+   "hardware_test": {
+    "value": "not needed",
+    "url": null,
+    "device": null,
+    "author_said": "Client API library change; no device code."
+   },
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
+   "post_failed": null,
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "critical",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 619,
+      "explanation": "transfer() never normalizes user with acting_user(), so a LinkedUser(required=False) still selects require_schema=101 and raises InvalidServerVersion on schemas 25–100. Apply the same soft-user fallback here so queue transfers run as the connected account on older supported servers."
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "problem",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 619,
+      "explanation": "`transfer` takes `user` from schema 101 like the other queue commands, but it is the only one that does not call `acting_user(...)`. A soft `LinkedUser` still makes it require schema 101 and raise `InvalidServerVersion` on an older server, which contradicts the PR's stated behaviour for queue commands. Add `user = acting_user(self.client.server_info, user, since=101)` before the `send_command` call.",
+      "principle": "Clients that are not bundled with the server, such as the Home Assistant integration, gate client-facing parameters on the server's schema_version. Every command that accepts the parameter from the same schema should apply the gate the same way.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+     }
+    ]
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/client/pull/353#pullrequestreview-5937082899",
+    "head": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
+    "event": "COMMENT",
+    "by": "triage",
+    "at": "2026-11-17T10:58Z"
+   },
+   "badges": [],
+   "attention_since": null
   },
   "server#7797": {
    "repo": "server",
@@ -11585,7 +11678,9 @@
    },
    "summary": "Per-input 'Allow analysis of the audio input' switch for Sendspin players and VBAN (default on); the live worker stops when the source stops allowing analysis. No schema/migration change. One [PROBLEM] (dashboard only, responder already posted on this head): live switch-off misses protocol-prefixed Sendspin saves on third-party devices. Hardware ask posted. Approve request not honoured.",
    "last_run_reviewed": "2026-11-16T23:44:49Z",
-   "note_0845": "08:45 recheck did not reproduce the protocol-prefixed switch-off problem; earlier finding kept (not re-verified)."
+   "note_0845": "08:45 recheck did not reproduce the protocol-prefixed switch-off problem; earlier finding kept (not re-verified).",
+   "spec_rechecked": "2026-11-17T10:45:07Z",
+   "spec_recheck_note": "backlog#477 updated 09:46Z with no new comments or timeline events; spec result unchanged"
   },
   "server#7799": {
    "repo": "server",
@@ -12196,9 +12291,9 @@
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
    "first_seen": "2026-11-16T23:44:49Z",
-   "head_sha": "7373e54d8870e5bf10d48bfbb59b42cac97d47f0",
-   "last_activity": "2026-11-17T09:43:37Z",
-   "last_activity_seen": "2026-11-17T09:43:37Z"
+   "head_sha": "ab8743bb3f45a350075112f712f0750f083dd901",
+   "last_activity": "2026-11-17T10:18:30Z",
+   "last_activity_seen": "2026-11-17T10:18:30Z"
   },
   "server#7807": {
    "repo": "server",
@@ -12801,92 +12896,123 @@
    "title": "Fix detecting providers for similar autoplay",
    "author": "G74v3Dw31137",
    "draft": false,
-   "head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+   "head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
    "base": "dev",
-   "last_activity": "2026-11-17T07:03:53Z",
-   "last_activity_seen": "2026-11-17T07:03:53Z",
-   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "last_activity": "2026-11-17T10:18:09Z",
+   "last_activity_seen": "2026-11-17T10:18:09Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
    "copilot_on_head": null,
    "waiting_for_copilot": false,
    "merge_conflict": false,
    "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0,
-     "claude_items": []
-    }
+    "claude": [
+     {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_config_entries.py",
+      "line": 243,
+      "text": "Test volume is large for a 2-line change: test_similar_autoplay_provider_availability expands to 40 cases (2x2x10) plus 8 more in the visibility test, and builds a real MusicController with Mock providers. It mostly re-tests get_providers_supporting_feature's filtering.",
+      "fix": "Optionally trim to a few representative cases (metadata provider available -> enabled, unavailable -> disabled, player provider -> disabled).",
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_config_entries.py",
+      "line": 72,
+      "text": "_mass() still sets mass.music.providers, which the config builder no longer reads.",
+      "fix": "Drop the mass.music.providers line from the helper.",
+      "already_raised_by": null
+     }
+    ]
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+    "head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
     "findings": 0,
     "items": []
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
-    "findings": 1,
+    "head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
+    "findings": 3,
     "items": [
      {
       "severity": "minor",
       "file": "pr.md",
       "line": null,
-      "explanation": "The description adds \"Changes\" and \"Testing\" sections and a long note on pre-commit and mypy that are not part of the PR template. It also ticks \"`pre-commit run --all-files` passes\" and then says that it does not pass. Keep to the template with a short summary in your own words, and tick only the checklist items that are true.",
-      "verdict": "confirmed",
-      "reason": "PR body adds extra sections and ticks the pre-commit box while saying it doesn't pass; minor, not posted",
-      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "explanation": "The description adds 'Changes' and 'Testing' sections and a long note about pre-commit and mypy that are not part of the PR template. It also says the PR preserves music-provider visibility checks, but `test_similar_autoplay_uses_server_provider_capabilities` asserts that a hidden provider still enables the option, so the description contradicts the code.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
       "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+     },
+     {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_config_entries.py",
+      "line": 241,
+      "explanation": "The new parametrized tests multiply out to about 48 cases and hand-build `mass._providers` for a one-line switch to `get_providers_supporting_feature`. A few targeted cases (a metadata or plugin provider enables the option, an unavailable provider does not) would cover the fix and be easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+     },
+     {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_config_entries.py",
+      "line": 72,
+      "explanation": "The builder no longer reads `mass.music.providers`, but the `_mass` helper still sets it, and `test_autoplay.py` still sets `fake.mass.music.providers`. These are now dead mock setup that could mislead readers about what the code depends on.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
      }
     ]
    },
-   "reviewed_head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+   "reviewed_head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
    "review_incomplete": false,
    "size": "M",
    "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
-   "backport": true,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T10:18:09Z",
+   "backport": false,
    "auto_approved_at": null,
    "behind": true,
    "schema": {},
    "support_issues": [],
-   "summary": "'Similar' autoplay option is now enabled when any available music, plugin or metadata provider supports similar tracks (matching tracks.py:2134-2155 playback path), and unavailable music providers no longer enable it. Existing tests only add a mock return value; new tests cover each provider type. No critical/problem findings. Bugfix, likely in stable too. OzGav (07:03) asks to simplify to get_providers_supporting_feature and to fix the similar-artists check too: open maintainer point.",
+   "summary": "Fixes the autoplay config so 'similar' and 'similar_artists' are enabled when any available music, metadata or plugin provider supports SIMILAR_TRACKS / SIMILAR_ARTISTS, matching the runtime fallbacks in tracks.py/artists.py.\nHead cc2bd821 replaces the any(...) loops over mass.music.providers with bool(mass.get_providers_supporting_feature(...)) for BOTH checks, exactly as OzGav proposed (config.py:383-386).\nTests: parametrized coverage over provider type/availability/feature for global and per-queue entries; the edited old test is only broadened (also asserts similar_artists disabled), no regression hidden. test_autoplay.py mock tweak is needed because MagicMock is truthy.\nNo critical/problem findings. OzGav's point looks addressed in code but still waits on OzGav to accept.",
    "posted_review": {
-    "head": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+    "url": "https://github.com/music-assistant/server/pull/7816#pullrequestreview-5937081726",
+    "head": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7816#pullrequestreview-5932502640",
     "by": "triage",
-    "at": "2026-11-17T03:50:30Z"
+    "at": "2026-11-17T10:58Z"
    },
    "notes": "Not auto-approved: first-time contributor and shared controller code. Follow-up idea (not a finding): 'similar artists' option (config.py:393) has no availability check.",
    "human_reviews": {
     "reviewers": [
-     {
-      "login": "OzGav",
-      "state": "COMMENTED"
-     }
+     "OzGav"
     ],
     "open_points": [
      {
       "who": "OzGav",
       "link": "https://github.com/music-assistant/server/pull/7816#issuecomment-6941230053",
-      "waiting_on": "author",
-      "text": "simplify both checks to get_providers_supporting_feature; the similar-artists check has the same problem and needs the same fix"
+      "waiting_on": "OzGav",
+      "text": "use get_providers_supporting_feature for both similar checks; done in cc2bd821, author replied 10:18Z"
      }
     ],
-    "addressed_count": 0
+    "addressed_count": 0,
+    "team_approval_of_head": null
    },
    "hardware_test": {
-    "state": "not needed",
-    "evidence": "Only player_queues config builder and tests change; no player provider or device-controlling code.",
-    "url": ""
+    "value": "not needed",
+    "url": null,
+    "device": null,
+    "author_said": "Config-only change in player_queues; no device communication."
    },
-   "blast_radius": "Changed: _autoplay_entries in music_assistant/controllers/player_queues/config.py:384-392 now also enables the 'similar' option when an available PLUGIN/METADATA provider declares SIMILAR_TRACKS (e.g. lastfm_recommendations, sonic_similarity, audiomuse_ai), and no longer enables it for an unavailable music provider. Callers: core_config_entries (config.py:135) and queue_config_entries (config.py:163), used by PlayerQueuesController.get_queue_config_entries (controller.py:~358) and the global queue config. Safe because ConfigValueOption.disabled is UI-only (music_assistant_models config_entries.py:93-95 'shown but not selectable'; only serialization reads it), so a stored 'similar' value is never rejected or reset when the option flips to disabled while a provider is temporarily unavailable. Plugin/metadata providers are not user-visibility filtered, which matches the resolution path (cross_type_candidates in tracks.py:2134 uses the same unfiltered helper), so the UI now reflects what playback actually does.",
+   "blast_radius": "Only _autoplay_entries changes (music_assistant/controllers/player_queues/config.py:383-386), called from core_config_entries (config.py:134) and queue_config_entries (config.py:162); it only sets the disabled flag of two options. Behaviour change: availability now ignores per-user music-source visibility (get_providers_supporting_feature, mass.py:849, includes every source), whereas mass.music.providers filtered by the current user. A non-admin whose only similar-capable source is private to someone else could see the option enabled while the runtime (tracks.py:2146 get_visible_provider) skips that source. Unproven edge case; the PR's own test asserts this intentionally and the PR body ('Preserve music-provider visibility') is now stale on this point.",
    "unproven": [],
-   "skipped_files": []
+   "skipped_files": [],
+   "post_failed": null,
+   "badges": [
+    "open maintainer point",
+    "behind dev"
+   ],
+   "backport_note": "bug also in stable but does not cherry-pick (no similar_artists there)"
   },
   "server#7818": {
    "repo": "server",
@@ -13226,7 +13352,7 @@
    "review_incomplete": false,
    "size": "M (90+90)",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-17T03:50:00Z",
    "backport": false,
    "auto_approved_at": null,
@@ -13266,7 +13392,8 @@
    "ci": "in progress on f190cccf (Build, Lint, tests 1-4 running)",
    "questions_for_maintainers": [],
    "minors": [],
-   "notes": "Head history: d341e96f (given), f190cccf (current at 09:54Z)."
+   "notes": "Head history: d341e96f (given), f190cccf (current at 09:54Z).",
+   "closed_note": "merged 2026-11-17"
   },
   "frontend#3207": {
    "repo": "frontend",
@@ -13304,7 +13431,7 @@
    "review_incomplete": false,
    "size": "L (94+174)",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-17T09:52:00Z",
    "backport": false,
    "auto_approved_at": null,
@@ -13346,7 +13473,8 @@
     "#3207 jsdom 30 to 31 is a major bump with breaking changes (canvas backend, CSS engine, parser timing). Tests are green; accept it? jsdom is only used by tests that need DOMPurify."
    ],
    "minors": [],
-   "notes": "Head moved from 15df22b4 to 938f9c24 to bb188d8f during this run; GPT/Sage (ok, no findings) exist only for 15df22b4 and 938f9c24."
+   "notes": "Head moved from 15df22b4 to 938f9c24 to bb188d8f during this run; GPT/Sage (ok, no findings) exist only for 15df22b4 and 938f9c24.",
+   "closed_note": "merged 2026-11-17"
   },
   "server#7817": {
    "repo": "server",
@@ -13474,42 +13602,41 @@
    "title": "Bump vue-tsc from 3.3.13 to 3.3.14",
    "author": "dependabot[bot]",
    "draft": false,
-   "head_sha": "95ee1cdb20872ae52f9264e49974d4dfc3198a4c",
+   "head_sha": "1989f120b81f5b44d0396fb48578e859d59d04ba",
    "base": "main",
-   "last_activity": "2026-11-17T09:54:06Z",
-   "last_activity_seen": "2026-11-17T09:54:06Z",
-   "last_run_reviewed": "2026-11-17T09:45:43Z",
+   "last_activity": "2026-11-17T10:09:13Z",
+   "last_activity_seen": "2026-11-17T10:09:13Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
    "copilot_on_head": null,
    "waiting_for_copilot": false,
    "merge_conflict": false,
    "findings": {
     "claude": [
      {
-      "severity": "critical",
+      "severity": "problem",
       "file": "src/views/settings/About.vue",
       "line": 160,
-      "text": "vue-tsc 3.3.14 fails the build (TS2339 x5 at lines 160/171/182/193/204). Already raised by Bot-MArley on 369a392a. Wait for a fixed vue-tsc release."
+      "text": "vue-tsc 3.3.14 type check fails (TS2339 x5); already raised"
      }
-    ],
-    "copilot": []
+    ]
    },
    "gpt": {
-    "status": "pending",
-    "head_sha": "95ee1cdb20872ae52f9264e49974d4dfc3198a4c",
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "1989f120b81f5b44d0396fb48578e859d59d04ba",
     "findings": 0,
-    "items": [],
-    "note": "dispatched 2026-11-17 ~10:00Z for the new Dependabot head; earlier heads were ok with no findings"
+    "items": []
    },
    "sage": {
-    "status": "pending",
-    "head_sha": "95ee1cdb20872ae52f9264e49974d4dfc3198a4c",
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "1989f120b81f5b44d0396fb48578e859d59d04ba",
     "findings": 0,
-    "items": [],
-    "note": "dispatched 2026-11-17 ~10:00Z for the new Dependabot head; earlier heads were ok with no findings"
+    "items": []
    },
-   "reviewed_head_sha": "95ee1cdb20872ae52f9264e49974d4dfc3198a4c",
+   "reviewed_head_sha": "1989f120b81f5b44d0396fb48578e859d59d04ba",
    "review_incomplete": false,
-   "size": "M (72+23)",
+   "size": "M",
    "verdict": "not ready yet",
    "status": "waiting for author",
    "attention_since": null,
@@ -13518,7 +13645,7 @@
    "behind": 1,
    "schema": {},
    "support_issues": [],
-   "summary": "Patch bump of vue-tsc (dev only). Lockfile changes are vue-tsc's own tree (volar 2.4.30, vscode-languageserver*), registry hashes. But the type check fails on 3.3.14: five TS2339 'Property value does not exist on type Store' errors in src/views/settings/About.vue lines 160-204 (store is a reactive object), main passes on 3.3.13, so it is an upstream regression. Build was red on the earlier heads (f03699c, 39336e44); the head moved again to 95ee1cdb and CI is pending, same source, expect the same failure.",
+   "summary": "Patch bump of vue-tsc 3.3.13->3.3.14 (dev only); lockfile is vue-tsc's own tree (volar 2.4.30, vscode-languageserver*) from registry.npmjs.org. Build still fails on the new head: five TS2339 errors in src/views/settings/About.vue:160-204. Already raised in the earlier review, not reposted.",
    "semver": "patch",
    "ci": "Build failed on 39336e44 (TS2339 x5); 95ee1cdb pending",
    "other_packages_changed": [
@@ -13541,12 +13668,7 @@
     "addressed_count": 0
    },
    "hardware_test": {
-    "value": "not needed",
-    "url": null,
-    "device": null,
-    "author_said": null,
-    "bot_already_asked": false,
-    "bot_already_drafted": false
+    "value": "not needed"
    },
    "blast_radius": null,
    "unproven": [],
@@ -13562,7 +13684,8 @@
     "#3209 vue-tsc 3.3.14 breaks the type check in About.vue; ignore this patch version (`@dependabot ignore this patch version`) or wait for the next vue-tsc release?"
    ],
    "minors": [],
-   "notes": "Verify with new head once CI finishes; heads: 6cf2a38a (given), f03699c8, 39336e44, 95ee1cdb (latest seen 09:54Z)."
+   "notes": "Verify with new head once CI finishes; heads: 6cf2a38a (given), f03699c8, 39336e44, 95ee1cdb (latest seen 09:54Z).",
+   "badges": []
   },
   "frontend#3210": {
    "repo": "frontend",
@@ -13570,50 +13693,35 @@
    "title": "Bump prettier from 3.9.10 to 3.10.1",
    "author": "dependabot[bot]",
    "draft": false,
-   "head_sha": "c917792662f82c215566c83e418537e56c1cc42b",
+   "head_sha": "2cf7de1fe49eba0cbe1754a29eafa7dc9225dbfb",
    "base": "main",
-   "last_activity": "2026-11-17T09:32:37Z",
-   "last_activity_seen": "2026-11-17T09:32:37Z",
-   "last_run_reviewed": "2026-11-17T09:45:43Z",
+   "last_activity": "2026-11-17T10:22:20Z",
+   "last_activity_seen": "2026-11-17T10:22:20Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
    "copilot_on_head": null,
    "waiting_for_copilot": false,
    "merge_conflict": true,
    "findings": {
-    "claude": [
-     {
-      "severity": "minor",
-      "file": "pnpm-lock.yaml",
-      "line": null,
-      "text": "Lockfile also refreshes @babel/*, postcss 8.5.33 and @rolldown/pluginutils 1.1.1 (in-range pnpm re-resolve, registry integrity hashes only). Same precedent as earlier runs."
-     }
-    ],
-    "copilot": []
+    "claude": []
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "c917792662f82c215566c83e418537e56c1cc42b",
-    "findings": 1,
-    "items": [
-     {
-      "severity": "problem",
-      "file": "pnpm-lock.yaml",
-      "line": 7261,
-      "text": "Unrelated Babel/PostCSS/rolldown pluginutils changes in a formatter bump",
-      "verdict": "rejected",
-      "reason": "in-range transitive refresh from the registry, no behavior risk; CI build and tests green"
-     }
-    ]
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "c917792662f82c215566c83e418537e56c1cc42b",
+    "model": "gpt-6.1-sol",
+    "head_sha": "2cf7de1fe49eba0cbe1754a29eafa7dc9225dbfb",
     "findings": 0,
     "items": []
    },
-   "reviewed_head_sha": "c917792662f82c215566c83e418537e56c1cc42b",
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "2cf7de1fe49eba0cbe1754a29eafa7dc9225dbfb",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "2cf7de1fe49eba0cbe1754a29eafa7dc9225dbfb",
    "review_incomplete": false,
-   "size": "S (50+12)",
-   "verdict": "almost ready",
+   "size": "S",
+   "verdict": "ready to merge",
    "status": "needs maintainer attention",
    "attention_since": "2026-11-17T09:49:00Z",
    "backport": false,
@@ -13621,7 +13729,7 @@
    "behind": 2,
    "schema": {},
    "support_issues": [],
-   "summary": "Minor bump of prettier (dev only) plus a human commit by pierosavi (c9177926) that reformats src/components/InfoHeader.vue, which fixes the Lint failure raised earlier on bdeda9fe. CI is green on this head. Merging onto main now conflicts in package.json (main bumped @lucide/vue, @vitejs/plugin-vue, sass, vite) so the branch needs a rebase; pnpm-lock.yaml auto-merges but should be regenerated.",
+   "summary": "Minor prettier bump 3.9.10->3.10.1 (dev only), rebased by pierosavi with an InfoHeader.vue reformat the new prettier needs. Lockfile changes only prettier (registry.npmjs.org). CI green, merges clean. Not auto-approved: the head commit is by a person, not the bot, so a maintainer approves/merges.",
    "semver": "minor",
    "ci": "green on c9177926 (lint, build, tests 1-4, security, CodeQL)",
    "other_packages_changed": [
@@ -13644,28 +13752,23 @@
     "addressed_count": 1
    },
    "hardware_test": {
-    "value": "not needed",
-    "url": null,
-    "device": null,
-    "author_said": null,
-    "bot_already_asked": false,
-    "bot_already_drafted": false
+    "value": "not needed"
    },
    "blast_radius": null,
    "unproven": [],
    "skipped_files": [],
    "posted_review": {
-    "head": "bdeda9fea8d95e2b1f987fbaaaacd91d5efd55ae",
+    "url": "https://github.com/music-assistant/frontend/pull/3210#pullrequestreview-5937082846",
+    "head": "2cf7de1fe49eba0cbe1754a29eafa7dc9225dbfb",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/3210#pullrequestreview-5933091575",
-    "by": "triage",
-    "at": "2026-11-17T04:52:45Z"
+    "by": "triage"
    },
    "questions_for_maintainers": [
     "#3210 conflicts with main in package.json. Because pierosavi pushed to the Dependabot branch, Dependabot will not rebase it. Rebase manually or close and let Dependabot recreate it (`@dependabot recreate`); the InfoHeader.vue reformat must be kept."
    ],
    "minors": [],
-   "notes": "Conflicting files from git merge-tree: package.json only (pnpm-lock.yaml auto-merged)."
+   "notes": "Conflicting files from git merge-tree: package.json only (pnpm-lock.yaml auto-merged).",
+   "badges": []
   },
   "frontend#3211": {
    "repo": "frontend",
@@ -13710,7 +13813,7 @@
    "review_incomplete": false,
    "size": "M (85+70)",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "attention_since": "2026-11-17T04:52:00Z",
    "backport": false,
    "auto_approved_at": null,
@@ -13760,7 +13863,8 @@
    },
    "questions_for_maintainers": [],
    "minors": [],
-   "notes": "Release notes' only breaking entry is in the experimental router API; the app does not use experimental_createRouter (grep of src empty on main). Re-check once CI green."
+   "notes": "Release notes' only breaking entry is in the experimental router API; the app does not use experimental_createRouter (grep of src empty on main). Re-check once CI green.",
+   "closed_note": "merged 2026-11-17"
   },
   "frontend#3212": {
    "repo": "frontend",
@@ -14621,7 +14725,7 @@
    "last_run_reviewed": "2026-11-17T09:45:43Z",
    "size": "S (23+23)",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "closed",
    "summary": "Patch bump of ruff (0.17.4 to 0.17.5, test extra only). pyproject.toml and uv.lock changed only for ruff; all sdist/wheel URLs are files.pythonhosted.org. Release notes list preview features, bug fixes and perf only, no breaking changes. CI all green; github-actions already approved.",
    "human_reviews": {
     "reviewers": [
@@ -14676,7 +14780,8 @@
     "url": "https://github.com/music-assistant/models/pull/477#pullrequestreview-5936297759",
     "head": "dae24ce116fa06d8821cff29bf74c34b01ecd739",
     "event": "APPROVE"
-   }
+   },
+   "closed_note": "merged 2026-11-17"
   },
   "server#7827": {
    "repo": "server",
@@ -14685,45 +14790,42 @@
    "title": "Allow impersonation on the sleep timer and bookmark commands",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "b6b7ab4c7f745cef01912d442444a45b63806a17",
-   "reviewed_head_sha": "b6b7ab4c7f745cef01912d442444a45b63806a17",
-   "last_activity": "2026-11-17T09:15:53Z",
-   "last_activity_seen": "2026-11-17T09:15:53Z",
-   "last_run_reviewed": "2026-11-17T09:45:43Z",
-   "size": "M (42 additions + 8 deletions = 50)",
+   "head_sha": "bf87343fb2a1322a50ceeaf8af227c07a5327a45",
+   "reviewed_head_sha": "bf87343fb2a1322a50ceeaf8af227c07a5327a45",
+   "last_activity": "2026-11-17T10:38:53Z",
+   "last_activity_seen": "2026-11-17T10:38:53Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
+   "size": "M",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "summary": "Adds allow_impersonation=True to players/sleep_timer/{get,set,clear} and music/{bookmarks,set_bookmark,remove_bookmark}, so API clients such as Home Assistant can run them as one of their users; bumps API_SCHEMA_VERSION 116 -> 117. The handlers already resolve the acting user via get_current_user() (bookmarks._user, players.check_player_access), so per-user bookmarks, visible-source filtering and player filters follow the impersonated user. Impersonation itself is gated by users.impersonate and the target must hold the command's scope (auth_middleware.py:270-272). The test registry helper now forwards the flag, and two parametrized tests assert it. The earlier [PROBLEM] (lost schema bump) is fixed: 117 on the merged tree, dev is 116. No new findings; GPT and Sage ok with no findings; CI green.",
+   "summary": "Adds allow_impersonation=True to players/sleep_timer/{get,set,clear} and music/{bookmarks,set_bookmark,remove_bookmark}, wires api_allow_impersonation through tests/common.py's registry helper, adds parametrized tests, and bumps API_SCHEMA_VERSION 116->117.\nNew commit bf87343f since b6b7ab4c is only a merge of dev (2211a9a); the PR's own diff (6 files, +42/-8) is byte-identical to b6b7ab4c's.\nMerged tree: API_SCHEMA_VERSION 117 vs origin/dev 116 (bump intact); all other *SCHEMA_VERSION constants unchanged. None of the handlers take a user/username argument, so registration won't raise (helpers/api.py:194).\nBoth merge-queue failures (runs 44063371563, 44064867626, base 2211a9a) are pytest (1/3) failures in unrelated tests: feiniu_music test_targeted_regressions and streams test_buffer_users TimeoutError. PR #7828 failed in the queue on the same base (streams test_fixed_content_length), so this points to flaky or broken dev tests, not this PR.\nNo findings. MarvinSchenkel approved the current head.",
    "human_reviews": {
     "reviewers": [
-     {
-      "login": "fmunkes",
-      "state": "COMMENTED (author reply 'Done.' on bot thread)",
-      "commit": "b6b7ab4c7f745cef01912d442444a45b63806a17"
-     }
+     "MarvinSchenkel (APPROVED bf87343f, 2026-11-17T10:16Z)",
+     "fmunkes (author, COMMENTED b6b7ab4c, reply 'Done.')"
     ],
     "open_points": [],
-    "addressed_count": 0
+    "addressed_count": 0,
+    "team_approval_of_head": "MarvinSchenkel"
    },
    "hardware_test": {
     "value": "not needed",
     "url": null,
     "device": null,
-    "author_said": "Only adds the impersonation flag on API commands; no device communication changes.",
-    "bot_already_asked": false,
-    "bot_already_drafted": false
+    "author_said": "n/a: API permission flags only, no device code"
    },
    "backport": false,
    "merge_conflict": false,
    "behind": 3,
    "review_incomplete": false,
    "skipped_files": [],
-   "blast_radius": "Shared code changed: music_assistant/controllers/music/bookmarks.py, music_assistant/controllers/players/sleep_timer.py, music_assistant/constants.py, tests/common.py. Only behavior added: the six commands now accept and pop an optional 'user'/'username' argument (websocket_client.py:358, webserver/controller.py:903). Safe because APICommandHandler.parse refuses impersonation on a handler with its own user/username parameter (helpers/api.py:194) and none of the six has one, and resolve_impersonated_user requires users.impersonate for another user and the command's required scope on the target (webserver/helpers/auth_middleware.py:259-305). Calls without 'user' behave as before. tests/common.py use_api_command_registry now forwards api_allow_impersonation, matching the real registration in mass.py:1505; its other users (test_static_member_release.py, grouping_player_controller) register no handler that takes a user arg.",
+   "blast_radius": "tests/common.py:364 now passes allow_impersonation=handler.api_allow_impersonation; safe because the api_command decorator always sets api_allow_impersonation (default False) on every decorated handler (music_assistant/helpers/api.py:234). Production dispatch already honours the flag (controllers/webserver/controller.py:903, websocket_client.py:358).",
    "unproven": [],
    "schema": {
     "API_SCHEMA_VERSION": 117,
-    "_base_API_SCHEMA_VERSION": 116,
-    "_note": "Bump kept on merged tree (117 > dev 116). DB_SCHEMA_VERSIONs unchanged (music 74, cache 9, auth 5, AA 1). MIN_SCHEMA_VERSION 28 unchanged."
+    "base": {
+     "API_SCHEMA_VERSION": 116
+    }
    },
    "ci": "All green on b6b7ab4: lint, test, pytest 1-3/3, CodeQL, codecov project+patch, provider-scope, Verify; auto-approve/merge workflows skipped.",
    "questions_for_maintainers": [
@@ -14732,22 +14834,19 @@
    "minors": [],
    "notes": "Earlier [PROBLEM] (lost API_SCHEMA_VERSION bump, review 5935003850 on 952ed76) is fixed and confirmed by the responder; not repeated. MarvinSchenkel's comments were @Bot-MArley commands, not review points. Not muted; no merge or approve requests recorded. Pre-existing, out of scope: music/bookmarks for a podcast episode by provider domain picks an available instance via mass.get_provider before the visibility filter (bookmarks.py:~100-108), so with several accounts of one service it can pick one the (impersonated) user cannot see and return an empty list instead of the user's own copy; this is unchanged behavior, not caused by this PR.",
    "findings": {
-    "claude": [],
-    "copilot": [
-     {
-      "note": "Copilot review on older head 952ed76: approval recommended, no issues. No Copilot review on b6b7ab4 (Copilot PR reviews are off in Settings)."
-     }
-    ]
+    "claude": []
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "b6b7ab4c7f745cef01912d442444a45b63806a17",
+    "model": "gpt-6.1-sol",
+    "head_sha": "bf87343fb2a1322a50ceeaf8af227c07a5327a45",
     "findings": 0,
     "items": []
    },
    "sage": {
     "status": "ok",
-    "head_sha": "b6b7ab4c7f745cef01912d442444a45b63806a17",
+    "model": "claude-opus-5.5",
+    "head_sha": "bf87343fb2a1322a50ceeaf8af227c07a5327a45",
     "findings": 0,
     "items": []
    },
@@ -14785,7 +14884,20 @@
     4
    ],
    "spec_checked_at": "2026-11-17T09:45:43Z",
-   "attention_since": "2026-11-17T09:15:53Z"
+   "attention_since": "2026-11-17T09:15:53Z",
+   "post_failed": null,
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7827#pullrequestreview-5937081612",
+    "head": "bf87343fb2a1322a50ceeaf8af227c07a5327a45",
+    "event": "COMMENT",
+    "by": "triage",
+    "at": "2026-11-17T10:58Z"
+   },
+   "badges": [
+    "maintainer approved",
+    "spec 1/1"
+   ],
+   "note": "maintainer approved, ready to merge (MarvinSchenkel on bf87343f); merge queue failed twice on base 2211a9a because dev itself is red since #7808; auto-merge enabled by author"
   },
   "server#7828": {
    "repo": "server",
@@ -14798,7 +14910,7 @@
    "reviewed_head_sha": "2cd5279cc6d540f30f063b2121fe64b2668a3bb9",
    "last_activity": "2026-11-17T09:52:58Z",
    "last_activity_seen": "2026-11-17T09:52:58Z",
-   "last_run_reviewed": "2026-11-17T09:45:43Z",
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
    "size": "L (676+4=680)",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
@@ -14912,7 +15024,8 @@
     "head": "2cd5279cc6d540f30f063b2121fe64b2668a3bb9",
     "event": "APPROVE",
     "by_request": "marcelveldt"
-   }
+   },
+   "note": "approved on request; marcelveldt queued it at 09:54Z, dropped from the queue at 10:04Z because dev is red since #7808 (test_fixed_content_length.py fails on dev push 2211a9a); needs re-queue once dev is green"
   },
   "server#7829": {
    "repo": "server",
@@ -14976,6 +15089,112 @@
     "items": []
    },
    "attention_since": "2026-11-17T09:45:43Z"
+  },
+  "frontend#3217": {
+   "repo": "frontend",
+   "number": 3217,
+   "title": "Lay out detail heroes by their own width, not the window's",
+   "author": "pierosavi",
+   "draft": false,
+   "head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
+   "last_activity_seen": "2026-11-17T10:09:07Z",
+   "last_activity": "2026-11-17T10:09:07Z",
+   "reviewed_head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
+   "size": "M (60+69=129)",
+   "summary": "Makes DetailHero's <header> the `detail-hero` inline-size container (moved from __body) and switches the cover heroes (Album, Audiobook, Collection, Playlist, Podcast, PodcastEpisode, Radio, Track) from viewport breakpoints (max-md:, @media 768px) to container queries (@max-3xl/detail-hero, @container detail-hero (width < 48rem)), so the layout stacks when the sidebar leaves the hero narrow. DetailHero gets a matching container rule that stacks body/aside. Covers drop the JS coverSize prop and fill their CSS-sized box. Button/provider collapse breakpoints move 1100px -> 1156px to account for the container now including the 2x28px body margins. Tailwind v4 default @max-3xl = 48rem matches the scoped rules; phone-only badge touch targets intentionally stay on @media. Clean, consistent, follows the Tailwind-first rule; before/after screenshots present.",
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": [
+     {
+      "severity": "minor",
+      "file": "src/components/album/AlbumHero.vue",
+      "line": 20,
+      "text": "Without a numeric `size`, MediaItemThumb requests its default 256px thumbnail (MediaItemThumb.vue getThumbSize). The album cover is 280px CSS, so it is now drawn from a 256px image (before: 280px). Small softness on the album hero, mostly invisible.",
+      "fix": "Optionally keep `:size=\"280\"`-style resolution hint for the album hero only, or accept it.",
+      "already_raised_by": null
+     }
+    ]
+   },
+   "blast_radius": "Moving `container: detail-hero` from .detail-hero__body to .detail-hero widens the measured box by the body margins (2x28px desktop); the only pre-existing queries on it, DetailHeroButton.vue:92 and DetailHeroProviders.vue:63, are bumped by exactly 56px (1100->1156), so desktop collapse points are unchanged. GenreHero/ArtistHero have no cover or container rules and are unaffected.",
+   "schema": {},
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0,
+    "team_approval_of_head": null
+   },
+   "hardware_test": {
+    "value": "not needed",
+    "url": null,
+    "device": null,
+    "author_said": "Frontend layout only; checklist says tested locally."
+   },
+   "last_run_reviewed": "2026-11-17T10:45:07Z",
+   "post_failed": null,
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
+    "findings": 0,
+    "items": []
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/frontend/pull/3217#pullrequestreview-5937082399",
+    "head": "9259a9e10446f39f7d684c0be1417018fc936ed8",
+    "event": "COMMENT",
+    "by": "triage",
+    "at": "2026-11-17T10:58Z"
+   },
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "badges": [
+    "behind main"
+   ],
+   "attention_since": "2026-11-17T10:45:07Z"
+  },
+  "server#7831": {
+   "repo": "server",
+   "number": 7831,
+   "title": "Log ISRCs that MusicBrainz lacks for an album",
+   "author": "OzGav",
+   "draft": true,
+   "head_sha": "27c210bfd5199a805e43e1945f2fb0b9ed0258ea",
+   "last_activity_seen": "2026-11-17T10:45:19Z",
+   "last_activity": "2026-11-17T10:45:19Z",
+   "verdict": "draft (not reviewed)",
+   "status": "draft (not reviewed)"
+  },
+  "server#7830": {
+   "repo": "server",
+   "number": 7830,
+   "title": "Use squeezelite before AirPlay and Chromecast for the Sendspin output of a speaker",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "4a291060c97def8ec20b6649e7633e2be270891d",
+   "last_activity_seen": "2026-11-17T10:31:24Z",
+   "last_activity": "2026-11-17T10:31:24Z",
+   "verdict": "draft (not reviewed)",
+   "status": "draft (not reviewed)"
+  },
+  "client#354": {
+   "repo": "client",
+   "number": 354,
+   "title": "Add bookmarks and run the sleep timer and bookmarks as a user",
+   "author": "fmunkes",
+   "draft": true,
+   "head_sha": "51103aaacb776856739b19cf832bad59f2281e68",
+   "last_activity_seen": "2026-11-17T10:40:57Z",
+   "last_activity": "2026-11-17T10:40:57Z",
+   "verdict": "draft (not reviewed)",
+   "status": "draft (not reviewed)"
   }
  }
 }
