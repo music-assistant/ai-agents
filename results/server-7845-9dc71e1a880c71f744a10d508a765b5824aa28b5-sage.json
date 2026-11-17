@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9dc71e1a880c71f744a10d508a765b5824aa28b5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1924,
+      "explanation": "The new ISRC fallback links a track when the titles differ, only an ISRC is shared, and the length is unknown. This happens because `_lengths_agree(...) is False` lets a `None` (unknown) length through, so neither a title nor a duration confirms the match. Prior project decisions require the durations to agree before a shared ISRC counts as a match, and treat a shared ISRC with no duration as insufficient evidence rather than a match.",
+      "principle": "Prior project decision: a shared ISRC on its own is not a match. The durations must also agree, and a shared ISRC with no duration on either side is insufficient evidence, not a match.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5771#discussion_r3800215248"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1232,
+      "explanation": "`_recordings_in_order` now returns `dict[str, MusicBrainzTrack]`, but its name and docstring still say it returns the release recording for each library track. That misleads callers about what they get back.",
+      "principle": "Write caller-facing docstrings that describe what the method does now.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
