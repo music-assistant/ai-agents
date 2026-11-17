@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "575096b4d4f6a5add061ac352a784fd940d25a0d",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/session.py",
+      "line": 278,
+      "explanation": "The 429 branch in `_request` now has its own exponential backoff (doublings capped at `MAX_BACKOFF`), on top of the cooldown and retry backoff that `ThrottlerManager` already handles. With the separate quota counter, the second `set_cooldown` call and the two logging paths, this request method is hard to follow. Consider moving the quota backoff into the throttler, or simply honouring Spotify's Retry-After value.",
+      "principle": "Prefer the simplest solution that works, and reuse existing shared helpers instead of building the same logic again.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
