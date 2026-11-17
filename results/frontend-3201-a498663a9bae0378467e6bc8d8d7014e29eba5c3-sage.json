@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a498663a9bae0378467e6bc8d8d7014e29eba5c3",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "src/composables/useRadioSongFavorite.ts",
+      "line": 68,
+      "explanation": "The background library lookup uses `.catch(() => null)`, which turns every failure into \"no favorite state\" without telling the user. That includes a connection loss or an unexpected server error. A toast on every song change would be noise, but a catch-all hides real faults. Catch only the expected failure, such as the track not being found or the command not existing, and let other errors propagate.",
+      "principle": "Surface API-call failures to the user through the shared vue-sonner toast instead of swallowing them; never silently collapse failures into a null or silent default. Only an expected response, such as a missing optional command, may be handled quietly.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+    }
+  ]
+}
