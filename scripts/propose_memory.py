@@ -25,12 +25,14 @@ import json
 import os
 import re
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 
 import build_memory as bm
 from poll_replies import ORG, REPOS, api, paged, team_list
 
+BOM = chr(0xFEFF)
 ENTRY_LIMIT = 4000  # bytes
 REASON_LIMIT = 300
 QUOTE_LIMIT = 1500
@@ -84,6 +86,21 @@ def comment_path(citation):
     return f"{repo}/pulls/{citation.number}/reviews/{citation.id}"
 
 
+def unseen(text):
+    """The first character a diff would not show, or None. Line ends and tabs are fine.
+
+    A code owner approves what they can see, so a proposal may hold nothing else: no control or
+    format characters (zero-width, direction marks, tag characters), nothing unassigned or private,
+    and no variation selectors.
+    """
+    for char in text:
+        code = ord(char)
+        hidden = unicodedata.category(char).startswith("C") or 0xFE00 <= code <= 0xFE0F or 0xE0100 <= code <= 0xE01EF
+        if hidden and char not in "\n\t":
+            return char
+    return None
+
+
 def decode_entry(entry_b64):
     """The proposed entry as LF-ended text without a byte-order mark, or None, and what is wrong with it."""
     try:
@@ -96,7 +113,11 @@ def decode_entry(entry_b64):
         text = raw.decode("utf-8")
     except UnicodeDecodeError:
         return None, ["entry is not UTF-8 text"]
-    return text.removeprefix("﻿").replace("\r\n", "\n").replace("\r", "\n"), []
+    text = text.removeprefix(BOM).replace("\r\n", "\n").replace("\r", "\n")
+    hidden = unseen(text)
+    if hidden is not None:
+        return None, [f"entry contains a character that cannot be seen (U+{ord(hidden):04X})"]
+    return text, []
 
 
 def proposal_fields(text):

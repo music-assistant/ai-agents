@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -118,6 +119,25 @@ class Entries(unittest.TestCase):
     def test_a_cited_note_is_allowed(self):
         note = RULE.replace("strength: prefer", "area: [src]\nstrength: note").replace("source: captured", "source: learned")
         self.assertEqual(pm.proposal_fields(note)[1], [])
+
+    def test_characters_nobody_can_see_are_refused(self):
+        # A code owner approves what the diff shows, so the entry may hold nothing the diff hides
+        for label, code in [
+            ("a zero-width space", 0x200B), ("a tag character", 0xE0041), ("NUL", 0x00), ("escape", 0x1B),
+            ("a right-to-left override", 0x202E), ("a byte-order mark inside the text", 0xFEFF),
+            ("a variation selector", 0xFE0F), ("a supplementary variation selector", 0xE0100),
+            ("a private-use character", 0xE000),
+        ]:
+            with self.subTest(label):
+                text = RULE.replace("An example rule.", "An exam" + chr(code) + "ple rule.")
+                self.assertEqual(
+                    pm.decode_entry(b64(text)),
+                    (None, [f"entry contains a character that cannot be seen (U+{code:04X})"]),
+                )
+
+    def test_tabs_and_other_alphabets_are_kept(self):
+        text = RULE.replace("An example rule.", "Ein Beispiel:" + chr(9) + "für 日本語.")
+        self.assertEqual(pm.decode_entry(b64(text)), (text, []))
 
 
 class CitedComments(unittest.TestCase):
@@ -266,6 +286,16 @@ class Command(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertEqual(printed, "::error::5 proposals are already open\n")
         self.assertFalse(out.exists())
+
+
+class Workflow(unittest.TestCase):
+    def test_the_commit_prints_nothing(self):
+        # git prints a commit's subject, and the subject is the bot's text. The runner acts on
+        # "##[...]" anywhere in a log line, so that text must never reach the log.
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "propose-memory.yml"
+        commits = [line for line in workflow.read_text(encoding="utf-8").splitlines() if re.search(r"\bgit\b.*\bcommit\b", line)]
+        self.assertEqual(len(commits), 1)
+        self.assertIn(" commit --quiet ", commits[0])
 
 
 if __name__ == "__main__":
