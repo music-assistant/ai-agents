@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8d2e1c70e64dfe5617019f65e83c10f7a5eb3f5c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/api_client.py",
+      "line": 8,
+      "explanation": "The new provider subclasses `ListenBrainzClient` from the musicbrainz provider and changes that provider's internals so it can reuse them. This ties two providers together, so a change to musicbrainz can break listenbrainz. Shared ListenBrainz HTTP and throttling code should live in a helper module, not be imported from another provider.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; extract shared logic to a helper module.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/musicbrainz/listenbrainz.py",
+      "line": 132,
+      "explanation": "This PR also refactors the musicbrainz provider's `_get_top_recordings`. It moves the 401 handling and the throttle decorator, which changes how a 401 passes through `throttle_with_retries`. That change to an existing provider belongs in its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 127,
+      "explanation": "Every call to `get_playlist_tracks` awaits `store_listed_external_item` once per track, so each time a playlist is listed it makes one DB write per entry. These writes should be batched, or done once when the playlist is refreshed, not on every listing.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 48,
+      "explanation": "The manager adds its own cache layer: an in-memory `_playlists` snapshot, a serialized copy in `mass.cache` with a 30-day expiry, and its own `modified_at` invalidation. A simpler approach is to put `get_createdfor_playlists` and `get_playlist` behind `@use_cache` with a TTL.",
+      "principle": "MUST route external-API lookups through MA's cache (`mass.cache` / `@use_cache`) with a per-method TTL; providers must never hand-roll their own cache layer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/models.py",
+      "line": 110,
+      "explanation": "Malformed response data raises the built-in `ValueError` or `TypeError`, here and in `playlists.py` (\"no track listing\"). A single bad track or artist credit then aborts the whole refresh, so no playlists are published or cached. These should be MA typed errors, or the bad entry should be skipped.",
+      "principle": "MUST raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz/models.py",
+      "line": 1,
+      "explanation": "`models.py` hand-writes strict validation helpers and a separate model layer just to read a few JSPF fields. That is more machinery than the task needs; plain parsing of the raw dicts in `parsers.py` would be simpler and easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz/api_client.py",
+      "line": 49,
+      "explanation": "`get_createdfor_playlists` uses a broad `except Exception`, only to log the error and re-raise it. This adds noise and duplicates the log entry; the try block can be removed.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": null,
+      "explanation": "The PR description says lookups are cached in memory and persisted, then resolved through MusicBrainz provider URLs and per-provider 'artist - track' searches. The code does none of this: it only lists external MBID tracks and leaves resolution to the core. The description needs to match what the code actually does.",
+      "principle": "MUST keep the PR description short, specific, and in your own words — a few sentences on what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/listenbrainz/playlists.py",
+      "line": 91,
+      "explanation": "The `refresh` docstring describes internals (re-fetching on `last_modified_at`, core track resolution) rather than what a caller needs to know.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
