@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8ee2307db5771e6d2287f6e9697471ce1ffac490",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2634,
+      "explanation": "`_requested_format` reads aiosendspin's private `PlayerV1Role._client_format`. The group's sample-rate prediction depends on this attribute, so a library update can break it, and then it would only fall back with a one-time warning. The project maintains aiosendspin, so the requested format should be exposed through a public accessor there.",
+      "principle": "Do not reach into a library's private attributes, which break when that library changes. Fix the problem at its root in the owning location, which here means adding a public API to the library.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/sendspin/test_session_sample_rate.py",
+      "line": 17,
+      "explanation": "The tests import aiosendspin internals (`_create_resampler_state`, `_resample_pcm_standalone`, `_ResamplerKey`, `_processing_format_for_roles`) and assert on `role._client_format`. That tests library and ffmpeg behaviour through an FFT tone check rather than this PR's rate selection. It makes the suite brittle and harder to maintain.",
+      "principle": "Prefer the simplest solution that works and keep code, tests included, simple and maintainable. Don't depend on a library's private attributes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 1451,
+      "explanation": "The multi-line docstring on the private `_flow_restart_of_this_playback` describes internals: the task identity check and the teardown behaviour. A short line saying what the method returns would be enough.",
+      "principle": "Docstrings should tell the caller what the method does, not explain its internals. Private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
