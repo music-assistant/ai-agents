@@ -16,5 +16,22 @@
    "Spec check against backlog#463 not done (backlog unreadable)"
   ],
   "time": "2026-11-17T20:24:33Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "06ebd8bbdc0a2116dcb66a27e6fbefe074594b14",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7875#pullrequestreview-5946780457"
+  ],
+  "summary": "On-request review of head 06ebd8b (XL, merged cleanly onto dev, no schema changes; GPT and Sage both ok). No new critical or problem findings. The migration is sound (idempotent, never raises, keeps carrier, on/off state and per-connection delays). The earlier bot point on the legacy pending opt-out test is now covered by the migration tests. Verdict: not ready yet, because the open Copilot conversations still hold: the full-form save when switching the AirPlay carrier off (critical, confirmed; GPT raised the unlink/remerge one too), unlink/re-merge MAC-variant duplicate output (critical, confirmed), Cast opt-in lost when enabled while Cast is away (problem, narrow path), and stale output_protocols after a carrier change of a disabled output (problem). Minor, dashboard only: multi-line private docstrings with param lists in migrations.py and bridge_manager.py; BRIDGE_ORDER names other providers by domain (Sage, project prefers isolated providers); 720-line test harness re-implements controller/provider paths (real ride_on -> hand_static_delay_over not reached end-to-end); fixed-tick settle(); a test relies on module-global _REPORTED_OUTPUTS; test_bridge_output_config unsubscribe assert can't tell listeners apart. For maintainers: squeezelite that is away now keeps the output instead of handing back to Cast (deliberate, per README); a Cast output switched off before the upgrade is migrated as a default and could turn on later under AirPlay/squeezelite. Spec backlog#463: PR is a part; its requirements are about the squeezelite bridge sync, not in scope here; per-speaker sync delay (What stays) is kept. Hardware test is needed for this area and was not asked (responder doesn't ask). PR is draft (critical gate).",
+  "still_open": [
+   "Full-form save switching AirPlay carrier off rejected by dependency check (players.py:1766-1792)",
+   "Unlink squeezelite from AirPlay speaker creates second output under the other MAC form; re-merge refused (bridge_manager.py:479-502, merging.py:434)",
+   "Cast opt-in not recorded when output switched on while Cast away, lost on later handover (bridge_manager.py:795-807)",
+   "Carrier change of a disabled output leaves cached output_protocols stale (bridge_manager.py:808-811)",
+   "Maintainer call: squeezelite away keeps the output rather than handing to Cast"
+  ],
+  "time": "2026-11-17T21:18:49Z"
  }
 ]
