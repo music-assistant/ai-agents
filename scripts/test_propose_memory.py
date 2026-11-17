@@ -1,4 +1,6 @@
 import base64
+import contextlib
+import io
 import json
 import os
 import tempfile
@@ -236,14 +238,19 @@ class Decide(unittest.TestCase):
 
 class Command(unittest.TestCase):
     def run_check(self, entry, fake):
+        """The exit code, the output folder and what was printed. Printing is captured: an ::error:: line
+        in the test output would show up as an annotation on every memory PR."""
         out = Path(tempfile.mkdtemp()) / "proposal"
         env = {"ENTRY_B64": entry, "REASON": "Said twice this month."}
-        with mock.patch.dict(os.environ, env):
-            return pm.main(["check", "--out", str(out)], github=fake), out
+        printed = io.StringIO()
+        with mock.patch.dict(os.environ, env), contextlib.redirect_stdout(printed):
+            code = pm.main(["check", "--out", str(out)], github=fake)
+        return code, out, printed.getvalue()
 
     def test_writes_the_three_files(self):
-        code, out = self.run_check(b64(RULE), Fake())
+        code, out, printed = self.run_check(b64(RULE), Fake())
         self.assertEqual(code, 0)
+        self.assertEqual(printed, "")
         self.assertEqual((out / "entry.md").read_bytes(), RULE.encode("utf-8"))
         self.assertEqual(json.loads((out / "proposal.json").read_text(encoding="utf-8")), {
             "name": "example-rule-from-a-review-comment",
@@ -255,8 +262,9 @@ class Command(unittest.TestCase):
         self.assertNotIn(b"\r", body)
 
     def test_a_refusal_writes_nothing(self):
-        code, out = self.run_check(b64(RULE), Fake(open_proposals=5))
+        code, out, printed = self.run_check(b64(RULE), Fake(open_proposals=5))
         self.assertEqual(code, 1)
+        self.assertEqual(printed, "::error::5 proposals are already open\n")
         self.assertFalse(out.exists())
 
 
