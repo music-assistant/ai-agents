@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "29dff1644816e1d1daf2a8c09544816c2b9ed7ed",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/PlayerOSD/PlayerControlBtn/FavoriteMenuBtn.vue",
+      "line": 16,
+      "explanation": "The song's entries in the `before` slot always show, even though FavoriteMenu only shows the station's matching entries when `offersFavorite`/`offersPlaylist` allow them. A role without permission to change the library still sees “Add song to favorites” and “Add song to playlist...”. If the station has no entries, the menu also ends with an empty separator.",
+      "principle": "New UI must follow the same interaction patterns as the existing equivalent views and guard each action against missing state. The song's entries should use the same checks as the station's entries.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/useRadioSongFavorite.ts",
+      "line": 67,
+      "explanation": "`.catch(() => null)` hides every failure of the library lookup, including real bugs and contract errors, and turns them into “not a favorite”. Only the expected failure should be handled quietly, such as an invalid-command response from an older server.",
+      "principle": "Never silently swallow errors or collapse them into a silent default. Catch specific, expected failures only.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+  ]
+}
