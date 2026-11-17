@@ -1,0 +1,98 @@
+# Open a "Memory:" PR for an entry the triage routine proposes.
+# Bot-MArley cannot write under memory/ (the "Protect shared memory" ruleset), so it dispatches this
+# workflow, which checks the proposal in code, whatever the routine was told, and pushes the one file
+# with a deploy key. The PR cannot merge until a code owner approves it (.github/CODEOWNERS and the
+# "Require approval for memory changes" ruleset on main).
+
+name: Propose memory
+
+on:
+  workflow_dispatch:
+    inputs:
+      entry:
+        description: "Base64 of the entry file (format: memory/skill/SKILL.md, Entry format)"
+        required: true
+        type: string
+      reason:
+        description: "One line: why this is worth keeping"
+        required: true
+        type: string
+
+permissions: {}
+
+# One at a time. GitHub keeps one waiting run per group, so the routine sends one and waits for it.
+concurrency:
+  group: propose-memory
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    name: Propose
+    runs-on: ubuntu-latest
+    if: github.actor == 'Bot-MArley' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Check out main
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Check the proposal
+        env:
+          ENTRY_B64: ${{ inputs.entry }}
+          REASON: ${{ inputs.reason }}
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+        run: python3 scripts/propose_memory.py check --out "$RUNNER_TEMP/proposal"
+
+      - name: Check it as a memory entry
+        run: |
+          set -euo pipefail
+          name=$(jq -r .name "$RUNNER_TEMP/proposal/proposal.json")
+          cp "$RUNNER_TEMP/proposal/entry.md" "memory/$name.md"
+          python3 scripts/build_memory.py check
+
+      # The key is on the runner only from here on
+      - name: Check out main again, with the deploy key
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          ref: main
+          path: push
+          ssh-key: ${{ secrets.MEMORY_PROPOSAL_KEY }}
+
+      - name: Push the branch
+        id: push
+        working-directory: push
+        run: |
+          set -euo pipefail
+          name=$(jq -r .name "$RUNNER_TEMP/proposal/proposal.json")
+          branch=$(jq -r .branch "$RUNNER_TEMP/proposal/proposal.json")
+          title=$(jq -r .title "$RUNNER_TEMP/proposal/proposal.json")
+          cp "$RUNNER_TEMP/proposal/entry.md" "memory/$name.md"
+          git add "memory/$name.md"
+          git -c user.name="Bot-MArley" -c user.email="344840164+Bot-MArley@users.noreply.github.com" commit -m "$title"
+          git push origin "HEAD:refs/heads/$branch"
+
+      - name: Open the PR
+        id: open
+        env:
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          jq -n --arg title "$(jq -r .title "$RUNNER_TEMP/proposal/proposal.json")" \
+                --arg head "$(jq -r .branch "$RUNNER_TEMP/proposal/proposal.json")" \
+                --rawfile body "$RUNNER_TEMP/proposal/pr-body.md" \
+                '{title: $title, head: $head, base: "main", body: $body}' > "$RUNNER_TEMP/pr.json"
+          number=$(gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" --input "$RUNNER_TEMP/pr.json" --jq .number)
+          echo "Opened #$number"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$number/labels" -f 'labels[]=memory-proposal' > /dev/null \
+            || echo "::warning::could not label #$number"
+
+      # Without a PR the branch would block this comment for good, so take it away again
+      - name: Remove the branch if the PR could not be opened
+        if: failure() && steps.push.outcome == 'success' && steps.open.outcome == 'failure'
+        working-directory: push
+        run: git push origin --delete "$(jq -r .branch "$RUNNER_TEMP/proposal/proposal.json")"
