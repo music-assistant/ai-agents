@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7d1a9a58cece19202e1763082c45ea7a0d907065",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1252,
+      "explanation": "`_sync_playing_track` loops over every player queue and reads `current_item`, `streamdetails.buffer`, playback state and elapsed time. It then calls `player_queues.seek` to restart the track. So the plugin reads queue and buffer state directly, and a forced seek stands in for proper handling by the streams/queue controller.",
+      "principle": "Providers MUST NOT read or change queue/player state directly. They report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1219,
+      "explanation": "`_load_stem_separator` catches every `Exception` while checking the system, configuring the runtime and loading or downloading the model, and logs only a warning. Real bugs get hidden the same way as an expected failure, such as an unsupported system or a failed download.",
+      "principle": "Catch specific, expected exception types. Broad or bare `except` hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 738,
+      "explanation": "`resolve_pcm_transform` in the core streams controller catches every `Exception` from a provider's resolver and carries on. Mistakes in the resolver are swallowed instead of surfacing as errors.",
+      "principle": "Never silently swallow errors. Let them propagate, or catch only specific expected errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/audio_stems.py",
+      "line": 185,
+      "explanation": "`attenuate_stem` catches every `Exception` from the separator, both mid-track and at the tail, and quietly falls back to the original audio. Programming errors in the blending code would be hidden the same way as model failures.",
+      "principle": "Catch specific, expected exception types. Broad or bare `except` hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 1213,
+      "explanation": "Live vocal separation is only checked for whether ML inference can run at all, not for speed. The PR itself reports 0.82x playback speed on 4 cores and only logs a warning below 1x. On weaker hardware, playback of party tracks will stall.",
+      "principle": "Resource-heavy optional features must be gated behind minimum requirements, so they cannot run on hardware where playback would be at risk.",
+      "citation_url": "https://github.com/music-assistant/support/issues/5673#issuecomment-4749531877"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 500,
+      "explanation": "The model-loading task (here) and the `_sync_playing_track` task started in `unload` both use a bare `mass.create_task` with no stored reference. Neither is cancelled when the plugin unloads, so a load that finishes after unload still restarts tracks on the old instance.",
+      "principle": "Background asyncio tasks MUST be managed: keep a reference, track and cancel them on unload, and make their failures visible.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/audio_stems.py",
+      "line": 52,
+      "explanation": "Parts of the design are generic but have only one real use: a `StemSeparator` Protocol with a single implementation, a configurable `stem` parameter (only vocals is ever used), and frozen-dataclass equality to decide when a buffer gets replaced. This makes a karaoke feature more complex than it needs to be.",
+      "principle": "Prefer not adding abstractions for logic with only one real consumer, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": null,
+      "explanation": "Several private methods have multi-line docstrings with `:param` lists: `_load_stem_separator`, `_resolve_vocal_removal`, `_is_party_queue`, and in `audio_stems.py` `_extract_stem` and `_segment_weights`.",
+      "principle": "Write caller-facing docstrings. Private-method docstrings should be one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 279,
+      "explanation": "Besides the on/off toggle, a separate 0-100% \"Vocal Volume\" setting is added, and changing it restarts the playing track. A fixed sane default would avoid one more user-facing option.",
+      "principle": "Prefer sane defaults over user-facing config options, and question whether each one is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds an \"Open questions for review\" section and detailed benchmark text that the PR template does not have.",
+      "principle": "Keep the PR description short and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
