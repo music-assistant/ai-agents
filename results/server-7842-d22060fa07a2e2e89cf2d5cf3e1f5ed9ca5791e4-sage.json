@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d22060fa07a2e2e89cf2d5cf3e1f5ed9ca5791e4",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/bridge_flac.py",
+      "line": 128,
+      "explanation": "Private helpers such as `_frame`, `_encode_block`, `_plain_frame`, `_subframes`, `_crc16_over` and `_crc_table`, and `_bit_depth_limit` and `_role_format` in sendspin_bridge.py, have docstrings that run over several lines, list parameters or describe internals. Private-method docstrings should be one short line.",
+      "principle": "Write caller-facing docstrings that say what a method does, not how it works. Comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/bridge_flac.py",
+      "line": 160,
+      "explanation": "`_plain_frame` rebuilds FLAC frame headers by hand. For silence it also carries the CRC16 over cached subframes with `_crc16_over`/`_xor_of`. That is a lot of custom bit-level code to maintain. Unless profiling shows a direct `_crc16` over the subframes costs too much, computing it directly would be simpler.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and maintainable by humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
