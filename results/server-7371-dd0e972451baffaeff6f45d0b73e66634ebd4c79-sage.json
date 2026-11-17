@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "dd0e972451baffaeff6f45d0b73e66634ebd4c79",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/local_pair.py",
+      "line": 42,
+      "explanation": "The PR description says local pairing sits behind a hidden `local_pairing` config entry that is on by default, like `allow_legacy_clients`, but the diff adds no such entry. `_enabled` only checks `running_as_hass_addon`, so the feature can't be turned off. Either add the entry or correct the description.",
+      "principle": "Keep the PR description short, specific and accurate about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/local_pair.py",
+      "line": 55,
+      "explanation": "The code reads `info.application_objects`, which the description says needs `aiosendspin[server]` 10.3.0. The diff doesn't bump that pin in the manifest or requirements. On the current pin the hello may not keep `application_objects`, so the feature would never trigger or would fail. The tests use fakes, so they wouldn't catch this.",
+      "principle": "Pin exact versions for provider-specific dependencies, and keep the pin in the provider's manifest.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2054#issuecomment-2016621794"
+    }
+  ]
+}
