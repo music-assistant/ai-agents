@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6d8ba3c92d0d96222adab7b7e8c8f708d58866e8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 850,
+      "explanation": "`start_queued` is only set after `completed = True`. If the source fails before half a second of audio is queued, which can happen on a stream or provider error at the start, `_commit_pending_chunks` stays blocked in `start_queued.wait()` and never reads the end-of-stream marker from the queue. Setting the event in the `finally` block would make sure the committer is always released.",
+      "principle": "Manage background asyncio tasks: run teardown in a `finally` block so a failure cannot leave a dependent task stuck.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR fixes a sync error that users can hear (an echo between speakers at stream start) but is ticked as 'Maintenance / chore'. Because of that label, the fix is left out of the bugfix or enhancement section of the release notes.",
+      "principle": "Tick the type of change that matches what the PR does. A change that corrects behaviour is classified as a Bugfix.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6475#discussion_r4112524529"
+    }
+  ]
+}
