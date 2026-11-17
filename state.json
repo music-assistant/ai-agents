@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-16T23:44:49Z",
+ "last_run_at": "2026-11-17T00:44:00Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -7094,8 +7094,8 @@
    "draft": false,
    "head_sha": "0534ce3236413666d4d418eb0900e730ddb962d5",
    "reviewed_head_sha": "0534ce3236413666d4d418eb0900e730ddb962d5",
-   "last_activity": "2026-11-16T23:05:22Z",
-   "last_activity_seen": "2026-11-16T23:08:45Z",
+   "last_activity": "2026-11-16T23:49:19Z",
+   "last_activity_seen": "2026-11-16T23:49:19Z",
    "size": "M",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
@@ -8279,7 +8279,8 @@
    "last_activity": "2026-11-15T23:37:15Z",
    "last_activity_seen": "2026-11-15T23:37:15Z",
    "auto_approved_at": null,
-   "closed_at": "2026-11-16T21:27:43Z"
+   "closed_at": "2026-11-16T21:27:43Z",
+   "closed": true
   },
   "server#7761": {
    "repo": "server",
@@ -8375,7 +8376,8 @@
     "note": "marcelveldt lab-gate note (green) and @Bot-MArley review again / approve commands"
    },
    "summary": "Fixes a playlist track being added twice: after an add/remove (also on failure) the provider forgets its use_cache copy of get_playlist_tracks (new forget_cached helper with drop counters so an in-flight fetch cannot store the old list). Apple Music and Deezer wired up; tests added. No critical/problem. Approved at marcelveldt's request on 4136d98.",
-   "merged_at": "2026-11-16T19:59:50Z"
+   "merged_at": "2026-11-16T19:59:50Z",
+   "closed": true
   },
   "server#7755": {
    "repo": "server",
@@ -9148,41 +9150,37 @@
    "number": 7764,
    "title": "Remove the vocals from tracks in the Party plugin's karaoke mode",
    "author": "apophisnow",
-   "draft": true,
+   "draft": false,
    "head_sha": "39d9347eaf3d71a6bad7c81ff4e3030f815b1dcd",
-   "reviewed_head_sha": "1c7cb7dd8b9321981b6363305186f9946360213e",
-   "last_activity": "2026-11-16T12:33:17Z",
-   "last_activity_seen": "2026-11-16T17:08:02Z",
-   "last_run_reviewed": "2026-11-16T14:44:58Z",
+   "reviewed_head_sha": "39d9347eaf3d71a6bad7c81ff4e3030f815b1dcd",
+   "last_activity": "2026-11-17T00:39:09Z",
+   "last_activity_seen": "2026-11-17T00:39:09Z",
+   "last_run_reviewed": "2026-11-17T00:44:00Z",
    "review_incomplete": false,
-   "skipped_files": [
-    {
-     "file": "tests/providers/party/*",
-     "why": "other part (not read in detail)"
-    }
-   ],
+   "skipped_files": [],
    "merge_conflict": false,
    "closed": false,
    "findings": {
     "claude": {
-     "critical": 2,
+     "critical": 1,
      "problem": 2,
-     "minor": 5
+     "minor": 10
     }
    },
    "claude_findings": [
-    "[critical] music_assistant/controllers/streams/audio_buffer.py:899 A transformed buffer decodes and separates everything before a seek point under 60 s",
-    "[critical] requirements_all.txt:37 demucs 4.1.0 pulls in sphn, which has no Linux arm64 wheel",
-    "[minor] music_assistant/controllers/streams/audio.py:4126 The other buffer reuse checks don't know about pcm_transform",
-    "[minor] music_assistant/providers/party/manifest.json:8 julius is imported directly but is not a requirement",
-    "[minor] music_assistant/controllers/streams/README.md:119 StreamsAudio entry listed among the AudioBuffer methods",
-    "[critical] music_assistant/providers/party/audio_stems.py:255 Reloading the plugin breaks vocal removal on buffers that are still filling",
-    "[critical] music_assistant/providers/party/__init__.py:1243 Restarting the playing track 25-60 s in can time out and fail playback",
-    "[problem] music_assistant/providers/party/__init__.py:521 Disabling the plugin doesn't restart the instrumental track",
-    "[problem] music_assistant/providers/party/__init__.py:497 No fallback when separation runs slower than real time",
-    "[minor] music_assistant/providers/party/__init__.py:1284 Automatic player selection treats any queue as the party queue when nothing plays",
-    "[minor] music_assistant/providers/party/audio_stems.py:345 julius is imported directly but only demucs is pinned",
-    "[minor] music_assistant/providers/party/__init__.py:1200 Private-method docstrings are multi-line with :param: lists"
+    "[critical] requirements_all.txt:37 demucs 4.1.0 needs sphn, no Linux arm64 wheel (still open, raised earlier)",
+    "[problem] party/__init__.py:497 no hardware gate / fallback when separation is slower than real time (still open, raised earlier)",
+    "[problem] party/__init__.py:1212 torch imported without the require_ml_inference CPU probe (new, posted)",
+    "[minor] audio.py:4122 / stream_feeder.py:85 / crossfade reuse checks ignore pcm_transform",
+    "[minor] streams/README.md:119 register_pcm_transform listed among AudioBuffer methods",
+    "[minor] audio_buffer.py:901 analyze flag also decides the seek; name it transformed",
+    "[minor] party/__init__.py:1283 automatic selection treats any queue as party queue when nothing plays",
+    "[minor] party/__init__.py:515 any party setting change reloads and restarts the track",
+    "[minor] party/__init__.py:1252 _sync_playing_track returns after the first queue",
+    "[minor] party/__init__.py:499 model-load task not cancelled on unload",
+    "[minor] audio_stems.py:354 julius imported but not pinned",
+    "[minor] private docstrings multi-line",
+    "[minor] no unload test for the switched-off branch"
    ],
    "schema": {},
    "human_reviews": {
@@ -9191,80 +9189,59 @@
      {
       "by": "MarvinSchenkel",
       "url": "https://github.com/music-assistant/server/pull/7764#issuecomment-6911925744",
-      "summary": "Re-architect: stem separation should be an Audio Analysis provider storing stem metadata in AudioAnalysisData.extra_data, measured on average hardware for viability. Also decide how the info reaches the streaming engine. The Party plugin would then only need a setting for vocal removal and the amount.",
-      "waiting_on": "author",
+      "summary": "Re-architect stem separation as an Audio Analysis provider",
+      "waiting_on": "MarvinSchenkel (author replied 17:08Z and 00:36Z: stems are derived audio, storing them conflicts with the usage policy; proposes karaoke-only first)",
       "team": true
      }
     ],
-    "addressed_count": 0,
-    "already_raised": [
-     {
-      "by": "musicassistant-bot[bot]",
-      "url": "https://github.com/music-assistant/server/pull/7764#issuecomment-6903710418",
-      "summary": "PR title/description check passed"
-     },
-     {
-      "by": "codspeed[bot]",
-      "url": "https://github.com/music-assistant/server/pull/7764#issuecomment-6903755167",
-      "summary": "No performance change on benchmarks"
-     }
-    ]
+    "addressed_count": 0
    },
    "blast_radius": "Behaviour change in shared core: AudioBuffer.get_buffer gains pcm_transform (default None). An existing buffer is now also discarded when its pcm_transform != the requested one (audio_buffer.py:501), and a transformed buffer skips analysis (_new_buffer analyze=False, audio_buffer.py:986). Callers checked: get_buffer has exactly one caller, audio.py:4147 (get_audio_buffer), which always passes resolve_pcm_transform(streamdetails), so a buffer is never discarded by a caller that doesn't know about transforms. Safe for non-party playback because resolve_pcm_transform returns None when no resolver is registered (audio.py:733-741), and the resolver is only registered when karaoke mode and Remove Vocals are both on (party/__init__.py:497). So with the setting off, behaviour is the same as before (None != None is False). Other readers of streamdetails.buffer (crossfade prepared_buffer at audio.py:1822, stream_feeder.py:84, audio.py:3847, milkdrop tap) only read chunks or call is_valid(). The transformed audio reaching the visualizer and listen-in is intended. Unproven: (1) the ready timeout (15 s + slot wait) is not scaled for transform latency. With crossfade on, ready_threshold is 8 s, so two 7.8 s segments are needed, and below about 1.05x separation speed (or when the current and next track share the single worker thread) the prepare/start can time out; (2) loudness normalization applies the original track's measurement to the instrumental. Cross-part observation (other part, party/__init__.py:1269): in automatic player mode _is_party_queue returns True for any queue when nothing plays, so with this setting on, the core hook removes vocals on whichever player starts first, not only during a party. Usage policy, whole PR: compliant. Separation runs in memory on the playback buffer, nothing decoded is written to disk (only model weights are downloaded, to the HF/torch cache dirs set by helpers/util.py:325), no provider audio URL is exposed, and there are no extra service API calls. A toggle restarts the playing track, which opens one new source stream per user action. Note for maintainers: Marvin's proposed re-architecture (stems as an audio analysis provider whose data is stored) would run into the policy. Stems are derived audio, so storing them means keeping decoded results, and background analysis is restricted to filesystem tracks (server CLAUDE.md), so it would not cover streaming tracks. | My files are all under providers/ and tests/, so they aren't shared code. The plugin hooks into the new StreamsAudio.register_pcm_transform API (part 1). It is called from exactly one get_buffer call site (controllers/streams/audio.py:4147-4159). Behaviour change: with karaoke mode and Remove Vocals on, tracks on the party queue are buffered through Demucs and kept out of audio analysis. The plugin also seeks the playing party queue when the transform changes. Usage policy: OK. The separated audio exists only in the in-memory AudioBuffer, like normal playback. audio_buffer.py does no disk I/O and nothing is kept beyond the buffer's normal lifetime. The only download is the Demucs model weights, not provider audio. Test edits in test_listen_in_access.py and test_party_plugin.py only add CONF_PARTY_KARAOKE_MODE and _stem_separator to the fakes; they do not weaken any assertion. Unproven: the licence of the pre-trained htdemucs weights (the PR leaves it open), and whether demucs==4.1.0's dependency pins (torchaudio, numpy on Intel Macs) conflict with the server's pins (manifest and requirements are part 1).",
    "gpt": {
     "status": "ok",
-    "findings": 4,
-    "confirmed": 1,
-    "rejected": 0,
+    "model": "gpt-6.1-sol",
+    "head_sha": "39d9347eaf3d71a6bad7c81ff4e3030f815b1dcd",
+    "findings": 3,
     "detail": [
-     "other part: Reload closes separator but equal StemAttenuation keeps buffers whose producer uses the closed separator — other part's file (equality/close interplay with core reuse check is real per audio_buffer.py:501; for the other part to judge)",
-     "confirmed: Seeks <=60 s decode from 0, so a transformed buffer must separate all skipped audio within the ready timeout — audio_buffer.py:899 sets buffer_seek_seconds=0 for seeks <=60 s, the transform wraps that source at :559, and the ready timeout is 15 s + slot wait. Hit by _sync_playing_track seeks",
-     "other part: Disabling the provider leaves config.enabled true during unload, so no restart — other part's file",
-     "other part: Private methods have multi-line docstrings — other part's file"
-    ],
-    "head_sha": "1c7cb7dd8b9321981b6363305186f9946360213e",
-    "model": "gpt-6.1-sol"
+     "rejected: settings change reload tears down the party session — every party setting already reloaded before this PR",
+     "confirmed (minor): _sync_playing_track returns after the first queue (__init__.py:1252)",
+     "confirmed (minor): _extract_stem docstring"
+    ]
    },
    "sage": {
     "status": "ok",
-    "findings": 9,
-    "confirmed": 1,
-    "rejected": 2,
+    "model": "claude-opus-5.5",
+    "head_sha": "39d9347eaf3d71a6bad7c81ff4e3030f815b1dcd",
+    "findings": 6,
     "detail": [
-     "other part: close() cancels queued futures, CancelledError escapes the except Exception and kills the fill; equal transforms keep the broken buffer — other part's file",
-     "other part: No minimum-hardware gate though the PR's own 4-core figure is 0.82x — other part's file",
-     "other part: Automatic selection: _is_party_queue True for any queue when nothing plays — other part's file (it does affect the core hook, noted in blast_radius)",
-     "other part: _sync_playing_track reads buffer.pcm_transform internals and seeks — other part's file",
-     "other part: Model load catches all exceptions, logs a warning without traceback — other part's file",
-     "rejected: resolve_pcm_transform catches every resolver exception — It logs with logger.exception (full traceback), so the error isn't hidden, and keeping a plugin bug from stopping core playback is the intended contract for a provider hook",
-     "confirmed: julius imported directly but not pinned in the manifest — julius is not in requirements_all.txt or the manifest, only a floating transitive dependency of demucs. Minor, not a problem",
-     "other part: Private-method docstrings multi-line — other part's file",
-     "rejected: PR description has extra sections and reads as AI-written — The template is filled in correctly with one type ticked. The open-questions section is useful reviewer input (licence of the weights, thread budget), not churn"
-    ],
-    "head_sha": "1c7cb7dd8b9321981b6363305186f9946360213e",
-    "model": "claude-opus-5.5"
+     "confirmed (problem, already raised): no hardware gate (__init__.py:497)",
+     "rejected: load failure logged without traceback — expected failures logged with message, degrades gracefully",
+     "rejected: reads buffer internals — pcm_transform is a public attribute added for this",
+     "rejected (minor): resolve_pcm_transform catches every exception — logs with logger.exception; a plugin bug must not stop core playback",
+     "confirmed (minor): model-load task not cancelled",
+     "confirmed (minor): private docstrings"
+    ]
    },
    "size": "XL",
    "verdict": "not ready yet",
-   "status": "waiting for author",
-   "attention_since": null,
-   "behind": true,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-16T17:08:02Z",
+   "behind": 48,
    "backport": false,
    "auto_approved_at": null,
    "hardware_test": "not needed",
    "posted_review": {
-    "head": "1c7cb7dd8b9321981b6363305186f9946360213e",
+    "head": "39d9347eaf3d71a6bad7c81ff4e3030f815b1dcd",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7764#pullrequestreview-5922054978",
-    "at": "2026-11-16T14:54Z",
+    "url": "https://github.com/music-assistant/server/pull/7764#pullrequestreview-5930708548",
+    "at": "2026-11-17T00:53Z",
     "by": "triage"
    },
    "unproven": [
     "requirements_all.txt:37 demucs==4.1.0 pulls sphn (no linux arm64 wheel; needs Rust/cmake), so the arm64 image build may fail; CI is amd64 only. Also lameenc (LGPL-3.0), unclear htdemucs weights licence, Intel-Mac torch/numpy conflict."
    ],
-   "summary": "Party plugin karaoke: Demucs vocal removal in memory via a new PCM transform hook in AudioBuffer (no-op when unused; usage policy fine). Posted 2 [CRITICAL]: seeks <=60 s start the buffer at 0, so separation up to the seek point times out (audio_buffer.py:899); plugin reload closes the separator under an in-flight buffer (audio_stems.py:255). [PROBLEM]: disabling keeps instrumental (unload reads config.enabled, __init__.py:519-521). MarvinSchenkel (Team) open point: rework as audio analysis provider + measure on average hardware (waits on author).",
-   "findings_note": "seek<=60s critical found by both parts (counted once); requirements arm64 build moved to unproven; slow-host stall problem matches MarvinSchenkel's open point (already raised)",
-   "note_draft": "back in draft with new head 39d9347 since review; not re-reviewed (draft)"
+   "summary": "Party karaoke vocal removal via Demucs as a PCM transform into the audio buffer. New head fixes the seek critical, reload critical and switch-off problem. Still open: demucs/sphn arm64 install (critical), no slow-hardware gate (problem); new: torch loaded without the ML CPU probe (problem). Marvin's architecture point waits on him.",
+   "findings_note": "seek<=60s critical found by both parts (counted once); requirements arm64 build moved to unproven; slow-host stall problem matches MarvinSchenkel's open point (already raised)"
   },
   "server#7773": {
    "repo": "server",
@@ -9359,7 +9336,7 @@
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
-   "closed": false,
+   "closed": true,
    "findings": {
     "claude": {
      "critical": 0,
@@ -10291,7 +10268,8 @@
     "by": "marcelveldt",
     "outcome": "already approved on this head (review 5922971322)"
    },
-   "merged_at": "2026-11-16T20:36:23Z"
+   "merged_at": "2026-11-16T20:36:23Z",
+   "closed": true
   },
   "server#7783": {
    "repo": "server",
@@ -10538,7 +10516,8 @@
    "status": "closed",
    "last_activity": "2026-11-16T17:42:17Z",
    "last_activity_seen": "2026-11-16T20:44:19Z",
-   "closed_at": "2026-11-16T20:52:22Z"
+   "closed_at": "2026-11-16T20:52:22Z",
+   "closed": true
   },
   "server#7787": {
    "repo": "server",
@@ -10700,7 +10679,8 @@
     "approve requested",
     "schema collision with #7557"
    ],
-   "merged_at": "2026-11-16T20:26:50Z"
+   "merged_at": "2026-11-16T20:26:50Z",
+   "closed": true
   },
   "server#7795": {
    "repo": "server",
@@ -11040,7 +11020,8 @@
     "note": "Approval on request; the responder's COMMENT review on this head is https://github.com/music-assistant/server/pull/7797#pullrequestreview-5927410291"
    },
    "note": "Approved by Bot-MArley at marcelveldt's request; waiting for a maintainer to merge.",
-   "closed_at": "2026-11-16T22:03:15Z"
+   "closed_at": "2026-11-16T22:03:15Z",
+   "closed": true
   },
   "server#7798": {
    "repo": "server",
@@ -11052,8 +11033,8 @@
    "base": "dev",
    "verdict": "almost ready",
    "status": "waiting for author",
-   "last_activity": "2026-11-16T23:27:07Z",
-   "last_activity_seen": "2026-11-16T23:27:07Z",
+   "last_activity": "2026-11-17T00:35:58Z",
+   "last_activity_seen": "2026-11-17T00:35:58Z",
    "auto_approved_at": null,
    "support_issues": [],
    "reviewed_head_sha": "c38b261d86823c18b8e4b6ad9cf392224e579f5a",
@@ -11077,7 +11058,7 @@
     "value": "asked",
     "at": "2026-11-16T23:51:30Z",
     "url": "https://github.com/music-assistant/server/pull/7798#issuecomment-6932993413",
-    "evidence": "author: lab gate green on Sendspin players, but no line-in/VBAN input in the lab, so the switch is covered by tests only (https://github.com/music-assistant/server/pull/7798#issuecomment-6931750886)"
+    "evidence": "author: lab gate green on Sendspin players, but no line-in/VBAN input in the lab, so the switch is covered by tests only (https://github.com/music-assistant/server/pull/7798#issuecomment-6931750886); author 00:06Z: not on a hardware device yet, ran a virtual Sendspin client with a source role. Responder replied 00:36Z."
    },
    "gpt": {
     "status": "ok",
@@ -11149,12 +11130,12 @@
    "title": "Tell Music Assistant when a smart plug cuts the power of a player",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "590a9729b5b445338c525ce8734a59a155b99101",
+   "head_sha": "b9185c528cb3bf9973eceff6b8bc545309ce50a0",
    "base": "dev",
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
-   "last_activity": "2026-11-16T21:11:38Z",
-   "last_activity_seen": "2026-11-16T21:11:38Z",
+   "last_activity": "2026-11-17T00:31:12Z",
+   "last_activity_seen": "2026-11-17T00:31:12Z",
    "auto_approved_at": null,
    "support_issues": []
   },
@@ -11164,12 +11145,12 @@
    "title": "Fix playback stalling after the queue is changed while the next track is prepared",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "bb9bee8464a3921bfbda760937c34ef7a259e815",
+   "head_sha": "8844c48340159bd404a4b5cf2dbddb627530bbf4",
    "base": "dev",
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
-   "last_activity": "2026-11-16T21:38:01Z",
-   "last_activity_seen": "2026-11-16T21:38:01Z",
+   "last_activity": "2026-11-17T00:38:09Z",
+   "last_activity_seen": "2026-11-17T00:38:09Z",
    "auto_approved_at": null,
    "support_issues": []
   },
@@ -11179,12 +11160,120 @@
    "title": "Keep radio analysis running for every queue on the station",
    "author": "marcelveldt",
    "base": "dev",
-   "draft": true,
-   "head_sha": "3362471f0b192615be46c3f19a6730c632c51795",
-   "last_activity": "2026-11-16T22:38:18Z",
-   "last_activity_seen": "2026-11-16T22:38:18Z",
-   "verdict": "draft (not reviewed)",
-   "status": "draft (not reviewed)"
+   "draft": false,
+   "head_sha": "d206a7dbd86370e13327bf641a926ec0ddb628c7",
+   "last_activity": "2026-11-16T23:50:43Z",
+   "last_activity_seen": "2026-11-16T23:50:43Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "reviewed_head_sha": "d206a7dbd86370e13327bf641a926ec0ddb628c7",
+   "last_run_reviewed": "2026-11-17T00:44:00Z",
+   "size": "L",
+   "attention_since": "2026-11-17T00:53:00Z",
+   "backport": false,
+   "auto_approved_at": "2026-11-17T00:53:00Z",
+   "merge_conflict": false,
+   "behind": 5,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "schema": {},
+   "hardware_test": "not needed",
+   "support_issues": [],
+   "backlog_links": [
+    477
+   ],
+   "spec_result": {
+    "issue": 477,
+    "checked_at": "2026-11-17T00:44:00Z",
+    "in_scope": 0,
+    "met": 0,
+    "note": "PR only prepares for backlog#477 (shared radio session); radio reporting requirements are not in scope of this PR (groundwork: partly). Beyond spec: skip-ahead, no per-queue cap for radio, unique session keys."
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 3,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/streams/audio_analysis.py",
+       "line": 1836,
+       "summary": "_start_radio_analysis private docstring has :param: list"
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/streams/audio_analysis.py",
+       "line": 2061,
+       "summary": "_radio_reader_worker private docstring explains internals"
+      },
+      {
+       "severity": "minor",
+       "file": "PR body",
+       "line": null,
+       "summary": "Maintenance type box for a user-visible fix (maintainer call)"
+      }
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "d206a7dbd86370e13327bf641a926ec0ddb628c7",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2061,
+      "verdict": "confirmed",
+      "reason": "private docstrings"
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "d206a7dbd86370e13327bf641a926ec0ddb628c7",
+    "findings": 2,
+    "items": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2094,
+      "verdict": "rejected",
+      "reason": "read_chunk_for_analysis re-raises the producer error of any type (audio_buffer.py:300), so narrowing the except would break the handover; same pattern as the handler at :2030"
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2060,
+      "verdict": "confirmed",
+      "reason": "private docstrings"
+     }
+    ]
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0,
+    "note": "author lab gate note and commands only"
+   },
+   "posted_review": {
+    "head": "d206a7dbd86370e13327bf641a926ec0ddb628c7",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/server/pull/7801#pullrequestreview-5930708565",
+    "at": "2026-11-17T00:53Z",
+    "by": "triage",
+    "earlier": "https://github.com/music-assistant/server/pull/7801#pullrequestreview-5929635495 (responder COMMENT)"
+   },
+   "approve_request": {
+    "head_sha": "d206a7dbd86370e13327bf641a926ec0ddb628c7",
+    "by": "marcelveldt",
+    "current": true,
+    "outcome": "approved"
+   },
+   "summary": "One shared analysis session per radio station for every queue on it, with handover between buffers and skip-ahead. No criticals/problems; approved at marcelveldt's request."
   },
   "frontend#3200": {
    "repo": "frontend",
@@ -11265,7 +11354,8 @@
     "on_request_by": "marcelveldt"
    },
    "summary": "Text-only: the flow_mode description now says a player without gapless support always uses flow mode while crossfade is on, matching streams/controller.py:850-858. No findings anywhere. Approved at marcelveldt's request.",
-   "last_run_reviewed": "2026-11-16T23:44:49Z"
+   "last_run_reviewed": "2026-11-16T23:44:49Z",
+   "closed": true
   },
   "frontend#3201": {
    "repo": "frontend",
@@ -11275,27 +11365,253 @@
    "draft": true,
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
-   "first_seen": "2026-11-16T23:44:49Z"
+   "first_seen": "2026-11-16T23:44:49Z",
+   "head_sha": "a498663a9bae0378467e6bc8d8d7014e29eba5c3",
+   "last_activity": "2026-11-17T00:39:25Z",
+   "last_activity_seen": "2026-11-17T00:39:25Z"
   },
   "server#7802": {
    "repo": "server",
    "number": 7802,
    "title": "Tell apps which track a radio station is playing",
    "author": "marcelveldt",
-   "draft": true,
-   "verdict": "draft (not reviewed)",
-   "status": "draft (not reviewed)",
-   "first_seen": "2026-11-16T23:44:49Z"
+   "draft": false,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "first_seen": "2026-11-16T23:44:49Z",
+   "head_sha": "da524faf048fc4078bdc00180c11514114d0a5ca",
+   "last_activity": "2026-11-17T00:42:18Z",
+   "last_activity_seen": "2026-11-17T00:42:18Z",
+   "base": "dev",
+   "reviewed_head_sha": "da524faf048fc4078bdc00180c11514114d0a5ca",
+   "last_run_reviewed": "2026-11-17T00:44:00Z",
+   "size": "L",
+   "attention_since": "2026-11-17T00:52:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "merge_conflict": false,
+   "behind": 4,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "schema": {
+    "API_SCHEMA_VERSION": 116
+   },
+   "hardware_test": "not needed",
+   "support_issues": [],
+   "backlog_links": [],
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/players/playback.py",
+       "line": 945,
+       "summary": "_resolve_currently_playing and _get_item_by_uri have multi-line private docstrings with :param: lists"
+      }
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "da524faf048fc4078bdc00180c11514114d0a5ca",
+    "findings": 2,
+    "items": [
+     {
+      "severity": "critical",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 466,
+      "verdict": "rejected",
+      "reason": "a paused/stopped queue keeps its current item, which is what the apps show too and what add_currently_playing_to_favorites already resolves; the provider search only runs on a user action (library_only=False)"
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 948,
+      "verdict": "confirmed",
+      "reason": "private docstrings with :param: lists"
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "da524faf048fc4078bdc00180c11514114d0a5ca",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 945,
+      "verdict": "confirmed",
+      "reason": "same docstring point"
+     }
+    ]
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0,
+    "note": "only the author's @Bot-MArley commands"
+   },
+   "posted_review": {
+    "head": "da524faf048fc4078bdc00180c11514114d0a5ca",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7802#pullrequestreview-5930682840",
+    "at": "2026-11-17T00:52Z",
+    "by": "triage"
+   },
+   "approve_request": {
+    "head_sha": "a666392145b358e66bb974dd7bcb62270af0cc08",
+    "by": "marcelveldt",
+    "current": false,
+    "note": "request covers an older head; ask again on da524faf"
+   },
+   "summary": "Adds players/currently_playing_track (radio/external source song lookup, library_only option) and shares the resolver with add_currently_playing_to_favorites. All three earlier [PROBLEM]s fixed on da524faf. API 115->116 (HA and mobile app use it). Ready to merge; the approve request is for an older head."
   },
   "server#7803": {
    "repo": "server",
    "number": 7803,
    "title": "Spotify: keep browsing responsive when your own Client ID is rate limited",
    "author": "marcelveldt",
-   "draft": true,
-   "verdict": "draft (not reviewed)",
-   "status": "draft (not reviewed)",
-   "first_seen": "2026-11-16T23:44:49Z"
+   "draft": false,
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "first_seen": "2026-11-16T23:44:49Z",
+   "head_sha": "0042ed153bf651b1f18f437700574c4fa92a143e",
+   "last_activity": "2026-11-17T00:34:41Z",
+   "last_activity_seen": "2026-11-17T00:34:41Z",
+   "base": "dev",
+   "reviewed_head_sha": "0042ed153bf651b1f18f437700574c4fa92a143e",
+   "last_run_reviewed": "2026-11-17T00:44:00Z",
+   "size": "L",
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "merge_conflict": false,
+   "behind": 4,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "schema": {},
+   "hardware_test": "not needed",
+   "support_issues": [
+    "7026"
+   ],
+   "backlog_links": [],
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 3,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "music_assistant/providers/spotify/session.py",
+       "line": 262,
+       "summary": "cooldown armed before the 429 body read only on the moves_on path; on the shared client and dev background work the gate stays open up to RATE_LIMIT_BODY_TIMEOUT"
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/spotify/session.py",
+       "line": 306,
+       "summary": "private docstrings with :param: (_warn_quota_exceeded, throttle_retry._raise_on_cooldown)"
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/helpers/throttle_retry.py",
+       "line": 258,
+       "summary": "acquire() :raises: line stale"
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/spotify/session.py",
+       "line": 259,
+       "summary": "429 branch hard to follow (Sage)"
+      }
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "0042ed153bf651b1f18f437700574c4fa92a143e",
+    "findings": 3,
+    "items": [
+     {
+      "severity": "critical",
+      "file": "music_assistant/providers/spotify/session.py",
+      "line": 262,
+      "verdict": "confirmed",
+      "reason": "real and new; confirmed as problem: the window is the body read (ms, at most 2 s), at most one shared-client request"
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/helpers/throttle_retry.py",
+      "line": 299,
+      "verdict": "confirmed",
+      "reason": "docstring"
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/session.py",
+      "line": 305,
+      "verdict": "confirmed",
+      "reason": "docstring"
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "0042ed153bf651b1f18f437700574c4fa92a143e",
+    "findings": 3,
+    "items": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/session.py",
+      "line": 259,
+      "verdict": "confirmed",
+      "reason": "three flags, cooldown set twice"
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/session.py",
+      "line": 243,
+      "verdict": "rejected",
+      "reason": "HIGH priority skips the throttler recheck (throttle_retry.py:261-265) and the token fetch sits after the gate"
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify/session.py",
+      "line": 305,
+      "verdict": "confirmed",
+      "reason": "docstrings"
+     }
+    ]
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0,
+    "note": "author lab note (Spotify account set green) and commands only"
+   },
+   "posted_review": {
+    "head": "0042ed153bf651b1f18f437700574c4fa92a143e",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7803#pullrequestreview-5930708249",
+    "at": "2026-11-17T00:53Z",
+    "by": "triage"
+   },
+   "approve_request": {
+    "head_sha": "0042ed153bf651b1f18f437700574c4fa92a143e",
+    "by": "marcelveldt",
+    "current": true,
+    "outcome": "not approved: one [PROBLEM]"
+   },
+   "summary": "Spotify user actions leave a custom Client ID on any rate limit; 429 reason parsing, QUOTA_EXCEEDED escalating cooldown; opt-in throttler option. One [PROBLEM]: gate open during 429 body read. Approve request not honoured."
   },
   "server#7805": {
    "repo": "server",
@@ -11305,7 +11621,10 @@
    "draft": true,
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
-   "first_seen": "2026-11-16T23:44:49Z"
+   "first_seen": "2026-11-16T23:44:49Z",
+   "head_sha": "ac4583db825485d80d1d108283e508c6b0410c63",
+   "last_activity": "2026-11-17T00:39:48Z",
+   "last_activity_seen": "2026-11-17T00:39:48Z"
   },
   "server#7807": {
    "repo": "server",
@@ -11315,7 +11634,8 @@
    "draft": true,
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
-   "first_seen": "2026-11-16T23:44:49Z"
+   "first_seen": "2026-11-16T23:44:49Z",
+   "closed": true
   },
   "server#7808": {
    "repo": "server",
@@ -11325,7 +11645,10 @@
    "draft": true,
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
-   "first_seen": "2026-11-16T23:44:49Z"
+   "first_seen": "2026-11-16T23:44:49Z",
+   "head_sha": "3a0f50652e96f6652b796aad4ce981853595f7bf",
+   "last_activity": "2026-11-17T00:22:37Z",
+   "last_activity_seen": "2026-11-17T00:22:37Z"
   },
   "server#7809": {
    "repo": "server",
@@ -11335,7 +11658,10 @@
    "draft": true,
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)",
-   "first_seen": "2026-11-16T23:44:49Z"
+   "first_seen": "2026-11-16T23:44:49Z",
+   "head_sha": "dd1dc96521ef2f1cf527abb80b448075cc337619",
+   "last_activity": "2026-11-16T23:56:22Z",
+   "last_activity_seen": "2026-11-16T23:56:22Z"
   }
  }
 }
