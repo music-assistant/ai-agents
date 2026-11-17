@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-17T10:45:07Z",
+ "last_run_at": "2026-11-17T11:45:06Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -3880,7 +3880,7 @@
     "head": "59b69b6aef6b4c660a0ae294e4cf3006ced51e2a"
    },
    "schema": {},
-   "last_activity": "2026-11-13T18:35:53Z",
+   "last_activity": "2026-11-17T11:10:44Z",
    "responder_latest": "2026-11-13T18:36:14Z recheck on e6e2937: 3 of 5 fixed, 1 partly (artist-check test), miss cache + LOW priority on refresh still open; still a draft"
   },
   "server#7360": {
@@ -3926,9 +3926,9 @@
    "title": "Let the server refuse stale playlist edits and drop the client-side locks",
    "author": "pierosavi",
    "draft": false,
-   "head_sha": "b32814e95cb820868f079f6421b2b7b47951529c",
-   "last_activity": "2026-11-13T03:27:51Z",
-   "last_activity_seen": "2026-11-13T03:27:51Z",
+   "head_sha": "d50256b28f4109212bbb4c01e2c5e53fdd560cb4",
+   "last_activity": "2026-11-17T11:14:19Z",
+   "last_activity_seen": "2026-11-17T11:14:19Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "waiting for author",
@@ -3936,51 +3936,189 @@
    "backport": false,
    "auto_approved_at": null,
    "support_issues": [],
-   "reviewed_head_sha": "b32814e95cb820868f079f6421b2b7b47951529c",
+   "reviewed_head_sha": "d50256b28f4109212bbb4c01e2c5e53fdd560cb4",
    "review_incomplete": false,
    "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 3
-    }
+    "claude": [
+     {
+      "severity": "problem",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 129,
+      "title": "A move cut off by a dropped connection leaves the playlist on the load-failed panel",
+      "explanation": "If the socket drops while a move saves, the move rejects with ConnectionLostError, which shows no toast, and settle reloads straight away while still disconnected. reloadLoadedItems then clears the rows and loadData fails too, so the playlist shows the 'couldn't load' panel. The removed reconnect watcher was the only thing that read the rows back once the server was reachable again, so now nothing does until the user presses Retry.",
+      "fix": "Keep a small reconnect watcher in usePlaylistTrackReorder (on INITIALIZED again with a playlistId, call settle()), or skip the read-back while !canSavePlaylistMoves() and read back once reconnected. Add a test for a move whose save fails with ConnectionLostError.",
+      "suggestion": null,
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "src/components/ItemsListing.vue",
+      "line": 373,
+      "title": "Drag handle looks enabled while reconnecting",
+      "explanation": "canSavePlaylistMoves() was dropped from canDragTracks, so while the server is reconnecting the handle stays shown and not aria-disabled, but startDrag and moveRows silently ignore it.",
+      "fix": "Disable the handle while reconnecting too, e.g. `:reorder-disabled=\"reorderSaving || !canSavePlaylistMoves()\"` (import canSavePlaylistMoves), or return a combined flag from the composable.",
+      "suggestion": null,
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "src/components/ItemsListing.vue",
+      "line": 1684,
+      "title": "Comment refers to edits being held",
+      "explanation": "With the client-side locks gone nothing holds a playlist's edits any more; only the listing's own move is waited for, so this comment is now misleading.",
+      "fix": "Reword, e.g. \"albums re-read their rows the same way, but only a playlist's rows can be moved\".",
+      "suggestion": "  // albums re-read their rows the same way, but only a playlist's rows can be moved",
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "src/composables/usePlaylistTrackReorder.ts",
+      "line": 89,
+      "title": "No test for focus after a failed move of a track listed twice",
+      "explanation": "The blur branch for a failed move of a track that appears twice in the playlist is untested; the old duplicate cases went with UndoneMove.",
+      "fix": "Add an ItemsListing test with a duplicate track whose keyboard move fails, and expect the handle to lose focus.",
+      "suggestion": null,
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "tests/layouts/ItemContextMenuPlaylistMove.test.ts",
+      "line": 204,
+      "start_line": 197,
+      "title": "Reconnect test no longer checks the menu items are disabled",
+      "explanation": "The reconnect test dropped its check that the remove/move entries are disabled while reconnecting, so `disabled: !canSavePlaylistMoves()` in ItemContextMenu.vue is no longer covered, and the remove action's own guard is untested.",
+      "fix": "Rebuild the menu after setting state to reconnecting and assert remove_playlist / playlist_move_to_* are disabled, and that the remove action sends nothing.",
+      "suggestion": null,
+      "already_raised_by": null
+     }
+    ]
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "b32814e",
-    "findings": 0
+    "model": "gpt-6.1-sol",
+    "head_sha": "d50256b28f4109212bbb4c01e2c5e53fdd560cb4",
+    "findings": 1,
+    "note": "critical (reconnect read-back lost) confirmed, downgraded to problem: needs a connection drop mid-save, no data loss, Retry restores"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "b32814e",
+    "model": "claude-opus-5.5",
+    "head_sha": "d50256b28f4109212bbb4c01e2c5e53fdd560cb4",
     "findings": 1,
-    "confirmed": 1,
-    "rejected": 0,
-    "note": "minor: drag handles show while reconnecting (canSavePlaylistMoves dropped)"
+    "note": "minor (no test for failed-move focus) partly confirmed: single-track case covered, duplicate case untested"
    },
-   "hardware_test": "not needed",
+   "hardware_test": {
+    "value": "not needed",
+    "url": null,
+    "device": null,
+    "author_said": "Frontend playlist-edit UI only; no device control. Author ticked 'tested and works locally' and posted before/after screenshots."
+   },
    "backlog_links": [
     "backlog#221"
    ],
-   "spec_result": "7/7 frontend requirements met (backlog#221 body edited 2026-11-12; no new frontend requirement)",
-   "spec_checked_at": "2026-11-12T16:44:59Z",
+   "spec_result": "in-scope requirements met (part1 5 met/2 n/a, part2 5/5)",
+   "spec_checked_at": "2026-11-17T11:45:06Z",
    "badges": [
     "spec 7/7",
     "merge conflict"
    ],
-   "posted_review": "review 5831756299",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/frontend/pull/3103#pullrequestreview-5937896761",
+    "head": "d50256b28f4109212bbb4c01e2c5e53fdd560cb4",
+    "event": "COMMENT",
+    "by": "triage",
+    "at": "2026-11-17T11:45:06Z",
+    "follow_up": {
+     "url": "https://github.com/music-assistant/frontend/pull/3103#pullrequestreview-5937904000",
+     "head": "d50256b28f4109212bbb4c01e2c5e53fdd560cb4"
+    }
+   },
    "note": "03:27Z OzGav swapped 'Waiting on backend' for 'Backend changes merged'. Still conflicts with main in src/components/ItemsListing.vue (rechecked). Head unchanged, nothing new to post.",
    "human_reviews": {
+    "reviewers": [
+     {
+      "login": "pierosavi",
+      "state": "COMMENTED",
+      "commit_id": "96a7ad95 / 6eb9d313 (author replies)"
+     }
+    ],
     "open_points": [],
-    "addressed": 4
+    "addressed_count": 0,
+    "team_approval_of_head": null,
+    "team_changes_requested": []
    },
    "ci": "all 13 checks green",
-   "summary": "Playlist edits use the server-side stale check from server#7359; client locks removed. Spec 7/7 met. Now conflicts with main in ItemsListing.vue imports (keep both). Only optional minors.",
-   "last_run_reviewed": "2026-11-13T03:45:43Z",
+   "summary": "Playlist moves/removals now send the expected track URIs with their positions so the server (server#7359) refuses stale edits; client locks, task waits and useTrackReorderRows removed. Merges cleanly now (old ItemsListing conflict gone). Spec backlog#221: in-scope requirements met. One confirmed [PROBLEM] (posted as a follow-up): a move cut off by a dropped connection leaves the playlist on the load-failed panel because the reconnect read-back watcher was removed.",
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
    "base": "main",
-   "merge_conflict": true,
+   "merge_conflict": false,
    "conflict_files": [
     "src/components/ItemsListing.vue (import block, vs #3138)"
+   ],
+   "waiting_for_copilot": false,
+   "behind": false,
+   "schema": {},
+   "spec": [
+    {
+     "requirement": "move_playlist_track(db_playlist_id, from_position, to_position), 1-based, to_position is where the track ends up",
+     "status": "met",
+     "evidence": "api/index.ts:1287 keeps the signature (adds optional uri); usePlaylistTrackReorder moveRows sends positions[0] and toIndex+1"
+    },
+    {
+     "requirement": "Block of selected tracks moves as a whole, keeping order (Team comments by MarvinSchenkel/stvncode)",
+     "status": "met",
+     "evidence": "movesBlock/rowsMovedBy use the selection; movePlaylistTracks(id, positions, toIndex+1, uris) with sorted rows; commitsInPlace kept for scattered blocks"
+    },
+    {
+     "requirement": "Drag handle only in the playlist's own order, not under another sort/filter",
+     "status": "met",
+     "evidence": "ItemsListing.vue canDragTracks still requires SortField.POSITION, ascending, no filters and listsPlaylistFromStart"
+    },
+    {
+     "requirement": "Every client sees the new order straight away after a move",
+     "status": "met",
+     "evidence": "settle() reloads after every move, failed or not; outside edits arrive via parentItem update -> refreshTrackRows (ItemsListing.vue:2516-2522)"
+    },
+    {
+     "requirement": "Add and remove work as they do now",
+     "status": "met",
+     "evidence": "removePlaylistTracks only gains optional uris (api/index.ts:1269); add untouched"
+    },
+    {
+     "requirement": "Separate PLAYLIST_TRACKS_MOVE provider feature; read-only playlists stay read-only",
+     "status": "not applicable",
+     "evidence": "server/provider side and props.reorderable gating are untouched by these files"
+    },
+    {
+     "requirement": "Server refreshes cached playlist tracks after a move; providers map positions",
+     "status": "not applicable",
+     "evidence": "server-side (music-assistant/server#7359 merged)"
+    },
+    {
+     "requirement": "Add and remove work as they do now (issue body, MarvinSchenkel)",
+     "status": "met",
+     "evidence": "ItemContextMenu.vue:1096-1112 still offers remove_playlist under canEditPlaylistItems and sends positions (+uris); test 'removes by position, naming the items it expects there'"
+    },
+    {
+     "requirement": "Smart, dynamic and built-in system playlists stay read-only",
+     "status": "met",
+     "evidence": "Menu edits gated by canEditPlaylistItems / canReorderPlaylistItems (ItemContextMenu.vue:1095,1131); test 'is not offered on a dynamic playlist' (ItemContextMenuPlaylistMove.test.ts:206)"
+    },
+    {
+     "requirement": "Reorder only offered when the provider advertises PLAYLIST_TRACKS_MOVE",
+     "status": "met",
+     "evidence": "canReorderPlaylistItems(..., providerSupportsPlaylistMove) ItemContextMenu.vue:1129-1135; test 'is not offered on a provider that cannot reorder' (:173)"
+    },
+    {
+     "requirement": "Move a selected block of tracks as a whole, keeping its order (MarvinSchenkel/stvncode comments)",
+     "status": "met",
+     "evidence": "moveTo sends all selected positions in one movePlaylistTracks call (ItemContextMenu.vue:1117-1126); top/bottom tests expect [5,2] with matching uris; block keyboard/drag tests in usePlaylistTrackReorder.test.ts:161-200"
+    },
+    {
+     "requirement": "1-based positions that handle duplicate tracks",
+     "status": "met",
+     "evidence": "positions from playlistPosition plus per-position uris (ItemContextMenu.vue:1088-1089); server refuses mismatches"
+    }
    ]
   },
   "frontend#3105": {
@@ -4619,46 +4757,49 @@
    "title": "Add the queue to a new or existing playlist",
    "author": "pierosavi",
    "draft": false,
-   "head_sha": "ac777f4bcb3b6ea51d390c7a523714ea97e59073",
+   "head_sha": "84d70f1cdf15b1f3b9334f0c9a8df8b70d7621ec",
    "size": "M",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
-   "summary": "Adds the whole queue to a new or existing playlist via player_queues/add_to_playlist; ac777f4 raises MIN_SERVER_SCHEMA_VERSION to 106. marcelveldt asks why the bump is needed (answer: server#7447 added the command at API 106). Earlier tests request still open. | 10:45Z run: pierosavi answered marcelveldt (server#7447 added the command), waits on marcelveldt.",
-   "last_activity_seen": "2026-11-13T10:40:37Z",
-   "last_run_reviewed": "2026-11-13T10:45:16Z",
+   "summary": "Adds the whole queue to a new or existing playlist. Both earlier requested changes fixed (tests for queue mode and fullscreen dismissal), schema bump dropped (server#7447 merged, MIN already 113). Responder posted looks-good on 84d70f1c. Only marcelveldt's schema-bump question (now moot) remains open, waiting on him.",
+   "last_activity_seen": "2026-11-17T11:40:47Z",
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
    "schema": "n/a (frontend). MIN_SERVER_SCHEMA_VERSION is already 105 on main and unchanged by this PR; previous stable server 2.10.9 is schema 65, so no further MIN bump is required by the frontend rule. Note server#7447 bumps API_SCHEMA_VERSION 104->105 but server dev is already 105, so that PR will conflict on constants.py.",
    "backlog_links": [],
-   "reviewed_head_sha": "ac777f4bcb3b6ea51d390c7a523714ea97e59073",
+   "reviewed_head_sha": "84d70f1cdf15b1f3b9334f0c9a8df8b70d7621ec",
    "merge_conflict": false,
    "review_incomplete": false,
    "hardware_test": "not needed",
    "attention_since": "2026-11-13T10:40:36Z",
    "gpt": {
     "status": "ok",
-    "head_sha": "ac777f4",
-    "findings": 2,
-    "confirmed": 1,
-    "rejected": 1,
-    "note": "critical (first-queue-item filter) rejected again: unchanged since the last review, mixed radio+track queues are an edge case and the dialog already filters by the reference item by design; tests problem confirmed, already raised"
+    "model": "gpt-6.1-sol",
+    "head_sha": "84d70f1cdf15b1f3b9334f0c9a8df8b70d7621ec",
+    "findings": 1,
+    "note": "critical (first queue item decides playlists) downgraded to minor: mixed queues unusual, server filters"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "ac777f4",
-    "findings": 2,
-    "confirmed": 2,
-    "rejected": 0,
-    "note": "both test-coverage problems (queue mode, relocated fullscreen dismissal), same point as the earlier posted tests request"
+    "model": "claude-opus-5.5",
+    "head_sha": "84d70f1cdf15b1f3b9334f0c9a8df8b70d7621ec",
+    "findings": 0,
+    "note": "no findings"
    },
-   "last_activity": "2026-11-13T10:40:37Z",
+   "last_activity": "2026-11-17T11:40:47Z",
    "base": "main",
-   "behind": true,
+   "behind": false,
    "ci": "green",
    "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 1,
-     "minor": 2
-    }
+    "claude": [
+     {
+      "severity": "minor",
+      "text": "test name 'keeps adding the queue from a role that may not change the library' asserts the entry is hidden"
+     },
+     {
+      "severity": "minor",
+      "text": "queue whose first item is an episode/radio only lists playlists of that type (AddToPlaylistDialog.vue:226)"
+     }
+    ]
    },
    "gpt_dispatched_at": "2026-11-12T16:46:20Z",
    "gpt_dispatched_head": "ac777f4bcb3b6ea51d390c7a523714ea97e59073",
@@ -4682,7 +4823,17 @@
     "AddToPlaylistDialog.vue:354 queueCommandAddToPlaylist not awaited (global error toast still shows)",
     "AddToPlaylistDialog.vue now 438 lines (>400 guideline)"
    ],
-   "labels_note": "02:26Z OzGav swapped \"Waiting on backend\" for \"Backend changes merged\" (server#7447 merged Nov 10). Head unchanged; marcelveldt schema-bump question still open."
+   "labels_note": "02:26Z OzGav swapped \"Waiting on backend\" for \"Backend changes merged\" (server#7447 merged Nov 10). Head unchanged; marcelveldt schema-bump question still open.",
+   "backport": false,
+   "auto_approved_at": null,
+   "waiting_for_copilot": false,
+   "posted_review": {
+    "url": "https://github.com/music-assistant/frontend/pull/3130#pullrequestreview-5937750674",
+    "head": "84d70f1cdf15b1f3b9334f0c9a8df8b70d7621ec",
+    "event": "COMMENT",
+    "by": "responder",
+    "at": "2026-11-17T11:45:06Z"
+   }
   },
   "frontend#3132": {
    "repo": "frontend",
@@ -11399,94 +11550,70 @@
    "title": "Drop a soft linked user on servers older than schema 101",
    "author": "fmunkes",
    "draft": false,
-   "head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
+   "head_sha": "b8a96d566307ccd520634b5c67ee94073e992335",
    "base": "main",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "last_activity": "2026-11-17T10:42:45Z",
-   "last_activity_seen": "2026-11-17T10:42:45Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "last_activity": "2026-11-17T11:40:22Z",
+   "last_activity_seen": "2026-11-17T11:40:22Z",
    "auto_approved_at": null,
    "support_issues": [],
-   "reviewed_head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
-   "size": "M (143+47=190)",
-   "summary": "Adds helpers.acting_user(): on servers older than the schema a command accepts `user` from (101 here), a soft LinkedUser (required=False) is dropped so the command runs as the connected account instead of raising InvalidServerVersion; usernames and required LinkedUsers are kept and still fail. Applied to ~40 music/queue methods; IMPERSONATION_SCHEMA_VERSION removed and replaced by literal 101 (each command names its own schema, prepares for client#354 where some commands accept user from a later schema). Tests added for the helper and the queue path. Clean, small and consistent with impersonation_arg's existing soft-degrade logic, but player_queues.transfer was missed.",
+   "reviewed_head_sha": "b8a96d566307ccd520634b5c67ee94073e992335",
+   "size": "M",
+   "summary": "Adds helpers.acting_user(server_info, user, since) and calls it in every music/queue command that accepts a user since schema 101, so a soft LinkedUser (required=False) is dropped on servers older than 101 instead of raising InvalidServerVersion; IMPERSONATION_SCHEMA_VERSION is removed in favour of literal 101. The earlier [PROBLEM] is fixed: transfer() now calls acting_user(..., since=101) (player_queues.py:614), and test_soft_user_is_dropped_on_older_servers is parametrized with a transfer case asserting require_schema=25 and no user arg on a schema-98 server. The only change since 467ef1d6 is that fix plus the test. All 41 commands with a conditional 101 user gate are converted; the rest either always require 101 (dropping the user changes nothing) or accept user from an older schema (play_media, search, get_item_by_name), matching the PR body. No new findings; CI green.",
    "review_incomplete": false,
    "merge_conflict": false,
    "findings": {
-    "claude": [
-     {
-      "severity": "problem",
-      "file": "music_assistant_client/player_queues.py",
-      "line": 619,
-      "text": "transfer() accepts a user since schema 101 (require_schema=101 if user is not None else 25) but did not get the acting_user() call, so a soft LinkedUser still raises InvalidServerVersion on a server older than 101. That contradicts the PR's stated behavior for 'commands that accept user since schema 101' and HA passing the calling user to transfer_queue would still break on older servers.",
-      "fix": "Add `user = acting_user(self.client.server_info, user, since=101)` at the top of transfer() (before send_command at line 614), and ideally a test case for it.",
-      "already_raised_by": null
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant_client/player_queues.py",
-      "line": 137,
-      "text": "Each converted method repeats the schema twice (acting_user(..., since=101) and require_schema=101 if user ...), across ~40 call sites; the two numbers can drift apart when one is changed (relevant for client#354, which changes some of them).",
-      "fix": "Optional: have one helper return both the (possibly dropped) user and its require_schema, or derive require_schema from the same `since` variable.",
-      "already_raised_by": null
-     }
-    ]
+    "claude": []
    },
    "blast_radius": "IMPERSONATION_SCHEMA_VERSION (public in constants.py since v1.8.0) is removed; GitHub code search finds no usage outside this repo (none in home-assistant org), and the only other impersonation_arg caller, metadata.get_track_lyrics (metadata.py:89), requires schema 101 unconditionally so it needs no acting_user.",
    "schema": {},
    "human_reviews": {
-    "reviewers": [],
+    "reviewers": [
+     {
+      "login": "fmunkes",
+      "state": "COMMENTED",
+      "commit_id": "b8a96d56"
+     }
+    ],
     "open_points": [],
     "addressed_count": 0,
-    "team_approval_of_head": null
+    "team_approval_of_head": null,
+    "team_changes_requested": []
    },
    "hardware_test": {
     "value": "not needed",
     "url": null,
     "device": null,
-    "author_said": "Client API library change; no device code."
+    "author_said": "Client library change, no device control."
    },
-   "last_run_reviewed": "2026-11-17T10:45:07Z",
-   "post_failed": null,
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
-    "findings": 1,
-    "items": [
-     {
-      "severity": "critical",
-      "file": "music_assistant_client/player_queues.py",
-      "line": 619,
-      "explanation": "transfer() never normalizes user with acting_user(), so a LinkedUser(required=False) still selects require_schema=101 and raises InvalidServerVersion on schemas 25–100. Apply the same soft-user fallback here so queue transfers run as the connected account on older supported servers."
-     }
-    ]
+    "head_sha": "b8a96d566307ccd520634b5c67ee94073e992335",
+    "findings": 0,
+    "note": "no findings"
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
-    "findings": 1,
-    "items": [
-     {
-      "severity": "problem",
-      "file": "music_assistant_client/player_queues.py",
-      "line": 619,
-      "explanation": "`transfer` takes `user` from schema 101 like the other queue commands, but it is the only one that does not call `acting_user(...)`. A soft `LinkedUser` still makes it require schema 101 and raise `InvalidServerVersion` on an older server, which contradicts the PR's stated behaviour for queue commands. Add `user = acting_user(self.client.server_info, user, since=101)` before the `send_command` call.",
-      "principle": "Clients that are not bundled with the server, such as the Home Assistant integration, gate client-facing parameters on the server's schema_version. Every command that accepts the parameter from the same schema should apply the gate the same way.",
-      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
-     }
-    ]
+    "head_sha": "b8a96d566307ccd520634b5c67ee94073e992335",
+    "findings": 2,
+    "note": "problem (named constant replaced by literal 101) downgraded to minor: per-command since= is the design, same drift minor noted last run; minor (since always 101) kept as minor"
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/client/pull/353#pullrequestreview-5937082899",
-    "head": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
+    "url": "https://github.com/music-assistant/client/pull/353#pullrequestreview-5937826773",
+    "head": "b8a96d566307ccd520634b5c67ee94073e992335",
     "event": "COMMENT",
     "by": "triage",
-    "at": "2026-11-17T10:58Z"
+    "at": "2026-11-17T11:45:06Z"
    },
    "badges": [],
-   "attention_since": null
+   "attention_since": "2026-11-17T11:45:06Z",
+   "backport": false,
+   "waiting_for_copilot": false,
+   "behind": false
   },
   "server#7797": {
    "repo": "server",
@@ -13113,162 +13240,83 @@
    "title": "Lokalise translations update",
    "author": "github-actions[bot]",
    "draft": false,
-   "head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+   "head_sha": "f2710c0e80489ef7690d7f1dc7cbbc39f3a33232",
    "base": "dev",
-   "last_activity": "2026-11-17T06:40:29Z",
-   "last_activity_seen": "2026-11-17T06:40:29Z",
-   "last_run_reviewed": "2026-11-17T06:44:54Z",
+   "last_activity": "2026-11-17T11:26:38Z",
+   "last_activity_seen": "2026-11-17T11:26:38Z",
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
    "copilot_on_head": null,
    "waiting_for_copilot": false,
    "merge_conflict": false,
    "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 9,
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/sv_SE.json",
-       "line": 745,
-       "end_line": 745,
-       "title": "lastfm_recommendations clear_cache description mistranslated",
-       "explanation": "EN 'Rebuild recommendations immediately...' was rendered as 'Genomför rekommendationerna omedelbart' ('Carry out the recommendations'), which doesn't mean the same thing.",
-       "fix": "Correct in Lokalise to 'Bygg om rekommendationerna omedelbart i stället för att vänta på nästa schemalagda uppdatering.' (Lokalise-generated file, so do not edit in the PR)",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/sv_SE.json",
-       "line": 3931,
-       "end_line": 3931,
-       "title": "AI cover style 'Bold' translated as typeface bold ('Fetstil')",
-       "explanation": "This is an image style option. 'Fetstil' means bold font. The sibling ai_preview_style.options.bold (line 3912) uses 'Kraftfull', so the two are inconsistent.",
-       "fix": "Change in Lokalise to 'Kraftfull' to match line 3912.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/sv_SE.json",
-       "line": 1543,
-       "end_line": 1593,
-       "title": "Decade compounds missing hyphen in genre descriptions ('1950 talet')",
-       "explanation": "Many common.media.genre.*.description strings write '1940 talet', '1960 talets', '1950 och 1960 talen', where Swedish requires '1940-talet'. Swing (line 1593) mixes both forms. This is cosmetic only.",
-       "fix": "Fix in Lokalise: use the hyphenated form ('1950-talet', '1950- och 1960-talen').",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/zh_CN.json",
-       "line": 447,
-       "end_line": 447,
-       "title": "Repeated verb in NetEase scrobble description",
-       "explanation": "provider.neteasecloudmusic_scrobble.manifest.description says '从而保持您的网易播放次数和收听记录保持同步', with 保持 twice. The meaning is clear but it reads awkwardly.",
-       "fix": "Fix it in Lokalise, since this file is synced from there: '从而使您的网易播放次数和收听记录保持同步'. Not a merge blocker.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/de.json",
-       "line": 4072,
-       "end_line": 4072,
-       "title": "Broken German grammar in merge_shared_domain",
-       "explanation": "'{0} und sowohl {1} haben einen {2}-Ausgang' uses 'sowohl' without 'als auch', so the sentence does not parse. The English source is '{0} and {1} both have a {2} output'.",
-       "fix": "In Lokalise, change it to '{0} und {1} haben beide einen {2}-Ausgang, daher können sie nicht ein und dasselbe Wiedergabegerät sein.'",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/de.json",
-       "line": 4077,
-       "end_line": 4077,
-       "title": "Wrong relative pronoun in unlink_only_protocol",
-       "explanation": "'...seines Wiedergabegeräts, der bereits selbst ein Wiedergabegerät ist' uses 'der', but 'Wiedergabegerät' is neuter and needs 'das'.",
-       "fix": "In Lokalise, change 'der bereits' to 'das bereits'.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/de.json",
-       "line": 4009,
-       "end_line": 4009,
-       "title": "Brand name translated in hue_entertainment setup_flow.backend.description",
-       "explanation": "'Der Musikassistent kann ...' translates the product name. Every other German string keeps 'Music Assistant'.",
-       "fix": "In Lokalise, change it to 'Music Assistant kann Hue-Lampen ...'.",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/ru_RU.json",
-       "line": 4030,
-       "end_line": 4030,
-       "title": "'Loudness' translated as 'Volume' (ru_RU, and sr_Latn line 4030)",
-       "explanation": "common.player_options.loudness.name is 'Громкость' in ru_RU and 'Glasnoća' in sr_Latn. Both words mean 'volume', so the Sonos Loudness option looks like a second volume control.",
-       "fix": "In Lokalise, use 'Тонкомпенсация' (ru) or keep 'Loudness' (sr_Latn).",
-       "suggestion": null,
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/translations/ru_RU.json",
-       "line": 4057,
-       "end_line": 4057,
-       "title": "Meaning drift in community_provider_requirements_clash (ru)",
-       "explanation": "The English source says the item clashes with Music Assistant 'or with something else from the community catalog, so it does not run'. The Russian drops the catalog clause and says 'installation impossible', but this message is for an item that is already installed and is not running. Nearby: line 4050 says 'Общественный каталог' while every other string uses 'каталог сообщества', and line 3048 is missing 'для' in 'Укажите значение 0 снятия ограничений'.",
-       "fix": "Fix these in Lokalise.",
-       "suggestion": null,
-       "already_raised_by": null
-      }
-     ]
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
-    "findings": 3,
-    "items": [
+    "claude": [
      {
       "severity": "problem",
       "file": "music_assistant/translations/sr_Latn.json",
       "line": 3748,
-      "explanation": "“Računaju se singlovi i EP izdanja” says singles and EPs are included, reversing the previous exclusion of singles and contradicting the other updated translations. Preserve the exclusion so users receive accurate guidance about artist playback.",
-      "verdict": "confirmed",
-      "reason": "sr_Latn now says singles and EPs are counted; en says singles are left out"
+      "title": "Serbian says singles and EPs are counted",
+      "explanation": "\"Računaju se singlovi i EP izdanja\" says singles and EPs are counted, but the English says \"Singles are left out\". Still unchanged at the new head.",
+      "fix": "Fix in Lokalise: e.g. \"Singlovi su izostavljeni.\"",
+      "suggestion": null,
+      "already_raised_by": "@Bot-MArley https://github.com/music-assistant/server/pull/7819#pullrequestreview-5932502621"
      },
      {
       "severity": "problem",
       "file": "music_assistant/translations/sv_SE.json",
       "line": 1746,
-      "explanation": "“gå tillbaka till toppen” means “go back to the top,” not “fall back to the artist’s top tracks.” Explicitly describe the top-tracks fallback so users understand what plays when library tracks are unavailable.",
-      "verdict": "confirmed",
-      "reason": "'gå tillbaka till toppen' = 'go back to the top', en is 'fall back to top tracks'"
+      "title": "Swedish 'gå tillbaka till toppen' means 'go back to the top'",
+      "explanation": "\"Föredra bibliotek, gå tillbaka till toppen\" means \"go back to the top\", not \"fall back to top tracks\". Still unchanged at the new head.",
+      "fix": "Fix in Lokalise: e.g. \"Föredra bibliotek, annars topplåtar\".",
+      "suggestion": null,
+      "already_raised_by": "@Bot-MArley https://github.com/music-assistant/server/pull/7819#pullrequestreview-5932502621"
      },
      {
       "severity": "problem",
-      "file": "music_assistant/translations/zh_TW.json",
-      "line": 276,
-      "explanation": "“進行曲” means march music, not in-progress listening items. Use wording such as “繼續收聽” so users can recognize the section for resuming unfinished content.",
-      "verdict": "rejected",
-      "reason": "common.media.in_progress_items is a stale key not in en.json, never shown"
+      "file": "music_assistant/translations/sv_SE.json",
+      "line": 2011,
+      "title": "Swedish strings show a literal \\n instead of line breaks",
+      "explanation": "15 Swedish strings contain an escaped backslash-n (\"\\\\n\" in the JSON) where English has real line breaks. Users will see \"\\n\" text, e.g. in the Spotify setup flow steps (lines 2929, 3332-3386), publish_ip (2011), ssl_inactive_warn (3110), external_url and server_name (3400, 3402). No other locale has this.",
+      "fix": "Fix in Lokalise: replace the typed \\n with real line breaks in those Swedish keys.",
+      "suggestion": null,
+      "already_raised_by": null
+     },
+     {
+      "severity": "problem",
+      "file": "music_assistant/translations/nl.json",
+      "line": 3905,
+      "title": "New Dutch community-catalog strings break a dev test",
+      "explanation": "test_client_reads_why_a_command_is_refused (tests/controllers/community_catalog/test_controller.py:651-680) assumes Dutch has no translation for community_catalog_not_installed. This sync adds one, so pytest (2/3) fails here while it passes on dev. The translation is fine and the test is the fragile part.",
+      "fix": "Before merging, change the test in a separate dev PR to use a locale that has no translation for that key (or a fake locale). Don't change it in this sync PR.",
+      "suggestion": null,
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/translations/de.json",
+      "line": 4082,
+      "title": "German wording slips",
+      "explanation": "'{0} wird nicht aus dem Community-Katalog installiert' reads as 'is not being installed' (en: 'is not installed from'). Line 4072 has broken grammar ('{0} und sowohl {1}'). Line 4009 translates the product name ('Der Musikassistent').",
+      "fix": "Fix in Lokalise.",
+      "suggestion": null,
+      "already_raised_by": null
      }
     ]
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "f2710c0e80489ef7690d7f1dc7cbbc39f3a33232",
+    "findings": 5,
+    "note": "5 problems: sr_Latn 3748 and sv_SE 1746 confirmed, already raised; zh_TW 276 rejected (stale key absent from en.json); sv_SE 439 / zh_TW 438 max_num_episodes = bitrate rejected as translation issues: they faithfully translate en.json, whose ard_audiothek max_num_episodes strings themselves say \"Maximum bitrate for streams\" (en.json:1226-1227, source-string bug for a maintainer)"
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+    "head_sha": "f2710c0e80489ef7690d7f1dc7cbbc39f3a33232",
     "findings": 0,
-    "items": []
+    "note": "no findings"
    },
-   "reviewed_head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+   "reviewed_head_sha": "f2710c0e80489ef7690d7f1dc7cbbc39f3a33232",
    "review_incomplete": false,
    "size": "XL",
    "verdict": "almost ready",
@@ -13279,25 +13327,37 @@
    "behind": false,
    "schema": {},
    "support_issues": [],
-   "hardware_test": "not needed",
-   "summary": "Lokalise sync: big sv_SE (+3918 keys) and zh_TW (+993 keys) additions plus updates in de, es, nl, ru_RU, sk_SK, sr_Latn, zh_CN. Valid JSON, placeholders match en, no markup. Two confirmed [PROBLEM] mistranslations (sr_Latn singles now 'counted'; sv_SE 'go back to the top'); several minor slips. Many stale Lokalise keys absent from en.json (pre-existing, harmless). Fix in Lokalise.",
+   "hardware_test": {
+    "value": "not needed",
+    "url": null,
+    "device": null,
+    "author_said": "automated Lokalise sync"
+   },
+   "summary": "Lokalise sync for 9 locales (large new sv_SE and zh_TW sets). The new head f2710c0e is only a 'Merge branch dev' commit: no translation file changed since 71b88a44, so both earlier [PROBLEM] mistranslations (sr_Latn line 3748, sv_SE line 1746) are still there. All files are valid JSON, every placeholder matches en.json, and there is no injected markup (only URLs and markdown that en.json also has). New: sv_SE has 15 strings with a literal backslash-n where en has real newlines, and the new nl community-catalog strings break tests/controllers/community_catalog/test_controller.py::test_client_reads_why_a_command_is_refused (pytest 2/3 fails on this PR but passes on dev). OzGav's approval is on the current head.",
    "posted_review": {
-    "head": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+    "url": "https://github.com/music-assistant/server/pull/7819#pullrequestreview-5937889183",
+    "head": "f2710c0e80489ef7690d7f1dc7cbbc39f3a33232",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7819#pullrequestreview-5932502621",
     "by": "triage",
-    "at": "2026-11-17T03:50:30Z"
+    "at": "2026-11-17T11:45:06Z"
    },
    "human_reviews": {
     "reviewers": [
      {
+      "login": "Bot-MArley",
+      "state": "COMMENTED",
+      "commit_id": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d"
+     },
+     {
       "login": "OzGav",
       "state": "APPROVED",
-      "commit_id": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d"
+      "commit_id": "f2710c0e80489ef7690d7f1dc7cbbc39f3a33232"
      }
     ],
     "open_points": [],
-    "addressed_count": 0
+    "addressed_count": 0,
+    "team_approval_of_head": "OzGav",
+    "team_changes_requested": []
    },
    "blast_radius": "Skipped (translation file only). | Skipped per scope (translation data only). | Skipped per scope. The PR only touches music_assistant/translations/*.json, which are files that Lokalise generates.",
    "unproven": [],
@@ -13306,7 +13366,7 @@
     "music_assistant/translations/zh_CN.json",
     "music_assistant/translations/zh_TW.json"
    ],
-   "note": "maintainer approved, ready to merge: OzGav approved 71b88a4 and enabled auto-merge",
+   "note": "maintainer approved (OzGav, current head); strings to fix in Lokalise; pytest (2/3) fails on the nl community_catalog test, fix the test on dev first",
    "maintainer_approved": true
   },
   "frontend#3208": {
@@ -15017,7 +15077,7 @@
      }
     ]
    },
-   "attention_since": "2026-11-17T09:23:32Z",
+   "attention_since": "2026-11-15T12:33:53Z",
    "auto_approved_at": "2026-11-17T09:52:58Z",
    "posted_review": {
     "url": "https://github.com/music-assistant/server/pull/7828#pullrequestreview-5936257064",
@@ -15025,7 +15085,25 @@
     "event": "APPROVE",
     "by_request": "marcelveldt"
    },
-   "note": "approved on request; marcelveldt queued it at 09:54Z, dropped from the queue at 10:04Z because dev is red since #7808 (test_fixed_content_length.py fails on dev push 2211a9a); needs re-queue once dev is green"
+   "note": "approved on request; marcelveldt queued it at 09:54Z, dropped from the queue at 10:04Z because dev is red since #7808 (test_fixed_content_length.py fails on dev push 2211a9a); needs re-queue once dev is green",
+   "support_issues": [
+    "https://github.com/music-assistant/support/issues/6882",
+    "https://github.com/music-assistant/support/issues/7065"
+   ],
+   "reporter_reply": {
+    "issue": "6882",
+    "by": "AkoreJepade",
+    "at": "2026-11-15T12:33:53Z",
+    "url": "https://github.com/music-assistant/support/issues/6882#issuecomment-6894381419",
+    "summary": "reporter reports the Nest Mini still stops after several hours on defaults (FLAC); MP3 output played all night"
+   },
+   "reporter_reply_2": {
+    "issue": "7065",
+    "by": "jonlove234, scrazza",
+    "at": "2026-11-16T09:17:14Z",
+    "url": "https://github.com/music-assistant/support/issues/7065#issuecomment-6912322672",
+    "summary": "reporters say 2.10.12 is much better but Nest Audio/Mini still drop; crossfade forces flow mode on Cast"
+   }
   },
   "server#7829": {
    "repo": "server",
@@ -15096,12 +15174,12 @@
    "title": "Lay out detail heroes by their own width, not the window's",
    "author": "pierosavi",
    "draft": false,
-   "head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
-   "last_activity_seen": "2026-11-17T10:09:07Z",
-   "last_activity": "2026-11-17T10:09:07Z",
-   "reviewed_head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
-   "size": "M (60+69=129)",
-   "summary": "Makes DetailHero's <header> the `detail-hero` inline-size container (moved from __body) and switches the cover heroes (Album, Audiobook, Collection, Playlist, Podcast, PodcastEpisode, Radio, Track) from viewport breakpoints (max-md:, @media 768px) to container queries (@max-3xl/detail-hero, @container detail-hero (width < 48rem)), so the layout stacks when the sidebar leaves the hero narrow. DetailHero gets a matching container rule that stacks body/aside. Covers drop the JS coverSize prop and fill their CSS-sized box. Button/provider collapse breakpoints move 1100px -> 1156px to account for the container now including the 2x28px body margins. Tailwind v4 default @max-3xl = 48rem matches the scoped rules; phone-only badge touch targets intentionally stay on @media. Clean, consistent, follows the Tailwind-first rule; before/after screenshots present.",
+   "head_sha": "a0182b90bd0ba6bb6bfd754ca05b4f12eb87582f",
+   "last_activity_seen": "2026-11-17T10:59:57Z",
+   "last_activity": "2026-11-17T10:59:57Z",
+   "reviewed_head_sha": "a0182b90bd0ba6bb6bfd754ca05b4f12eb87582f",
+   "size": "M",
+   "summary": "Makes the DetailHero root the `detail-hero` size container and switches the cover heroes (album, audiobook, collection, playlist, podcast, podcast episode, radio, track) from window breakpoints (max-md / @media 768px) to @container detail-hero (<48rem), so heroes stack correctly when the sidebar narrows them. Button/provider collapse points move 1100->1156px to compensate for the 2x28px body margins now inside the container. Covers drop the window-based size prop and fill their box. The only change since 9259a9e1 is a merge of main (a0182b9): the PR's own diff is byte-identical, merge is clean, CI green. No problems; looks good.",
    "review_incomplete": false,
    "merge_conflict": false,
    "findings": {
@@ -15110,67 +15188,156 @@
       "severity": "minor",
       "file": "src/components/album/AlbumHero.vue",
       "line": 20,
-      "text": "Without a numeric `size`, MediaItemThumb requests its default 256px thumbnail (MediaItemThumb.vue getThumbSize). The album cover is 280px CSS, so it is now drawn from a 256px image (before: 280px). Small softness on the album hero, mostly invisible.",
-      "fix": "Optionally keep `:size=\"280\"`-style resolution hint for the album hero only, or accept it.",
-      "already_raised_by": null
+      "title": "Hero covers request the 256px default thumbnail",
+      "explanation": "Without a numeric size MediaItemThumb falls back to the 256px thumbnail (MediaItemThumb.vue:66-72), so the 280px album cover is requested slightly smaller than before; the 200/132px covers get a slightly larger image. Visually negligible.",
+      "fix": "Optional: keep a fixed numeric :size (e.g. 280) for the album cover's thumbnail request while the box sets the displayed size.",
+      "suggestion": null,
+      "already_raised_by": "earlier triage run on 9259a9e1 (not posted in the review body)"
      }
     ]
    },
    "blast_radius": "Moving `container: detail-hero` from .detail-hero__body to .detail-hero widens the measured box by the body margins (2x28px desktop); the only pre-existing queries on it, DetailHeroButton.vue:92 and DetailHeroProviders.vue:63, are bumped by exactly 56px (1100->1156), so desktop collapse points are unchanged. GenreHero/ArtistHero have no cover or container rules and are unaffected.",
    "schema": {},
    "human_reviews": {
-    "reviewers": [],
+    "reviewers": [
+     {
+      "login": "Bot-MArley (bot, not counted)",
+      "state": "COMMENTED",
+      "commit_id": "9259a9e1"
+     }
+    ],
     "open_points": [],
     "addressed_count": 0,
-    "team_approval_of_head": null
+    "team_approval_of_head": null,
+    "team_changes_requested": []
    },
    "hardware_test": {
     "value": "not needed",
     "url": null,
     "device": null,
-    "author_said": "Frontend layout only; checklist says tested locally."
+    "author_said": "UI-only change; before/after screenshots in PR body"
    },
-   "last_run_reviewed": "2026-11-17T10:45:07Z",
-   "post_failed": null,
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
-    "findings": 0,
-    "items": []
+    "head_sha": "a0182b90bd0ba6bb6bfd754ca05b4f12eb87582f",
+    "findings": 1,
+    "note": "problem (scoped @container rule should be Tailwind) rejected: mirrors the existing BEM .detail-hero--phone rules in the same scoped block; code unchanged from the previous head"
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "9259a9e10446f39f7d684c0be1417018fc936ed8",
-    "findings": 0,
-    "items": []
+    "head_sha": "a0182b90bd0ba6bb6bfd754ca05b4f12eb87582f",
+    "findings": 1,
+    "note": "minor (badge size still on @media) kept as minor; phone-only touch targets intentionally on @media"
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/frontend/pull/3217#pullrequestreview-5937082399",
-    "head": "9259a9e10446f39f7d684c0be1417018fc936ed8",
+    "url": "https://github.com/music-assistant/frontend/pull/3217#pullrequestreview-5937889739",
+    "head": "a0182b90bd0ba6bb6bfd754ca05b4f12eb87582f",
     "event": "COMMENT",
     "by": "triage",
-    "at": "2026-11-17T10:58Z"
+    "at": "2026-11-17T11:45:06Z"
    },
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
    "badges": [
     "behind main"
    ],
-   "attention_since": "2026-11-17T10:45:07Z"
+   "attention_since": "2026-11-17T10:45:07Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "waiting_for_copilot": false,
+   "behind": false
   },
   "server#7831": {
    "repo": "server",
    "number": 7831,
    "title": "Log ISRCs that MusicBrainz lacks for an album",
    "author": "OzGav",
-   "draft": true,
-   "head_sha": "27c210bfd5199a805e43e1945f2fb0b9ed0258ea",
-   "last_activity_seen": "2026-11-17T10:45:19Z",
-   "last_activity": "2026-11-17T10:45:19Z",
-   "verdict": "draft (not reviewed)",
-   "status": "draft (not reviewed)"
+   "draft": false,
+   "head_sha": "bc987430c505bc744fb996e03ac1a203bbab27a9",
+   "last_activity_seen": "2026-11-17T10:59:29Z",
+   "last_activity": "2026-11-17T10:59:29Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "reviewed_head_sha": "bc987430c505bc744fb996e03ac1a203bbab27a9",
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "waiting_for_copilot": false,
+   "attention_since": "2026-11-17T11:45:06Z",
+   "size": "M",
+   "merge_conflict": false,
+   "behind": false,
+   "review_incomplete": false,
+   "summary": "Adds a debug log during MusicBrainz release linking with a MagicISRC link listing the library ISRCs that the matched MB recordings lack (numbered across mediums, one per position), and makes both that hint and the existing length-mismatch hint log once per release via log_once. Refactors _recordings_in_order to return release tracks so the cross-medium track number is known. Copilot's [CRITICAL] (mismatched mbid in the positional fallback) is fixed at head by the `db_track.mbid in (None, recording.id)` guard. Clean, small, well-tested; only minor nits. CI: pytest 1/3 fails on unrelated stream tests that also fail on dev.",
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "copilot-pull-request-reviewer[bot]",
+      "state": "COMMENTED",
+      "commit_id": "27c210bfd5199a805e43e1945f2fb0b9ed0258ea"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0,
+    "team_approval_of_head": null,
+    "team_changes_requested": []
+   },
+   "hardware_test": {
+    "value": "not needed",
+    "url": null,
+    "device": null,
+    "author_said": "n/a (metadata linking/logging only)"
+   },
+   "schema": {},
+   "findings": {
+    "claude": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1242,
+      "title": "No test for the mbid guard on the ISRC hint",
+      "explanation": "The new test doesn't cover a library track with a different recording id reaching the positional fallback, which is the case this guard exists for.",
+      "fix": "Add a case to test_release_tracks_log_the_isrcs_musicbrainz_lacks_once where a track's mbid differs from the release recording and assert its ISRC is not in the link.",
+      "suggestion": null,
+      "already_raised_by": null
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1216,
+      "start_line": 1213,
+      "title": "Private method docstring grew to multiple lines",
+      "explanation": "The private _link_tracks_to_release docstring was one line; the added paragraph describes internal logging behaviour rather than what a caller needs.",
+      "fix": "Keep the one-line docstring and drop the second sentence.",
+      "suggestion": null,
+      "already_raised_by": null
+     }
+    ]
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7831#pullrequestreview-5937888300",
+    "head": "bc987430c505bc744fb996e03ac1a203bbab27a9",
+    "event": "COMMENT",
+    "by": "triage",
+    "at": "2026-11-17T11:45:06Z"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "bc987430c505bc744fb996e03ac1a203bbab27a9",
+    "findings": 1,
+    "note": "minor (private docstring grew) confirmed, same as ours"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "bc987430c505bc744fb996e03ac1a203bbab27a9",
+    "findings": 0,
+    "note": "no findings"
+   }
   },
   "server#7830": {
    "repo": "server",
@@ -15189,10 +15356,151 @@
    "number": 354,
    "title": "Add bookmarks and run the sleep timer and bookmarks as a user",
    "author": "fmunkes",
-   "draft": true,
+   "draft": false,
    "head_sha": "51103aaacb776856739b19cf832bad59f2281e68",
-   "last_activity_seen": "2026-11-17T10:40:57Z",
-   "last_activity": "2026-11-17T10:40:57Z",
+   "last_activity_seen": "2026-11-17T11:37:59Z",
+   "last_activity": "2026-11-17T11:37:59Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "reviewed_head_sha": "51103aaacb776856739b19cf832bad59f2281e68",
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "waiting_for_copilot": false,
+   "attention_since": "2026-11-17T11:45:06Z",
+   "size": "L",
+   "merge_conflict": false,
+   "behind": false,
+   "review_incomplete": false,
+   "summary": "Stacked on #353: the base branch is drop-soft-user-on-older-servers (#353's head b8a96d5), so the PR diff holds only the one new commit 51103aa and only that was reviewed. Adds music.get_bookmarks/set_bookmark/remove_bookmark (gated at 102), a mode argument on players.set_sleep_timer (gated at 105, only sent when not DURATION), and a user argument on all six methods using #353's acting_user(since=117) plus require_schema=117. Schema numbers match the server: 102 = bookmarks (server #7292), 105 = sleep timer modes (server #7209), 117 = server#7827 (open, bumps 116->117 and adds allow_impersonation to exactly these six commands). Argument names match the server signatures. No findings; the only dependency is that #353 merges first and server#7827 lands as 117.",
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "Bot-MArley",
+      "state": "COMMENTED",
+      "commit_id": "51103aaacb776856739b19cf832bad59f2281e68"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0,
+    "team_approval_of_head": null,
+    "team_changes_requested": []
+   },
+   "hardware_test": {
+    "value": "not needed",
+    "url": null,
+    "device": null,
+    "author_said": "Python API client changes only"
+   },
+   "schema": {},
+   "findings": {
+    "claude": []
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/client/pull/354#pullrequestreview-5937837181",
+    "head": "51103aaacb776856739b19cf832bad59f2281e68",
+    "event": "COMMENT",
+    "by": "responder",
+    "at": "2026-11-17T11:45:06Z",
+    "note": "responder posted on this head at fmunkes request"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "51103aaacb776856739b19cf832bad59f2281e68",
+    "findings": 0,
+    "note": "no findings"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "51103aaacb776856739b19cf832bad59f2281e68",
+    "findings": 0,
+    "note": "no findings"
+   },
+   "note": "stacked on client#353 (base drop-soft-user-on-older-servers); user gates at 117 depend on server#7827"
+  },
+  "server#7832": {
+   "repo": "server",
+   "number": 7832,
+   "title": "Ask to save the SSL certificate and key before Verify",
+   "author": "MarvinSchenkel",
+   "draft": false,
+   "head_sha": "c922ba1347cd0bf95c95dae2e698bd810de67bc4",
+   "reviewed_head_sha": "c922ba1347cd0bf95c95dae2e698bd810de67bc4",
+   "last_activity": "2026-11-17T11:16:57Z",
+   "last_activity_seen": "2026-11-17T11:16:57Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "last_run_reviewed": "2026-11-17T11:45:06Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "waiting_for_copilot": false,
+   "attention_since": "2026-11-17T11:45:06Z",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7832#pullrequestreview-5937412958",
+    "head": "c922ba1347cd0bf95c95dae2e698bd810de67bc4",
+    "event": "COMMENT",
+    "by": "responder",
+    "at": "2026-11-17T11:45:06Z"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "c922ba1347cd0bf95c95dae2e698bd810de67bc4",
+    "findings": 0,
+    "note": "no findings"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "c922ba1347cd0bf95c95dae2e698bd810de67bc4",
+    "findings": 1,
+    "note": "minor: test does not cover saved key with unsaved certificate"
+   },
+   "size": "M",
+   "summary": "Verify SSL treats an unsaved certificate/key (None) as empty and asks to save first instead of reporting an invalid PEM; adds description text and a unit test. Reviewed on request by the responder on this head: no critical/problem. pytest (1/3) fails in unrelated streams tests (dev is red).",
+   "behind": true,
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "hardware_test": "not needed",
+   "schema": {},
+   "support_issues": [
+    "https://github.com/music-assistant/support/issues/7051"
+   ],
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "findings": {
+    "claude": [
+     {
+      "severity": "minor",
+      "text": "test does not cover a saved key with an unsaved certificate"
+     }
+    ]
+   }
+  },
+  "server#7833": {
+   "repo": "server",
+   "number": 7833,
+   "title": "Bypass the cache when refreshing a library item",
+   "author": "OzGav",
+   "draft": true,
+   "head_sha": "b40ec17dd3be5ac250a7a28689e43bbe8cc1ab93",
+   "last_activity": "2026-11-17T11:34:20Z",
+   "verdict": "draft (not reviewed)",
+   "status": "draft (not reviewed)"
+  },
+  "frontend#3218": {
+   "repo": "frontend",
+   "number": 3218,
+   "title": "Fix Slovak and Serbian plural forms",
+   "author": "MarvinSchenkel",
+   "draft": true,
+   "head_sha": "f729d72ce4bf9a1794196d265bd522d2e93a3a8e",
+   "last_activity": "2026-11-17T11:01:31Z",
    "verdict": "draft (not reviewed)",
    "status": "draft (not reviewed)"
   }
