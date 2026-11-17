@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7373e54d8870e5bf10d48bfbb59b42cac97d47f0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2634,
+      "explanation": "`_requested_format` reads `PlayerV1Role._client_format`, a private attribute of aiosendspin, to predict the group's session rate. It also adds a class-wide flag and a warning to cover the case where that attribute disappears. The format a client asks for should be exposed through aiosendspin's public API rather than read from the library's internals here.",
+      "principle": "Fix a problem at its root cause and correct owning location; do not reach into a library's private attributes, which break when that library changes (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 1451,
+      "explanation": "The private `_flow_restart_of_this_playback` has a multi-paragraph docstring that explains its internals: its restart conditions, which task to call it from and how it behaves during teardown. A one-line caller-facing summary would do.",
+      "principle": "Write caller-facing docstrings that say what a method does, not its internals; keep private-method docstrings short.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
