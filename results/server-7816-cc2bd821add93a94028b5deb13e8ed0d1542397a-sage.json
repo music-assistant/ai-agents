@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cc2bd821add93a94028b5deb13e8ed0d1542397a",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds 'Changes' and 'Testing' sections and a long note about pre-commit and mypy that are not part of the PR template. It also says the PR preserves music-provider visibility checks, but `test_similar_autoplay_uses_server_provider_capabilities` asserts that a hidden provider still enables the option, so the description contradicts the code.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_config_entries.py",
+      "line": 241,
+      "explanation": "The new parametrized tests multiply out to about 48 cases and hand-build `mass._providers` for a one-line switch to `get_providers_supporting_feature`. A few targeted cases (a metadata or plugin provider enables the option, an unavailable provider does not) would cover the fix and be easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_config_entries.py",
+      "line": 72,
+      "explanation": "The builder no longer reads `mass.music.providers`, but the `_mass` helper still sets it, and `test_autoplay.py` still sets `fake.mass.music.providers`. These are now dead mock setup that could mislead readers about what the code depends on.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
