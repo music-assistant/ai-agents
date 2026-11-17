@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-17T04:45:34Z",
+ "last_run_at": "2026-11-17T05:45:11Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -13942,6 +13942,107 @@
     "url": "https://github.com/music-assistant/frontend/pull/3216#pullrequestreview-5933093723",
     "by": "triage",
     "at": "2026-11-17T04:53:00Z"
+   }
+  },
+  "server#7821": {
+   "repo": "server",
+   "number": 7821,
+   "title": "Remove duplicate albums found during the MusicBrainz lookup",
+   "author": "OzGav",
+   "author_association": "MEMBER",
+   "draft": false,
+   "base": "dev",
+   "head_sha": "ed7eb7e8454eb4a3ad82733ace41dd0074a2a6c5",
+   "reviewed_head_sha": "ed7eb7e8454eb4a3ad82733ace41dd0074a2a6c5",
+   "last_activity": "2026-11-17T05:27:12Z",
+   "last_activity_seen": "2026-11-17T05:27:12Z",
+   "last_run_reviewed": "2026-11-17T05:45:11Z",
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T05:00:44Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "auto_approval_note": "not eligible: changes core controllers (outside providers/)",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "merge_conflict": false,
+   "behind": true,
+   "behind_by": 2,
+   "ci": "green (lint, test, pytest 1-3)",
+   "unresolved_conversations": true,
+   "hardware_test": "not needed",
+   "schema": {},
+   "backlog_links": [],
+   "support_issues": [],
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "ed7eb7e8454eb4a3ad82733ace41dd0074a2a6c5",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "critical base.py:2495 sibling-instance holders not checked: rejected as critical; already raised by Copilot (author: rare, nothing wrong is written, add_unclaimed drops sibling conflicts)"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "ed7eb7e8454eb4a3ad82733ace41dd0074a2a6c5",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0,
+    "note": "minor base.py:2480 private _is_musicbrainz_duplicate has multi-line docstring with :param: list; unclear comment albums.py:1206"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 4,
+     "items": [
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/music/media/albums.py",
+       "line": 1207,
+       "summary": "holder.mbid None is treated as the same release; with a name-search-resolved db_item.mbid a different (unenriched) album could be merged wholesale",
+       "fix": "return bool(db_item.mbid) and holder.mbid == db_item.mbid (converges one pass later)"
+      },
+      {
+       "severity": "minor",
+       "file": "tests/controllers/music/test_musicbrainz_linking.py",
+       "line": 284,
+       "summary": "no test for album without mbid never merging, nor for the date_added fix"
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/music/media/base.py",
+       "line": 2480,
+       "summary": "private-method docstring with :param: list (also Sage)"
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/music/media/albums.py",
+       "line": 1206,
+       "summary": "unclear inline comment"
+      }
+     ]
+    },
+    "copilot": {
+     "note": "4 [CRITICAL] threads on 40780af1, author replied to all; date_added fixed in ed7eb7e; others argued rare/next-run. Threads unresolved."
+    }
+   },
+   "blast_radius": "callers enrichment.py:934 and base.py:2537 checked; safe because AlbumsController._update_library_item merges into the re-read row (albums.py:916-963); deleted holder in batch raises MediaNotFoundError, caught (enrichment.py:946, controller.py:753)",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed": 0,
+    "note": "only the author's replies to Copilot"
+   },
+   "posted_review": {
+    "head": "ed7eb7e8454eb4a3ad82733ace41dd0074a2a6c5",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7821#pullrequestreview-5933628393",
+    "at": "2026-11-17T05:51:04Z",
+    "by": "triage"
    }
   }
  }
