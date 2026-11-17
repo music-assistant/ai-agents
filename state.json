@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-17T02:45:23Z",
+ "last_run_at": "2026-11-17T03:44:54Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -12237,46 +12237,54 @@
    "base": "dev",
    "draft": false,
    "first_seen": "2026-11-17T01:44:46Z",
-   "head_sha": "f2ab64fcd433ef5e3c199f13d861ba800573cee9",
-   "reviewed_head_sha": "f2ab64fcd433ef5e3c199f13d861ba800573cee9",
+   "head_sha": "38d7427b0062a7505f3b9a9d0db661a4f4754aec",
+   "reviewed_head_sha": "38d7427b0062a7505f3b9a9d0db661a4f4754aec",
    "size": "M",
    "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
-   "last_activity": "2026-11-17T01:33:11Z",
-   "last_activity_seen": "2026-11-17T01:49:29Z",
-   "last_run_reviewed": "2026-11-17T01:44:46Z",
-   "summary": "Chromecast: remembers whether the last PLAYING/PAUSED status was a Music Assistant session (existing _is_own_session: MA app, or Default Media Receiver with a stream under mass.streams.base_url) and only schedules the 10 s app release when playback that ends was ours. Casts by others (e.g. Home Assistant) through the Default Media Receiver are left to the receiver's own idle timeout, fixing the connect chime regression from 2.10. Logic is small and correct; MA announcements (base_url/announcement/...) and queue streams still match. Two existing group tests now pass vacuously because the new flag defaults to False, and a pending release armed by MA playback can still quit a short foreign clip that plays within the 10 s window. Author tested on real Google Home speakers.",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:50:00Z",
+   "last_activity": "2026-11-17T03:11:22Z",
+   "last_activity_seen": "2026-11-17T03:11:22Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "summary": "Chromecast only quits the receiver app after playback MA started. 38d7427 fixed the vacuous group tests (author replied, resolved). Remaining confirmed [PROBLEM], never posted to the PR: a release armed by MA playback still quits a foreign short clip that starts and ends within the 10 s APP_QUIT_DELAY (nothing cancels the pending quit when foreign playback is seen). Not a regression vs dev. Bot-MArley already has a review object on this head (the thread reply), so nothing new posted: maintainer to decide. Hardware confirmed (Google Home).",
    "human_reviews": {
-    "reviewers": [],
+    "reviewers": [
+     {
+      "login": "benjamin-m-holden",
+      "state": "COMMENTED",
+      "commit_id": "38d7427b0062a7505f3b9a9d0db661a4f4754aec"
+     }
+    ],
     "open_points": [],
-    "addressed_count": 0,
-    "bot_already_raised": []
+    "addressed_count": 1
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "f2ab64fcd433ef5e3c199f13d861ba800573cee9",
+    "model": "gpt-6.1-sol",
+    "head_sha": "38d7427b0062a7505f3b9a9d0db661a4f4754aec",
     "findings": 1,
     "items": [
      {
       "severity": "critical",
       "file": "music_assistant/providers/chromecast/player.py",
-      "line": 844,
+      "line": 828,
+      "explanation": "If Music Assistant playback ends and Home Assistant plays a short clip within the following 10 seconds, the previously scheduled release still quits Home Assistant's now-idle session: updating this flag neither cancels the timer nor guards its callback. Cancel or invalidate pending automatic releases when foreign playback is observed, and cover this ownership transition in a regression test.",
       "verdict": "confirmed",
-      "reason": "Real (player.py:626-636 checks only app_id and idle), but needs a foreign cast to start and finish inside 10 s after MA playback ends and the race predates this PR; downgraded to minor."
+      "reason": "player.py:828 sets the flag but never cancels the pending quit; _quit_app_when_unused (625-635) checks only app_id and idle. Rated problem, not critical: narrow window, not a regression"
      }
     ]
    },
    "sage": {
     "status": "ok",
-    "head_sha": "f2ab64fcd433ef5e3c199f13d861ba800573cee9",
+    "model": "claude-opus-5.5",
+    "head_sha": "38d7427b0062a7505f3b9a9d0db661a4f4754aec",
     "findings": 0,
     "items": []
    },
    "schema": {},
    "hardware_test": {
     "state": "confirmed",
-    "evidence": "PR body: tested before and after on the author's Google Home speakers",
+    "evidence": "The PR body reports before and after tests on the author's own Google Home speakers: HA's silent clip stayed idle with no quit, a door chime reused the session about 15 times, and an MA announcement was still released after 10.05 s. Those tests ran at f2ab64f. The follow-up 38d7427 changes only tests, so they still hold.",
     "url": "https://github.com/music-assistant/server/pull/7811"
    },
    "backport": false,
@@ -12291,29 +12299,18 @@
     "claude": {
      "critical": 0,
      "problem": 1,
-     "minor": 1,
+     "minor": 0,
      "claude_items": [
       {
        "severity": "problem",
-       "file": "tests/providers/chromecast/test_idle_release.py",
-       "line": 64,
-       "end_line": null,
-       "title": "Group release tests now pass without testing the group guard",
-       "explanation": "_fake_player seeds prev_state=PLAYING but leaves _playing_own_session at its class default False, so test_a_cast_group_is_not_released_when_playback_ends and test_a_group_member_is_not_released_when_the_group_stops (lines 188-210) would pass even if the `self.type != PlayerType.GROUP` / `active_cast_group is None` guards were removed. The new condition masks what those tests were written to prove.",
-       "fix": "Seed the flag in _fake_player for a player that was already playing, so the existing tests keep exercising their guards.",
-       "suggestion": "    fake.mass.streams.base_url = MASS_STREAM_BASE\n    fake._playing_own_session = prev_state in (PlaybackState.PLAYING, PlaybackState.PAUSED)",
-       "already_raised_by": null
-      },
-      {
-       "severity": "minor",
        "file": "music_assistant/providers/chromecast/player.py",
-       "line": 844,
-       "end_line": null,
-       "title": "A release armed by our playback can still quit a foreign session",
-       "explanation": "If MA playback ends (release armed for APP_QUIT_DELAY=10 s) and another party then casts a short clip through the Default Media Receiver that finishes within those 10 s, _quit_app_when_unused (player.py:626-636) only checks app_id and idle state, so it quits that party's session. _playing_own_session is already False by then, so the case this PR fixes can still happen in that window (e.g. an MA announcement followed by an HA chime).",
-       "fix": "In _quit_app_when_unused, also return early when `not self._playing_own_session`.",
-       "suggestion": null,
-       "already_raised_by": null
+       "line": 827,
+       "end_line": 828,
+       "title": "A release armed by our own playback can still quit a foreign cast within the 10 s window",
+       "explanation": "Once our playback ends, _schedule_app_release arms _quit_app_when_unused for APP_QUIT_DELAY (10 s). If Home Assistant casts a short clip (doorbell, TTS, the author's keep-awake silent clip) through the Default Media Receiver inside that window and the clip ends before the timer fires, _quit_app_when_unused (player.py 625-635) only checks app_id in (MASS_APP_ID, APP_MEDIA_RECEIVER) and that the player is idle. It then quits HA's session, so HA's next cast starts cold with the chime, which is the bug this PR fixes. When the foreign session starts playing, _playing_own_session is set to False but the pending timer is never cancelled. Only _launch_app, on_detach, the dashboard and the sendspin bridge cancel it. This is not a regression (dev always quits), but the fix stays incomplete in that window.",
+       "fix": "When a session that is not ours starts playing or pauses, cancel any pending release, because the session that armed it is gone. Doing it here rather than checking the flag in _quit_app_when_unused keeps stop() on a foreign Default Media Receiver session working as before.",
+       "suggestion": "        if is_playing or status.player_is_paused:\n            self._playing_own_session = self._is_own_session(status)\n            if not self._playing_own_session:\n                # another party took over the device, so a release armed for our playback is moot\n                self.cancel_pending_app_quit()",
+       "already_raised_by": "previous triage run (second opinion, confirmed), but not included in the posted review 5931325421"
       }
      ]
     }
@@ -12324,7 +12321,12 @@
     "url": "https://github.com/music-assistant/server/pull/7811#pullrequestreview-5931325421",
     "by": "triage",
     "at": "2026-11-17T01:49:28Z"
-   }
+   },
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "unposted": "[PROBLEM] player.py:827-828: call self.cancel_pending_app_quit() when a playing/paused status is not our own session",
+   "blast_radius": "Provider-only change (music_assistant/providers/chromecast/player.py and tests). No shared code touched.",
+   "unproven": []
   },
   "server#7812": {
    "repo": "server",
@@ -12408,7 +12410,9 @@
     "outcome": "approved",
     "url": "https://github.com/music-assistant/server/pull/7810#pullrequestreview-5931941515"
    },
-   "summary": "Test-only: test_a_change_fetches_nothing_from_the_service now waits for the 3 background-stored playlist pages before resetting the fetch counter. Approved on request."
+   "summary": "Test-only: test_a_change_fetches_nothing_from_the_service now waits for the 3 background-stored playlist pages before resetting the fetch counter. Approved on request.",
+   "closed_at": "2026-11-17T03:01:57Z",
+   "merged": true
   },
   "frontend#3203": {
    "repo": "frontend",
@@ -12498,6 +12502,703 @@
     "by": "triage"
    },
    "summary": "Lokalise sync: Swedish terminology pass, new catalog/onboarding/party strings in several locales, stale keys pruned. Valid JSON, placeholders match en except sk_SK {verzia}. 3 problems to fix in Lokalise."
+  },
+  "server#7820": {
+   "repo": "server",
+   "number": 7820,
+   "title": "Backfill artists when updating metadata for sparse albums in library",
+   "author": "NasaGeek",
+   "draft": false,
+   "head_sha": "5a8a3dcc7fd80b82ddaa07d26d56a9b919f15989",
+   "base": "dev",
+   "last_activity": "2026-11-17T03:29:22Z",
+   "last_activity_seen": "2026-11-17T03:29:22Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "5a8a3dcc7fd80b82ddaa07d26d56a9b919f15989",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "5a8a3dcc7fd80b82ddaa07d26d56a9b919f15989",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "5a8a3dcc7fd80b82ddaa07d26d56a9b919f15989",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:50:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Metadata refresh now backfills a library album's artists from the provider album it already fetches, only when the album has none (albums created from bare track references during sync). No extra provider requests; existing artists untouched; two new tests. No findings from any reviewer.",
+   "posted_review": {
+    "head": "5a8a3dcc7fd80b82ddaa07d26d56a9b919f15989",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7820#pullrequestreview-5932502257",
+    "by": "triage",
+    "at": "2026-11-17T03:50:30Z"
+   },
+   "notes": "Not auto-approved: changes shared controller code (outside a single provider).",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "Only metadata enrichment and tests changed. No player provider or device-control code.",
+    "url": ""
+   },
+   "blast_radius": "Shared code: music_assistant/controllers/metadata/enrichment.py:489-490 (_update_album_metadata). Nothing is removed. New behavior: when album.artists is empty and a provider album has artists, album.artists is set to them. Callers of _update_album_metadata: metadata/controller.py:368 (update_metadata, manual/scheduled refresh), :671 (missing-metadata scan), :751 (album reconciliation scan, followed by match_providers). Persisted via albums.update_item_in_library -> _update_library_item (albums.py:962) with overwrite=False, so artists = cur_item.artists + update.artists, i.e. exactly the provider artists when the stored album had none; _set_album_artists (albums.py:1760) resolves each with artists.get_or_add_library_artist_id (artists.py:1768): lookup by provider id, then by match, else add_item_to_library, which is the same path every album add with artists already takes. Safe because the guard `not album.artists` (enrichment.py:489) means albums that already have artists are untouched; the provider-miss fallback hands back the stored library item, whose artists are also empty, so nothing wrong gets copied. A useful side effect: albums.match_providers (albums.py:837) returns early on an album without artists, so the reconciliation scan can now match these sparse albums on other providers.",
+   "unproven": [],
+   "skipped_files": []
+  },
+  "server#7816": {
+   "repo": "server",
+   "number": 7816,
+   "title": "Fix detecting providers for similar autoplay",
+   "author": "G74v3Dw31137",
+   "draft": false,
+   "head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+   "base": "dev",
+   "last_activity": "2026-11-17T02:54:57Z",
+   "last_activity_seen": "2026-11-17T02:54:57Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+    "findings": 1,
+    "items": [
+     {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds \"Changes\" and \"Testing\" sections and a long note on pre-commit and mypy that are not part of the PR template. It also ticks \"`pre-commit run --all-files` passes\" and then says that it does not pass. Keep to the template with a short summary in your own words, and tick only the checklist items that are true.",
+      "verdict": "confirmed",
+      "reason": "PR body adds extra sections and ticks the pre-commit box while saying it doesn't pass; minor, not posted",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+     }
+    ]
+   },
+   "reviewed_head_sha": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:50:00Z",
+   "backport": true,
+   "auto_approved_at": null,
+   "behind": true,
+   "schema": {},
+   "support_issues": [],
+   "summary": "'Similar' autoplay option is now enabled when any available music, plugin or metadata provider supports similar tracks (matching tracks.py:2134-2155 playback path), and unavailable music providers no longer enable it. Existing tests only add a mock return value; new tests cover each provider type. No critical/problem findings. Bugfix, likely in stable too.",
+   "posted_review": {
+    "head": "dac8549fb211ccc8bcfde4deca296a1e167e57c5",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7816#pullrequestreview-5932502640",
+    "by": "triage",
+    "at": "2026-11-17T03:50:30Z"
+   },
+   "notes": "Not auto-approved: first-time contributor and shared controller code. Follow-up idea (not a finding): 'similar artists' option (config.py:393) has no availability check.",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "Only player_queues config builder and tests change; no player provider or device-controlling code.",
+    "url": ""
+   },
+   "blast_radius": "Changed: _autoplay_entries in music_assistant/controllers/player_queues/config.py:384-392 now also enables the 'similar' option when an available PLUGIN/METADATA provider declares SIMILAR_TRACKS (e.g. lastfm_recommendations, sonic_similarity, audiomuse_ai), and no longer enables it for an unavailable music provider. Callers: core_config_entries (config.py:135) and queue_config_entries (config.py:163), used by PlayerQueuesController.get_queue_config_entries (controller.py:~358) and the global queue config. Safe because ConfigValueOption.disabled is UI-only (music_assistant_models config_entries.py:93-95 'shown but not selectable'; only serialization reads it), so a stored 'similar' value is never rejected or reset when the option flips to disabled while a provider is temporarily unavailable. Plugin/metadata providers are not user-visibility filtered, which matches the resolution path (cross_type_candidates in tracks.py:2134 uses the same unfiltered helper), so the UI now reflects what playback actually does.",
+   "unproven": [],
+   "skipped_files": []
+  },
+  "server#7818": {
+   "repo": "server",
+   "number": 7818,
+   "title": "Fix a BBC Sounds test that fails when a test run crosses midnight",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa",
+   "base": "dev",
+   "last_activity": "2026-11-17T03:12:16Z",
+   "last_activity_seen": "2026-11-17T03:12:16Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "pending",
+    "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa"
+   },
+   "sage": {
+    "status": "pending",
+    "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa"
+   },
+   "reviewed_head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa",
+   "review_incomplete": false,
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:49:40Z",
+   "backport": false,
+   "auto_approved_at": "2026-11-17T03:49:40Z",
+   "behind": true,
+   "schema": {},
+   "support_issues": [],
+   "summary": "BBC Sounds browse test now parametrizes the date functions and calls them right after browse(), so the expected paths match even when a run crosses midnight. Test-only; assertions unchanged. No findings from any reviewer. Approved at marcelveldt's request.",
+   "posted_review": {
+    "head": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/server/pull/7818#pullrequestreview-5932493513",
+    "by": "triage",
+    "at": "2026-11-17T03:49:40Z",
+    "responder_review": "https://github.com/music-assistant/server/pull/7818#pullrequestreview-5932156348"
+   },
+   "approve_request": {
+    "by": "marcelveldt",
+    "head_sha": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa",
+    "outcome": "approved"
+   },
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "Bot-MArley",
+      "state": "COMMENTED",
+      "commit_id": "0a62a180d487c7f6a3725c7d0e6785d329fbc7aa"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "test-only change, no player provider or device code",
+    "url": null
+   },
+   "blast_radius": "Test-only change (tests/providers/bbc_sounds/test_provider.py); no shared or production code touched.",
+   "unproven": [],
+   "skipped_files": []
+  },
+  "server#7819": {
+   "repo": "server",
+   "number": 7819,
+   "title": "Lokalise translations update",
+   "author": "github-actions[bot]",
+   "draft": false,
+   "head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+   "base": "dev",
+   "last_activity": "2026-11-17T03:06:30Z",
+   "last_activity_seen": "2026-11-17T03:06:30Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 9,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/sv_SE.json",
+       "line": 745,
+       "end_line": 745,
+       "title": "lastfm_recommendations clear_cache description mistranslated",
+       "explanation": "EN 'Rebuild recommendations immediately...' was rendered as 'Genomför rekommendationerna omedelbart' ('Carry out the recommendations'), which doesn't mean the same thing.",
+       "fix": "Correct in Lokalise to 'Bygg om rekommendationerna omedelbart i stället för att vänta på nästa schemalagda uppdatering.' (Lokalise-generated file, so do not edit in the PR)",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/sv_SE.json",
+       "line": 3931,
+       "end_line": 3931,
+       "title": "AI cover style 'Bold' translated as typeface bold ('Fetstil')",
+       "explanation": "This is an image style option. 'Fetstil' means bold font. The sibling ai_preview_style.options.bold (line 3912) uses 'Kraftfull', so the two are inconsistent.",
+       "fix": "Change in Lokalise to 'Kraftfull' to match line 3912.",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/sv_SE.json",
+       "line": 1543,
+       "end_line": 1593,
+       "title": "Decade compounds missing hyphen in genre descriptions ('1950 talet')",
+       "explanation": "Many common.media.genre.*.description strings write '1940 talet', '1960 talets', '1950 och 1960 talen', where Swedish requires '1940-talet'. Swing (line 1593) mixes both forms. This is cosmetic only.",
+       "fix": "Fix in Lokalise: use the hyphenated form ('1950-talet', '1950- och 1960-talen').",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/zh_CN.json",
+       "line": 447,
+       "end_line": 447,
+       "title": "Repeated verb in NetEase scrobble description",
+       "explanation": "provider.neteasecloudmusic_scrobble.manifest.description says '从而保持您的网易播放次数和收听记录保持同步', with 保持 twice. The meaning is clear but it reads awkwardly.",
+       "fix": "Fix it in Lokalise, since this file is synced from there: '从而使您的网易播放次数和收听记录保持同步'. Not a merge blocker.",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/de.json",
+       "line": 4072,
+       "end_line": 4072,
+       "title": "Broken German grammar in merge_shared_domain",
+       "explanation": "'{0} und sowohl {1} haben einen {2}-Ausgang' uses 'sowohl' without 'als auch', so the sentence does not parse. The English source is '{0} and {1} both have a {2} output'.",
+       "fix": "In Lokalise, change it to '{0} und {1} haben beide einen {2}-Ausgang, daher können sie nicht ein und dasselbe Wiedergabegerät sein.'",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/de.json",
+       "line": 4077,
+       "end_line": 4077,
+       "title": "Wrong relative pronoun in unlink_only_protocol",
+       "explanation": "'...seines Wiedergabegeräts, der bereits selbst ein Wiedergabegerät ist' uses 'der', but 'Wiedergabegerät' is neuter and needs 'das'.",
+       "fix": "In Lokalise, change 'der bereits' to 'das bereits'.",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/de.json",
+       "line": 4009,
+       "end_line": 4009,
+       "title": "Brand name translated in hue_entertainment setup_flow.backend.description",
+       "explanation": "'Der Musikassistent kann ...' translates the product name. Every other German string keeps 'Music Assistant'.",
+       "fix": "In Lokalise, change it to 'Music Assistant kann Hue-Lampen ...'.",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/ru_RU.json",
+       "line": 4030,
+       "end_line": 4030,
+       "title": "'Loudness' translated as 'Volume' (ru_RU, and sr_Latn line 4030)",
+       "explanation": "common.player_options.loudness.name is 'Громкость' in ru_RU and 'Glasnoća' in sr_Latn. Both words mean 'volume', so the Sonos Loudness option looks like a second volume control.",
+       "fix": "In Lokalise, use 'Тонкомпенсация' (ru) or keep 'Loudness' (sr_Latn).",
+       "suggestion": null,
+       "already_raised_by": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/translations/ru_RU.json",
+       "line": 4057,
+       "end_line": 4057,
+       "title": "Meaning drift in community_provider_requirements_clash (ru)",
+       "explanation": "The English source says the item clashes with Music Assistant 'or with something else from the community catalog, so it does not run'. The Russian drops the catalog clause and says 'installation impossible', but this message is for an item that is already installed and is not running. Nearby: line 4050 says 'Общественный каталог' while every other string uses 'каталог сообщества', and line 3048 is missing 'для' in 'Укажите значение 0 снятия ограничений'.",
+       "fix": "Fix these in Lokalise.",
+       "suggestion": null,
+       "already_raised_by": null
+      }
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+    "findings": 3,
+    "items": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/translations/sr_Latn.json",
+      "line": 3748,
+      "explanation": "“Računaju se singlovi i EP izdanja” says singles and EPs are included, reversing the previous exclusion of singles and contradicting the other updated translations. Preserve the exclusion so users receive accurate guidance about artist playback.",
+      "verdict": "confirmed",
+      "reason": "sr_Latn now says singles and EPs are counted; en says singles are left out"
+     },
+     {
+      "severity": "problem",
+      "file": "music_assistant/translations/sv_SE.json",
+      "line": 1746,
+      "explanation": "“gå tillbaka till toppen” means “go back to the top,” not “fall back to the artist’s top tracks.” Explicitly describe the top-tracks fallback so users understand what plays when library tracks are unavailable.",
+      "verdict": "confirmed",
+      "reason": "'gå tillbaka till toppen' = 'go back to the top', en is 'fall back to top tracks'"
+     },
+     {
+      "severity": "problem",
+      "file": "music_assistant/translations/zh_TW.json",
+      "line": 276,
+      "explanation": "“進行曲” means march music, not in-progress listening items. Use wording such as “繼續收聽” so users can recognize the section for resuming unfinished content.",
+      "verdict": "rejected",
+      "reason": "common.media.in_progress_items is a stale key not in en.json, never shown"
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+   "review_incomplete": false,
+   "size": "XL",
+   "verdict": "almost ready",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:50:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "hardware_test": "not needed",
+   "summary": "Lokalise sync: big sv_SE (+3918 keys) and zh_TW (+993 keys) additions plus updates in de, es, nl, ru_RU, sk_SK, sr_Latn, zh_CN. Valid JSON, placeholders match en, no markup. Two confirmed [PROBLEM] mistranslations (sr_Latn singles now 'counted'; sv_SE 'go back to the top'); several minor slips. Many stale Lokalise keys absent from en.json (pre-existing, harmless). Fix in Lokalise.",
+   "posted_review": {
+    "head": "71b88a443e83c2f0cf4b08d712654afa2d1cb19d",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7819#pullrequestreview-5932502621",
+    "by": "triage",
+    "at": "2026-11-17T03:50:30Z"
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "blast_radius": "Skipped (translation file only). | Skipped per scope (translation data only). | Skipped per scope. The PR only touches music_assistant/translations/*.json, which are files that Lokalise generates.",
+   "unproven": [],
+   "skipped_files": [
+    "music_assistant/translations/sv_SE.json",
+    "music_assistant/translations/zh_CN.json",
+    "music_assistant/translations/zh_TW.json"
+   ]
+  },
+  "frontend#3208": {
+   "repo": "frontend",
+   "number": 3208,
+   "title": "Bump oxlint and eslint-plugin-oxlint",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "4f5de73cb2d44bb3ba35995707076c1a833ffe2b",
+   "base": "main",
+   "last_activity": "2026-11-17T03:44:56Z",
+   "last_activity_seen": "2026-11-17T03:44:56Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "4f5de73cb2d44bb3ba35995707076c1a833ffe2b",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "4f5de73cb2d44bb3ba35995707076c1a833ffe2b",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "4f5de73cb2d44bb3ba35995707076c1a833ffe2b",
+   "review_incomplete": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:50:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Dependabot: oxlint + eslint-plugin-oxlint 1.92.0 -> 1.93.0 (minor, dev only). No breaking changes, registry hashes verified, CI green. Not auto-approved: lockfile also moved three unrelated transitive deps (@babel/parser 7.29.14, postcss 8.5.33, @rolldown/pluginutils 1.1.1).",
+   "posted_review": {
+    "head": "4f5de73cb2d44bb3ba35995707076c1a833ffe2b",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3208#pullrequestreview-5932502914",
+    "by": "triage",
+    "at": "2026-11-17T03:50:30Z"
+   },
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "4f5de73cb2d44bb3ba35995707076c1a833ffe2b"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "frontend dev dependency bump",
+    "url": ""
+   },
+   "blast_radius": "Dev-only lint tooling: oxlint runs in lint and lint:check (package.json lines 10-12), and eslint-plugin-oxlint is used in the eslint config. Incidental drift reaches the build toolchain (Vue SFC compiler's @babel/parser and postcss, rolldown's pluginutils), all patch or minor versions inside existing semver ranges. Safe: CI Build, Test (4 shards) and Lint all passed on head 4f5de73.",
+   "unproven": [],
+   "skipped_files": []
+  },
+  "frontend#3207": {
+   "repo": "frontend",
+   "number": 3207,
+   "title": "Bump jsdom from 30.1.1 to 31.0.1",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "938f9c243f907a231c4872e1fc26aa0b833eeddb",
+   "base": "main",
+   "last_activity": "2026-11-17T03:43:48Z",
+   "last_activity_seen": "2026-11-17T03:43:48Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "pnpm-lock.yaml",
+       "line": 7177,
+       "end_line": 7197,
+       "title": "Lockfile re-resolves packages unrelated to jsdom",
+       "explanation": "Besides jsdom's own tree, the lockfile moves @vue/compiler-core/@vue/compiler-sfc to @babel/parser 7.29.13 -> 7.29.14, @vue/compiler-sfc to postcss 8.5.32 -> 8.5.33, and rolldown to @rolldown/pluginutils 1.0.1 -> 1.1.1. These are patch/minor drifts from pnpm re-resolving, all from the npm registry with integrity hashes, and CI (build + tests) is green, so the risk is low. Noted only because the PR is not strictly single-package.",
+       "fix": "Acceptable as-is; optionally regenerate with only jsdom updated if a strictly scoped lockfile is wanted.",
+       "suggestion": null,
+       "already_raised_by": null
+      }
+     ]
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "938f9c243f907a231c4872e1fc26aa0b833eeddb",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "938f9c243f907a231c4872e1fc26aa0b833eeddb",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "938f9c243f907a231c4872e1fc26aa0b833eeddb",
+   "review_incomplete": false,
+   "size": "L",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:50:00Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Dependabot: jsdom 30.1.1 -> 31.0.1 (MAJOR, dev only). Breaking changes (canvas backend, CSS engine, JSDOM constructor partial parse) don't affect the three jsdom tests; Node floor unchanged; CI green. Major bump: for a human to merge. Lockfile also drifts the same three transitive deps as #3208.",
+   "posted_review": {
+    "head": "938f9c243f907a231c4872e1fc26aa0b833eeddb",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3207#pullrequestreview-5932503203",
+    "by": "triage",
+    "at": "2026-11-17T03:50:30Z"
+   },
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "938f9c243f907a231c4872e1fc26aa0b833eeddb"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "frontend dependency bump",
+    "url": null
+   },
+   "blast_radius": "devDependency only, not shipped in the build. jsdom is used only by tests/helpers/markdown.test.ts, tests/components/MarkdownText.test.ts and tests/components/BackgroundTaskDetailsDialog.test.ts via @vitest-environment jsdom (vitest.config.ts:12 sets happy-dom as default). The unrelated re-resolutions (@babel/parser, postcss, @rolldown/pluginutils) affect the Vue SFC compiler and the bundler; safe per green Build and Test jobs on the head commit.",
+   "unproven": [],
+   "skipped_files": []
+  },
+  "server#7817": {
+   "repo": "server",
+   "number": 7817,
+   "title": "Ask before adding Sonos, Bluesound, HEOS and WiiM support",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "dedc3b7ccf3a971f68c091943d24ee147497be7a",
+   "base": "dev",
+   "last_activity": "2026-11-17T03:12:47Z",
+   "last_activity_seen": "2026-11-17T03:12:47Z",
+   "status": "waiting for author",
+   "verdict": null,
+   "summary": "Draft. Asks before adding Sonos, Bluesound, HEOS and WiiM support (DEFAULT_PROVIDERS change). Responder reviewed on request: no findings, GPT/Sage ok; held in draft until the frontend wizard offer (frontend#3205) ships.",
+   "support_issues": [],
+   "responder": {
+    "latest": "https://github.com/music-assistant/server/pull/7817#pullrequestreview-5932161560"
+   },
+   "gpt": null,
+   "sage": null
+  },
+  "frontend#3205": {
+   "repo": "frontend",
+   "number": 3205,
+   "title": "Offer the speakers found on your network in the setup wizard",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "09d0100b9b033578465022911b8090117cbf3688",
+   "base": "main",
+   "last_activity": "2026-11-17T03:42:01Z",
+   "last_activity_seen": "2026-11-17T03:42:01Z",
+   "status": "waiting for author",
+   "verdict": null,
+   "summary": "Draft. Offers speakers found on the network in the setup wizard. Responder reviewed on request: almost ready (screenshots only, author adds before leaving draft); last problem fixed in 09d0100b.",
+   "support_issues": [],
+   "responder": {
+    "latest": "https://github.com/music-assistant/frontend/pull/3205#pullrequestreview-5932434354"
+   },
+   "gpt": null,
+   "sage": null
+  },
+  "frontend#3206": {
+   "repo": "frontend",
+   "number": 3206,
+   "title": "Bump peter-evans/create-pull-request from 8.1.2 to 8.1.3",
+   "author": "dependabot[bot]",
+   "draft": false,
+   "head_sha": "f1a061944bc848ccf21a8304c7e7aac1881d99df",
+   "base": "main",
+   "last_activity": "2026-11-17T03:43:01Z",
+   "last_activity_seen": "2026-11-17T03:43:01Z",
+   "last_run_reviewed": "2026-11-17T03:44:54Z",
+   "copilot_on_head": null,
+   "waiting_for_copilot": false,
+   "merge_conflict": false,
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "f1a061944bc848ccf21a8304c7e7aac1881d99df",
+    "findings": 0,
+    "items": []
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "f1a061944bc848ccf21a8304c7e7aac1881d99df",
+    "findings": 0,
+    "items": []
+   },
+   "reviewed_head_sha": "f1a061944bc848ccf21a8304c7e7aac1881d99df",
+   "review_incomplete": false,
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-17T03:53:30Z",
+   "backport": false,
+   "auto_approved_at": "2026-11-17T03:53:30Z",
+   "behind": false,
+   "schema": {},
+   "support_issues": [],
+   "summary": "Dependabot: peter-evans/create-pull-request 8.1.2 -> 8.1.3 in release.yml (patch), pinned to the upstream v8.1.3 SHA (verified via git ls-remote). CI green, GPT and Sage ok (Sage needed one re-dispatch: the first run failed to write its result). Auto-approved.",
+   "posted_review": {
+    "head": "f1a061944bc848ccf21a8304c7e7aac1881d99df",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/frontend/pull/3206#pullrequestreview-5932517255",
+    "by": "triage",
+    "at": "2026-11-17T03:53:30Z"
+   },
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "github-actions[bot]",
+      "state": "APPROVED",
+      "commit_id": "f1a061944bc848ccf21a8304c7e7aac1881d99df"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "hardware_test": {
+    "state": "not needed",
+    "evidence": "workflow-only change",
+    "url": ""
+   },
+   "blast_radius": "Only the release workflow's 'Create Pull Request' step (release.yml:541) that opens the frontend-pin PR on the server repo; inputs unchanged.",
+   "unproven": [],
+   "skipped_files": []
   }
  }
 }
