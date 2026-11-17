@@ -1,5 +1,10 @@
 import base64
+import json
+import os
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import propose_memory as pm
 
@@ -170,6 +175,89 @@ class PullRequestText(unittest.TestCase):
         body = pm.pr_body(URL, "alice", "c", "one\ntwo\r\nthree " + "y" * 400)
         reason = body.rsplit("**Why it is worth keeping:** ", 1)[1]
         self.assertEqual(reason, ("one two three " + "y" * 400)[:300] + "\n")
+
+
+class Fake:
+    """Stands in for GitHub. Keyword arguments replace the answers; calls are recorded."""
+
+    def __init__(self, **answers):
+        self.answers = {"comment": COMMENT, "team": TEAM, "prs_for": [], "branch_exists": False,
+                        "entry_exists": False, "open_proposals": 0, **answers}
+        self.calls = []
+
+    def __getattr__(self, name):
+        if name not in self.answers:
+            raise AttributeError(name)
+
+        def call(*args):
+            self.calls.append(name)
+            return self.answers[name]
+        return call
+
+
+class Decide(unittest.TestCase):
+    def test_a_good_proposal(self):
+        proposal = pm.decide(b64(RULE), "Said twice this month.", Fake())
+        self.assertEqual(proposal.name, "example-rule-from-a-review-comment")
+        self.assertEqual(proposal.branch, "memory-proposal/server-review-comment-2143561234")
+        self.assertEqual(proposal.title, "Memory: An example rule, used only by the tests.")
+        self.assertEqual(proposal.entry, RULE)
+        self.assertEqual(proposal.body, pm.pr_body(URL, "MarvinSchenkel", "We never do it this way.", "Said twice this month."))
+
+    def test_each_refusal(self):
+        for label, entry, fake, message in [
+            ("cannot decode", "not base64!", Fake(), "entry is not valid base64"),
+            ("attested", b64(RULE.replace("source: captured", "source: attested")), Fake(), "a proposal's source must be captured or learned"),
+            ("no such comment", b64(RULE), Fake(comment=None), "the cited comment does not exist"),
+            ("outsider", b64(RULE), Fake(comment={**COMMENT, "user": {"login": "someone-else"}}), "the cited comment's author is not on the Team list"),
+            ("proposed before, still open", b64(RULE), Fake(prs_for=[{"number": 640, "state": "open"}]), "this comment was already proposed in #640"),
+            ("proposed before, closed", b64(RULE), Fake(prs_for=[{"number": 641, "state": "closed"}]), "this comment was already proposed in #641"),
+            ("a leftover branch", b64(RULE), Fake(branch_exists=True),
+             "branch memory-proposal/server-review-comment-2143561234 exists with no PR; a maintainer has to delete it"),
+            ("the entry exists", b64(RULE), Fake(entry_exists=True), "memory/example-rule-from-a-review-comment.md already exists"),
+            ("the cap", b64(RULE), Fake(open_proposals=5), "5 proposals are already open"),
+        ]:
+            with self.subTest(label):
+                with self.assertRaises(pm.Refused) as refused:
+                    pm.decide(entry, "r", fake)
+                self.assertEqual(str(refused.exception), message)
+
+    def test_four_open_proposals_is_still_under_the_cap(self):
+        self.assertEqual(pm.decide(b64(RULE), "r", Fake(open_proposals=4)).name, "example-rule-from-a-review-comment")
+
+    def test_a_proposal_refused_on_its_form_asks_github_nothing(self):
+        for entry in ["not base64!", b64("just text\n"), b64(RULE.replace(URL, f"{BASE}/server/pull/6523")),
+                      b64(RULE.replace("name: example-rule-from-a-review-comment", "name: ../x"))]:
+            fake = Fake()
+            with self.subTest(entry[:12]), self.assertRaises(pm.Refused):
+                pm.decide(entry, "r", fake)
+            self.assertEqual(fake.calls, [])
+
+
+class Command(unittest.TestCase):
+    def run_check(self, entry, fake):
+        out = Path(tempfile.mkdtemp()) / "proposal"
+        env = {"ENTRY_B64": entry, "REASON": "Said twice this month."}
+        with mock.patch.dict(os.environ, env):
+            return pm.main(["check", "--out", str(out)], github=fake), out
+
+    def test_writes_the_three_files(self):
+        code, out = self.run_check(b64(RULE), Fake())
+        self.assertEqual(code, 0)
+        self.assertEqual((out / "entry.md").read_bytes(), RULE.encode("utf-8"))
+        self.assertEqual(json.loads((out / "proposal.json").read_text(encoding="utf-8")), {
+            "name": "example-rule-from-a-review-comment",
+            "branch": "memory-proposal/server-review-comment-2143561234",
+            "title": "Memory: An example rule, used only by the tests.",
+        })
+        body = (out / "pr-body.md").read_bytes()
+        self.assertTrue(body.startswith(b"Proposed by the triage run."))
+        self.assertNotIn(b"\r", body)
+
+    def test_a_refusal_writes_nothing(self):
+        code, out = self.run_check(b64(RULE), Fake(open_proposals=5))
+        self.assertEqual(code, 1)
+        self.assertFalse(out.exists())
 
 
 if __name__ == "__main__":

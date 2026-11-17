@@ -1,17 +1,35 @@
 #!/usr/bin/env python3
-"""The rules an entry must meet before the triage routine may propose it for the shared memory.
+"""Decide whether an entry the triage routine proposes for the shared memory may become a PR.
 
-Bot-MArley cannot write under memory/, so it hands a proposed entry to the propose-memory workflow.
-No AI here: the proposal is checked against fixed rules, and what a maintainer said is read from
-the comment the entry cites, never taken from the routine's word.
+Bot-MArley cannot write under memory/, so it hands a proposed entry to the propose-memory workflow,
+which runs this before it pushes anything. No AI here: the proposal is checked against fixed rules,
+and what a maintainer said is read from the comment the entry cites, never taken from the routine's word.
+
+Usage:
+  propose_memory.py check --out DIR
+
+On a yes it writes entry.md, pr-body.md and proposal.json (name, branch, title) into DIR.
+On a no it prints the reason as an ::error:: line, writes nothing and exits 1.
+
+Environment:
+  ENTRY_B64          base64 of the proposed entry file
+  REASON             one line saying why it is worth keeping
+  GH_TOKEN           Bot-MArley's token: reads the cited comment
+  STATE_TOKEN        the workflow's token: reads this repo's Team list, PRs and branches
+  GITHUB_REPOSITORY  this repo (music-assistant/pr-triage)
 """
+import argparse
 import base64
 import binascii
+import json
+import os
 import re
+import sys
 from dataclasses import dataclass
+from pathlib import Path
 
 import build_memory as bm
-from poll_replies import ORG, REPOS
+from poll_replies import ORG, REPOS, api, paged, team_list
 
 ENTRY_LIMIT = 4000  # bytes
 REASON_LIMIT = 300
@@ -143,3 +161,101 @@ def pr_body(citation_url, author, comment_text, reason):
     quote = "\n".join(f"> {line}" if line else ">" for line in text.split("\n"))
     reason = " ".join(reason.split())[:REASON_LIMIT]
     return f"{PROPOSED}\n\n**Source:** {citation_url}, by {author}:\n\n{quote}\n\n**Why it is worth keeping:** {reason}\n"
+
+
+class Refused(Exception):
+    """The proposal may not become a PR; the message says why."""
+
+
+@dataclass(frozen=True)
+class Proposal:
+    name: str
+    branch: str
+    title: str
+    body: str
+    entry: str
+
+
+def decide(entry_b64, reason, github):
+    """The proposal to open, or Refused. Nothing is asked of GitHub until the entry itself is in order."""
+    text, problems = decode_entry(entry_b64)
+    fields = None
+    if not problems:
+        fields, problems = proposal_fields(text)
+    if problems:
+        raise Refused(problems[0])
+
+    citation = fields["citation"]
+    comment = github.comment(citation)
+    problems = comment_problems(citation, comment, github.team() if comment is not None else set())
+    if problems:
+        raise Refused(problems[0])
+
+    branch = branch_name(citation)
+    earlier = github.prs_for(branch)
+    if earlier:
+        # Open or closed: a closed one is a maintainer's no to this comment
+        raise Refused(f"this comment was already proposed in #{earlier[0]['number']}")
+    if github.branch_exists(branch):
+        raise Refused(f"branch {branch} exists with no PR; a maintainer has to delete it")
+    if github.entry_exists(fields["name"]):
+        raise Refused(f"memory/{fields['name']}.md already exists")
+    if github.open_proposals() >= OPEN_LIMIT:
+        raise Refused(f"{OPEN_LIMIT} proposals are already open")
+
+    # The author and the words come from the comment as GitHub served it
+    body = pr_body(fields["citation_url"], comment["user"]["login"], comment["body"], reason)
+    return Proposal(fields["name"], branch, pr_title(fields["description"]), body, text)
+
+
+class GitHub:
+    """What decide() needs to know from GitHub and from the checkout of main."""
+
+    def __init__(self, repo, bot_token, state_token, memory_dir="memory"):
+        self.repo, self.bot_token, self.state_token, self.memory_dir = repo, bot_token, state_token, Path(memory_dir)
+
+    def comment(self, citation):
+        return api("GET", comment_path(citation), self.bot_token)
+
+    def team(self):
+        return team_list(self.repo, self.state_token)
+
+    def prs_for(self, branch):
+        owner = self.repo.split("/")[0]
+        return api("GET", f"repos/{self.repo}/pulls?state=all&per_page=100&head={owner}:{branch}", self.state_token) or []
+
+    def branch_exists(self, branch):
+        return api("GET", f"repos/{self.repo}/git/ref/heads/{branch}", self.state_token) is not None
+
+    def entry_exists(self, name):
+        return (self.memory_dir / f"{name}.md").exists()
+
+    def open_proposals(self):
+        prs = paged(f"repos/{self.repo}/pulls?state=open", self.state_token)
+        return sum(pr["head"]["ref"].startswith(BRANCH_PREFIX) for pr in prs)
+
+
+def main(argv, github=None):
+    parser = argparse.ArgumentParser(description="Decide whether a proposed shared-memory entry may become a PR.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("check", help="check the proposal and write what the workflow pushes and posts").add_argument("--out", required=True)
+    args = parser.parse_args(argv)
+
+    try:
+        if github is None:
+            github = GitHub(os.environ["GITHUB_REPOSITORY"], os.environ["GH_TOKEN"], os.environ["STATE_TOKEN"])
+        proposal = decide(os.environ.get("ENTRY_B64", ""), os.environ.get("REASON", ""), github)
+    except (Refused, RuntimeError) as err:
+        print(f"::error::{err}")
+        return 1
+
+    out = Path(args.out)
+    out.mkdir(parents=True)
+    meta = {"name": proposal.name, "branch": proposal.branch, "title": proposal.title}
+    for file, text in (("entry.md", proposal.entry), ("pr-body.md", proposal.body), ("proposal.json", json.dumps(meta) + "\n")):
+        (out / file).write_bytes(text.encode("utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
