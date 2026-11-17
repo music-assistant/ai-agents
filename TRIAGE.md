@@ -232,7 +232,7 @@ One combined report that is always up to date. Merge this run's results with the
 - A PR stays in the report until it is merged or closed. If an earlier run marked it 'almost ready' and nobody has acted, it's still there.
 - Auto-approved PRs show in the auto approved column for 7 days after `auto_approved_at`, then drop off.
 
-**One report, not a history.** The file holds one run summary, one matrix and one entry per PR, and nothing else. Never keep an earlier run's summary, matrix or entries below the current ones (no "Previous run" sections): git has every earlier version. Replacing those parts, and removing the entry of a merged or closed PR, is updating the report, not deleting or resetting it. GitHub shows Markdown files over 512 KB as plain text, so if the file passes 450 KB, say so in the run summary.
+**One report, not a history.** The file holds one run summary, one matrix and one entry per PR, and nothing else. Never keep an earlier run's summary or matrix below the current one, or a second entry for the same PR (no "Previous run" sections): git has every earlier version. What is inside an entry is that PR's current write-up, not history. Replacing those parts, and removing the entry of a merged or closed PR, is updating the report, not deleting or resetting it. GitHub shows Markdown files over 512 KB as plain text, so if the file passes 450 KB, say so in the run summary.
 
 **Run summary**, at the top, replaced each run:
 - the time of this run;
@@ -251,7 +251,7 @@ One combined report that is always up to date. Merge this run's results with the
 **Per PR**, below the matrix under `### Per PR`, one collapsible `<details>` entry for each open PR you have reviewed, ordered by repo, then PR number. Edit the entries in place:
 - When you review a PR, replace its entry with the new one.
 - When a run changes only part of an entry (the human reviews, the verdict, a responder note) and the head is unchanged, update that part and keep the rest, so every entry is complete on its own.
-- Leave the entries of PRs with no activity this run as they are.
+- Leave the entries of PRs with no activity this run exactly as they are. An entry keeps the PR's last full review, and any notes added since, until you review the PR again: never trim one, not even to save space.
 - Remove the entry when the PR is merged or closed.
 - Under the summary line, say which run last changed the entry, like `_Entry written in the 12:45 UTC, Nov 17 run._`
 
