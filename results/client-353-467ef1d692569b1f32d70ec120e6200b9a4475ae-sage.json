@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "467ef1d692569b1f32d70ec120e6200b9a4475ae",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 619,
+      "explanation": "`transfer` takes `user` from schema 101 like the other queue commands, but it is the only one that does not call `acting_user(...)`. A soft `LinkedUser` still makes it require schema 101 and raise `InvalidServerVersion` on an older server, which contradicts the PR's stated behaviour for queue commands. Add `user = acting_user(self.client.server_info, user, since=101)` before the `send_command` call.",
+      "principle": "Clients that are not bundled with the server, such as the Home Assistant integration, gate client-facing parameters on the server's schema_version. Every command that accepts the parameter from the same schema should apply the gate the same way.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    }
+  ]
+}
