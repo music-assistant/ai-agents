@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4a291060c97def8ec20b6649e7633e2be270891d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/bridge_manager.py",
+      "line": 47,
+      "explanation": "The linked spec says a WiiM, which also speaks AirPlay, keeps its AirPlay bridge until both bridges have been measured on it. Putting squeezelite first for every device moves WiiMs to the squeezelite bridge as well. The PR mentions a measurement on one speaker but does not exclude WiiM or say that WiiM was the speaker measured.",
+      "principle": "Fix a problem at its root cause and in the place that owns it, and keep the change to what the linked requirements ask for. A rule that applies to every provider has a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 1822,
+      "explanation": "On existing installs, devices with both squeezelite and AirPlay whose Sendspin output is carried by AirPlay will move to squeezelite after the upgrade. The tests show the AirPlay output being removed when squeezelite registers, which drops the stored output and its settings. The description does not mention this upgrade effect or give a migration or stated reason for not shipping one.",
+      "principle": "When a change alters data that existing installs already hold, ship a migration. If you skip one, state the trade-off in the PR description.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/bridge_manager.py",
+      "line": 389,
+      "explanation": "An earlier bridge whose provider is not loaded yet now counts as carrying nothing. The old test asserting that the Cast deny holds while the AirPlay provider is not loaded was flipped to assert the opposite. During startup, a later bridge can therefore register and its output can then be removed again once the earlier provider loads, which goes against the PR's claim that nothing moves at a restart.",
+      "principle": "Changed tests are a warning sign. An existing test edited to pass against new behaviour can hide a regression. Fix the cause rather than relying on a later re-registration.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    }
+  ]
+}
