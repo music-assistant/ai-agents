@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "79089ceb2993ded48c03ca4b48b5ba6716e27d3c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/smart_playlist/__init__.py",
+      "line": 1568,
+      "explanation": "The Smart Playlist plugin now imports and catches `hass_client`'s `BaseHassClientError`. That ties it to how the Home Assistant provider is built. Errors from any other AI engine that are not `MusicAssistantError`, such as client errors, now escape instead of falling back to the rule summary. The tests were changed from `Exception` to `ProviderUnavailableError`, which hides this behaviour change. The AI engine providers should turn their errors into MA errors, and this code should catch only those.",
+      "principle": "MUST treat providers as isolated units: never reference another provider or reach into its internals. Fix problems at the root cause and in the right place.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/smart_playlist/__init__.py",
+      "line": 1608,
+      "explanation": "When one persisted entry is malformed, the loader hits `return`. It stops loading and quietly drops every valid smart playlist that comes after it. A later save of the rules store could then write those playlists out of the file for good. Skip the bad entry with `continue` instead.",
+      "principle": "Prefer guards that handle bad data locally so it does not take down unrelated functionality.",
+      "citation_url": "https://github.com/music-assistant/support/issues/150#issuecomment-1124984025"
+    }
+  ]
+}
