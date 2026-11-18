@@ -30,5 +30,20 @@
    "Clear-Site-Data not stripped from page responses (provider_pages.py:214)"
   ],
   "time": "2026-11-18T14:31:17Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "a1298e63b8b307c8f41b6b860a74e46e76878b4b",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7910#pullrequestreview-5963853222"
+  ],
+  "summary": "Review on request, third round (XL, 1333+/46-, draft, merges cleanly onto dev, 5 behind; API_SCHEMA_VERSION 122->123, bump justified). Both earlier PROBLEMs fixed: disconnect_websockets_for_user now calls provider_pages.drop_user (covers role change, custom-role scope edit, disable, delete, bulk revoke; test for role change), and ORIGIN_WIDE_HEADERS strips Clear-Site-Data and similar. Posted a COMMENT with no requested changes; only blocker is the planned models#484 pin, after which it can leave draft for a maintainer. Verdict: almost ready (pin bump). Spec backlog#442 not re-read (backlog API not reachable from this session); reused the previous round's result (page and https-only community open_url met). GPT (ok): FileResponse sent after handler returns is untracked, rejected as critical, kept as minor (send is authorized at request start and finite, not a persistent connection). Sage (ok): https-only open_url rule as unrelated scope, rejected (backlog#442 requirement). Minor, not posted: (1) a page request that reloads/unloads its own provider in-task gets cancelled by drop_instance from mass.py:1437, skipping the cache update and the reload (provider_pages.py:226-232; fix: skip asyncio.current_task() when cancelling); no provider does this today; (2) unprepared FileResponse/async-iterable body sent after handler returns is untracked (provider_pages.py:189-196), either document that long streams must be prepared in the handler or track until finish; (3) race: session dropped during await get_user still gets the task added (provider_pages.py:165-188; re-check self._sessions.get(session_id) is session after the await); (4) private docstring with param list (mass.py:1901-1910); (5) no test for auth/role/update dropping addresses, nor for open_url filter wired into invoke_menu_action/config actions; (6) without_insecure_open_url docstring explains internals (action_result.py:23-33). Note for maintainers: https-only rule drops http LAN URLs from community providers' open_url (by spec); unproven whether HA ingress passes the CSP sandbox header through, worth a manual check with the add-on. Hardware test not needed.",
+  "still_open": [
+   "Bump music-assistant-models pin to the release with models#484 (ProviderPage); PR stays draft until then",
+   "Maintainer to decide: https-only open_url for community providers drops http LAN URLs (spec item of backlog#442)",
+   "Unverified: whether HA ingress keeps the CSP sandbox header on page responses"
+  ],
+  "time": "2026-11-18T19:47:19Z"
  }
 ]
