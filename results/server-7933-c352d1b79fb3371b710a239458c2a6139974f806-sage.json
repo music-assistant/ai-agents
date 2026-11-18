@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c352d1b79fb3371b710a239458c2a6139974f806",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 468,
+      "explanation": "`except Exception` around the lyrics fetch catches every error, including programming bugs in `parse_lyrics`, and only logs it at debug level. On line 466, `ClientResponseError` also hides auth and 5xx failures with `pass`. Only the expected 'no lyrics' case (`NotFound`) should be caught.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`; MUST never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    }
+  ]
+}
