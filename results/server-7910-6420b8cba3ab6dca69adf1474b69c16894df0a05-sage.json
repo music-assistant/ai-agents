@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6420b8cba3ab6dca69adf1474b69c16894df0a05",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The new `open_page` result only works if the app opens the returned address in a new tab, which needs frontend changes. The PR leaves the frontend companion box unticked and links no frontend PR, so the menu action and the settings button have no client that opens the page.",
+      "principle": "MUST link the companion PR for cross-repo changes: UI-affecting changes need one in the frontend repository.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/provider_pages.py",
+      "line": 189,
+      "explanation": "The user, scope and instance are only checked when a request starts. A WebSocket or streamed response that `handle_page_request` opened keeps running as that user after the user is disabled or deleted, after the address expires, or after the instance unloads, because `drop_user` and `drop_instance` only remove dict entries. Track the open page connections and close them when access is withdrawn or the provider unloads.",
+      "principle": "MUST manage long-running work: keep a reference to it, and track and cancel it on unload, so nothing outlives the provider or the access that started it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3492#discussion_r3051739796"
+    }
+  ]
+}
