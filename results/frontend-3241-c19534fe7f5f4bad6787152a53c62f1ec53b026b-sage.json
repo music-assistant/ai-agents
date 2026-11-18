@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c19534fe7f5f4bad6787152a53c62f1ec53b026b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/action_result.ts",
+      "line": 41,
+      "explanation": "The PR has two separate changes. One adds the 'Extras' menu for provider pages. The other makes menu actions, settings action buttons and URL config entries refuse community-provider links to the app's own origin. That second change affects existing behavior on its own and should be reviewed in its own PR.",
+      "principle": "Keep PRs small and single-purpose: one functional change per PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "problem",
+      "file": "src/helpers/action_result.ts",
+      "line": 41,
+      "explanation": "Only this frontend refuses a community provider's open_url or URL entry pointing at the server's own addresses. The companion apps and other API clients still open those links. If this is a security boundary, the server should enforce it when it hands out action results and URL entries.",
+      "principle": "Behavior that all API clients need belongs in the server, not in a frontend-only workaround.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4124730842"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/navigation/NavProviderPages.vue",
+      "line": 78,
+      "explanation": "The scoped style block uses `!important` and `:deep()` overrides, including one on Vuetify's `.v-icon`, to copy the icon sizing of the other menu sections. It would be better to reuse the shared menu components or Tailwind utilities so this section can't drift from the rest of the menu.",
+      "principle": "Style with Tailwind utility classes first, prefer stock components over overrides, and keep new UI consistent with the existing views.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1080#issuecomment-3192480064"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/action_result.test.ts",
+      "line": 50,
+      "explanation": "Existing test cases were rewritten without changing behavior, for example replacing 'https://example.org/done' with 'https://a/b'. This is churn that makes the diff harder to review.",
+      "principle": "Don't mix unrelated churn into a PR.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1338#issuecomment-3694602942"
+    }
+  ]
+}
