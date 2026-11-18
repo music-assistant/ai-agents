@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "76f8a4ffeae6d639c60d89ece9d0a6a24abc5e0e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 440,
+      "explanation": "`has_available_stream_slot` now returns True when the only free slot is reserved for another queue. Existing callers still read it as 'can start without waiting': source ranking in streams/audio.py, the slot-release check in audio_buffer.py and the prewarm check in queue_loader.py. They can now pick a reserved provider or keep a buffer, and the other queue is then blocked for up to 5 seconds or refused.",
+      "principle": "Fix a problem at its root cause and in the place that owns it. Don't change a widely shared helper in a way that affects many callers; add a separate reservation-aware check instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 505,
+      "explanation": "Keeping one stream for a few seconds needs a lot of new code: a custom slot class with a waiting line, per-wait futures, a watch on each holder's readiness, two callbacks (`gives_up`, `wanted`) and a reservation timer. The README text that explains it is hard to follow. Consider whether a simpler mechanism would do.",
+      "principle": "Prefer the simplest solution that works, and keep the code simple and maintainable by humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2905,
+      "explanation": "Several new private helpers (`_goes_on_with_provider`, `_end_stream_slot_reservations`, `_stream_slot_undecided`, `_leaves_stream_slot_line`, `_wants_stream_slot`, `_stream_slot_change`) have multi-line docstrings with parameter lists and long comments about internals. Some are also unclear, for example 'Return whether it is open if another queue's realtime playback keeps the only slot'.",
+      "principle": "Docstrings should tell the caller what a method does, and comments should only explain complex blocks. Keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
