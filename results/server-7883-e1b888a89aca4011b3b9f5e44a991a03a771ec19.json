@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "e1b888a89aca4011b3b9f5e44a991a03a771ec19",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 210,
+      "explanation": "In auntie-sounds 3.1.0, ensure_segment_image sends an unthrottled Spotify request, and the catch here discards HTTP 429 without retaining Retry-After, allowing subsequent segments or concurrent players to request again during the cooldown. Add shared Spotify throttling and cooldown handling; caching successful images does not prevent this."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 223,
+      "explanation": "If playback changes segments while the Spotify lookup is pending, this assignment and the MA fallback can overwrite the newer segment's metadata before the caller's stale-segment check runs. When no image is found, later callbacks return early because segment_id already matches, leaving the wrong song displayed; perform artwork lookup against isolated metadata and apply it only if the segment is still current."
+    }
+  ]
+}
