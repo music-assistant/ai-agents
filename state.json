@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-18T11:45:10Z",
+ "last_run_at": "2026-11-18T12:45:35Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -8850,7 +8850,7 @@
    "title": "Play every group of Squeezebox and squeezelite speakers through Sendspin",
    "status": "draft (not reviewed)",
    "verdict": null,
-   "last_activity": "2026-11-16T22:42:02Z",
+   "last_activity": "2026-11-18T11:50:03Z",
    "last_activity_seen": "2026-11-18T08:17:46Z",
    "auto_approved_at": null
   },
@@ -10416,11 +10416,11 @@
    "title": "Fix smart playlist genre exclusions for mapped tracks and aliases",
    "author": "dmoo500",
    "draft": false,
-   "head_sha": "76024bd395135bb2217bd32eaed70dbf5783351e",
-   "reviewed_head_sha": "76024bd395135bb2217bd32eaed70dbf5783351e",
-   "last_activity": "2026-11-16T08:00:33Z",
-   "last_activity_seen": "2026-11-16T14:58:25Z",
-   "last_run_reviewed": "2026-11-16T14:44:58Z",
+   "head_sha": "5349a7b7387b57e374f10930f20bd6267acb784e",
+   "reviewed_head_sha": "5349a7b7387b57e374f10930f20bd6267acb784e",
+   "last_activity": "2026-11-18T12:00:01Z",
+   "last_activity_seen": "2026-11-18T12:00:01Z",
+   "last_run_reviewed": "2026-11-18T12:45:35Z",
    "review_incomplete": false,
    "skipped_files": [
     {
@@ -10442,57 +10442,44 @@
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 5
+     "minor": 0
     }
    },
-   "claude_findings": [
-    "[minor] tests/controllers/music/test_genre_listings.py:104 Smart playlist provider test placed in the genre controller listing tests",
-    "[minor] music_assistant/controllers/music/media/genres.py:576 Batch size 500 repeated as a bare number",
-    "[minor] music_assistant/providers/smart_playlist/__init__.py:1016 Warning logged on every evaluation for a deleted excluded genre",
-    "[minor] music_assistant/providers/smart_playlist/__init__.py:1058 Batch size 500 is a magic number",
-    "[minor] tests/providers/smart_playlist/test_smart_playlist.py:2291 Comment describes the change rather than the code"
-   ],
+   "claude_findings": [],
    "schema": {},
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
     "addressed_count": 0,
-    "already_raised": [
-     {
-      "by": "musicassistant-bot[bot]",
-      "url": "https://github.com/music-assistant/server/pull/7769#issuecomment-6910045647",
-      "summary": "PR checks: title and description OK"
-     }
-    ],
-    "note": "No reviews or inline comments. Only person comment is MarvinSchenkel (Team) asking '@Bot-MArley review' (https://github.com/music-assistant/server/pull/7769#issuecomment-6910781629), a review request, not a point to address. No Copilot review yet."
+    "note": "MarvinSchenkel (Team) asked @Bot-MArley review and authored the latest commit; no review points."
    },
    "blast_radius": "genres.py change is purely additive: a new public method GenreController.get_track_ids_for_genres (genres.py:564-589); no existing method, parameter, default or return value changed. Only caller in the merged tree is smart_playlist/__init__.py:826 (other part). Not decorated as an api_command, so no API surface/schema change. Query semantics match the removed per-track path: get_genres_for_media_item (genres.py:537-562) also used only direct track rows in genre_media_item_mapping, so dropping _enrich_tracks_with_db_genres for exclusions does not lose album-derived genres (neither path ever used them). IN-list expansion is handled by query_params (helpers/database.py:136-164); limit=0 avoids the default LIMIT 500 truncation. Safe because the change adds code only (genres.py:564). Unproven: none for this file. | Provider-only changes in my files (shared genres.py belongs to part 1). Behaviour changes: (1) _build_track_id_map now resolves provider tracks through ALL provider mappings with batched get_library_items_by_prov_id(provider_item_ids=..., limit=0) per provider, instead of the first mapping only with per-track get_library_item_by_prov_id. Callers checked: _evaluate_rules (new exclusion step, __init__.py:824), _enrich_tracks_with_db_genres (:1084), _filter_tracks_with_all_genres (:1122). It is safe because get_library_items_by_prov_id filters on provider_instance OR provider_domain plus the given item ids (controllers/music/media/base.py:1390-1399), and limit=0 means no LIMIT clause (helpers/database.py:299), so each 500-id batch comes back complete. Edge case: a track whose mappings resolve to two different library tracks can now appear twice in _filter_tracks_with_all_genres output, but _deduplicate_tracks in _evaluate_rules removes duplicates later. (2) Seed mode no longer calls _enrich_tracks_with_db_genres for exclusion-only rules (has_genre_filter = bool(rules.genre_ids)); the new membership query on resolved library IDs replaces it, and covers tracks that already have tags, which is the reported bug. (3) _resolve_excluded_genre_names now always reads the current genre (name and aliases) and only catches MediaNotFoundError, using the saved name for a deleted genre; other errors now propagate instead of being suppressed. Membership query semantics match get_genres_for_media_item (both use genre_media_item_mapping directly). Nothing unproven.",
    "gpt": {
     "status": "ok",
-    "head_sha": "76024bd395135bb2217bd32eaed70dbf5783351e",
     "model": "gpt-6.1-sol",
+    "head_sha": "5349a7b7387b57e374f10930f20bd6267acb784e",
     "findings": 1,
-    "confirmed": 1,
-    "rejected": 0,
+    "confirmed": 0,
+    "rejected": 1,
     "detail": [
-     "confirmed minor: \"no longer\" comment in test_smart_playlist.py:2291 (same as Claude's)"
+     "rejected critical (__init__.py:826, aliases/current name not resolved): genre exclusion now goes through tracks_in_genres by genre id link, so renamed genres and aliases are covered for library tracks; the tag-name path for non-library seed tracks is unchanged from dev"
     ]
    },
    "sage": {
     "status": "ok",
-    "head_sha": "76024bd395135bb2217bd32eaed70dbf5783351e",
     "model": "claude-opus-5.5",
+    "head_sha": "5349a7b7387b57e374f10930f20bd6267acb784e",
     "findings": 1,
     "confirmed": 1,
     "rejected": 0,
     "detail": [
-     "confirmed minor: same \"no longer\" comment, counted once"
+     "confirmed minor: description still claims alias matching and batching from the earlier version"
     ]
    },
-   "size": "L",
+   "size": "M",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "attention_since": "2026-11-16T08:00:33Z",
+   "attention_since": "2026-11-18T12:00:01Z",
    "behind": true,
    "backport": false,
    "auto_approved_at": null,
@@ -10500,12 +10487,12 @@
    "support_issues": [
     "https://github.com/music-assistant/support/issues/7079"
    ],
-   "summary": "Smart playlist genre exclusions (support#7079) now use stored track-genre associations via a new batched GenreController.get_track_ids_for_genres plus the genre's current name and aliases; _build_track_id_map batches per provider across all mappings. Core change additive, no schema impact. Minors only: provider test in controller test module, repeated 500 batch size, warning log level for a deleted genre, a \"no longer\" test comment (GPT and Sage both raised only that one). Posted looks-good.",
+   "summary": "Rewritten by MarvinSchenkel's commit 5349a7b: the disliked-genres membership query moves to GenreController.tracks_in_genres (links, album fallback, source tracks via library), and smart playlists use it for excluded_genre_ids in both modes. in_disliked_genres keeps the same query. No schema change, no findings; the PR description still describes the earlier alias/batching approach. Not auto-approvable (core files).",
    "posted_review": {
-    "head": "76024bd395135bb2217bd32eaed70dbf5783351e",
+    "head": "5349a7b7387b57e374f10930f20bd6267acb784e",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7769#pullrequestreview-5922099704",
-    "at": "2026-11-16T15:00Z",
+    "url": "https://github.com/music-assistant/server/pull/7769#pullrequestreview-5956903798",
+    "at": "2026-11-18T12:56Z",
     "by": "triage"
    }
   },
@@ -16482,11 +16469,11 @@
    "draft": false,
    "head_sha": "df4276823e718abfbfae6b47a3dd07e3b24a0c73",
    "reviewed_head_sha": "df4276823e718abfbfae6b47a3dd07e3b24a0c73",
-   "last_activity_seen": "2026-11-18T10:02:07Z",
+   "last_activity_seen": "2026-11-18T12:45:40Z",
    "last_run_reviewed": "2026-11-17T15:44:58Z",
    "size": "S",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "needs maintainer attention",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -16519,7 +16506,7 @@
       "by": "MarvinSchenkel",
       "url": "https://github.com/music-assistant/server/pull/7849#issuecomment-6975234531",
       "point": "Explain the use case: guests already get music through Party Mode without an explicit share.",
-      "waits_on": "author"
+      "waits_on": "MarvinSchenkel (author answered at 12:45Z: family YouTube subscription with a dedicated guest account, https://github.com/music-assistant/server/pull/7849#issuecomment-6978951353)"
      }
     ],
     "addressed_count": 0,
@@ -16548,8 +16535,8 @@
    "questions_for_maintainers": [
     "Should guest (Party Mode) accounts be offered as SELECTED recipients of a member's own source?"
    ],
-   "attention_since": null,
-   "last_activity": "2026-11-17T16:20:26Z",
+   "attention_since": "2026-11-18T12:45:40Z",
+   "last_activity": "2026-11-18T12:45:40Z",
    "open_maintainer_point": true
   },
   "server#7850": {
@@ -16875,20 +16862,20 @@
    "first_time_contributor": true,
    "draft": false,
    "base": "main",
-   "head_sha": "c70b948ae46d4115357b15dd8533cfffd360b427",
-   "reviewed_head_sha": "c70b948ae46d4115357b15dd8533cfffd360b427",
+   "head_sha": "04f160aa76e9c0f53bf6dbf0772be338a8620c04",
+   "reviewed_head_sha": "04f160aa76e9c0f53bf6dbf0772be338a8620c04",
    "size": "XL",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T12:02:26Z",
    "backport": false,
    "auto_approved_at": null,
    "merge_conflict": false,
    "behind": false,
    "review_incomplete": false,
-   "last_activity": "2026-11-18T02:22:14Z",
-   "last_activity_seen": "2026-11-18T10:47:49Z",
-   "last_run_reviewed": "2026-11-18T11:45:10Z",
+   "last_activity": "2026-11-18T12:02:26Z",
+   "last_activity_seen": "2026-11-18T12:02:26Z",
+   "last_run_reviewed": "2026-11-18T12:45:35Z",
    "support_issues": [],
    "companion": "server#7852",
    "hardware_test": {
@@ -16897,51 +16884,56 @@
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
-     "minor": 5,
-     "claude_items": [
-      {
-       "severity": "problem",
-       "file": "src/components/music-quiz/answer-types/hint-text/HintTextMask.vue",
-       "line": 11,
-       "summary": "long words overflow phone screens"
-      }
-     ]
+     "problem": 0,
+     "minor": 4
     }
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "c70b948ae46d4115357b15dd8533cfffd360b427",
+    "head_sha": "04f160aa76e9c0f53bf6dbf0772be338a8620c04",
     "findings": 0
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "c70b948ae46d4115357b15dd8533cfffd360b427",
+    "head_sha": "04f160aa76e9c0f53bf6dbf0772be338a8620c04",
     "findings": 1,
     "confirmed": 0,
     "note": "setup options as defaults: kept minor (product choice)"
    },
    "human_reviews": {
-    "reviewers": [],
+    "reviewers": [
+     {
+      "login": "justinladwig",
+      "state": "COMMENTED (author)",
+      "commit": "c70b948a"
+     }
+    ],
     "open_points": [],
-    "addressed_count": 0
+    "addressed_count": 1,
+    "note": "author accepted the mask overflow point and fixed it in 04f160a"
    },
    "posted_review": {
-    "head": "c70b948ae46d4115357b15dd8533cfffd360b427",
+    "head": "04f160aa76e9c0f53bf6dbf0772be338a8620c04",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/3220#pullrequestreview-5956009225",
-    "at": "2026-11-18T11:51:22Z",
+    "url": "https://github.com/music-assistant/frontend/pull/3220#pullrequestreview-5956896043",
+    "at": "2026-11-18T12:55Z",
     "by": "triage"
    },
-   "summary": "Title Reveal UI; c70b948 reviewed; [PROBLEM] mask overflow on phones posted; minors on dashboard. Merge with/after server#7852.",
+   "summary": "Title Reveal UI; 04f160a fixes the posted mask overflow ([PROBLEM] resolved). API matches server#7852. Minors only. Ready to merge with/after server#7852.",
    "labels_added": [
     {
      "label": "Waiting on backend",
      "by": "OzGav",
      "at": "2026-11-18T02:22:14Z"
     }
+   ],
+   "claude_findings": [
+    "[minor] src/translations/en.json:2211,2216 no singular form (\"1 guesses left\", \"Up to 1 typos allowed\")",
+    "[minor] HintTextPlayerAnswer.vue:19-20 \"+N points\" shows the total incl. bonuses next to a \"First! +X\" badge",
+    "[minor] MusicQuizPlayerView.vue:351-381 view grows to 498 lines; round results could move to a helper",
+    "[minor] tests/views/MusicQuizPlayerView.test.ts:~678 title_reveal case uses a timeline round fixture"
    ]
   },
   "server#7854": {
@@ -18269,8 +18261,8 @@
    "title": "Let the queue alone decide when the audio of a track is released",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "2c9b3cfada98b78775e2525cc904233ecf17eccc",
-   "last_activity": "2026-11-17T22:30:12Z",
+   "head_sha": "071c3c3a6a08435b12908c5dceb49f3c4b8523e4",
+   "last_activity": "2026-11-18T10:30:00Z",
    "status": "draft (not reviewed)",
    "verdict": null,
    "last_activity_seen": "2026-11-18T10:30:00Z"
@@ -18283,7 +18275,7 @@
    "draft": false,
    "head_sha": "ab5d88014ba745a6434776cf680f7e5549514049",
    "last_activity": "2026-11-18T10:48:01Z",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "verdict": "ready to merge",
    "last_activity_seen": "2026-11-18T10:48:01Z",
    "reviewed_head_sha": "ab5d88014ba745a6434776cf680f7e5549514049",
@@ -18347,7 +18339,8 @@
     "outcome": "approved"
    },
    "schema": {},
-   "summary": "MCP server offers provider-declared tools with user/scope/player/music-source checks; no critical/problem; approved on request."
+   "summary": "MCP server offers provider-declared tools with user/scope/player/music-source checks; no critical/problem; approved on request.",
+   "merged_at": "2026-11-18T12:40:38Z"
   },
   "server#7882": {
    "repo": "server",
@@ -18442,7 +18435,7 @@
    "number": 7890,
    "title": "Let any provider type deliver audio sources",
    "draft": false,
-   "status": "needs maintainer attention",
+   "status": "merged",
    "first_seen": "2026-11-17T23:45:02Z",
    "head_sha": "0549acd54d986d5d2f7c274b273c7a2444557c61",
    "last_activity_seen": "2026-11-18T11:45:11Z",
@@ -18554,7 +18547,8 @@
      "pytest (1/3): tests/test_cross_type_features.py::test_audio_source_providers_span_provider_types TypeError Mock not iterable at models/provider.py:56 (manifest.features from #7899)"
     ]
    },
-   "summary": "Audio source contract moves into AudioSourceMixin; new head fixes CI and conflict; no critical/problem; approved on request; queue failed (token 403)."
+   "summary": "Audio source contract moves into AudioSourceMixin; new head fixes CI and conflict; no critical/problem; approved on request; queue failed (token 403).",
+   "merged_at": "2026-11-18T12:04:02Z"
   },
   "server#7886": {
    "repo": "server",
@@ -18627,7 +18621,7 @@
    "draft": true,
    "status": "draft (not reviewed)",
    "first_seen": "2026-11-17T23:45:02Z",
-   "head_sha": "9667d40f922c70129e613e2c100d86c0d6cb9adf",
+   "head_sha": "89ca72238bc9095156a53da4b16fca10a70bf7b0",
    "last_activity_seen": "2026-11-18T10:39:54Z",
    "last_run_updated": "2026-11-18T09:44:55Z",
    "responder_latest": {
@@ -18636,7 +18630,8 @@
     "head_sha": "9667d40f922c70129e613e2c100d86c0d6cb9adf",
     "url": "https://github.com/music-assistant/server/pull/7870#pullrequestreview-5954141932",
     "summary": "second look on request: earlier [PROBLEM] fixed, one new [PROBLEM] left"
-   }
+   },
+   "last_activity": "2026-11-18T10:39:54Z"
   },
   "frontend#3228": {
    "repo": "frontend",
@@ -18652,13 +18647,13 @@
   "frontend#3227": {
    "repo": "frontend",
    "number": 3227,
-   "title": "Show the user interface settings on your Profile page",
+   "title": "Rework the Profile page around your theme, language and personal settings",
    "draft": true,
    "status": "draft (not reviewed)",
    "first_seen": "2026-11-17T23:45:02Z",
-   "head_sha": "f5b8a5217798b8dc3a36e5e681babe685c4fc08d",
+   "head_sha": "6de40864f103b895922932ae0765af2806461080",
    "last_activity_seen": "2026-11-18T04:23:06Z",
-   "last_activity": "2026-11-18T04:23:06Z"
+   "last_activity": "2026-11-18T12:30:21Z"
   },
   "frontend#3226": {
    "repo": "frontend",
@@ -19450,8 +19445,8 @@
    "draft": true,
    "status": "draft (not reviewed)",
    "verdict": null,
-   "head_sha": "b93eeb092d07a120ce3138c83f5e07d79af1888f",
-   "last_activity": "2026-11-18T01:58:56Z",
+   "head_sha": "a1d51f01f3679e2564da8853e286529e4f0404f9",
+   "last_activity": "2026-11-18T10:30:00Z",
    "last_activity_seen": "2026-11-18T10:30:00Z",
    "first_seen": "2026-11-18T02:45:12Z",
    "auto_approved_at": null,
@@ -20569,12 +20564,12 @@
   "frontend#3236": {
    "repo": "frontend",
    "number": 3236,
-   "title": "Group the music settings under Music, and make Players and System hub pages",
+   "title": "Music, Players and System as hub pages, with audio sources under Music",
    "author": "marcelveldt",
    "draft": true,
    "base": "t3/home-assistant-settings-page",
-   "head_sha": "f87da6fb80bd993afbcb3043cc8a81b364d6e57c",
-   "last_activity": "2026-11-18T10:19:29Z",
+   "head_sha": "23b776dddf528a73bb0b382125cf03e86beb32eb",
+   "last_activity": "2026-11-18T12:43:39Z",
    "last_activity_seen": "2026-11-18T10:19:29Z",
    "first_seen": "2026-11-18T10:44:52Z",
    "status": "draft (not reviewed)",
@@ -20591,7 +20586,7 @@
    "reviewed_head_sha": "3b78d4a9f0b61a94613149e5e0c8667f9a740887",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "attention_since": "2026-11-18T11:52:15Z",
    "backport": false,
    "auto_approved_at": "2026-11-18T11:52:15Z",
@@ -20651,7 +20646,8 @@
     "url": "https://github.com/music-assistant/server/pull/7908#pullrequestreview-5956022582"
    },
    "schema": {},
-   "summary": "Docs-only release-guide section on checking CATALOG_POPULAR/CATALOG_PAIRINGS each minor release; matches the code; backlog#208 item met. Approved on request."
+   "summary": "Docs-only release-guide section on checking CATALOG_POPULAR/CATALOG_PAIRINGS each minor release; matches the code; backlog#208 item met. Approved on request.",
+   "merged_at": "2026-11-18T12:40:38Z"
   },
   "server#7909": {
    "repo": "server",
@@ -20662,10 +20658,126 @@
    "status": "draft (not reviewed)",
    "verdict": null,
    "head_sha": "163fbfa84d9bfb1c8b6e7c988915092cd7c7dd4e",
-   "last_activity": "2026-11-18T11:43:35Z",
+   "last_activity": "2026-11-18T12:04:04Z",
    "last_activity_seen": "2026-11-18T11:43:35Z",
    "first_seen": "2026-11-18T11:45:10Z",
    "auto_approved_at": null
+  },
+  "frontend#3240": {
+   "repo": "frontend",
+   "number": 3240,
+   "title": "Load no remote images from provider text",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "655482342e2659e63674d3cf89476d0c40d9e682",
+   "last_activity": "2026-11-18T12:37:23Z",
+   "status": "draft (not reviewed)",
+   "verdict": null,
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null
+  },
+  "frontend#3238": {
+   "repo": "frontend",
+   "number": 3238,
+   "title": "Connect Home Assistant from the setup wizard",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "1271401bd5c5bea1fb7e470d6fdf98f31384e784",
+   "last_activity": "2026-11-18T12:31:44Z",
+   "status": "draft (not reviewed)",
+   "verdict": null,
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null
+  },
+  "frontend#3237": {
+   "repo": "frontend",
+   "number": 3237,
+   "title": "Offer the apps that play to Music Assistant in the setup wizard",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "9aef932756461b10d8e520d19595a2f89e35c4a6",
+   "last_activity": "2026-11-18T12:17:45Z",
+   "status": "draft (not reviewed)",
+   "verdict": null,
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null
+  },
+  "frontend#3239": {
+   "repo": "frontend",
+   "number": 3239,
+   "title": "Leave switched-off EQ bands out of the graph's total line",
+   "author": "OzGav",
+   "draft": false,
+   "head_sha": "9b07c11cb9e2a933aedf3dbfca90392395ecc8e0",
+   "reviewed_head_sha": "9b07c11cb9e2a933aedf3dbfca90392395ecc8e0",
+   "last_activity": "2026-11-18T12:19:58Z",
+   "last_activity_seen": "2026-11-18T12:37:06Z",
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T12:37:06Z",
+   "backport": false,
+   "auto_approved_at": null,
+   "behind": false,
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "last_run_reviewed": "2026-11-18T12:45:35Z",
+   "hardware_test": "not needed",
+   "support_issues": [
+    "7157"
+   ],
+   "reporter_reply": {
+    "issue": "https://github.com/music-assistant/support/issues/7157#issuecomment-6978759094",
+    "at": "2026-11-18T12:37:06Z",
+    "by": "dentedbread",
+    "note": "reporter thanks and will test the fix on the nightly that includes it"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1
+    }
+   },
+   "claude_findings": [
+    "[minor] src/components/dsp/DSPParametricEQ.vue:706-756 which bands count toward the total line lives only in canvas code, untested"
+   ],
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "9b07c11cb9e2a933aedf3dbfca90392395ecc8e0",
+    "findings": 0
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "9b07c11cb9e2a933aedf3dbfca90392395ecc8e0",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0,
+    "detail": [
+     "confirmed minor: no regression test (same as Claude minor, counted once)"
+    ]
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0,
+    "already_raised": [
+     "Copilot review 5956389019: approval recommended, no issues"
+    ]
+   },
+   "posted_review": {
+    "head": "9b07c11cb9e2a933aedf3dbfca90392395ecc8e0",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3239#pullrequestreview-5956895196",
+    "at": "2026-11-18T12:55Z",
+    "by": "triage"
+   },
+   "summary": "DSP parametric EQ graph: switched-off bands are drawn faded and dashed and left out of the total line in single and multichannel views (support#7157). Clean; ready for a maintainer to merge."
   }
  }
 }
