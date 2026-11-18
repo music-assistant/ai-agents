@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/dashboard/controller.py",
+      "line": 204,
+      "explanation": "show_dashboard now keeps the previous key, owner and session, then uses a try/finally to put them back after a failed launch, unless a hide or unregister happened while the launch was running. That is a lot of state to track. Creating the key and setting the owner only after the launch succeeds, or storing key and owner together on the session, would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/dashboard/controller.py",
+      "line": 393,
+      "explanation": "When a caster changes a visualizer preference, notify_user_preferences_changed sends DASHBOARD_SESSIONS_UPDATED to every API client, even though no session changed. It only does this so viewers fetch the preferences again. Sending an event that does not match what happened breaks the event contract for other listeners; a dedicated signal would be clearer.",
+      "principle": "Stay event-driven: add or fix the missing event at its root instead of using a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/dashboard/controller.py",
+      "line": 269,
+      "explanation": "The get_viewer_preferences docstring explains internals, such as the scope choice and that guests hold PROVIDERS_READ, instead of only what a caller needs to know.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
