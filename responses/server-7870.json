@@ -26,5 +26,19 @@
    "Spec check against music-assistant/backlog#481 not done (no backlog API access)"
   ],
   "time": "2026-11-18T09:49:02Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "89ca72238bc9095156a53da4b16fca10a70bf7b0",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7870#pullrequestreview-5954963823"
+  ],
+  "summary": "Full review of the current head (merges cleanly onto dev, 1 commit behind; XL, still draft). The earlier [PROBLEM] about the 100 ms sleep loop is fixed: 77f41f1 replaces it with MusicProvider.wait_for_stream_slot, which waits on events. No confirmed critical or problem findings, so the review requests nothing. GPT and OHF-Sage both ok for this head. GPT's two criticals were rejected: the probe at audio_buffer.py:1190 never runs for realtime sources, which are the only ones that reserve a slot; and the missed wake-up at music_provider.py:1545 is real but needs two slot events in one loop turn and only delays a refusal, so it was downgraded to minor. Minors, dashboard only: (1) the _stream_slot_held set()/clear() pulse can be missed because the watch tasks register a turn late; a swapped future would fix it (music_provider.py:495, 1538). (2) A slot granted by wait_for_stream_slot stays reserved for up to 5 s when the start then returns None (audio.py:4323). (3) A speaker that stops by itself (IDLE) keeps the reservation for up to 5 s (playback_tracker.py:183). (4) Sage: the hand-rolled call_later timer, when the project prefers mass.call_later (music_provider.py:323). (5) Sage: give_back should serve waiters in a finally (music_provider.py:318). (6) Private-method docstrings with :param: lists. No schema constants changed. pytest was still running at posting time. Couldn't do the spec check: backlog#481 isn't readable from this session (API access to music-assistant/backlog is not enabled).",
+  "still_open": [
+   "Spec check against music-assistant/backlog#481 not done: the backlog repo isn't readable from this session",
+   "PR is still a draft; pytest was in progress when the review was posted"
+  ],
+  "time": "2026-11-18T10:40:17Z"
  }
 ]
