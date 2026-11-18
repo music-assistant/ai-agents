@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3cf12ee4732f53ca56001fb63c0c2975f8377581",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5733,
+      "explanation": "`parse_station_stream_title()` now decodes entities, and the PR says the ICY path runs it on the raw title. If that is how `artist` and `title` reach `_handle_inband_metadata`, they are decoded a second time here. A title like `\"Tom &amp;amp; Jerry\" by X` would then show `Tom & Jerry` in the player metadata but `Tom &amp; Jerry` in `stream_title`, which contradicts the PR's own 'decoded once' test. Decode raw fields once, where they are first read, instead of in both the helper and its callers.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround or a change to a broadly-shared helper with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    }
+  ]
+}
