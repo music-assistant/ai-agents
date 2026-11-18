@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ee3b9452856e045082a5e07e50749469e12da069",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream.py",
+      "line": 1580,
+      "explanation": "The new `owner is not player or player.speakers` condition also matches the Apple TV of a home theater set, since its `speakers` are its HomePods. A dropped stream on the silent Apple TV now stops the whole set session, which used to keep playing on the HomePods. Limit the condition to the carrier of a stereo pair, for example `player.carries_set and not player.carries_home_theater`, instead of fixing the case with a broad check that changes other sets too.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change that has a wide blast radius",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 807,
+      "explanation": "`_membership_of` repeats the logic of the new `AirPlayPlayer.set_membership`: parse the record, then for a stereo pair replace the position with `get_pair_position`. Keep one shared helper so the two copies cannot drift apart.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 866,
+      "explanation": "`sorted(roles.values(), key=str) == [0, 1]` uses string sorting so that `None` roles can be compared, which is hard to follow. A plain check that the roles are exactly `{0, 1}` across two records says the same thing more clearly.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
