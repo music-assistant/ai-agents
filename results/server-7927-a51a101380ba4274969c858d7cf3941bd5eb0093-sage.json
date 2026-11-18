@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a51a101380ba4274969c858d7cf3941bd5eb0093",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 340,
+      "explanation": "`get_library_artists` now returns the author of every library audiobook as a library artist, even when the user never favorited that Deezer artist. If the user removes such an author, the PR calls Deezer's remove-favorite (which does nothing here), and the next sync adds the author back. The user has no way to get rid of it.",
+      "principle": "Keep the library scoped to the user's own curated/favorited items; never silently auto-add. Additions always come from an explicit user action.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2339#discussion_r2449068587"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 1057,
+      "explanation": "`_search_artists` calls `_is_author_only` once for each artist hit that is also an author. Each call makes its own `get_artist` request plus `check_audiobook_ids` requests, so one search sends extra API calls per result. Instead, batch the hits' releases in one `_get_authors` call, or reuse the release data the search already returned.",
+      "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 196,
+      "explanation": "Removing the per-instance favorite-audiobook cache fixes a separate bug (new favorite audiobooks only showed up after a restart) and comes with its own test. It is bundled into the author-pages feature. Now the album, audiobook and artist syncs each page all favorite albums and re-check them for audiobooks. This fix belongs in its own PR.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
