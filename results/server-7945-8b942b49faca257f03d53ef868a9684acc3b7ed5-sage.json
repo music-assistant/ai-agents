@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8b942b49faca257f03d53ef868a9684acc3b7ed5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1950,
+      "explanation": "`ProviderStreamLimitError` is a subclass of `AudioError`, and `_load_item` can raise it when the provider's stream slot is taken. That means a busy slot counts toward the three-track stop here and in `_play_index` (the new `else` branch counts every error except `MediaNotFoundError`). The stream path in `audio.py` deliberately leaves this error out, so on a provider with `max_concurrent_streams=1` a capacity miss can stop the queue even though the music service is working.",
+      "principle": "A taken stream slot is temporary capacity, not a failure of the item or its source, and it must not drain or stop the queue.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5773#discussion_r3800626588"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3772,
+      "explanation": "While starting playback, every load error except `MediaNotFoundError` counts as a source failure. That includes `ProviderStreamLimitError` and errors that have nothing to do with getting audio, so a start can fail with \"Could not get audio from <service>\" when the service is up. Count only the audio errors from the source, and leave out a taken stream slot, as `audio.py` does.",
+      "principle": "A taken stream slot is temporary capacity, not a failure of the item or its source, and it must not drain or stop the queue.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5773#discussion_r3800626588"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2921,
+      "explanation": "The new private methods `_count_failed_source`, `_stop_for_failed_sources`, `_park_on_failed_sources`, `_no_audio_error` and `_source_names` have docstrings of several lines with `:param:` lists, and some describe how the code works inside.",
+      "principle": "Private methods get a single-line docstring, and docstrings tell the caller what a method does rather than how it works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4117409918"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a \"## Changes\" section that the PR template does not have.",
+      "principle": "Keep the PR description short and in your own words, and use the PR template as-is without adding sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
