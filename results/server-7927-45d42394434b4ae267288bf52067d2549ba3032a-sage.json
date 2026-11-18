@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "45d42394434b4ae267288bf52067d2549ba3032a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 1031,
+      "explanation": "`_search_artists` calls `_is_author_only` one artist at a time for each artist hit that is also an author. Each call makes its own `get_artist` and `check_audiobook_ids` requests, so one search sends up to 2×limit extra requests. The releases of all candidates could be fetched together and checked with one `_get_authors_without_music` call.",
+      "principle": "Never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/parsers.py",
+      "line": 585,
+      "explanation": "Audiobook authors change from plain strings to AUTHOR artists. But `get_audiobook` stays under `@use_cache(30 days, allow_expired_cache=True)` with no `cache_checksum`, so cached audiobooks keep their string authors for weeks. Until then, existing library audiobooks get no author pages or library authors. The same applies to the 7-day cached `get_artist_albums` and `get_artist_toptracks`, which keep listing audiobooks and chapters. Add or bump a cache checksum, as is already done with `PERSONAL_METADATA_VERSION`.",
+      "principle": "Route external-API lookups through MA's cache with a per-method TTL; parsed media items go through mass.cache / @use_cache. Changing what the parser produces means the cached parsed items must be invalidated.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 332,
+      "explanation": "The artist sync now runs the whole `get_library_audiobooks` again. That means the deprecated audiobook favorites call, paging through every favorite album, `check_audiobook_ids`, and a `get_audiobook` per audiobook, which the audiobook sync already does. Because the per-instance result was also removed, every library sync now repeats this work.",
+      "principle": "Reuse already-fetched data instead of making repeated API calls; prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 337,
+      "explanation": "Re-checking favorite audiobooks on every sync fixes a separate regression from #3900. That fix is independent of the author pages and belongs in its own bugfix PR.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
