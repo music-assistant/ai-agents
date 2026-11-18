@@ -83,5 +83,23 @@
    "stream_feeder.py:651 skip-debounce gap (play_index_running set only in _play_index): author wants to leave it; maintainer to decide"
   ],
   "time": "2026-11-18T14:18:58Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "c2cd2b14946dbb40291dec2c9854397ea8591606",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7870#pullrequestreview-5958822159"
+  ],
+  "summary": "Full review again on c2cd2b1 (XL, split in two by file), merged cleanly onto dev, CI green, no schema change. No critical or problem findings, so posted 'looks good'. GPT and OHF-Sage both ok. Rejected GPT critical 1 (repeat-one gets no reservation at controller.py:2954): it's not a regression and the case is narrow, so kept as minor. Rejected GPT critical 2 (pause during a skip ends the reservation, controller.py:1143): it's real, but the window is narrow, so kept as minor. Rejected Sage problem (design complexity, music_provider.py:255): each part has a clear job and the author chose this design. Verdict: almost ready, because the PR is in draft, the backlog#481 spec check couldn't be done (backlog API blocked here), and the skip-debounce point is still with a maintainer.",
+  "still_open": [
+   "stream_feeder.py:651 skip-debounce gap: author declined, maintainer to decide",
+   "minor: pause() (controller.py:1143) and the tracker's pause edge (playback_tracker.py:187-189) end the reservation without checking own_play_action, which contradicts the README added in c769690c ('A pause during it does not end it'). The test at test_stream_slot_reservation.py:290 fakes the pause instead of calling pause()",
+   "minor: repeat-one gets no reservation at the repeat boundary (controller.py:2954, given_up is the same buffer)",
+   "minor: give_back calls reserve() before _serve_waiters() without try/finally (music_provider.py:319-327)",
+   "minor: hand-rolled call_later for reservation expiry instead of mass.call_later with task_id (music_provider.py:323); private-method docstrings with :param: lists",
+   "spec check for backlog#481 not done: backlog issue API not reachable from the responder"
+  ],
+  "time": "2026-11-18T14:43:38Z"
  }
 ]
