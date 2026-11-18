@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5be007ae1e52af48656e5f5a6f686f71b7d8e10c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1192,
+      "explanation": "The Raumfeld provider now decides how other providers' outputs (DLNA, Chromecast, Sendspin) are linked. It unlinks them with `unlink_protocol` and re-merges them with `merge_players`, using its own identity matching. That is player-linking logic, and it belongs in the players controller's protocol linking, not in one player provider. A prior project decision on this provider said that handling for a room's other speakers should go through core or the other providers, not Raumfeld (https://github.com/music-assistant/server/pull/7180#issuecomment-6793443988).",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; providers coordinate through the controller rather than acting on other providers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1193,
+      "explanation": "When `unlink_protocol` or `merge_players` raises `MusicAssistantError`, the error is only logged at debug level and the loop moves on. The room silently keeps the wrong output, and the same attempt fails unseen on every room sync.",
+      "principle": "MUST never silently swallow errors or anomalous data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1109,
+      "explanation": "The new private helpers (`_let_go_of_moved_speakers`, `_remove_left_rooms`, `_release_moved_outputs`, `_stored_uuid`, and others) have multi-paragraph docstrings with parameter lists. Several of them describe internals and the reasons behind the code instead of saying briefly what the method does.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings short.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/raumfeld/provider.py",
+      "line": 1145,
+      "explanation": "About 180 lines of layered matching heuristics run on every room sync: stored-UUID parsing from raw config, building `DeviceIdentity` objects, unlinking, re-merging and re-registering. Even so, the PR says some cases are still not covered. That points to a solution more complex than a provider should carry for this problem.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is long and essay-like. It has detailed narratives, a 'Not covered' section and test logs, where a few sentences on what changed and the concrete problem it fixes would do.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
