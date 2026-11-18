@@ -40,5 +40,20 @@
    "PR is still a draft; pytest was in progress when the review was posted"
   ],
   "time": "2026-11-18T10:40:17Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "ca41ccebca4d965e195bc4d4d5a36a875236d27a",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7870#pullrequestreview-5957071534"
+  ],
+  "summary": "Full review of the current head (XL, still draft; merges cleanly onto dev, which has no newer commits). aa4f4bea holds up: a start that no longer wants the stream now passes the slot on, the waits are woken by one future per wait (this fixes the known set()/clear() minor), and a paused queue mid play-action is no longer stopped. Taken plus reserved slots never exceed max_concurrent_streams. No schema constants changed. GPT and OHF-Sage both ok for this head. Posted one [PROBLEM], inline: _goes_on_with_provider (controller.py:2919) gives no reservation while a paused queue is mid play-action (skip/back/seek); the fix is to exempt transitioning queues, as _is_paused does. This was GPT's critical, confirmed but downgraded, since it needs a competing start in the same few seconds and is no worse than dev. GPT's repeat-one critical (controller.py:2951) was confirmed but rated minor: a repeat-one track whose source ended keeps no reservation, so it's a gap in the feature, not a regression. Sage's simplify-the-design minor is noted only. The test review's concern about test_stale_capture_slot.py was rejected: for a realtime source the queue's new next track asks within seconds, so the 5 s reservation is intended. Other minors, dashboard only: 'Skipping unavailable' debug lines from get_stream_candidates now also log from _goes_on_with_provider (audio.py:3726); a private docstring with :param: lists (audio.py:4526) and docstrings that explain internals; give_back doesn't serve waiters in a finally, the hand-rolled call_later timer and the 5 s IDLE reservation are unchanged; an unbounded sleep(0) loop at test_paused_queue_slot.py:431/482; the stress test doesn't assert taken+reserved<=limit; the default preview wait of 5 s equals the reservation length. pytest was still running when the review was posted.",
+  "still_open": [
+   "[PROBLEM] no reservation for a paused queue mid play-action (controller.py:2919)",
+   "Spec check against music-assistant/backlog#481 not done: the backlog issue API isn't reachable from this session",
+   "PR is still a draft; pytest in progress"
+  ],
+  "time": "2026-11-18T13:03:22Z"
  }
 ]
