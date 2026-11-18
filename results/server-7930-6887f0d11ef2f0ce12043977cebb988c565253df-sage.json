@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6887f0d11ef2f0ce12043977cebb988c565253df",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pyproject.toml",
+      "line": 30,
+      "explanation": "This PR is the first to send the new `media_types` manifest field to clients, and its test checks the API output for it. It also stops sending `features`. `API_SCHEMA_VERSION` is not bumped, so clients that ship separately from the server cannot check for the new field. The bundled frontend does not need such a check.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a new shared-model field the server now sends to clients. A bare models pin bump does not need one, but the PR that first puts the field on the wire does.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5937#discussion_r3839542421"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ariacast_receiver/__init__.py",
+      "line": 89,
+      "explanation": "AriaCast passes SUPPORTED_FEATURES to `super().__init__` and also adds a `supported_features` property that returns the same constant. The property is redundant: the base class already returns what was passed in, and the other receivers in this PR only pass it to the base class.",
+      "principle": "Prefer the simplest solution that works and avoid overengineering.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/yandex_ynison/provider.py",
+      "line": 179,
+      "explanation": "Ynison's constructor now requires a `supported_features` argument. The other audio-source receivers (AirPlay, Spotify Connect, VBAN) keep a module constant and pass it to `super()`. This difference forces about a dozen test call sites to change when the constant could simply be passed inside the class.",
+      "principle": "Keep pull requests small and avoid churn the change does not need, and prefer the simplest solution.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
