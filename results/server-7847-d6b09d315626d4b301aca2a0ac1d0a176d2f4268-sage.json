@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d6b09d315626d4b301aca2a0ac1d0a176d2f4268",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2843,
+      "explanation": "`_park_for_announcement` sets the queue to PAUSED while the player is still playing. It also writes fake values into `queue_data.prev_state` so the next update will register a change. Overwriting the change-detection bookkeeping this way is a fragile workaround, not a fix where the queue state is derived. It also needs extra guards in play_pause, `_move_to_index` and the seek path.",
+      "principle": "Fix a problem at its root cause and in the code that owns it, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3372,
+      "explanation": "The PR adds the `_announcement_in_progress()` helper, but `_move_to_index` (and the guard in helpers.py) still read `player.extra_data.get(ATTR_ANNOUNCEMENT_IN_PROGRESS)` directly, so the same check now exists in three forms.",
+      "principle": "Reuse existing shared helpers instead of reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1425,
+      "explanation": "Existing comments were reworded with no change in meaning (the description says they were 'just edited for clarity'), which is unrelated churn. Some new comments are also hard to follow, for example 'the wall clock has run on with the device stop, and at the start of an item it lands far ahead'.",
+      "principle": "Comment only complex blocks and describe current behavior; don't rewrite existing comments without a good reason, and keep PRs single-purpose.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2825,
+      "explanation": "The docstrings of the private methods `_park_for_announcement` and `_announcement_in_progress` run to several lines and include parameter lists.",
+      "principle": "Write caller-facing docstrings; private-method docstrings stay to one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_announcement_position.py",
+      "line": 1,
+      "explanation": "The new 505-line test module mocks heavily, calls private methods unbound on half-built controllers, and has cases that only restate the implementation (unknown queue ignored, already-paused queue left alone). Its comments also narrate history ('the live report'). A few focused tests of the behavior would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
