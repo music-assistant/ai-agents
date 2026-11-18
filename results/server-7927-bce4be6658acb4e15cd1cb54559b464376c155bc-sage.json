@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bce4be6658acb4e15cd1cb54559b464376c155bc",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 293,
+      "explanation": "For every favorite artist, the library sync now calls `_is_author_only`. That runs `get_artist` through the artist's discography (up to ARTIST_ALBUMS_LIMIT) plus `check_audiobook_ids`. For an artist with no music, `get_author_audiobooks` repeats the same paging under a separate cache key. The request count grows with each artist's catalogue, not just with the user's library, and the 7-day cache only spreads the load out.",
+      "principle": "MUST never make a per-item API call inside a loop over a listing (N+1). A background job that sends requests per album or per page of an artist's discography is a critical load on music services.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 1014,
+      "explanation": "`_search_artists` calls `get_artist_albums`, which pages the artist's releases and runs `check_audiobook_ids`, for each artist hit that is also an author of an audiobook hit. A single search can therefore send several extra requests.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 321,
+      "explanation": "`get_library_artists` re-runs the whole `get_library_audiobooks` sync just to collect authors. That pages favorite albums and audiobooks again, calls `check_audiobook_ids` again, and fetches each audiobook again in the same library sync. The audiobook sync already loads this data.",
+      "principle": "MUST never make per-item API calls in a loop over a listing; reuse already-fetched data instead of fetching it again.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 331,
+      "explanation": "Removing the per-instance audiobook-favorites cache fixes a separate bug (new favorite audiobooks showing up as albums until a restart). That fix is unrelated to the author pages feature and could ship as its own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
