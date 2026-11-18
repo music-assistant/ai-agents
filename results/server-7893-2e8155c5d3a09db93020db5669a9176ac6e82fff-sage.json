@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2e8155c5d3a09db93020db5669a9176ac6e82fff",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/tracks.py",
+      "line": 852,
+      "explanation": "After `merge_library_items`, only the provider mappings, duration and date_added are copied from `merged_item` into the in-memory `track`. Callers then write that stale object back with `update_item_in_library`, which can drop or overwrite other merged state, such as the other track's external ids, favorite flag or metadata. It is simpler and safer to continue with the returned merged item, or reload it, than to copy fields by hand.",
+      "principle": "Prefer the simplest solution that works and keep the code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/tracks.py",
+      "line": 821,
+      "explanation": "The PR says merging also happens when an AcoustID lookup adds ids through `set_identifiers`, but the new tests only cover the release-tracklist and recording-link paths. No test shows that `set_identifiers` merges a duplicate track.",
+      "principle": "MUST add or update tests under tests/ for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
