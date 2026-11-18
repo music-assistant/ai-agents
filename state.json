@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-18T21:44:59Z",
+ "last_run_at": "2026-11-18T22:45:08Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -108,92 +108,106 @@
    "title": "MilkDrop visualizer on cast dashboards",
    "author": "jozefKruszynski",
    "draft": false,
-   "head_sha": "b0fe9fa2637aa764291f847ecc05fc8faff0289a",
-   "last_activity": "2026-11-16T15:22:05Z",
+   "head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
+   "last_activity": "2026-11-18T21:59:26Z",
    "size": "XL",
    "verdict": "almost ready",
    "status": "waiting for author",
    "attention_since": null,
-   "backport": false,
+   "backport": null,
    "auto_approved_at": null,
    "copilot_on_head": true,
    "waiting_for_copilot": false,
    "review_incomplete": false,
    "support_issues": [],
-   "reviewed_head_sha": "b0fe9fa2637aa764291f847ecc05fc8faff0289a",
-   "last_activity_seen": "2026-11-16T15:22:05Z",
+   "reviewed_head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
+   "last_activity_seen": "2026-11-18T21:59:26Z",
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 1,
-     "minor": 6
-    },
-    "claude_items": [
-     {
-      "severity": "problem",
-      "file": "src/composables/visualizer/useVisualizerEngine.ts",
-      "line": 286,
-      "summary": "New maxFps pacing (PACING_SLACK gate, lastRenderAt reset on hidden tab / stopLoop) runs on every cast/TV display but has no test; the engine suite already fakes performance.now and rAF, only loseGLContext was added (from the test-file part, verified: no maxFps test exists besides the option being passed in VisualizerCanvasConstrained.test.ts:180).",
-      "fix": "Add engine tests with { maxFps: 30 }: every other 60 Hz tick renders; rendering resumes immediately after the document becomes visible again.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/composables/visualizer/useVisualizer.ts",
-      "line": 183,
-      "summary": "Dashboard viewer path reads only visualizer_enabled.<playerId>, while the regular path also checks api.players[id].legacy_ids, so a caster's override stored under a merged player's old id is ignored on the cast display (untested either way).",
-      "fix": "Use the same legacy_ids lookup against viewerPreferences, or note it is intended.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/plugins/visualizer-relay.ts",
-      "line": 114,
-      "summary": "Capability report is first-wins per page load: a 'none' from an engine failure (or a failed send) blocks a later successful 'butterchurn' report after the retry path re-initializes.",
-      "fix": "Latch only on a successful send / on 'butterchurn', or comment that first-wins is intended.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "tests/composables/visualizer/useVisualizer.test.ts",
-      "line": 318,
-      "summary": "'waits for the connection before fetching' can be satisfied by watchers from earlier module instances: beforeEach replaces routerMock.currentRoute but reuses apiMocks.state, and old watchers read router.currentRoute through the shared mock object, so they fetch too when state flips to authenticated.",
-      "fix": "Fresh ref for apiMocks.state in that beforeEach and assert toHaveBeenCalledTimes(1).",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "tests/composables/visualizer/useVisualizer.test.ts",
-      "line": 176,
-      "summary": "Two new 'override the default' tests run as a regular session where show_on_dashboards never applies, duplicating the existing preference test; the file header claims an explicit preference always wins, contradicting the viewer path that ignores the owner's global toggle.",
-      "fix": "Make them dashboard-viewer cases or drop them; fix the header.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "tests/composables/visualizer/useVisualizer.test.ts",
-      "line": 240,
-      "summary": "Untested failure paths: rejected dashboard/viewer_preferences fetch, visualizerShownOnDashboards parsing/error; also no assertions on the renderer probe (visualizerRenderer) and on the constrained canvas ignoring quality changes / retrying after a failed engine start.",
-      "fix": "Add small tests for these paths.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/helpers/visualizer/quality.ts",
-      "line": 91,
-      "summary": "boundedRenderSize and reportVisualizerCapability (visualizer-relay.ts:~101) use Python-style ':param' docstrings in TypeScript, while the neighbouring engine code uses JSDoc '@param'.",
-      "fix": "Use @param.",
-      "already_raised": null
-     }
-    ]
+     "minor": 9,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "src/composables/visualizer/useVisualizerEngine.ts",
+       "line": 286,
+       "summary": "maxFps pacing gate (and lastRenderAt resets on hidden tab / stopLoop) runs on every cast/TV display but is untested; only VisualizerCanvasConstrained.test.ts:180 checks the option is passed.",
+       "posted": true
+      },
+      {
+       "severity": "minor",
+       "file": "src/composables/visualizer/useVisualizer.ts",
+       "line": 183,
+       "summary": "Viewer path reads only visualizer_enabled.<playerId>, not the legacy_ids the regular path checks (line 191); also raised by GPT.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/composables/visualizer/useVisualizerEngine.ts",
+       "line": 275,
+       "summary": "PACING_SLACK 0.75 makes the 30 fps cap a 25 ms gate: 37.5 fps at 75 Hz, up to 40 fps at 120 Hz; fine at 50/60 Hz (GPT, downgraded).",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/plugins/visualizer-relay.ts",
+       "line": 114,
+       "summary": "Capability report latches before the send: a first 'none' (engine failure, or cover during engine load) or a failed send blocks a later 'butterchurn' report.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/composables/visualizer/useVisualizer.ts",
+       "line": 72,
+       "summary": "show_on_dashboards is fetched only when provider availability changes, so an open cast display keeps the old value until recast/reload (viewer prefs refresh live).",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/helpers/visualizer/quality.ts",
+       "line": 91,
+       "summary": "Python-style ':param' docstrings in TS (also visualizer-relay.ts:104); neighbouring engine code uses JSDoc @param.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/composables/visualizer/useVisualizer.ts",
+       "line": 125,
+       "summary": "Several new comment blocks are long (7-8 lines) and repeat nearby comments; cut to the non-obvious reason (Sage).",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/composables/visualizer/useVisualizer.test.ts",
+       "line": 318,
+       "summary": "Watchers left over from earlier tests can satisfy 'waits for the connection before fetching'. Each test's vi.resetModules() leaves the previous module's detached watcher alive. Those watchers still track the shared apiMocks.state ref, which beforeEach does not replace (only routerMock.currentRoute gets a fresh ref, line 249). When the test flips state to authenticated, the old watchers call the shared sendCommand mock too, so the final toHaveBeenCalledWith would pass even if the new module never fetched. The line-249 comment overstates what the fresh ref achieves.",
+       "part": "tests"
+      },
+      {
+       "severity": "minor",
+       "file": "tests/composables/visualizer/useVisualizer.test.ts",
+       "line": 176,
+       "summary": "'lets an explicit global preference win over the default' and 'lets a per-player preference override everything' run as a regular session (isDashboardViewer false), where show_on_dashboards never applies. They repeat the existing 'honours the preference' test (line 103). The file header (lines 2-5) says an explicit preference always wins over show_on_dashboards, but the viewer path deliberately ignores the caster's global toggle (useVisualizer.ts:177-186, tested at 'ignores the owner's global toggle').",
+       "part": "tests"
+      },
+      {
+       "severity": "minor",
+       "file": "tests/composables/visualizer/useVisualizer.test.ts",
+       "line": 240,
+       "summary": "Some failure paths have no test: a rejected dashboard/viewer_preferences fetch (it should keep the previous preferences and only warn), a visualizerShownOnDashboards failure, and the constrained canvas ignoring quality changes or retrying after a failed engine start.",
+       "part": "tests"
+      }
+     ]
+    }
    },
-   "summary": "MilkDrop visualizer on cast dashboards (TV profile, 30 fps cap, caster's preferences via server#5928's viewer key, capability reporting). Both problems from the previous review are fixed with tests (bot already confirmed both threads). Merges cleanly now, 0 behind. One new problem: the maxFps pacing has no test. GPT and Sage now in (16:47 run): no confirmed critical/problem; GPT's legacy_ids \"critical\" and 0.75 pacing-slack \"problem\" (37.5 fps on 75 Hz displays) confirmed as minors only. Depends on server#5928 (still open).",
+   "summary": "Head 148048e4 only merges main; the PR's own changes are identical to b0fe9fa (range-diff). Earlier threads stay fixed. CI green, merges cleanly, 2 behind main. One problem remains and is now posted: the maxFps pacing has no test. GPT/Sage ok on this head: no confirmed critical/problem (GPT's two points minor again; Sage's Sendspin point rejected, comment-length point minor). Depends on server#5928 (still open).",
    "next": "Check the schema version question and update the branch.",
    "skipped_files": [],
-   "last_run_reviewed": "2026-11-16T16:45:00Z",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
    "merge_conflict": false,
    "backlog_links": [],
-   "behind": false,
+   "behind": true,
    "no_gemini_review": false,
    "gpt_status": "ok",
    "gemini_status": "ok",
@@ -201,111 +215,62 @@
     "reviewers": [
      {
       "login": "jozefKruszynski",
-      "latest_state": "COMMENTED (author replies only)",
-      "commit": "b0fe9fa2",
-      "team": true
+      "state": "COMMENTED (author replies only)",
+      "commit": "b0fe9fa2"
      }
     ],
     "open_points": [],
-    "addressed_count": 0,
-    "already_raised": [
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4586650348",
-      "summary": "Covered-canvas relay reconnect on player switch; fixed in d1a92986, bot confirmed"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4586650372",
-      "summary": "Re-cast viewer preference fetch with stale viewer_key; fixed in 3137ee2e, bot confirmed"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4098340438",
-      "summary": "Remote (app.music-assistant.io) dashboards cannot render; author: known limitation also on main"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4233179342",
-      "summary": "Schema gate for dashboard commands; removed"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4233179288",
-      "summary": "framePacing refresh latch; file removed"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4233179396",
-      "summary": "Test global stubs restored per test; fixed"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4233179430",
-      "summary": "Missing visual capture; photo added"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#discussion_r4097680416",
-      "summary": "Dashboard config fetched for every session; now gated"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/frontend/pull/2617#pullrequestreview-5474847427",
-      "summary": "Overlapping viewer preference fetches (fixed); slider a11y in files no longer in the PR"
-     }
-    ],
-    "maintainer_approved_head": false,
-    "maintainer_changes_requested": false
+    "addressed_count": 1
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "b0fe9fa2637aa764291f847ecc05fc8faff0289a",
+    "head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
     "findings": 2,
     "confirmed": 2,
     "rejected": 0,
-    "detail": [
-     "confirmed: critical src/composables/visualizer/useVisualizer.ts:183 (Real asymmetry: the viewer branch (181-185) reads only visualizer_enabled.<playerId>, while the regular branch (189-196) also tries legacy_ids. It only matters if the caster set a per-player override before a player merge and then casts that player, and the display then falls back to show_on_dashboards. That is a narrow case with nothing broken, so it is not critical. prior_state already rated it minor, at the same line, in the unposted minor_comment.)",
-     "confirmed: problem src/composables/visualizer/useVisualizerEngine.ts:275 (The arithmetic holds. The gate is 1000/30*0.75 = 25.0 ms. At 60 Hz (16.67 ms ticks) the 16.67 ms tick is skipped and the 33.3 ms tick renders, so 30 fps. At 75 Hz (13.33 ms ticks) the 13.33 ms tick is skipped and 26.67 ms is >= 25, so every other tick renders: 37.5 fps, above maxFps 30. At 144 Hz, 4 ticks are 27.8 ms, so 36 fps. At 120 Hz, 3 ticks are exactly 25.0 ms, so it jitters between 30 and 40 fps. At 50 Hz the 40 ms tick renders, so 25 fps. Cast and TV receivers almost always run at 50/60 Hz, where the cap holds. The worst case is about 25% extra GPU work on uncommon panels, so this is minor, not a problem.)"
-    ]
+    "note": "Same two points as on b0fe9fa: both confirmed, but downgraded to minor (legacy_ids override lookup on the viewer path; 0.75 pacing slack lets 75/120/144 Hz panels exceed 30 fps, cast receivers run at 50/60 Hz where the cap holds)."
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "b0fe9fa2637aa764291f847ecc05fc8faff0289a",
-    "findings": 4,
-    "confirmed": 3,
+    "head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
+    "findings": 2,
+    "confirmed": 1,
     "rejected": 1,
-    "detail": [
-     "confirmed: minor src/composables/visualizer/useVisualizer.ts:82 (show_on_dashboards is fetched only when visualizerProviderAvailable() changes (watch at 71-84). Unless saving the plugin config makes enabledPlugins drop the plugin and add it back, an open cast display keeps the old value until it is recast or reloaded. Viewer preferences, by contrast, refresh on DASHBOARD_SESSIONS_UPDATED. The impact is low and recasting fixes it.)",
-     "confirmed: minor src/translations/en.json:984 (The diff drops the 'tapped from the Sendspin stream, only offered for players with a Sendspin output' sentence without explaining why. The frontend menu does not gate on Sendspin (player_menu_items.ts:401 checks only visualizerProviderAvailable), so the sentence may be stale, but whether it is depends on the server. Worth one question to the author.)",
-     "rejected: minor src/helpers/visualizer/quality.ts:6 (package.json is unchanged and already pins butterchurn 3.0.0-beta.5.ma.4, so the 'CPU-bound on the v2 engine' note was already stale on main. Removing a wrong claim in a file the PR edits anyway is fine and not churn worth flagging.)",
-     "confirmed: minor tests/composables/visualizer/useVisualizer.test.ts:2 (The header (lines 2-5) says any session with no stored preference follows show_on_dashboards and that an explicit preference always wins. The code applies show_on_dashboards only to dashboard viewers (useVisualizer.ts:186 vs 197), and viewers ignore the caster's global toggle. prior_state already raised this (test line 176 item: 'fix the header').)"
-    ]
+    "note": "Rejected: the Sendspin sentence in en.json is stale, server dev's milkdrop_visualizer tap reads decoded PCM for any player (tap.py docstring, manifest). Confirmed minor: several new comment blocks are longer than needed (e.g. useVisualizer.ts:125-131)."
    },
    "updated": "2026-11-15T19:37:05Z",
    "base": "main",
-   "hardware_test": "not needed",
+   "hardware_test": {
+    "status": "not needed",
+    "url": "https://github.com/music-assistant/frontend/pull/2617#issuecomment-6898296773",
+    "note": "Frontend rendering only; the author also reports testing on real cast devices in that comment."
+   },
    "schema": {},
    "merge_conflict_files": [
     "tests/views/DashboardNowPlayingView.test.ts"
    ],
    "posted_review": {
-    "head": "b0fe9fa2637aa764291f847ecc05fc8faff0289a",
+    "head": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
     "event": "COMMENT",
-    "url": null,
-    "by": "triage",
-    "note": "Not posted: post-review.yml skipped it (run 43904374307) because the bot's two empty-body thread-reply reviews (5921703447, 5922469198) on this head count as a COMMENT review. Not retried with allow_repeat; prepared text is on the dashboard."
+    "url": "https://github.com/music-assistant/frontend/pull/2617#pullrequestreview-5966514147",
+    "at": "2026-11-18T22:54:53Z",
+    "by": "triage"
    },
    "behind_by": 0,
-   "blast_radius": "Shared code touched: visualizerEnabledForPlayer (caller src/helpers/player_menu_items.ts:407) and the new visualizerPreference (VisualizerCanvas, useVisualizerPalette, useVisualizer) only change behaviour when authManager.isDashboardViewer() is true; regular sessions return getPreference / the legacy_ids path unchanged (useVisualizer.ts:154-158, 187-197). createVisualizerEngine keeps its old positional args (quality string still accepted, useVisualizerEngine.ts:174-175); only caller is useVisualizerCanvasEngine.ts:106. VisualizerRelayClient.reportError removed: no remaining callers (grep). App.vue now prefers the launched url's ?path= and always stores the pinned path (App.vue:447-452); sanitizeDashboardViewerPath still restricts it to /party, /music-quiz/dashboard, /now-playing (helpers/dashboard_viewer_access.ts:2-16), and the router guard reads the same key (router.ts:800). New router imports in useVisualizer/visualizer-relay are only used inside functions, so the import cycle via router -> views is harmless at module evaluation.",
-   "spec_result": [],
+   "blast_radius": "Shared code: visualizerEnabledForPlayer (caller src/helpers/player_menu_items.ts) and the new visualizerPreference (VisualizerCanvas, useVisualizerPalette, useVisualizer) only change behaviour when authManager.isDashboardViewer(); regular sessions keep getPreference / the legacy_ids path (useVisualizer.ts:187-197). createVisualizerEngine keeps positional args and still takes a tier string; only caller useVisualizerCanvasEngine.ts:106. VisualizerRelayClient.reportError removed, no callers left. App.vue now prefers ?path= and always stores the pinned path; sanitizeDashboardViewerPath still allow-lists /party, /music-quiz/dashboard, /now-playing and router.ts:833 reads the same key. Main's changes since the last review (api chunking in plugins/api/index.ts, router.ts, VisualizerConfig a11y) don't touch what the PR relies on: sendCommand still takes suppressGlobalError (index.ts:226). Unproven: destroy() now calls butterchurn's loseGLContext(); the pinned fork (v3.0.0-beta.5.ma.4) wasn't reachable from this session to confirm the method exists, and the tests mock butterchurn.",
+   "spec_result": null,
    "hardware_link": "https://github.com/music-assistant/frontend/pull/2617#issuecomment-6898296773",
    "minor_comment": "A few optional points: the dashboard viewer's per-player override (useVisualizer.ts:183) skips the legacy_ids lookup the regular path uses, so an override saved under a merged player's old id doesn't reach the cast display; the capability report is first-wins per page load, so a 'none' after an engine failure blocks a later successful 'butterchurn' report; in useVisualizer.test.ts the 'waits for the connection' test can pass via watchers from earlier module instances (apiMocks.state is shared), and two 'override the default' tests run as a regular session, where show_on_dashboards never applies. The TS helpers also use Python-style ':param' docstrings instead of '@param'.",
    "questions": [
-    "Merge order: this depends on server#5928 (still open). Merged alone it is inert on dashboards (commands fail quietly), but the two should land together."
-   ]
+    "Merge order: this depends on server#5928 (still open, not merged). Merged alone it is inert on dashboards (the new commands fail quietly), but the two should land together."
+   ],
+   "merge_request": null,
+   "badges": [
+    "behind main"
+   ],
+   "conflict_files": []
   },
   "frontend#2688": {
    "repo": "frontend",
@@ -1312,136 +1277,136 @@
    "title": "Cast dashboard support for the MilkDrop visualizer",
    "author": "jozefKruszynski",
    "draft": false,
-   "head_sha": "f2e486cb662692be163565377d0ef585015861fe",
-   "last_activity": "2026-11-16T13:25:29Z",
-   "last_activity_seen": "2026-11-16T14:32:05Z",
+   "head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
+   "last_activity": "2026-11-18T22:01:48Z",
+   "last_activity_seen": "2026-11-18T22:01:48Z",
    "status": "needs maintainer attention",
    "verdict": "almost ready",
-   "reviewed_head_sha": "f2e486cb662692be163565377d0ef585015861fe",
+   "reviewed_head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
    "attention_since": "2026-11-16T13:46:16Z",
    "auto_approved_at": null,
-   "backport": false,
+   "backport": null,
    "support_issues": [],
-   "last_run_reviewed": "2026-11-16T13:46:16Z",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
    "updated": "2026-11-16T13:25:29Z",
    "base": "dev",
    "size": "L",
    "review_incomplete": false,
    "merge_conflict": false,
-   "behind": false,
-   "summary": "Cast dashboards get the MilkDrop visualizer with the caster's preferences via a per-show viewer_key. Security of the key handling checked: holds up. No criticals/problems; GPT's two race criticals: one rejected, one confirmed as minor (forced Chromecast relaunch can clear the new key → default prefs). OzGav's _last_report point waits on him (moot: code gone). ❓ Hardware: the author tested the feature on an Android TV box (Chromecast receiver + Fully Kiosk) per frontend#2617#issuecomment-6898296773, not on this PR; Fully Kiosk double-escape is unproven without a device.",
+   "behind": true,
+   "summary": "Re-review after a dev-only merge: the PR diff is identical to f2e486cb, and the merged tree still fits (callers and register_api_command unchanged). No criticals or problems. GPT's critical, the forced Chromecast relaunch clearing the new key, is confirmed again as a minor. Sage: 2 minors confirmed, 1 rejected. Blocked only by OzGav's moot open point and the hardware question.",
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 5
+     "minor": 5,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/dashboard/controller.py",
+       "line": 269,
+       "summary": "get_viewer_preferences docstring explains internals (scope choice, guests holding PROVIDERS_READ, viewer user) instead of what a caller needs",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/fully_kiosk/dashboard.py",
+       "line": 30,
+       "summary": "_escape_for_fully private helper sits above the public class",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/dashboard/controller.py",
+       "line": 533,
+       "summary": "_dashboard_route mints and stores viewer keys as a side effect of building a route string",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/controllers/dashboard/test_controller.py",
+       "line": 481,
+       "summary": "unregister test never seeds/asserts _viewer_keys removal (part2)",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/controllers/dashboard/test_controller.py",
+       "line": 1041,
+       "summary": "rewritten owner get_url test no longer asserts the /party route (part2)",
+       "posted": false
+      }
+     ]
     }
    },
    "gpt": {
     "status": "ok",
-    "head_sha": "f2e486cb662692be163565377d0ef585015861fe",
     "model": "gpt-6.1-sol",
-    "findings": 2
+    "head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0,
+    "note": "1 critical (a forced Chromecast relaunch: the old listener's end_session clears the new viewer key and owner) confirmed, but only as a minor: it needs the rare forced-relaunch path, and the only effect is default visualizer preferences on that display until the next cast. Same as the last run."
    },
    "sage": {
     "status": "ok",
-    "head_sha": "f2e486cb662692be163565377d0ef585015861fe",
     "model": "claude-opus-5.5",
-    "findings": 2
+    "head_sha": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
+    "findings": 3,
+    "confirmed": 2,
+    "rejected": 1,
+    "note": "KISS on the show_dashboard restore rejected: the key must be in the launch url before the launch, and DashboardSession is broadcast so it can't hold the secret. Reusing DASHBOARD_SESSIONS_UPDATED as a preference-refresh signal confirmed (minor). Docstring confirmed (minor, same as Claude's)."
    },
-   "hardware_test": "unclear, maintainer to decide",
+   "hardware_test": {
+    "status": "needed-unconfirmed",
+    "url": "https://github.com/music-assistant/frontend/pull/2617#issuecomment-6898296773",
+    "note": "The PR changes the Chromecast, AirPlay (Apple TV) and Fully Kiosk dashboard launch paths. On the companion frontend PR (Nov 15, 17:19Z), the author says both halves were tested on an Android TV box used as a Chromecast receiver and as a Fully Kiosk display. That names a device, but it isn't on this PR. The AirPlay/Apple TV change (passing dashboard_id) was not tested, and the commits after the test only touch controller key/owner logic. Not asked: the author already said it and is Team. A maintainer decides whether it counts."
+   },
    "schema": {},
    "skipped_files": [],
    "human_reviews": {
     "reviewers": [
      {
       "login": "OzGav",
-      "latest_state": "COMMENTED",
-      "commit": "b709a078",
-      "team": true
+      "state": "COMMENTED",
+      "commit": "b709a078"
      },
      {
       "login": "jozefKruszynski",
-      "latest_state": "COMMENTED (author replies)",
-      "commit": "5fdc8452",
-      "team": true
+      "state": "COMMENTED (author replies)",
+      "commit": "f2e486cb"
      }
     ],
     "open_points": [
      {
       "by": "OzGav",
       "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3921625958",
-      "summary": "Suggested clearing _last_report in unload(). The author replied it was added, and OzGav has not come back. The point is now moot: the _last_report cooldown no longer exists in this head, so a maintainer only needs to acknowledge it.",
-      "waiting_on": "maintainer",
-      "team": true
+      "summary": "Clear _last_report in unload(). The author replied again on Nov 16, 14:13Z (https://github.com/music-assistant/server/pull/5928#discussion_r4586816578) that _last_report no longer exists. That is true in this head, so the point is moot, but a Team point stays open until OzGav or a maintainer acknowledges it.",
+      "waiting_on": "maintainer"
      }
     ],
-    "addressed_count": 0,
-    "already_raised": [
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3841610116",
-      "summary": "Viewer could not tell its own session apart by type/player (fixed: dashboard_id + viewer_key)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3841610141",
-      "summary": "unregister_dashboard left stale owner (fixed via _forget_session)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3894604315",
-      "summary": "report_capability lets any PROVIDERS_READ client forge reports under another display (author accepted as log-only risk)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3894604368",
-      "summary": "Cooldown timestamp epoch (moot: cooldown removed)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3908000395",
-      "summary": "color_tint opt-out lost (handled on dev by #7622 config migration)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r4233274324",
-      "summary": "API_SCHEMA_VERSION bump for new commands. Later dropped per the constants.py rule that bundled-frontend-only commands need no bump, and the PR body says so. This is correct."
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r4233362011",
-      "summary": "dashboard_id is public, not a credential (fixed: viewer_key)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r4233762317",
-      "summary": "AirPlay url missed dashboard_id (fixed)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r4233762428",
-      "summary": "Viewer key reused across shows (fixed: rotated per show, restored on failure)"
-     },
-     {
-      "by": "Copilot",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r4234225739",
-      "summary": "New key valid before owner bound (fixed in adb1d7d7/64c199d4, verified in show_dashboard)"
-     },
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/5928#discussion_r3921625958",
-      "summary": "Clear _last_report on unload"
-     }
-    ]
+    "addressed_count": 0
    },
    "posted_review": {
-    "head": "f2e486cb662692be163565377d0ef585015861fe",
+    "head": "1d231abbfc80f742e2c247427a6cd16be7b3fceb",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/5928#pullrequestreview-5921183553",
-    "at": "2026-11-16T13:58:15Z",
+    "url": "https://github.com/music-assistant/server/pull/5928#pullrequestreview-5966516556",
+    "at": "2026-11-18T22:55:07Z",
     "by": "triage"
-   }
+   },
+   "blast_radius": "Shared code: controllers/dashboard/controller.py and controllers/webserver/auth.py. resolve_dashboard_url gains a keyword dashboard_id=None; its only callers are airplay/dashboard.py:173, chromecast/dashboard.py:155 and fully_kiosk/dashboard.py:103 (all updated) and get_url_for_dashboard. Without dashboard_id, _dashboard_route returns the same string as before (controller.py:537 `if not query: return route`; NOW_PLAYING still urlencodes player with ROUTE_SAFE_CHARS), so show_dashboard's validation call at controller.py:195 and any caller without an id are unchanged. _can_resolve_url_for_caller (private, one caller) now returns a tuple and checks the client's own session first. An admin casting from a client with a session now gets that session's dashboard_id and key, which is harmless. auth.update_user adds one get_user read and a notify call only when preferences are passed; update_user_preferences replaces the preferences, so passing `preferences` as current is correct. The dev merge (provider pages, models/plugin.py slimming, mass.register_api_command unchanged signature returning an unregister handle, Chromecast player/sendspin changes) doesn't touch these paths. Safe because: dashboard_id defaults to None and _dashboard_route only adds a query when it is given (controller.py:529-538).",
+   "backlog_links": [],
+   "spec_result": null,
+   "merge_request": null,
+   "questions": [
+    "Hardware: does the author's statement on frontend#2617 (tested both halves on an Android TV box as a Chromecast receiver and as a Fully Kiosk display) count as confirmation for this PR? AirPlay/Apple TV is untested, but that change only passes dashboard_id.",
+    "OzGav's _last_report thread is moot (the code is gone). A maintainer can acknowledge or resolve it to clear the open point."
+   ],
+   "badges": [
+    "behind dev",
+    "open maintainer point"
+   ],
+   "conflict_files": []
   },
   "server#5753": {
    "repo": "server",
@@ -1834,111 +1799,137 @@
    "title": "Add MilkDrop preset curator with live preview to the visualizer settings",
    "author": "jozefKruszynski",
    "draft": false,
-   "head_sha": "ea283c50992dda66ed8d6225c04ca2ff2e376556",
-   "last_activity": "2026-11-16T14:11:52Z",
-   "last_activity_seen": "2026-11-16T15:53:30Z",
+   "head_sha": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
+   "last_activity": "2026-11-18T22:23:23Z",
+   "last_activity_seen": "2026-11-18T22:23:23Z",
    "status": "waiting for author",
    "verdict": "almost ready",
-   "reviewed_head_sha": "ea283c50992dda66ed8d6225c04ca2ff2e376556",
+   "reviewed_head_sha": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
    "attention_since": null,
    "auto_approved_at": null,
-   "backport": false,
+   "backport": null,
    "support_issues": [],
-   "last_run_reviewed": "2026-11-16T15:45:04Z",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
    "base": "main",
    "size": "L",
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "behind_by": 0,
    "review_incomplete": false,
    "skipped_files": [],
-   "blast_radius": "Shared code touched: presetLibrary.ts (two new exports only, existing functions unchanged), new helpers/components used only by VisualizerConfig.vue. Removed: the standalone favorites card and the `visualizer.remove_favorite` key; git grep shows no other src/ user of remove_favorite in .vue/.ts (only non-en locale files, which Lokalise syncs). `visualizer.no_favorites` text changed; only consumer is VisualizerConfig.vue:140. createVisualizerEngine gains a second caller (PresetPreviewCanvas.vue:64) next to VisualizerCanvas.vue:283; safe because the preview pauses while store.showFullscreenPlayer and the dashboard VisualizerCanvas hosts are separate routes. Favorites pref format unchanged (string[]), so the player menu's random-from-favorites keeps working.",
+   "blast_radius": "Incremental change since ea283c5 is local to PresetPreviewCanvas.vue (useIntersectionObserver from @vueuse/core, already used by DetailHero/CommandCenter; loadedPreset guard so resuming doesn't reload). Earlier blast radius still holds (presetLibrary.ts only gains exports; remove_favorite key only in Lokalise-synced locales). New since last run: main's #3183 added tests/views/VisualizerConfig.test.ts, whose presetLibrary mock breaks against the embedded PresetCurator (CI red on the merge ref). main's #3183 aria-label changes to VisualizerConfig.vue merge cleanly with the PR's fixed-preset picker changes (tree/src/views/settings/VisualizerConfig.vue:217-245).",
    "schema": {},
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
-    "addressed_count": 1,
-    "already_raised": [],
-    "maintainer_approved_head": false,
-    "maintainer_changes_requested": false
+    "addressed_count": 1
    },
-   "hardware_test": "not needed",
-   "summary": "Adds a MilkDrop favorites curator to the visualizer settings: live WebGL preview driven by a synthetic 120 BPM waveform and an OHF-blue stand-in palette, next to a searchable, favorites-first preset list (embedded on desktop, bottom sheet on touch), plus a 'Use previewed' entry in the fixed-preset picker. Author is a Team member; CI green, no conflicts, not behind. One confirmed problem: the preview's render loop keeps running when scrolled out of view (repo MUST on background work). GPT's point rejected (by design); Sage's problem confirmed; three minors. No human reviews yet (stvncode's 'is it ready?' question answered by the PR leaving draft).",
+   "hardware_test": {
+    "status": "not needed",
+    "url": null,
+    "note": "frontend settings UI only"
+   },
+   "summary": "New head 5a5868e fixes the earlier problem: the preview pauses when scrolled out of view (useIntersectionObserver) and resuming no longer reloads the preset, with tests. Remaining problem: CI red on the merge with main, because main's new VisualizerConfig.test.ts mocks presetLibrary without sortFavoritesFirst. GPT critical downgraded to minor; GPT problem and Sage minor rejected as last run.",
    "backlog_links": [],
-   "spec_result": [],
+   "spec_result": null,
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 1,
-     "minor": 3
-    },
-    "claude_items": [
-     {
-      "severity": "problem",
-      "file": "src/components/PresetPreviewCanvas.vue",
-      "line": 45,
-      "summary": "Preview WebGL render loop keeps running while the Presets card is scrolled out of view on desktop; it only pauses under the fullscreen player or without a preset. Repo standard: canvas redraws stop while the element is hidden (frontend#2147).",
-      "fix": "IntersectionObserver on the canvas feeding an offscreen ref into `covered`; disconnect on unmount.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/views/settings/VisualizerConfig.vue",
-      "line": 134,
-      "summary": "VisualizerConfig.vue grows to 432 lines, past the 300-400 line guideline; the desktop-embed/touch-sheet curator block could be its own small component.",
-      "fix": "Move the PresetCurator + Sheet block into e.g. PresetCuratorHost.vue.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/views/settings/VisualizerConfig.vue",
-      "line": 136,
-      "summary": "With the old favorites card removed, a stored favorite whose preset left the library (the engine notes stored names can outlive v3 presets) can't be seen or removed any more, and it suppresses the 'No favorites yet' hint.",
-      "fix": "Base the hint on availableFavorites(favoritesPref, presetNames), and optionally prune unknown names on toggle.",
-      "already_raised": null
-     },
-     {
-      "severity": "minor",
-      "file": "src/components/PresetPreviewCanvas.vue",
-      "line": 1,
-      "summary": "Header comments in PresetPreviewCanvas.vue and PresetCurator.vue run 4-6 lines and several inline comments restate the code; one or two lines would do.",
-      "fix": "Trim to the non-obvious rationale (single engine to avoid extra WebGL contexts).",
-      "already_raised": null
-     }
-    ]
+     "minor": 7,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "tests/views/VisualizerConfig.test.ts",
+       "line": 22,
+       "summary": "CI red on the merge ref: tests/views/VisualizerConfig.test.ts (added on main in #3183) mocks presetLibrary without sortFavoritesFirst, which the embedded PresetCurator calls on mount; the test errors and expects 4 sliders but gets 3 (Test shard 3/4). Fix: merge main, stub PresetCurator in that test or spread importOriginal into the mock.",
+       "posted": true
+      },
+      {
+       "severity": "minor",
+       "file": "src/views/settings/VisualizerConfig.vue",
+       "line": 426,
+       "summary": "toggleFavorite computes the new list from favoritesPref at click time; with a write already queued behind a slow one, a third quick star can overwrite the second. updateUserPreferences (userPreferences.ts:88) exists for this read-modify-write. (GPT's point, downgraded.)",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/views/settings/VisualizerConfig.vue",
+       "line": 137,
+       "summary": "Carried over: the 'No favorites yet' hint uses favoritesPref.length, so a stored favorite no longer in the library (now unremovable with the old card gone) hides it.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/views/settings/VisualizerConfig.vue",
+       "line": 143,
+       "summary": "Carried over: VisualizerConfig.vue is 432 lines on the head (442 merged), past the 300-400 guideline; the curator embed/sheet block could be its own component.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/components/PresetCurator.vue",
+       "line": 27,
+       "summary": "The search Input has only a placeholder, no aria-label; main just labeled every control on this page (#3183).",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/components/PresetPreviewCanvas.vue",
+       "line": 1,
+       "summary": "Carried over: header comments in PresetPreviewCanvas.vue and PresetCurator.vue run 4-6 lines; inline comments restate code.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/components/PresetCurator.test.ts",
+       "line": 60,
+       "summary": "(part2) Star-toggle test could also assert no update:previewed is emitted, guarding @click.stop directly.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/components/PresetPreviewCanvas.test.ts",
+       "line": 50,
+       "summary": "(part2) FakeIntersectionObserver duplicates the one in tests/components/details/DetailHero.test.ts:42; could be shared from tests/fixtures/.",
+       "posted": false
+      }
+     ]
+    }
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "ea283c50992dda66ed8d6225c04ca2ff2e376556",
-    "findings": 1,
-    "confirmed": 0,
+    "head_sha": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
+    "findings": 2,
+    "confirmed": 1,
     "rejected": 1,
-    "detail": [
-     "rejected: problem src/components/PresetCurator.vue:111 Seeded preview isn't emitted so 'Use previewed' isn't offered until a click; on touch, reopening the sheet resets the shown preview while the parent keeps the old pick. (Not emitting the seed is deliberate (comment at PresetCurator.vue:102, test 'does not report the seeded preview as a pick'); the sheet is modal so the picker is only used after it closes, and the entry names the exact preset ('Use previewed: {name}'), so nothing gets set by surprise.)"
-    ]
+    "note": "confirmed (downgraded critical->minor): favorites toggle race via stale favoritesPref; needs 3 distinct stars within one preference-write round trip, visible in the UI. rejected: sheet reopen 'Use previewed' mismatch, same point rejected last run (entry names the exact preset)."
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "ea283c50992dda66ed8d6225c04ca2ff2e376556",
-    "findings": 4,
-    "confirmed": 2,
-    "rejected": 2,
-    "detail": [
-     "confirmed: problem src/components/PresetPreviewCanvas.vue:85 Render loop starts on mount and keeps redrawing after the Presets card scrolls out of view; pause when not visible. (useVisualizerEngine.ts:217-221 only skips frames on document visibility; `covered` (PresetPreviewCanvas.vue:45) is just showFullscreenPlayer. The cited standard is a MUST in the repo's standards file. Same as own finding, counted once.)",
-     "rejected: minor src/helpers/visualizer/previewedPreset.ts:2 Single-consumer helpers each get their own module and test. (frontend CLAUDE.md asks for pure functions in src/helpers/, one file per concern with a colocated test; the PR follows that.)",
-     "confirmed: minor src/components/PresetPreviewCanvas.vue:1 Verbose header/inline comments restating the code. (Header blocks are 4-6 lines; minor, merged with own comment finding.)",
-     "rejected: minor src/views/settings/VisualizerConfig.vue:221 Fixed-preset dropdown width/wrapping change bundled into the feature. (The wrapping is needed for the new long 'Use previewed: {name}' entry the feature adds to that dropdown; it's part of the feature, not unrelated churn.)"
-    ]
+    "head_sha": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "rejected: fixed-preset dropdown wrapping is needed for the feature's long 'Use previewed: {name}' entry, not unrelated churn (same as last run)."
    },
    "minor_comment": "A few optional nits: VisualizerConfig.vue is now 432 lines, so the desktop-embed/touch-sheet curator block could move into its own small component. With the old favorites card gone, a stored favorite whose preset is no longer in the library can't be seen or removed and hides the 'No favorites yet' hint; basing the hint on `availableFavorites(...)` would cover that. The header comments in PresetPreviewCanvas.vue and PresetCurator.vue could be trimmed to the non-obvious rationale.",
    "posted_review": {
-    "head": "ea283c50992dda66ed8d6225c04ca2ff2e376556",
+    "head": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/2615#pullrequestreview-5922972718",
+    "url": "https://github.com/music-assistant/frontend/pull/2615#pullrequestreview-5966515244",
+    "at": "2026-11-18T22:55:00Z",
     "by": "triage"
-   }
+   },
+   "merge_request": null,
+   "questions": [],
+   "badges": [
+    "behind main",
+    "CI red (merge ref)"
+   ],
+   "conflict_files": []
   },
   "models#439": {
    "repo": "models",
@@ -4401,10 +4392,10 @@
    "head_sha": "d027de57c07290179871a1e59489d55630a284cb",
    "reviewed_head_sha": "d027de57c07290179871a1e59489d55630a284cb",
    "size": "M",
-   "backport": false,
+   "backport": null,
    "auto_approved_at": null,
-   "last_run_reviewed": "2026-11-10T08:44:00Z",
-   "last_activity_seen": "2026-11-10T08:22:26Z",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "last_activity_seen": "2026-11-18T22:17:15Z",
    "verdict": "not ready yet",
    "status": "waiting for author",
    "attention_since": null,
@@ -4412,38 +4403,93 @@
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 4
-    },
-    "gpt": "no findings",
-    "sage": "4 minors"
+     "minor": 4,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "aioslimproto/cli.py",
+       "line": 185,
+       "summary": "pending entry is a bare tuple with Any; use a NamedTuple/dataclass",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "aioslimproto/cli.py",
+       "line": 880,
+       "summary": "set_pending_position docstring should say to call it before play_url of the seeked stream",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "aioslimproto/models.py",
+       "line": 238,
+       "summary": "elapsed_offset needs a real comment; duration must then be the full track length",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/cli_test.py",
+       "line": 1242,
+       "summary": "overlapping tests; assert player.player_id == 'p1' asserts nothing",
+       "posted": false
+      }
+     ]
+    }
    },
    "gpt": {
-    "status": "ok"
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "d027de57c07290179871a1e59489d55630a284cb",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings"
    },
    "sage": {
-    "status": "ok"
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "d027de57c07290179871a1e59489d55630a284cb",
+    "findings": 4,
+    "confirmed": 3,
+    "rejected": 1,
+    "note": "4 minors: extra pending-position mechanism (confirmed, and now moot: #625 replaces it), hooks without a consumer (rejected when reviewed: provider half announced; now superseded by #625 anyway), public method below private ones (confirmed), empty player_id assert (confirmed)"
    },
    "schema": {},
    "backlog_links": [],
    "spec_result": null,
    "hardware_test": {
-    "value": "confirmed",
-    "evidence": "PR body: author tested on JiveLite on piCorePlayer, a Squeezebox Radio and SqueezePlay, with their own unpublished provider change; no-hooks path checked on stock MA 2.10.9"
+    "status": "confirmed",
+    "url": "https://github.com/music-assistant/aioslimproto/pull/596",
+    "note": "PR body: author tested on JiveLite/piCorePlayer, Squeezebox Radio and SqueezePlay; seek traces in author comments 6747783302 and 6753228451. Unchanged head."
    },
    "human_reviews": {
     "reviewers": [
-     "MarvinSchenkel (CHANGES_REQUESTED, d027de57)"
+     {
+      "login": "MarvinSchenkel",
+      "state": "CHANGES_REQUESTED",
+      "commit": "d027de57"
+     },
+     {
+      "login": "marcelveldt",
+      "state": "COMMENTED (issue comment)",
+      "commit": "d027de57"
+     }
     ],
     "open_points": [
      {
+      "by": "marcelveldt",
+      "url": "https://github.com/music-assistant/aioslimproto/pull/596#issuecomment-6993240604",
+      "summary": "Team: #625 (merged 22:25 UTC) adds SlimProtoCLI.elapsed_lookup, which covers this seek case without elapsed_offset, set_pending_position or a timeout. Asks the author to move his server PR onto that hook (and send the full track duration), then close this PR. Tells MarvinSchenkel it replaces option B.",
+      "waiting_on": "author"
+     },
+     {
       "by": "MarvinSchenkel",
-      "what": "MarvinSchenkel: go with option B (library reports seek target during time handler)",
       "url": "https://github.com/music-assistant/aioslimproto/pull/596#pullrequestreview-5825832228",
+      "summary": "CHANGES_REQUESTED on this head; his later 'go with option B' decision is superseded by marcelveldt's comment. Review still outstanding until dismissed or the PR is closed.",
       "waiting_on": "author"
      }
     ],
-    "addressed_count": 0,
-    "team_open_point": true
+    "addressed_count": 0
    },
    "posted_review": {
     "head": "d027de57c07290179871a1e59489d55630a284cb",
@@ -4451,10 +4497,15 @@
     "note": "summary only"
    },
    "support_issues": [],
-   "behind": false,
-   "merge_conflict": false,
-   "badges": [],
-   "summary": "Head unchanged (d027de57). Author replied to MarvinSchenkel's change request: tried the buffering_media approach, still sees a ~20 ms window before play_url with wrong positions, says he will rework. No push yet; the maintainer hasn't answered, so the point stays open and waits on a maintainer. Hardware confirmed (JiveLite/piCorePlayer). 2 behind main. 22:31: author confirmed earlier test results and the need for set_pending_position; still no push, waiting on MarvinSchenkel's decision.",
+   "behind": true,
+   "merge_conflict": true,
+   "badges": [
+    "M",
+    "merge conflict",
+    "behind main",
+    "open maintainer point"
+   ],
+   "summary": "Head unchanged (d027de57). marcelveldt (22:17) says #625, merged at 22:25, replaces this PR with an elapsed_lookup hook, and asks the author to move his server PR onto it so this one can close; it also supersedes MarvinSchenkel's option B. Merge now conflicts in cli.py and tests/cli_test.py (27 behind main). Waiting on the author.",
    "next": "author reworks to option B (MarvinSchenkel, 08:22)",
    "minors": [
     "pending entry is a bare tuple with Any; use a NamedTuple/dataclass",
@@ -4464,7 +4515,18 @@
     "public set_pending_position sits below private methods (private-after-public rule)"
    ],
    "review_incomplete": false,
-   "last_activity": "2026-11-10T08:22:26Z"
+   "last_activity": "2026-11-18T22:17:15Z",
+   "skipped_files": [],
+   "blast_radius": "Unchanged from the full review: MA's squeezelite provider reads client.elapsed_seconds, not the CLI time, so only controller UIs see the new value. Now moot: main's #625 (25a294e3) rewrote the same two call sites (cli.py _handle_players time, _handle_time '?') to use the new elapsed_lookup hook, which is why the merge conflicts.",
+   "merge_request": null,
+   "questions": [
+    "The PR is effectively superseded by merged #625. If the author agrees (or doesn't respond), a maintainer should close it; the bot takes no action. The bot's 4 Nov review on this head still says 'looks good', which is now outdated; the rules don't call for a new post on an unchanged head."
+   ],
+   "conflict_files": [
+    "aioslimproto/cli.py",
+    "tests/cli_test.py"
+   ],
+   "base": "main"
   },
   "server#7374": {
    "repo": "server",
@@ -17936,8 +17998,8 @@
    "status": "needs maintainer attention",
    "attention_since": "2026-11-17T19:48:50Z",
    "auto_approved_at": null,
-   "last_activity": "2026-11-18T14:41:36Z",
-   "last_activity_seen": "2026-11-18T14:52:02Z",
+   "last_activity": "2026-11-18T20:35:51Z",
+   "last_activity_seen": "2026-11-18T20:35:51Z",
    "posted_review": {
     "head": "3cf12ee4732f53ca56001fb63c0c2975f8377581",
     "event": "COMMENT",
@@ -18422,14 +18484,157 @@
    "number": 7883,
    "title": "Fetch missing 'now playing' metadata images from Spotify oEmbed API for BBC Sounds",
    "author": "kieranhogg",
-   "draft": true,
+   "draft": false,
    "head_sha": "35fbbf4157d5eac440c9c9441978baad4833dcf2",
-   "last_activity": "2026-11-18T21:19:42Z",
-   "status": "draft (not reviewed)",
-   "verdict": null,
-   "last_activity_seen": "2026-11-18T21:19:42Z",
+   "last_activity": "2026-11-18T21:58:47Z",
+   "status": "waiting for author",
+   "verdict": "almost ready",
+   "last_activity_seen": "2026-11-18T21:58:47Z",
    "base": "dev",
-   "support_issues": []
+   "support_issues": [],
+   "size": "L",
+   "attention_since": null,
+   "merge_conflict": false,
+   "behind": true,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed",
+    "url": null,
+    "note": "music provider talking only to the BBC Sounds / Spotify web APIs"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "35fbbf4157d5eac440c9c9441978baad4833dcf2",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "Rejected critical 'unthrottled Spotify oEmbed, 429 Retry-After not honoured' (now_playing.py:212): one oEmbed request per track actually heard, user-driven, image cached afterwards, no catalogue walk (get_show_segments is called without fetch_missing_images); after a 429 the next request is only at the next track minutes later. Same point was rejected in both earlier responder reviews."
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "35fbbf4157d5eac440c9c9441978baad4833dcf2",
+    "findings": 5,
+    "confirmed": 5,
+    "rejected": 0,
+    "note": "Confirmed: dead _is_first_image_lookup (problem, posted; cited decision on removing dead code applies); history._entries log + double lookup (minor); truncated comment L33 (minor); __future__ import removal in test_provider.py (minor, test file, see part2). adaptor.py:333 description change confirmed but downgraded problem->minor: a 2-line harmless fix, splitting it out isn't worth a PR."
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 10,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+       "line": 68,
+       "summary": "_is_first_image_lookup is never called (dead code); segment_id check already prevents repeat lookups. Also raised by Sage.",
+       "posted": true
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+       "line": 158,
+       "summary": "debug log reads the library's private history._entries every 10 s refresh, and line 162 calls history.lookup(at) a second time just to log it (also Sage)",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+       "line": 163,
+       "summary": "update_live_programme_metadata assigns stream_metadata directly instead of via _set_metadata, so unlike the live and on-demand paths it sends no queue update when the track changes",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+       "line": 33,
+       "summary": "truncated comment '# Filter out any None values before' on self-explanatory code (also Sage)",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+       "line": 196,
+       "summary": "_save_programme_segments docstring says when it is called, not what it does",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/bbc_sounds/constants.py",
+       "line": 19,
+       "summary": "ARTWORK_TIMEOUT cut from 15 s to 5 s while it now covers the Spotify request plus the MA fallback, so the MA lookup gets far less time than before (title is already shown first, so only artwork is affected); question for the author",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/bbc_sounds/streaming.py",
+       "line": 206,
+       "summary": "comment 'no stream metadata: the queue item already describes the programme' is now only half true, since the new callback sets the track on air",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+       "line": 333,
+       "summary": "station description added to Radio metadata is unrelated to the PR's topic (Sage, downgraded from problem: 2 lines, harmless)",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/providers/bbc_sounds/test_now_playing.py",
+       "line": 72,
+       "summary": "No test covers the between-segments branch of update_on_demand_stream_metadata, which this PR changes from data.get(\"episode_metadata\") to data[\"episode_metadata\"]. The helper _stream_details() also builds data without the episode_metadata key that streaming.py always sets, so the test data doesn't match the real shape. A test that plays a segment and then moves past its end, checking that the episode metadata comes back, would pin the revert-to-programme behavior.",
+       "part": "tests"
+      },
+      {
+       "severity": "minor",
+       "file": "tests/providers/bbc_sounds/test_now_playing.py",
+       "line": 42,
+       "summary": "Docstring typo: 'has a spotify URL, not no image_url'.",
+       "part": "tests"
+      },
+      {
+       "severity": "minor",
+       "file": "tests/providers/bbc_sounds/test_now_playing.py",
+       "line": 254,
+       "summary": "_history() returns None and only sets up the mock, so its name reads like a getter. A name like _mock_history would make the setup clearer.",
+       "part": "tests"
+      }
+     ]
+    }
+   },
+   "blast_radius": null,
+   "schema": {},
+   "backlog_links": [],
+   "spec_result": null,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": null,
+   "merge_request": null,
+   "summary": "Spotify oEmbed artwork for the playing BBC Sounds segment (cached, MA fallback) plus now playing for live rewind via track history. Load is fine (per-track lookup, history refresh honours API wait). One problem: unused _is_first_image_lookup. Almost ready; tests reviewed separately by part2.",
+   "questions": [
+    "ARTWORK_TIMEOUT went 15 s -> 5 s while now covering Spotify + MA fallback; maintainer may want to ask the author whether MA artwork still lands in time (minor, not posted)."
+   ],
+   "badges": [
+    "behind dev"
+   ],
+   "conflict_files": [],
+   "reviewed_head_sha": "35fbbf4157d5eac440c9c9441978baad4833dcf2",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "35fbbf4157d5eac440c9c9441978baad4833dcf2",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7883#pullrequestreview-5966521848",
+    "at": "2026-11-18T22:55:38Z",
+    "by": "triage"
+   }
   },
   "server#7884": {
    "repo": "server",
@@ -18532,7 +18737,7 @@
    "last_activity_seen": "2026-11-18T19:32:35Z",
    "size": "M",
    "verdict": "almost ready",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "attention_since": "2026-11-17T23:04:59Z",
    "backport": false,
    "auto_approved_at": null,
@@ -18606,7 +18811,8 @@
     "head_sha": "5503e4edb8b7204ca0cc3a687118a4ecd4761a21",
     "time": "2026-11-18T09:51:18Z",
     "outcome": "blocked: no approval on the head; approve request still blocked on the hardware question (repeated 09:58Z, nothing new)"
-   }
+   },
+   "closed_at": "2026-11-18T22:35:36Z"
   },
   "server#7890": {
    "repo": "server",
@@ -19030,8 +19236,8 @@
    "status": "draft (not reviewed)",
    "first_seen": "2026-11-17T23:45:02Z",
    "head_sha": "cb732c4f0949cab69833cf0de571758022880745",
-   "last_activity_seen": "2026-11-18T17:06:35Z",
-   "last_activity": "2026-11-18T13:47:33Z",
+   "last_activity_seen": "2026-11-18T22:19:35Z",
+   "last_activity": "2026-11-18T22:19:35Z",
    "author": "marcelveldt"
   },
   "frontend#3226": {
@@ -19042,8 +19248,8 @@
    "status": "draft (not reviewed)",
    "first_seen": "2026-11-17T23:45:02Z",
    "head_sha": "2d1dbc3fb9d2452af218f6e2c5dbf42c556afb46",
-   "last_activity_seen": "2026-11-18T17:06:33Z",
-   "last_activity": "2026-11-18T03:51:09Z",
+   "last_activity_seen": "2026-11-18T22:19:24Z",
+   "last_activity": "2026-11-18T22:19:24Z",
    "author": "marcelveldt"
   },
   "frontend#3223": {
@@ -19054,8 +19260,8 @@
    "status": "draft (not reviewed)",
    "first_seen": "2026-11-17T23:45:02Z",
    "head_sha": "7b98f81bb1b68bbb9b57ee1ed3aa1b3861f7e5f7",
-   "last_activity_seen": "2026-11-18T17:06:31Z",
-   "last_activity": "2026-11-18T03:48:58Z",
+   "last_activity_seen": "2026-11-18T22:19:22Z",
+   "last_activity": "2026-11-18T22:19:22Z",
    "author": "marcelveldt"
   },
   "frontend#3222": {
@@ -19210,7 +19416,7 @@
    "last_activity": "2026-11-18T03:40:18Z",
    "size": "M",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "merged",
    "attention_since": null,
    "behind": false,
    "auto_approved_at": null,
@@ -19283,7 +19489,8 @@
     "by": "marcelveldt",
     "provider": "ariacast_receiver",
     "outcome": "not queued: no approval (blocked by backlog#504 spec question)"
-   }
+   },
+   "closed_at": "2026-11-18T22:25:05Z"
   },
   "server#7888": {
    "repo": "server",
@@ -19897,7 +20104,7 @@
    "status": "draft (not reviewed)",
    "verdict": null,
    "head_sha": "0ab7be8b19444869ae8531e8abbbb039fdcd9b2e",
-   "last_activity": "2026-11-18T14:26:24Z",
+   "last_activity": "2026-11-18T14:59:21Z",
    "last_activity_seen": "2026-11-18T14:59:21Z",
    "first_seen": "2026-11-18T02:45:12Z",
    "auto_approved_at": null,
@@ -19998,8 +20205,8 @@
    "status": "draft (not reviewed)",
    "verdict": null,
    "head_sha": "a9014adfe39d83cace622400f8ebb72260e1965d",
-   "last_activity": "2026-11-18T03:52:12Z",
-   "last_activity_seen": "2026-11-18T17:06:39Z",
+   "last_activity": "2026-11-18T22:19:27Z",
+   "last_activity_seen": "2026-11-18T22:19:27Z",
    "first_seen": "2026-11-18T02:45:12Z",
    "auto_approved_at": null,
    "backport": false,
@@ -20100,7 +20307,7 @@
    "last_run_reviewed": "2026-11-18T14:45:23Z",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "attention_since": "2026-11-18T14:33:42Z",
    "backport": false,
    "review_incomplete": false,
@@ -20146,7 +20353,8 @@
     "by": "triage"
    },
    "auto_approved_at": null,
-   "note": "moved back to draft at 04:10Z after the ready-to-merge review; Copilot recommends approval"
+   "note": "moved back to draft at 04:10Z after the ready-to-merge review; Copilot recommends approval",
+   "closed_at": "2026-11-18T21:55:32Z"
   },
   "server#7900": {
    "repo": "server",
@@ -20345,8 +20553,8 @@
    "head_sha": "f073184e971b641a64431613912a60048ebbc253",
    "base": "t3/settings-library-metadata-pages",
    "first_seen": "2026-11-18T04:45:00Z",
-   "last_activity": "2026-11-18T04:18:44Z",
-   "last_activity_seen": "2026-11-18T17:06:41Z",
+   "last_activity": "2026-11-18T22:19:29Z",
+   "last_activity_seen": "2026-11-18T22:19:29Z",
    "verdict": null,
    "status": "draft (not reviewed)",
    "reviewed_head_sha": null,
@@ -20509,8 +20717,8 @@
    "draft": true,
    "base": "t3/settings-system-hub",
    "head_sha": "dfb40e3264bfdffeaeb466776e3d89938245265b",
-   "last_activity": "2026-11-18T05:10:44Z",
-   "last_activity_seen": "2026-11-18T17:06:43Z",
+   "last_activity": "2026-11-18T22:19:31Z",
+   "last_activity_seen": "2026-11-18T22:19:31Z",
    "first_seen": "2026-11-18T05:45:02Z",
    "status": "draft (not reviewed)"
   },
@@ -21025,8 +21233,8 @@
    "draft": true,
    "base": "t3/home-assistant-settings-page",
    "head_sha": "23b776dddf528a73bb0b382125cf03e86beb32eb",
-   "last_activity": "2026-11-18T12:43:39Z",
-   "last_activity_seen": "2026-11-18T17:06:46Z",
+   "last_activity": "2026-11-18T22:19:33Z",
+   "last_activity_seen": "2026-11-18T22:19:33Z",
    "first_seen": "2026-11-18T10:44:52Z",
    "status": "draft (not reviewed)",
    "verdict": null,
@@ -21110,14 +21318,158 @@
    "number": 7909,
    "title": "Play a Sendspin device's line-in without a separate plugin",
    "author": "marcelveldt",
-   "draft": true,
-   "status": "draft (not reviewed)",
-   "verdict": null,
-   "head_sha": "163fbfa84d9bfb1c8b6e7c988915092cd7c7dd4e",
-   "last_activity": "2026-11-18T12:04:04Z",
-   "last_activity_seen": "2026-11-18T12:04:04Z",
+   "draft": false,
+   "status": "waiting for author",
+   "verdict": "almost ready",
+   "head_sha": "748e012deaf30bcf5b37ce62aa6216ca8358fbb6",
+   "last_activity": "2026-11-18T22:22:55Z",
+   "last_activity_seen": "2026-11-18T22:22:55Z",
    "first_seen": "2026-11-18T11:45:10Z",
-   "auto_approved_at": null
+   "auto_approved_at": null,
+   "size": "XL",
+   "attention_since": null,
+   "merge_conflict": false,
+   "behind": true,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "asked",
+    "at": "2026-11-18T22:56:00Z",
+    "url": "https://github.com/music-assistant/server/pull/7909#issuecomment-6994077476"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "748e012deaf30bcf5b37ce62aa6216ca8358fbb6",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "[problem] dropping target_latency (sources.py:750): rejected as a problem, kept as minor. The commit message says the setting was deliberately dropped, it was an advanced option of an alpha plugin, and the fixed 500 ms is the old default. Same point as Sage's minor, counted once."
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "748e012deaf30bcf5b37ce62aa6216ca8358fbb6",
+    "findings": 1,
+    "confirmed": 1,
+    "rejected": 0,
+    "note": "[minor] migrations.py:87 drops the stored target_latency without saying so in the PR description: confirmed as minor. The cited standard (state a dropped value in the PR description) applies."
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 4,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/config/migrations.py",
+       "line": 87,
+       "summary": "The stored target_latency of the plugin is dropped silently; the bridge is fixed at 500 ms. Intended per the commit message, but the PR description and release notes don't say so (same as Sage, GPT).",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/sendspin/sources.py",
+       "line": 718,
+       "summary": "Source URIs move from audio_source://sendspin_source/<client> to audio_source://sendspin/<client>, and names from 'Sendspin Source (X)' to 'Sendspin (X)'. HA automations or scripts that use the old URI or source name, and a restored queue item of the old source, stop working. Release-note item.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/sendspin/manifest.json",
+       "line": 11,
+       "summary": "Users who disabled the Sendspin Source plugin now always get line-in sources, and a device that is both player and source autostarts its own line-in by default (player.py:681), with no provider switch to turn it off (Sendspin has allow_disable false). Rare, but a behaviour change for them.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/sendspin/sources.py",
+       "line": 81,
+       "summary": "The line-in loses its preview warning (CONF_ENTRY_WARN_PREVIEW of the alpha plugin) and now ships inside the stable Sendspin provider. Product decision for a maintainer, not a code issue.",
+       "posted": false
+      }
+     ]
+    }
+   },
+   "blast_radius": "Shared code changed: migrations.py adds sendspin_source to RETIRED_BUILTIN_PROVIDER_DOMAINS (step runs on every start, idempotent, skips malformed entries, only removes configs of that domain; provider_access_migration only reads MUSIC-type configs so the vanished manifest can't raise there, provider_access_migration.py:113-118) and a docstring in audio_sources.py. The Sendspin provider becoming an AudioSourceMixin is safe because the core already looks up audio source providers of any type: get_audio_source_providers uses priority=(PLUGIN, PLAYER) (controllers/players/audio_sources.py:172-180), Player._collect_standing_sources goes through it (models/player.py:2605), browse lists it the same way (music/controller.py:1088, 1150) and the user provider filter only narrows MUSIC providers (music/controller.py:3215). All public hooks of the old plugin (get_audio_sources, get_player_input_sources, get_stream_details, on_source_selected/unselected, get_audio_stream, on_client_config_updated) are forwarded, none dropped. player.on_config_updated now always calls provider.sources: only SendspinProvider constructs Sendspin players (provider.py:1514-1537) and sources is set in __init__.",
+   "schema": {},
+   "backlog_links": [
+    "music-assistant/backlog#507"
+   ],
+   "spec_result": {
+    "checked_at": "2026-11-18T22:55:00Z",
+    "issue": "music-assistant/backlog#507",
+    "in_scope": 1,
+    "met": 1,
+    "items": [
+     {
+      "req": "Server: Sendspin provides its own line-in sources, and the separate Sendspin source plugin is removed",
+      "result": "met",
+      "evidence": "provider.py:380 (AudioSourceMixin + AUDIO_SOURCE feature) with forwarding at provider.py:1347-1379; sendspin_source/ deleted; migrations.py:87 removes its stored config"
+     },
+     {
+      "req": "Models: features in manifest",
+      "result": "not applicable to this PR",
+      "evidence": "done in models#480"
+     },
+     {
+      "req": "Server: plugins declare audio_source; toggles titled Audio sources",
+      "result": "not applicable to this PR",
+      "evidence": "server#7899; this PR also declares audio_source in Sendspin's manifest"
+     },
+     {
+      "req": "Server: audio source capability out of the plugin base class",
+      "result": "not applicable to this PR",
+      "evidence": "server#7890, already on dev (models/media_capabilities.py:300)"
+     },
+     {
+      "req": "Frontend: Music sources section / Marketplace tab",
+      "result": "not applicable to this PR",
+      "evidence": "frontend work"
+     },
+     {
+      "req": "Frontend: setup wizard",
+      "result": "not applicable to this PR",
+      "evidence": "frontend work"
+     }
+    ],
+    "beyond_spec": "Drops the plugin's advanced target_latency option (fixed at 500 ms) and its preview warning. Sendspin is a player provider that declares audio_source in its manifest: the planned frontend Music sources section should list only plugins that declare it (the spec says so), otherwise Sendspin would show up there."
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": null,
+   "merge_request": {
+    "by": "marcelveldt",
+    "head": "748e012deaf30bcf5b37ce62aa6216ca8358fbb6",
+    "outcome": "blocked: no approval on the head (sendspin manifest adds soxr requirement; hardware test not confirmed)"
+   },
+   "summary": "Folds the Sendspin Source plugin into the Sendspin provider (sources.py) and removes the plugin's stored config at startup. Clean move with nothing critical or problem-level; 4 minors (target_latency dropped, source URI/name change, no off switch for people who disabled the plugin, preview warning dropped). Approve/merge requested, but the bot can't approve: Sendspin's manifest gains soxr, and the real-hardware test isn't confirmed.",
+   "questions": [
+    "Approve/merge on request is blocked only by rules, not by code: Sendspin's manifest now lists soxr==1.1.0 (moved over from sendspin_source, requirements_all.txt unchanged), and the hardware test isn't confirmed. Does a maintainer other than the author want to approve so the merge request can be queued?",
+    "Is the source URI change (audio_source://sendspin_source/... -> audio_source://sendspin/...) and the dropped target_latency option worth a release-note line? The PR is labelled enhancement, not breaking-change."
+   ],
+   "badges": [
+    "XL",
+    "behind dev",
+    "approve requested",
+    "merge requested: no approval yet (manifest requirements change needs a maintainer; real-hardware test not confirmed)",
+    "spec 1/1"
+   ],
+   "conflict_files": [],
+   "reviewed_head_sha": "748e012deaf30bcf5b37ce62aa6216ca8358fbb6",
+   "base": "dev",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "748e012deaf30bcf5b37ce62aa6216ca8358fbb6",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7909#pullrequestreview-5966530210",
+    "at": "2026-11-18T22:56:29Z",
+    "by": "triage"
+   }
   },
   "frontend#3240": {
    "repo": "frontend",
@@ -21141,14 +21493,14 @@
    "title": "Connect Home Assistant from the setup wizard",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "9220e745bf0db4ee90955e23415eac6b7b977149",
-   "last_activity": "2026-11-18T12:58:08Z",
+   "head_sha": "07c1b34ec83c37fd8ba3f20d0293084e2530cb1d",
+   "last_activity": "2026-11-18T22:19:46Z",
    "status": "draft (not reviewed)",
    "verdict": null,
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
-   "last_activity_seen": "2026-11-18T17:06:57Z"
+   "last_activity_seen": "2026-11-18T22:19:46Z"
   },
   "frontend#3237": {
    "repo": "frontend",
@@ -21156,14 +21508,14 @@
    "title": "Offer the apps that play to Music Assistant in the setup wizard",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "9aef932756461b10d8e520d19595a2f89e35c4a6",
-   "last_activity": "2026-11-18T12:17:45Z",
+   "head_sha": "107ef7d89b4f85993e870ec500bf8a77863e5551",
+   "last_activity": "2026-11-18T22:19:44Z",
    "status": "draft (not reviewed)",
    "verdict": null,
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
-   "last_activity_seen": "2026-11-18T17:06:54Z"
+   "last_activity_seen": "2026-11-18T22:19:44Z"
   },
   "frontend#3239": {
    "repo": "frontend",
@@ -21931,7 +22283,7 @@
    "repo": "frontend",
    "number": 3241,
    "draft": false,
-   "status": "needs maintainer attention",
+   "status": "merged",
    "verdict": "ready to merge",
    "first_seen": "2026-11-18T13:45:20Z",
    "auto_approved_at": null,
@@ -22054,7 +22406,8 @@
     "at": "2026-11-18T20:44:47Z",
     "by": "triage",
     "head_note": "673ef91: the responder confirmed the fix in the thread (review 21:10:50Z counts as the post for this head); the triage COMMENT was skipped by the workflow as already posted"
-   }
+   },
+   "closed_at": "2026-11-18T22:12:58Z"
   },
   "models#483": {
    "repo": "models",
@@ -22385,7 +22738,7 @@
    "last_run_reviewed": "2026-11-18T14:45:23Z",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "backport": true,
    "review_incomplete": false,
    "skipped_files": [],
@@ -22454,7 +22807,8 @@
     "action": "reply",
     "head_sha": "9d337c6494282821055014d7c9a5eacdc0f26206",
     "summary": "confirmed the stale-rect fix resolved"
-   }
+   },
+   "closed_at": "2026-11-18T21:59:41Z"
   },
   "server#7920": {
    "repo": "server",
@@ -22476,8 +22830,8 @@
    "author": "marcelveldt",
    "draft": true,
    "head_sha": "2fe3dbc32f8de064dc0abe3e8530e7064e368ca3",
-   "last_activity": "2026-11-18T14:36:39Z",
-   "last_activity_seen": "2026-11-18T17:06:48Z",
+   "last_activity": "2026-11-18T22:19:37Z",
+   "last_activity_seen": "2026-11-18T22:19:37Z",
    "first_seen": "2026-11-18T14:45:23Z",
    "verdict": null,
    "status": "draft (not reviewed)"
@@ -23129,9 +23483,9 @@
    "title": "Let music providers say in their manifest what they offer",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "8b0f7b4a2fd80fb55e713b704ee73d10e9ab4960",
-   "last_activity": "2026-11-18T17:32:33Z",
-   "last_activity_seen": "2026-11-18T17:32:33Z",
+   "head_sha": "f8e9296fd9ec3a0f08a7c6322ef0079fa0065526",
+   "last_activity": "2026-11-18T22:43:41Z",
+   "last_activity_seen": "2026-11-18T22:43:41Z",
    "first_seen": "2026-11-18T17:45:00Z",
    "verdict": null,
    "status": "draft (not reviewed)"
@@ -23143,8 +23497,8 @@
    "author": "marcelveldt",
    "draft": true,
    "head_sha": "1ff73b9879176afdfa9fa2344731cbbdb3484533",
-   "last_activity": "2026-11-18T20:46:22Z",
-   "last_activity_seen": "2026-11-18T20:46:22Z",
+   "last_activity": "2026-11-18T22:19:41Z",
+   "last_activity_seen": "2026-11-18T22:19:41Z",
    "first_seen": "2026-11-18T17:45:00Z",
    "verdict": null,
    "status": "draft (not reviewed)",
@@ -23158,8 +23512,8 @@
    "author": "marcelveldt",
    "draft": true,
    "head_sha": "469e01142ac40dd1a40b175ec60fcb8fc23f4633",
-   "last_activity": "2026-11-18T19:16:40Z",
-   "last_activity_seen": "2026-11-18T19:16:40Z",
+   "last_activity": "2026-11-18T22:19:39Z",
+   "last_activity_seen": "2026-11-18T22:19:39Z",
    "first_seen": "2026-11-18T17:45:00Z",
    "verdict": null,
    "status": "draft (not reviewed)"
@@ -23171,17 +23525,17 @@
    "author": "marcelveldt",
    "draft": false,
    "head_sha": "de9f03ed0249d1a356658929f988b30dd5d8e454",
-   "last_activity": "2026-11-18T19:49:32Z",
-   "last_activity_seen": "2026-11-18T19:49:32Z",
+   "last_activity": "2026-11-18T22:34:25Z",
+   "last_activity_seen": "2026-11-18T22:34:25Z",
    "first_seen": "2026-11-18T19:44:57Z",
-   "verdict": "almost ready",
-   "status": "waiting for author",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
    "reviewed_head_sha": "de9f03ed0249d1a356658929f988b30dd5d8e454",
    "size": "M",
    "review_incomplete": false,
    "merge_conflict": false,
-   "behind": false,
-   "last_run_reviewed": "2026-11-18T20:44:47Z",
+   "behind": true,
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
    "findings": {
     "claude": {
      "critical": 0,
@@ -23192,8 +23546,8 @@
        "severity": "minor",
        "file": "music_assistant/providers/airplay/sendspin_bridge.py",
        "line": 926,
-       "summary": "The Sendspin bridge still reads the sync offset straight from the player config (get_sync_offset_ms(self.airplay_player.config)) instead of the new sync_offset_ms property. No behaviour difference today, but the follow-up that gives a set member the set's settings would miss the bridged path. Same for player.py:315 (needs_password_setup reads CONF_PASSWORD directly; likely intentional since it is about the player's own config) and announce.py:349 (player.stream.session, deliberately not running-gated).",
-       "fix": "Use self.airplay_player.sync_offset_ms at sendspin_bridge.py:926 (can also wait for the follow-up PR)."
+       "summary": "The Sendspin bridge still reads the offset with get_sync_offset_ms(self.airplay_player.config) instead of the new sync_offset_ms property; no difference today, but the bridged path would miss a set member's settings later. (player.py:315 needs_password_setup reading CONF_PASSWORD and announce.py:349 player.stream.session are likely deliberate.)",
+       "posted": false
       }
      ]
     }
@@ -23202,107 +23556,73 @@
     "status": "ok",
     "model": "gpt-6.1-sol",
     "head_sha": "de9f03ed0249d1a356658929f988b30dd5d8e454",
-    "findings": 0
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "No findings."
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
     "head_sha": "de9f03ed0249d1a356658929f988b30dd5d8e454",
-    "findings": 1
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "minor player.py:426 output_plan_protocol_id one-caller passthrough: rejected, the stacked follow-up #7936 (same author) overrides it for a set's speakers (owner.output_plan_protocol_id), so it is the seam that PR needs, not speculative. Earlier run had it as confirmed minor; the responder's 22:34 re-review rejected it for the same reason."
    },
    "hardware_test": {
-    "status": "asked",
-    "at": "2026-11-18T20:51:35Z",
-    "url": "https://github.com/music-assistant/server/pull/7932#issuecomment-6991287313"
+    "status": "confirmed",
+    "url": "https://github.com/music-assistant/server/pull/7932#issuecomment-6992986998",
+    "note": "Author (Team) tested on a HomePod, an Apple TV and a WiiM Pro (play, pause/resume, seek, next, grouping WiiM with HomePod both ways), with the follow-up #7936 stacked on top. Asked earlier by the bot at 20:51Z (issuecomment-6991287313)."
    },
    "human_reviews": {
-    "reviewers": [
-     {
-      "login": "Bot-MArley",
-      "state": "COMMENTED",
-      "commit": "542e19500828a9cbec7b89f82da77b6c687d0828"
-     }
-    ],
+    "reviewers": [],
     "open_points": [],
     "addressed_count": 0,
-    "commands": [
-     "marcelveldt: @Bot-MArley review (19:15, 20:48)",
-     "marcelveldt: @Bot-MArley approve (19:46 on 542e195, 20:48 after the rebase to de9f03e)"
-    ],
-    "already_raised": [
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7932#pullrequestreview-5963552003",
-      "summary": "COMMENT review on 542e195, no requested changes; said it looks good and waits on ready+merge.",
-      "fixed": "n/a"
-     }
-    ],
-    "maintainer_changes_requested": false,
-    "team_approvals": []
+    "note": "Only Bot-MArley reviews (COMMENTED on 542e195 and twice on de9f03e). marcelveldt's comments are @Bot-MArley commands plus the hardware-test confirmation; no human review, no changes requested."
    },
-   "summary": "Pure AirPlay refactor (groundwork for backlog#486): session and stream settings now read through new player properties (session, sync_offset_ms, device_password, output_plan_protocol_id). Every replaced condition checked: behaviour is unchanged. GPT ok/no findings; Sage ok/1 minor (one-caller passthrough), confirmed minor. Head force-pushed to de9f03e, a pure rebase with an identical diff, 0 behind dev, CI green. No schema/requirements changes, airplay-only. Blocker by the rules: hardware test not confirmed for a player provider; marcelveldt asked for approve, so a maintainer decides whether to waive or the author confirms.",
+   "summary": "Pure AirPlay refactor (groundwork for backlog#486), behaviour unchanged. GPT ok/0, Sage ok/1 minor rejected (#7936 overrides the seam). Author confirmed real-hardware test (HomePod, Apple TV, WiiM Pro). Ready to merge; approve-on-request by marcelveldt for de9f03e is eligible. 5 behind dev (no airplay changes), CI green.",
    "schema": {},
    "author_association": "MEMBER",
    "spec_result": {
-    "issue": "music-assistant/backlog#486 (AirPlay: an Apple TV with HomePods is one player)",
-    "pr_scope": "PR states it is groundwork only (routing session/settings reads through player properties so a later change can give a set member the set's settings).",
-    "requirements": [
-     {
-      "req": "Detect the set from advertised psgid/psgtp/pgmid/gpn",
-      "status": "not applicable to this PR"
-     },
-     {
-      "req": "Apple TV player becomes the set and keeps settings/queue/HA entity; HomePod players go/return",
-      "status": "not applicable (this PR adds the seam: sync_offset_ms, device_password, output_plan_protocol_id properties, player.py:414-428)"
-     },
-     {
-      "req": "Play to the HomePods directly with one volume",
-      "status": "not applicable"
-     },
-     {
-      "req": "Apple TV joins silently after HomePods; a failing Apple TV never stops HomePods",
-      "status": "not applicable"
-     },
-     {
-      "req": "Keep Apple TV power control; playing wakes it",
-      "status": "not applicable"
-     },
-     {
-      "req": "Player option to play on HomePods only (off by default, also in HA)",
-      "status": "not applicable"
-     },
-     {
-      "req": "The set in a Sendspin group",
-      "status": "not applicable"
-     },
-     {
-      "req": "Measure first",
-      "status": "already ticked in the issue; not applicable"
-     },
-     {
-      "req": "Check on real devices",
-      "status": "not applicable to this refactor (see hardware_test)"
-     }
-    ],
-    "beyond_spec": "Nothing beyond the stated groundwork."
+    "issue": "music-assistant/backlog#486",
+    "pr_scope": "groundwork only",
+    "in_scope": 0,
+    "met": 0,
+    "note": "Reused from the 20:44 run: all requirements not applicable to this groundwork PR; nothing beyond spec."
    },
    "spec_checked_at": "2026-11-18T20:44:47Z",
-   "attention_since": null,
+   "attention_since": "2026-11-18T22:05:41Z",
    "backport": false,
    "approve_request": {
-    "head_sha": "de9f03ed0249d1a356658929f988b30dd5d8e454",
     "by": "marcelveldt",
-    "time": "2026-11-18T20:55:45Z",
-    "status": "blocked: hardware test asked, not confirmed"
+    "head": "de9f03ed0249d1a356658929f988b30dd5d8e454",
+    "outcome": "approved"
    },
    "posted_review": {
     "head": "de9f03ed0249d1a356658929f988b30dd5d8e454",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7932#pullrequestreview-5964952933",
-    "at": "2026-11-18T20:44:47Z",
-    "by": "triage",
-    "note": null
-   }
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/server/pull/7932#pullrequestreview-5966494802",
+    "at": "2026-11-18T22:53:03Z",
+    "by": "triage"
+   },
+   "skipped_files": [],
+   "blast_radius": "Provider-local (4 airplay files plus tests). AirPlayPlayer.session (player.py:407-412) returns stream.session only when the stream is running, matching each replaced 'stream and stream.running and stream.session' guard; heal_session and announce._live_members are safe (target requires session is not None at player.py:1564; has_live_audio already requires a running stream). dev's 5 newer commits touch no airplay files.",
+   "backlog_links": [
+    "music-assistant/backlog#486"
+   ],
+   "merge_request": null,
+   "questions": [
+    "The author's hardware test was run with the follow-up #7936 stacked on top, not this PR alone. Taken as confirmed (the change was exercised on real devices); flagging in case a maintainer wants it tested on its own."
+   ],
+   "badges": [
+    "behind dev",
+    "approve requested"
+   ],
+   "conflict_files": [],
+   "base": "dev",
+   "auto_approved_at": "2026-11-18T22:53:03Z",
+   "auto_approval_url": "https://github.com/music-assistant/server/pull/7932#pullrequestreview-5966494802"
   },
   "frontend#3246": {
    "repo": "frontend",
@@ -23328,7 +23648,8 @@
    "last_activity_seen": "2026-11-18T19:43:59Z",
    "first_seen": "2026-11-18T19:44:57Z",
    "verdict": null,
-   "status": "draft (not reviewed)"
+   "status": "merged",
+   "closed_at": "2026-11-18T21:58:08Z"
   },
   "server#7931": {
    "repo": "server",
@@ -23458,38 +23779,29 @@
    "title": "Add lyrics support for Jellyfin provider",
    "author": "dodog",
    "draft": false,
-   "head_sha": "ca18ef2791c42bd051dd660371101dd13444f0d7",
-   "reviewed_head_sha": "ca18ef2791c42bd051dd660371101dd13444f0d7",
-   "last_activity": "2026-11-18T20:06:54Z",
-   "last_activity_seen": "2026-11-18T20:06:54Z",
+   "head_sha": "c352d1b79fb3371b710a239458c2a6139974f806",
+   "reviewed_head_sha": "c352d1b79fb3371b710a239458c2a6139974f806",
+   "last_activity": "2026-11-18T22:03:20Z",
+   "last_activity_seen": "2026-11-18T22:03:20Z",
    "size": "M",
-   "verdict": "almost ready",
-   "status": "waiting for author",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
    "review_incomplete": false,
    "merge_conflict": false,
-   "behind": false,
-   "last_run_reviewed": "2026-11-18T20:44:47Z",
+   "behind": true,
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
+     "problem": 0,
      "minor": 1,
      "claude_items": [
       {
-       "severity": "problem",
-       "file": "music_assistant/providers/jellyfin/__init__.py",
-       "line": 80,
-       "end_line": 90,
-       "summary": "Jellyfin now returns lyrics from get_track but does not declare ProviderFeature.LYRICS. The on-demand lookup in metadata/get_track_lyrics (controllers/metadata/controller.py:519-529) only asks the track's own music provider when that feature is set. So a Jellyfin track that is not a library item (browse, search results, album track listings, queued from those) still shows no lyrics and falls through to the metadata providers. Tidal, Deezer, OpenSubsonic and music247e, which also supply lyrics from the music provider, all declare it. Library tracks do get them through enrichment (enrichment.py:600-609), but only on the next metadata refresh.",
-       "fix": "Add ProviderFeature.LYRICS to SUPPORTED_FEATURES in the Jellyfin provider. This is safe: the metadata controller's fallback loop only iterates METADATA providers (controller.py:251-256), so the flag only enables the own-provider lookup."
-      },
-      {
        "severity": "minor",
        "file": "music_assistant/providers/jellyfin/__init__.py",
-       "line": 462,
-       "end_line": 468,
-       "summary": "Every get_track now makes a second request to /Audio/{id}/Lyrics, including the background metadata scan that calls get_provider_item per library track, and most tracks have no lyrics (404). Jellyfin track items carry HasLyrics (see tests/providers/jellyfin/fixtures/tracks/*.json), so the request can be skipped when it is false. The NotFound/ClientResponseError branch also silently drops 5xx errors from the lyrics endpoint, whereas the second branch logs them; one branch that logs at debug would be simpler.",
-       "fix": "Only fetch lyrics when jellyfin_track.get(\"HasLyrics\") is truthy (if aiojellyfin's decoder keeps the key), and collapse the two except branches into one debug-logged branch."
+       "line": 463,
+       "summary": "Every get_track now makes a second request to /Audio/{id}/Lyrics (404 for most tracks), including the background metadata scan; HasLyrics on the track item allows skipping it. The NotFound/ClientResponseError pass branch silently drops 5xx; one debug-logged branch would be simpler.",
+       "posted": false
       }
      ]
     }
@@ -23497,35 +23809,47 @@
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "ca18ef2791c42bd051dd660371101dd13444f0d7",
-    "findings": 0
+    "head_sha": "c352d1b79fb3371b710a239458c2a6139974f806",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings"
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "ca18ef2791c42bd051dd660371101dd13444f0d7",
-    "findings": 3
+    "head_sha": "c352d1b79fb3371b710a239458c2a6139974f806",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "broad except around the lyrics fetch: rejected as a problem (optional add-on must never fail get_track, and it logs at debug; no repo rule on this; same point rejected on the previous head). The silent ClientResponseError pass stays in the Claude minor."
    },
    "hardware_test": {
-    "needed": false,
-    "reason": "Jellyfin is a music provider talking to a media server over HTTP; no device control or streaming-to-device code touched.",
-    "bot_already_asked": false
+    "status": "not needed",
+    "url": null,
+    "note": "Jellyfin is a music provider talking to the user's media server over HTTP; no device control or streaming-to-device code touched."
    },
    "human_reviews": {
-    "reviewers": [],
+    "reviewers": [
+     {
+      "login": "dodog",
+      "state": "COMMENTED",
+      "commit": "c352d1b",
+      "note": "PR author, thread reply"
+     }
+    ],
     "open_points": [],
-    "addressed_count": 0,
-    "already_raised": []
+    "addressed_count": 0
    },
-   "summary": "Adds Jellyfin lyrics (plain and synced, ticks converted to LRC via the shared convert_to_lrc_lyrics helper) fetched in get_track, plus parser tests. Code is small, correct and follows the provider's existing raw-session pattern. One problem: the provider doesn't declare ProviderFeature.LYRICS, so the on-demand lyrics lookup skips Jellyfin for non-library tracks. Minor: skip the extra lyrics request when HasLyrics is false. No human reviews yet; GPT clean, Sage's 3 points rejected. Almost ready, waiting for author.",
+   "summary": "Adds Jellyfin lyrics (plain and synced) in get_track, now with ProviderFeature.LYRICS declared, plus parser tests. Earlier [PROBLEM] resolved on c352d1b (responder confirmed). No criticals/problems; GPT clean, Sage's 1 point rejected; one minor (skip lyrics request when HasLyrics is false). CI green, 7 behind dev, merges cleanly. Ready to merge; not auto-approvable (first-time contributor), needs a maintainer.",
    "schema": {},
    "author_association": "FIRST_TIME_CONTRIBUTOR",
    "spec_result": {
     "linked_backlog_issue": null,
-    "note": "No backlog issue. PR references music-assistant/support#7147 (closed, 'Embedded lyrics are not displayed'); the PR adds lyrics for the Jellyfin provider, which addresses the Jellyfin case of that report."
+    "note": "No backlog issue. Related to music-assistant/support#7147 (embedded lyrics not displayed)."
    },
    "spec_checked_at": "2026-11-18T20:44:47Z",
-   "attention_since": null,
+   "attention_since": "2026-11-18T22:00:11Z",
    "posted_review": {
     "head": "ca18ef2791c42bd051dd660371101dd13444f0d7",
     "event": "COMMENT",
@@ -23533,7 +23857,19 @@
     "at": "2026-11-18T20:44:47Z",
     "by": "triage"
    },
-   "backport": false
+   "backport": false,
+   "skipped_files": [],
+   "blast_radius": "none outside providers/jellyfin/ and its tests; get_track keeps its return type and errors, and the lyrics fetch is wrapped so it cannot make get_track fail (__init__.py:463-470). ProviderFeature.LYRICS on a music provider is only read by metadata controller _get_track_lyrics (controller.py:523) for the own-provider lookup; the fallback loop (controller.py:532) iterates metadata providers only.",
+   "backlog_links": [],
+   "merge_request": null,
+   "questions": [
+    "The only Bot-MArley review object on head c352d1b is the responder's thread reply (review 5965899306, empty body, 'that's resolved'). By the literal check it is a bot review on this head, so post_needed=false; if the main agent does not count a thread reply as a review, message.md is ready for a COMMENT post (likely needs allow_repeat since the workflow skips heads that already have a review)."
+   ],
+   "badges": [
+    "behind dev"
+   ],
+   "conflict_files": [],
+   "base": "dev"
   },
   "aioslimproto#622": {
    "repo": "aioslimproto",
@@ -23658,13 +23994,115 @@
    "number": 7935,
    "title": "Fix a DLNA error at startup for Sonos stereo pairs",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "8f3f6a38f75c148ba37911f9fbf9124c4603a76b",
-   "last_activity": "2026-11-18T20:50:10Z",
-   "last_activity_seen": "2026-11-18T20:50:10Z",
+   "last_activity": "2026-11-18T22:13:48Z",
+   "last_activity_seen": "2026-11-18T22:13:48Z",
    "base": "dev",
-   "status": "draft (not reviewed)",
-   "support_issues": []
+   "status": "needs maintainer attention",
+   "support_issues": [],
+   "size": "S",
+   "verdict": "ready to merge",
+   "attention_since": "2026-11-18T22:12:13Z",
+   "merge_conflict": false,
+   "behind": true,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "confirmed",
+    "url": "https://github.com/music-assistant/server/pull/7935",
+    "note": "PR body (author): tested on a local server with five Sonos stereo pairs (Era 100, Roam 2, SYMFONISK) over DLNA; error on dev every start, gone with the change (two starts each). The responder's 20:50 review said the body reported no hardware test; the body was updated before the PR left draft at 22:12."
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "8f3f6a38f75c148ba37911f9fbf9124c4603a76b",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "8f3f6a38f75c148ba37911f9fbf9124c4603a76b",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "Rejected: claims a stale device makes poll call _resubscribe() on a released player, but _resubscribe() takes the lock and returns when self.device is None (player.py:825-827), and set_dynamic_attributes then reports unavailable (player.py:166-169). Cited standard (root-cause fix) does not apply: the fix is in the poll that owns the race."
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "PR description",
+       "line": 0,
+       "summary": "PR ticks 'Maintenance / chore' for a bug fix, so it gets the maintenance label instead of bugfix in the release notes (no backport needed: stable does not drop the device in setup, so the bug is dev-only).",
+       "posted": false
+      }
+     ]
+    }
+   },
+   "blast_radius": null,
+   "schema": {},
+   "backlog_links": [
+    "music-assistant/backlog#525"
+   ],
+   "spec_result": {
+    "issue": 525,
+    "in_scope": 1,
+    "met": 1,
+    "items": [
+     {
+      "req": "A DLNA player that is disconnected before its poll runs is skipped quietly",
+      "result": "met",
+      "evidence": "player.py:400-410 polls a local device; _resubscribe returns when device is None (825-827); _update_player -> set_dynamic_attributes marks unavailable; test_a_poll_that_runs_while_setup_ignores_the_renderer_ends_quietly"
+     },
+     {
+      "req": "The Raumfeld tests pass in any order",
+      "result": "not applicable to this PR",
+      "evidence": "PR says it covers only the DLNA part; Raumfeld in server#7940"
+     }
+    ],
+    "beyond_spec": "nothing"
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": false,
+   "merge_request": null,
+   "summary": "Keeps the polled DLNA device in a local so a passive Sonos stereo-pair speaker dropped by setup mid-poll no longer raises NoneType.profile_device. Clean, tested on real Sonos pairs; ready to merge, approve on request eligible.",
+   "questions": [
+    "Hardware confirmation comes from the PR body, which was updated after the responder's 20:50 review (that review still says 'not tested on real speakers'); REST does not show who edited it. Treated as the author's statement."
+   ],
+   "badges": [
+    "behind dev",
+    "approve requested",
+    "spec 1/1"
+   ],
+   "conflict_files": [],
+   "reviewed_head_sha": "8f3f6a38f75c148ba37911f9fbf9124c4603a76b",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "8f3f6a38f75c148ba37911f9fbf9124c4603a76b",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/server/pull/7935#pullrequestreview-5966497834",
+    "at": "2026-11-18T22:53:20Z",
+    "by": "triage"
+   },
+   "auto_approved_at": "2026-11-18T22:53:20Z",
+   "auto_approval_url": "https://github.com/music-assistant/server/pull/7935#pullrequestreview-5966497834",
+   "approve_request": {
+    "by": "marcelveldt",
+    "head": "8f3f6a38f75c148ba37911f9fbf9124c4603a76b",
+    "outcome": "approved"
+   }
   },
   "server#7934": {
    "repo": "server",
@@ -23676,8 +24114,9 @@
    "last_activity": "2026-11-18T20:52:38Z",
    "last_activity_seen": "2026-11-18T20:52:38Z",
    "base": "dev",
-   "status": "draft (not reviewed)",
-   "support_issues": []
+   "status": "merged",
+   "support_issues": [],
+   "closed_at": "2026-11-18T22:34:16Z"
   },
   "aioslimproto#623": {
    "repo": "aioslimproto",
@@ -23689,8 +24128,9 @@
    "last_activity": "2026-11-18T20:50:22Z",
    "last_activity_seen": "2026-11-18T20:50:22Z",
    "base": "main",
-   "status": "draft (not reviewed)",
-   "support_issues": []
+   "status": "merged",
+   "support_issues": [],
+   "closed_at": "2026-11-18T21:51:25Z"
   },
   "frontend#3248": {
    "repo": "frontend",
@@ -23840,6 +24280,586 @@
    },
    "last_run_reviewed": "2026-11-18T21:44:59Z",
    "summary": "Sends the model gain once after power-on (off->on only). Correct and safe, but the \"muted player gets 0\" claim needs #622 (same author) first: posted [PROBLEM]. Hardware test asked (needed, not confirmed). Needs the bugfix label from a maintainer."
+  },
+  "server#7942": {
+   "repo": "server",
+   "number": 7942,
+   "title": "Show the position in the track on a squeezelite speaker in a Sendspin group",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "c613694ca7adb63ad0363736c0e9952be6ecaf77",
+   "reviewed_head_sha": null,
+   "last_activity": "2026-11-18T22:39:43Z",
+   "status": "draft (not reviewed)",
+   "base": "dev"
+  },
+  "frontend#3249": {
+   "repo": "frontend",
+   "number": 3249,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T22:00:13Z",
+   "merge_conflict": false,
+   "behind": false,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed",
+    "url": null,
+    "note": "Frontend UI input routing; no device control."
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "4f1f20c0974e7b05cd27eadac8d84b437f6f87ef",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "Critical at PlayerVolume.vue:969 (mouse parked over the slider keeps it enabled for a finger, so a vertical touch-scroll starting on that slider is blocked by touch-none) rejected as critical: it only happens with the mouse resting on that exact slider while a touch-scroll starts on it, touch volume still works through the container handlers (onSliderUpdate bails on isTouching), and it is unproven whether Chrome sends a mouse pointerleave when a touch starts. Kept as an unproven note for main."
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "4f1f20c0974e7b05cd27eadac8d84b437f6f87ef",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "No findings."
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "blast_radius": "Self-contained in PlayerVolume.vue (component-internal CSS and handlers). Removed behavior: the @media (pointer: coarse) rule and the separate relative-mode pointer-events rule. Both are now covered by a default pointer-events:none on .volume-slider, enabled only under .pointer-hover:not(.relative-mode, .muted). Safe because muted already disabled slider pointer events (PlayerVolume.vue:1243-1246), relative mode keeps them off (PlayerVolume.vue:1385-1390) and its mouse handlers live on the container (onMouseDown, PlayerVolume.vue:1119), and a mouse always fires pointerenter before a press.",
+   "schema": {},
+   "backlog_links": [],
+   "spec_result": null,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": null,
+   "merge_request": null,
+   "summary": "Bot backport to stable (2.17.297.post4) of #3242, the volume-slider mouse fix for touchscreen PCs; patch identical to merged main commit 769fe42 (approved and verified by pierosavi). CI green, no findings; needs a maintainer to Rebase and merge.",
+   "questions": [
+    "Not auto-approvable (not a bump): a maintainer needs to merge it with Rebase and merge, which publishes 2.17.297.post4 and opens the server pin PR."
+   ],
+   "badges": [],
+   "conflict_files": [],
+   "title": "[Backport to stable] 2.17.297.post4",
+   "author": "musicassistant-bot[bot]",
+   "draft": false,
+   "head_sha": "4f1f20c0974e7b05cd27eadac8d84b437f6f87ef",
+   "reviewed_head_sha": "4f1f20c0974e7b05cd27eadac8d84b437f6f87ef",
+   "last_activity": "2026-11-18T22:00:13Z",
+   "last_activity_seen": "2026-11-18T22:00:13Z",
+   "base": "stable",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "4f1f20c0974e7b05cd27eadac8d84b437f6f87ef",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/frontend/pull/3249#pullrequestreview-5966501464",
+    "at": "2026-11-18T22:53:42Z",
+    "by": "triage"
+   }
+  },
+  "aioslimproto#626": {
+   "repo": "aioslimproto",
+   "number": 626,
+   "size": "M",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "attention_since": null,
+   "merge_conflict": false,
+   "behind": true,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "confirmed",
+    "url": "https://github.com/music-assistant/aioslimproto/pull/626",
+    "note": "PR body: verified on a Squeezebox Radio (host sets the time, alarm icon shows, rings from standby at the set minute)."
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "00554443e418adaba847de225391fd5d3a97c6e7",
+    "findings": 1,
+    "confirmed": 0,
+    "rejected": 1,
+    "note": "past next_at not validated: rejected, documented caller contract and the server clock is not the player's clock, so a check guarantees nothing"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "00554443e418adaba847de225391fd5d3a97c6e7",
+    "findings": 3,
+    "confirmed": 2,
+    "rejected": 1,
+    "note": "EOL-hardware/LMS-clone standard rejected as a finding (2024 stance; main now merges Radio/Touch fixes weekly), kept as a scope question; docstring internals and duplicated 540/3600 confirmed as minor"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 3,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "aioslimproto/client.py",
+       "line": 550,
+       "summary": "Alarm lives on the per-connection SlimClient; a reconnect creates a new client and the PLAYER_CONNECTED status push sends alarm_state none, disarming the player. Document that the host must re-set it on PLAYER_CONNECTED, or carry it over in server.py.",
+       "posted": true
+      },
+      {
+       "severity": "minor",
+       "file": "aioslimproto/cli.py",
+       "line": 984,
+       "summary": "Second **player.alarm_fields() in the menu branch is redundant (base result already has it, nothing in between overrides it); its comment is misleading.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "aioslimproto/client.py",
+       "line": 547,
+       "summary": "Snooze/timeout defaults 540/3600 written twice (set_alarm signature and alarm_fields); use module constants.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "aioslimproto/client.py",
+       "line": 552,
+       "summary": "set_alarm docstring describes applet internals (RTC timer, fallback tone, transport) rather than what a caller needs.",
+       "posted": false
+      }
+     ]
+    }
+   },
+   "blast_radius": "With no alarm set, the menu status answer is unchanged (alarm_fields() default at client.py:598-603 equals the old hardcoded literal at cli.py base:983-985). The plain status answer now always carries alarm_state none, alarm_snooze_seconds 540, alarm_timeout_seconds 3600 (new keys, additive). Only callers of _handle_status are the CLI/JSON-RPC/cometd paths; server.players only holds real SlimClients, so every player has alarm_fields(). No MA server code calls set_alarm yet.",
+   "schema": {},
+   "backlog_links": [],
+   "spec_result": null,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": null,
+   "merge_request": null,
+   "summary": "Adds set_alarm/clear_alarm so a host can arm a SqueezePlay player's own alarm; one problem: alarm is lost (player disarmed) on reconnect, undocumented. Hardware confirmed on a Squeezebox Radio.",
+   "questions": [
+    "Scope: do the maintainers want this SqueezePlay-only alarm feature in the library? The author offers to close it otherwise; a 2024 maintainer comment (support#1490) said MA won't chase original-Squeezebox quirks, though main now merges Radio/Touch fixes regularly. No MA server consumer exists yet.",
+    "Unproven: with repeat=1 the player re-arms itself, but the status keeps sending the old (now past) alarm_next2 until the host updates it. Whether the applet then ignores or drops its self-armed next alarm could not be settled by reading; worth a question to the author.",
+    "Snooze/dismiss on the player send commands the CLI does not handle; they go to the host via _publish_unhandled_command (cli.py:372). Fine if the host handles them, otherwise ignored."
+   ],
+   "badges": [
+    "M",
+    "behind main"
+   ],
+   "conflict_files": [],
+   "title": "Let a host set the alarm a SqueezePlay player keeps itself",
+   "author": "PeterPablo",
+   "draft": false,
+   "head_sha": "00554443e418adaba847de225391fd5d3a97c6e7",
+   "reviewed_head_sha": "00554443e418adaba847de225391fd5d3a97c6e7",
+   "last_activity": "2026-11-18T22:04:30Z",
+   "last_activity_seen": "2026-11-18T22:04:30Z",
+   "base": "main",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "00554443e418adaba847de225391fd5d3a97c6e7",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/aioslimproto/pull/626#pullrequestreview-5966510940",
+    "at": "2026-11-18T22:54:35Z",
+    "by": "triage"
+   }
+  },
+  "client#359": {
+   "repo": "client",
+   "number": 359,
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T22:05:21Z",
+   "merge_conflict": false,
+   "behind": false,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed",
+    "url": null,
+    "note": "dependency pin bump only"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "f706bc70fbe36fdc01d1203da74cd0f6567c5158",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "f706bc70fbe36fdc01d1203da74cd0f6567c5158",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "blast_radius": "models 1.1.245 -> 1.1.246 removes ProviderManifest.features (added in a recent release, only carried audio_source) and adds ProviderManifest.media_types and RecommendationFolder.supports_hide_played (both defaulted). The client never reads manifest .features (grep over music_assistant_client/, tests/, scripts/ finds no use); manifests are built via ProviderManifest.from_dict at music_assistant_client/client.py:459, and per models#485 a payload that still has the key parses as before. Safe.",
+   "schema": {},
+   "backlog_links": [],
+   "spec_result": null,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": null,
+   "merge_request": null,
+   "summary": "Bot bump of music-assistant-models 1.1.245 -> 1.1.246 (package we own, patch). Removed manifest .features is unused by the client. CI green, both second opinions clean: auto-approve.",
+   "questions": [],
+   "badges": [],
+   "conflict_files": [],
+   "title": "⬆️ Update music-assistant-models to 1.1.246",
+   "author": "musicassistant-bot[bot]",
+   "draft": false,
+   "head_sha": "f706bc70fbe36fdc01d1203da74cd0f6567c5158",
+   "reviewed_head_sha": "f706bc70fbe36fdc01d1203da74cd0f6567c5158",
+   "last_activity": "2026-11-18T22:05:23Z",
+   "last_activity_seen": "2026-11-18T22:05:23Z",
+   "base": "main",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "f706bc70fbe36fdc01d1203da74cd0f6567c5158",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/client/pull/359#pullrequestreview-5966489426",
+    "at": "2026-11-18T22:52:37Z",
+    "by": "triage"
+   },
+   "auto_approved_at": "2026-11-18T22:52:37Z",
+   "auto_approval_url": "https://github.com/music-assistant/client/pull/359#pullrequestreview-5966489426"
+  },
+  "server#7939": {
+   "repo": "server",
+   "number": 7939,
+   "size": "S",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
+   "attention_since": null,
+   "merge_conflict": false,
+   "behind": true,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed",
+    "url": null,
+    "note": "dependency pin bump only"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "ad35b1a64e009820d3a4ff0a12f2443e08587434",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings; missed that the bump breaks the server"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "ad35b1a64e009820d3a4ff0a12f2443e08587434",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings; missed that the bump breaks the server"
+   },
+   "findings": {
+    "claude": {
+     "critical": 1,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": [
+      {
+       "severity": "critical",
+       "file": "pyproject.toml",
+       "line": 30,
+       "summary": "models 1.1.246 removes ProviderManifest.features (models#485), but server still reads it in Provider.__init__ (music_assistant/models/provider.py:61) and tests/test_provider_manifests.py:132. Every provider fails to load: CI lint (mypy attr-defined) and test (864 failed, 849 errors, AttributeError) are red on this head. The pin bump has to land together with the server switch-over in server#7930, which already carries it.",
+       "posted": true
+      }
+     ]
+    }
+   },
+   "blast_radius": "Core dependency pin. models 1.1.246 drops ProviderManifest.features; the only server readers are music_assistant/models/provider.py:61 (every Provider instance) and tests/test_provider_manifests.py:132. Manifests that still carry a features key parse fine per models#485, so the break is only those two attribute reads, but the first one hits every provider.",
+   "schema": {},
+   "backlog_links": [],
+   "spec_result": null,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": null,
+   "merge_request": null,
+   "summary": "Bot bump of music-assistant-models to 1.1.246. The new models drop ProviderManifest.features, which server still reads in Provider.__init__, so every provider fails to load (CI lint and test red). The bump belongs with server#7930, which already carries it.",
+   "questions": [
+    "server#7930 (marcelveldt, draft) already carries this exact pin bump with the code switch-over, and models#485 says so. A maintainer may prefer to close this bot PR as superseded instead of leaving the posted critical (which the critical-review gate turns into a draft).",
+    "github-actions[bot] auto-approved this head and its workflow says it will queue once checks pass; checks are red so it won't, but if CI were re-run on a dev that already includes #7930 this PR would become a no-op."
+   ],
+   "badges": [
+    "behind dev"
+   ],
+   "conflict_files": [],
+   "title": "⬆️ Update music-assistant-models to 1.1.246",
+   "author": "musicassistant-bot[bot]",
+   "draft": true,
+   "head_sha": "ad35b1a64e009820d3a4ff0a12f2443e08587434",
+   "reviewed_head_sha": "ad35b1a64e009820d3a4ff0a12f2443e08587434",
+   "last_activity": "2026-11-18T22:08:04Z",
+   "last_activity_seen": "2026-11-18T22:08:04Z",
+   "base": "dev",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "ad35b1a64e009820d3a4ff0a12f2443e08587434",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7939#pullrequestreview-5966497478",
+    "at": "2026-11-18T22:53:18Z",
+    "by": "triage"
+   },
+   "draft_note": "moved to draft by the critical-review gate after the [CRITICAL] review"
+  },
+  "server#7941": {
+   "repo": "server",
+   "number": 7941,
+   "size": "M",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
+   "attention_since": null,
+   "merge_conflict": true,
+   "behind": true,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "asked",
+    "at": "2026-11-18T22:57:00Z",
+    "url": "https://github.com/music-assistant/server/pull/7941#issuecomment-6994094224"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
+    "findings": 3,
+    "confirmed": 3,
+    "rejected": 0,
+    "note": "#1 (heartbeats skip the sync) confirmed = the Claude critical. #2 (update_metadata writes the buffering media) mechanism confirmed but needs a finite stream with live metadata in a gapless handoff: downgraded to minor. #3 docstrings confirmed minor."
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
+    "findings": 4,
+    "confirmed": 2,
+    "rejected": 2,
+    "note": "#1 (use on_player_media_updated instead of reading the queue on every refresh) confirmed, merged into the critical. #2 (use helpers/images.player_image_url) rejected: it only rewrites imageproxy URLs, while the PR targets a remote https cover that has to be proxied. #3 docstrings confirmed minor. #4 (PR description too long, cites AI_POLICY) rejected: not a code finding, and the policy text can't be checked from this session."
+   },
+   "findings": {
+    "claude": {
+     "critical": 1,
+     "problem": 0,
+     "minor": 3,
+     "claude_items": [
+      {
+       "severity": "critical",
+       "file": "music_assistant/providers/squeezelite/player.py",
+       "line": 293,
+       "summary": "Live-title sync runs only from update_attributes(), which steady playback (heartbeats only) never reaches; ICY changes show only after an unrelated player event. Drive it from on_player_media_updated(). Tests call update_attributes() directly and miss this.",
+       "posted": true
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/squeezelite/player.py",
+       "line": 354,
+       "summary": "Guard checks client.current_media, but update_metadata() writes _buffering_media first; during a gapless handoff after a finite stream with live metadata, the next item's metadata could be overwritten.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/squeezelite/player.py",
+       "line": 369,
+       "summary": "At stream start the live update and _report_delivered_format() each send a full replacement built from the same old metadata; the format update briefly reverts the title, which is then re-sent on the next update event (display flicker).",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/providers/squeezelite/player.py",
+       "line": 337,
+       "summary": "Private methods have multi-paragraph docstrings explaining internals, one with a :param list; the PLAYER_ARTWORK_SIZE comment is long too.",
+       "posted": false
+      }
+     ]
+    }
+   },
+   "blast_radius": null,
+   "schema": {},
+   "backlog_links": [],
+   "spec_result": null,
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": null,
+   "merge_request": null,
+   "summary": "Pushes the live radio title/artist/cover to a Squeezebox's own media; critical: sync only runs on non-heartbeat events, so ICY changes don't reach the player during steady play. Conflicts with #7934 (imports only).",
+   "questions": [
+    "Hardware: the body measured a Squeezebox Radio's https artwork behaviour and says the authors run this locally, which comes close to a confirmation. The bot asks to be sure; a maintainer may accept the body as confirmation.",
+    "Related open aioslimproto PRs by the same author (#622 SqueezePlay mute through gain, #624 restore gain after power-on, #626 host-set alarm) are separate features; this PR needs none of them (update_metadata is already in aioslimproto 3.6.5)."
+   ],
+   "badges": [
+    "M",
+    "behind dev",
+    "merge conflict"
+   ],
+   "conflict_files": [
+    "music_assistant/providers/squeezelite/player.py",
+    "tests/providers/squeezelite/test_player.py"
+   ],
+   "title": "squeezelite: show the current title and cover of a live stream on the player",
+   "author": "PeterPablo",
+   "draft": false,
+   "head_sha": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
+   "reviewed_head_sha": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
+   "last_activity": "2026-11-18T22:21:46Z",
+   "last_activity_seen": "2026-11-18T22:21:46Z",
+   "base": "dev",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7941#pullrequestreview-5966539458",
+    "at": "2026-11-18T22:57:23Z",
+    "by": "triage"
+   }
+  },
+  "server#7940": {
+   "repo": "server",
+   "number": 7940,
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T22:16:49Z",
+   "merge_conflict": false,
+   "behind": true,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed",
+    "url": null,
+    "note": "Test files and core discovery logging only; no device code changed."
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "gpt-6.1-sol",
+    "head_sha": "5d82006231edff3d8bdc400d8795b18476d5ca64",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings"
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "5d82006231edff3d8bdc400d8795b18476d5ca64",
+    "findings": 0,
+    "confirmed": 0,
+    "rejected": 0,
+    "note": "no findings"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "blast_radius": "controllers/discovery/controller.py:310 now uses getEffectiveLevel() instead of logger.level; only caller is controller.py:135. Safe because core controllers always set their own level (models/core_controller.py:188-191), so production behavior is unchanged; only a NOTSET logger (tests) changes, from DEBUG to the inherited level + 10.",
+   "schema": {},
+   "backlog_links": [
+    "music-assistant/backlog#525"
+   ],
+   "spec_result": {
+    "issue": "music-assistant/backlog#525",
+    "checked_at": "2026-11-18T23:00:00Z",
+    "in_scope": 1,
+    "met": 1,
+    "items": [
+     {
+      "req": "A DLNA player that is disconnected before its poll runs is skipped quietly",
+      "result": "not applicable to this PR",
+      "evidence": "PR body scopes this to #7935"
+     },
+     {
+      "req": "The Raumfeld tests pass in any order",
+      "result": "met",
+      "evidence": "tests/providers/raumfeld/test_player.py:978,1068,1242,1572 stub _read_zone_play_mode; the other _update_zone_source tests stub _transport_action or _call_transport (e.g. :1858, :2146, :2328) or return before any read; discovery logger fix removes the session-wide DEBUG leak (controller.py:308-310)"
+     }
+    ],
+    "beyond_spec": "Discovery controller log-level fix plus a test for it; production behavior unchanged. No Team comments on the issue."
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "backport": false,
+   "merge_request": null,
+   "summary": "Stubs the zone play-mode read in four order-dependent Raumfeld tests and makes the discovery controller derive library log levels from its effective level. No findings; spec (backlog#525 Raumfeld part) met; approve-on-request by marcelveldt is eligible.",
+   "questions": [],
+   "badges": [
+    "behind dev",
+    "approve requested",
+    "spec 1/1"
+   ],
+   "conflict_files": [],
+   "title": "Make the Raumfeld player tests pass in any order",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "5d82006231edff3d8bdc400d8795b18476d5ca64",
+   "reviewed_head_sha": "5d82006231edff3d8bdc400d8795b18476d5ca64",
+   "last_activity": "2026-11-18T22:22:57Z",
+   "last_activity_seen": "2026-11-18T22:22:57Z",
+   "base": "dev",
+   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "posted_review": {
+    "head": "5d82006231edff3d8bdc400d8795b18476d5ca64",
+    "event": "APPROVE",
+    "url": "https://github.com/music-assistant/server/pull/7940#pullrequestreview-5966494561",
+    "at": "2026-11-18T22:53:02Z",
+    "by": "triage"
+   },
+   "auto_approved_at": "2026-11-18T22:53:02Z",
+   "auto_approval_url": "https://github.com/music-assistant/server/pull/7940#pullrequestreview-5966494561",
+   "approve_request": {
+    "by": "marcelveldt",
+    "head": "5d82006231edff3d8bdc400d8795b18476d5ca64",
+    "outcome": "approved"
+   }
   }
  }
 }
