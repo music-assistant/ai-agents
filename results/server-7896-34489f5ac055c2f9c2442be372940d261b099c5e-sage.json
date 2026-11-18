@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "34489f5ac055c2f9c2442be372940d261b099c5e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 652,
+      "explanation": "`_enrich_playlists` sends a separate `/Playlists/{id}/Users/{user}` request for every playlist in the library sync and in every search result, so one listing makes one extra request per playlist. The 5-request semaphore only caps how many run at once. The total still grows with the number of playlists, and if any of these checks fails (for example a 401 or 500), the whole listing fails, even though listings worked before this change.",
+      "principle": "Never make a per-item API call inside a loop over a listing (N+1). Batch the work, reuse data you already fetched, or gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 681,
+      "explanation": "When Jellyfin rejects a write (403, 503, a request line that is too long, and so on), `add_playlist_tracks` and `remove_playlist_tracks` pass the raw `aiohttp.ClientResponseError` up to the caller, and the tests check for that. They should raise one of MA's typed errors instead, chained with `from err`.",
+      "principle": "Raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255835790"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 685,
+      "explanation": "The new code relies on private parts of the aiojellyfin client (`_session`, `_session_config`, `_user_id`) and builds its own authenticated requests outside the library's public API. A change inside aiojellyfin could break this without any warning.",
+      "principle": "Don't access another library's private attributes directly. Use its public interface, or add one upstream.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3900#discussion_r3255769015"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 570,
+      "explanation": "Moving the four unchanged `_search_*` helpers and removing the jellyfin lint-baseline entry is reordering the feature doesn't need. It makes the diff larger and harder to review.",
+      "principle": "Keep pull requests small and single-purpose. Put unrelated refactors in their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 679,
+      "explanation": "Both callers join their ID lists into one comma-separated string, and `_edit_playlist_items` then splits that string again and picks the key based on the HTTP method. Passing the list and the key directly would be simpler.",
+      "principle": "Prefer the simplest solution that works, and keep AI-assisted code simple and easy to maintain.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
