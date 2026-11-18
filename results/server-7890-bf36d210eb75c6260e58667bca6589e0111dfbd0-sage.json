@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bf36d210eb75c6260e58667bca6589e0111dfbd0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1088,
+      "explanation": "The browse root used to pass audio source providers through `self._apply_user_provider_filter(...)`. It now loops over `mass.players.get_audio_source_providers()` without that filter, so a user's provider filter no longer limits which audio source providers appear at the browse root. The updated tests set `get_audio_source_providers` to return `[]`, so no test exercises this path. A refactor labelled maintenance should not change this behaviour.",
+      "principle": "MUST add or update tests under `tests/` for new or changed functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/plugin.py",
+      "line": 17,
+      "explanation": "`SourceControlValue` was moved out of `music_assistant.models.plugin` and is not re-exported there. A community plugin that still imports it from the old path, as every bundled audio source provider did before this PR, will fail to import. The spec requires community plugins to keep working during the transition.",
+      "principle": "Spec requirement (backlog#507): community plugins keep working during the transition.",
+      "citation_url": "https://github.com/music-assistant/backlog/issues/507"
+    }
+  ]
+}
