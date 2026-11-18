@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "ca41ccebca4d965e195bc4d4d5a36a875236d27a",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2919,
+      "explanation": "Starting another track or seeking from a paused queue leaves its reported state PAUSED while the play action loads, so releasing the old source creates no reservation and a waiting preview can steal its slot. Exempt transitioning queues from this pause check, as _is_paused already does."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2951,
+      "explanation": "With repeat-one enabled, both the current and next item reference given_up, so a track whose beginning has left the buffer releases its slot without reserving it despite needing another source to repeat. A waiting preview or speaker can therefore interrupt continuous playback; account for repeats that require reopening the source."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2908,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the review guidelines' one-line limit for private-method docstrings. Shorten these docstrings."
+    }
+  ]
+}
