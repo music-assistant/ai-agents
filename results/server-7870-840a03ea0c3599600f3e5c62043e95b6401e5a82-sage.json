@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "840a03ea0c3599600f3e5c62043e95b6401e5a82",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 323,
+      "explanation": "`_StreamSlots.give_back` sets up its own reservation timer with `asyncio.get_running_loop().call_later` and stores the handles itself. The project's scheduler (`mass.call_later` with a `task_id`, reachable from MusicProvider) already handles keyed timers and replacing them.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later`, with a `task_id` for debouncing) over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/state.py",
+      "line": 81,
+      "explanation": "Closing a few-second race between tracks adds a lot of machinery. A new `own_play_action` flag is checked in pause, the playback tracker, `_is_paused`, `_play_index`, the replace path and the dynamic rebuild. On top of that come per-queue reservations, a separate wait-in-line path with watch futures, and give-up and wanted callbacks. Consider whether a smaller mechanism would cover the same sequences, so the core playback path stays maintainable.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2057,
+      "explanation": "The `keeps_stream_slot` docstring walks through internals (which tracks count, claims, play actions) instead of telling a caller what the method returns. Several new private helpers (`_goes_on_with_provider`, `_stream_slot_undecided`, `_leaves_stream_slot_line`, `_own_play_action`) also carry multi-line docstrings with parameter lists.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/README.md",
+      "line": 275,
+      "explanation": "The three new README paragraphs are dense run-on sentences that are hard to follow, for example \"while it is open who keeps the slot (it is reserved for another queue, or another queue's realtime source has it and no audio yet) waits in the provider's line\". A short statement of the rule plus its exceptions would document it better.",
+      "principle": "Write caller-facing docs and comments that explain current behavior concisely; long comments where one or two lines would do are noise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR is ticked as \"Maintenance / chore\", but it changes what users see during playback: it fixes a speaker losing its next track or stopping. The template uses that box to set the release-notes label, so this change would be left out of the release notes.",
+      "principle": "Use the PR template as-is, with an accurate description of what changed; the ticked type drives the label and release notes.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
