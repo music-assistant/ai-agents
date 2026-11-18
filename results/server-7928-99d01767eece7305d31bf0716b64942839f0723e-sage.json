@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "99d01767eece7305d31bf0716b64942839f0723e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bookorbit/__init__.py",
+      "line": 775,
+      "explanation": "`_playlog_poll_loop` used to catch everything. With the narrower tuple, an unexpected error such as a `KeyError` or `ValueError` from a malformed BookOrbit response escapes the `while` loop. The background poll then stops for good until the provider reloads. Either include the parse errors the sync path can actually raise, or catch them at the call site so one bad poll doesn't end every later one.",
+      "principle": "Catch specific, expected exception types, and make sure the list covers every error the code path can really raise. If a background poll loop's tuple misses one, the loop dies and never recovers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4110#discussion_r3370079165"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/bookorbit/test_playlog_sync.py",
+      "line": 676,
+      "explanation": "The existing test was changed from `RuntimeError` to `ProviderUnavailableError` so that it passes under the new behaviour. No test checks the new contract that unexpected errors now propagate. Add a case showing that an error outside the tuple, such as `RuntimeError`, surfaces.",
+      "principle": "Changed tests are a warning sign. When a PR edits an existing test so it passes against new behaviour, add coverage for the behaviour that changed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    }
+  ]
+}
