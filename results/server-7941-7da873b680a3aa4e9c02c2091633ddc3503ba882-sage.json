@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 350,
+      "explanation": "The squeezelite player reads the queue on its own (`get_active_queue`, `current_item.streamdetails`) and calls `mass.streams.audio_analysis.shown_stream_metadata`, and does this on every status refresh. The player controller already works out the player's `current_media`, live title included, and calls `on_player_media_updated()` when it changes; the Chromecast provider uses that hook for radio metadata. Using the hook here would also show a new title as soon as it arrives instead of at the next status refresh.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state (and stay event-driven rather than piggybacking on refresh/polling).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 371,
+      "explanation": "`_player_artwork_url` builds its own stream-server imageproxy URL. It wraps the station's remote cover in a new `MediaItemImage` using the squeezelite provider's id. `helpers/images.py` already has `player_image_url()`, which moves an imageproxy URL to the stream server and forces jpeg for physical players. Applied to the controller's `current_media.image_url`, it would make this method unnecessary.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing per-provider (check `helpers/` before writing new ones).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 338,
+      "explanation": "The private methods have multi-paragraph docstrings that explain internals and device measurements, and one has a `:param:` list. Some inline comments, such as the one above `PLAYER_ARTWORK_SIZE` in `constants.py`, also run longer than needed. Private-method docstrings should be one line, and comments should be short.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description is a long essay. It adds sections to the template (\"Why\", \"What this does not do\", a code excerpt, notes on testing each mutation) instead of saying briefly what changed.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
