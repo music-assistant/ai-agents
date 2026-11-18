@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/controllers/metadata/test_enrichment.py",
+      "line": 353,
+      "explanation": "This test now expects a local file's embedded plain lyrics to be stored together with LRCLIB's synced lyrics. Under the project decision, a local file's own lyrics stay the final word. That conflicts with the new local-source rule in enrichment.py, and the test probably only passes because the mocked local provider is not treated as non-streaming.",
+      "principle": "A local file's embedded lyrics are the final word; skip LRCLIB when the plain lyrics come from a local file. Do not change an existing test so that it passes against new behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/controller.py",
+      "line": 1055,
+      "explanation": "The `has_lrc` flag that `_select_track_lyrics` returns always equals `bool(lyrics[1])`, so the nested `tuple[bool, tuple[...]]` return adds indirection without new information. Returning only the `(lyrics, lrc_lyrics)` pair and checking the second item would be simpler.",
+      "principle": "Prefer the simplest solution that works and keep the code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
