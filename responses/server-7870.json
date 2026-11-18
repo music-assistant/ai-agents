@@ -55,5 +55,20 @@
    "PR is still a draft; pytest in progress"
   ],
   "time": "2026-11-18T13:03:22Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "76f8a4ffeae6d639c60d89ece9d0a6a24abc5e0e",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7870#pullrequestreview-5957954326"
+  ],
+  "summary": "Full review of the current head (XL, still draft; merges cleanly onto dev, which has no newer commits; CI all green). 76f8a4ff fixes the earlier [PROBLEM]: _goes_on_with_provider now keeps the reservation while _play_index runs (play_index_running), a pause during the play action keeps nothing, and the holder.cancelled skip is fine. No schema constants changed; taken+reserved never exceed max_concurrent_streams; no new load on music services. Posted one [PROBLEM] inline (stream_feeder.py:651): moving _is_paused from transitioning to play_index_running uncovers the 1 s next()/previous() debounce (and group power-on wait) before _play_index, so a start by another speaker on the same service stops the paused queue and _cancel_pending_playback drops its skip; same gap for a managed-pool PLAY/REPLACE rebuild while the pool fills. Both review subagents found it independently; confirmed against controller.py:1218-1246 and 2992. GPT and OHF-Sage both ok for this head. GPT critical (repeat-one, controller.py:2954): rejected as critical, already rated minor in earlier reviews (feature gap, not a regression). Sage problem (has_available_stream_slot counts a reserved slot as free, music_provider.py:440): not new, raised in the first review and documented in the docstring; remaining callers only wait up to the 5 s reservation. Minors (not posted): README skip paragraph overstates cover before _play_index; test_stale_capture_slot.py:778-786 would pass if no reservation were kept; rebuild test only covers QueueOption.ADD; Sage simplify-the-design and private docstrings with :param: lists (repeat). Edited existing tests hide no regression. Couldn't do the spec check: the backlog issue API isn't reachable from this session (add_repo push refused).",
+  "still_open": [
+   "[PROBLEM] paused queue counts as paused during the next()/previous() debounce and a PLAY/REPLACE pool rebuild, so its slot is handed over and the skip lost (stream_feeder.py:651)",
+   "Spec check against music-assistant/backlog#481 not done: backlog issue API not reachable",
+   "PR is still a draft"
+  ],
+  "time": "2026-11-18T13:51:49Z"
  }
 ]
