@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f8e9296fd9ec3a0f08a7c6322ef0079fa0065526",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pyproject.toml",
+      "line": 30,
+      "explanation": "This PR is the first to send the new `media_types` field from music-assistant-models 1.1.246 to clients through the provider manifests API, which the new test checks, and it stops sending `features`. `API_SCHEMA_VERSION` is not bumped, so clients that ship separately from the server have no `schema_version` to gate on.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a backwards-incompatible client-facing addition, including a new shared-model field the server now sends to clients. A bare pin bump does not need one, but the PR that first puts the field on the wire does.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5937#discussion_r3839542421"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ariacast_receiver/__init__.py",
+      "line": 90,
+      "explanation": "AriaCast passes `SUPPORTED_FEATURES` to the base constructor and also overrides the `supported_features` property to return the same set. The other audio source plugins in this PR only pass the set to `super().__init__`, so the property override can go.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
