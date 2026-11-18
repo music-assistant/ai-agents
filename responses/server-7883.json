@@ -13,5 +13,20 @@
    "[PROBLEM] no tests for once-per-segment lookup and re-caching in tests/providers/bbc_sounds/test_provider.py"
   ],
   "time": "2026-11-17T22:09:22Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "kieranhogg",
+  "head_sha": "e1b888a89aca4011b3b9f5e44a991a03a771ec19",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7883#pullrequestreview-5961741468"
+  ],
+  "summary": "Reviewed the head on request (draft PR). All three points from the earlier review (fa56fb4) are fixed. Posted 2 problems: the MA artwork fallback can overwrite a newer segment's metadata when the segment changes during the lookup (now_playing.py#L224), and no test for update_live_programme_metadata (#L149). GPT and Sage both ok. GPT's 'stale metadata race' confirmed but downgraded from critical to problem (needs a seek/resume near a track's end). GPT's 'unthrottled Spotify oEmbed / no 429 cooldown' critical rejected as critical: one request per track heard, user-driven, not a catalogue walk; a 429 only affects the next segment minutes later. Sage: missing live-rewind tests confirmed; live rewind scope not in the description, debug log reading history._entries plus a double lookup, unused _is_first_image_lookup, truncated comment at #L32 and the unrelated __future__ removal in test_provider.py are confirmed minors, not posted. refresh_history honours the API's poll wait (auntie-sounds 3.1.0), so the 10 s live callback adds no load. CI green; behind dev by 7; no hardware test needed.",
+  "still_open": [
+   "[PROBLEM] MA fallback in _fill_segment_image writes stale segment metadata without checking segment_id (now_playing.py#L224)",
+   "[PROBLEM] no tests for update_live_programme_metadata (now_playing.py#L149)",
+   "Question for a maintainer: ensure_segment_image makes an unthrottled Spotify oEmbed request (no 429/Retry-After cooldown; the library's SpotifyThrottler isn't used for it). It's one request per track heard, so not posted as critical; decide whether it needs a throttler under the usage policy."
+  ],
+  "time": "2026-11-18T17:25:19Z"
  }
 ]
