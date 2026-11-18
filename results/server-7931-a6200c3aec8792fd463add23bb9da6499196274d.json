@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "a6200c3aec8792fd463add23bb9da6499196274d",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+      "line": 760,
+      "explanation": "py-opensonic propagates HTTP failures as aiohttp.ClientResponseError, not SonicError, so an unavailable similarity backend returning HTTP 500 bypasses the promised fallback and breaks similar-track retrieval. Catch the relevant HTTP and transport exceptions here and fall back to getSimilarSongs."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+      "line": 769,
+      "explanation": "If the response contains only the reference track, filtering leaves sonic_songs empty but this return skips the metadata fallback and caches an empty result for three hours. Check the filtered list before returning, allowing fallback when no usable matches remain."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+      "line": 1193,
+      "explanation": "The new private helper has a multiline docstring with a parameter list, contrary to the review guidelines' private-method convention. Reduce it to a single-line description."
+    }
+  ]
+}
