@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "09620ccc14cbba64b479f5e04a01703cb5632bbf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/provider_pages.py",
+      "line": 186,
+      "explanation": "The user, scope and instance are checked only when a request starts. A WebSocket or streamed page response opened through `handle_page_request` keeps running as that user after the user is disabled or deleted, or the address is dropped, because `drop_user`/`drop_instance` only remove sessions. The server closes its other live websockets when a user is disabled, but these page connections are never registered or closed.",
+      "principle": "Disabling a user closes that user's live websocket sessions; prior project decision on revoking access.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6651#discussion_r4161483658"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/webserver/provider_pages.py",
+      "line": 114,
+      "explanation": "Allowing only https `open_url` for community providers is a separate hardening item in backlog#442 (\"Community providers: links to other sites only over https\"), but it is bundled into the provider-page PR inside `prepare_action_result`.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ]
+}
