@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "83b0d53da775c98101c1a475744e33f10bb8c55f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/plugin_engines.py",
+      "line": 482,
+      "explanation": "The new `<key>_default_unavailable` alert sets `depends_on` to the picker's own key and drops the picker's `depends_on` and `depends_on_value` (for example the `ai_descriptions` toggle, or `template == \"ai\"` for covers). The picker's value stays \"global\" while the picker is hidden, so the alert still shows for a feature that is turned off. The existing `_unavailable` alert already inherits the picker's gate; the new alert should keep it too.",
+      "principle": "A prior project decision: an engine-unavailable alert must have the same depends_on gate as its picker, so it never stays on screen for a feature that is turned off.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5253#discussion_r3703976521"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/plugin_engines.py",
+      "line": 108,
+      "explanation": "The new public `get_default_engine` helper is only called from tests. No production code uses it, so it adds API surface that isn't needed yet.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
