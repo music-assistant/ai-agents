@@ -12,5 +12,23 @@
    "For maintainers/frontend PR: radio-only sources expose no library_radios, so a Radio label needs another signal (e.g. media types)."
   ],
   "time": "2026-11-18T17:32:56Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "53defc43d702202b57f1752ae95f0223eb3fa71c",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7930#pullrequestreview-5964592130"
+  ],
+  "summary": "Re-reviewed on request (draft, L, 147 files, mostly manifests). Design changed since the first review: manifest `features` replaced by `media_types` (discovery-only); audio source plugins declare AUDIO_SOURCE in code again (reverts the code side of #7899); Provider no longer merges manifest features. Merges cleanly onto dev (2 behind). Verdict: almost ready (draft; blocked on the music-assistant/models#485 release + pin bump, which is not in the PR yet, so lint/mypy fails on ProviderManifest.media_types). No confirmed criticals or problems; posted COMMENT with no requested changes. Blast radius: nothing else in server reads manifest.features; the only provider mutating self._supported_features (hass) passes a fresh set(), so dropping the copy in Provider.__init__ is safe. API_SCHEMA_VERSION 122 -> 124 (123 reserved by #7910). Spec: music-assistant/backlog not readable from this session (403), so the backlog#520 spec was not re-checked this run; the first review found it met. GPT ok: [problem] opensubsonic declares radio/podcast though both depend on config/server -> rejected as problem, kept as minor: its code declares LIBRARY_RADIOS/LIBRARY_PODCASTS unconditionally, the manifest follows the code as the test requires. OHF-Sage ok: [problem] no test that audio_source plugins declare AUDIO_SOURCE in code -> rejected as problem, minor (all six do; regression guard only); [minor] AriaCast declares features twice (property + init) -> confirmed minor, pre-existing before #7899; [minor] Ynison constructor requires supported_features -> rejected, restores the pre-#7899 signature. Hardware test not needed (feature declaration only).",
+  "still_open": [
+   "Pin bump to the models#485 release still missing; lint fails until then.",
+   "Spec check of backlog#520 not repeated this run (backlog API not reachable from the responder session).",
+   "Minor (not posted): opensubsonic lists radio and podcast, which depend on config and server support.",
+   "Minor (not posted): add a test that each manifest with audio_source has ProviderFeature.AUDIO_SOURCE in code.",
+   "Minor (not posted): AriaCast returns SUPPORTED_FEATURES from a property and also passes it to __init__.",
+   "Recheck API_SCHEMA_VERSION 124 if #7910 does not land first with 123."
+  ],
+  "time": "2026-11-18T20:34:22Z"
  }
 ]
