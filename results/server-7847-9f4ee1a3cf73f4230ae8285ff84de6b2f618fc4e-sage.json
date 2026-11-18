@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9f4ee1a3cf73f4230ae8285ff84de6b2f618fc4e",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3311,
+      "explanation": "This PR adds `_announcement_in_progress()` and uses it in `play_pause`, `resume` and `_handle_stop`. `_move_to_index` still repeats the `player.extra_data.get(ATTR_ANNOUNCEMENT_IN_PROGRESS)` lookup inline, so the same check now exists in two forms in one controller.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2783,
+      "explanation": "The docstrings of the private methods `_park_for_announcement` and `_announcement_in_progress` run over several lines and include parameter lists. The line \"Only the stop an announcement asks for gets here\" describes how the method is called internally, not what a caller needs.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_announcement_position.py",
+      "line": 1,
+      "explanation": "This 505-line test module builds the controller with `__new__` and heavy mocks. Several cases overlap: two tests check the saved position in opposite directions, and the first test covers a corrected-position guard that this PR does not change. A smaller set of focused cases would be easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
