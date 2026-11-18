@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "57e366cfb88a6f55544407ad6356416b4a1a997d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/smart_playlist/__init__.py",
+      "line": 1569,
+      "explanation": "The fallback now depends on `hass_client.exceptions.BaseHassClientError`, which ties the Smart Playlist plugin to the client library of one particular AI engine. Any other engine that raises its own library errors, such as aiohttp `ClientError`, now gets past the documented fallback to the rule summary. The plugin should rely on the engine's MA-level error contract (`MusicAssistantError` and `TimeoutError`) and leave library-specific errors to the engine.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider; coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/smart_playlist/__init__.py",
+      "line": 1611,
+      "explanation": "When one stored entry is malformed, the new check calls `return`, so loading stops and the rules for every later, valid smart playlist are dropped. Entries loaded before the bad one stay in memory, so the result is a partial load. The check should log the bad entry and `continue` with the rest.",
+      "principle": "Code that reads persisted data should type-check each value and skip what it cannot handle, rather than giving up on everything.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6622#discussion_r4153896975"
+    }
+  ]
+}
