@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-18T22:45:08Z",
+ "last_run_at": "2026-11-18T23:45:25Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -8312,119 +8312,118 @@
    "repo": "server",
    "number": 7741,
    "draft": false,
-   "head_sha": "28db4431389eda11d66829426fa4ba00e23e206e",
+   "head_sha": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
    "updated": "2026-11-16T06:02:13Z",
    "author": "tony-schellenberg",
    "base": "dev",
    "title": "Lyrics continue to search for lrc lyrics after finding plain ones",
-   "size": "M",
+   "size": "L",
    "verdict": "almost ready",
    "status": "waiting for author",
    "attention_since": null,
    "backport": false,
    "review_incomplete": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": true,
-   "reviewed_head_sha": "28db4431389eda11d66829426fa4ba00e23e206e",
-   "last_run_reviewed": "2026-11-16T15:45:04Z",
-   "last_activity": "2026-11-16T14:10:28Z",
-   "last_activity_seen": "2026-11-16T14:10:28Z",
-   "summary": "Lyrics: keep looking for LRC lyrics after plain ones. OzGav (Team) raised 5 points after the only commit, all still open on the author (LRCLIB attaching synced lyrics to local-file plain lyrics; rewritten test; pass full_track; library tracks falling through; helper placement). GPT (1 critical) rejected: same unguarded call pre-existed and is cached. Sage's 4 points all confirmed but already raised by OzGav. No new points to post. Load within policy (throttled, cached).",
+   "reviewed_head_sha": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
+   "last_run_reviewed": "2026-11-18T23:45:25Z",
+   "last_activity": "2026-11-18T23:32:36Z",
+   "last_activity_seen": "2026-11-18T23:32:36Z",
+   "summary": "Keeps looking for synced (LRC) lyrics after plain lyrics are found: the on-demand lookup now continues through the metadata providers until one returns LRC (keeping the first plain result), LRCLIB only skips when LRC already exists, and enrichment strips provider lyrics when a local file supplied lyrics. The author worked through OzGav's first round (original test restored, full_track passed, library tracks return after refresh, helper moved to the bottom). OzGav's new CHANGES_REQUESTED review on b7a7f56c is still open: local-file plain lyrics still get LRCLIB's synced lyrics on the on-demand path (filesystem doesn't declare LYRICS, so the local check is unreachable), and LRCLIB/Genius get called for answers that are thrown away. One more problem: an existing enrichment test was rewritten to expect LRCLIB sync attached to local plain lyrics, which is the opposite of the PR's own policy. It only passes because its fake items look like library fallbacks. The PR doesn't merge cleanly onto dev: dev #7746 added a `music_controller` fixture and an `AsyncGenerator` TYPE_CHECKING import to test_metadata.py, and the PR adds a `Track` import to the same block, which is easy to resolve. After the rebase the new tests should use that fixture instead of `mass_minimal.music = MusicController(...)`. Usage policy is fine: there is one lookup per track per user action or library refresh, and LRCLIB (1 req/30s, 14-day cache) and Genius (7-day cache) stay throttled.",
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 2,
-     "minor": 4
-    },
-    "claude_items": [
-     {
-      "severity": "problem",
-      "file": "music_assistant/providers/lrclib/__init__.py",
-      "line": 83,
-      "summary": "LRCLIB now only skips when LRC exists, so plain lyrics embedded in a local file get LRCLIB synced lyrics attached (test_enrichment expectation changed to match).",
-      "fix": "Skip LRCLIB when the plain lyrics come from a local file.",
-      "already_raised": {
-       "by": "OzGav",
-       "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
+     "minor": 4,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "music_assistant/controllers/metadata/controller.py",
+       "line": 523,
+       "summary": "Local-file plain lyrics still get LRCLIB's synced lyrics on the on-demand path. The filesystem provider doesn't declare ProviderFeature.LYRICS, so the non-streaming check inside the own-provider block never runs for local files, and LRCLIB (which no longer skips on plain lyrics) is called with them.",
+       "fix": "Check for a non-streaming source right after the first LRC check (OzGav's suggestion), simplify line 523 to `if has_lrc:`, and drop LYRICS from the fake local provider in test_track_lyrics_skips_metadata_lookup_for_local_lyrics.",
+       "already_raised": {
+        "by": "OzGav",
+        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622228354"
+       }
+      },
+      {
+       "severity": "problem",
+       "file": "tests/controllers/metadata/test_enrichment.py",
+       "line": 353,
+       "summary": "Existing test test_forced_track_refresh_takes_the_lyrics_of_the_local_file_first was rewritten to expect LRCLIB's synced lyrics on top of the local file's plain lyrics, the opposite of what the PR says it does. It passes only because its fake provider items have provider='library' (treated as a library fallback) and a MagicMock provider whose is_streaming_provider is truthy, so local_source_has_lyrics never flips. The test now documents the regression instead of guarding against it.",
+       "fix": "Keep the original expectation (`lrc_lyrics: None`). If the point is that the local file wins, give the local item a real provider ('local_1') and a non-streaming provider mock, as the new test_track_refresh_keeps_local_lyrics_but_updates_other_metadata does.",
+       "already_raised": null
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/metadata/enrichment.py",
+       "line": 658,
+       "summary": "When a local file has lyrics, LRCLIB is still called during enrichment and its answer is thrown away, which costs one throttled request per library track at each refresh.",
+       "fix": "Skip lyrics-only providers before the call (`_LYRICS_ONLY` per OzGav) and keep line 658 as a safety net. The mixed provider in test_track_refresh_keeps_local_lyrics_but_updates_other_metadata is exactly {TRACK_METADATA, LYRICS}, so it would then be skipped and the mood assertion would fail. Give it another feature (e.g. ARTIST_METADATA) and add a test that a lyrics-only provider isn't called.",
+       "already_raised": {
+        "by": "OzGav",
+        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622316558"
+       }
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/metadata/controller.py",
+       "line": 531,
+       "summary": "If an earlier provider (e.g. LRCLIB) returns only plain lyrics, Genius is still asked and its plain answer is discarded.",
+       "fix": "Pass a copy of full_track carrying the plain lyrics found so far, so Genius skips on its own (OzGav's suggestion).",
+       "already_raised": {
+        "by": "OzGav",
+        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622253514"
+       }
+      },
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/metadata/controller.py",
+       "line": 509,
+       "summary": "A library track with plain lyrics now triggers a non-forced metadata refresh when one is due, and for local-file lyrics that refresh can never add synced lyrics. Recently refreshed tracks also won't get synced lyrics until their next refresh, up to 90 days later (REFRESH_INTERVAL), and the PR description doesn't say so.",
+       "fix": "Skip the refresh when the plain lyrics come from a local file, and note the 90-day delay in the PR description.",
+       "already_raised": {
+        "by": "OzGav",
+        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622237352"
+       }
+      },
+      {
+       "severity": "minor",
+       "file": "tests/controllers/metadata/test_metadata.py",
+       "line": 232,
+       "summary": "Merge conflict with dev: #7746 added a `music_controller` fixture (which closes the library DB) and an `AsyncGenerator` TYPE_CHECKING import. The PR's new tests still set `mass_minimal.music = MusicController(mass_minimal)` inline.",
+       "fix": "Rebase onto dev, merge both TYPE_CHECKING imports, and have the new tests take the `music_controller` fixture.",
+       "already_raised": null
       }
-     },
-     {
-      "severity": "problem",
-      "file": "tests/controllers/metadata/test_enrichment.py",
-      "line": 281,
-      "summary": "Existing test test_track_refresh_that_is_not_forced_keeps_the_stored_lyrics rewritten for the new LRC case; the 'plain result does not overwrite stored lyrics' guarantee is no longer tested.",
-      "fix": "Keep the original test and add the LRC case separately.",
-      "already_raised": {
-       "by": "OzGav",
-       "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
-      }
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/metadata/controller.py",
-      "line": 509,
-      "summary": "Library tracks without LRC now fall through to own provider and all live metadata providers on every lyrics request after the enrichment refresh already asked them (throttled/cached, so within usage policy).",
-      "fix": "Return after the library refresh.",
-      "already_raised": {
-       "by": "OzGav",
-       "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
-      }
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/metadata/controller.py",
-      "line": 530,
-      "summary": "Metadata provider loop passes track, not full_track, so e.g. Genius does a lookup whose result is discarded.",
-      "fix": "Pass full_track when it was fetched.",
-      "already_raised": {
-       "by": "OzGav",
-       "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
-      }
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/metadata/controller.py",
-      "line": 547,
-      "summary": "_select_track_lyrics private helper inserted mid-class instead of at the bottom.",
-      "fix": "Move to the bottom with other private methods.",
-      "already_raised": {
-       "by": "OzGav",
-       "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470"
-      }
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/metadata/controller.py",
-      "line": 556,
-      "summary": "_select_track_lyrics returns a bool that is always bool(result[1]); redundant.",
-      "fix": "Return only the tuple and check lrc_lyrics at the call sites.",
-      "already_raised": null
-     }
-    ]
+     ]
+    }
    },
    "gpt": {
     "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "28db4431389eda11d66829426fa4ba00e23e206e",
-    "findings": 1,
-    "confirmed": 0,
-    "rejected": 1,
-    "detail": [
-     "rejected: critical music_assistant/controllers/metadata/controller.py:519 Tracks with plain lyrics now reach the unguarded own-provider get_provider_item call; if it raises, the plain fallback and further LRC search are lost. (The same unguarded call already ran for every lyric-less track before this PR; get_provider_item suppresses MediaNotFoundError and the provider get_track call is cached, and the track was just served by that provider, so a failure here is not a realistic regression (at most a minor hardening idea).)"
+    "head_sha": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
+    "findings": [
+     {
+      "finding": "controller.py:510 library tracks refreshed <90d return plain without LRC search (critical)",
+      "verdict": "rejected as critical, kept minor",
+      "reason": "documented refresh trade-off; already raised by OzGav r4622237352"
+     }
     ]
    },
    "sage": {
     "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "28db4431389eda11d66829426fa4ba00e23e206e",
-    "findings": 4,
-    "confirmed": 4,
-    "rejected": 0,
-    "detail": [
-     "confirmed: problem music_assistant/controllers/metadata/controller.py:509 Library tracks fall through to live providers on every request after the refresh; return after the refresh. (Code does fall through (controller.py:509-511); already raised by OzGav (Team), so not reposted.)",
-     "confirmed: problem music_assistant/providers/lrclib/__init__.py:83 Local-file plain lyrics now get LRCLIB synced lyrics attached. (lrclib/__init__.py:83 only checks lrc_lyrics and test_enrichment now expects synced lyrics on local plain; already raised by OzGav.)",
-     "confirmed: problem tests/controllers/metadata/test_enrichment.py:281 Original test rewritten instead of adding a new one; local-file test input changed. (Diff renames/rewrites the test and changes the local-file test input; already raised by OzGav.)",
-     "confirmed: minor music_assistant/controllers/metadata/controller.py:547 _select_track_lyrics placed mid-class instead of at the bottom. (Server CLAUDE.md 'private methods at the bottom' applies; already raised by OzGav.)"
+    "head_sha": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
+    "findings": [
+     {
+      "finding": "test_enrichment.py:353 local-file test now expects LRCLIB sync",
+      "verdict": "confirmed problem",
+      "reason": "same as Claude finding, posted"
+     },
+     {
+      "finding": "controller.py:1055 redundant has_lrc",
+      "verdict": "confirmed minor",
+      "reason": "always bool(lyrics[1])"
+     }
     ]
    },
    "hardware_test": "not needed",
@@ -8434,82 +8433,65 @@
     "reviewers": [
      {
       "login": "OzGav",
-      "latest_state": "COMMENTED (issue comment)",
-      "commit": "28db4431389eda11d66829426fa4ba00e23e206e",
-      "team": true
+      "latest": "CHANGES_REQUESTED",
+      "commit": "b7a7f56c"
      },
      {
       "login": "MarvinSchenkel",
-      "latest_state": "none (only '@Bot-MArley review' command)",
-      "commit": null,
-      "team": true
+      "latest": "COMMENTED",
+      "commit": "28db4431"
      }
     ],
     "open_points": [
      {
       "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470",
-      "summary": "Skip LRCLIB when plain lyrics come from a local file",
+      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622228354",
       "waiting_on": "author",
-      "team": true
+      "summary": "Return local-file plain lyrics before the provider lookup, since filesystem has no LYRICS feature and local lyrics still get LRCLIB sync (continues earlier point 1). Remove LYRICS from the fake local provider in the test."
      },
      {
       "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470",
-      "summary": "Keep original test_track_refresh_that_is_not_forced_keeps_the_stored_lyrics; add LRC case as new test",
+      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622237352",
       "waiting_on": "author",
-      "team": true
+      "summary": "Skip the library refresh when the plain lyrics are from a local file, and note the up-to-90-day delay for synced lyrics in the PR description."
      },
      {
       "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470",
-      "summary": "Pass full_track instead of track to metadata provider loop",
+      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622242228",
       "waiting_on": "author",
-      "team": true
+      "summary": "Simplify the own-provider return to `if has_lrc:` once the local check is at the top."
      },
      {
       "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470",
-      "summary": "Return right after library refresh instead of falling through to live providers",
+      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622253514",
       "waiting_on": "author",
-      "team": true
+      "summary": "Pass the plain lyrics found so far to providers (copy + replace) so Genius doesn't do a lookup that is thrown away."
      },
      {
       "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470",
-      "summary": "Move _select_track_lyrics to the bottom with other private methods",
+      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622316558",
       "waiting_on": "author",
-      "team": true
+      "summary": "In enrichment, skip lyrics-only providers (_LYRICS_ONLY) before the call when a local source has lyrics. Keep line 658 as a safety net. This also answers the author's two questions: use the feature-set check, and the non-streaming check is the right way to spot local sources."
      }
     ],
-    "addressed_count": 0,
-    "already_raised": [
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#issuecomment-6908660470",
-      "summary": "local-file LRCLIB skip; restore original test; pass full_track; return after library refresh; move private helper to bottom"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7741#pullrequestreview-5921364571",
-      "summary": "Earlier review on this head: deferred to OzGav's points, nothing new; said review not finished"
-     }
-    ],
-    "maintainer_approved_head": false,
-    "maintainer_changes_requested": false
+    "addressed_count": 4
    },
    "posted_review": {
-    "head": "28db4431389eda11d66829426fa4ba00e23e206e",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7741#pullrequestreview-5921364571",
-    "at": "2026-11-16T14:10:28Z",
-    "by": "triage"
+    "url": "https://github.com/music-assistant/server/pull/7741#pullrequestreview-5967121070",
+    "head": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
+    "event": "COMMENT"
    },
-   "behind_by": 105,
+   "behind_by": 230,
    "blast_radius": "_get_track_lyrics is only called by the metadata/get_track_lyrics API command (controller.py:482); behaviour change: non-final plain lyrics now trigger further provider lookups. LRCLIB get_track_metadata (lrclib/__init__.py:83) now also runs for tracks with plain lyrics, which changes enrichment (_update_track_metadata) results for local-file tracks (already raised). No other callers affected.",
    "backlog_links": [],
    "spec_result": [],
-   "minor_comment": "Small one: `_select_track_lyrics` returns a bool that is always `bool(result[1])`, so it could return just the `(lyrics, lrc_lyrics)` tuple and the callers check `lrc_lyrics` directly."
+   "minor_comment": "Small one: `_select_track_lyrics` returns a bool that is always `bool(result[1])`, so it could return just the `(lyrics, lrc_lyrics)` tuple and the callers check `lrc_lyrics` directly.",
+   "support_issues": [],
+   "auto_approved_at": null,
+   "conflict_files": [
+    "tests/controllers/metadata/test_metadata.py"
+   ],
+   "open_maintainer_point": true
   },
   "server#7747": {
    "repo": "server",
@@ -19245,31 +19227,33 @@
    "number": 3226,
    "title": "Group devices on the Players page and add a Playback page",
    "draft": true,
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "first_seen": "2026-11-17T23:45:02Z",
    "head_sha": "2d1dbc3fb9d2452af218f6e2c5dbf42c556afb46",
    "last_activity_seen": "2026-11-18T22:19:24Z",
    "last_activity": "2026-11-18T22:19:24Z",
-   "author": "marcelveldt"
+   "author": "marcelveldt",
+   "closed_at": "2026-11-18T22:59:44Z"
   },
   "frontend#3223": {
    "repo": "frontend",
    "number": 3223,
    "title": "Show the network settings together on one Network page",
    "draft": true,
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "first_seen": "2026-11-17T23:45:02Z",
    "head_sha": "7b98f81bb1b68bbb9b57ee1ed3aa1b3861f7e5f7",
    "last_activity_seen": "2026-11-18T22:19:22Z",
    "last_activity": "2026-11-18T22:19:22Z",
-   "author": "marcelveldt"
+   "author": "marcelveldt",
+   "closed_at": "2026-11-18T22:55:12Z"
   },
   "frontend#3222": {
    "repo": "frontend",
    "number": 3222,
    "title": "Audio analysis and background tasks each get one place in Settings",
    "draft": false,
-   "status": "waiting for author",
+   "status": "merged",
    "first_seen": "2026-11-17T23:45:02Z",
    "head_sha": "d2af483d4b8b87f82e85366dd48e38875d683d4e",
    "last_activity_seen": "2026-11-18T17:06:29Z",
@@ -19384,7 +19368,8 @@
     "by": "triage"
    },
    "auto_approved_at": null,
-   "post_note": "no new post on d2af483: the responder thread reply already counts as a Bot-MArley review on this head"
+   "post_note": "no new post on d2af483: the responder thread reply already counts as a Bot-MArley review on this head",
+   "closed_at": "2026-11-18T22:50:17Z"
   },
   "models#480": {
    "repo": "models",
@@ -20202,7 +20187,7 @@
    "title": "Library options under Music sources and metadata settings under Metadata sources",
    "author": "marcelveldt",
    "draft": true,
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "verdict": null,
    "head_sha": "a9014adfe39d83cace622400f8ebb72260e1965d",
    "last_activity": "2026-11-18T22:19:27Z",
@@ -20210,7 +20195,8 @@
    "first_seen": "2026-11-18T02:45:12Z",
    "auto_approved_at": null,
    "backport": false,
-   "support_issues": []
+   "support_issues": [],
+   "closed_at": "2026-11-18T23:03:06Z"
   },
   "server#7896": {
    "repo": "server",
@@ -20444,11 +20430,11 @@
    "title": "Let Discover rows hide fully played episodes and audiobooks",
    "author": "OzGav",
    "draft": true,
-   "head_sha": "3d0bba90653078872a888486d05262f497b37626",
+   "head_sha": "ba406391259d92f33e12b1255922124c81e55fe6",
    "base": "dev",
    "first_seen": "2026-11-18T04:45:00Z",
-   "last_activity": "2026-11-18T04:11:06Z",
-   "last_activity_seen": "2026-11-18T04:11:06Z",
+   "last_activity": "2026-11-18T23:37:21Z",
+   "last_activity_seen": "2026-11-18T23:37:21Z",
    "verdict": null,
    "status": "draft (not reviewed)",
    "reviewed_head_sha": null,
@@ -20463,20 +20449,65 @@
    "number": 3233,
    "title": "Hide fully played episodes on the Latest podcast episodes row",
    "author": "OzGav",
-   "draft": true,
-   "head_sha": "32e023604777694e75efc5f10efea0aaee875c1f",
+   "draft": false,
+   "head_sha": "64b3fab4bd323154f377989ae431c623590ea2c7",
    "base": "discover-row-filter-save-first",
    "first_seen": "2026-11-18T04:45:00Z",
-   "last_activity": "2026-11-18T18:55:26Z",
-   "last_activity_seen": "2026-11-18T18:55:26Z",
-   "verdict": null,
-   "status": "draft (not reviewed)",
-   "reviewed_head_sha": null,
-   "summary": null,
-   "attention_since": null,
+   "last_activity": "2026-11-18T23:02:25Z",
+   "last_activity_seen": "2026-11-18T23:02:25Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "reviewed_head_sha": "64b3fab4bd323154f377989ae431c623590ea2c7",
+   "summary": "Adds a per-user, per-row \"Hide fully played\" switch to the Discover row filter menu (FacetedFilter gains a generic `toggles` prop rendered as shadcn Switch+Label), shown only on rows whose folder has `supports_hide_played`; the choice is stored as a user preference and sent as `hide_played: true` to music/recommendations/items. Pairs with server#7898 (draft): the contract matches (server adds `hide_played: bool = False` to get_recommendation_items and sets `supports_hide_played=True` on the Latest podcast episodes row; models#481 adding the field is merged). No schema gating; the switch simply stays hidden until the server advertises the flag. Code follows the existing rowProviderFilter pattern, has colocated tests, en.json strings already exist, screenshots included. Only a minor naming nit; ready once the server side lands (it is also safe to merge before).",
+   "attention_since": "2026-11-18T23:02:00Z",
    "backport": false,
    "auto_approved_at": null,
-   "support_issues": []
+   "support_issues": [],
+   "last_run_reviewed": "2026-11-18T23:45:25Z",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": "not needed",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "behind": true,
+   "merge_conflict": false,
+   "size": "M",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/frontend/pull/3233#pullrequestreview-5967115741",
+    "head": "64b3fab4bd323154f377989ae431c623590ea2c7",
+    "event": "COMMENT"
+   },
+   "behind_by": 4,
+   "gpt": {
+    "status": "ok",
+    "head_sha": "64b3fab4bd323154f377989ae431c623590ea2c7",
+    "findings": []
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "64b3fab4bd323154f377989ae431c623590ea2c7",
+    "findings": []
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "src/components/HomeWidgetRows.vue",
+       "line": 594,
+       "summary": "On Latest podcast episodes (the only row with the switch) the library folder also supports the provider filter, so the menu's title and the trigger's aria-label stay \"Hide music source\" even though the menu now also holds \"Hide fully played\". The generic \"Filters\" title only shows on rows that have nothing but the switch, which no row has today.",
+       "fix": "Use the generic \"Filters\" title whenever the row offers the hide-played switch, and keep \"Hide music source\" for rows that only have the sources list.",
+       "already_raised": null
+      }
+     ]
+    }
+   }
   },
   "frontend#3232": {
    "repo": "frontend",
@@ -20556,13 +20587,14 @@
    "last_activity": "2026-11-18T22:19:29Z",
    "last_activity_seen": "2026-11-18T22:19:29Z",
    "verdict": null,
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "reviewed_head_sha": null,
    "summary": null,
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
-   "support_issues": []
+   "support_issues": [],
+   "closed_at": "2026-11-18T23:07:24Z"
   },
   "server#7899": {
    "repo": "server",
@@ -20714,13 +20746,130 @@
    "number": 3234,
    "title": "Give Home Assistant its own settings page",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "base": "t3/settings-system-hub",
-   "head_sha": "dfb40e3264bfdffeaeb466776e3d89938245265b",
-   "last_activity": "2026-11-18T22:19:31Z",
-   "last_activity_seen": "2026-11-18T22:19:31Z",
+   "head_sha": "20e13e906bc0ca186fb98fea4114fe6aae04494f",
+   "last_activity": "2026-11-18T23:25:17Z",
+   "last_activity_seen": "2026-11-18T23:25:17Z",
    "first_seen": "2026-11-18T05:45:02Z",
-   "status": "draft (not reviewed)"
+   "status": "waiting for author",
+   "reviewed_head_sha": "20e13e906bc0ca186fb98fea4114fe6aae04494f",
+   "last_run_reviewed": "2026-11-18T23:45:25Z",
+   "backport": false,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": "not needed",
+   "summary": "PART 1 (views, router, en.json, tests). Adds System > Home Assistant (HomeAssistantSettings.vue): connection state row linking to the provider page, a Connect empty state, rows for HA players (count or Add), sign-in with HA and remote access via HA Cloud, plus the player_controls form via SettingsPageForm when connected. EditProvider hides those entries (still saved/guarded, skipped on reset) and returns to the HA page; Settings.vue puts the hass provider page under System in tab and breadcrumbs; Providers.vue swaps a local status check for the shared helper. The code is clean, small, shadcn/lucide/Tailwind, typed and well tested; no bugs found in these files. Gaps: the 'AI from Home Assistant' part of backlog#509 is missing and not called out, and before/after screenshots are still absent (already requested by Bot-MArley).",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "behind": true,
+   "support_issues": [],
+   "merge_conflict": false,
+   "size": "XL",
+   "verdict": "almost ready",
+   "attention_since": null,
+   "auto_approved_at": null,
+   "posted_review": {
+    "url": "https://github.com/music-assistant/frontend/pull/3234#pullrequestreview-5966843304",
+    "head": "20e13e906bc0ca186fb98fea4114fe6aae04494f",
+    "event": "COMMENT",
+    "by": "responder"
+   },
+   "behind_by": 1,
+   "backlog_links": [
+    509
+   ],
+   "spec_result": "7/8 met; AI from Home Assistant not met",
+   "spec_checked_at": "2026-11-18T23:45:25Z",
+   "gpt": {
+    "status": "ok",
+    "head_sha": "20e13e906bc0ca186fb98fea4114fe6aae04494f",
+    "findings": [
+     {
+      "finding": "Page never shows AI supplied by Home Assistant (spec)",
+      "verdict": "confirmed",
+      "severity_kept": "problem",
+      "reason": "No AI row in HomeAssistantSettings rows; hass provider exposes AI engines on the server; PR body does not mention the omission."
+     },
+     {
+      "finding": "No screenshots for UI change",
+      "verdict": "confirmed",
+      "severity_kept": "problem",
+      "reason": "Body explicitly says no screenshots; none added in comments since; already raised by Bot-MArley."
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "20e13e906bc0ca186fb98fea4114fe6aae04494f",
+    "findings": [
+     {
+      "finding": "No screenshots; 'tested and works locally' unticked",
+      "verdict": "confirmed",
+      "severity_kept": "problem",
+      "reason": "Same as above; already raised."
+     },
+     {
+      "finding": "backlog#509 'AI from Home Assistant' not built and not stated",
+      "verdict": "confirmed",
+      "severity_kept": "problem",
+      "reason": "Verified in HomeAssistantSettings.vue:110-136 and server hass provider."
+     },
+     {
+      "finding": "Providers.vue local alias isErrorStatus = isProviderErrorStatus",
+      "verdict": "confirmed",
+      "severity_kept": "minor",
+      "reason": "Alias is identical to the helper (provider_config.ts:70) and only forwards it."
+     }
+    ]
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 2,
+     "minor": 2,
+     "claude_items": [
+      {
+       "severity": "problem",
+       "file": "pr.md",
+       "line": null,
+       "summary": "Still no before/after screenshots; the body says 'Tested live in a preview build ... so no screenshots' and no later comment adds any. Frontend CLAUDE.md requires before and after screenshots for UI PRs.",
+       "fix": "Add before/after screenshots (System hub, the new Home Assistant page in connected / not set up states, the Plugins list without HA) to the PR body.",
+       "already_raised": {
+        "by": "Bot-MArley",
+        "url": "https://github.com/music-assistant/frontend/pull/3234#pullrequestreview-5966843304"
+       }
+      },
+      {
+       "severity": "problem",
+       "file": "src/views/settings/HomeAssistantSettings.vue",
+       "line": 110,
+       "summary": "backlog#509 lists 'AI from Home Assistant' as one of the things the page shows, but `rows` builds no AI row, and the PR body does not say this part is left out. The server's hass provider does expose AI engines (get_ai_engines / ai_query from ai_task entities, music_assistant/providers/hass/__init__.py:698), and the frontend already has an AI Radio feature that depends on them.",
+       "fix": "Either add a row for AI from Home Assistant (e.g. leading to AI Radio when HA is connected) or state in the PR body that this part of backlog#509 is deferred to a follow-up.",
+       "already_raised": null
+      },
+      {
+       "severity": "minor",
+       "file": "src/translations/en.json",
+       "line": 2321,
+       "summary": "providers.ai_radio.gallery.empty_description still tells users to configure an AI-capable provider 'e.g. Home Assistant ... under Settings > Plugins', but this PR removes Home Assistant from the Plugins list. The line is outside the diff.",
+       "fix": "Reword so it points to the right place, for example '... (e.g. Home Assistant, under Settings > System > Home Assistant)'.",
+       "already_raised": null
+      },
+      {
+       "severity": "minor",
+       "file": "src/views/settings/Providers.vue",
+       "line": 220,
+       "summary": "`const isErrorStatus = isProviderErrorStatus;` keeps a local alias plus the old comment just to pass it to useProviderSources and the template. The alias adds a name to follow and does nothing else.",
+       "fix": "Use isProviderErrorStatus directly (template, statusVariant, useProviderSources({ isErrorStatus: isProviderErrorStatus })) and drop the alias and comment.",
+       "already_raised": null
+      }
+     ]
+    }
+   }
   },
   "server#7901": {
    "repo": "server",
@@ -21319,7 +21468,7 @@
    "title": "Play a Sendspin device's line-in without a separate plugin",
    "author": "marcelveldt",
    "draft": false,
-   "status": "waiting for author",
+   "status": "merged",
    "verdict": "almost ready",
    "head_sha": "748e012deaf30bcf5b37ce62aa6216ca8358fbb6",
    "last_activity": "2026-11-18T22:22:55Z",
@@ -21469,7 +21618,8 @@
     "url": "https://github.com/music-assistant/server/pull/7909#pullrequestreview-5966530210",
     "at": "2026-11-18T22:56:29Z",
     "by": "triage"
-   }
+   },
+   "closed_at": "2026-11-18T23:06:44Z"
   },
   "frontend#3240": {
    "repo": "frontend",
@@ -21495,12 +21645,13 @@
    "draft": true,
    "head_sha": "07c1b34ec83c37fd8ba3f20d0293084e2530cb1d",
    "last_activity": "2026-11-18T22:19:46Z",
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "verdict": null,
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
-   "last_activity_seen": "2026-11-18T22:19:46Z"
+   "last_activity_seen": "2026-11-18T22:19:46Z",
+   "closed_at": "2026-11-18T23:02:38Z"
   },
   "frontend#3237": {
    "repo": "frontend",
@@ -21510,12 +21661,13 @@
    "draft": true,
    "head_sha": "107ef7d89b4f85993e870ec500bf8a77863e5551",
    "last_activity": "2026-11-18T22:19:44Z",
-   "status": "draft (not reviewed)",
+   "status": "merged",
    "verdict": null,
    "attention_since": null,
    "backport": false,
    "auto_approved_at": null,
-   "last_activity_seen": "2026-11-18T22:19:44Z"
+   "last_activity_seen": "2026-11-18T22:19:44Z",
+   "closed_at": "2026-11-18T22:58:13Z"
   },
   "frontend#3239": {
    "repo": "frontend",
@@ -23488,7 +23640,8 @@
    "last_activity_seen": "2026-11-18T22:43:41Z",
    "first_seen": "2026-11-18T17:45:00Z",
    "verdict": null,
-   "status": "draft (not reviewed)"
+   "status": "merged",
+   "closed_at": "2026-11-18T23:21:35Z"
   },
   "frontend#3245": {
    "repo": "frontend",
@@ -23529,7 +23682,7 @@
    "last_activity_seen": "2026-11-18T22:34:25Z",
    "first_seen": "2026-11-18T19:44:57Z",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "reviewed_head_sha": "de9f03ed0249d1a356658929f988b30dd5d8e454",
    "size": "M",
    "review_incomplete": false,
@@ -23622,7 +23775,8 @@
    "conflict_files": [],
    "base": "dev",
    "auto_approved_at": "2026-11-18T22:53:03Z",
-   "auto_approval_url": "https://github.com/music-assistant/server/pull/7932#pullrequestreview-5966494802"
+   "auto_approval_url": "https://github.com/music-assistant/server/pull/7932#pullrequestreview-5966494802",
+   "closed_at": "2026-11-18T23:17:00Z"
   },
   "frontend#3246": {
    "repo": "frontend",
@@ -23983,8 +24137,8 @@
    "author": "marcelveldt",
    "draft": true,
    "head_sha": "b3695435dfc9fdfe162c32b4124a88534736354c",
-   "last_activity": "2026-11-18T21:05:43Z",
-   "last_activity_seen": "2026-11-18T21:05:43Z",
+   "last_activity": "2026-11-18T23:17:11Z",
+   "last_activity_seen": "2026-11-18T23:17:11Z",
    "base": "airplay-session-accessor",
    "status": "draft (not reviewed)",
    "support_issues": []
@@ -23999,7 +24153,7 @@
    "last_activity": "2026-11-18T22:13:48Z",
    "last_activity_seen": "2026-11-18T22:13:48Z",
    "base": "dev",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "support_issues": [],
    "size": "S",
    "verdict": "ready to merge",
@@ -24102,7 +24256,8 @@
     "by": "marcelveldt",
     "head": "8f3f6a38f75c148ba37911f9fbf9124c4603a76b",
     "outcome": "approved"
-   }
+   },
+   "closed_at": "2026-11-18T23:17:00Z"
   },
   "server#7934": {
    "repo": "server",
@@ -24144,7 +24299,7 @@
    "last_activity_seen": "2026-11-18T21:34:47Z",
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "attention_since": "2026-11-18T21:44:59Z",
    "backport": false,
    "auto_approved_at": null,
@@ -24200,7 +24355,8 @@
     "by": "triage"
    },
    "last_run_reviewed": "2026-11-18T21:44:59Z",
-   "summary": "Shows the fullscreen player close chevron on mobile too, so kiosk WebViews whose pull-to-refresh eats the swipe can still close it. Chevron sits in the toolbar below the drag handle, no clash; store still used. Before/after screenshots. Ready to merge; Team PR, needs a maintainer to merge."
+   "summary": "Shows the fullscreen player close chevron on mobile too, so kiosk WebViews whose pull-to-refresh eats the swipe can still close it. Chevron sits in the toolbar below the drag handle, no clash; store still used. Before/after screenshots. Ready to merge; Team PR, needs a maintainer to merge.",
+   "closed_at": "2026-11-18T23:17:01Z"
   },
   "aioslimproto#624": {
    "repo": "aioslimproto",
@@ -24290,8 +24446,9 @@
    "head_sha": "c613694ca7adb63ad0363736c0e9952be6ecaf77",
    "reviewed_head_sha": null,
    "last_activity": "2026-11-18T22:39:43Z",
-   "status": "draft (not reviewed)",
-   "base": "dev"
+   "status": "merged",
+   "base": "dev",
+   "closed_at": "2026-11-18T23:20:40Z"
   },
   "frontend#3249": {
    "repo": "frontend",
@@ -24560,7 +24717,7 @@
    "number": 7939,
    "size": "S",
    "verdict": "not ready yet",
-   "status": "waiting for author",
+   "status": "closed",
    "attention_since": null,
    "merge_conflict": false,
    "behind": true,
@@ -24641,7 +24798,8 @@
     "at": "2026-11-18T22:53:18Z",
     "by": "triage"
    },
-   "draft_note": "moved to draft by the critical-review gate after the [CRITICAL] review"
+   "draft_note": "moved to draft by the critical-review gate after the [CRITICAL] review",
+   "closed_at": "2026-11-18T23:21:52Z"
   },
   "server#7941": {
    "repo": "server",
@@ -24741,11 +24899,11 @@
    ],
    "title": "squeezelite: show the current title and cover of a live stream on the player",
    "author": "PeterPablo",
-   "draft": false,
+   "draft": true,
    "head_sha": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
    "reviewed_head_sha": "7da873b680a3aa4e9c02c2091633ddc3503ba882",
-   "last_activity": "2026-11-18T22:21:46Z",
-   "last_activity_seen": "2026-11-18T22:21:46Z",
+   "last_activity": "2026-11-18T23:09:59Z",
+   "last_activity_seen": "2026-11-18T23:09:59Z",
    "base": "dev",
    "last_run_reviewed": "2026-11-18T22:45:08Z",
    "posted_review": {
@@ -24754,6 +24912,10 @@
     "url": "https://github.com/music-assistant/server/pull/7941#pullrequestreview-5966539458",
     "at": "2026-11-18T22:57:23Z",
     "by": "triage"
+   },
+   "moved_to_draft": {
+    "by": "github-actions[bot] (critical gate)",
+    "at": "2026-11-18T23:09:58Z"
    }
   },
   "server#7940": {
@@ -24761,7 +24923,7 @@
    "number": 7940,
    "size": "S",
    "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "status": "merged",
    "attention_since": "2026-11-18T22:16:49Z",
    "merge_conflict": false,
    "behind": true,
@@ -24859,6 +25021,248 @@
     "by": "marcelveldt",
     "head": "5d82006231edff3d8bdc400d8795b18476d5ca64",
     "outcome": "approved"
+   },
+   "closed_at": "2026-11-18T23:17:00Z"
+  },
+  "server#7945": {
+   "repo": "server",
+   "number": 7945,
+   "first_seen": "2026-11-18T23:45:25Z",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "attention_since": null,
+   "backport": false,
+   "auto_approved_at": null,
+   "support_issues": [],
+   "title": "Stop playback when a music service gives no audio for three tracks in a row",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "bfd9f5c937490eaf308714fe6eba548bfd2abae0",
+   "last_activity": "2026-11-18T23:20:19Z",
+   "last_activity_seen": "2026-11-18T23:20:19Z",
+   "status": "draft (not reviewed)"
+  },
+  "server#7943": {
+   "repo": "server",
+   "number": 7943,
+   "first_seen": "2026-11-18T23:45:25Z",
+   "title": "Explain both routes to someone adding a provider",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "3348c5032e1341a7b33292ee6621ed48d4b2616e",
+   "reviewed_head_sha": "3348c5032e1341a7b33292ee6621ed48d4b2616e",
+   "last_activity": "2026-11-18T23:13:46Z",
+   "last_activity_seen": "2026-11-18T23:13:46Z",
+   "last_run_reviewed": "2026-11-18T23:45:25Z",
+   "backport": false,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": "not needed",
+   "summary": "CI-only change: rewrites the one-time comment that the PR Labels workflow (pull_request_target) posts on PRs ticked as new-provider. The comment now lays out both routes, in the server (with what that asks: demand, docs, tests, real-hardware testing for player providers, codeowners) or the community catalog (own repo and releases, admitted once, checked automatically), and links the template, the submit form, the rules and the guides. It changes only string literals: no PR-controlled input is interpolated, the posted-once marker and control flow are unchanged, the JS escaping (don\\'t, you\\'d) is valid and the nested Markdown list renders correctly. No findings, and both second opinions are empty. Ready to merge.",
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "Bot-MArley",
+      "latest": "COMMENTED",
+      "commit": "3348c503"
+     }
+    ],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "behind": true,
+   "support_issues": [],
+   "merge_conflict": false,
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T23:53:00Z",
+   "auto_approved_at": "2026-11-18T23:53:00Z",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7943#pullrequestreview-5967111082",
+    "head": "3348c5032e1341a7b33292ee6621ed48d4b2616e",
+    "event": "APPROVE",
+    "on_request_by": "marcelveldt",
+    "responder_review": "https://github.com/music-assistant/server/pull/7943#pullrequestreview-5966708170"
+   },
+   "behind_by": 6,
+   "schema": {},
+   "gpt": {
+    "status": "ok",
+    "head_sha": "3348c5032e1341a7b33292ee6621ed48d4b2616e",
+    "findings": []
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "3348c5032e1341a7b33292ee6621ed48d4b2616e",
+    "findings": []
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "approve_request": {
+    "head_sha": "3348c5032e1341a7b33292ee6621ed48d4b2616e",
+    "by": "marcelveldt"
+   }
+  },
+  "server#7944": {
+   "repo": "server",
+   "number": 7944,
+   "first_seen": "2026-11-18T23:45:25Z",
+   "title": "Clearer texts around community providers",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "a3448ffdaebadf8be5fafc732bd1a715df198058",
+   "reviewed_head_sha": "a3448ffdaebadf8be5fafc732bd1a715df198058",
+   "last_activity": "2026-11-18T23:13:43Z",
+   "last_activity_seen": "2026-11-18T23:13:43Z",
+   "last_run_reviewed": "2026-11-18T23:45:25Z",
+   "backport": false,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": "not needed",
+   "summary": "Text-only PR: DEVELOPMENT.md now says an administrator installs community providers and documents which manifest `requirements` the community catalog accepts (plain names with extras/version specifiers, wheels for Linux amd64/arm64); four community-provider status messages drop the awkward 'of this' phrasing, changed consistently in gate.py, strings.json and translations/en.json. The documented requirement rule matches the code (_PLAIN_REQUIREMENT regex and --only-binary in controllers/community_catalog/dependencies.py). No old strings remain anywhere (tests included), no schema, manifest or requirements_all.txt changes. Nothing to fix.",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "behind": true,
+   "support_issues": [],
+   "merge_conflict": false,
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T23:53:00Z",
+   "auto_approved_at": "2026-11-18T23:53:00Z",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7944#pullrequestreview-5967111493",
+    "head": "a3448ffdaebadf8be5fafc732bd1a715df198058",
+    "event": "APPROVE",
+    "on_request_by": "marcelveldt",
+    "responder_review": "https://github.com/music-assistant/server/pull/7944#pullrequestreview-5966707655"
+   },
+   "behind_by": 6,
+   "schema": {},
+   "gpt": {
+    "status": "ok",
+    "head_sha": "a3448ffdaebadf8be5fafc732bd1a715df198058",
+    "findings": []
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "a3448ffdaebadf8be5fafc732bd1a715df198058",
+    "findings": []
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "claude_items": []
+    }
+   },
+   "approve_request": {
+    "head_sha": "a3448ffdaebadf8be5fafc732bd1a715df198058",
+    "by": "marcelveldt"
+   }
+  },
+  "server#7946": {
+   "repo": "server",
+   "number": 7946,
+   "first_seen": "2026-11-18T23:45:25Z",
+   "title": "Run a provider from its provider or providers folder in dev mode",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "88f339873c97c708a50618c5bbd1d03f1ef7f604",
+   "reviewed_head_sha": "88f339873c97c708a50618c5bbd1d03f1ef7f604",
+   "last_activity": "2026-11-18T23:29:18Z",
+   "last_activity_seen": "2026-11-18T23:29:18Z",
+   "last_run_reviewed": "2026-11-18T23:45:25Z",
+   "backport": false,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": "not needed",
+   "summary": "Lets a dev-mode server (--dev-providers-dir, the provider-repo `mass` test fixture, and the DEV image's PROVIDER_REPO) load providers from the layouts the community catalog accepts: a top-level folder named after the domain, a top-level `provider/` folder, or `providers/<domain>`. register_provider_manifest no longer refuses a community folder that is not named after its domain: such a folder is imported under its domain through a small MetaPathFinder in mass.py, and add_provider_location moved from ProviderLoader.register into _load_provider_manifest. VersionChanger now finds a dev dependent's real folder through loader.dev_folders, so a dev provider in `provider/` reloads correctly after its dependency updates. The dev image script finds providers in providers/ too, and DEVELOPMENT.md lists the three layouts. Tests cover each layout, the refused layouts, and the dependent reload. Blast radius checked: installed catalog providers always live in a folder named after their verified domain, so they still take the add_provider_location path. Clean, well-tested change. Only one minor docstring nit.",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "behind": true,
+   "support_issues": [],
+   "merge_conflict": false,
+   "size": "L",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-18T23:54:00Z",
+   "auto_approved_at": "2026-11-18T23:54:00Z",
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/7946#pullrequestreview-5967115892",
+    "head": "88f339873c97c708a50618c5bbd1d03f1ef7f604",
+    "event": "APPROVE",
+    "on_request_by": "marcelveldt",
+    "responder_review": "https://github.com/music-assistant/server/pull/7946#pullrequestreview-5966821417"
+   },
+   "behind_by": 6,
+   "schema": {
+    "API_SCHEMA_VERSION": "123 (unchanged)",
+    "MIN_SCHEMA_VERSION": "28 (unchanged)",
+    "music DB_SCHEMA_VERSION": "74 (unchanged)",
+    "cache DB_SCHEMA_VERSION": "9 (unchanged)",
+    "auth DB_SCHEMA_VERSION": "5 (unchanged)",
+    "AA_DB_SCHEMA_VERSION": "1 (unchanged)",
+    "diagnostics SCHEMA_VERSION": "8 (unchanged)"
+   },
+   "gpt": {
+    "status": "ok",
+    "head_sha": "88f339873c97c708a50618c5bbd1d03f1ef7f604",
+    "findings": [
+     {
+      "finding": "_provider_folders docstring should be one line without a parameter list",
+      "verdict": "confirmed",
+      "severity_kept": "minor",
+      "reason": "loader.py:190-195 is a private module-level helper with a multi-line docstring and a :param list, which the triage style rules flag as minor. The surrounding code (installer.py _unpack/_verify) does the same, so it is low priority."
+     }
+    ]
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "88f339873c97c708a50618c5bbd1d03f1ef7f604",
+    "findings": [
+     {
+      "finding": "Process-wide MetaPathFinder singleton is too heavy for the narrow `provider/` case",
+      "verdict": "rejected",
+      "severity_kept": "n/a",
+      "reason": "The finder is only needed for `provider/` (providers/<domain> uses add_provider_location, which is correct). But a folder named `provider` cannot be imported as music_assistant.providers.<domain> through the package __path__, so a finder (about 40 lines, appended last and keyed to exact module names) is the minimal standard mechanism. No simpler alternative is named, and the tests' monkeypatch of _folders is only test isolation."
+     }
+    ]
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1,
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "music_assistant/controllers/community_catalog/loader.py",
+       "line": 191,
+       "summary": "The private helper `_provider_folders` has a multi-line docstring with a parameter list. The review guidelines ask for a one-line docstring on private helpers, though installer.py's private helpers do the same.",
+       "fix": "Shorten it to one line.",
+       "already_raised": null
+      }
+     ]
+    }
+   },
+   "approve_request": {
+    "head_sha": "88f339873c97c708a50618c5bbd1d03f1ef7f604",
+    "by": "marcelveldt"
    }
   }
  }
