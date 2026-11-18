@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c2cd2b14946dbb40291dec2c9854397ea8591606",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 255,
+      "explanation": "The fix replaces the provider semaphore with a custom slot queue that adds timed reservations and a separate wait-in-line path driven by `gives_up` and `wanted` callbacks. It also threads an `own_play_action` flag through ExitStacks in the queue controller and loader, and the README needs several dense paragraphs to explain the result. A simpler design would make this core playback path easier to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 323,
+      "explanation": "The reservation expiry uses its own `asyncio.get_running_loop().call_later` timer and cancels it manually, instead of the project's scheduler, which has `task_id` debouncing built in.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3454,
+      "explanation": "In `_play_index`, the `ExitStack` always enters the context and is closed by hand in `finally`. A plain `with self._own_play_action(queue_id):` would do the same more simply, as `queue_loader` already does.",
+      "principle": "Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2054,
+      "explanation": "The `keeps_stream_slot` docstring, like the long inline comments in `_goes_on_with_provider`, explains internal rules (which tracks count, paused or halted handling) rather than what a caller needs. It should be cut to a short summary for the caller.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
