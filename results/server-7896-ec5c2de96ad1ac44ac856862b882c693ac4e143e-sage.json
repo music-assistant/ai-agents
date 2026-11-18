@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ec5c2de96ad1ac44ac856862b882c693ac4e143e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 652,
+      "explanation": "`_enrich_playlists` sends one `/Playlists/{id}/Users/{user}` request for every playlist in each library-sync page and each search result. The semaphore only caps concurrency, so the number of requests still grows with the size of the listing.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 686,
+      "explanation": "The new code relies on aiojellyfin's private internals (`_session.get_json`, `_user_id`, `_session_config`, `_access_token`) and hand-builds authenticated requests. This will break when the library changes. These calls belong in aiojellyfin's public API.",
+      "principle": "Prior project decision: do not reach into aiojellyfin private attributes, which will break when that library changes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 686,
+      "explanation": "`add_playlist_tracks` and `remove_playlist_tracks` pass raw `aiohttp.ClientResponseError` (403, 503, 414) to the caller, and the tests assert that behaviour. These errors are not mapped to MA's typed exceptions with `raise ... from err`.",
+      "principle": "MUST raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 663,
+      "explanation": "`_can_edit_playlist` turns timeouts and 429/5xx errors into `False`, and `@use_cache` then stores that result for five minutes. A brief server error therefore leaves editable playlists read-only for five minutes.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't collapse failures into a bool or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 262,
+      "explanation": "Moving the four existing `_search_*` methods and removing the lint-baseline entry is reordering churn that the feature doesn't need. It makes the diff harder to review.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated refactors into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/jellyfin/__init__.py",
+      "line": 652,
+      "explanation": "Adding and removing tracks needs a permission semaphore, per-playlist enrichment batches, 100-ID write batching, page-based entry resolution, and a 511-line test harness that builds the provider with `object.__new__`. That is a lot of machinery for this feature and will be harder to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
