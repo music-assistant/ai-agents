@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "89ca72238bc9095156a53da4b16fca10a70bf7b0",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 1190,
+      "explanation": "For a track requiring format probing, the probe consumes its queue's reservation but releases the slot without renewing it. A waiting preview can therefore acquire the slot before the actual audio producer starts, recreating the playback interruption this change is meant to prevent."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 1545,
+      "explanation": "Scheduling event.wait() does not register its waiter immediately: another ready task can acquire the reserved slot and set/clear _stream_slot_held before the watcher runs. Because the holder snapshot also predates that acquisition, the waiting start can miss both acquisition and readiness, exhausting its timeout instead of promptly reporting the playing speaker."
+    }
+  ]
+}
