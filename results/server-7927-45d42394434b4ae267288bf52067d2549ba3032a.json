@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "45d42394434b4ae267288bf52067d2549ba3032a",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/deezer/provider.py",
+      "line": 130,
+      "explanation": "Existing get_audiobook cache entries retain string authors for up to 30 days, so advertising AUTHOR support immediately makes those audiobooks fail _validate_audiobook_author_narrator_types during sync. Invalidate or version the affected parsed-item caches when enabling typed authors."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/deezer/media.py",
+      "line": 1034,
+      "explanation": "_search_artists only emits authors that also appear in Deezer's artist hits, discarding audiobook contributors absent from that separately limited result list. Retain the audiobook author objects and append unseen authors so audiobook hits actually contribute their authors to search."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/deezer/parsers.py",
+      "line": 349,
+      "explanation": "Converting a parsed artist with parse_author preserves only its metadata and drops favorite=True, so favorite-only authors lose their Deezer liked state in both library sync and artist details. Preserve the parsed favorite state when converting an existing artist, while leaving audiobook-derived authors unset."
+    }
+  ]
+}
