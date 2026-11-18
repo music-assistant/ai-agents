@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "17f12ac25c045df13c1293ddbd4bd1090f8005ae",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/HomeWidgetRows.vue",
+      "line": 554,
+      "explanation": "The row's cached items are cleared first, and then the handler waits for the save without any error handling. If saving the preference fails, the refetch never runs, so the row stays emptied and the error becomes an unhandled promise rejection that the user never sees.",
+      "principle": "MUST surface API-call failures to the user via the shared vue-sonner toast (`toast.error`) instead of swallowing them, and clear stale error state on the success path.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/HomeWidgetRows.vue",
+      "line": 549,
+      "explanation": "This bug fix has no regression test. A test should check that the row is refetched only after `setRowHiddenProviders` resolves, so the race cannot come back unnoticed.",
+      "principle": "MUST ship Vitest unit tests with new composables/helpers — covering edge cases — and add regression coverage with every bug fix.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/HomeWidgetRows.vue",
+      "line": 543,
+      "explanation": "The rationale comment grows to six lines, and the phrase \"once the write gets its turn\" is vague. One or two lines saying the refetch waits for the save would be enough.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
