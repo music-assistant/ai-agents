@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "adbf57d98713c795bc02db76825653b246765d01",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 52,
+      "explanation": "`DEFAULT_SHARE_BASE_URL` is still `https://share.music-assistant.io`. The PR description and an earlier project decision both say the share page lives at `https://app.music-assistant.io/share`, with no trailing slash. As written, every default link points to a host that is not planned.",
+      "principle": "Prior project decision: the landing page is served from the existing portal and the default share base URL is `https://app.music-assistant.io/share`. There is no separate `share.music-assistant.io` host.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6767867098"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/README.md",
+      "line": 36,
+      "explanation": "The README gives `https://share.music-assistant.io` as the default share-page address. That conflicts with the PR description and with the decided portal URL `https://app.music-assistant.io/share`.",
+      "principle": "Prior project decision: the landing page is served from the existing portal at `https://app.music-assistant.io/share`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6767867098"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 201,
+      "explanation": "`resolve_share_link` catches decode errors for a malformed or unsupported payload, logs them at debug level and returns None. To the caller this looks the same as a valid link that simply didn't match anything. It should raise `InvalidDataError` (chained with `from err`) so clients can tell a broken link from an item that wasn't found.",
+      "principle": "MUST raise from MA's own typed exception hierarchy and chain with `raise ... from err`. Never return None as an error signal or collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/__init__.py",
+      "line": 279,
+      "explanation": "`_searchable_music_provider_instances` and `_playlist_item_from_payload` on `ShareProvider` only forward to private methods of `ShareLinkResolver`, and only the tests use them. Drop the wrappers and have the tests target the resolver directly.",
+      "principle": "Prefer not introducing an abstraction for logic with only one real consumer; avoid needless indirection.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/share_provider/resolver.py",
+      "line": 308,
+      "explanation": "Track resolution still builds a `PlaylistItem` with a made-up `share://track/<payload>` path, and re-encodes the payload just to fill it. That keeps the fake share:// path approach the project already pushed back on.",
+      "principle": "Prior project decision: the plugin should only encode, decode and validate, and call into core. Don't build importer input with fake share:// paths.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6418217269"
+    }
+  ]
+}
