@@ -534,6 +534,12 @@ def main():
             continue
         event["head_sha"] = pr["head"]["sha"]
         payload = {k: event[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
+        # The responder's session can't read repo permissions, so tell it whether the author is a server admin
+        try:
+            payload["author_is_admin"] = event["repo"] == "server" and is_server_admin(pr["user"]["login"], bot_token)
+        except RuntimeError as err:
+            log(f"warning: couldn't check whether the author of {key} is an admin: {err}")
+            payload["author_is_admin"] = None
         if fire(payload):
             entry = {"key": key, "time": NOW.isoformat(), "action": event["action"], "head_sha": event["head_sha"]}
             state["fires"].append(entry)
