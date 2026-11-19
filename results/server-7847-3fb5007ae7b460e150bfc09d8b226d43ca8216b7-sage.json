@@ -7,17 +7,25 @@
       "severity": "problem",
       "file": "music_assistant/controllers/players/announcements.py",
       "line": 752,
-      "explanation": "The code stops `active_queue.queue_id` but then holds and later releases `player.player_id`. When the active queue is not the player's own, such as a group or sync leader's queue, the hold misses the queue that was stopped and its timestamp still runs ahead, so the bug stays unfixed there. Use the stopped queue's id for both the hold and the release.",
-      "principle": "Fix a problem at its root cause and in the correct owning location",
+      "explanation": "The stop goes to `active_queue.queue_id`, but the hold and the later release use `player.player_id`. When the player's active queue belongs to another player, such as a group, the stopped queue is never held and keeps running ahead. Use the active queue's id for both the hold and the release.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround.",
       "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
     },
     {
       "severity": "problem",
       "file": "music_assistant/controllers/player_queues/controller.py",
-      "line": 1783,
-      "explanation": "The queue still reports PLAYING while it is actually stopped, and only clients that read the new `announcement_in_progress` marker hold the position. The fix only works in the bundled frontend, so the Home Assistant integration, the mobile app and other API clients still run the timestamp ahead and snap it back.",
-      "principle": "Implement a cross-client feature in the backend so it works for every API client, not just one",
+      "line": 1770,
+      "explanation": "The queue still reports PLAYING while the device is stopped, and only clients that read the new `announcement_in_progress` marker hold the position. The Home Assistant integration, the companion apps and other API clients still run the timestamp ahead and snap it back, so the fix only works in the bundled frontend.",
+      "principle": "Won't support implementing a cross-client feature in one client; behaviour every client needs belongs in the server.",
       "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4106241960"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1776,
+      "explanation": "The two new methods read `self._queue_data.get(queue_id)` directly. The existing `queue_data_or_none` helper, used just above in `on_player_unpaused`, does the same lookup.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
 }
