@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9bb9882af0df2c3e82a293895b3379018ba95353",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 245,
+      "explanation": "`_admits` is a module-level helper that only `_on_audio_chunk` calls. Its docstring also lists parameters even though the function is private. The check would be simpler written inline, or as a transport property, next to the gate that uses it.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; private-method docstrings stay to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": null,
+      "explanation": "The private `_on_transport_failed` (and likewise `_sync_transports` and `_leave_out`) has a long docstring with a parameter list, and it explains the internal retry and leave-out policy rather than what a caller needs. A one-line summary would do, with the reasoning moved to a short comment at the branch it explains.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/airplay/test_sendspin_bridge.py",
+      "line": null,
+      "explanation": "The test helper `_starting(transport)` only returns `transport.starting`, which is already a property that is read fresh each time. Its docstring ('read anew at every call') suggests a difference that does not exist, so the wrapper adds indirection for no reason.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
