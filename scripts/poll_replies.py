@@ -22,7 +22,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 ORG = "music-assistant"
-REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support"]
+REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support", "mobile-app", "desktop-app", "local-audio-addon"]
 BOT_ID = 344840164
 STATE_BRANCH, STATE_PATH = "poller-state", "poller.json"
 MAX_FIRES_PER_HOUR = 20

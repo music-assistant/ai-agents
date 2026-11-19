@@ -67,6 +67,9 @@ The workflow refuses a review for a commit that's no longer the PR's head, anyth
 - music-assistant/home-assistant-addon
 - music-assistant/aioslimproto
 - music-assistant/aiosonos
+- music-assistant/mobile-app
+- music-assistant/desktop-app
+- music-assistant/local-audio-addon
 - music-assistant/support (its PRs; its issues are only read, for reporter replies)
 
 Also read (never review or write to):

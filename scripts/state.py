@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timedelta, timezone
 
 PATH = os.environ.get("STATE_FILE", "state.json")
-REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support"]
+REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support", "mobile-app", "desktop-app", "local-audio-addon"]
 STUB_FIELDS = ("repo", "number", "title", "size", "auto_approved_at")
 
 
