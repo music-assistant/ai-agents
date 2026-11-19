@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0035fe0e9113a2da5a76f9adcabdbef7a3efd206",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin_sync/session.py",
+      "line": 792,
+      "explanation": "The plugin pops `ATTR_MUTE_LOCK` straight out of `player.extra_data`, but that lock belongs to the players controller's volume logic (`controllers/players/volume.py`). If a player disappears with the lock still set, the controller should clear it through its own API, not a plugin editing the controller's private player state.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the owning controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin_sync/session.py",
+      "line": 605,
+      "explanation": "Restore and teardown steps catch bare `Exception` and only log a warning. The same pattern appears at lines 517, 776 and 849, and in `__init__.py` at line 710 for `_put_owed_static_delays_back`. That hides real bugs; catch the player/provider errors these calls are actually expected to raise.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 866,
+      "explanation": "The new public accessors have long docstrings that explain internals: hand-over mechanics, why a read mirrors the push, and how the client subtracts the delay. The same applies to `supports_player_static_delay` (line 778) and `get_player_static_delay` (line 815), and in the plugin to `apply_measurements` (`__init__.py`:449) and `_zero_static_delay` (`session.py`:612). Keep them to what a caller needs, and put any needed rationale in short inline comments.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 1504,
+      "explanation": "Private helpers such as `_static_delay_player`, `_static_delay_carrier` and `_check_static_delay_range` have multi-line docstrings with parameter and raises lists. A one-line docstring is enough for a private method.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings stay to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin_sync/session.py",
+      "line": null,
+      "explanation": "This experimental draft plugin has about 1,900 lines of logic plus a 354-line README. It also covers per-carrier delay bookkeeping, delays owed across a restart, and multi-step restore ordering. It is hard to maintain for a feature that has not yet run on real speakers, so trim it to the core flow until that is proven.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
