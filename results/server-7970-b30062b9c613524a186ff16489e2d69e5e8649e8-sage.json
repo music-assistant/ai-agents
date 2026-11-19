@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b30062b9c613524a186ff16489e2d69e5e8649e8",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1297,
+      "explanation": "A member synced to the leader can fail for a reason the user can fix, such as a device that needs its password set. That error is now only written to the log, then the member is dropped and its re-join is scheduled. The `except` block in `start()` still says such an error \"must reach the caller intact\", but it no longer does. Consider passing the specific MusicAssistantError on, or noting the trade-off in the PR.",
+      "principle": "MUST never silently swallow errors or anomalous data; let it propagate or raise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1259,
+      "explanation": "The docstrings of the new private helpers `_run_start_step` and `_drop_failed_members` run to several paragraphs with parameter lists. They describe internals such as when tasks get cancelled. A one-line summary would do for a private method.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1344,
+      "explanation": "The connect step already passes only members that have a stream (`members=[... if player.stream]`). `_wait_for_connection` checks `player.stream` again, so one of the two checks is unneeded. Use one of them.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ]
+}
