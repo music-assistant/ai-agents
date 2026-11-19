@@ -31,7 +31,7 @@ Review this PR now, as the hourly run would: `TRIAGE.md`'s "Review workflow (per
 - **Anything `TRIAGE.md` records in `state.json`** goes into your `responses/` record instead. There's no "next run" for you: do what you can now.
 - **`review`:** if Bot-MArley already posted a review on the current head, don't post another; reply in the PR conversation with one line linking it.
 - **`review_again`:** post even if one exists (dispatch with `allow_repeat`).
-- Never approve, even if the PR would qualify. If it looks ready, say so in the summary; the hourly run takes it from there.
+- Never approve, even if the PR would qualify. If it looks ready, say so in the summary: the hourly run approves it when it meets `TRIAGE.md`'s auto-approval rules. When a server PR doesn't, say which rule and that a maintainer approves it.
 
 ### `recheck`
 Check only the changes Bot-MArley requested before. Find its latest review with requested changes, then check each one against the current head, after the local merge from `TRIAGE.md` step 2. Reply in the PR conversation with a short list: **fixed**, **still open** (and why) or **partly fixed**, each linking the file and line. Don't add new findings, apart from one line if something is clearly broken now.

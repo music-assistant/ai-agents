@@ -36,7 +36,7 @@ Leave the session branch in place; the proxy doesn't allow deleting it.
 - Other parts belong to other jobs, so read them and don't rewrite them: the `gpt-results` branch (the `GPT review` workflow), the `poller-state` branch (the `Reply poller` workflow) and the `responses` branch (the responder routine).
 
 Check that the files are on `main` before you finish. Do this on every run, including runs where no PRs changed, so that `last_run_at` and the run summary stay current.
-- `state.json`: `last_run_at`, and per PR: repo, number, reviewed head SHA, last activity time seen, size, verdict, status, `attention_since`, backport flag, `auto_approved_at`, findings per model, linked support issues, schema numbers (server).
+- `state.json`: `last_run_at`, and per PR: repo, number, reviewed head SHA, last activity time seen, size, verdict, status, `attention_since`, backport flag, `auto_approved_at`, `approval_blocked`, findings per model, linked support issues, schema numbers (server).
 - `DASHBOARD.md`: the team-facing report (see Output).
 
 Note the current time as this run's start before you fetch anything, and save that as `last_run_at` at the end, not the time you finish. Then anything updated while the run is going gets picked up next time.
@@ -131,7 +131,7 @@ After reviewing a non-draft PR, post the feedback on it as **one review per head
 - **One voice.** This is the team's combined, final feedback. Never mention Claude, Copilot, GPT, OHF-Sage, Sage, models, "reviews" or who found what. Merge everything into a single assessment, and leave out anything you rejected.
 - **The review body** (the message file) holds:
   - a summary of at most 5–6 lines: what the PR does, and the overall assessment;
-  - **Requested changes**: a numbered list of every confirmed critical or problem and every unmet or partly met spec requirement, one or two sentences each, starting with its severity tag (`[CRITICAL]` or `[PROBLEM]`; an unmet or partly met spec requirement in scope is `[CRITICAL]`, like a linked issue left partly unaddressed in server's instructions) and linking the file and line or the backlog item. If there are none, say it looks good and what happens next (e.g. waiting for checks, or for a maintainer to merge).
+  - **Requested changes**: a numbered list of every confirmed critical or problem and every unmet or partly met spec requirement, one or two sentences each, starting with its severity tag (`[CRITICAL]` or `[PROBLEM]`; an unmet or partly met spec requirement in scope is `[CRITICAL]`, like a linked issue left partly unaddressed in server's instructions) and linking the file and line or the backlog item. If there are none, say it looks good and what happens next (e.g. waiting for checks, or for a maintainer to merge). On a server PR you won't approve, also say why (see "Auto-approval: server").
 
   Minor items aren't posted; they stay on the dashboard.
 
@@ -200,7 +200,7 @@ Approve a PR only if **all** of these hold:
 - this holds even if you already posted a review on this head: the approval is then a second review;
 - name who asked in the approval, even if the PR would qualify anyway (naming them is fine here), e.g. `Looks good to me :raised_hands: Approved at @marcelveldt's request: the review found no issues.` The workflow refuses an approval on request that doesn't name them.
 
-If the verdict isn't ready to merge, don't approve: your review of this head and the dashboard say why.
+If the verdict isn't ready to merge, don't approve: your review of this head and the dashboard say why. If it is ready to merge but another rule above fails, don't approve either, and say which rule in one plain sentence, so nobody waits for an approval that won't come: in the review's summary (e.g. `It changes core code in albums.py, so a maintainer approves it.`), as a `needs maintainer approval` badge with that reason, and as `approval_blocked` in `state.json`.
 
 To approve:
 0. Check GitHub, not just `state.json`: if Bot-MArley already approved the current head, don't approve again.
@@ -242,7 +242,7 @@ One combined report that is always up to date. Merge this run's results with the
 - schema collisions;
 - any failures.
 
-**Matrix.** Rows (status): needs maintainer attention, waiting for author. Columns: ready to merge, almost ready, not ready yet, auto approved. Each cell lists PRs as `repo#N title`, linked to the PR, with badges: size (S/M/L/XL), `draft` when the PR is in draft, `backport` when recommended, `review incomplete`, `waiting for Copilot`, `behind {base}`, `merge conflict`, `no GPT review`, `no Sage review`, `open maintainer point`, `maintainer approved`, `unresolved conversations`, `muted`, `approve requested` when an approve request covers the current head, `merge requested` when a merge request does (with what blocks it, if anything), and `spec 4/5` (requirements met out of those in scope) when a backlog item is linked. These badges exist only in the report, never as GitHub labels.
+**Matrix.** Rows (status): needs maintainer attention, waiting for author. Columns: ready to merge, almost ready, not ready yet, auto approved. Each cell lists PRs as `repo#N title`, linked to the PR, with badges: size (S/M/L/XL), `draft` when the PR is in draft, `backport` when recommended, `review incomplete`, `waiting for Copilot`, `behind {base}`, `merge conflict`, `no GPT review`, `no Sage review`, `open maintainer point`, `maintainer approved`, `needs maintainer approval` (with the reason, see "Auto-approval: server"), `unresolved conversations`, `muted`, `approve requested` when an approve request covers the current head, `merge requested` when a merge request does (with what blocks it, if anything), and `spec 4/5` (requirements met out of those in scope) when a backlog item is linked. These badges exist only in the report, never as GitHub labels.
 
 **SLA.** The team's SLA is 1 week. When a PR has needed maintainer attention for more than 7 days, mark it 🔴 with the number of days; for 5–7 days, mark it 🟡.
 
