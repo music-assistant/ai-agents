@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "49141b6071376706baa366cc236d57c68c2e4918",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1822,
+      "explanation": "`_command_silent_member` catches every `Exception` from sending a command to the Apple TV, logs it only at debug level, and returns `False`. This hides real bugs as well as expected transport failures. Catch the specific errors that `send_cli_command` and the timeout can raise instead.",
+      "principle": "MUST catch specific, expected exception types: no broad or bare `except`, and never collapse failures into a bool.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1760,
+      "explanation": "`_join_silent_member` checks session membership in a sleep loop every 0.25 s for up to 10 s. The session already knows when a speaker joins (`add_client` and `_start_members`), so an event or the existing join hooks could trigger the Apple TV's join instead of polling.",
+      "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled timers, sleep loops or guessed sleeps, and stay event-driven instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": null,
+      "explanation": "Many new private helpers have multi-line docstrings with `:param:` lists (`_update_speaker`, `_is_speaker_record`, `_rejoin_set_session`, and `_join_silent_members` and `_lose_set_speaker` in stream_session.py). Some of these also describe internals. A one-line docstring for each private method would do.",
+      "principle": "Write caller-facing docstrings that say what a method does, not its internals; keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
