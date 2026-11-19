@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4f810e4ae137f329650970c58d3364cc120e92f1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1785,
+      "explanation": "`_command_silent_member` catches every `Exception` and turns it into `False`, which only gets a debug log. A real bug in `send_cli_command` would look like an Apple TV that missed STANDBY. Catch only the errors you expect, such as `TimeoutError` and the stream/process errors.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors by collapsing them into a bool",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1723,
+      "explanation": "`_join_silent_member` uses `asyncio.sleep(delay)` to wait before a rejoin, then polls the session every 0.25 s for up to 10 s until the speakers are in it. The project's scheduler (`mass.call_later` with a `task_id`), or joining when the speakers' join actually happens, would replace the hand-rolled timer and sleep loop.",
+      "principle": "Prefer the built-in scheduler/debouncer and the wait helpers over hand-rolled timers, sleep loops, or guessed sleeps",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 690,
+      "explanation": "Many new private methods have multi-line docstrings with `:param:` lists, for example `_is_speaker_record`, `_update_speaker`, `_rejoin_set_session`, `_leave_session`, `_join_silent_members` and `_admit_silent_member`. Several of these explain internals instead of what a caller needs.",
+      "principle": "Write caller-facing docstrings that say what the method does, not its internals; keep private-method docstrings to one line without parameter lists",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
