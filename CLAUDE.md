@@ -13,6 +13,7 @@ apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE
 - PR reviews: a mid-tier model such as Opus 5.5, one subagent per PR (split L/XL PRs by file).
 - Mechanical work (listing PRs, fetching diffs and comments, checking CI, merging state, building the dashboard): a cheaper model such as Haiku 5.5 or Sonnet 5.5.
 - High-end models (Fable, Astra) are not needed for this routine.
+- The routines themselves run on Sonnet 5.5, and a subagent inherits that unless you say otherwise. Start every review subagent (the diff review, its L/XL parts, the blast radius) with model `opus`, and subagents that only fetch or summarise data with model `haiku`.
 
 ## How to review
 - **Be realistic.** Don't flag edge cases that won't happen in normal use, especially when it's hard to show they can happen at all. A finding needs a plausible way to go wrong.
