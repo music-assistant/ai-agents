@@ -148,11 +148,32 @@ class StateStore:
         self.sha = api("PUT", f"repos/{self.repo}/contents/{STATE_PATH}", self.token, body)["content"]["sha"]
 
 
-def team_list(repo, token):
-    text = api("GET", f"repos/{repo}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
-    section = text.split("## Team", 1)[1].split("\n## ", 1)[0] if "## Team" in text else ""
+def names_in(text, heading):
+    """The logins listed (comma-separated) under a "## {heading}" section of CLAUDE.md."""
+    marker = f"## {heading}\n"
+    section = text.split(marker, 1)[1].split("\n## ", 1)[0] if marker in text else ""
     lines = [line for line in section.splitlines() if "," in line and not line.lstrip().startswith(("The ", "-"))]
     return {name.strip().lower() for line in lines for name in line.split(",") if name.strip()}
+
+
+def team_list(repo, token):
+    text = api("GET", f"repos/{repo}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
+    return names_in(text, "Team")
+
+
+def leads_list(repo, token):
+    text = api("GET", f"repos/{repo}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
+    return names_in(text, "Leads")
+
+
+def role_of(login, author, team, leads):
+    """lead, maintainer, author or other: lets the responder answer a maintainer as one."""
+    login = login.lower()
+    if login in leads:
+        return "lead"
+    if login in team:
+        return "maintainer"
+    return "author" if login == (author or "").lower() else "other"
 
 
 def is_server_admin(login, token):
@@ -276,6 +297,7 @@ def main():
     approvals = state.setdefault("approve_requests", {})
     merges = state.setdefault("merge_requests", {})
     team = team_list(triage_repo, state_token)
+    leads = leads_list(triage_repo, state_token)
     if not team:
         log("warning: no Team list found in CLAUDE.md; only PR authors can use commands")
     prs, bot_post_times, merge_targets = {}, {}, {}
@@ -309,7 +331,8 @@ def main():
     def queue(repo, number, action, comment, login, kind, thread, head, author_review=False):
         """Add a comment to the PR's pending wake-up, keeping the most important action."""
         key = f"{repo}#{number}"
-        entry = {"kind": kind, "id": comment["id"], "thread": thread, "by": login}
+        entry = {"kind": kind, "id": comment["id"], "thread": thread, "by": login,
+                 "role": role_of(login, pr_info(repo, number)["user"]["login"], team, leads)}
         current = state["pending"].get(key)
         if current:
             current["comments"].append(entry)

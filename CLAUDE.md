@@ -7,6 +7,11 @@ The Music Assistant maintainers, from the org's `core` and `frontend` teams. Use
 
 apophisnow, arturpragacz, balloob, chrisuthe, felipetoffolo1, fmunkes, formatBCE, jozefKruszynski, kahrendt, marcelveldt, MarvinSchenkel, maximmaxim345, OzGav, pierosavi, radiohe4d, stvncode, teancom
 
+## Leads
+The project leads. They set the standards the bot reviews against, so when one of them waives or decides a point, that is final.
+
+marcelveldt, MarvinSchenkel
+
 ## Models and subagents
 - Never use Opus 5.0.
 - Always use the latest version of a model (e.g. Opus 5.5, not Opus 4.8).
