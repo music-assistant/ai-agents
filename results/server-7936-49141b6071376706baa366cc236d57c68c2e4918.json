@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "49141b6071376706baa366cc236d57c68c2e4918",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/control_player.py",
+      "line": 861,
+      "explanation": "A failed Companion wake propagates before play/play_media reaches the HomePods, so an unreachable Apple TV prevents otherwise healthy speakers from playing. Make automatic wake best-effort for sets while preserving errors for explicit power commands."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1162,
+      "explanation": "The silent Apple TV's write still participates in the shared gather under the session lock, so a stalled TV blocks subsequent HomePod audio for five seconds, enough to interrupt low-buffer playback. Decouple silent-member writes from the audible feed rather than merely shortening their timeout."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1677,
+      "explanation": "When a set joins a playing group, a HomePod whose PTP clock subsequently stalls is removed through remove_stalled_joiner, bypassing this set-wide failure handling and leaving the set playing on only its other speaker. Apply the set-loss policy to deferred clock failures too, preserving the exception for returning speakers."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1745,
+      "explanation": "The new private helpers have multiline docstrings with parameter lists, contrary to the review guidelines. Use one-line private-method docstrings and keep necessary implementation explanations inline."
+    }
+  ]
+}
