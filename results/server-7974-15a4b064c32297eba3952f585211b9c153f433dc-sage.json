@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "15a4b064c32297eba3952f585211b9c153f433dc",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/test_provider_manifests.py",
+      "line": 253,
+      "explanation": "The test used to require that `ai` and `tts` were declared exactly when the code offered them. It now accepts those offerings from any provider that overrides the engine method, even if no config ever provides the feature. This applies to every provider, not just Home Assistant, and no case checks that Home Assistant really offers AI/TTS when connected. The test was changed to pass with the new manifest, so it could now hide real mismatches.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green. Do not weaken existing tests to fit new behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/test_provider_manifests.py",
+      "line": 244,
+      "explanation": "The rewritten docstring is hard to follow. It says the provider declares all four offerings 'when' the feature is offered, then lists exceptions. It also explains the reason ('as those can depend on the connected service') rather than the simple rule the test checks.",
+      "principle": "Docstrings should state clearly what the code checks, without explaining internals.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/manifest.json",
+      "line": 8,
+      "explanation": "The PR fixes a user-facing problem: Home Assistant could not be picked in the 'Add an AI service' dialog. It is still labelled `maintenance`, and that label decides where the change appears in the release notes.",
+      "principle": "Use the PR template as-is and pick the label that matches the change, because it drives the release notes.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
