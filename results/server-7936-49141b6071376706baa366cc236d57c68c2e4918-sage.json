@@ -7,25 +7,33 @@
       "severity": "problem",
       "file": "music_assistant/providers/airplay/stream_session.py",
       "line": 1822,
-      "explanation": "`_command_silent_member` catches every `Exception` from sending a command to the Apple TV, logs it only at debug level, and returns `False`. This hides real bugs as well as expected transport failures. Catch the specific errors that `send_cli_command` and the timeout can raise instead.",
-      "principle": "MUST catch specific, expected exception types: no broad or bare `except`, and never collapse failures into a bool.",
+      "explanation": "`_command_silent_member` catches every `Exception` from `send_cli_command`, logs it only at debug level and returns False. A real bug in the command path would then look like an ordinary 'standby not delivered' result. Catch only the transport or timeout errors you expect here.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs; never silently swallow errors.",
       "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
     },
     {
-      "severity": "problem",
+      "severity": "minor",
       "file": "music_assistant/providers/airplay/stream_session.py",
       "line": 1760,
-      "explanation": "`_join_silent_member` checks session membership in a sleep loop every 0.25 s for up to 10 s. The session already knows when a speaker joins (`add_client` and `_start_members`), so an event or the existing join hooks could trigger the Apple TV's join instead of polling.",
-      "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled timers, sleep loops or guessed sleeps, and stay event-driven instead of polling.",
+      "explanation": "`_join_silent_member` waits for the speakers by checking `sync_clients` every 0.25 s in a sleep loop, for up to 10 s. Signalling from `add_client` when a heard member joins, or using the scheduler, would avoid hand-rolled polling.",
+      "principle": "Prefer the built-in scheduler/debouncer and the player controller's wait helpers over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses; stay event-driven instead of polling.",
       "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
     },
     {
       "severity": "minor",
-      "file": "music_assistant/providers/airplay/provider.py",
-      "line": null,
-      "explanation": "Many new private helpers have multi-line docstrings with `:param:` lists (`_update_speaker`, `_is_speaker_record`, `_rejoin_set_session`, and `_join_silent_members` and `_lose_set_speaker` in stream_session.py). Some of these also describe internals. A one-line docstring for each private method would do.",
-      "principle": "Write caller-facing docstrings that say what a method does, not its internals; keep private-method docstrings to one line without parameter lists.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1645,
+      "explanation": "Keeping the Apple TV in sync needs a lot of extra state: join counters, a 'reset window' timestamp per Apple TV, a set of started members, per-member tasks, retry-on-miss rules and timeouts in several places. Consider whether a simpler model would do, such as one best-effort join after the speakers start and no retry bookkeeping.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1572,
+      "explanation": "Many new private helpers have multi-line docstrings with `:param:` lists, for example `_offer_homepods_only`, `_is_speaker_record`, `_update_speaker`, `_join_failed` and `_lose_set_speaker`. Private methods should have one-line docstrings.",
+      "principle": "Comment and docstring style: private-method docstrings must not be longer than one line or carry parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
 }
