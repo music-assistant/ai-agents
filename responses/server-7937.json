@@ -14,5 +14,23 @@
    "Hardware test on a real HomePod pair pending"
   ],
   "time": "2026-11-18T21:01:39Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "33f462eda16f4d51a0bd6014cfdbf07f36d277f8",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7937#pullrequestreview-5971284167"
+  ],
+  "summary": "Reviewed head 33f462e (L, merged cleanly onto airplay-room-sendspin, not behind; no schema changes). Both earlier points resolved: the bridge point is moot after #7950 (update_endpoints on every record, provider.py:451; bridge back via _setup_player), and report_speakers now only needs both current records to tell a role (player.py:1251-1270). No criticals or problems confirmed. GPT (ok): 1 critical on provider.py:591 (after the upgrade, a pair that another sender plays at restart has both HomePods unavailable until that playback ends, since neither record tells a role and both have standalone stored players). Confirmed, but downgraded to minor: it is temporary and fixes itself, and it matches the intended 'wait for a role' design. OHF-Sage (ok): 2 minor (long _note_pair_record docstring; complexity of the three pair maps plus the replay recursion), both confirmed as minor. Posted a COMMENT with no requested changes, and asked the author to double-check that the pair carrier now takes the set volume branches in control_player.py (volume_set/volume_mute/native reports at about L338, L350 and L1133), so Home-app volume on an idle pair is ignored. Verdict: almost ready (spec check not done, hardware test pending, draft). Hardware test needed (player provider) and not confirmed: the description says it stays a draft until checked on a real pair. Never approved.",
+  "still_open": [
+   "Spec check for backlog#491 not done: this session has no API access to music-assistant/backlog (403).",
+   "Hardware test on a real HomePod pair still pending (PR stays a draft per its description).",
+   "Question for the author, not posted as a finding: helpers.py:527 treats any _airplay record with tsid as a stereo pair. If an unpaired device ever advertises tsid, it would wait for a role forever (provider.py:589-594). Needs confirmation from real records.",
+   "Minor: pair carrier uses the Apple TV volume branches (control_player.py:338/350/1133), mentioned in the posted review as a check.",
+   "Minor: set_membership in player.py:494 repeats provider._membership_of; stale 'home theater set' wording at provider.py:234, 335 and 788; SetMembership.position None now also means 'carrier not decided'.",
+   "Minor tests: no test for a pair forming while its first HomePod already plays alone (_rejoin_set_session path); the three-line _pair_* init is copied into 7 test setups."
+  ],
+  "time": "2026-11-19T08:01:30Z"
  }
 ]
