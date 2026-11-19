@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-19T18:43:29Z",
+ "last_run_at": "2026-11-19T19:43:58Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -2438,11 +2438,11 @@
    "size": "M",
    "backport": null,
    "auto_approved_at": null,
-   "last_run_reviewed": "2026-11-18T22:45:08Z",
-   "last_activity_seen": "2026-11-19T00:46:49Z",
+   "last_run_reviewed": "2026-11-19T19:43:58Z",
+   "last_activity_seen": "2026-11-19T19:02:02Z",
    "verdict": "not ready yet",
-   "status": "waiting for author",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-19T19:02:02Z",
    "findings": {
     "claude": {
      "critical": 0,
@@ -2550,8 +2550,8 @@
     "behind main",
     "open maintainer point"
    ],
-   "summary": "Head unchanged (d027de57). marcelveldt (22:17) says #625, merged at 22:25, replaces this PR with an elapsed_lookup hook, and asks the author to move his server PR onto it so this one can close; it also supersedes MarvinSchenkel's option B. Merge now conflicts in cli.py and tests/cli_test.py (27 behind main). Waiting on the author.",
-   "next": "author reworks to option B (MarvinSchenkel, 08:22)",
+   "summary": "Head unchanged (d027de57). The author reported at 19:02 UTC that the server side now uses elapsed_lookup (#625) and tested it on JiveLite / piCorePlayer, Squeezebox Radio and SqueezePlay, and asks to close this PR. A maintainer can close it and dismiss MarvinSchenkel's CHANGES_REQUESTED.",
+   "next": "maintainer closes the PR (superseded by #625)",
    "minors": [
     "pending entry is a bare tuple with Any; use a NamedTuple/dataclass",
     "docstring should say to call before play_url of the seeked stream",
@@ -2560,7 +2560,7 @@
     "public set_pending_position sits below private methods (private-after-public rule)"
    ],
    "review_incomplete": false,
-   "last_activity": "2026-11-19T00:46:49Z",
+   "last_activity": "2026-11-19T19:02:02Z",
    "skipped_files": [],
    "blast_radius": "Unchanged from the full review: MA's squeezelite provider reads client.elapsed_seconds, not the CLI time, so only controller UIs see the new value. Now moot: main's #625 (25a294e3) rewrote the same two call sites (cli.py _handle_players time, _handle_time '?') to use the new elapsed_lookup hook, which is why the merge conflicts.",
    "merge_request": null,
@@ -5542,120 +5542,6 @@
    "auto_approved_at": "2026-11-17T09:52:58Z",
    "closed": true
   },
-  "server#7831": {
-   "repo": "server",
-   "number": 7831,
-   "title": "Log ISRCs that MusicBrainz lacks for an album",
-   "author": "OzGav",
-   "draft": false,
-   "head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
-   "last_activity_seen": "2026-11-17T14:49:59Z",
-   "last_activity": "2026-11-17T14:11:32Z",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "reviewed_head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
-   "last_run_reviewed": "2026-11-17T14:45:08Z",
-   "backport": false,
-   "auto_approved_at": null,
-   "waiting_for_copilot": false,
-   "attention_since": "2026-11-17T11:45:06Z",
-   "size": "M",
-   "merge_conflict": false,
-   "behind": 2,
-   "review_incomplete": false,
-   "summary": "Adds a debug log during MusicBrainz release linking with a MagicISRC link listing the library ISRCs that the matched MB recordings lack (numbered across mediums, one per position), and makes both that hint and the existing length-mismatch hint log once per release via log_once. Refactors _recordings_in_order to return release tracks so the cross-medium track number is known. Copilot's [CRITICAL] (mismatched mbid in the positional fallback) is fixed at head by the `db_track.mbid in (None, recording.id)` guard. Clean, small, well-tested; only minor nits. CI: pytest 1/3 fails on unrelated stream tests that also fail on dev.",
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "copilot-pull-request-reviewer[bot]",
-      "state": "COMMENTED",
-      "commit_id": "27c210bfd5199a805e43e1945f2fb0b9ed0258ea"
-     }
-    ],
-    "open_points": [],
-    "addressed_count": 0,
-    "team_approval_of_head": null,
-    "team_changes_requested": []
-   },
-   "hardware_test": {
-    "value": "not needed",
-    "url": null,
-    "device": null,
-    "author_said": "n/a (metadata linking/logging only)"
-   },
-   "schema": {},
-   "findings": {
-    "claude": [
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/music/media/albums.py",
-      "line": 1242,
-      "title": "No test for the mbid guard on the ISRC hint",
-      "explanation": "The new test doesn't cover a library track with a different recording id reaching the positional fallback, which is the case this guard exists for.",
-      "fix": "Add a case to test_release_tracks_log_the_isrcs_musicbrainz_lacks_once where a track's mbid differs from the release recording and assert its ISRC is not in the link."
-     },
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/music/media/albums.py",
-      "line": 1213,
-      "title": "Private method docstring grew to multiple lines",
-      "explanation": "The private _link_tracks_to_release docstring was one line; the added paragraph describes internal logging behaviour rather than what a caller needs.",
-      "fix": "Keep the one-line docstring and drop the second sentence."
-     }
-    ]
-   },
-   "posted_review": {
-    "head": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7831#pullrequestreview-5940672891",
-    "at": "2026-11-17T14:49:59Z",
-    "by": "triage",
-    "note": "dev merge only; PR diff unchanged"
-   },
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
-    "findings": 1,
-    "note": "minor docstring confirmed, same as ours",
-    "items": [
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/music/media/albums.py",
-      "line": 1213,
-      "explanation": "Keep this private method's docstring to one line, as required by the review guidelines; the added logging detail does not need a separate paragraph."
-     }
-    ]
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "0577b6fdca13fbf4653aa651c7fa1bd695467686",
-    "findings": 2,
-    "note": "minor docstring confirmed (counted once); minor: no test for once-per-release length-mismatch log, confirmed as minor",
-    "items": [
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/music/media/albums.py",
-      "line": 1213,
-      "explanation": "The private `_link_tracks_to_release` method's one-line docstring is now a multi-line docstring that describes an internal detail: the ISRC hint is logged once per release. A caller doesn't need that. Keep the one-line summary.",
-      "principle": "Write docstrings for the caller, saying what the method does rather than how it works inside. Docstrings on private methods should be one line.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
-     },
-     {
-      "severity": "minor",
-      "file": "tests/controllers/music/test_musicbrainz_linking.py",
-      "line": 516,
-      "explanation": "The PR description says track-length mismatch hints are now logged once per release and service, but no test covers that. The new test only checks the MagicISRC line.",
-      "principle": "Add or update tests under `tests/` for new functionality.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
-     }
-    ]
-   },
-   "note": "New head be1202e is only a merge of dev; the PR diff is byte-identical to bc98743, so earlier findings were reused. CI: pytest (1/3) fails, the same failure as on dev.",
-   "blast_radius": "Shared code changed: AlbumsController (albums.py) gains self._logged_hints in __init__; private _recordings_in_order renamed to _release_tracks_in_order and now returns MusicBrainzTrack instead of MusicBrainzRecording; _link_tracks_to_release logs a once-per-release MagicISRC hint; the release-length mismatch debug log becomes once per (release, domain) instead of every call. musicbrainz/constants.py only adds MAGICISRC_URL. Callers: _link_tracks_to_release is only called at albums.py:803; _release_tracks_in_order only at albums.py:1228 (no remaining references to _recordings_in_order anywhere). Tests that build AlbumsController via __new__ without _logged_hints (test_albums_match.py, test_album_versions.py, test_remove_provider_images.py, test_musicbrainz_release_group.py, test_musicbrainz_linking.py:201) never call link_album_tracks/_link_tracks_to_release; the only harness that does (_album_harness) sets _logged_hints (test_musicbrainz_linking.py:476). The five merged dev commits (55985c6 translations, d4dd079 community catalog test, 8d3b034 slow-CI tests, c143521 sendspin bridge test, 892d959 WiiM mute) touch none of these files or code paths; no interaction.",
-   "safe_because": "albums.py:803 is the sole caller of _link_tracks_to_release and albums.py:1228 the sole caller of _release_tracks_in_order (both updated in the PR); MusicBrainzTrack.id is a required str (providers/musicbrainz/models.py:177) so track_numbers lookups cannot collide on None; log_once (helpers/logging.py:99) already exists and is used the same way in artists.py:119/2203; tests/controllers/music/test_musicbrainz_linking.py:476 sets _logged_hints for the only harness reaching the new code."
-  },
   "server#7833": {
    "repo": "server",
    "number": 7833,
@@ -6708,13 +6594,75 @@
    "number": 3246,
    "title": "Reorder and hide the rows of a podcast episode page",
    "author": "stvncode",
-   "draft": true,
+   "draft": false,
    "head_sha": "d0d6af161e02307f90dd9158aad131a63e7e0519",
    "last_activity": "2026-11-18T19:43:17Z",
-   "last_activity_seen": "2026-11-18T19:43:17Z",
+   "last_activity_seen": "2026-11-19T19:43:58Z",
    "first_seen": "2026-11-18T19:44:57Z",
-   "verdict": null,
-   "status": "draft (not reviewed)"
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "reviewed_head_sha": "d0d6af161e02307f90dd9158aad131a63e7e0519",
+   "size": "L",
+   "last_run_reviewed": "2026-11-19T19:43:58Z",
+   "attention_since": "2026-11-19T19:43:58Z",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1
+    },
+    "gpt": {
+     "status": "ok",
+     "model": "gpt-6.1-sol",
+     "head_sha": "d0d6af161e02307f90dd9158aad131a63e7e0519",
+     "findings": 1,
+     "confirmed": 1,
+     "rejected": 0,
+     "note": "416-line view, confirmed as minor"
+    },
+    "sage": {
+     "status": "ok",
+     "model": "claude-opus-5.5",
+     "head_sha": "d0d6af161e02307f90dd9158aad131a63e7e0519",
+     "findings": 1,
+     "confirmed": 1,
+     "rejected": 0,
+     "note": "same minor"
+    }
+   },
+   "schema": {},
+   "backlog_links": [
+    325
+   ],
+   "spec_result": {
+    "checked": "2026-11-19T19:43:58Z",
+    "met": 7,
+    "total": 7
+   },
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 1,
+    "note": "Copilot's count point fixed in d0d6af1"
+   },
+   "posted_review": {
+    "head": "d0d6af161e02307f90dd9158aad131a63e7e0519",
+    "url": "https://github.com/music-assistant/frontend/pull/3246#pullrequestreview-5982180918"
+   },
+   "support_issues": [],
+   "behind": true,
+   "merge_conflict": false,
+   "badges": [
+    "L",
+    "behind main",
+    "spec 7/7"
+   ],
+   "review_incomplete": false,
+   "skipped_files": [],
+   "base": "main"
   },
   "server#7931": {
    "repo": "server",
@@ -7826,53 +7774,9 @@
    "repo": "server",
    "number": 7969,
    "title": "Fix an occasionally failing mDNS lookup test",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "cad4ac36809d5172eb06e170eb1f42243d1d6991",
-   "reviewed_head_sha": "cad4ac36809d5172eb06e170eb1f42243d1d6991",
    "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-19T18:36:47Z",
-   "backport": false,
-   "review_incomplete": false,
-   "merge_conflict": false,
-   "schema": {},
-   "hardware_test": "not needed",
-   "gpt": {
-    "status": "ok",
-    "findings": 0
-   },
-   "sage": {
-    "status": "ok",
-    "findings": 0
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0
-   },
-   "approve_requested_by": "marcelveldt",
    "auto_approved_at": "2026-11-19T18:43:29Z",
-   "posted_review": {
-    "head": "cad4ac36809d5172eb06e170eb1f42243d1d6991",
-    "event": "APPROVE",
-    "by": "triage"
-   },
-   "summary": "Moves the flaky mDNS substring-match test onto the minimal test server with a mocked zeroconf. No findings; approved at marcelveldt's request.",
-   "last_run_updated": "2026-11-19T18:43:29Z",
-   "last_run_reviewed": "2026-11-19T18:43:29Z",
-   "last_activity_seen": "2026-11-19T18:36:51Z",
-   "blast_radius": "Test-only change.",
-   "support_issues": [],
-   "backlog_links": []
+   "closed": true
   },
   "server#7970": {
    "repo": "server",
@@ -7937,6 +7841,139 @@
    "last_run_updated": "2026-11-19T18:43:29Z",
    "last_run_reviewed": "2026-11-19T18:43:29Z",
    "last_activity_seen": "2026-11-19T18:48:31Z"
+  },
+  "aioslimproto#628": {
+   "repo": "aioslimproto",
+   "number": 628,
+   "title": "Restore the power state of a connecting player like LMS",
+   "author": "danijel1124",
+   "draft": false,
+   "head_sha": "131ff2ee781fc4dee9f36711f12f2747d4fb5c55",
+   "reviewed_head_sha": "131ff2ee781fc4dee9f36711f12f2747d4fb5c55",
+   "size": "M",
+   "last_run_reviewed": "2026-11-19T19:43:58Z",
+   "last_activity_seen": "2026-11-19T19:43:58Z",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 2
+    },
+    "gpt": {
+     "status": "ok",
+     "model": "gpt-6.1-sol",
+     "head_sha": "131ff2ee781fc4dee9f36711f12f2747d4fb5c55",
+     "findings": 0,
+     "confirmed": 0,
+     "rejected": 0
+    },
+    "sage": {
+     "status": "ok",
+     "model": "claude-opus-5.5",
+     "head_sha": "131ff2ee781fc4dee9f36711f12f2747d4fb5c55",
+     "findings": 1,
+     "confirmed": 1,
+     "rejected": 0,
+     "note": "default off to on at client.py:973, same as Claude's problem"
+    }
+   },
+   "schema": {},
+   "backlog_links": [],
+   "hardware_test": {
+    "status": "confirmed",
+    "url": "https://github.com/music-assistant/aioslimproto/pull/628",
+    "note": "PR body: tested on a Squeezebox Radio with Music Assistant; not on squeezelite, WiiM or bridges"
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "posted_review": {
+    "head": "131ff2ee781fc4dee9f36711f12f2747d4fb5c55",
+    "url": "https://github.com/music-assistant/aioslimproto/pull/628#pullrequestreview-5982180351"
+   },
+   "support_issues": [],
+   "behind": true,
+   "merge_conflict": false,
+   "badges": [
+    "M",
+    "behind main"
+   ],
+   "review_incomplete": false,
+   "skipped_files": [],
+   "base": "main"
+  },
+  "server#7971": {
+   "repo": "server",
+   "number": 7971,
+   "title": "Keep open sessions up to date after a profile or preference change",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "ead742a7c842eff618447a769c13b3fdf8595ac6",
+   "reviewed_head_sha": "ead742a7c842eff618447a769c13b3fdf8595ac6",
+   "size": "S",
+   "auto_approved_at": "2026-11-19T19:47:36Z",
+   "last_run_reviewed": "2026-11-19T19:43:58Z",
+   "last_activity_seen": "2026-11-19T19:47:36Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-19T19:47:36Z",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 2
+    },
+    "gpt": {
+     "status": "ok",
+     "model": "gpt-6.1-sol",
+     "head_sha": "ead742a7c842eff618447a769c13b3fdf8595ac6",
+     "findings": 0,
+     "confirmed": 0,
+     "rejected": 0
+    },
+    "sage": {
+     "status": "ok",
+     "model": "claude-opus-5.5",
+     "head_sha": "ead742a7c842eff618447a769c13b3fdf8595ac6",
+     "findings": 3,
+     "confirmed": 2,
+     "rejected": 1,
+     "note": "critical UnboundLocalError rejected (early return on None); N+1 get_user and PR type box confirmed as minors"
+    }
+   },
+   "schema": {},
+   "backlog_links": [],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "posted_review": {
+    "head": "ead742a7c842eff618447a769c13b3fdf8595ac6",
+    "url": "https://github.com/music-assistant/server/pull/7971#pullrequestreview-5981958619"
+   },
+   "approve_request": {
+    "by": "marcelveldt",
+    "head": "ead742a7c842eff618447a769c13b3fdf8595ac6"
+   },
+   "support_issues": [],
+   "behind": false,
+   "merge_conflict": false,
+   "badges": [
+    "S",
+    "approve requested",
+    "maintainer approved by bot"
+   ],
+   "review_incomplete": false,
+   "skipped_files": [],
+   "base": "dev"
   }
  }
 }
