@@ -5,11 +5,27 @@
   "findings": [
     {
       "severity": "problem",
+      "file": "scripts/lint_baselines/private_methods_not_last.txt",
+      "line": 17,
+      "explanation": "The PR raises the emby baseline for private-methods-not-last from 16 to 19 so the ordering check will pass. It doesn't fix the order: the new public `get_resume_position` sits below private helpers such as `_get_libraries_by_collection_type`, and `_search_audiobook` is placed between public methods. Move the public methods above the private ones instead of raising the baseline.",
+      "principle": "MUST order file/class contents public (and dunder) methods first, private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    },
+    {
+      "severity": "minor",
       "file": "music_assistant/providers/emby/__init__.py",
-      "line": 690,
-      "explanation": "The PR adds the new public `get_resume_position` below the private `_get_*_libraries` helpers, and the private `_search_audiobook` above the public `search`. It then raises the Emby count in `scripts/lint_baselines/private_methods_not_last.txt` from 16 to 19 so the ordering check still passes. The new private methods should go at the bottom of the class, and the baseline should stay at 16.",
-      "principle": "MUST order file/class contents with public (and dunder) methods first and private/helper methods at the bottom.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.pre-commit-config.yaml"
+      "line": 731,
+      "explanation": "Each part's duration is cut down to whole seconds before it goes into `MultiPartPath.duration` and the chapter start/end values. On a book with many files the error builds up, so later chapter offsets and seek/resume positions drift from the real audio. Keep fractional seconds, for example `ticks / 10_000_000`.",
+      "principle": "MUST keep StreamDetails fields that drive playback accurate.",
+      "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/emby/parsers.py",
+      "line": 328,
+      "explanation": "The `parse_audiobook` docstring explains how Emby models audiobooks internally instead of what the caller gets back. Its `:param:` list also leaves out `instance_id` and `provider`.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
     }
   ]
 }
