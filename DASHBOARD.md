@@ -2767,14 +2767,15 @@ Small one: `_recordings_in_order` now returns the release track per library trac
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/7848">server#7848</a> Apply provider filters before deduplicating search targets (S, first-time contributor, behind dev, open maintainer point, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 16:45 UTC, Nov 17 run (human reviews and status only; the review is from the 15:45 run); updated in the 16:45 UTC, Nov 19 run._
+_Entry written in the 16:45 UTC, Nov 17 run (human reviews and status only; the review is from the 15:45 run); updated in the 21:44 UTC, Nov 19 run._
 
-**Update (16:45 UTC, Nov 19 run):** MarvinSchenkel asked the author at 14:26 UTC how they hit this (web UI, MCP, script, Home Assistant): he can reproduce it through the API with two accounts of one service, but not in the web UI. Waiting for the author's answer. Head 2f4fc9b unchanged; verdict almost ready.
+**Update (21:44 UTC, Nov 19 run):** the author answered MarvinSchenkel's question at 21:13 UTC: they hit it through a Home Assistant voice integration that searches with the provider instance id of each household member's YouTube Music account, so the second account was dropped before the filter ran. The web UI sends the domain, which is why Marvin could not reproduce it there. Marvin has not replied yet, and OzGav has not accepted the rewritten description. Head 2f4fc9b unchanged; verdict almost ready.
 
 When `providers=` is given, music/search now filters the visible, available providers by the requested instance ids/domains first and only then keeps one account per streaming domain, so an explicitly requested second account is no longer dropped. Global search (`providers=None`) picks the same targets. The test edits only remove mocks of `get_unique_providers`, which search no longer calls. Code is fine; it waits on OzGav's request to rewrite the AI-generated description.
 
 **Human reviews:**
 - OzGav (Team), [comment](https://github.com/music-assistant/server/pull/7848#issuecomment-6952483666): rewrite the description in your own words and fill the template. **Author rewrote the description in their own words at ~16:20Z; waits on OzGav to accept.**
+- MarvinSchenkel (Team), [comment](https://github.com/music-assistant/server/pull/7848#issuecomment-7011954117): asked how the author ran into this. **Author answered at 21:13Z ([reply](https://github.com/music-assistant/server/pull/7848#issuecomment-7022379907)); waits on Marvin to accept.**
 - Copilot (addressed: the author answered "Done" and trimmed the description): trim the description to the template ([thread](https://github.com/music-assistant/server/pull/7848#discussion_r4601674664)).
 
 **Feedback on the PR:** https://github.com/music-assistant/server/pull/7848#pullrequestreview-5941768114 (no new requested changes)
