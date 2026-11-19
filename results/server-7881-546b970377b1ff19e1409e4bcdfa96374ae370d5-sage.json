@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "546b970377b1ff19e1409e4bcdfa96374ae370d5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 3407,
+      "explanation": "`_execute_provider_search` now re-raises every error that `is_rate_limit_error` accepts, including the `RetriesExhausted` that `_give_up` returns for a long Retry-After. `_search_provider` only catches `RateLimited`, and `RetriesExhausted` is not a subclass of it. A plain global search (`raise_rate_limited=False`) therefore gets the exception instead of `None`, and `search()` logs it at ERROR with a full traceback. It used to be a one-line warning. Catch with `is_rate_limit_error` here, or with `(RateLimited, RetriesExhausted)`, so a rate-limited provider contributes nothing, as the comment says.",
+      "principle": "Catch the specific, expected exception types, and don't let a change to a widely used helper spread unintended failures to its other callers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/throttle_retry.py",
+      "line": 448,
+      "explanation": "The shared `_give_up` helper sets an undeclared `backoff_time` attribute on `RetriesExhausted` and needs `# type: ignore`. `is_rate_limit_error` then has to spot a rate limit by comparing translation keys. That is a workaround in the shared throttling helper. A field on the error model (or chaining with `from err` and reading `__cause__`) would carry the wait cleanly.",
+      "principle": "Fix a problem at its root and in the place that owns it, not with a workaround in a widely shared helper.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/builtin/__init__.py",
+      "line": 1074,
+      "explanation": "The import tally re-implements the rate-limit report text that `PlaylistController._migration_rate_limit_issue` already builds. The two reports can drift apart. Share one formatter, for example on `ProviderRateLimit` itself.",
+      "principle": "Reuse the existing logic, or pull duplicated logic into a shared helper, instead of writing it a second time.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    }
+  ]
+}
