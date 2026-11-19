@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "546b970377b1ff19e1409e4bcdfa96374ae370d5",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 3407,
+      "explanation": "This handler only catches RateLimited, but the throttler surfaces a rate limit as RetriesExhausted, which _execute_provider_search re-raises. That escapes search_provider instead of becoming ResourceTemporarilyUnavailable, so a later artist query or a search after a confirmed mapping discards candidates already found, and a plain search logs it as a provider failure."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/builtin/__init__.py",
+      "line": 1097,
+      "explanation": "A rate-limited import with no accepted entry still falls through to \"No acceptable match\", so it is counted as unmatched and the task is failed again for the wrong reason. Later tracks skipped only because the provider is paused therefore look like genuine misses."
+    }
+  ]
+}
