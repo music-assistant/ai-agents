@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "2acb37cb2217863dba38d963191af903e27397c3",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1155,
+      "explanation": "Endpoint writes share the session lock, so an Apple TV that stops consuming audio blocks the HomePods' feed for up to five seconds, or 35 seconds before it is marked started. This can drain their buffers and interrupt playback; the silent endpoint needs an independent feed that cannot backpressure audible members."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 733,
+      "explanation": "When a HomePod advertises membership in a different set, this branch changes its owner without removing its existing stream from the previous set's session. The previous room can therefore keep sending audio to it while volume, metadata and stop commands resolve through the new room; detach the old session before applying a changed set ID."
+    }
+  ]
+}
