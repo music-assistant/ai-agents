@@ -73,5 +73,21 @@
    "release notes should flag removal of HomePod players/HA entities on upgrade"
   ],
   "time": "2026-11-19T08:54:33Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "4f810e4ae137f329650970c58d3364cc120e92f1",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7936#pullrequestreview-5972918070"
+  ],
+  "summary": "Review of head 4f810e4 (XL; one new commit since 2acb37c: the room's Apple TV now wakes like a plain Apple TV and a failed wake fails the play; fallback to HomePods removed, own test updated to match the intended change, README already says this). Merged cleanly onto dev (7 behind); dev's AirPlay change #7952 (receiver_closed) merges and fits. CI green apart from one pytest shard still running at review time. No schema constants changed. The power(True)/play inconsistency from the previous round is resolved by this commit. GPT and OHF-Sage ok for this head. Confirmed GPT critical (downgraded to PROBLEM): a HomePod of a stereo pair whose late join fails (add_client stop_client at stream_session.py:594/:764) leaves the room playing on one HomePod, against the README's all-or-nothing rule; posted with inline comment on player.py:1011-1013. Rejected: GPT critical 'HomePod moving to another set keeps old session' (needs Home-app reconfig mid-playback, rejected before); Sage problem 'broad except in _command_silent_member' (deliberate isolation boundary, rejected before). Sage minors (sleep/poll loop in _join_silent_member, private-method :param: docstrings) dashboard only. Spec check against backlog#486 not done: no API access to music-assistant/backlog from this session. PR is a draft; hardware confirmation left to the hourly run. Verdict: almost ready.",
+  "still_open": [
+   "Failed late join of one HomePod of a pair leaves the room half playing (stream_session.py:594, :764; player.py:1011-1013)",
+   "Spec check against backlog#486 not done",
+   "Unproven: pre-START Apple TV write can hold the session lock up to 35 s during a seek (stream_session.py:1149-1155)",
+   "Release notes should flag removal of HomePod players/HA entities on upgrade"
+  ],
+  "time": "2026-11-19T10:05:22Z"
  }
 ]
