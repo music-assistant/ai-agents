@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "31f6705a92e49dbed7e7bad85ec5796089745239",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lifx_entertainment/provider.py",
+      "line": 171,
+      "explanation": "`loaded_in_mass` catches every `Exception`, logs only the message and sets `available = False`. A broken setup therefore looks like a provider that loaded normally. The 'no lights configured' path does the same. Both should raise a typed error such as `SetupFailedError` from the async setup lifecycle.",
+      "principle": "MUST raise from MA's own typed exception hierarchy (`SetupFailedError`, …) chained with `raise ... from err`. MUST never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lifx_entertainment/bridge.py",
+      "line": 247,
+      "explanation": "Session start retries on any `Exception`. Bridge setup and teardown use bare `except Exception` or `suppress(Exception)`, at lines 435, 446 and 476. Line 446 also logs the failure without the error, so real bugs in `lifx_entertainment` or the Sendspin roles are hidden.",
+      "principle": "MUST catch specific, expected exception types, with no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lifx_entertainment/setup_flow.py",
+      "line": 85,
+      "explanation": "Setup flow errors are flattened to strings: `str(err)` for any exception here, and `err.translation_key or str(err)` at line 135. Raw exception text is shown to users without translation, and translation parameters on `SetupFlowError` are lost. Pass the error object itself, and catch specific exceptions instead of `Exception`.",
+      "principle": "`session.form()` accepts the error object itself, so errors should not be flattened to strings (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/5502#discussion_r4155801477"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/lifx_entertainment/bridge.py",
+      "line": 314,
+      "explanation": "The stop debounce is built by hand: an `asyncio.sleep` task that is cancelled and recreated on every stream start or end. The built-in scheduler's `task_id` debouncing does the same job.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers or sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/lifx_entertainment/provider.py",
+      "line": 210,
+      "explanation": "The rediscovery loop broadcasts to the LAN every 10 minutes forever, even when no music is playing. Failures are only logged at debug level. Refreshing addresses when a session starts, or when one fails, would avoid constant background polling.",
+      "principle": "MUST stay event-driven, and poll hardware adaptively only when actively playing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/lifx_entertainment/provider.py",
+      "line": 145,
+      "explanation": "This is a new provider with no previously stored config, yet it resets an invalid stored color mode at load time. That is speculative legacy handling inside the provider. If a mode is ever removed, a core migration should handle it.",
+      "principle": "MUST clear or convert legacy stored config keys in a core migration step, not in the provider. Prefer the simplest solution.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175696071"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/light_sync/analyzer.py",
+      "line": 1,
+      "explanation": "This adds a second copy of the 1,000-line Hue analyzer while `hue_entertainment/analyzer.py` stays unchanged. The project will carry two diverging copies until the follow-up PR lands.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing it per provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/light_sync/analyzer.py",
+      "line": 63,
+      "explanation": "The comment calls `_PALETTE_SATURATION_BOOST` a 'mild saturation boost', but its value of 1.0 makes it a no-op. Several private methods, such as `_consume_peaks` and `_per_channel_colors`, have long docstrings describing internals.",
+      "principle": "MUST write caller-facing docstrings, and comments must describe current behavior accurately.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/lifx_entertainment/test_provider.py",
+      "line": 243,
+      "explanation": "`assert len({z.brightness for z in strip.zones}) >= 1` always holds for a 16-zone strip, so it does not check that the music drove the zones.",
+      "principle": "MUST add or update tests under `tests/` for new functionality. A test should actually check that functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ]
+}
