@@ -40,7 +40,7 @@ marcelveldt, MarvinSchenkel
   - private methods above public ones; private-method docstrings longer than one line or with parameter lists.
 
 ## Posting to GitHub
-- Post only what your instructions (`TRIAGE.md` or `RESPONDER.md`) explicitly allow: review feedback (summary and requested changes), replies to people answering the bot, Copilot review requests, approvals, and queueing or merging. Nothing else, ever.
+- Post only what your instructions (`TRIAGE.md` or `RESPONDER.md`) explicitly allow: review feedback (summary and requested changes), replies to people answering the bot, Copilot review requests, approvals, queueing or merging, and backlog board changes as `TRIAGE.md`'s "Backlog board" allows (adding a new item only when a maintainer asked). Nothing else, ever.
 - Feedback speaks with one voice for the team: never say which model or reviewer found what.
 - Keep anything you write short and human: 3–4 sentences is usually enough.
 - Every comment or review body you post, or prepare for a maintainer to post, starts with:

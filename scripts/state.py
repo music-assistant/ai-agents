@@ -7,6 +7,7 @@
   state.py set KEY FILE             merge the JSON object in FILE into KEY's entry; a null value removes that field
   state.py remove KEY               drop KEY's entry
   state.py meta last_run_at [VALUE] read or write last_run_at
+  state.py board-pending            PRs that closed since the last prune and link a backlog issue, with their spec check
   state.py prune                    apply the "keep state.json to open PRs" rule, using gh to list open PRs
 
 KEY is "repo#N", e.g. server#7410. The file is state.json in the current directory, or $STATE_FILE.
@@ -127,6 +128,12 @@ def main(argv):
             save(state)
         else:
             print(state.get(args[0]))
+    elif cmd == "board-pending":
+        open_keys = open_prs()
+        pending = {k: {f: v.get(f) for f in ("backlog_links", "spec_result")}
+                   for k, v in sorted(state["prs"].items(), key=sort_key)
+                   if k not in open_keys and not v.get("closed") and v.get("backlog_links")}
+        print(json.dumps(pending, indent=1, ensure_ascii=False))
     elif cmd == "prune":
         removed, stubbed = prune(state, open_prs(), datetime.now(timezone.utc))
         save(state)

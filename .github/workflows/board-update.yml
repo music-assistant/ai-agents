@@ -1,0 +1,57 @@
+# Bot-MArley's changes to the backlog board, dispatched by the triage run. scripts/board_update.py checks the rules
+# again before writing: ticking requirements and linking a PR need a merged or linking PR; creating an item needs a
+# maintainer's `@Bot-MArley add to board` on that PR.
+
+name: Board update
+run-name: Board ${{ inputs.action }} ${{ inputs.pr }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "tick, link or create"
+        required: true
+        type: choice
+        options: [tick, link, create]
+      pr:
+        description: "The PR, as repo#N"
+        required: true
+        type: string
+      issue:
+        description: "The backlog issue number (tick and link)"
+        required: false
+        type: string
+      data:
+        description: "Base64 JSON: tick {items}, link {body}, create {title, body, labels}"
+        required: false
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: board-update-${{ inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    if: github.actor == 'Bot-MArley'
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          sparse-checkout: scripts
+
+      - name: Check and apply
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          ACTION: ${{ inputs.action }}
+          PR: ${{ inputs.pr }}
+          ISSUE: ${{ inputs.issue }}
+          DATA: ${{ inputs.data }}
+        run: python3 scripts/board_update.py

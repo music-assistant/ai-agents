@@ -159,6 +159,9 @@ def request_reasons(key, head, poller, entry, since):
         handled = (entry or {}).get(f"{kind}_request") or {}
         if after(record.get("time"), since) or (kind == "merge" and handled.get("head") != head):
             reasons.append(f"{kind} requested")
+    board = poller.get("board_requests", {}).get(key)
+    if board and after(board.get("time"), since):
+        reasons.append("board item requested")
     return reasons
 
 

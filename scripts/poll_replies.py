@@ -36,7 +36,7 @@ PENDING_TTL = timedelta(hours=1)
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
 COMMAND = re.compile(
-    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|stop|start|help|approve|merge)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
+    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|add[ \t]+to[ \t]+board|stop|start|help|approve|merge)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
     re.I | re.M)
 MENTION = re.compile(r"@bot-marley\b", re.I)
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
@@ -52,6 +52,7 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
 - `@Bot-MArley approve` approves the current commit of your own PR once its review is clean, also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only). It doesn't merge: use `merge` for that.
 - `@Bot-MArley merge` adds the PR to the merge queue once its current commit is approved, by the review or a maintainer (server PRs into dev: the codeowners of the one provider it changes, or a repo admin on their own PR). A change to a manifest's codeowners, tier or support URL needs a maintainer to merge it.
+- `@Bot-MArley add to board` has me write up a backlog issue for this PR, add it to the board and link it here (maintainers only).
 - `@Bot-MArley help` shows this list.
 
 The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve` and `merge`, which have their own rules above. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
@@ -296,6 +297,7 @@ def main():
     muted = set(state["muted"])
     approvals = state.setdefault("approve_requests", {})
     merges = state.setdefault("merge_requests", {})
+    boards = state.setdefault("board_requests", {})
     team = team_list(triage_repo, state_token)
     leads = leads_list(triage_repo, state_token)
     if not team:
@@ -369,6 +371,8 @@ def main():
             elif name == "merge":
                 # Codeowners get an answer either way; the author and maintainers get told why not
                 allowed = is_maintainer or is_author or is_codeowner(login, merge_target(repo, number, pr)[2], team)
+            elif name == "add_to_board":
+                allowed = is_maintainer
             else:
                 allowed = is_maintainer or (is_author and name in AUTHOR_COMMANDS)
             if not allowed:
@@ -389,6 +393,7 @@ def main():
                 state["pending"].pop(key, None)
                 approvals.pop(key, None)
                 merges.pop(key, None)
+                boards.pop(key, None)
                 answer(bot_token, repo, number, comment, kind, "Muted on this PR. `@Bot-MArley start` turns me back on.")
             elif name == "start":
                 muted.discard(key)
@@ -408,6 +413,11 @@ def main():
                        f"Noted for {head[:7]}: I'll approve it once my review of this commit is clean. "
                        "Dependency changes and new providers still need a maintainer's approval. To have it merged, "
                        "say `@Bot-MArley merge`. After a new push, ask again.")
+            elif name == "add_to_board":
+                boards[key] = {"by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
+                answer(bot_token, repo, number, comment, kind,
+                       "Noted: in the next triage run I'll write up a backlog issue for this PR, add it to the board "
+                       "and link it here.")
             elif name == "merge":
                 files, provider, base_manifest = merge_target(repo, number, pr)
                 if repo != "server":
@@ -516,6 +526,7 @@ def main():
     state["author_reviews"] = [r for r in state["author_reviews"] if parse_time(r["time"]) > NOW - timedelta(days=30)]
     state["approve_requests"] = {k: r for k, r in approvals.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     state["merge_requests"] = {k: r for k, r in merges.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
+    state["board_requests"] = {k: r for k, r in boards.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     store.save()
     if DRY:
         log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")
