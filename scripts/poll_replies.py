@@ -41,7 +41,7 @@ COMMAND = re.compile(
 MENTION = re.compile(r"@bot-marley\b", re.I)
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
 AUTHOR_COMMANDS = {"review", "recheck", "help"}
-PRIORITY = {"review_again": 4, "review": 3, "recheck": 2, "reply": 1}
+PRIORITY = {"review_again": 5, "review": 4, "approve": 3, "recheck": 2, "reply": 1}
 
 NOTE = "> [!NOTE]\n> This comment was posted by Bot-MArley on behalf of the Music Assistant maintainers."
 HELP = """Commands (on a line of their own):
@@ -50,7 +50,7 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley review again` forces a fresh review of the current commit (maintainers only).
 - `@Bot-MArley recheck` checks the earlier requested changes against the latest commit.
 - `@Bot-MArley stop` / `@Bot-MArley start` mutes or unmutes the bot on this PR (maintainers only).
-- `@Bot-MArley approve` approves the current commit of your own PR once its review is clean, also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only). It doesn't merge: use `merge` for that.
+- `@Bot-MArley approve` approves the current commit of your own PR within a few minutes if its review is clean (I review it first if I haven't), also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only). It doesn't merge: use `merge` for that.
 - `@Bot-MArley merge` adds the PR to the merge queue once its current commit is approved, by the review or a maintainer (server PRs into dev: the codeowners of the one provider it changes, or a repo admin on their own PR). A change to a manifest's codeowners, tier or support URL needs a maintainer to merge it.
 - `@Bot-MArley add to board` has me write up a backlog issue for this PR, add it to the board and link it here (maintainers only).
 - `@Bot-MArley help` shows this list.
@@ -407,12 +407,14 @@ def main():
                 answer(bot_token, repo, number, comment, kind,
                        "`approve` only works on your own server PRs into dev. On someone else's PR, approve it yourself.")
             elif name == "approve":
-                # Bound to the head seen now; the hourly run approves only that commit
+                # Bound to the head seen now; only that commit is approved, by the responder or else the hourly run
                 approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                 answer(bot_token, repo, number, comment, kind,
-                       f"Noted for {head[:7]}: I'll approve it once my review of this commit is clean. "
-                       "Dependency changes and new providers still need a maintainer's approval. To have it merged, "
-                       "say `@Bot-MArley merge`. After a new push, ask again.")
+                       f"Noted for {head[:7]}: I'll approve it in a few minutes if my review of this commit is clean, "
+                       "and review it first if I haven't. Dependency changes and new providers still need a maintainer's "
+                       "approval. To have it merged, say `@Bot-MArley merge`. After a new push, ask again.")
+                queue(repo, number, "approve", comment, login, kind,
+                      thread_root or (comment["id"] if kind == "review" else None), head)
             elif name == "add_to_board":
                 boards[key] = {"by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                 answer(bot_token, repo, number, comment, kind,
