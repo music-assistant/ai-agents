@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "36b29b807dccb9b1de8e463720ceab831642a875",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/settings/MetadataSettings.vue",
+      "line": 6,
+      "explanation": "The metadata settings form used to sit behind its own route, which required CONFIG_CORE_WRITE. It now renders without any gate on a page that only requires CONFIG_PROVIDERS_WRITE. A role with provider-write but no core-write gets a form whose saves the server will reject, and a role with only CONFIG_CORE_WRITE can no longer reach these settings. The audio analysis page in this same PR gates its parts with hasScope, and the PR description says the settings show to the same users as before, but this page does neither.",
+      "principle": "MUST guard UI actions against disconnected/empty/missing state (here, a scope the user lacks) rather than offering actions that will fail",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+    },
+    {
+      "severity": "problem",
+      "file": "src/plugins/router.ts",
+      "line": 641,
+      "explanation": "The analysis status route used to require SYSTEM_MANAGE. The combined page now requires CONFIG_PROVIDERS_WRITE, so a custom role with SYSTEM_MANAGE but without provider-write loses access to the progress, failed tracks and analysis settings. This contradicts the PR's claim that these show to the same users as before.",
+      "principle": "MUST guard UI actions against disconnected/empty/missing state and not break existing behaviour for users who relied on it",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/BackgroundTasks.vue",
+      "line": 14,
+      "explanation": "Moving the list/cards toggle on Background tasks out of the top bar has nothing to do with combining the Metadata and Audio analysis pages. That change and its Settings.vue and test edits belong in their own PR.",
+      "principle": "MUST keep PRs small and single-purpose — one functional change per PR",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    }
+  ]
+}
