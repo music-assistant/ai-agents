@@ -32,5 +32,22 @@
    "Minor tests: no test for a pair forming while its first HomePod already plays alone (_rejoin_set_session path); the three-line _pair_* init is copied into 7 test setups."
   ],
   "time": "2026-11-19T08:01:30Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "20cdce38094c0377c00c1395897d691302c51a72",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7937#pullrequestreview-5971627338",
+   "https://github.com/music-assistant/server/pull/7937#discussion_r4626128040"
+  ],
+  "summary": "Reviewed head 20cdce3 (XL, 1027+/73-, split in two review parts; merges cleanly onto airplay-room-sendspin, not behind; no schema changes; draft). The new commits are fine: the idle-pair volume now goes through carries_home_theater (control_player.py 219/338/350/1133), and the mid-play carrier stop cleans up the speaker with no double stop. Blast radius of endpoints=[self,*speakers] and of parse_set_membership position=None checked across all callers. GPT (ok): critical provider.py:589 (pair withheld while another sender plays at restart/upgrade) confirmed but kept minor as before (temporary, heals on its own); critical player.py:1273 confirmed as PROBLEM and posted: has_stored_room exclusion in report_speakers also applies to Apple TV sets, so a pair with a stored room later given to an Apple TV leaves its old room as an unavailable duplicate (fix: limit to SetKind.STEREO_PAIR); minor helpers.py:519 docstring confirmed minor. OHF-Sage (ok): 2 minor (complexity of the pair maps; long _note_pair_record docstring), confirmed minor. Other minors (dashboard only): _membership_of docstring at provider.py:811 says the last told role but uses the carrier; a pair with one HomePod offline at restart stays undecided (documented trade-off); control_player.py:867 _wake_before_play still checks carries_set (should be carries_home_theater); pair carrier keeps a hidden stored CONF_ENABLE_HIRES (player.py:278-283/622). CI: only auto-approve (skipped) ran on this stacked base. Verdict: almost ready; draft, hardware test on a real pair pending (stated in body).",
+  "still_open": [
+   "[PROBLEM] player.py:1266 has_stored_room exclusion should be limited to stereo pairs",
+   "Spec check against backlog#491 not done: backlog issues are not readable through the API from this session",
+   "Hardware test on a real HomePod pair pending (author keeps it in draft until then)",
+   "Questions for the author: does a standalone HomePod ever advertise tsid (would be withheld on restart)?"
+  ],
+  "time": "2026-11-19T08:28:38Z"
  }
 ]
