@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6a6ec975b3f98e15fb7f2d1e191ce23a2289c8e9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/providers/opensubsonic/__snapshots__/test_parsers.ambr",
+      "line": 2500,
+      "explanation": "The PR updates the snapshots for four unrelated track fixtures (missing-items, navi-various, no-version, spec-child) so their album changes from 'unknown' to 'live'. These fixtures don't appear to describe live releases, so the snapshots seem to have been regenerated to accept a misclassification from the name-based `infer_album_type` override rather than to confirm correct behaviour.",
+      "principle": "Changed tests are a warning sign: an existing test edited to pass against new behaviour may hide a regression; keep pytest green with correct expectations.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 425,
+      "explanation": "`infer_album_type(name, version)` runs last and always overwrites the album type, so a type the server reports explicitly in `release_types` or `isCompilation` is replaced by a guess from the title. Only use title inference as a fallback when the provider gives no type.",
+      "principle": "Fix at the root and keep the solution simple: prefer authoritative provider data over heuristics that can override it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 286,
+      "explanation": "The new release_types mapping, its priority order, and the compilation/Various Artists fallback are only covered by snapshot churn on existing fixtures. No fixture exercises EP, single, compilation, soundtrack or an `isCompilation` album.",
+      "principle": "MUST add or update tests under tests/ for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 382,
+      "explanation": "Compilations are detected by comparing against a hardcoded \"Various Artists\" string. Use the project's shared Various Artists constant, or rely on the provider's `isCompilation` flag, instead of a literal string.",
+      "principle": "Prefer reusing existing shared helpers/constants over reimplementing them per provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 289,
+      "explanation": "The comment \"Convert release_types to lowercase, for comparisons\" only restates the obvious line below it.",
+      "principle": "Comment only complex blocks; don't comment obvious code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 286,
+      "explanation": "The private helper `_map_release_type` is placed above the public `parse_album`. Private helpers belong at the bottom of the module.",
+      "principle": "Order contents public methods first, private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    }
+  ]
+}
