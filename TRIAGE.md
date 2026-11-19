@@ -39,6 +39,8 @@ Check that the files are on `main` before you finish. Do this on every run, incl
 - `state.json`: `last_run_at`, and per PR: repo, number, reviewed head SHA, last activity time seen, size, verdict, status, `attention_since`, backport flag, `auto_approved_at`, `approval_blocked`, findings per model, linked support issues, schema numbers (server).
 - `DASHBOARD.md`: the team-facing report (see Output).
 
+Keep `state.json` to open PRs. At the end of every run, remove the entry of each PR that is merged or closed. One that was auto-approved in the last 7 days keeps only `repo`, `number`, `title`, `size` and `auto_approved_at`, with `"closed": true`, for the auto approved column; remove it after those 7 days. This is updating the file, not deleting or resetting it.
+
 Note the current time as this run's start before you fetch anything, and save that as `last_run_at` at the end, not the time you finish. Then anything updated while the run is going gets picked up next time.
 
 Read `state.json` first. If it doesn't exist, this is the first run: treat every open PR as changed. Never delete or reset `state.json` or `DASHBOARD.md`; only update them.
