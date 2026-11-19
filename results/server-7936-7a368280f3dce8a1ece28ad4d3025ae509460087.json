@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "7a368280f3dce8a1ece28ad4d3025ae509460087",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1157,
+      "explanation": "A blocked Apple TV write still holds the shared feed lock and gather for five seconds, preventing subsequent audio from reaching healthy HomePods and potentially underrunning their buffers. Decouple the silent member's feed so its backpressure cannot interrupt audible playback."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/control_player.py",
+      "line": 861,
+      "explanation": "A failed Apple TV wake raises before the HomePods' playback or resume is attempted, contradicting the requirement that a failing Apple TV never prevents its speakers from playing. Make the room's wake attempt best-effort while preserving explicit power-command errors."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 732,
+      "explanation": "When a HomePod advertises membership in a different Apple TV's set, this overwrites its owner without removing its existing stream from the old session or joining the new one. The new room consequently discovers the old room's session through that speaker, so stopping the new room can stop the old room; detach the previous membership before reconciling the new set."
+    }
+  ]
+}
