@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3c329a5e43aed2ed32b57bd169400ab19bcfaab9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 831,
+      "explanation": "The `_work_queue` catch is now limited to four error types. Any other error from an engine or the library, such as a RuntimeError or an AI SDK error, will escape and end the background worker, so later playlists stop being processed. This goes against the comment's own promise that \"one playlist failing must not stop the others\". The same applies to the narrowed catches in `_make_cover` and `_make_description`, which can no longer absorb a misbehaving engine.",
+      "principle": "A background loop is a valid place for a broad, logged catch, so that one bad iteration does not quietly stop the loop. The base cannot know every error each engine might raise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5537#discussion_r4368654064"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/playlist_metadata/test_ai.py",
+      "line": 433,
+      "explanation": "Existing tests that simulated engine failures with RuntimeError were changed to raise InvalidDataError so they pass against the narrower catches. This hides a regression: an engine that raises a non-MusicAssistantError now crashes the worker instead of keeping the previous cover or backing off.",
+      "principle": "Catch specific, expected exception types, but never let a narrowing change working failure behaviour without a test that shows the new behaviour is intended.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/playlist_metadata/ai.py",
+      "line": 32,
+      "explanation": "The playlist metadata plugin now imports and catches `hass_client` exceptions, which come from another provider's library. It handles a leak from the Home Assistant engine instead of having that provider translate its errors into MA errors, as this PR already does for OpenSubsonic's SonicError.",
+      "principle": "Treat providers as isolated units, never reaching into another provider's internals, and fix a problem at its root cause in the owning location.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/sonic_provider.py",
+      "line": 365,
+      "explanation": "SonicError is converted to the generic base `MusicAssistantError`. A specific typed error such as ProviderUnavailableError or MediaNotFoundError would let callers tell the failure modes apart.",
+      "principle": "Raise from MA's own typed exception hierarchy, chaining with `raise ... from err`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    }
+  ]
+}
