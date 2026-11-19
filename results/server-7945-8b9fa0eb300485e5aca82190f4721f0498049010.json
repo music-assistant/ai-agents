@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "8b9fa0eb300485e5aca82190f4721f0498049010",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 1934,
+      "explanation": "Failures during `_load_item(..., is_start=True)` bypass this reporting because it calls `get_audio_buffer` directly, so `_play_index` can still skip more than three tracks during an outage without incrementing the counter. Cover source failures during initial loading as well as failures inside the stream generator."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2113,
+      "explanation": "Deduplicating solely by queue item ID prevents the limit from ever being reached in flow mode with repeat-one: buffer-preparation failures leave the item available, and every subsequent failed playback adds the same ID. Deduplicate notifications within a playback attempt while counting separate failed repetitions."
+    }
+  ]
+}
