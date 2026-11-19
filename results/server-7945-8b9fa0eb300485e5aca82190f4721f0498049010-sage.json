@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8b9fa0eb300485e5aca82190f4721f0498049010",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2117,
+      "explanation": "The only place that clears `failed_source_items` is `mark_item_served`. Stopping, starting a new play, or replacing the queue leaves it untouched, so after an automatic stop the set still holds 3 items. The next time the user presses play, a single failure stops playback straight away, and failures recorded before a manual stop also count toward a much later play.",
+      "principle": "A change that breaks intended behaviour is a bug that must be fixed. Here the count should start over when a stop ends the run of failures, or when the user starts playback again.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+  ]
+}
