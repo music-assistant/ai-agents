@@ -177,9 +177,14 @@ def role_of(login, author, team, leads):
     return "author" if login == (author or "").lower() else "other"
 
 
+def permission_on(login, repo, token):
+    """login's permission on a repo (admin, maintain, write, triage, read), or None."""
+    permission = api("GET", f"repos/{ORG}/{repo}/collaborators/{login}/permission", token)
+    return (permission or {}).get("permission")
+
+
 def is_server_admin(login, token):
-    permission = api("GET", f"repos/{ORG}/server/collaborators/{login}/permission", token)
-    return bool(permission) and permission.get("permission") == "admin"
+    return permission_on(login, "server", token) == "admin"
 
 
 # --- merge on request (queue-merge.yml uses these too) -------------------------------------------
@@ -429,15 +434,27 @@ def main():
                     head_manifest = manifest_at(provider, head, bot_token) if provider else None
                     reasons = merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin)
                 if reasons:
-                    answer(bot_token, repo, number, comment, kind,
-                           f"I can't queue this one: {'; '.join(reasons)}. A maintainer can merge it.")
+                    # A maintainer asking shouldn't be told to find a maintainer
+                    if not is_maintainer:
+                        who = "A maintainer can merge it."
+                    elif permission_on(login, repo, bot_token) in ("admin", "maintain", "write"):
+                        who = "You can merge it yourself."
+                    else:
+                        who = "Another maintainer can merge it."
+                    answer(bot_token, repo, number, comment, kind, f"I can't queue this one: {'; '.join(reasons)}. {who}")
                 else:
                     # Bound to the head seen now; the hourly run queues only that commit, once it's approved
                     merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
                                    "provider": provider, "time": NOW.isoformat()}
+                    if admin:
+                        by = "by my review, or comment `@Bot-MArley approve` if it doesn't qualify on its own"
+                    elif is_maintainer:
+                        by = "by my review or another maintainer"
+                    else:
+                        by = "by my review or a maintainer"
                     answer(bot_token, repo, number, comment, kind,
-                           f"Noted for {head[:7]}: I'll add it to the merge queue once this commit is approved, by my "
-                           "review or a maintainer, and its checks are green. After a new push, ask again.")
+                           f"Noted for {head[:7]}: I'll add it to the merge queue once this commit is approved, {by}, "
+                           "and its checks are green. After a new push, ask again.")
             elif name == "review" and not is_maintainer and any(
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
                 answer(bot_token, repo, number, comment, kind,
