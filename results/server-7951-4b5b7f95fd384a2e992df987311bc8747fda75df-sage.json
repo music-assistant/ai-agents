@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4b5b7f95fd384a2e992df987311bc8747fda75df",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 414,
+      "explanation": "The check `sonic_album.artist == \"Various Artists\"` hardcodes a literal string. It should use the project's shared Various Artists constant from `music_assistant.constants`, as other providers do, so the name stays defined in one place.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing per-provider; check helpers/ (and shared constants) before writing new ones.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 420,
+      "explanation": "`infer_album_type(name, version)` runs on every album and replaces the type the server reported, so a title guess can turn an explicit EP or Compilation into Live or Soundtrack. Running the guess only when no type was found (`album_type is None`) would be simpler, and the server's own data would take priority.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 289,
+      "explanation": "The comment `# Convert release_types to lowercase, for comparisons` repeats what the next line already shows. It can be removed.",
+      "principle": "Only use comments to explain complex, multi-line blocks of code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 286,
+      "explanation": "The new private helper `_map_release_type` sits above the public `parse_album`. Private helpers belong at the bottom of the module.",
+      "principle": "Order file/class contents with public methods first and private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    }
+  ]
+}
