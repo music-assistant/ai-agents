@@ -6,18 +6,18 @@
     {
       "severity": "minor",
       "file": "music_assistant/controllers/metadata/enrichment.py",
-      "line": 1029,
-      "explanation": "The comment says the identify step has already looked up the stored release. If that is true, the forced lookup should have written a fresh answer to the cache, so bypassing the cache again here would only send MusicBrainz a duplicate request. Either remove the second bypass or give a concrete reason in the code why the cached answer can't be used.",
-      "principle": "Send external-API lookups through MA's cache and avoid extra provider requests that don't change the result.",
+      "line": 1106,
+      "explanation": "Every `_identify_artist` retry receives the same `ref_albums`. In a forced refresh each retry bypasses the cache, so the same album and release lookups go back to the rate-limited MusicBrainz API up to four times, where they used to be answered from the cache. Bypass the cache only for the first lookup of each key, or reuse the results already fetched in this refresh.",
+      "principle": "Route external-API lookups through MA's cache so repeated requests don't hammer the provider; don't repeat the same per-item API call.",
       "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
     },
     {
       "severity": "minor",
-      "file": "music_assistant/controllers/metadata/enrichment.py",
-      "line": 881,
-      "explanation": "The comment \"a forced refresh asks MusicBrainz again, rather than reading a cached result\" appears three times, each time above `handle_refresh(force_refresh)`. That code already says the same thing, so the comments add nothing and can be removed.",
-      "principle": "Use comments only to explain complex code and avoid comments that restate obvious code.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "file": "tests/controllers/metadata/test_enrichment.py",
+      "line": 2433,
+      "explanation": "`_bypass_recorded` calls the unbound `CacheController.handle_refresh` with `None` as `self` and rewrites the stubs' `side_effect` through closures. `test_artist_mbid_bypasses_the_cache_for_every_lookup_but_nothing_else` then asserts a fixed 9-element list whose order depends on call order. Asserting the bypass state per stub, for example with `handle_refresh` mocked and checked through `assert_any_call`, would be simpler and less brittle.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     }
   ]
 }
