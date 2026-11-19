@@ -1,6 +1,19 @@
 {
   "status": "ok",
-  "model": "gpt-6.1-sol",
+  "model": "grok-4.7",
   "head_sha": "3f0b1b99df01836eae2084962c5c7c5eb6acecff",
-  "findings": []
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 1912,
+      "explanation": "Leaving the silent Apple TV out calls set_state_from_stream(IDLE) with no stream, so the renders_audio guard is skipped and the set protocol is forced IDLE while HomePods still play. Later speaker updates pass state=None, so IDLE sticks and remote pause and announcements that require PLAYING stop working."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/announce.py",
+      "line": 318,
+      "explanation": "The new bridged-set member list is never used: while the room plays in a Sendspin group the active output is Sendspin, which has no PLAY_ANNOUNCEMENT, so the controller does not call AirPlay.play_announcement and falls back to stopping playback."
+    }
+  ]
 }
