@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "338172eb3df7cda8c669e27783166c51818fd9e0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lifx_entertainment/bridge.py",
+      "line": 178,
+      "explanation": "Each session start attempt catches a bare `Exception`. Teardown in `_stop_session`, `setup_bridges` and `stop_all` uses `suppress(Exception)`, and the failed `bridge.start()` warning drops the error. Real bugs in the library or the bridge are hidden instead of surfacing.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lifx_entertainment/setup_flow.py",
+      "line": 85,
+      "explanation": "Discovery catches a bare `Exception` and puts `str(err)` into the form's `base` error, so raw untranslated exception text reaches the user. Catch the expected network errors and map them to a `strings.json` error key, as `no_lights_found` already is.",
+      "principle": "MUST catch specific, expected exception types; user-facing error messages go through strings.json / translation_key.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/lifx_entertainment/provider.py",
+      "line": 219,
+      "explanation": "The rediscovery loop catches every `Exception` and logs it only at debug level. A persistent failure, such as a programming error, stays invisible while the loop keeps running.",
+      "principle": "MUST never silently swallow errors — let them propagate or surface them; catch specific exceptions only.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/lifx_entertainment/provider.py",
+      "line": 213,
+      "explanation": "A hand-rolled `while True: sleep(600)` loop broadcasts discovery for the provider's whole lifetime, even when nothing is playing. Refreshing addresses when a session is about to start, or when a start fails, would avoid constant background polling. Otherwise, use the built-in scheduler.",
+      "principle": "MUST stay event-driven and poll hardware only when actively playing; prefer the built-in scheduler (`mass.call_later`) over hand-rolled sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/lifx_entertainment/provider.py",
+      "line": 145,
+      "explanation": "Resetting a stored color mode that 'no longer exists' guards against legacy data that a brand-new provider cannot have yet. This is speculative code with no current purpose.",
+      "principle": "Prefer the simplest solution that works; avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/light_sync/analyzer.py",
+      "line": 63,
+      "explanation": "The comment says 'Mild saturation boost', but `_PALETTE_SATURATION_BOOST = 1.0` makes `_boost_saturation` a no-op. The comment does not match what the code does, and the no-op step is dead code.",
+      "principle": "MUST comment only to describe current behavior; docstrings and comments must be accurate to the code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/light_sync/analyzer.py",
+      "line": 535,
+      "explanation": "The `_per_channel_colors` docstring describes 'downbeat-reset beat_in_bar values (e.g. 3 → 0)'. `push_beats` states the counter never resets on a downbeat, so this docstring is stale. Separately, the `prior_bib` value that `_current_segment` returns is never used.",
+      "principle": "MUST write caller-facing docstrings that describe current behavior, not internals or history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections beyond the PR template ('What it does?', a long 'Why a new library' comparison) and runs to essay length. Keep it to a few sentences in the template's own section.",
+      "principle": "MUST keep the PR description short, specific, in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
