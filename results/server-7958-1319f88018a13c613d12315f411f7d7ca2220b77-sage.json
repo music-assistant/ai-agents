@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1319f88018a13c613d12315f411f7d7ca2220b77",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "tests/controllers/config/test_setup_flows.py",
+      "line": 591,
+      "explanation": "The new test was inserted between the existing `@pytest.mark.usefixtures(\"flow_events\")` decorator and `test_finish_failure_rolls_back_provider_config`. That moves the decorator onto the new test, so the existing rollback test now runs without the `flow_events` fixture. This silently changes an existing test instead of only adding one; give the new test its own decorator and keep the original one on the rollback test.",
+      "principle": "Add or update tests under `tests/` for new functionality and keep `pytest` green; edits to existing tests must not quietly change what they cover.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/openai_compatible/__init__.py",
+      "line": 46,
+      "explanation": "`model_config_entries` and `parse_models` are now shared between the provider and its setup flow, but they were added to the package `__init__.py`, which `setup_flow.py` now imports from. The provider already has a `helpers.py` module, and that is the natural place for shared logic like this.",
+      "principle": "Prefer splitting a provider into `__init__.py`, `constants.py`, `helpers.py` and `provider.py`, with shared helper logic in the helpers module.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3429#issuecomment-4095335341"
+    }
+  ]
+}
