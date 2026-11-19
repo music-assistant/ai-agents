@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "65fe09a2c52155450041b4c991ce6deda0d9b3da",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/group_commands.py",
+      "line": 248,
+      "explanation": "`players/create_multi_channel_player` checks only the CONFIG_PLAYERS_WRITE scope. It never checks whether the current user may access each player it combines, yet those players can be removed together with their settings and queue. `multi_channel_candidates` and the grouping commands (`check_grouping_access`) do apply `has_player_access`, so a restricted user could combine and remove players they cannot use.",
+      "principle": "Commands that act on players apply the same per-player access check (`has_player_access` / `check_player_access`) that the queue and grouping commands use; a restricted user only acts on players they may control.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6607#discussion_r4145492587"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/multi_channel.py",
+      "line": 397,
+      "explanation": "`SPEAKER_JOIN_GRACE` (2 s) and `SPEAKER_GROUP_SETTLE` (0.5 s) are fixed guesses at how long a speaker takes to report its state or settle into a group. Waiting for the speaker's own state or group event would avoid races on slow or fast clients.",
+      "principle": "Stay event-driven, and prefer the controller's wait helpers over arbitrary sleep or delay guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2758#discussion_r2594785911"
+    }
+  ]
+}
