@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3f77ae11e6449b42be5b5f24bf52df2d816f5b8a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/onboarding/steps/AccountStep.vue",
+      "line": 271,
+      "explanation": "`beforeLeave({ back: true })` returns true whenever `busy` is false. That includes `sign_in_failed`, `handed_back` and `account_exists`, where the account already exists but nobody is signed in. The wizard therefore lets the user go Back to the welcome and then re-enter the account step after the account was made, although the PR says Back is only open until the account exists. Block Back unless the phase is `idle`, for example with `!locked.value`.",
+      "principle": "Guard UI actions against missing or inconsistent state so the UI cannot reach a broken path.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/onboarding.ts",
+      "line": 56,
+      "explanation": "Some comments only restate the code, such as `// the id of the form element` on `id`. The PR also rewords existing comments without changing their meaning, for example the `ownsForwardAction` and `showForwardAction` comments in OnboardingWizard.vue.",
+      "principle": "Comments should explain reasons or non-obvious decisions; verbose comments that restate the code are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    }
+  ]
+}
