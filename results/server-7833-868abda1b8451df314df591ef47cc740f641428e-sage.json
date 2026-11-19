@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "868abda1b8451df314df591ef47cc740f641428e",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 1029,
+      "explanation": "The comment says the identify step has already looked up the stored release. If that is true, the forced lookup should have written a fresh answer to the cache, so bypassing the cache again here would only send MusicBrainz a duplicate request. Either remove the second bypass or give a concrete reason in the code why the cached answer can't be used.",
+      "principle": "Send external-API lookups through MA's cache and avoid extra provider requests that don't change the result.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/metadata/enrichment.py",
+      "line": 881,
+      "explanation": "The comment \"a forced refresh asks MusicBrainz again, rather than reading a cached result\" appears three times, each time above `handle_refresh(force_refresh)`. That code already says the same thing, so the comments add nothing and can be removed.",
+      "principle": "Use comments only to explain complex code and avoid comments that restate obvious code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
