@@ -66,10 +66,11 @@ def sort_key(item):
 
 
 def open_prs():
+    """Open PR keys, through the REST API (the routine's GitHub access refuses GraphQL, which `gh pr list` uses)."""
     keys = set()
     for repo in REPOS:
-        out = subprocess.run(["gh", "pr", "list", "-R", f"music-assistant/{repo}", "--state", "open", "--limit", "1000",
-                              "--json", "number", "--jq", ".[].number"], capture_output=True, text=True, check=True)
+        out = subprocess.run(["gh", "api", "--paginate", f"repos/music-assistant/{repo}/pulls?state=open&per_page=100",
+                              "--jq", ".[].number"], capture_output=True, text=True, check=True)
         keys.update(f"{repo}#{n}" for n in out.stdout.split())
     return keys
 
