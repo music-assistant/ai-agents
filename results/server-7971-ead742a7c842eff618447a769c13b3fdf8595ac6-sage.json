@@ -6,10 +6,26 @@
     {
       "severity": "critical",
       "file": "music_assistant/controllers/webserver/auth.py",
-      "line": 1597,
-      "explanation": "`refreshed_user` is now assigned only inside the block that writes `player_filter`, but `return refreshed_user` remains outside that block. When that block is skipped (no player filter in the call), `update_user_filters` raises UnboundLocalError instead of returning the user. Before this change, the refresh ran on every path. Keep the refresh and its None check at function level and call `update_active_user` there.",
-      "principle": "Fix a problem at its root cause and correct owning location, without breaking existing paths of a shared method; changes must preserve working behaviour (bugs and broken functionality are critical).",
+      "line": 1598,
+      "explanation": "The refresh of `refreshed_user` moved into the indented block above `return refreshed_user`. If that block is conditional, for example only running when a player filter was passed, then a call that skips it raises UnboundLocalError instead of returning the user. Keep the refresh outside the block and call `update_active_user` there.",
+      "principle": "MUST fix a problem at its root cause and correct owning location without a change that has a wide blast radius. Keep the change minimal and don't break an existing path.",
       "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/webserver/auth.py",
+      "line": 2539,
+      "explanation": "`_rewrite_user_filters` now runs `get_user` once for each rewritten row inside the loop, even for users with no live session. The previous code only applied the already-computed `remaining` list in memory.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says this fixes stale profile and preferences and a wiped setup-wizard answer, which is a bug, but the PR ticks 'Maintenance / chore'. CI derives the release label from this box, so the fix will be listed in the wrong section of the release notes.",
+      "principle": "MUST use the PR template as-is and describe the change accurately: tick the type box that matches what the change does.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
     }
   ]
 }
