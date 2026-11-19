@@ -1,0 +1,79 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1ef78c5389b2c3cbc9132408b17db9ae37255a7e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/views/SendspinSyncView.vue",
+      "line": null,
+      "explanation": "This PR adds a whole new page plus a button in EditProvider, but it has no screenshots or video. The description says they are still to be added.",
+      "principle": "Any PR that changes UI must include screenshots (or a short video) of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useCalibrationSession.ts",
+      "line": 191,
+      "explanation": "`stop()` swallows every failure of `sendspin_sync/stop_session` with `.catch(() => undefined)` and has already cleared `state`/`owned`. If the server is unreachable, the speakers stay muted until the server's inactivity timeout, and the user is never told.",
+      "principle": "Never silently swallow errors; surface API-call failures to the user via toast.error.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/SendspinSyncView.vue",
+      "line": 268,
+      "explanation": "`startOver` always shows the success toast \"Your speakers have been given back\", even when the stop command failed. That is false feedback on a user-triggered API call.",
+      "principle": "Show toast.success on success and toast.error on failure for every user-triggered API call; never swallow errors.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/SendspinSyncView.vue",
+      "line": 258,
+      "explanation": "When apply, start or ending an adopted run fails, the handler just returns. The failure is only logged with `console.error` (useCalibrationSession.ts:227) and shown in an alert at the top of the page, far from the Apply button that was pressed. There is no `toast.error`.",
+      "principle": "Surface API-call failures via the shared vue-sonner toast (toast.error); never use console.error in place of a toast.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/sendspin-sync/useCalibrationRun.ts",
+      "line": 46,
+      "explanation": "Across the new files, doc comments and template comments run to many paragraphs and often restate what the code does. This one explains `CHIRPS_PER_VISIT = 7` in ten lines. Trim them to short notes on rationale.",
+      "principle": "Comments explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/sendspin-sync/chirpCaptureProcessor.js",
+      "line": 48,
+      "explanation": "The comment describes the file's history (\"the same blindness this file had before and no worse\") rather than how the code behaves now.",
+      "principle": "Comments describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/router.ts",
+      "line": 258,
+      "explanation": "The wait-for-connection Promise/watch/timeout block is a verbatim copy of the one in the ai-radio guard, so it now exists twice. Extract it into a shared helper.",
+      "principle": "Prefer extracting duplicated logic into a helper over reimplementing the same thing per feature.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/sendspin-sync/SendspinSyncResults.vue",
+      "line": null,
+      "explanation": "At 403 lines, the component is past the 300 to 400 line limit. The scatter/technical-details panel or the per-row phrase logic could be split into a sub-component or composable.",
+      "principle": "Keep components under 300 to 400 lines; split them into focused sub-components when they grow.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/views/SendspinSyncView.test.ts",
+      "line": 133,
+      "explanation": "`browserWith` overrides `window.isSecureContext` and `navigator.mediaDevices` with `Object.defineProperty`, and `afterEach` never restores them. Likewise, `vi.unstubAllGlobals()` in useCalibrationRun.test.ts runs only at the end of a single test body, so it is skipped if that test fails.",
+      "principle": "Restore any stubbed/overridden global (property descriptors, navigator) after each test to avoid cross-test pollution.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    }
+  ]
+}
