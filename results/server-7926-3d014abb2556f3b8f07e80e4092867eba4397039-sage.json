@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "3d014abb2556f3b8f07e80e4092867eba4397039",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 688,
+      "explanation": "`get_ffmpeg_args` now uses the new `seeks_by_byte_offset` helper to decide on `+fastseek`. That changes how ordinary playback seeks: an http MP3 seek with `-f` in the extra args no longer gets fastseek (the new test expects False for exactly that case), and the `-ss` check now reads only `extra_input_args` instead of the full `input_args`. This PR is about keeping a track's length, and the fastseek change is not mentioned in it. It should be reverted or split into its own PR.",
+      "principle": "Keep pull requests small and single-purpose. Every http MP3 seek uses fastseek on purpose (a prior project decision), and a change to a widely shared helper must not quietly narrow that.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6374#discussion_r4239429090"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 397,
+      "explanation": "The new private helpers `_delivered_media_covers_item`, `_duration_tolerance` and `_store_measured_duration` have multi-line docstrings with full `:param:` lists. A private helper only needs a one-line docstring.",
+      "principle": "Docstrings tell the caller what a method does. Docstrings on private helpers stay to one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_audio_processing.py",
+      "line": 1985,
+      "explanation": "The new flow tests and their helpers add several hundred lines, with long comments on almost every assert and long docstrings on the test helpers. Much of it restates what the code already says. Trimming to comments that explain only the non-obvious parts would make these tests easier to maintain.",
+      "principle": "Use comments only to explain complex blocks, and prefer the simplest code that is easy for people to maintain.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
