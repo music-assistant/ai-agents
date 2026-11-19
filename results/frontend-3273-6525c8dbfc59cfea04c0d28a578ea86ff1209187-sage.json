@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6525c8dbfc59cfea04c0d28a578ea86ff1209187",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/settings/ai/AIEngineSettingControl.vue",
+      "line": 58,
+      "explanation": "This watcher reloads every picker whenever its `setting` object is replaced. The page swaps in new objects each time it reloads the usage list, for example after any core save or when engines change. Saving one engine therefore sends one full core or provider config request per row, even when nothing about those rows changed.",
+      "principle": "Avoid needless background work: no fetch per row for each row in a list.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/settings/ai/AIEngineUsage.vue",
+      "line": 53,
+      "explanation": "Rows of a restarting provider are kept with a hand-made `restarting` Map, two watchers and `withRestartingSettings`/`byListOrder`, which copies the server's sort order in the frontend. This works around the server dropping a restarting provider's settings, and it breaks quietly if the server changes its order.",
+      "principle": "Prefer the simplest solution that works and fix a problem at its root cause instead of with a workaround; behavior that depends on server data belongs in the server.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/settings/SettingsLinkRows.vue",
+      "line": 117,
+      "explanation": "To find out whether a row has a control, `rowsWithControls` renders the `control` slot once just to check it, then renders it again. It needs a new `hasVNodeContent` helper to inspect the result. A plain flag on `SettingsRow`, or a set of keys passed as a prop, would do the same job more simply.",
+      "principle": "Prefer framework defaults and simple constructions over custom mechanisms; avoid overengineered solutions.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#discussion_r1190079170"
+    }
+  ]
+}
