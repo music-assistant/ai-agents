@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5d64eb656c51f2d02ee5afc61664daba689ed1df",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 415,
+      "explanation": "Title/version inference for LIVE and SOUNDTRACK only runs when `release_types` gives no match. Every other provider (Spotify, Tidal, Qobuz, YTMusic, Deezer, Apple Music) uses that inference to override the provider's type. Here an album like \"X (Live)\" tagged only as \"album\" stays ALBUM, so it is classified differently from other providers.",
+      "principle": "Live and Soundtrack inference is applied across all providers as an override of the provider-supplied album type. Prefer reusing the shared helper in the same way as other providers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4059#issuecomment-4610117066"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/opensubsonic/__snapshots__/test_parsers.ambr",
+      "line": null,
+      "explanation": "The only test change is regenerated snapshots that now say 'album'. No fixture uses live, compilation, EP or single release_types, an unmatched value, the `is_compilation` fallback or the \"Various Artists\" fallback, so none of the new mapping logic is tested.",
+      "principle": "New functionality must add or update tests under `tests/`.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 288,
+      "explanation": "`_map_release_type` puts its whole body inside `if sonic_album.release_types:`. An early `if not sonic_album.release_types: return None` would remove the nesting.",
+      "principle": "Prefer early guard clauses or returns over nested if/else blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2180#discussion_r2078576454"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 289,
+      "explanation": "The comment \"Convert release_types to lowercase, for comparisons\" just repeats what the next line plainly does.",
+      "principle": "Comment only complex blocks, and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
