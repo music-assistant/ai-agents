@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a83126ab842870689d1fcc2aa2b64542a483d2fe",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream.py",
+      "line": 1018,
+      "explanation": "The new `or player.speakers` also holds for the Apple TV of a home theater set, because it carries speakers and owns itself. Here it is not filtered by `renders_audio`, unlike the path in `stream_session.py`. When the Apple TV's stream dies, this can now stop the whole set's session, although the Apple TV is meant to be a silent member that is added again. The condition should be limited to a stereo pair (`carries_set and not carries_home_theater`) or exclude members that render no audio.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared path with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": null,
+      "explanation": "Choosing the HomePod that carries the pair takes three in-memory maps (`_pair_roles`, `_pair_records`, `_pair_carriers`) and re-runs earlier records through `on_mdns_service_state_change`. It also checks stored player configs (`has_stored_room`, `_has_stored_player`), and the README needs a long paragraph to explain the rules. A prior project decision for HomePod pairs asked for a pair player keyed on `tsid`, with 'nothing to reconcile against config'. Simplify this logic, or explain why that simpler model can't meet the spec.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7174#issuecomment-6575148207"
+    }
+  ]
+}
