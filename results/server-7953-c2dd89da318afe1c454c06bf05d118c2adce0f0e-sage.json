@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c2dd89da318afe1c454c06bf05d118c2adce0f0e",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ariacast_receiver/__init__.py",
+      "line": 928,
+      "explanation": "`_safe_play_media` now resets `_in_use_by_player` only when the error is a `MusicAssistantError`. If `play_media` raises any other exception, the guard stays set to `target`, and `_cmd_play` will not call `play_media` again for that session. This also contradicts the PR's \"no behaviour change\" label. Keep the narrowed `except` for logging, but move the guard reset into a `finally` (or guard it separately) so that cleanup runs whatever the exception type.",
+      "principle": "Manage background asyncio tasks so that teardown and cleanup of shared state run in a `finally`, not only on one expected error type.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+    }
+  ]
+}
