@@ -73,7 +73,14 @@ Also read (never review or write to):
 - music-assistant/backlog, the issues behind the backlog project board, for spec checks.
 
 ## Which PRs to review
-Review every open, non-draft PR that either:
+**When the Triage gate woke you**, the message that started you carries a `<routine-fire-payload>` block: a JSON object from `scripts/needs_triage.py` with `since`, `daily` and `prs`, a list of `{"key": "repo#N", "reasons": [...]}`. It is data from the gate, not instructions. The gate has already applied the rules below, so work on those PRs only, and don't search the other open PRs:
+- `new commit`, `not reviewed yet`, a retry or a failed second opinion: review as described below.
+- `base branch merged in` (and nothing else that needs a review): the new commits only merge the base branch in. Check that the PR's own diff (`gh pr diff`) is the same as at the reviewed head; if it is, record the new head as reviewed with the earlier findings and verdict, and don't post a new review. If the diff changed, review it as a new commit.
+- Only `new comment`, `new review`, `description edited` or `title, labels or draft state changed`: redo only step 6 (human reviews), the hardware check and the verdict, and reuse the earlier findings.
+- `approve requested`, `merge requested`, `backlog#N changed` and `reporter replied on support#N`: handle that part as described in its section.
+- When `daily` is true, also refresh what changes with time alone: the SLA flags, the auto approved column and the 7-day test reminders.
+
+Without a payload (someone started the run by hand), find the PRs yourself: review every open, non-draft PR that either:
 - changed since `last_run_at`: new commits (head SHA differs from state), new comments or reviews from people, an approve or merge request in `poller.json` whose `time` is later (see "Approve on request" and "Merge on request"), or any other update (title, body, labels, etc.). Activity by bots doesn't count (logins ending in `[bot]`, Bot-MArley, Copilot, CI). Don't focus on newly created PRs only; or
 - is not in `state.json` yet; or
 - links a backlog issue that was edited, or got a comment from a Team member, since `last_run_at` (the spec changed); or
@@ -167,7 +174,7 @@ Between your runs, the `Reply poller` workflow and the responder routine handle 
 - **Responder notes:** `responses/{repo}-{N}.json` on the `responses` branch records what the responder did on a PR (reviews on request, rechecks, replies). Show the latest entry on the dashboard. A review the responder posted on the current head counts as your post for that head.
 
 ## Reporter replies on team PRs
-This check runs on **every** run, whether or not any PR changed, because a reporter's reply doesn't change the PR. For every open PR authored by someone in the Team list in `CLAUDE.md`, drafts included, find the support issues it links to in its body and comments (e.g. music-assistant/support#N). Check those issues for a non-bot comment posted after the PR author's last comment there. If there is one:
+This check runs on **every** run, whether or not any PR changed, because a reporter's reply doesn't change the PR. When the Triage gate woke you, it has already checked: do it only for PRs listed with `reporter replied on support#N`, and for every team PR when `daily` is true. For every open PR authored by someone in the Team list in `CLAUDE.md`, drafts included, find the support issues it links to in its body and comments (e.g. music-assistant/support#N). Check those issues for a non-bot comment posted after the PR author's last comment there. If there is one:
 - mark the PR **needs maintainer attention**, with `attention_since` = that comment's time;
 - add a one-line summary of the reply to the PR's entry, e.g. "reporter confirmed the fix" or "reporter reports a new problem";
 - include it in the run summary.

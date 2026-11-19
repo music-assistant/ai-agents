@@ -1,0 +1,47 @@
+# Every hour, check whether any PR needs triage (scripts/needs_triage.py) and wake the pr-review routine only if one does,
+# or once a day regardless. A quiet hour then starts no Claude session. Without the TRIAGE_FIRE_* secrets it only logs.
+
+name: Triage gate
+
+on:
+  schedule:
+    - cron: "40 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only print what would happen"
+        type: boolean
+        default: true
+      force:
+        description: "Wake the triage run even if nothing changed"
+        type: boolean
+        default: false
+
+permissions: {}
+
+concurrency:
+  group: triage-gate
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          sparse-checkout: scripts
+
+      - name: Find PRs that need triage
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          TRIAGE_FIRE_URL: ${{ secrets.TRIAGE_FIRE_URL }}
+          TRIAGE_FIRE_TOKEN: ${{ secrets.TRIAGE_FIRE_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: python3 scripts/needs_triage.py
