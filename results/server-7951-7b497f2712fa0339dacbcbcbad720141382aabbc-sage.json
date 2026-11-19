@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7b497f2712fa0339dacbcbcbad720141382aabbc",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 420,
+      "explanation": "The name-based `infer_album_type` runs last and always overrides the type the server reported explicitly. An album the server tags as \"Album\" or \"EP\" becomes LIVE or SOUNDTRACK if its title happens to contain a keyword. The name heuristic should only be a fallback when the server reports no usable release type or compilation flag.",
+      "principle": "Prefer the simplest solution that works; avoid overly complex logic for a simple problem (here, three chained overrides instead of a clear fallback order).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 414,
+      "explanation": "The compilation check compares `sonic_album.artist` with a hardcoded \"Various Artists\" string. It should reuse the project's shared Various Artists constant instead of repeating the literal in the provider.",
+      "principle": "Prefer reusing existing shared helpers and constants over reimplementing them per provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/opensubsonic/__snapshots__/test_parsers.ambr",
+      "line": 3116,
+      "explanation": "The existing track snapshots (missing-items, navi-various, no-version, spec-child) were regenerated so their nested album changed from 'unknown' to 'live', with no fixture changes that explain it. Please confirm this is correct and not a misclassification by the name heuristic hidden by updating the snapshots.",
+      "principle": "Add or update tests under `tests/` for new functionality and keep pytest meaningful. Editing existing expectations to match new behavior must not hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 289,
+      "explanation": "The comment \"Convert release_types to lowercase, for comparisons\" just restates the obvious line below it and should be removed.",
+      "principle": "Comment only complex blocks and describe the current behavior; don't comment obvious code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
