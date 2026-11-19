@@ -223,6 +223,8 @@ Approve a PR only if **all** of these hold:
 
 If the verdict isn't ready to merge, don't approve: your review of this head and the dashboard say why. If it is ready to merge but another rule above fails, don't approve either, and say which rule in one plain sentence, so nobody waits for an approval that won't come: in the review's summary (e.g. `It changes core code in albums.py, so a maintainer approves it.`), as a `needs maintainer approval` badge with that reason, and as `approval_blocked` in `state.json`.
 
+Word that sentence for the author. When the author is a Team member, never write that "a maintainer" approves it: they are one, and GitHub doesn't let them approve their own PR. If the only rules that fail are the three "Approve on request" lifts and the author is a server admin (`repos/music-assistant/server/collaborators/{author}/permission` says `admin`; if you can't read it, write "if you're a server admin"), point them to the request, with the command in backticks, e.g. ``It's XL and touches airplay, so I don't approve it on my own; comment `@Bot-MArley approve` and I will.`` Otherwise write that it needs another maintainer's approval. For anyone else, keep `a maintainer approves it`.
+
 To approve:
 0. Check GitHub, not just `state.json`: if Bot-MArley already approved the current head (the responder may have, see `RESPONDER.md`), don't approve again; record that approval's time as `auto_approved_at`.
 1. Approve it with the posting script from your `pr-triage` checkout. Write only the message to a file: the summary (see "Posting feedback on PRs"), then a thank-you to the author by handle with a fun emoji and why it was approved, without naming any reviewer or model, e.g.

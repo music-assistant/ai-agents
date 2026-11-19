@@ -32,7 +32,7 @@ Review this PR now, as the hourly run would: `TRIAGE.md`'s "Review workflow (per
 - **Anything `TRIAGE.md` records in `state.json`** goes into your `responses/` record instead. There's no "next run" for you: do what you can now.
 - **`review`:** if Bot-MArley already posted a review on the current head, don't post another; reply in the PR conversation with one line linking it.
 - **`review_again`:** post even if one exists (dispatch with `allow_repeat`).
-- If the PR qualifies for approval, approve it (see "Approving") instead of posting a `COMMENT`. If it doesn't, post the `COMMENT`, and on a server PR say which rule fails and that a maintainer approves it.
+- If the PR qualifies for approval, approve it (see "Approving") instead of posting a `COMMENT`. If it doesn't, post the `COMMENT`, and on a server PR say which rule fails, worded for the author as `TRIAGE.md`'s "Auto-approval: server" describes.
 
 ### `approve`
 A server admin asked for the approval of their own PR; the poller recorded it under `approve_requests`. If Bot-MArley already approved the current head, post nothing. If it already posted a review on the current head, don't review again: take that review's findings and approve if the PR qualifies (see "Approving"); if it doesn't, reply in the PR conversation with one line saying why, linking the review. If there's no review of the current head yet and `fires` in `poller.json` shows a `review` or `review_again` wake-up for this PR and head in the last 30 minutes, stop without posting: that run is still reviewing, and it approves at the end. Otherwise, if there's no review of the current head, do `review` first.
