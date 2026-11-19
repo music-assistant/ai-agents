@@ -44,9 +44,11 @@ jobs:
         include:
           - label: GPT
             model: ${{ vars.GPT_MODEL }}
+            effort: ${{ vars.GPT_EFFORT }}
             suffix: ""
           - label: Sage
             model: ${{ vars.SAGE_MODEL }}
+            effort: ${{ vars.SAGE_EFFORT }}
             suffix: "-sage"
     permissions:
       contents: write
@@ -56,6 +58,7 @@ jobs:
       HEAD_SHA: ${{ inputs.head_sha }}
       BACKLOG: ${{ inputs.backlog }}
       MODEL: ${{ matrix.model }}
+      EFFORT: ${{ matrix.effort }}  # optional --reasoning-effort (GPT_EFFORT / SAGE_EFFORT); empty is the model's default
       LABEL: ${{ matrix.label }}
       RESULT: results/${{ inputs.repo }}-${{ inputs.pr }}-${{ inputs.head_sha }}${{ matrix.suffix }}.json
     steps:
@@ -223,7 +226,7 @@ jobs:
           EOF
           fi
           # Actions runs this with bash -e; keep going on failure so the next step records the error
-          copilot -p "$(cat prompt.txt)" -s --model "$MODEL" "${tools[@]}" --no-ask-user > findings.raw 2> error.log \
+          copilot -p "$(cat prompt.txt)" -s --model "$MODEL" ${EFFORT:+--reasoning-effort "$EFFORT"} "${tools[@]}" --no-ask-user > findings.raw 2> error.log \
             || echo "copilot exited with $?" >> error.log
 
       - name: Write the result to the gpt-results branch
