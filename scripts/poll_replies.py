@@ -250,7 +250,8 @@ def react(token, repo, comment, kind):
 
 
 def answer(token, repo, pr, comment, kind, text):
-    body = {"body": f"{NOTE}\n\n{text}"}
+    # Mention whoever asked, so GitHub notifies them
+    body = {"body": f"{NOTE}\n\n@{comment['user']['login']} {text}"}
     path = (f"repos/{ORG}/{repo}/pulls/{pr}/comments/{comment.get('in_reply_to_id') or comment['id']}/replies"
             if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments")
     if DRY:
