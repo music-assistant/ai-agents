@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7a368280f3dce8a1ece28ad4d3025ae509460087",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1802,
+      "explanation": "`_command_silent_member` catches every `Exception`, logs it only at debug level and returns False. Unexpected bugs in `send_cli_command` are then hidden as a normal \"command not delivered\". Catch the specific transport errors you expect, such as `TimeoutError` and `OSError`.",
+      "principle": "MUST catch specific, expected exception types: no broad or bare `except`, which hides real bugs; never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1740,
+      "explanation": "`_join_silent_member` waits for the speakers to join by sleeping every 0.25 s in a hand-rolled loop until a deadline. It could instead wait on a signal that `add_client` or `_start_members` sets once the session is live with all endpoints.",
+      "principle": "Prefer the built-in scheduler and wait helpers, and stay event-driven, instead of hand-rolled timers, sleep loops or polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 779,
+      "explanation": "The new `PlayerCommandFailed` (\"None of the speakers of … can be reached\") has no `translation_key`. Clients therefore only see the generic \"command to the player failed\" text, and the specific reason is lost. Add a key and its text to the provider's strings.json errors.",
+      "principle": "MUST route all user-facing labels, descriptions and typed error messages through strings.json or a `translation_key`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5519#issuecomment-5228585590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 704,
+      "explanation": "Many new private helpers have multi-line docstrings with `:param:` lists. Examples are `_update_speaker`, `_is_speaker_record`, `_add_speaker`, `_rejoin_set_session`, `_lose_set_speaker`, `_schedule_silent_member_join` and `_start_silent_members`. Private-method docstrings should be one line.",
+      "principle": "Write caller-facing docstrings, and keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
