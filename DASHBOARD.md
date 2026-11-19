@@ -1,50 +1,54 @@
 ## Run summary
 
-**Run:** 2026-11-19T10:45:02Z
-
-- **Reviewed:** server#7945 (new head 0f55df9, approve requested): the earlier [PROBLEM] is fixed; **ready to merge** on 0f55df9, with 4 minors. server#7951: only a maintainer's `@Bot-MArley recheck` (handled by the responder at 10:15 UTC); verdict unchanged, almost ready, waiting for author.
-- **Posted:** nothing. The server#7945 approval was prepared, but the PR got a new head (8b9fa0e, 10:50 UTC) before the dispatch, so it waits for the next run.
-- **Auto-approved:** none. **Approved or queued on request:** none. server#7945 has an approve request for the new head 8b9fa0e (asked at 10:51 UTC), for the next run. No merge requests for current heads; nothing muted.
-- **Newly needs maintainer attention:** none.
-- **Merged since last run:** server#7371 (by arturpragacz, 10:06 UTC). Its entry is removed. **New drafts, not reviewed:** server#7954, #7955, #7956, #7957 and frontend#3251. Drafts with new activity, not reviewed: server#7936, #7937 and #7950.
-- **Hardware:** server#7945 stays confirmed (Team lab gate; core queue logic). Nothing asked this run.
-- **Reporter replies:** none. support#7021 (draft server#7936) has no comment after marcelveldt's Nov 16 one. support#7060 (server#7955) and support#6993 (server#7957) only have the triage bot's comment. support#6674 (server#7956): the reporter's last comment (Nov 13) is from before the PR, and MarvinSchenkel hasn't commented there. support#4481, #4607 and #5253 (server#7937) return 404. No 7-day test reminders.
+- **Run:** 2026-11-19T16:45:31Z
+- **Reviewed (15):** server#7968, #7966, #7962, #7961, #7868, #7847, #7833, #7410 and frontend#3258 in full; server#7936 (spec check and approval), #7926, #7951, #7848 and frontend#3040, #2809 for the new activity. frontend#3114 (new head 6e612be at 16:43 UTC) waits for the next run because of the 15-PR limit; its GPT and OHF-Sage results are already in.
+- **Posted:** reviews on server#7968, #7966, #7962 (2 inline comments), #7961, #7868, #7847, #7833, #7410 and frontend#3258, plus a hardware question on server#7966. All landed.
+- **Auto-approved:** none. **Approved on request:** server#7936 (marcelveldt, 16:50 UTC). **Queued on request:** none; no merge requests for current heads. Nothing muted.
+- **Newly needs maintainer attention:** server#7968, #7961, #7410, #7868, #7833 (Marvin's re-review), #7951 (author's question), frontend#3258; server#7936 is approved and waits to be merged.
+- **Merged since last run:** server#7945. Its entry is removed.
+- **Hardware:** server#7966 asked (Team member, ask only). server#7968 confirmed (WiiM Ultra). server#7936 confirmed (Apple TV 4k with a HomePod).
+- **Reporter replies:** support#7075 (server#7968): the reporter's Nov 13 capture is after Marvin's last comment there, but it predates the PR. support#4481, #4607 and #5253 (server#7937) return 404. No 7-day test reminders.
 - ❓ **For a maintainer:**
-  1. **server#7945** (marcelveldt asked `@Bot-MArley approve`): 0f55df9 came out **ready to merge**: the earlier [PROBLEM] is fixed, and GPT's critical was rejected because leaving out next-item counting was deliberate. The approval wasn't posted, because 8b9fa0e landed at 10:50 UTC before the dispatch. The next run reviews 8b9fa0e and approves it if it's still clean. Its GPT/Sage review is already dispatched. Unproven, for the author: Spotify Soloist's per-track "unavailable for this account or region" `AudioError` now counts toward the stop.
-  2. **server#7929** merged at 08:47 UTC with an unposted [PROBLEM] at `ai.py:831` (worker loop guard narrowed to four error types). Worth a follow-up PR restoring `except Exception` there. (carried over)
-  3. **server#7947** (new provider, first-time contributor): the author moved it back to draft at 04:23 UTC, after the review with one [PROBLEM]: the shared analyzer goes in a new `light_sync/` package next to the existing `sendspin_lights/`. Still for a maintainer: (a) confirm the server route over the community catalog (the author accepts being codeowner); (b) accept `lifx-entertainment` 0.1.0, a new library with one release maintained only by the PR author; (c) accept a shared analyzer now while Hue keeps its own 1051-line copy until a follow-up (agreed in discussion #6754 per the body), or ask for the Hue switch-over in this PR. The linked docs PR (music-assistant.io#1259) couldn't be read from this session. (carried over)
-  4. **aioslimproto#596** is superseded by the merged #625; the author agreed at 00:46 UTC to move over, test and report back, and says it can be closed after that. Close it once they report. (carried over, updated)
-  5. **server#5928** (frontend#2617 is now ready to merge and waits on it): the author's device test (Android TV box as Chromecast and Fully Kiosk) was stated on frontend#2617, not on this PR; the AirPlay part is untested. Does that count? OzGav's `_last_report` thread is moot (code gone) but stays open until acknowledged. Merge together with frontend#2617. (carried over)
-  6. **server#7941**: the body describes the Squeezebox Radio behaviour and says it runs locally, but not that this change ran on the device, so the bot asked. The PR has since been moved to draft by the critical gate. (carried over)
-  7. **aioslimproto#626**: do we want a SqueezePlay-only alarm API in the library at all (the author offers to close it)? (carried over)
-  8. server#7927: out of draft with a51a101. Accept that an author whose three newest Deezer releases are all music is synced back only as the artist, and that favourite Deezer artists move from `X` to `author_X` without a migration (favourite/playlog history on the old row doesn't carry over)? (carried over)
-  9. **server#7927**: its author dmoo500 has `author_association` MEMBER, which the server auto-approval rule doesn't list (Team list, COLLABORATOR or CONTRIBUTOR). Say whether MEMBER should count. (carried over, updated: #7924 and #7929 merged)
-  10. server#7868: both Copilot [CRITICAL] threads are fixed in code; mark them resolved, or the critical gate may draft the PR again. (carried over; it was moved back to draft since)
-  11. server#7896: OzGav's inline suggestion may break removals (aiojellyfin likely drops `PlaylistItemId`). Unverified. OzGav now says he's happy to merge either way. (carried over, updated)
-  12. server#7901 is still in draft by the critical gate. The author pushed a702f44 at 06:26 UTC and says the Copilot [CRITICAL] reproduced and is fixed; it gets a full review once marked ready, and the Copilot thread needs resolving. (carried over, updated)
-  13. server#7696 (draft by the critical gate): the #7759 pick needs adapting for stable; CI waits for Actions approval. (carried over)
-  14. The `Queue merge` workflow's token failed with HTTP 403 for server#7890 five times; check its permissions before the next merge request. (carried over)
-  15. server#7881: the CI failure is in an unrelated hass test and looks flaky. (carried over)
-  16. BBC Sounds (merged): `unload()` reads `client.cookie_path`, which auntie-sounds doesn't have. (carried over)
-  17. en.json says "Maximum bitrate for streams" for ARD Audiothek's `max_num_episodes` setting (en.json:1226-1227). (carried over)
-  18. server#7819 merged with 4 known string problems: fix them in Lokalise. (carried over)
-  19. server#4050: the review is still unposted. (carried over)
-  20. **frontend#3040**: stvncode to accept the `share.link_copy` fix and finish his functional test. OzGav's question about the overlap with frontend#3035 is still open. (carried over)
-  21. **server#7926** is ready to merge (core streaming code by a first-time contributor) and needs a maintainer to merge or approve. Its review post was skipped by the workflow in an earlier run; the responder's 06:20 UTC recheck (MarvinSchenkel asked) confirmed both earlier points fixed. (carried over, updated)
-  22. **aioslimproto#624** needs the `bugfix` label (the author can't add it) and should merge after #622: its muted case only works with #622. (carried over)
-- **🔴 SLA breaches:** support#6763 (33.9d), support#6764 (33.9d), support#6765 (33.9d), support#6766 (33.9d), server#7076 (29.3d, draft), server#7173 (26.5d, draft), frontend#3035 (25.1d), frontend#3049 (24.7d), frontend#2809 (23.2d), server#7220 (22.9d, draft), support#6929 (19.9d), frontend#3089 (14.9d), server#7444 (10.7d, draft), server#7501 (8.6d), frontend#2539 (7.8d), server#5753 (7.8d). 🟡 frontend#3132 (6.7d), frontend#3164 (6.0d).
+  1. **server#7936** (marcelveldt asked `@Bot-MArley approve`): approved on 49141b6 at 16:50 UTC. Spec checked (backlog#486, in-scope items met; Sendspin part follows in #7950), hardware confirmed on an Apple TV 4k with a HomePod, GPT and OHF-Sage ok. A maintainer merges. Open questions for the maintainers from the responder's rounds: 'Play on HomePods only' still sends Companion commands to the idle room's Apple TV (`control_player.py:280-327`), and the release notes should say HomePod players and their HA entities are removed on upgrade.
+  2. **server#7833**: MarvinSchenkel's CHANGES_REQUESTED review is still outstanding, although all three of his points are done on 868abda; it needs his re-review (or dismissal). Also a maintainer's call: on a forced refresh the same MusicBrainz lookups go out up to 4 times (bounded, throttled).
+  3. **server#7962** (Emby audiobooks): three [PROBLEM]s posted, plus a conflict in `emby/manifest.json`. Copilot's three [CRITICAL] threads are fixed in code but not marked resolved, so the critical gate may keep it in draft.
+  4. **server#7868**: both Copilot [CRITICAL] threads are fixed in code; please mark them resolved, or the critical gate may draft the PR again. Needs a maintainer to merge (core code). (carried over, updated)
+  5. **server#7968**: squeezelite is excluded from auto-approval, so a maintainer approves. Worth a quick check that a Raop/Cast/UPnP bridge still releases its output after a stop (author didn't test the bridges). The reporter on support#7075 sent a capture on Nov 13 and hasn't had an answer there.
+  6. **server#7966**: hardware test asked of marcelveldt (Sendspin player provider; classification only). **server#7847**: acuntex still owes the device test for Marvin's new design (core announcement code, not asked).
+  7. **server#7951**: the author asked how to add the mapping tests; the responder's reply had not landed when this run checked (4 minutes after the question). **frontend#2809**: OzGav suggested closing it in favour of the server's new 'Order to play an artist in' setting; waiting for the author to try it.
+  8. **frontend#3040**: pierosavi tested it and asks jetersen whether it covers their case (#3035). stvncode still has to accept the `share.link_copy` fix. (carried over, updated)
+  9. **server#7926** is ready to merge (core streaming code by a first-time contributor, head moved by a `dev` merge only) and needs a maintainer to merge or approve. (carried over)
+  10. **server#7929** merged at 08:47 UTC with an unposted [PROBLEM] at `ai.py:831` (worker loop guard narrowed to four error types). Worth a follow-up PR restoring `except Exception` there. (carried over)
+  11. **server#7947** (new provider, first-time contributor): the author moved it back to draft at 04:23 UTC, after the review with one [PROBLEM]: the shared analyzer goes in a new `light_sync/` package next to the existing `sendspin_lights/`. Still for a maintainer: (a) confirm the server route over the community catalog (the author accepts being codeowner); (b) accept `lifx-entertainment` 0.1.0, a new library with one release maintained only by the PR author; (c) accept a shared analyzer now while Hue keeps its own 1051-line copy until a follow-up (agreed in discussion #6754 per the body), or ask for the Hue switch-over in this PR. The linked docs PR (music-assistant.io#1259) couldn't be read from this session. (carried over)
+  12. **aioslimproto#596** is superseded by the merged #625; the author agreed at 00:46 UTC to move over, test and report back, and says it can be closed after that. Close it once they report. (carried over, updated)
+  13. **server#5928** (frontend#2617 is now ready to merge and waits on it): the author's device test (Android TV box as Chromecast and Fully Kiosk) was stated on frontend#2617, not on this PR; the AirPlay part is untested. Does that count? OzGav's `_last_report` thread is moot (code gone) but stays open until acknowledged. Merge together with frontend#2617. (carried over)
+  14. **server#7941**: the body describes the Squeezebox Radio behaviour and says it runs locally, but not that this change ran on the device, so the bot asked. The PR has since been moved to draft by the critical gate. (carried over)
+  15. **aioslimproto#626**: do we want a SqueezePlay-only alarm API in the library at all (the author offers to close it)? (carried over)
+  16. server#7927: out of draft with a51a101. Accept that an author whose three newest Deezer releases are all music is synced back only as the artist, and that favourite Deezer artists move from `X` to `author_X` without a migration (favourite/playlog history on the old row doesn't carry over)? (carried over)
+  17. **server#7927**: its author dmoo500 has `author_association` MEMBER, which the server auto-approval rule doesn't list (Team list, COLLABORATOR or CONTRIBUTOR). Say whether MEMBER should count. (carried over, updated: #7924 and #7929 merged)
+  18. server#7896: OzGav's inline suggestion may break removals (aiojellyfin likely drops `PlaylistItemId`). Unverified. OzGav now says he's happy to merge either way. (carried over, updated)
+  19. server#7901 is still in draft by the critical gate. The author pushed a702f44 at 06:26 UTC and says the Copilot [CRITICAL] reproduced and is fixed; it gets a full review once marked ready, and the Copilot thread needs resolving. (carried over, updated)
+  20. server#7696 (draft by the critical gate): the #7759 pick needs adapting for stable; CI waits for Actions approval. (carried over)
+  21. The `Queue merge` workflow's token failed with HTTP 403 for server#7890 five times; check its permissions before the next merge request. (carried over)
+  22. server#7881: the CI failure is in an unrelated hass test and looks flaky. (carried over)
+  23. BBC Sounds (merged): `unload()` reads `client.cookie_path`, which auntie-sounds doesn't have. (carried over)
+  24. en.json says "Maximum bitrate for streams" for ARD Audiothek's `max_num_episodes` setting (en.json:1226-1227). (carried over)
+  25. server#7819 merged with 4 known string problems: fix them in Lokalise. (carried over)
+  26. server#4050: the review is still unposted. (carried over)
+  27. **aioslimproto#624** needs the `bugfix` label (the author can't add it) and should merge after #622: its muted case only works with #622. (carried over)
+- **🔴 SLA breaches:** support#6763 (33.9d), support#6764 (33.9d), support#6765 (33.9d), support#6766 (33.9d), server#7076 (29.3d, draft), server#7173 (26.5d, draft), frontend#3035 (25.1d), frontend#3049 (24.7d), server#7220 (22.9d, draft), support#6929 (19.9d), frontend#3089 (14.9d), server#7444 (10.7d, draft), server#7501 (8.6d), frontend#2539 (7.8d), server#5753 (7.8d). 🟡 frontend#3132 (6.7d), frontend#3164 (6.0d).
 - **Failures:** none.
-- **Schema collisions:** none new (server#7945 changes no schema numbers).
+- **Schema collisions:** none (none of the reviewed PRs changes a schema constant).
 - **Dashboard size:** about 412 KB (412449 bytes), under the 450 KB mark.
 
 ### Matrix
 
 | status | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
-| needs maintainer attention | [frontend#2615](https://github.com/music-assistant/frontend/pull/2615) Add MilkDrop preset curator with live preview to the visualizer settings (L); [frontend#2617](https://github.com/music-assistant/frontend/pull/2617) MilkDrop visualizer on cast dashboards (XL, behind main, needs server#5928); [aioslimproto#612](https://github.com/music-assistant/aioslimproto/pull/612) Fix the 11025, 22050 and 32000 Hz PCM sample rate codes (S); [frontend#3049](https://github.com/music-assistant/frontend/pull/3049) Rework the player options page and list it in the fullscreen settings menu (L, behind main, 🔴 24.6d); [frontend#3164](https://github.com/music-assistant/frontend/pull/3164) Add the allow explicit content switch to user management (M, behind main, 🟡 5.9d); [frontend#3180](https://github.com/music-assistant/frontend/pull/3180) Add a black theme for OLED screens (M, behind main, first-time contributor); [frontend#3233](https://github.com/music-assistant/frontend/pull/3233) Hide fully played episodes on the Latest podcast episodes row (M, behind main); [frontend#3249](https://github.com/music-assistant/frontend/pull/3249) [Backport to stable] 2.17.297.post4 (M); [server#7792](https://github.com/music-assistant/server/pull/7792) Fix Sendspin failing to start when port 8927 is taken (M, behind dev); [server#7821](https://github.com/music-assistant/server/pull/7821) Remove duplicate albums found during the MusicBrainz lookup (M, behind dev, unresolved conversations: 4 earlier [CRITICAL] threads answered by the author); [server#7831](https://github.com/music-assistant/server/pull/7831) Log ISRCs that MusicBrainz lacks for an album (M, behind dev); [server#7833](https://github.com/music-assistant/server/pull/7833) Bypass the MusicBrainz cache when refreshing a library item (M, behind dev); [server#7845](https://github.com/music-assistant/server/pull/7845) Match album tracks to MusicBrainz by release length and ISRC (S, behind dev); [server#7868](https://github.com/music-assistant/server/pull/7868) Decode HTML entities in radio stream titles (M, draft, first-time contributor, unresolved conversations: 2 fixed Copilot [CRITICAL] threads); [server#7926](https://github.com/music-assistant/server/pull/7926) Keep a track's length when its source stops short (L, first-time contributor, behind dev); [support#6763](https://github.com/music-assistant/support/pull/6763) Bump actions/setup-node from 7.0.0 to 7.1.0 (S, 🔴 33.8d); [support#6764](https://github.com/music-assistant/support/pull/6764) Bump actions/create-github-app-token from 3.2.0 to 3.3.0 (S, 🔴 33.8d); [support#6765](https://github.com/music-assistant/support/pull/6765) Bump actions/download-artifact from 8.0.1 to 8.0.2 (S, 🔴 33.8d); [support#6766](https://github.com/music-assistant/support/pull/6766) Bump actions/upload-artifact from 7.0.1 to 7.0.2 (S, 🔴 33.8d)| [frontend#2539](https://github.com/music-assistant/frontend/pull/2539) Add custom genre image upload and rendering (L, open maintainer point, 🔴 7.6d); [frontend#2809](https://github.com/music-assistant/frontend/pull/2809) Play all of an artist's albums in the order shown (M, behind main, 🔴 23.1d); [frontend#3035](https://github.com/music-assistant/frontend/pull/3035) Share provider links and metadata from item menus (XL, behind main, 🔴 24.9d); [frontend#3040](https://github.com/music-assistant/frontend/pull/3040) Add share links for tracks, albums and artists (XL, behind main, open maintainer point); [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) Add a combobox component and use it in the link alias dialog (L, spec 5/7, maintainer decision, 🔴 14.7d); [frontend#3132](https://github.com/music-assistant/frontend/pull/3132) Clarify library-based statistics (M, behind main, open maintainer point, 🟡 6.5d); [server#5753](https://github.com/music-assistant/server/pull/5753) Add custom image upload for media items, scoped to genres (L, open maintainer point, 🔴 7.6d); [server#5928](https://github.com/music-assistant/server/pull/5928) Cast dashboard support for the MilkDrop visualizer (L, behind dev, open maintainer point); [server#7220](https://github.com/music-assistant/server/pull/7220) Update Yandex Music Connect (Ynison) provider to v4.4.11: Ynison go-away handling and official-client alignment (XL, draft, new commits since review, 🔴 22.8d); [server#7501](https://github.com/music-assistant/server/pull/7501) Add MCP tools for Rotation playlists (XL, behind dev, 🔴 8.4d); [server#7696](https://github.com/music-assistant/server/pull/7696) [Backport to stable] 2.10.13 (XL, draft, 2 [CRITICAL] in the #7759 pick (dev-only `pending_logins`/`login_flow`), CI waits for Actions approval, hardware test not confirmed: #7878 stable parts untested); [server#7773](https://github.com/music-assistant/server/pull/7773) Forget a Sendspin device's pairing when its player is removed (M, hardware question); [server#7811](https://github.com/music-assistant/server/pull/7811) Don't quit Cast sessions that Music Assistant didn't start (M, first-time contributor, behind dev, maintainer approved, auto-merge on); [server#7848](https://github.com/music-assistant/server/pull/7848) Apply provider filters before deduplicating search targets (S, first-time contributor, behind dev, open maintainer point); [server#7945](https://github.com/music-assistant/server/pull/7945) Stop playback when a music service gives no audio for three tracks in a row (L, approve requested, new commits since review: 0f55df9 was clean, 8b9fa0e pushed mid-run) | [server#4050](https://github.com/music-assistant/server/pull/4050) Add web broadcast provider (XL, behind dev, open maintainer point, hardware test asked, new activity, review next run); [server#7076](https://github.com/music-assistant/server/pull/7076) Add optional OpenID Connect authentication (XL, draft, behind dev, merge conflict, 🔴 29.1d); [server#7444](https://github.com/music-assistant/server/pull/7444) Bump torchaudio from 2.11.0 to 2.11.1+cpu (S, draft, new commits since review, 🔴 10.5d); [server#7748](https://github.com/music-assistant/server/pull/7748) Bump numpy from 2.3.5 to 2.5.4 (S, draft); [server#7749](https://github.com/music-assistant/server/pull/7749) Bump huggingface-hub from 1.30.0 to 2.4.0 (S, draft); [server#7764](https://github.com/music-assistant/server/pull/7764) Remove the vocals from tracks in the Party plugin's karaoke mode (XL, behind dev, open maintainer point); [frontend#3219](https://github.com/music-assistant/frontend/pull/3219) Offer enabled guests in selected music-source sharing (S, first-time contributor, maintainer approved, auto-merge on) | [server#7953](https://github.com/music-assistant/server/pull/7953) Narrow broad exception handlers in AriaCast Receiver (BLE001) (S, behind dev); [support#6929](https://github.com/music-assistant/support/pull/6929) Bump actions/setup-python from 7.0.0 to 7.1.0 (S, 🔴 19.8d) |
-| waiting for author | [server#7499](https://github.com/music-assistant/server/pull/7499) Keep the order of a dynamic source that plays in order (M, draft, behind dev) | [aioslimproto#624](https://github.com/music-assistant/aioslimproto/pull/624) Give a player its gain back after a power-on (S, hardware test asked, after #622); [aioslimproto#626](https://github.com/music-assistant/aioslimproto/pull/626) Let a host set the alarm a SqueezePlay player keeps itself (M, behind main); [client#334](https://github.com/music-assistant/client/pull/334) Add a statistics controller (L); [frontend#2859](https://github.com/music-assistant/frontend/pull/2859) AI Radio: Add RSS feed support for sections (#6565) (M, behind main, merge conflict); [frontend#2942](https://github.com/music-assistant/frontend/pull/2942) Always show the banner for start to listen also in game (M, behind main); [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) Open a Discover section in full by clicking its title (M, behind main, open maintainer point); [frontend#3155](https://github.com/music-assistant/frontend/pull/3155) Add an editor for Rotation playlists (XL, behind main); [frontend#3171](https://github.com/music-assistant/frontend/pull/3171) Release the visualizer's GL context when it is destroyed (S, draft, new commits since review); [server#7291](https://github.com/music-assistant/server/pull/7291) Formalize LocalMusic playerstatus in const (S, draft, no GPT review, no Sage review); [server#7316](https://github.com/music-assistant/server/pull/7316) Sync Audible app listening progress into Music Assistant (XL, draft, behind dev); [server#7327](https://github.com/music-assistant/server/pull/7327) Show and control AirPlay playback initiated outside MA on shairport-sync receivers (XL, draft, behind dev); [server#7360](https://github.com/music-assistant/server/pull/7360) Retune Hue light flashes for the upcoming `aiosendspin` peak fix (S, draft); [server#7373](https://github.com/music-assistant/server/pull/7373) Move the AI playlist artwork onto the shared task and throttle helpers (XL, draft, behind dev); [server#7489](https://github.com/music-assistant/server/pull/7489) Show the group's now-playing metadata on bridged AirPlay players (M); [server#7557](https://github.com/music-assistant/server/pull/7557) Add an allow explicit setting to the user record (XL, draft, behind dev, spec 11/14, open maintainer point, schema bump lost: needs API 117 (dev is at 116 since #7802 merged), first-time contributor); [server#7596](https://github.com/music-assistant/server/pull/7596) Add Hermes Agent Radio music provider (L, draft, open maintainer point: move it to the community catalog); [server#7741](https://github.com/music-assistant/server/pull/7741) Lyrics continue to search for lrc lyrics after finding plain ones (L, merge conflict, behind dev, open maintainer point); [server#7847](https://github.com/music-assistant/server/pull/7847) Keep the queue's position where an announcement parks it (L, first-time contributor, behind dev, open maintainer point, new merge-only head); [server#7896](https://github.com/music-assistant/server/pull/7896) Add Jellyfin playlist track editing (L, unresolved conversations, open maintainer point); [server#7927](https://github.com/music-assistant/server/pull/7927) Deezer: give audiobook authors their own pages (L, behind dev, maintainer question); [server#7947](https://github.com/music-assistant/server/pull/7947) Add LIFX Lights Sync plugin provider (XL, draft, behind dev, first-time contributor, hardware confirmed, maintainer question); [server#7500](https://github.com/music-assistant/server/pull/7500) Add Rotation playlists (XL, draft, behind dev, open maintainer point); [server#7951](https://github.com/music-assistant/server/pull/7951) Map OpenSubsonic release_types field onto MusicAssistant Album types (M, first-time contributor, behind dev) | [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) Add elapsed_offset and set_pending_position so a host can report the position after a seek (M, merge conflict, behind main, open maintainer point); [server#3611](https://github.com/music-assistant/server/pull/3611) Add DLNA Receiver plugin provider (XL, draft, open maintainer point: move it to the community catalog); [server#7234](https://github.com/music-assistant/server/pull/7234) Fix AI Radio opening intro and first transition scheduling (L, draft, behind dev, new commits since review); [server#7335](https://github.com/music-assistant/server/pull/7335) Add Listenbrainz playlist provider (XL, draft, new commits since review); [server#7380](https://github.com/music-assistant/server/pull/7380) Spotify: add optional librespot fallback for Soloist (L, draft); [server#7430](https://github.com/music-assistant/server/pull/7430) Group volume up at the maximum now raises the quieter speakers (S, draft, backport, new commits since review); [server#7570](https://github.com/music-assistant/server/pull/7570) Add mynoise radio provider (XL, draft); [server#7881](https://github.com/music-assistant/server/pull/7881) Fail playlist-migration matching per track instead of per provider (L, draft, first-time contributor, behind dev, new commits since review) |  |
+| needs maintainer attention | [frontend#2615](https://github.com/music-assistant/frontend/pull/2615) Add MilkDrop preset curator with live preview to the visualizer settings (L); [frontend#2617](https://github.com/music-assistant/frontend/pull/2617) MilkDrop visualizer on cast dashboards (XL, behind main, needs server#5928); [aioslimproto#612](https://github.com/music-assistant/aioslimproto/pull/612) Fix the 11025, 22050 and 32000 Hz PCM sample rate codes (S); [frontend#3049](https://github.com/music-assistant/frontend/pull/3049) Rework the player options page and list it in the fullscreen settings menu (L, behind main, 🔴 24.6d); [frontend#3164](https://github.com/music-assistant/frontend/pull/3164) Add the allow explicit content switch to user management (M, behind main, 🟡 5.9d); [frontend#3180](https://github.com/music-assistant/frontend/pull/3180) Add a black theme for OLED screens (M, behind main, first-time contributor); [frontend#3233](https://github.com/music-assistant/frontend/pull/3233) Hide fully played episodes on the Latest podcast episodes row (M, behind main); [frontend#3249](https://github.com/music-assistant/frontend/pull/3249) [Backport to stable] 2.17.297.post4 (M); [server#7792](https://github.com/music-assistant/server/pull/7792) Fix Sendspin failing to start when port 8927 is taken (M, behind dev); [server#7821](https://github.com/music-assistant/server/pull/7821) Remove duplicate albums found during the MusicBrainz lookup (M, behind dev, unresolved conversations: 4 earlier [CRITICAL] threads answered by the author); [server#7831](https://github.com/music-assistant/server/pull/7831) Log ISRCs that MusicBrainz lacks for an album (M, behind dev); [server#7845](https://github.com/music-assistant/server/pull/7845) Match album tracks to MusicBrainz by release length and ISRC (S, behind dev); [support#6763](https://github.com/music-assistant/support/pull/6763) Bump actions/setup-node from 7.0.0 to 7.1.0 (S, 🔴 33.8d); [support#6764](https://github.com/music-assistant/support/pull/6764) Bump actions/create-github-app-token from 3.2.0 to 3.3.0 (S, 🔴 33.8d); [support#6765](https://github.com/music-assistant/support/pull/6765) Bump actions/download-artifact from 8.0.1 to 8.0.2 (S, 🔴 33.8d); [support#6766](https://github.com/music-assistant/support/pull/6766) Bump actions/upload-artifact from 7.0.1 to 7.0.2 (S, 🔴 33.8d)| [frontend#2539](https://github.com/music-assistant/frontend/pull/2539) Add custom genre image upload and rendering (L, open maintainer point, 🔴 7.6d); [frontend#3035](https://github.com/music-assistant/frontend/pull/3035) Share provider links and metadata from item menus (XL, behind main, 🔴 24.9d); [frontend#3089](https://github.com/music-assistant/frontend/pull/3089) Add a combobox component and use it in the link alias dialog (L, spec 5/7, maintainer decision, 🔴 14.7d); [frontend#3132](https://github.com/music-assistant/frontend/pull/3132) Clarify library-based statistics (M, behind main, open maintainer point, 🟡 6.5d); [server#5753](https://github.com/music-assistant/server/pull/5753) Add custom image upload for media items, scoped to genres (L, open maintainer point, 🔴 7.6d); [server#5928](https://github.com/music-assistant/server/pull/5928) Cast dashboard support for the MilkDrop visualizer (L, behind dev, open maintainer point); [server#7220](https://github.com/music-assistant/server/pull/7220) Update Yandex Music Connect (Ynison) provider to v4.4.11: Ynison go-away handling and official-client alignment (XL, draft, new commits since review, 🔴 22.8d); [server#7501](https://github.com/music-assistant/server/pull/7501) Add MCP tools for Rotation playlists (XL, behind dev, 🔴 8.4d); [server#7696](https://github.com/music-assistant/server/pull/7696) [Backport to stable] 2.10.13 (XL, draft, 2 [CRITICAL] in the #7759 pick (dev-only `pending_logins`/`login_flow`), CI waits for Actions approval, hardware test not confirmed: #7878 stable parts untested); [server#7773](https://github.com/music-assistant/server/pull/7773) Forget a Sendspin device's pairing when its player is removed (M, hardware question); [server#7811](https://github.com/music-assistant/server/pull/7811) Don't quit Cast sessions that Music Assistant didn't start (M, first-time contributor, behind dev, maintainer approved, auto-merge on); [server#7945](https://github.com/music-assistant/server/pull/7945) Stop playback when a music service gives no audio for three tracks in a row (L, approve requested, new commits since review: 0f55df9 was clean, 8b9fa0e pushed mid-run); [server#7968](https://github.com/music-assistant/server/pull/7968) Stop a WiiM on squeezelite from pausing what plays right after a stop (S, behind dev, needs maintainer approval: squeezelite is excluded); [server#7961](https://github.com/music-assistant/server/pull/7961) Check broad error catches in the core of the server (M, behind dev, needs maintainer approval: core code, spec 2/3 in scope); [server#7410](https://github.com/music-assistant/server/pull/7410) Close the first-time setup 15 minutes after the server starts (M, behind dev); [server#7868](https://github.com/music-assistant/server/pull/7868) Decode HTML entities in radio stream titles (M, behind dev, needs maintainer approval: core code, unresolved conversations); [server#7926](https://github.com/music-assistant/server/pull/7926) Keep a track's length when its source stops short (L, behind dev, needs maintainer approval: core code); [frontend#3258](https://github.com/music-assistant/frontend/pull/3258) Hold the timeline while an announcement interrupts the queue (S, behind main) | [server#4050](https://github.com/music-assistant/server/pull/4050) Add web broadcast provider (XL, behind dev, open maintainer point, hardware test asked, new activity, review next run); [server#7076](https://github.com/music-assistant/server/pull/7076) Add optional OpenID Connect authentication (XL, draft, behind dev, merge conflict, 🔴 29.1d); [server#7444](https://github.com/music-assistant/server/pull/7444) Bump torchaudio from 2.11.0 to 2.11.1+cpu (S, draft, new commits since review, 🔴 10.5d); [server#7748](https://github.com/music-assistant/server/pull/7748) Bump numpy from 2.3.5 to 2.5.4 (S, draft); [server#7749](https://github.com/music-assistant/server/pull/7749) Bump huggingface-hub from 1.30.0 to 2.4.0 (S, draft); [server#7764](https://github.com/music-assistant/server/pull/7764) Remove the vocals from tracks in the Party plugin's karaoke mode (XL, behind dev, open maintainer point); [frontend#3219](https://github.com/music-assistant/frontend/pull/3219) Offer enabled guests in selected music-source sharing (S, first-time contributor, maintainer approved, auto-merge on); [server#7833](https://github.com/music-assistant/server/pull/7833) Bypass the MusicBrainz cache when refreshing a library item (M, behind dev, open maintainer point: changes requested by MarvinSchenkel, re-review pending); [server#7951](https://github.com/music-assistant/server/pull/7951) Map OpenSubsonic release_types field onto MusicAssistant Album types (M, behind dev, author asked how to write the tests); [frontend#3040](https://github.com/music-assistant/frontend/pull/3040) Add share links for tracks, albums and artists (XL, behind main, open maintainer point) | [server#7953](https://github.com/music-assistant/server/pull/7953) Narrow broad exception handlers in AriaCast Receiver (BLE001) (S, behind dev); [support#6929](https://github.com/music-assistant/support/pull/6929) Bump actions/setup-python from 7.0.0 to 7.1.0 (S, 🔴 19.8d) | [server#7936](https://github.com/music-assistant/server/pull/7936) Play an Apple TV and its HomePods as one player (XL, approve requested, approved 16:50 UTC, a maintainer merges) |
+| waiting for author | [server#7499](https://github.com/music-assistant/server/pull/7499) Keep the order of a dynamic source that plays in order (M, draft, behind dev) | [aioslimproto#624](https://github.com/music-assistant/aioslimproto/pull/624) Give a player its gain back after a power-on (S, hardware test asked, after #622); [aioslimproto#626](https://github.com/music-assistant/aioslimproto/pull/626) Let a host set the alarm a SqueezePlay player keeps itself (M, behind main); [client#334](https://github.com/music-assistant/client/pull/334) Add a statistics controller (L); [frontend#2859](https://github.com/music-assistant/frontend/pull/2859) AI Radio: Add RSS feed support for sections (#6565) (M, behind main, merge conflict); [frontend#2942](https://github.com/music-assistant/frontend/pull/2942) Always show the banner for start to listen also in game (M, behind main); [frontend#3114](https://github.com/music-assistant/frontend/pull/3114) Open a Discover section in full by clicking its title (M, behind main, open maintainer point); [frontend#3155](https://github.com/music-assistant/frontend/pull/3155) Add an editor for Rotation playlists (XL, behind main); [frontend#3171](https://github.com/music-assistant/frontend/pull/3171) Release the visualizer's GL context when it is destroyed (S, draft, new commits since review); [server#7291](https://github.com/music-assistant/server/pull/7291) Formalize LocalMusic playerstatus in const (S, draft, no GPT review, no Sage review); [server#7316](https://github.com/music-assistant/server/pull/7316) Sync Audible app listening progress into Music Assistant (XL, draft, behind dev); [server#7327](https://github.com/music-assistant/server/pull/7327) Show and control AirPlay playback initiated outside MA on shairport-sync receivers (XL, draft, behind dev); [server#7360](https://github.com/music-assistant/server/pull/7360) Retune Hue light flashes for the upcoming `aiosendspin` peak fix (S, draft); [server#7373](https://github.com/music-assistant/server/pull/7373) Move the AI playlist artwork onto the shared task and throttle helpers (XL, draft, behind dev); [server#7489](https://github.com/music-assistant/server/pull/7489) Show the group's now-playing metadata on bridged AirPlay players (M); [server#7557](https://github.com/music-assistant/server/pull/7557) Add an allow explicit setting to the user record (XL, draft, behind dev, spec 11/14, open maintainer point, schema bump lost: needs API 117 (dev is at 116 since #7802 merged), first-time contributor); [server#7596](https://github.com/music-assistant/server/pull/7596) Add Hermes Agent Radio music provider (L, draft, open maintainer point: move it to the community catalog); [server#7741](https://github.com/music-assistant/server/pull/7741) Lyrics continue to search for lrc lyrics after finding plain ones (L, merge conflict, behind dev, open maintainer point); [server#7896](https://github.com/music-assistant/server/pull/7896) Add Jellyfin playlist track editing (L, unresolved conversations, open maintainer point); [server#7927](https://github.com/music-assistant/server/pull/7927) Deezer: give audiobook authors their own pages (L, behind dev, maintainer question); [server#7947](https://github.com/music-assistant/server/pull/7947) Add LIFX Lights Sync plugin provider (XL, draft, behind dev, first-time contributor, hardware confirmed, maintainer question); [server#7500](https://github.com/music-assistant/server/pull/7500) Add Rotation playlists (XL, draft, behind dev, open maintainer point); [server#7966](https://github.com/music-assistant/server/pull/7966) Show remotes and volume knobs on Sendspin as controllers (S, hardware test asked, spec 1/1); [server#7962](https://github.com/music-assistant/server/pull/7962) Emby provider: support audiobook libraries (L, merge conflict, behind dev); [server#7847](https://github.com/music-assistant/server/pull/7847) Hold the queue's position while an announcement plays (L, behind dev, depends on frontend#3258); [server#7848](https://github.com/music-assistant/server/pull/7848) Apply provider filters before deduplicating search targets (S, behind dev, open maintainer point); [frontend#2809](https://github.com/music-assistant/frontend/pull/2809) Play all of an artist's albums in the order shown (M, open maintainer point) | [aioslimproto#596](https://github.com/music-assistant/aioslimproto/pull/596) Add elapsed_offset and set_pending_position so a host can report the position after a seek (M, merge conflict, behind main, open maintainer point); [server#3611](https://github.com/music-assistant/server/pull/3611) Add DLNA Receiver plugin provider (XL, draft, open maintainer point: move it to the community catalog); [server#7234](https://github.com/music-assistant/server/pull/7234) Fix AI Radio opening intro and first transition scheduling (L, draft, behind dev, new commits since review); [server#7335](https://github.com/music-assistant/server/pull/7335) Add Listenbrainz playlist provider (XL, draft, new commits since review); [server#7380](https://github.com/music-assistant/server/pull/7380) Spotify: add optional librespot fallback for Soloist (L, draft); [server#7430](https://github.com/music-assistant/server/pull/7430) Group volume up at the maximum now raises the quieter speakers (S, draft, backport, new commits since review); [server#7570](https://github.com/music-assistant/server/pull/7570) Add mynoise radio provider (XL, draft); [server#7881](https://github.com/music-assistant/server/pull/7881) Fail playlist-migration matching per track instead of per provider (L, draft, first-time contributor, behind dev, new commits since review) |  |
 
-**Drafts:** [frontend#2896](https://github.com/music-assistant/frontend/pull/2896) Show clear sign-in errors for disabled accounts and too many attempts (draft, not reviewed); [frontend#3011](https://github.com/music-assistant/frontend/pull/3011) Add optional OpenID Connect sign-in button (draft, not reviewed); [frontend#3123](https://github.com/music-assistant/frontend/pull/3123) [DO NOT MERGE] Music Quiz: UX pass for testing (draft, not reviewed); [frontend#3133](https://github.com/music-assistant/frontend/pull/3133) Show personal listening history on detail pages (draft, not reviewed); [frontend#3178](https://github.com/music-assistant/frontend/pull/3178) Show public playlists on supported artist pages (draft, not reviewed); [server#2773](https://github.com/music-assistant/server/pull/2773) Chore(deps): Bump aiofiles from 24.1.0 to 25.1.0 (draft, not reviewed); [server#6434](https://github.com/music-assistant/server/pull/6434) Add dark and monochrome icon variants for providers, audit and correct others (resolves backlog #158) (draft, not reviewed); [server#6541](https://github.com/music-assistant/server/pull/6541) AI Radio: Add RSS feed support for sections (draft, not reviewed); [server#6567](https://github.com/music-assistant/server/pull/6567) Retry provider loads after a connection failure without a traceback (draft, not reviewed); [server#6776](https://github.com/music-assistant/server/pull/6776) Claude/smart dj clap integration (draft, not reviewed); [server#6805](https://github.com/music-assistant/server/pull/6805) Local files: import the rating embedded in file tags as the favorite flag (POPM) (draft, not reviewed); [server#6949](https://github.com/music-assistant/server/pull/6949) Add Alexa Devices player provider (draft, not reviewed); [server#6972](https://github.com/music-assistant/server/pull/6972) Add Remote Radio Catalog music provider (draft, not reviewed); [server#7173](https://github.com/music-assistant/server/pull/7173) Add server-owned item sharing API (draft, not reviewed); [server#7174](https://github.com/music-assistant/server/pull/7174) AirPlay: follow Apple Home groupings (draft, not reviewed); [server#7185](https://github.com/music-assistant/server/pull/7185) Add Calm music provider (draft, not reviewed); [server#7251](https://github.com/music-assistant/server/pull/7251) Sonos: move a queue the speakers moved under both locks, settle a load on the session it named (draft, not reviewed); [server#7410](https://github.com/music-assistant/server/pull/7410) Restrict first-time setup to Ingress on the Home Assistant app (draft, not reviewed); [server#7445](https://github.com/music-assistant/server/pull/7445) Enable Home app volume control for MA-owned HomePod sessions (draft, not reviewed); [server#7457](https://github.com/music-assistant/server/pull/7457) Add item-specific personal listening history (draft, not reviewed); [server#7486](https://github.com/music-assistant/server/pull/7486) Require Home Assistant 2026.12 for the MCP server link (draft, not reviewed); [server#7541](https://github.com/music-assistant/server/pull/7541) Keep Spotify Connect playback positions to the millisecond (draft, not reviewed); [server#7594](https://github.com/music-assistant/server/pull/7594) niconico video: drop the custom seek workaround now that ffmpeg 8 seeks natively (draft, not reviewed); [server#7643](https://github.com/music-assistant/server/pull/7643) Expose SoundCloud public playlists on artist pages (draft, not reviewed); [server#7824](https://github.com/music-assistant/server/pull/7824) Limit redirect sign-ins and password failures per source (draft, not reviewed); [server#7825](https://github.com/music-assistant/server/pull/7825) Stop a bad auth database version from wiping all accounts (draft, not reviewed); [server#7826](https://github.com/music-assistant/server/pull/7826) Add the auth provider base class and its wiring (draft, not reviewed); [server#7858](https://github.com/music-assistant/server/pull/7858) Add identity storage and a user email to the auth database (draft, not reviewed); [server#7868](https://github.com/music-assistant/server/pull/7868) Decode HTML entities in radio stream titles (draft, moved back to draft, reviewed: see the matrix); [server#7871](https://github.com/music-assistant/server/pull/7871) Guard the Home Assistant username auto-link (draft, not reviewed); [server#7872](https://github.com/music-assistant/server/pull/7872) Move the Home Assistant sign-in into the hass_auth provider (draft, not reviewed); [server#7873](https://github.com/music-assistant/server/pull/7873) Derive the sign-in callback URL from how the server was reached (draft, not reviewed); [server#7874](https://github.com/music-assistant/server/pull/7874) Hand back a one-time code instead of the login token (draft, not reviewed); [server#7884](https://github.com/music-assistant/server/pull/7884) Let the queue alone decide when the audio of a track is released (draft, not reviewed); [server#7894](https://github.com/music-assistant/server/pull/7894) Keep a track playing when a radio queue refreshes its upcoming items (draft, responder review on request: no requested changes); [server#7901](https://github.com/music-assistant/server/pull/7901) Keep the DLNA renderer of a Sonos headphone zone off the speaker list (draft by the critical gate, new commits since review: author says the Copilot [CRITICAL] is fixed); [frontend#3246](https://github.com/music-assistant/frontend/pull/3246) Reorder and hide the rows of a podcast episode page (draft, not reviewed); [server#7936](https://github.com/music-assistant/server/pull/7936) Play an Apple TV and its HomePods as one player (draft, not reviewed); [server#7937](https://github.com/music-assistant/server/pull/7937) Play a stereo pair of HomePods as one player (draft, not reviewed); [server#7938](https://github.com/music-assistant/server/pull/7938) squeezelite: advertise the VOLUME_MUTE the provider implements (draft, not reviewed); [server#7941](https://github.com/music-assistant/server/pull/7941) squeezelite: show the current title and cover of a live stream (draft, moved to draft by the critical gate; last review: not ready yet); [server#7950](https://github.com/music-assistant/server/pull/7950) Play an Apple TV and its HomePods in a Sendspin group (draft, not reviewed); [frontend#3251](https://github.com/music-assistant/frontend/pull/3251) Use the shared settings card for the links on a player's page (draft, not reviewed); [server#7954](https://github.com/music-assistant/server/pull/7954) Combine Sendspin speakers into a stereo pair (draft, not reviewed); [server#7955](https://github.com/music-assistant/server/pull/7955) Keep the queue on the new track after Next while the player still reports the old stream (draft, not reviewed); [server#7956](https://github.com/music-assistant/server/pull/7956) Keep the duplicate album check from freezing a library with many same-title albums (draft, not reviewed); [server#7957](https://github.com/music-assistant/server/pull/7957) Show a connection error instead of "no libraries" when Plex setup cannot reach the server (draft, not reviewed)
+**Drafts:** [frontend#2896](https://github.com/music-assistant/frontend/pull/2896) Show clear sign-in errors for disabled accounts and too many attempts (draft, not reviewed); [frontend#3011](https://github.com/music-assistant/frontend/pull/3011) Add optional OpenID Connect sign-in button (draft, not reviewed); [frontend#3123](https://github.com/music-assistant/frontend/pull/3123) [DO NOT MERGE] Music Quiz: UX pass for testing (draft, not reviewed); [frontend#3133](https://github.com/music-assistant/frontend/pull/3133) Show personal listening history on detail pages (draft, not reviewed); [frontend#3178](https://github.com/music-assistant/frontend/pull/3178) Show public playlists on supported artist pages (draft, not reviewed); [server#2773](https://github.com/music-assistant/server/pull/2773) Chore(deps): Bump aiofiles from 24.1.0 to 25.1.0 (draft, not reviewed); [server#6434](https://github.com/music-assistant/server/pull/6434) Add dark and monochrome icon variants for providers, audit and correct others (resolves backlog #158) (draft, not reviewed); [server#6541](https://github.com/music-assistant/server/pull/6541) AI Radio: Add RSS feed support for sections (draft, not reviewed); [server#6567](https://github.com/music-assistant/server/pull/6567) Retry provider loads after a connection failure without a traceback (draft, not reviewed); [server#6776](https://github.com/music-assistant/server/pull/6776) Claude/smart dj clap integration (draft, not reviewed); [server#6805](https://github.com/music-assistant/server/pull/6805) Local files: import the rating embedded in file tags as the favorite flag (POPM) (draft, not reviewed); [server#6949](https://github.com/music-assistant/server/pull/6949) Add Alexa Devices player provider (draft, not reviewed); [server#6972](https://github.com/music-assistant/server/pull/6972) Add Remote Radio Catalog music provider (draft, not reviewed); [server#7173](https://github.com/music-assistant/server/pull/7173) Add server-owned item sharing API (draft, not reviewed); [server#7174](https://github.com/music-assistant/server/pull/7174) AirPlay: follow Apple Home groupings (draft, not reviewed); [server#7185](https://github.com/music-assistant/server/pull/7185) Add Calm music provider (draft, not reviewed); [server#7251](https://github.com/music-assistant/server/pull/7251) Sonos: move a queue the speakers moved under both locks, settle a load on the session it named (draft, not reviewed); [server#7410](https://github.com/music-assistant/server/pull/7410) Restrict first-time setup to Ingress on the Home Assistant app (draft, not reviewed); [server#7445](https://github.com/music-assistant/server/pull/7445) Enable Home app volume control for MA-owned HomePod sessions (draft, not reviewed); [server#7457](https://github.com/music-assistant/server/pull/7457) Add item-specific personal listening history (draft, not reviewed); [server#7486](https://github.com/music-assistant/server/pull/7486) Require Home Assistant 2026.12 for the MCP server link (draft, not reviewed); [server#7541](https://github.com/music-assistant/server/pull/7541) Keep Spotify Connect playback positions to the millisecond (draft, not reviewed); [server#7594](https://github.com/music-assistant/server/pull/7594) niconico video: drop the custom seek workaround now that ffmpeg 8 seeks natively (draft, not reviewed); [server#7643](https://github.com/music-assistant/server/pull/7643) Expose SoundCloud public playlists on artist pages (draft, not reviewed); [server#7824](https://github.com/music-assistant/server/pull/7824) Limit redirect sign-ins and password failures per source (draft, not reviewed); [server#7825](https://github.com/music-assistant/server/pull/7825) Stop a bad auth database version from wiping all accounts (draft, not reviewed); [server#7826](https://github.com/music-assistant/server/pull/7826) Add the auth provider base class and its wiring (draft, not reviewed); [server#7858](https://github.com/music-assistant/server/pull/7858) Add identity storage and a user email to the auth database (draft, not reviewed); [server#7868](https://github.com/music-assistant/server/pull/7868) Decode HTML entities in radio stream titles (draft, moved back to draft, reviewed: see the matrix); [server#7871](https://github.com/music-assistant/server/pull/7871) Guard the Home Assistant username auto-link (draft, not reviewed); [server#7872](https://github.com/music-assistant/server/pull/7872) Move the Home Assistant sign-in into the hass_auth provider (draft, not reviewed); [server#7873](https://github.com/music-assistant/server/pull/7873) Derive the sign-in callback URL from how the server was reached (draft, not reviewed); [server#7874](https://github.com/music-assistant/server/pull/7874) Hand back a one-time code instead of the login token (draft, not reviewed); [server#7884](https://github.com/music-assistant/server/pull/7884) Let the queue alone decide when the audio of a track is released (draft, not reviewed); [server#7894](https://github.com/music-assistant/server/pull/7894) Keep a track playing when a radio queue refreshes its upcoming items (draft, responder review on request: no requested changes); [server#7901](https://github.com/music-assistant/server/pull/7901) Keep the DLNA renderer of a Sonos headphone zone off the speaker list (draft by the critical gate, new commits since review: author says the Copilot [CRITICAL] is fixed); [frontend#3246](https://github.com/music-assistant/frontend/pull/3246) Reorder and hide the rows of a podcast episode page (draft, not reviewed); [server#7937](https://github.com/music-assistant/server/pull/7937) Play a stereo pair of HomePods as one player (draft, not reviewed); [server#7938](https://github.com/music-assistant/server/pull/7938) squeezelite: advertise the VOLUME_MUTE the provider implements (draft, not reviewed); [server#7941](https://github.com/music-assistant/server/pull/7941) squeezelite: show the current title and cover of a live stream (draft, moved to draft by the critical gate; last review: not ready yet); [server#7950](https://github.com/music-assistant/server/pull/7950) Play an Apple TV and its HomePods in a Sendspin group (draft, not reviewed); [frontend#3251](https://github.com/music-assistant/frontend/pull/3251) Use the shared settings card for the links on a player's page (draft, not reviewed); [server#7954](https://github.com/music-assistant/server/pull/7954) Combine Sendspin speakers into a stereo pair (draft, not reviewed); [server#7955](https://github.com/music-assistant/server/pull/7955) Keep the queue on the new track after Next while the player still reports the old stream (draft, not reviewed); [server#7956](https://github.com/music-assistant/server/pull/7956) Keep the duplicate album check from freezing a library with many same-title albums (draft, not reviewed); [server#7957](https://github.com/music-assistant/server/pull/7957) Show a connection error instead of "no libraries" when Plex setup cannot reach the server (draft, not reviewed)
 
 ### Per PR
 
@@ -93,28 +97,6 @@ Adds an optional `MediaMetadata.elapsed_offset` and `SlimProtoCLI.set_pending_po
 Ready-to-post minor (only relevant if the PR is kept rather than closed):
 ```
 `set_pending_position` should say when to call it: before starting the seeked stream. If it is called after the new stream has started, the target stays shown for up to 10 seconds.
-```
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/aioslimproto/pull/612">aioslimproto#612</a> Fix the 11025, 22050 and 32000 Hz PCM sample rate codes (S, ready to merge)</summary>
-
-_Entry written in the 18:44 UTC, Nov 16 run._
-
-Fixes the PCM sample-rate codes, so WAV at these rates no longer raises `KeyError` in `_parse_codc`. The codes match the LMS and squeezelite tables, and there is a parametrized test. No findings. **Hardware:** [confirmed](https://github.com/music-assistant/aioslimproto/pull/612#issuecomment-6924910075) on a stock squeezelite 2.0.0 at all three rates; the responder [acknowledged it](https://github.com/music-assistant/aioslimproto/pull/612#issuecomment-6925084464). It waits for a maintainer to merge; the PR has no label (`bugfix` fits).
-
----
-
-**Note from the 13:46 UTC, Nov 16 run** — [aioslimproto#612](https://github.com/music-assistant/aioslimproto/pull/612) Fix the 11025, 22050 and 32000 Hz PCM sample rate codes (S, almost ready)
-
-Fixes PCM sample-rate codes ('0'=11025, '1'=22050, adds '2'=32000) so WAV at those rates no longer KeyErrors in _parse_codc. Matches LMS/squeezelite tables; parametrized test; CI green. No findings. Real-device test asked (author only says they hit the bug). PR has no label; a maintainer should add bugfix.
-
-**Human reviews:** none (MarvinSchenkel's `@Bot-MArley review` is a command). **Hardware:** not confirmed; [asked](https://github.com/music-assistant/aioslimproto/pull/612#issuecomment-6918492285) once (no DEV app sentence: library repo).
-
-**Posted:** [COMMENT](https://github.com/music-assistant/aioslimproto/pull/612#pullrequestreview-5921178304), looks good. **Claude / GPT / OHF-Sage:** no findings.
-Suggested fix: none in code; needs the author's real-device confirmation and a `bugfix` label.
-```
-The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/aioslimproto, PR #612. No code change is needed; when the author confirms a real-device test, check the confirmation and add the bugfix label.
 ```
 
 </details>
@@ -392,7 +374,9 @@ A few optional points: the dashboard viewer's per-player override (useVisualizer
 
 </details>
 
-<details><summary>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `behind main` `open maintainer point` `open point` · almost ready · needs maintainer attention</summary>
+<details><summary>[frontend#2809 Play all of an artist's albums in the order shown](https://github.com/music-assistant/frontend/pull/2809) `M` `behind main` `open maintainer point` `open point` · almost ready · waiting for author</summary>
+
+**Update (16:45 UTC, Nov 19 run):** OzGav (Team) commented at 13:07 UTC: the server now has the setting "Order to play an artist in" (server#6690, in the 2.11 beta), which plays an artist's albums in release order and ignores shuffle for every client. He asks the author to try it and says the PR can be closed if it does what they need. marcelveldt's earlier objection still stands. Waiting for the author. Head efeb477 unchanged; verdict almost ready.
 
 **Update 2026-10-27T12:50Z:** re-reviewed head `efeb477`; verdict almost ready, needs maintainer attention since 2026-10-27T05:20:07Z. GPT: failed (Copilot CLI 401), so and no auto-approval. Copilot on head: yes. Feedback: no new review posted (head already reviewed by Bot-MArley).
 
@@ -831,7 +815,9 @@ After reviewing the code yourself, run `pnpm exec vue-tsc --noEmit`, `pnpm lint:
 
 <details><summary><a href="https://github.com/music-assistant/frontend/pull/3040">frontend#3040</a> Add share links for tracks, albums and artists (XL, behind main, open maintainer point, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 20:44 UTC, Nov 18 run._
+_Entry written in the 20:44 UTC, Nov 18 run; updated in the 16:45 UTC, Nov 19 run._
+
+**Update (16:45 UTC, Nov 19 run):** pierosavi (Team) tested it at 15:33 UTC: functionality works, and asked jetersen whether this covers their case so #3035 can be closed. No head change (03b767e); stvncode's `share.link_copy` point is fixed and waits for his confirmation. Verdict unchanged.
 
 Share links UI: a preview dialog and a `/share` landing view. The only commit since the last review (03b767e) removes the unused `share.link_copy` key that stvncode flagged; verified. The server side, server#7172, has merged and its commands (`share/generate`, `share/resolve`, plugin `share_provider`) match what the frontend calls. No critical or problem finding; GPT clean; Sage's one problem was rejected (already raised and resolved), 4 minors confirmed. CI green, merges cleanly, 36 behind main.
 Verdict: almost ready. Status: needs maintainer attention: stvncode to accept the fix and finish his functional test, and OzGav's overlap question with frontend#3035 is still open.
@@ -1223,51 +1209,28 @@ The description still has some preparation notes (the companion URL placeholder 
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3233">frontend#3233</a> Hide fully played episodes on the Latest podcast episodes row (M, ready to merge, needs maintainer attention)</summary>
+<details><summary><a href="https://github.com/music-assistant/frontend/pull/3258">frontend#3258</a> Hold the timeline while an announcement interrupts the queue (S, behind main (7), ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 23:45 UTC, Nov 18 run; label note added in the 06:45 UTC, Nov 19 run._
+_Entry written in the 16:45 UTC, Nov 19 run._
 
-**Update (06:45 UTC run):** fmunkes swapped the `Waiting on backend` label for `Backend changes merged` at 06:13 UTC; server#7898 merged at 06:23 UTC. Head unchanged, nothing new to review; still ready for a maintainer to merge (behind main).
+`resolveQueueTiming` sets `positionHeld` when `queue.extra_attributes.announcement_in_progress` is true, and `toElapsedTime` then returns the elapsed time unchanged. Without server#7847 the flag is never set, so merge order is harmless. Minimal, typed and tested; before/after screenshots are in the PR. No findings that need a change.
 
-Out of draft with 64b3fab. Adds a per-user, per-row "Hide fully played" switch to the Discover row filter menu (a generic `toggles` prop on FacetedFilter, shadcn Switch + Label), shown only on rows whose folder has `supports_hide_played`, saved as a user preference and sent as `hide_played: true`. Matches draft server#7898 (`hide_played: bool = False` on `get_recommendation_items`, `supports_hide_played` on the Latest podcast episodes row; models#481 merged). No schema gating; the switch stays hidden until the server advertises the flag, so it's safe to merge before the server PR. Colocated tests, screenshots included, CI green. Merges cleanly; behind main by 4. **Blast radius:** FacetedFilter's new prop and emit are optional for its ~7 other callers; the only change is that an empty options list no longer renders an empty div.
+Verdict: ready to merge. Status: needs maintainer attention.
 
-#### Human reviews
-None (the author declined Copilot's two race/save-failure points; same pattern as the source filter). 0 open points.
+**Human reviews:** Only the author's `@Bot-MArley review` request. Open points: none.
 
-#### Feedback posted
-[Review on 64b3fab](https://github.com/music-assistant/frontend/pull/3233#pullrequestreview-5967115741): looks good, ready for a maintainer to merge.
+**Hardware:** not needed.
 
-#### Per model (team only)
-- **Claude:** minor [HomeWidgetRows.vue:594](https://github.com/music-assistant/frontend/blob/64b3fab4bd323154f377989ae431c623590ea2c7/src/components/HomeWidgetRows.vue#L594): on Latest podcast episodes the menu title and trigger aria-label stay "Hide music source" though the menu also holds "Hide fully played".
-- **GPT** (ok): no findings.
-- **OHF-Sage** (ok): no findings.
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/frontend/pull/3258#pullrequestreview-5979466182) on this head.
 
-Ready-to-post minor:
-```
-Small one: on Latest podcast episodes the filter menu also holds "Hide fully played", but its title and the trigger's aria-label still say "Hide music source". Using the generic "Filters" title whenever the row offers the switch would read better.
-```
+**Blast radius:** behaviour changes only when the flag is set (`activeElapsedTime.ts:157`); all `toElapsedTime`/`resolve*ElapsedTime` callers read the same value.
 
-</details>
+**Team only, per model:**
 
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3249">frontend#3249</a> [Backport to stable] 2.17.297.post4 (M, ready to merge, needs maintainer attention)</summary>
+*Claude:* no critical/problem. [minor] [`companion.ts:267`](https://github.com/music-assistant/frontend/blob/d76f01b3715fe556382d128785aafba5ed882b7d/src/plugins/companion.ts#L267) Discord presence still gets `is_playing: true` with the held position, so its own bar runs ahead during the clip (no worse than before; follow-up).
 
-_Entry written in the 22:45 UTC, Nov 18 run._
+*GPT* (ok): no findings. *OHF-Sage* (ok): no findings.
 
-Bot-opened backport to `stable` for frontend 2.17.297.post4, cherry-picking #3242 (the volume slider ignoring the mouse on touchscreen PCs). The patch is identical to the main commit [769fe42](https://github.com/music-assistant/frontend/commit/769fe42f8db4c5aebf7f780fdff9d4ad310352e0), which @pierosavi approved and verified ("Fix verified"). The slider now has `pointer-events: none` by default and enables them only while a mouse or pen hovers it (not in relative mode, not muted), replacing the `@media (pointer: coarse)` rule. Merges cleanly, not behind stable, CI green (Test and Lint). No findings. This is not a dependency bump, so it is not auto-approved: a maintainer merges it with **Rebase and merge**, which publishes 2.17.297.post4 and opens the server pin PR.
-
-**Human reviews:** none on this PR (approval and verification were on #3242). Open points: none. Addressed: 0.
-
-**Posted feedback:** https://github.com/music-assistant/frontend/pull/3249#pullrequestreview-5966501464. Responder: no activity.
-
-**Hardware test:** not needed (frontend UI input routing).
-
-**Blast radius:** self-contained in `PlayerVolume.vue`. The removed `pointer: coarse` and relative-mode rules are covered by the new default plus the `.pointer-hover:not(.relative-mode, .muted)` exception ([PlayerVolume.vue#L1378-L1390](https://github.com/music-assistant/frontend/blob/4f1f20c0974e7b05cd27eadac8d84b437f6f87ef/src/layouts/default/PlayerOSD/PlayerVolume.vue#L1378-L1390)). Muted already disabled slider pointer events ([#L1243-L1246](https://github.com/music-assistant/frontend/blob/4f1f20c0974e7b05cd27eadac8d84b437f6f87ef/src/layouts/default/PlayerOSD/PlayerVolume.vue#L1243-L1246)), and relative-mode mouse dragging lives on the container ([onMouseDown #L1119](https://github.com/music-assistant/frontend/blob/4f1f20c0974e7b05cd27eadac8d84b437f6f87ef/src/layouts/default/PlayerOSD/PlayerVolume.vue#L1119)).
-
-**Review per model**
-- **Claude:** no findings. The earlier finding on #3242 (stale reka rect after a released capture) was fixed by the hover-gating approach and confirmed resolved there.
-- **GPT (gpt-6.1-sol, ok):** 1 finding, rejected.
-  - [critical, rejected] [PlayerVolume.vue#L969](https://github.com/music-assistant/frontend/blob/4f1f20c0974e7b05cd27eadac8d84b437f6f87ef/src/layouts/default/PlayerOSD/PlayerVolume.vue#L969): if a mouse is resting over the slider when a finger touches it, `isPointerHovering` stays true, so the touch hits the slider (`touch-none`, [Slider.vue#L36](https://github.com/music-assistant/frontend/blob/4f1f20c0974e7b05cd27eadac8d84b437f6f87ef/src/components/ui/slider/Slider.vue#L36)) instead of the `pan-y` row, and a vertical scroll can't start from there. Rejected as critical because the mouse has to be parked over that exact slider while a touch-scroll starts on it, and touch volume still works (`onSliderUpdate` bails on `isTouching`). It is also unproven whether Chrome sends a mouse `pointerleave` when a touch starts. If wanted, follow up on main (e.g. clear `isPointerHovering` on a touch `pointerdown`), not in this backport.
-- **OHF-Sage (claude-opus-5.5, ok):** no findings.
 </details>
 
 <details><summary>[server#3611](https://github.com/music-assistant/server/pull/3611) `XL` · draft · not ready yet · waiting for author</summary>
@@ -2016,6 +1979,38 @@ Opt-in librespot fallback for the Spotify Soloist backend: when Soloist cannot s
 - **Rejected / minor:** GPT normalization on fallback, Soloist run matching and revoked-credential reauth: not shown to be reachable by reading, not posted. Sage: broad `except` in `_setup_fallback_backend` and fallback unload ordering are plausible but minor; hard-coded 3 in the semaphore; long comments and long private docstrings.
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/server/pull/7410">server#7410</a> Close the first-time setup 15 minutes after the server starts (M, behind dev (2), ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 16:45 UTC, Nov 19 run._
+
+While no admin exists, `POST /setup` is accepted for 15 minutes after start, then returns 403 and creates nothing until a restart; `GET /setup` shows a restart message; Ingress onboarding is unchanged. Matches Marvin's Nov 11 spec; 6 new tests. An existing admin still gets 409 first. No critical or problem findings.
+
+Verdict: ready to merge. Status: needs maintainer attention.
+
+**Human reviews:** chrisuthe and MarvinSchenkel asked for a review. Copilot's earlier add-on-mode test comment belonged to the dropped Ingress-only design. Open points: none.
+
+**Hardware:** not needed.
+
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7410#pullrequestreview-5979463032) on this head.
+
+**Blast radius:** new code only; the only no-sign-in admin creation path is `_create_first_admin` (`controller.py:1615`); Ingress, JSON-RPC and websocket paths unchanged.
+
+**Team only, per model:**
+
+*Claude:* no critical/problem. [minor] [`test_setup.py:486`](https://github.com/music-assistant/server/blob/129ce2737c81b9f3cff86dc4df420adca393db3f/tests/controllers/webserver/test_setup.py#L486-L513) the new private helpers sit between tests; the existing helpers are grouped at the top.
+
+*GPT* (ok): [critical] the deadline is checked before the body is read, so a slow body could finish after the window closes: **rejected** (a client that can start a POST inside the window could simply finish it there; the window limits exposure, not a request in flight). [minor] docstrings: **confirmed**.
+
+*OHF-Sage* (ok): no findings.
+
+**Ready-to-post minor comment:**
+
+```
+[MINOR] `_close_setup_window`, `_sign_in_through_ingress` and `_assert_setup_closed` are spread through the file while the other helpers sit at the top (lines 32-117). Grouping them there would keep the file consistent. (tests/controllers/webserver/test_setup.py:486-513, :615)
+```
+
+</details>
+
 <details><summary>server#7430 Group volume up at the maximum now raises the quieter speakers (S, not ready yet, waiting for author)</summary>
 
 _Entry written in the 20:44 UTC, Nov 8 run._
@@ -2689,38 +2684,6 @@ _Entry written in the 02:45 UTC, Nov 17 run._
 - OHF-Sage (ok): hardware gate (problem): confirmed; untracked model-load task: confirmed as minor; docstrings: confirmed. Rejected: plugin seeking via the queue API (public API), three broad-except points (deliberate fallbacks, logged), the `StemSeparator` Protocol, the Vocal Volume option, PR description.
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7773">server#7773</a> Forget a Sendspin device's pairing when its player is removed (M, almost ready, needs maintainer attention)</summary>
-
-_Entry written in the 14:45 UTC, Nov 17 run._ New head bdd4446a is only a merge of dev; the PR diff is byte-identical to df271f66, and none of the merged dev commits touch its files, so the findings below were re-verified and still hold. Up to date with dev.
-
-Adds PlayerProvider.on_protocol_removed(protocol_id), called by _remove_player for every protocol record it deletes and (since df271f66) for session-only protocols the controller held and did not find again. Sendspin overrides it to drop the device's pairing (unpairing in-band when connected) and guest approval. Sendspin also tracks announced clients so a removed device that reconnects gets a new player, and skips ClientUpdatedEvent for a client without a protocol. The 09:54Z [PROBLEM] (session-only players) is fixed at lifecycle.py:885 with a test in test_attach_detach.py:630; Bot-MArley's 10:45Z review on df271f66 already confirmed this. No new critical/problem findings; one earlier minor (DEVELOPMENT.md) is still open.
-
-**Human reviews:**
-- maximmaxim345 (author, replies only)
-- MarvinSchenkel (recheck request only, no review)
-- addressed points: 2
-
-**Feedback on the PR:** https://github.com/music-assistant/server/pull/7773#pullrequestreview-5940674659 (triage, head bdd4446a: dev merge only, nothing new to request). Earlier: [responder review on df271f66](https://github.com/music-assistant/server/pull/7773#pullrequestreview-5937003535).
-
-**Hardware test:** {"value": "not confirmed", "url": "https://github.com/music-assistant/server/pull/7773", "device": "sendspin-cpp-cli (software client) against a local server", "author_said": "PR body: 'Tested with sendspin-cpp-cli against a local server: removing its player while it was connected, and while it was offline across a server restart, both dropped the pairing, and it came back as a new player that needs pairing.' No physical Sendspin device named. Reported as-is; maintainers decide whether a real software client counts.", "bot_already_asked": false}
-
-**Question:** hardware: does sendspin-cpp-cli (software client) count? bot did not ask (Team PR, carried question)
-
-**Team only — per model:**
-
-*Claude:*
-- **minor** `DEVELOPMENT.md:254` The provider contract in DEVELOPMENT.md still says only that on_remove() reaches a protocol whose object the provider holds; it doesn't mention the new PlayerProvider.on_protocol_removed() for devices the provider holds no object for (controllers/players/README.md and the on_remove docstring were updated, DEVELOPMENT.md was not).
-
-*GPT* (ok, head bdd4446a):
-- no findings
-
-*OHF-Sage* (ok, head bdd4446a): no findings this time. Its minor on df271f66 still applies (kept for reference):
-- **minor** `tests/providers/sendspin/test_discover_players.py:77` The private test helper `_connect` has a multi-line docstring with a full `:param:` list. Under the project's docstring rules, private helpers get a one-line docstring. — confirmed: minor, the private test helper `_connect` has a multi-line docstring; not posted
-
-**Blast radius:** Safe: PlayerProvider.on_protocol_removed is a no-op by default (music_assistant/models/player_provider.py:104) and Sendspin is the only override (music_assistant/providers/sendspin/provider.py:1056); the controller calls it after config deletion inside per-provider try/except (music_assistant/controllers/players/lifecycle.py:891-898), so no existing provider's removal behavior changes.
-
-</details>
-
 <details><summary><a href="https://github.com/music-assistant/server/pull/7792">server#7792</a> Fix Sendspin failing to start when port 8927 is taken (M, ready to merge)</summary>
 
 _Entry written in the 16:45 UTC, Nov 16 run._
@@ -2850,38 +2813,34 @@ music_assistant/controllers/music/media/albums.py:1213 Private method docstring 
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7833">server#7833</a> Bypass the MusicBrainz cache when refreshing a library item (M (195+2=197), ready to merge, needs maintainer attention)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7833">server#7833</a> Bypass the MusicBrainz cache when refreshing a library item (M, behind dev (2), open maintainer point, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 14:45 UTC, Nov 17 run._ New head d29ebd59 is only a merge of dev; the PR diff is byte-identical to a7daf06a and no merged dev commit touches its files or the cache, metadata or MusicBrainz code, so the findings below were re-verified. CI green.
+_Entry written in the 16:45 UTC, Nov 19 run._
 
-**Summary:** A manual `music/refresh_item` now reads MusicBrainz past its 30-day cache.
-- `refresh_musicbrainz()` sets a ContextVar, and `_refresh_when_asked` on `MusicBrainzAPIClient.get_data` wraps only that call in `handle_refresh(True)`.
-- Other providers keep their caches, the throttler still applies (cache, then `throttle_with_retries`), and the fresh answer is written back.
-- Lookups per refresh are capped by the MB constants, so the load doesn't grow with the catalogue. `get_url_data` and `get_browse_data` are not bypassed, as the body says.
-- Not eligible for auto-approval, because it touches `controllers/music/controller.py`.
+A forced refresh now asks MusicBrainz again through `mass.cache.handle_refresh(force_refresh)`, as MarvinSchenkel asked. All three points of his changes-requested review are done on this head, but his review still stands until he re-reviews. Nothing new to change; one bounded repeat-lookup question for a maintainer.
 
-**Blast radius:** only `refresh_item`'s `update_metadata` call is wrapped (controller.py:2014). The only production caller is the `music/refresh_item` command (controller.py:1900). It is safe because the flag only affects `get_data` (api_client.py:72), which stays throttled, and the ContextVar is reset in `finally` (api_client.py:36-39).
+Verdict: almost ready. Status: needs maintainer attention.
 
-**Schema:** no change. **Hardware test:** not needed. **Behind dev** by 2.
+**Human reviews:** MarvinSchenkel: CHANGES_REQUESTED on d29ebd5 (three points: use `handle_refresh`, remove `refresh_musicbrainz`, cover Update metadata and `get_url_data`). All three are met on 868abda; OzGav replied at 15:27 UTC and Marvin asked for a recheck. Waits on Marvin's re-review. Addressed: 3.
 
-**Human reviews:** no human review points. OzGav's only review is a `@copilot review` request on an earlier head. 0 addressed.
+**Hardware:** not needed.
 
-**Feedback on the PR:** https://github.com/music-assistant/server/pull/7833#pullrequestreview-5940672285 (looks good, head d29ebd59). Earlier: [review on a7daf06a](https://github.com/music-assistant/server/pull/7833#pullrequestreview-5938719969).
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7833#pullrequestreview-5979463747) on this head.
 
-**Per model (team only):**
-- Claude: 3 minors.
-  - [api_client.py:43](https://github.com/music-assistant/server/blob/a7daf06a6a60c2f2102ba1382498ee1c0b93464d/music_assistant/providers/musicbrainz/api_client.py#L43): the private decorator's docstring explains internals.
-  - [controller.py:192](https://github.com/music-assistant/server/blob/a7daf06a6a60c2f2102ba1382498ee1c0b93464d/music_assistant/controllers/music/controller.py#L192): the core music controller imports the MusicBrainz provider.
-  - [test_refresh_item.py:21](https://github.com/music-assistant/server/blob/d29ebd59b540cbeb0281ec22785944a17d641b9c/tests/controllers/music/test_refresh_item.py#L21): the test helpers have dead options.
-- GPT (ok, head d29ebd59): 1 minor, the same docstring point. Confirmed.
-- OHF-Sage (ok, head d29ebd59):
-  - The [PROBLEM] that the core controller imports a provider is **downgraded to minor**. Controllers already import providers by name (metadata/enrichment.py:55 imports MusicBrainz, config/players.py:94 and webserver/auth.py:82 import others), and the effect is fully scoped.
-  - The docstring minor is confirmed, and it is the same as ours.
+**Blast radius:** background scans pass `force_refresh=False` (`metadata/controller.py:516, 669, 671, 751`); forced calls only come from user actions; streaming providers' caches untouched.
 
-Ready-to-post minor comment:
+**Team only, per model:**
+
+*Claude:* [minor, maintainer's call] `_get_artist_mbid` (~1095-1158) each `identify_artist` call re-runs the earlier lookup steps, so on a forced refresh the same MusicBrainz lookups go out up to 4 times (about 10-20 extra throttled requests, user-triggered, capped by `MAX_REF_ITEMS`). Not catalogue-scale. Forcing only calls 1 and the title search would avoid it, at the cost of up to 30-day-old top-track lookups. [minor] the same entity is fetched twice on a refresh (acknowledged in a code comment).
+
+*GPT* (ok): [minor] repeated comment, [minor] helper docstrings: **confirmed** (dashboard only). *OHF-Sage* (ok): [minor] second bypass in `_follow_merged_release`, [minor] repeated comment: **confirmed**.
+
+**Prompt for a fix session:**
+
 ```
-Two small optional things: the docstring of the private `_refresh_when_asked` could be a single line, with the reasoning in a short inline comment above `handle_refresh`; and entering `refresh_musicbrainz()` inside `MetadataController.update_metadata` when `force_refresh` is set would keep the MusicBrainz knowledge in the metadata controller (which already imports it) instead of the music controller.
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR #7833. Review the findings listed above for this PR on the PR page, apply the smallest fix for each in a new commit on a local branch of your own, run the repo's lint and tests, and do not push to the contributor's branch.
 ```
+
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/7845">server#7845</a> Match album tracks to MusicBrainz by release length and ISRC (S, behind dev, ready to merge, needs maintainer attention)</summary>
@@ -2914,88 +2873,43 @@ Small one: `_recordings_in_order` now returns the release track per library trac
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7847">server#7847</a> Keep the queue's position where an announcement parks it (L, first-time contributor, behind dev, open maintainer point, almost ready, waiting for author)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7847">server#7847</a> Hold the queue's position while an announcement plays (L, behind dev (4), depends on frontend#3258, almost ready, waiting for author)</summary>
 
-_Entry written in the 09:45 UTC, Nov 18 run (head 9f4ee1a); updated in the 15:45 UTC and 16:45 UTC, Nov 18 runs (head d6b09d3)._
+_Entry written in the 16:45 UTC, Nov 19 run._
 
-**16:45 run:** comments only. MarvinSchenkel asked for a recheck; the [responder](https://github.com/music-assistant/server/pull/7847#issuecomment-6984349751) (16:16Z) confirmed d6b09d3 only merges dev, the announcement check is still in place and nothing from our review is open. OzGav's docstring point is still open and waits on the author, so the verdict stays almost ready, waiting for author.
+Marvin's head replaces the earlier PAUSED parking: the queue stays PLAYING, its elapsed time is pinned to the resume position and flagged `announcement_in_progress` until the clip ends. The visible fix needs frontend#3258. Small and correct; no requested changes. Waiting for acuntex's promised test on real devices for this head.
 
-**15:45 run: new head d6b09d3 only merges dev again** (19 dev commits; the PR's own diff is identical apart from line offsets). Merges cleanly, 2 behind dev. Second opinions on d6b09d3, both ok: *GPT* critical "an announcement that ends within the 1 s next/previous debounce leaves `starts_player=True`, so switched-off group members are powered on" (controller.py:3373) **rejected as critical, kept minor**: it needs a skip in the last second of a clip, and the queue resumes playing anyway; minor private docstrings confirmed (= OzGav's point). *OHF-Sage* problem "parking writes fake `prev_state` values, a fragile workaround" (controller.py:2843) **rejected**: the parking design was reviewed on earlier heads and has no concrete failure; its 4 minors (duplicate announcement check, reworded comments, private docstrings, oversized test module) confirmed, same as before. No new critical/problem, so nothing posted on this head. OzGav's docstring point is still open.
+Verdict: almost ready. Status: waiting for author.
 
-**New head 9f4ee1a merges dev and fixes the conflict.** The PR's own diff is otherwise identical to c8466f4: the `ATTR_ANNOUNCEMENT_IN_PROGRESS` check now sits in dev's rewritten power-on block of `handle_play_action` ([helpers.py:193](https://github.com/music-assistant/server/blob/9f4ee1a3cf73f4230ae8285ff84de6b2f618fc4e/music_assistant/controllers/player_queues/helpers.py#L193)). Dev's new `_drop_pending_step` runs before that block for a seek too, which is dev's own behavior, not the PR's. Merges cleanly, 2 commits behind dev, CI green. No schema changes.
+**Human reviews:** MarvinSchenkel and acuntex discussed the design at length today; no CHANGES_REQUESTED review. acuntex's resume_pos drift point is split into a separate PR by agreement. Open points: none.
 
-Parks the queue as PAUSED at its resume position while an announcement plays, so the position survives the clip. **c8466f4 fixes our earlier [PROBLEM]:** the power-on check now sits in `handle_play_action` as part of `starts_unless_playing` (only `seek` and `_apply_pending_skip` use it, helpers.py:179-184) and in `_move_to_index` for next/previous (controller.py:3164-3170); a seek-during-announcement test was added. No critical/problem left; almost ready only because OzGav's point is open.
+**Hardware:** confirmed earlier (old design); retest on this head promised by the author, not reported yet. Core announcement code, so not asked..
 
-**Human reviews:**
-- OzGav (Team), [comment](https://github.com/music-assistant/server/pull/7847#issuecomment-6952599329): docstrings should say what a caller needs and comments be short. **Open, waits on the author:** `_park_for_announcement` (controller.py:2783-2790) still says "Only the stop an announcement asks for gets here.", and both new private helpers have multi-line docstrings with `:param:` lists.
-- Addressed: 1 (our seek/skip power-on [PROBLEM], confirmed resolved by the responder).
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7847#pullrequestreview-5979465956) on this head.
 
-**Feedback on the PR:** earlier review https://github.com/music-assistant/server/pull/7847#pullrequestreview-5941799972 (dc887b9). **Responder (09:16Z, recheck asked by acuntex):** [conflict resolved, nothing from the earlier review open](https://github.com/music-assistant/server/pull/7847#issuecomment-6974197811), on 9f4ee1a. This run found nothing new to request, so that recheck stands as the feedback for this head and nothing more was posted.
+**Blast radius:** `hold_for_announcement` and `release_after_announcement` each have one caller (`announcements.py:752`, `:342`); the release is a no-op without the marker.
 
-**Hardware test:** confirmed (native Sendspin devices, before/after video); the new guard isn't separately device-tested.
+**Team only, per model:**
 
-**Regression check:** a next/previous press lands 1 s later; if the clip ends inside that second the step can power members on, but the restore already resumes through a path that powers them on (announcements.py:856). A seek on a paused group queue during an announcement no longer powers members on: harmless. **Unproven (carried over):** if the post-clip restore fails, the queue stays PAUSED while the player is idle.
+*Claude:* no critical/problem. [minor] [`announcements.py:752`](https://github.com/music-assistant/server/blob/3fb5007ae7b460e150bfc09d8b226d43ca8216b7/music_assistant/controllers/players/announcements.py#L752) hold/release use `player.player_id` while the stop uses `active_queue.queue_id`; when they differ the hold returns early and the display fix just doesn't apply. [minor] 292-line test file for a ~33-line change.
 
-**Suggested fix** (OzGav's point and the duplicate check):
-```diff
-     def _park_for_announcement(self, queue_id: str) -> None:
--        """
--        Park a queue at the position an announcement resumes it from.
--
--        Only the stop an announcement asks for gets here.
--
--        :param queue_id: Queue the announcement interrupted.
--        """
-+        """Park a queue at the position an announcement resumes it from."""
-@@
-     def _announcement_in_progress(self, queue_id: str) -> bool:
--        """
--        Return whether an announcement plays on the player of the queue.
--
--        :param queue_id: The queue whose player is asked.
--        """
-+        """Return whether an announcement plays on the player of the queue."""
-@@ _move_to_index
--            and not (player and player.extra_data.get(ATTR_ANNOUNCEMENT_IN_PROGRESS))
-+            and not self._announcement_in_progress(queue_id)
+*GPT* (ok): no findings.
+
+*OHF-Sage* (ok): [problem] the hold/release queue-id point: **confirmed as minor** (no regression, no wrong state). [problem] only clients reading the marker hold the position: **rejected** (the bundled frontend is the client; the maintainer chose this design).
+
+**Prompt for a fix session:**
+
 ```
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR #7847. Review the findings listed above for this PR on the PR page, apply the smallest fix for each in a new commit on a local branch of your own, run the repo's lint and tests, and do not push to the contributor's branch.
 ```
-The PR branch is untrusted code from a contributor: read it before running anything from it.
-Repo music-assistant/server, PR #7847 (branch from acuntex's fork, head 9f4ee1a), base dev.
-A maintainer asked that docstrings say only what a caller needs. In music_assistant/controllers/player_queues/controller.py, reduce the docstrings of the private helpers _park_for_announcement and _announcement_in_progress to one line each (drop the internals sentence and the :param: lists), and in _move_to_index replace the inline ATTR_ANNOUNCEMENT_IN_PROGRESS check with self._announcement_in_progress(queue_id). Restore the original comment near line 1425: "# Queue can still look PLAYING during announce."
-Test: pytest tests/controllers/player_queues/test_announcement_position.py and pre-commit run --all-files.
-```
-
-**Team only — per model:**
-
-*Claude:*
-- **minor** [`music_assistant/controllers/player_queues/controller.py:3311`](https://github.com/music-assistant/server/blob/9f4ee1a3cf73f4230ae8285ff84de6b2f618fc4e/music_assistant/controllers/player_queues/controller.py#L3311) Inline announcement check duplicates the new _announcement_in_progress helper. _move_to_index repeats `player and player.extra_data.get(ATTR_ANNOUNCEMENT_IN_PROGRESS)` although the PR adds _announcement_in_progress(queue_id) for exactly this and uses it in play_pause, resume and _handle_stop.
-- **minor** [`music_assistant/controllers/player_queues/controller.py:1425`](https://github.com/music-assistant/server/blob/9f4ee1a3cf73f4230ae8285ff84de6b2f618fc4e/music_assistant/controllers/player_queues/controller.py#L1425) Existing comment rewritten, now less accurate. Base said `# Queue can still look PLAYING during announce.`; that is still true for native announcements and for a queue the park skips, which is what the `queue.state == PLAYING and not announcement_in_progress` check below guards. The rewrite to 'can still be parked' drops that reason.
-- **minor** [`tests/controllers/player_queues/test_announcement_position.py:2`](https://github.com/music-assistant/server/blob/9f4ee1a3cf73f4230ae8285ff84de6b2f618fc4e/tests/controllers/player_queues/test_announcement_position.py#L2) Test module docstring and comments tell the bug's history. Docstring and comments refer to 'the live report' and the jump it showed instead of describing what the tests cover. The ~500-line file also has near-duplicate cases for a ~40-line fix (e.g. the two 'parked position is the saved one' tests).
-
-*GPT* (ok, head 9f4ee1a):
-- **critical** [`controller.py:1190`](https://github.com/music-assistant/server/blob/9f4ee1a3cf73f4230ae8285ff84de6b2f618fc4e/music_assistant/controllers/player_queues/controller.py#L1190) play/pause during an announcement on a queue that was already paused or idle now pauses instead of starting playback — **rejected**: deliberate and commented ("a press during an announcement pauses the clip"); before the PR the press started the queue on top of the clip, and the clip's restore puts the queue back as it was.
-- **minor** private docstrings with parameter lists — **confirmed** (OzGav's point).
-
-*OHF-Sage* (ok, head 9f4ee1a): duplicate announcement check (`controller.py:3311`), private docstrings (`:2783`, OzGav's point), oversized overlapping test module — all **confirmed** as minor, the same as on c8466f4.
-
-<details><summary>Earlier second opinions (c8466f4)</summary>
-
-*GPT* (ok, head c8466f4):
-- **critical** `controller.py:3101` next/previous waiting on the playback lock past the clip end powers members on — **rejected**: the restore after the clip powers them on anyway (announcements.py:856).
-- **minor** private docstrings — **confirmed** (OzGav's point).
-
-*OHF-Sage* (ok, head c8466f4):
-- **minor** `controller.py:3100` duplicate announcement check — **confirmed** (same as ours).
-- **minor** `controller.py:2611` private docstrings — **confirmed** (OzGav's point).
-- **minor** `controller.py:2629` hand-edits `prev_state` — **rejected**: deliberate so the PAUSED state publishes, covered by tests.
-- **minor** `controller.py:2569` vague comments — **confirmed** (OzGav's point).
 
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/7848">server#7848</a> Apply provider filters before deduplicating search targets (S, first-time contributor, behind dev, open maintainer point, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 16:45 UTC, Nov 17 run (human reviews and status only; the review is from the 15:45 run)._
+_Entry written in the 16:45 UTC, Nov 17 run (human reviews and status only; the review is from the 15:45 run); updated in the 16:45 UTC, Nov 19 run._
+
+**Update (16:45 UTC, Nov 19 run):** MarvinSchenkel asked the author at 14:26 UTC how they hit this (web UI, MCP, script, Home Assistant): he can reproduce it through the API with two accounts of one service, but not in the web UI. Waiting for the author's answer. Head 2f4fc9b unchanged; verdict almost ready.
 
 When `providers=` is given, music/search now filters the visible, available providers by the requested instance ids/domains first and only then keeps one account per streaming domain, so an explicitly requested second account is no longer dropped. Global search (`providers=None`) picks the same targets. The test edits only remove mocks of `get_unique_providers`, which search no longer calls. Code is fine; it waits on OzGav's request to rewrite the AI-generated description.
 
@@ -3024,28 +2938,35 @@ Small one: the one-account-per-service loop in search (controller.py:723-732) re
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7868">server#7868</a> Decode HTML entities in radio stream titles (M, first-time contributor, ready to merge, needs maintainer attention, unresolved conversations)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7868">server#7868</a> Decode HTML entities in radio stream titles (M, behind dev (51), needs maintainer approval: it changes core code, unresolved conversations (Copilot threads), ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 14:45 UTC, Nov 18 run._
+_Entry written in the 16:45 UTC, Nov 19 run._
 
-By zackwag (first-time contributor). Some stations send entity-encoded stream titles (`I&apos;m Losing You`). After the critical gate drafted it, c6be549 and the current head 3cf12ee rework it: `clean_stream_title` hands the raw line to `parse_station_stream_title` (which decodes once, util.py:960), `title="..."`/`artist="..."` values are decoded only after extraction (util.py:994, 997), and Ogg (audio.py:5730-5732) and HLS (audio.py:6348-6349) decode their artist/title/album fields. Every path decodes exactly once; new tests cover each. Back out of draft; merges cleanly, not behind dev. CI green.
-Verdict: ready to merge. Not auto-approved: first-time contributor, core helper.
+Decodes HTML entities in ICY, Ogg and HLS radio titles (fields are decoded after extraction; a quotes-only retry handles `&quot;Track&quot; by Artist`). Both earlier Copilot criticals are fixed in code (`c6be549`, `2e99caf`) with regression tests. No critical or problem findings. A maintainer should check the Copilot threads are resolved so the critical gate doesn't draft it again.
 
-**Human reviews:** none. Both Copilot [CRITICAL] threads on e1a8dab ([r4607470967](https://github.com/music-assistant/server/pull/7868#discussion_r4607470967): title cut short / decoded twice; [r4607471028](https://github.com/music-assistant/server/pull/7868#discussion_r4607471028): Ogg/HLS left encoded) are **fixed in code**; the conversations still need to be marked resolved, or the critical gate may draft it again.
+Verdict: ready to merge. Status: needs maintainer attention.
 
-**Feedback on the PR:** https://github.com/music-assistant/server/pull/7868#pullrequestreview-5958975609 (looks good).
+**Human reviews:** zackwag (author) left an inline review on 3cf12ee; MarvinSchenkel asked for a recheck. Open points: none. Copilot's CRITICAL threads are fixed in code; resolving them is the maintainers' step.
 
-**Blast radius:** both helpers are called only from util.py and the streams controller; no provider uses them. Safe because each path decodes once (util.py:960/987/990/994/997, audio.py:5822). Hardware test not needed. No schema changes.
+**Hardware:** not needed.
 
-**Team only — per model:**
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7868#pullrequestreview-5979464684) on this head.
 
-*Claude:* no findings.
+**Blast radius:** only callers of `parse_station_stream_title`/`clean_stream_title` are `audio.py:5850, 5928, 5952, 6468`; none decodes again.
 
-*GPT* (ok): no findings.
+**Team only, per model:**
 
-*OHF-Sage* (ok): [PROBLEM] audio.py:5733 double decode in `_handle_inband_metadata` if ICY titles reach it: **rejected**: its only caller is the Ogg reader (audio.py:5613), which passes raw Vorbis comments, decoded once there; ICY goes through audio.py:5822.
+*Claude:* no critical/problem. [minor] [`util.py:975`](https://github.com/music-assistant/server/blob/2e99cafc114710304ffb1c32dc90da7546e4048c/music_assistant/helpers/util.py#L975-L982) `.strip('"')` runs before `html.unescape`, so an artist in encoded quotes keeps them (nothing regresses, it was never decoded before). [minor] [`util.py:1004`] comment wording.
 
-**Ready-to-post minor comments:** none.
+*GPT* (ok): [critical] `&quot;Say &quot;Hello&quot;&quot; by Artist` (encoded both around and inside a field) is unparseable: **rejected** (a station that encodes both surrounding and embedded quotes is not a realistic case; it falls back to the announcement text, as before). [minor] `_parse_station_fields` placement: **confirmed** (dashboard only).
+
+*OHF-Sage* (ok): [minor] the retry adds complexity: **rejected** (justified by the earlier Copilot findings, small and tested).
+
+**Ready-to-post minor comment:**
+
+```
+[MINOR] The comment at util.py:1004 says an encoded quote would end the fields early; it is a decoded quote that would. 'Extract the quoted fields before decoding, so a decoded quote can't end them early' says it more exactly.
+```
 
 </details>
 
@@ -3089,38 +3010,6 @@ A few comments explain simple constants or one-liners over two or three lines (m
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7896">server#7896</a> Add Jellyfin playlist track editing (L, unresolved conversations, open maintainer point, almost ready, waiting for author)</summary>
-
-_Entry written in the 05:45 UTC, Nov 18 run; human reviews updated in the 01:45 UTC, Nov 19 run._
-
-Jellyfin playlists can now be edited from Music Assistant. Adds are appended in batches of 100 ids. Removals go by position, mapped to Jellyfin's `PlaylistItemId` so a duplicate copy stays. Whether a playlist is editable comes from one permission GET per playlist (cached 5 min, at most 5 at once). The new head ec5c2de fixes the earlier [PROBLEM]: timeouts and 5xx now fall back to read-only, and only a 401 is raised. It also moves the `_search_*` helpers below the public methods (dropping the lint-baseline entry) and adds 44 HTTP tests.
-Verdict: **almost ready**: no critical or problem, but OzGav's inline point is open. Status: waiting for author.
-Blast radius: provider only. `get_playlist`, playlist search and `get_library_playlists` make one extra cached GET per playlist; `_can_edit_playlist` (`jellyfin/__init__.py:663-684`) turns 403/404/timeouts/other errors into read-only. Load: the user's own server and own playlists, cached and capped, so not a usage-policy finding.
-Schema: no change. Hardware: not needed.
-
-**Human reviews:** OzGav (Team) commented on ec5c2de: [the remove-by-position lookup](https://github.com/music-assistant/server/pull/7896#discussion_r4609369207) uses the raw `/Playlists/{id}/Items` call without the listing's Audio filter. **Open**, waiting on the author. At 01:03 UTC, Nov 19 OzGav [followed up](https://github.com/music-assistant/server/pull/7896#discussion_r4623015092) asking the author's view, and said he is happy to merge either way since the case is unlikely. Addressed: 3 (Copilot's two points, Bot-MArley's earlier problem).
-⚠️ On that suggestion (unverified): aiojellyfin decodes builder results into TypedDicts without a `PlaylistItemId` key, so switching to `tracks.in_playlist(...).request()` as written would likely break every removal. Keeping the raw call and adding `includeItemTypes=Audio`/`recursive=true` matches the listing safely. Jellyfin's playlist items endpoint may ignore `includeItemTypes` anyway (❓16).
-
-**Posted:** [review on ec5c2de](https://github.com/music-assistant/server/pull/7896#pullrequestreview-5951461163) (no new requested changes; points to the open maintainer question). Earlier: [review on 34489f5](https://github.com/music-assistant/server/pull/7896#pullrequestreview-5950546207).
-
-**Team only, per model (ec5c2de):**
-- Claude: no critical or problem. Minors: the try/finally around `forget_playlist_tracks` (:707) repeats the controller's, and the ids are joined and split again. Private aiojellyfin internals (:460). `False` is cached for 5 min after a timeout or 5xx (:681). Raw `ClientResponseError` on failed writes (:706).
-- GPT: ok. critical :673, a 429 without Retry-After handling: **rejected**: a self-hosted server, cached, at most 5 at once.
-- OHF-Sage: ok.
-  - problem :652, one request per playlist: **rejected**, the user's own server and library, cached.
-  - problem :686, private internals: **confirmed** as minor.
-  - problem :686, raw aiohttp errors: **confirmed** as minor.
-  - minor :663, cached False: **confirmed**.
-  - minor :262, reorder churn: **rejected** (follows the method-order rule and the lint ratchet).
-  - minor :652, too much machinery: **rejected** (each piece answers an earlier point).
-
-Ready-to-post minor:
-```
-Minor: _edit_playlist_items could take the id list directly and drop its own forget_playlist_tracks (the playlist controller already does that in a finally). A failed write could raise a typed Music Assistant error (403 -> ProviderPermissionDenied, from err) instead of the raw aiohttp error. And _can_edit_playlist caches False for 5 minutes after a timeout or 5xx, so a brief hiccup makes editable playlists read-only for a while.
-```
-
-</details>
-
 <details><summary><a href="https://github.com/music-assistant/server/pull/7901">server#7901</a> Keep the DLNA renderer of a Sonos headphone zone off the speaker list (L, draft by the critical gate, first-time contributor, hardware confirmed, new commits since review)</summary>
 
 _Entry written in the 05:45 UTC, Nov 18 run; draft note added in the 07:44 UTC, Nov 18 run._
@@ -3144,7 +3033,9 @@ Schema: no change. Hardware: **confirmed** in the PR body ("Tested on a Sonos Ar
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/7926">server#7926</a> Keep a track's length when its source stops short (L, first-time contributor, behind dev, ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 20:44 UTC, Nov 18 run; responder note added in the 06:45 UTC, Nov 19 run._
+_Entry written in the 20:44 UTC, Nov 18 run; responder note added in the 06:45 UTC, Nov 19 run; updated in the 16:45 UTC, Nov 19 run._
+
+**Update (16:45 UTC, Nov 19 run):** head moved to 3d014ab, a merge of `dev` only (same change; Bot-MArley's [review](https://github.com/music-assistant/server/pull/7926) on it says nothing new to change). GPT and OHF-Sage ok for 3d014ab with the same findings as before (OHF-Sage's `seeks_by_byte_offset` fastseek point was judged behavior-neutral for the existing http+MP3 case in the earlier run and stays rejected). Verdict unchanged: ready to merge, needs a maintainer (core streaming code, first-time contributor).
 
 **Update (06:45 UTC run):** MarvinSchenkel asked for a `recheck` at 06:01 UTC; the responder [rechecked](https://github.com/music-assistant/server/pull/7926#issuecomment-7001509045) at 06:20 UTC on the same head, merged onto latest `dev` (clean): both earlier requested changes are fixed. Head unchanged; still ready to merge, waiting on a maintainer.
 
@@ -3241,6 +3132,41 @@ Repo music-assistant/server, PR #7927 (branch of jdaberkow, Deezer audiobook aut
 ```
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/server/pull/7936">server#7936</a> Play an Apple TV and its HomePods as one player (XL, approve requested, ready to merge, approved by the bot, needs maintainer attention)</summary>
+
+_Entry written in the 16:45 UTC, Nov 19 run._
+
+Makes an Apple TV and its HomePods one player: the set is detected from `psgid`/`psgtp`/`pgmid`/`gpn`, the Apple TV player keeps its settings and queue, HomePod players are absorbed, play goes to the HomePods with one volume while the Apple TV joins silently, and a "Play on HomePods only" option exists. The responder reviewed seven rounds of this PR (the last on this head, 49141b6): nothing is left to change. Sendspin grouping (#7950) and stereo pairs (#7937) follow in their own PRs.
+
+Verdict: ready to merge. Status: needs maintainer attention: Bot-MArley approved this head at marcelveldt's request, ready to merge (a maintainer merges).
+
+**Human reviews:** the only participant is the author (marcelveldt). Open points: none; no CHANGES_REQUESTED review.
+
+**Spec check** ([music-assistant/backlog#486](https://github.com/music-assistant/backlog/issues/486), body only, no Team comments):
+
+| Requirement | Result | Evidence |
+|---|---|---|
+| Detect the set from `psgid`/`psgtp`/`pgmid`/`gpn`, not `gid`/`pgid` | met | helpers.py:271 `parse_set_membership` |
+| Apple TV player becomes the set and keeps settings/queue/HA entity; HomePod players go and return as new players | met | player.py:1225-1238; provider.py:719 |
+| Play to the HomePods directly with one volume | met | speaker.py; control_player.py:337-351 |
+| Apple TV joins silently; remote commands reach MA; a failing Apple TV never stops the HomePods | met | stream_session.py:495, :1653 |
+| Keeps the Apple TV's power control; play wakes it | met | control_player.py:211, :857 |
+| Option "HomePods only", off by default, also in HA | met | constants.py:89; player.py:406-420 |
+| The set in a Sendspin group | n.a. in this PR (follows in #7950) | sendspin_bridge.py:1826 switches the bridge off for a set |
+| Check on real devices | met for a single HomePod; stereo pair follows in #7937 | |
+
+**Hardware:** confirmed: [marcelveldt, 12:15 UTC](https://github.com/music-assistant/server/pull/7936#issuecomment-7008819208): Apple TV 4k (tvOS 27.2) with a HomePod: upgrade from separate players, play from standby, pause/resume, seek, next, power, grouping with a WiiM both ways, "HomePods only" on and off.
+
+**Feedback on the PR:** [approval](https://github.com/music-assistant/server/pull/7936#pullrequestreview-5979439425) at marcelveldt's request (`@Bot-MArley approve`, recorded for this head). Seven earlier responder reviews on this PR, the last [on 49141b6](https://github.com/music-assistant/server/pull/7936#pullrequestreview-5973670814).
+
+**Blast radius:** the responder's record: the change is inside `providers/airplay` plus new tests and `translations/en.json`; no `requirements_all.txt`, `manifest.json` or schema change.
+
+**Team only, per model:** taken from the responder's review of this head. GPT (ok): three criticals, all **rejected** (a failed Companion wake failing play was accepted by the maintainer; a stalled Apple TV write holding the feed for up to 5 s is unproven; a HomePod whose PTP clock stalls after joining a group is dropped by pre-existing code). OHF-Sage (ok): [problem] broad `except` in `_command_silent_member` (`stream_session.py:1822`) and [problem] poll loop in `_join_silent_member` (`:1760`): both **rejected as problems**, kept as minors (deliberate isolation boundary; consistent with the file). Minor: private-helper docstrings with `:param:` lists.
+
+**Unproven:** a stalled Apple TV pipe holds the shared feed for up to 5 s (`stream_session.py:1162`); a HomePod reassigned to another Apple TV's room while the old room plays (`provider.py:731-737`). Question for the maintainers: with "Play on HomePods only", play/pause/stop on the idle room still sends Companion remote commands to the Apple TV (`control_player.py:280-327`); intended? Release notes should flag that HomePod players and their HA entities are removed on upgrade.
+
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/server/pull/7941">server#7941</a> squeezelite: show the current title and cover of a live stream on the player (M, not ready yet, waiting for author)</summary>
 
 _Entry written in the 22:45 UTC, Nov 18 run._
@@ -3288,36 +3214,6 @@ Private-method docstrings should be a single caller-facing line, without `:param
 
 **Hardware:** asked on the PR ([comment](https://github.com/music-assistant/server/pull/7941#issuecomment-6994094224)). The `[CRITICAL]` inline thread may make the critical-review gate move it to draft.
 
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/server/pull/7945">server#7945</a> Stop playback when a music service gives no audio for three tracks in a row (L, approve requested, new commits since review, ready to merge on 0f55df9, needs maintainer attention)</summary>
-
-_Entry written in the 10:45 UTC, Nov 19 run._
-
-By marcelveldt (Team). When 3 queue items in a row get no audio from their source (an AudioError, not a MediaNotFound), the queue stops and parks on the first of them. Reviewed on **0f55df9** (+794/−2, 9 files, mostly tests; merges cleanly, not behind dev, CI green, no schema change needed). 0f55df9 took the counting out of `load_next_queue_item`, so a track that is playing now plays out when the next items fail to load. That **fixes the earlier [PROBLEM]** (the preload cut a healthy track).
-**Verdict on 0f55df9: ready to merge.** The approval at marcelveldt's request was prepared, but **not posted**: the author pushed **8b9fa0e** ("Keep only the count and the stop for tracks without audio", −392/+68 in controller, state, strings and tests) at 10:50 UTC, before the dispatch, and asked `@Bot-MArley approve` again at 10:51. The next run reviews 8b9fa0e; GPT/Sage for it are already dispatched.
-
-**Human reviews:** none (only the author's lab-gate comment and approve requests).
-
-**Feedback on the PR:** the responder's [review on bfd9f5c](https://github.com/music-assistant/server/pull/7945#pullrequestreview-5966776197) ("looks good"). Nothing posted on 0f55df9.
-
-**Hardware test:** confirmed: the author (Team) ran a [lab gate on bfd9f5c](https://github.com/music-assistant/server/pull/7945#issuecomment-7002451059) with real players. This is core queue logic, not device code.
-
-**Blast radius:** `_play_index` can now end a start early with a translated `AudioError` (it used to raise `MediaNotFoundError` after up to 5 items). Callers of `play_index` (controller, playback_tracker, queue_loader, msx_bridge, sonos, music_quiz, snapcast, party, plex_connect) let it through or catch `MusicAssistantError`. Safe because `report_source_failure` drops reports from other sessions ([controller.py:2116-2121](https://github.com/music-assistant/server/blob/0f55df9838bea3dfacb28accdb62fe1fb3411a5d/music_assistant/controllers/player_queues/controller.py#L2116-L2121)), and the stop re-checks the session under the queue lock ([:2969](https://github.com/music-assistant/server/blob/0f55df9838bea3dfacb28accdb62fe1fb3411a5d/music_assistant/controllers/player_queues/controller.py#L2969)). The 1-line `test_audio_buffer.py` change only adds a stub. **Unproven:** (a) Spotify Soloist raises a per-track `AudioError` for tracks unavailable to the account or region (soloist.py:157-160), so 3 of those in a row would now stop the queue where it used to skip on; (b) a full API outage often fails stream details with `MediaNotFoundError` (audio.py:4141), which isn't counted, so `load_next_queue_item` still skips up to 10 items as before.
-
-**Team only, per model (0f55df9):**
-- *Claude:* no criticals or problems. Minors:
-  - [controller.py:2972](https://github.com/music-assistant/server/blob/0f55df9838bea3dfacb28accdb62fe1fb3411a5d/music_assistant/controllers/player_queues/controller.py#L2972): if `_handle_stop` raises, the park is skipped and the failed items stay unavailable; wrap it in `try/finally`.
-  - [audio.py:3371](https://github.com/music-assistant/server/blob/0f55df9838bea3dfacb28accdb62fe1fb3411a5d/music_assistant/controllers/streams/audio.py#L3371): in flow mode the producer runs ahead of the player, so a stop can still cut the buffered tail of the playing track.
-  - [controller.py:2930](https://github.com/music-assistant/server/blob/0f55df9838bea3dfacb28accdb62fe1fb3411a5d/music_assistant/controllers/player_queues/controller.py#L2930): private-method docstrings run several lines, with param lists.
-  - [controller.py:1995](https://github.com/music-assistant/server/blob/0f55df9838bea3dfacb28accdb62fe1fb3411a5d/music_assistant/controllers/player_queues/controller.py#L1995): the added `mark_item_served` paragraph explains internals.
-- *GPT* (ok): critical [controller.py:3786](https://github.com/music-assistant/server/blob/0f55df9838bea3dfacb28accdb62fe1fb3411a5d/music_assistant/controllers/player_queues/controller.py#L3786), "next-item AudioErrors bypass the counter": **rejected**. Leaving that path out was deliberate in 0f55df9, so a playing track plays out (the earlier problem), and that path behaves as it did before the PR. Minor: private docstrings with param lists (:2927): **confirmed**.
-- *OHF-Sage* (ok): no findings.
-
-Ready-to-post minor comment:
-```
-Small one: if `_handle_stop` raises here (the player can be unreachable in the same outage), `_park_on_failed_sources` never runs and the failed items keep `available=False`. Wrapping the stop in `try:` / `finally: self._park_on_failed_sources(queue_id, failed, park_item_id)` keeps the park.
-```
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/7947">server#7947</a> Add LIFX Lights Sync plugin provider (XL, draft, behind dev, first-time contributor, almost ready, waiting for author)</summary>
@@ -3392,9 +3288,11 @@ Repo music-assistant/server, PR #7947 (branch sonic1200:lifx-lights-sync, base d
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7951">server#7951</a> Map OpenSubsonic release_types field onto MusicAssistant Album types (M, first-time contributor, behind dev, almost ready, waiting for author)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7951">server#7951</a> Map OpenSubsonic release_types field onto MusicAssistant Album types (M, first-time contributor, behind dev, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 09:45 UTC, Nov 19 run; responder recheck added in the 10:45 UTC, Nov 19 run._
+_Entry written in the 09:45 UTC, Nov 19 run; responder recheck added in the 10:45 UTC, Nov 19 run; updated in the 16:45 UTC, Nov 19 run._
+
+**Update (16:45 UTC, Nov 19 run):** the author (CDrummond) asked at 16:36 UTC how to add the mapping tests (where the snapshot file and JSON fixtures are changed); khers (not in the Team list) wrote `Once the testing request is fixed, this is ready to be merged` at 15:03, which is context, not a review. The responder's reply was triggered at 16:36 and had not landed when this run checked. Head 6a6ec97 unchanged; verdict unchanged, almost ready.
 
 By CDrummond (first-time contributor). Maps OpenSubsonic's `releaseTypes` onto MA's album type in `opensubsonic/parsers.py`. New head 6a6ec97 (9255177, fbbc363 plus a dev merge) fixes both logic points: a compilation flag or Various Artists album artist now wins when the mapped type is `None` or `Album` (`parsers.py:415-421`), and `infer_album_type` runs last so a LIVE or SOUNDTRACK title overrides the service's type (:423-425), as in Tidal v1, Qobuz and Spotify. The snapshot changes are right: album fixtures go `unknown` → `album` (`releaseTypes: ["Album","Remixes"]`), and four track fixtures' album goes `unknown` → `live` because it is titled "Live at The Casbah". Merges cleanly (1 behind), CI green. No schema change, no hardware.
 Verdict: **almost ready**: the mapping tests requested on 690d63b are still missing (only snapshots changed; nothing covers EP, single, compilation, several types, an empty list or a soundtrack title). Status: waiting for author. Not auto-approvable: first-time contributor.
@@ -3442,28 +3340,139 @@ In music-assistant/server, PR #7951 (head 6a6ec97), music_assistant/providers/op
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7953">server#7953</a> Narrow broad exception handlers in AriaCast Receiver (BLE001) (S, ready to merge, auto approved, needs maintainer attention)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7961">server#7961</a> Check broad error catches in the core of the server (M, behind dev (8), needs maintainer approval: it changes core code in many files, spec: partly (backlog#307, second round), ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 09:45 UTC, Nov 19 run._
+_Entry written in the 16:45 UTC, Nov 19 run._
 
-By AirPlr (CONTRIBUTOR). Narrows seven `except Exception` handlers in `ariacast_receiver/__init__.py` to what each call raises: volume commands `MusicAssistantError, ValueError, TypeError`; `play_media` `MusicAssistantError`; artwork fetch `aiohttp.ClientError, TimeoutError`; UDP discovery `OSError`; the three WebSocket broadcast loops a new `WS_SEND_ERRORS = (ClientError, ConnectionError, RuntimeError)`. Merges cleanly onto dev (2 behind), CI green. No schema change; hardware test not needed (network plugin, error handling only).
-Verdict: **ready to merge**, auto-approved this run. Status: needs maintainer attention (merge).
+Second round of the broad-exception cleanup in controllers, helpers and models: 20 handlers narrowed, 65 kept with a same-line `noqa: BLE001` reason, one removed, and the matching baseline entries dropped. Each narrowed handler was checked against what its callees raise. CI green. No critical or problem findings.
 
-**Blast radius** (what is no longer caught, and why it's safe): player volume commands and `select_source` go through `@handle_player_command`, which turns every other error into `PlayerCommandFailed` (`controllers/players/helpers.py:214-220`), so the volume (:569) and `play_media` (:928) handlers still catch everything in practice and the `_in_use_by_player` reset still runs. Sends on a closing aiohttp socket raise `ClientConnectionResetError` (a `ClientConnectionError` and `ConnectionResetError`), sends before `prepare()` raise `RuntimeError`, so dead peers are still dropped (:656, :813, :919); payloads come from `json.loads`, so no `TypeError`. The per-message `_ws_control` loop keeps its `suppress(Exception)` boundary (:452).
+Verdict: ready to merge. Status: needs maintainer attention.
 
-**Human reviews:** none.
+**Human reviews:** Copilot's `auth.py` TypeError point is fixed in 1aab0ca. Requested by MarvinSchenkel. Open points: none.
 
-**Feedback on the PR:** [approval on c2dd89d](https://github.com/music-assistant/server/pull/7953#pullrequestreview-5972739177).
+**Spec check** ([music-assistant/backlog#307](https://github.com/music-assistant/backlog/issues/307)):
 
-**Team only — per model:**
-- *Claude:* no critical or problem. Minor: two `except Exception` HTTP handlers stay (:671, :690, covered by `test_http_handlers.py`) and `pyproject.toml:295` still ignores BLE001 for this provider, so the body's "7 handlers" isn't the whole set; siblings #7924/#7929 also kept their ignores.
-- *GPT* (ok): no findings.
-- *OHF-Sage* (ok): [minor] `_safe_play_media` resets `_in_use_by_player` only on `MusicAssistantError` (:928): **rejected**: every `play_media` → `select_source` failure arrives as a `MusicAssistantError` through `@handle_player_command` (`audio_sources.py:417-419`), so the guard is always reset.
+| Requirement | Result | Evidence |
+|---|---|---|
+| Each hit narrowed, or kept with same-line noqa and reason | met | all 85 handlers in the diff |
+| Controllers, helpers and models box | partly met | music, player_queues, players and streams stay exempt (`pyproject.toml:273-276`); the PR body calls this the second round |
+| Providers, tests, enabling the rule | n.a. (later PRs) |  |
+
+**Hardware:** not needed.
+
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7961#pullrequestreview-5979462591) on this head.
+
+**Blast radius:** `webserver/auth.py:277` now catches `ValueError` only: a sqlite error there used to fall through to the legacy hash lookup against the same database, so no practical change.
+
+**Team only, per model:**
+
+*Claude:* no critical/problem. [minor] [`tags.py:1941`](https://github.com/music-assistant/server/blob/0ad23c58541831f92c83db61ee196240c09664ec/music_assistant/helpers/tags.py#L1941-L1993) the old `# Broad:` comments now repeat the `noqa` reason. [minor] `tasks/helpers.py:394` two reasons on one line.
+
+*GPT* (ok): no findings. *OHF-Sage* (ok): [minor] same `tags.py` comment duplication: **confirmed** (dashboard only).
 
 **Ready-to-post minor comment:**
+
 ```
-Optional follow-up: the two remaining `except Exception` handlers in `_http_metadata` and `_http_command` are reasonable request boundaries; marking them `# noqa: BLE001` would let the per-file BLE001 ignore for ariacast_receiver in pyproject.toml go.
+[MINOR] The `# Broad: ...` comments above these mutagen handlers now repeat the reason on the `except` line. One of the two is enough. (music_assistant/helpers/tags.py:1941-1993)
 ```
+
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/7962">server#7962</a> Emby provider: support audiobook libraries (L, merge conflict (emby/manifest.json), behind dev (9), almost ready, waiting for author)</summary>
+
+_Entry written in the 16:45 UTC, Nov 19 run._
+
+Adds audiobook libraries to the Emby provider (multi-part streams, chapters, resume position). Copilot's three earlier criticals look fixed. Three problems posted: a finished book also gets a resume position written, multi-disc books sort wrongly (no disc number), and the lint baseline is raised instead of ordering private methods last. The branch also conflicts with dev in `manifest.json` (`media_types` was renamed `provides`).
+
+Verdict: almost ready. Status: waiting for author.
+
+**Human reviews:** Copilot's three [CRITICAL] threads are fixed in code but not marked resolved (the critical gate may keep the PR in draft). No Team review. Open points: none from people.
+
+**Hardware:** not needed (Emby is a media server, not a player).
+
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7962#pullrequestreview-5979467082) on this head.
+
+**Blast radius:** provider-only; `_get_music_libraries` still filters the same way and has four callers, all in `emby/__init__.py`.
+
+**Team only, per model:**
+
+*Claude:* [problem] [`__init__.py:731`](https://github.com/music-assistant/server/blob/a4cd16e27a7c3a4de4fe545417e737c375fb0fd5/music_assistant/providers/emby/__init__.py#L731) fully-played book also posts a resume position. [problem] [`__init__.py:783`](https://github.com/music-assistant/server/blob/a4cd16e27a7c3a4de4fe545417e737c375fb0fd5/music_assistant/providers/emby/__init__.py#L783) sort ignores disc number. [problem] lint baseline 16 to 19, `get_resume_position` below private helpers. [minor] part durations truncated to whole seconds (`__init__.py:797`, `parsers.py:413`). [minor/question] progress is stored on the book only, so Emby's own apps' progress is not picked up.
+
+*GPT* (ok): [critical] progress read from the album id instead of the Audio children: **rejected** (read and write are consistent on the book; only cross-app sync is missing, kept as the minor question). [critical] sort by IndexNumber only: **confirmed**, posted as [PROBLEM]. [minor] baseline: **confirmed**.
+
+*OHF-Sage* (ok): [problem] private-method ordering and raised baseline: **confirmed**.
+
+**Prompt for a fix session:**
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR #7962. Review the findings listed above for this PR on the PR page, apply the smallest fix for each in a new commit on a local branch of your own, run the repo's lint and tests, and do not push to the contributor's branch.
+```
+
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/7966">server#7966</a> Show remotes and volume knobs on Sendspin as controllers (S, hardware test asked, spec 1/1, almost ready, waiting for author)</summary>
+
+_Entry written in the 16:45 UTC, Nov 19 run._
+
+Sendspin clients that only have the controller role now get the new `controller` player type (models#487, merged) instead of `display`. Meets the server part of backlog#510; nothing else relies on the old type. Held at almost ready only because the author hasn't said it ran on a real device; the team member was asked once.
+
+Verdict: almost ready. Status: waiting for author.
+
+**Human reviews:** Only `@Bot-MArley review` requests (marcelveldt, MarvinSchenkel). Copilot recommended approval earlier. Open points: none.
+
+**Spec check** ([music-assistant/backlog#510](https://github.com/music-assistant/backlog/issues/510)):
+
+| Requirement | Result | Evidence |
+|---|---|---|
+| Server: controller-only Sendspin clients use CONTROLLER | met | provider.py:1554-1564; test_refresh_player.py:163-164 |
+| Models: controller type | n.a. (models#487, merged) |  |
+| Frontend: Controllers section | n.a. (frontend#3252) |  |
+
+**Hardware:** asked (2026-11-19T16:51Z).
+
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7966#pullrequestreview-5979461368) on this head. A reply asking for real-hardware testing was posted in the conversation.
+
+**Blast radius:** all playback-target and leader checks use the allowlist `PLAYBACK_TARGET_TYPES` (`helpers/config_entries.py:31`), so CONTROLLER is never a target or leader; defaults unchanged (`sendspin/player.py:3339-3345`).
+
+**Team only, per model:**
+
+*Claude:* no critical/problem. [minor] [`provider.py:1556`](https://github.com/music-assistant/server/blob/27c137fb1e3046861575d23b1003f1791d9473a6/music_assistant/providers/sendspin/provider.py#L1556-L1562) chained conditional `DISPLAY if artwork else LIGHT if color else CONTROLLER` reads awkwardly.
+
+*GPT* (ok): no findings. *OHF-Sage* (ok): no findings.
+
+**Prompt for a fix session:**
+
+```
+The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR #7966. Review the findings listed above for this PR on the PR page, apply the smallest fix for each in a new commit on a local branch of your own, run the repo's lint and tests, and do not push to the contributor's branch.
+```
+
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/7968">server#7968</a> Stop a WiiM on squeezelite from pausing what plays right after a stop (S, behind dev (2), needs maintainer approval: squeezelite is an excluded provider, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 16:45 UTC, Nov 19 run._
+
+`SqueezelitePlayer.stop()` always calls `client.stop()` now instead of powering off AUDIO-role (WiiM) outputs, which stops the stray pause after a stop. Tested on a real WiiM Ultra (0 stray pauses in 42 rounds). Merges cleanly, CI not a concern. No critical or problem findings.
+
+Verdict: ready to merge. Status: needs maintainer attention.
+
+**Human reviews:** Only the author's `@Bot-MArley review` requests. Open points: none. Reporter on support#7075 sent a pcap on Nov 13, before the PR; Marvin hasn't answered it there yet.
+
+**Hardware:** confirmed (PR body: WiiM Ultra lab run).
+
+**Feedback on the PR:** [review posted](https://github.com/music-assistant/server/pull/7968#pullrequestreview-5979460024) on this head.
+
+**Blast radius:** provider-internal; `SqueezelitePlayer` not imported outside `providers/squeezelite`; `playback.py:875-883` power-off only for protocols with POWER, which AUDIO-role never has (`player.py:109-112`).
+
+**Team only, per model:**
+
+*Claude:* no critical/problem. [minor] [`player.py:211`](https://github.com/music-assistant/server/blob/803bbdeda4392e3e4e54909f492a67c2bbeeb4c0/music_assistant/providers/squeezelite/player.py#L211) RaopBridge, CastBridge and UPnPBridge are no longer powered off on stop and were untested (LMS behaves the same, AUDIO-role protocols have no POWER feature).
+
+*GPT* (ok): no findings.
+
+*OHF-Sage* (ok): [problem] same bridge point at `player.py:211`: **rejected as a blocker** (no caller depended on stop powering the output off, AUDIO-role has no POWER feature, LMS does the same); kept as unproven for a maintainer to check on one bridge.
+
+**Unproven:** a Chromecast behind CastBridge may keep its receiver session until the bridge's idle timeout after a stop.
 
 </details>
 
