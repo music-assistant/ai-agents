@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "71ea910978b8928ca2d9da8315d40c1b627b10a3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ShareMenuOptions.kt",
+      "line": 86,
+      "explanation": "The share load catches every `Exception` and turns it into `null`. Network, serialization and server errors all end up as the same \"Sharing unavailable\" state, nothing is logged, and real bugs are hidden. Catch only the failures you expect, and make sure unexpected ones are reported.",
+      "principle": "MUST catch specific, expected exception types, and never silently swallow errors by collapsing them into a bool, `null` or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ShareMenuOptions.kt",
+      "line": 89,
+      "explanation": "If the server returns no links and no text, `failed` becomes true and the menu shows a disabled \"Sharing unavailable\" entry. The PR description says empty responses hide the action. Either hide the entry for empty responses or correct the description.",
+      "principle": "MUST guard UI actions against empty or missing state.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/769#discussion_r1894318897"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/players/PlayersPager.kt",
+      "line": 594,
+      "explanation": "`PlayerOverflowMenu` is now wrapped in a `Row` that has only one child. This adds a layout node and re-indents the whole call without changing anything, so it is churn the feature doesn't need.",
+      "principle": "MUST keep pull requests small and single-purpose, with no unrelated refactors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description is a long essay listing test counts, lifecycle details and validation steps. It should be a few sentences in the contributor's own words, following the PR template.",
+      "principle": "MUST keep the PR description short, specific and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ]
+}
