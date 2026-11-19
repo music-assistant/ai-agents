@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fede7cdee2357eba8c1637f8f9c8c898aab3943c",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/grouping.py",
+      "line": 469,
+      "explanation": "This handler stays a catch-all, but its warning still leaves out the error it catches, so a failing provider `set_members` call shows only the step message. The PR adds the error to the log for several other kept handlers; this one should pass `err` too, as the `Failure.DEBUG` branch above it already does.",
+      "principle": "MUST never silently swallow errors: a deliberately broad catch must at least report the error it caught.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+      "line": 294,
+      "explanation": "Twelve kept handlers carry `# noqa: BLE001 - see the comment below` instead of a reason on the same line. The others are in announcements.py:870, power.py:727/854, audio_analysis.py:1474/1826/2024, mixer.py:193, audio.py:642/4473, airplay/player.py:1799 and universal_group/player.py:369. The linked issue asks for the reason on the noqa line, so a short reason there would make each catch-all readable on its own.",
+      "principle": "Per hit, keep `except Exception` with `noqa: BLE001` and the reason on the same line (backlog#307 spec).",
+      "citation_url": "https://github.com/music-assistant/backlog/issues/307"
+    }
+  ]
+}
