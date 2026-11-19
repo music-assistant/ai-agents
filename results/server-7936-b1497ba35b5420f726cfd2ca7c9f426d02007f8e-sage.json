@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b1497ba35b5420f726cfd2ca7c9f426d02007f8e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1781,
+      "explanation": "`_command_silent_member` catches every `Exception`, logs it only at debug level and returns False. That can hide real bugs as well as the timeout or command failure it is meant to handle. Catch the expected types instead, such as `TimeoutError` and `PlayerCommandFailed`.",
+      "principle": "MUST catch specific, expected exception types: no broad or bare `except`. MUST never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1717,
+      "explanation": "`_join_silent_member` sleeps for its own delay, then checks `sync_clients` every 0.25 s for up to 10 s until all speakers play. Use `mass.call_later` with a `task_id` for the delay, and trigger the join from the speakers' own join and start paths (which already call `_join_silent_members`) instead of this sleep loop.",
+      "principle": "Prefer the built-in scheduler and debouncer and the wait helpers over hand-rolled timers, sleep loops or arbitrary sleeps; stay event-driven instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 904,
+      "explanation": "`set_members` now suppresses the complexity checks (`# noqa: C901, PLR0912`), and so does `_setup_player` in provider.py (`PLR0915`). Both silence the limit instead of moving the per-endpoint loops into a helper.",
+      "principle": "MUST keep function complexity bounded: cyclomatic complexity at most 25, plus caps on branches and statements.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/pyproject.toml"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 690,
+      "explanation": "Many new private helpers have multi-line docstrings with `:param:` lists that describe internals, for example `_is_speaker_record`, `_update_speaker`, `_add_speaker`, `_rejoin_set_session`, `_leave_session`, and `_join_silent_members` and `_start_silent_members` in stream_session.py. A one-line summary is enough for a private method.",
+      "principle": "MUST write caller-facing docstrings that say what a method does, not its internals; keep private-method docstrings short.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
