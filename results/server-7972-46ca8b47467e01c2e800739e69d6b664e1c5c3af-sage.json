@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "46ca8b47467e01c2e800739e69d6b664e1c5c3af",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/setup_flow.py",
+      "line": 128,
+      "explanation": "When this setup takes over a key from another setup, it skips the download-consent and warning step entirely. A member's personal setup can therefore end up running Soloist on an admin's shared key without ever seeing the warning. That conflicts with the documented basis for accepting Soloist: each user brings their own key and goes through a clear warning and an explicit consent step. The same skip happens in the Spotify flow at `spotify/setup_flow.py` line 438.",
+      "principle": "Prior project decision: Soloist is acceptable because the user brings their own API key and goes through a clear warning and explicit consent step.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5832#discussion_r3812145031"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/soloist/api_key.py",
+      "line": 14,
+      "explanation": "The new module hardcodes the setup keys `\"soloist_api_key\"` and `\"soloist_download_consent\"` instead of importing the constants the setup flows actually write. Spotify Connect already defines `CONF_SOLOIST_CONSENT` in its constants and stores its key under `CONF_API_KEY`. If any of these strings drift, the lookup silently finds nothing, and the unit tests would not catch it because they build `setup_data` with the same literals.",
+      "principle": "Prefer reusing existing shared helpers/constants over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
