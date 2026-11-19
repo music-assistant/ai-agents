@@ -106,5 +106,22 @@
    "Spec check against backlog#486 not done"
   ],
   "time": "2026-11-19T10:31:48Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "49141b6071376706baa366cc236d57c68c2e4918",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7936#pullrequestreview-5973670814"
+  ],
+  "summary": "Review round 7 on request (XL, draft). One new commit since 7a36828: add_client takes returning=True from provider._rejoin_set_session, so a HomePod that comes back (or is found late) and cannot join is only left out and the room plays on; joins of a set into a playing group still fail as a whole. Fixes the round-6 [PROBLEM]. README updated, new test added; two lifecycle tests only gained the new kwarg (no hidden regression). Reviewed the new commit plus the merged worktree around add_client callers (player.py:1013, :1757 heal path, silent-member join at stream_session.py:1770 keep the set-level failure, consistent with README). Merges cleanly onto dev (9 behind; the only dev change since the last merge base is Sendspin pairing #7371, unrelated). No schema constants changed. CI green except pytest 1/3 still running. GPT and OHF-Sage ok for this head. GPT findings rejected: wake failure fails play (maintainer accepted earlier); stalled Apple TV write holds the feed up to 5 s (unproven, kept on dashboard); new: a HomePod whose PTP clock stalls after a set joins a group is removed via remove_stalled_joiner (stream_session.py:448, pre-existing on dev, untouched) leaving the set on one speaker; rejected as a blocker (a stalled receiver is silent anyway, unlikely for HomePods), dashboard minor. Sage problems kept as minors: broad except in _command_silent_member (stream_session.py:1822), sleep/poll loop in _join_silent_member (stream_session.py:1760). Minor: private helper docstrings with :param: lists (_join_failed, _rejoin_set_session, etc.). Spec check vs backlog#486 not done: backlog issues not readable (API not enabled; only git read). Verdict: no requested changes; at best almost ready until spec check and hardware confirmation (hourly run).",
+  "still_open": [
+   "Spec check against backlog#486 not done",
+   "Unproven: a stalled Apple TV pipe holds the shared feed for up to 5 s (stream_session.py:1162)",
+   "Unproven: HomePod reassigned to another Apple TV's room while the old room plays (provider.py:731-737)",
+   "Question for maintainers: with 'Play on HomePods only', play/pause/stop on the idle room still send Companion remote commands to the Apple TV (control_player.py:280-327); intended?",
+   "Minor: a returning HomePod that fails to join is not retried until its record changes; the room plays on without it"
+  ],
+  "time": "2026-11-19T10:56:24Z"
  }
 ]
