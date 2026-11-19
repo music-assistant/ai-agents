@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2364a8d8dcef16a1c08ce31fcb252375c8267649",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/plugin_labels.ts",
+      "line": 57,
+      "explanation": "`getPluginLabels` calls `manifest.provides.includes(...)` without a guard. The previous stable server does not send `provides`, so on the public web app every plugin row and catalog card throws and the Plugins page breaks. Other places in this PR still guard it (`manifest?.provides ?? []`, `provides?.includes`). Either raise `MIN_SERVER_SCHEMA_VERSION` because this breaks the previous stable server outright, or handle a missing `provides` the same way everywhere.",
+      "principle": "The frontend ships with the server, but the public web app serves the latest stable frontend to servers up to one stable release behind. When a change would break the previous stable server outright, raise MIN_SERVER_SCHEMA_VERSION in src/plugins/api/index.ts instead of adding schema gates.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2078#discussion_r3564947194"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "This PR adds chip filters to the Plugins page and the Marketplace Plugins tab, and adds new plugin badges, but it has no screenshots. The description defers them until the server side is live.",
+      "principle": "Any PR that changes UI MUST include screenshots or a short video of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    }
+  ]
+}
