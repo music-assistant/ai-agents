@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "690d63ba59424d4789749c9162f4448772ece9dd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 414,
+      "explanation": "The PR adds new album-type mapping: release types, a fallback to the inferred type, and checks for compilations and Various Artists. No tests under `tests/` were added or updated for it, and the pytest checkbox in the PR is unticked.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 286,
+      "explanation": "The `pre-commit run --all-files` checkbox is unticked. The new helper has a padded docstring and no return annotation, so it doesn't look like the hooks were run before pushing.",
+      "principle": "MUST run `pre-commit run --all-files` after a change / before pushing so CI doesn't fail on avoidable lint/mypy errors.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 381,
+      "explanation": "Compilations are detected by comparing against a hardcoded \"Various Artists\" string literal. Use the project's shared constant for the Various Artists name instead of a per-provider literal.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 289,
+      "explanation": "The comment \"Convert release_types to lowercase, for comparisons\" only repeats what the list comprehension on the next line obviously does.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/opensubsonic/parsers.py",
+      "line": 286,
+      "explanation": "The private helper `_map_release_type` sits above the public `parse_album`, and `parse_album` is its only caller. Inline it, or move it below the public functions.",
+      "principle": "MUST order file/class contents public (and dunder) methods first, private/helper methods at the bottom; Prefer not introducing an abstraction for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    }
+  ]
+}
