@@ -1,0 +1,39 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cffc291891db22761aa620c6a07655904241d997",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 492,
+      "explanation": "If every speaker of a set leaves during a stream, for example when its HomePods drop off the network, `update_endpoints` releases their transports but keeps `_is_streaming` True. The silent Apple TV is never admitted, so the player stays PLAYING in the Sendspin group with no sound. `_restart_transport` handles the same situation correctly by abandoning the stream when `airplay_player.endpoints` is empty.",
+      "principle": "MUST never silently swallow errors or anomalous state. Let it propagate instead of collapsing it into a silent default. Here that means leaving the Sendspin session when nothing can play.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 522,
+      "explanation": "After the refactor, production code no longer calls `SendspinAirPlayBridge._can_reuse_stream_warm`. `reset_for_stream` and `restart` now use `_BridgeTransport.can_reuse_warm`, so only the tests call this method. Remove it, or point the tests at the transport method.",
+      "principle": "Prior project decision: remove dead code that no real path can reach.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3167#discussion_r2817383029"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "line": 245,
+      "explanation": "The new private helpers `_admits`, `_on_transport_failed`, `_leave_out` and `_sync_transports` have multi-line docstrings with `:param:`/`:return:` lists. `_admits` also has only one caller. Private helpers should have a one-line docstring.",
+      "principle": "MUST write caller-facing docstrings and keep private-method docstrings to one line without parameter lists. Prefer not to add an abstraction for logic with only one consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR adds user-facing functionality: an Apple TV and its HomePods can now play in a Sendspin group. It is labelled \"Maintenance / chore\", which the release-notes generator uses, so the change goes into the wrong section of the release notes. \"New feature\" or \"Enhancement\" would fit. In the cited prior decision, the maintenance label was kept only because the change was a robustness improvement nobody reported, not a new capability.",
+      "principle": "MUST use the PR template as-is. The ticked change type sets the label the release notes are built from.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6783#discussion_r4223139107"
+    }
+  ]
+}
