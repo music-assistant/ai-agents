@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "gpt-6.1-sol",
+  "head_sha": "05fa171f1723e595187d29e0dd71dbe316411327",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/control_player.py",
+      "line": 859,
+      "explanation": "With native power control selected and the Apple TV off, the player controller calls power(True) before play_media(), so a power-command failure aborts playback before this fallback is reached. Handle implicit power-on failures too, so an unresponsive Apple TV cannot prevent its HomePods from playing."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1137,
+      "explanation": "During seek/resume, replace() clears _started_silent_members, allowing a blocked Apple TV write to hold the shared feed lock for 35 seconds. If its START fails, removing it also waits for that lock, so the supposedly optional Apple TV can starve the HomePods; isolate its writes from audible-member delivery."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1000,
+      "explanation": "A speaker removed for an audio-write error or timeout only undergoes stop_client(), whose intentional teardown bypasses the unexpected-process-death handling that stops or ungroups its room. For a stereo pair, the other HomePod therefore keeps playing and the room remains PLAYING; apply owner-level failure handling on these removal paths too."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/provider.py",
+      "line": 711,
+      "explanation": "The new private helpers have multi-line docstrings with parameter lists, contrary to the review guideline requiring single-line private-method docstrings. Shorten these, including _update_speaker and _rejoin_set_session."
+    }
+  ]
+}
