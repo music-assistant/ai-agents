@@ -41,5 +41,21 @@
    "control_player.py:866 power(True) has no carries_set fallback, so play_media on a set fails when the Apple TV can't be woken; author says intended, maintainer to decide"
   ],
   "time": "2026-11-19T08:10:17Z"
+ },
+ {
+  "action": "review",
+  "requested_by": "marcelveldt",
+  "head_sha": "b1497ba35b5420f726cfd2ca7c9f426d02007f8e",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7936#pullrequestreview-5971653535"
+  ],
+  "summary": "Reviewed head b1497ba (XL, draft, merges cleanly, 3 behind dev; no schema changes). All three earlier requested changes are fixed. One new [PROBLEM] posted: the Apple TV's per-session join count isn't reset after a successful rejoin, so a second missed flush/START in a session leaves it out (stream_session.py:325, :1762). Verdict: almost ready. GPT and Sage both ok; GPT's critical on power(True) is the point already raised and left to a maintainer; Sage's broad-except problem rejected (deliberate isolation of the Apple TV, matches the file's existing pattern). Minors (dashboard only): private-method docstrings with :param: lists (provider.py:690 ff., stream_session.py:1706), noqa complexity suppressions (player.py:904), sleep/poll loop in _join_silent_member (stream_session.py:1717), a no-op assert in test_dacp_compliance.py:460. Unproven: DACP prevent-playback from the Apple TV of a set (provider.py:1416) removes it with rejoin=False, skipping the reset window that end_silent_member applies; only a problem if the reset after a HomePod's SETUP also sends prevent-playback. Spec check against backlog#486 not done: this session has no API access to music-assistant/backlog. Hardware testing not assessed (hourly run's job).",
+  "still_open": [
+   "power(True) fallback for a set when the Apple TV can't be woken: author says intended, a maintainer decides (control_player.py:866)",
+   "Apple TV join count not reset after a successful rejoin (stream_session.py:325, :1762)",
+   "Unproven: prevent-playback path skips the reset window (provider.py:1416)",
+   "Spec check against backlog#486 not done"
+  ],
+  "time": "2026-11-19T08:30:14Z"
  }
 ]
