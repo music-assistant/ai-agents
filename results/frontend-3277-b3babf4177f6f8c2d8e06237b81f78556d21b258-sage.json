@@ -1,0 +1,71 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b3babf4177f6f8c2d8e06237b81f78556d21b258",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useCalibrationSession.ts",
+      "line": 181,
+      "explanation": "`stop()` ignores every `stop_session` failure, yet `startOver` in the view still shows the 'Your speakers have been given back' success toast. If the command fails, the user is told the speakers are free while they stay muted and taken over until the server's inactivity timeout releases them.",
+      "principle": "Never swallow errors; show API-call failures with toast.error and show success only when the call succeeded.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1942#discussion_r3448964378"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useCalibrationSession.ts",
+      "line": 217,
+      "explanation": "When a user-triggered command fails (start, solo or apply), the failure goes to `console.error` and to an inline Alert. It is never reported with `toast.error`, which the repository's instructions require for API-call failures.",
+      "principle": "Show feedback on every user-triggered API call with toast.success/toast.error; never use console.error in place of a toast.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/views/SendspinSyncView.test.ts",
+      "line": 141,
+      "explanation": "`browserWith` overrides `window.isSecureContext` and `navigator.mediaDevices` with `Object.defineProperty` and never restores them. `afterEach` only calls `vi.restoreAllMocks()`, which does not undo property definitions, so the overrides leak into later tests.",
+      "principle": "Restore any stubbed or overridden global (property descriptors and similar) after each test.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/SendspinSyncView.vue",
+      "line": 1,
+      "explanation": "This PR adds a new page and a new button in the provider settings, but the description says the screenshots are still to be added.",
+      "principle": "Include screenshots (or a short video) of the visual end result in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/sendspin-sync/SendspinSyncResults.vue",
+      "line": null,
+      "explanation": "At 421 lines, this new component is over the repository's 300–400 line limit for components. Split it into focused sub-components.",
+      "principle": "Keep components under 300 to 400 lines; split into focused sub-components when they grow.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/sendspin-sync/useCalibrationRun.ts",
+      "line": 44,
+      "explanation": "Comments and docstrings throughout the new code are long essays on internals, such as the 12-line docstring for `CHIRPS_PER_VISIT` and the long template comments in SendspinSyncView.vue. One or two lines would do.",
+      "principle": "Prefer comments that explain rationale briefly; verbose comments restating or over-explaining code are noise, and docstrings should be caller-facing.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/router.ts",
+      "line": 258,
+      "explanation": "The new route guard pastes in another copy of the wait-for-connection block, with the magic `10000` timeout, instead of moving it into one shared helper that the routes reuse.",
+      "principle": "Prefer reusing or extracting shared helpers over duplicating logic; no magic numbers.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/helpers/sendspin-sync/chirp.test.ts",
+      "line": 1,
+      "explanation": "The tests for the new pure helpers in `src/helpers/sendspin-sync/` are under `tests/helpers/`. The repository's instructions ask for colocated tests (`src/helpers/foo.test.ts`), and many existing helpers follow that layout.",
+      "principle": "Put pure functions in src/helpers/, one file per concern, each with a colocated test.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+  ]
+}
