@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-19T04:44:38Z",
+ "last_run_at": "2026-11-19T05:44:55Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -108,103 +108,96 @@
    "title": "MilkDrop visualizer on cast dashboards",
    "author": "jozefKruszynski",
    "draft": false,
-   "head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
-   "last_activity": "2026-11-18T21:59:26Z",
+   "head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
+   "last_activity": "2026-11-19T05:25:11Z",
    "size": "XL",
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-19T05:25:11Z",
    "backport": null,
    "auto_approved_at": null,
    "copilot_on_head": true,
    "waiting_for_copilot": false,
    "review_incomplete": false,
    "support_issues": [],
-   "reviewed_head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
-   "last_activity_seen": "2026-11-18T21:59:26Z",
+   "reviewed_head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
+   "last_activity_seen": "2026-11-19T05:31:57Z",
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
+     "problem": 0,
      "minor": 9,
      "claude_items": [
       {
-       "severity": "problem",
-       "file": "src/composables/visualizer/useVisualizerEngine.ts",
-       "line": 286,
-       "summary": "maxFps pacing gate (and lastRenderAt resets on hidden tab / stopLoop) runs on every cast/TV display but is untested; only VisualizerCanvasConstrained.test.ts:180 checks the option is passed.",
-       "posted": true
-      },
-      {
        "severity": "minor",
-       "file": "src/composables/visualizer/useVisualizer.ts",
-       "line": 183,
-       "summary": "Viewer path reads only visualizer_enabled.<playerId>, not the legacy_ids the regular path checks (line 191); also raised by GPT.",
+       "file": "src/composables/visualizer/useVisualizerEngine.ts",
+       "line": 242,
+       "summary": "stopLoop lastRenderAt reset untested.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/composables/visualizer/useVisualizerEngine.ts",
-       "line": 275,
-       "summary": "PACING_SLACK 0.75 makes the 30 fps cap a 25 ms gate: 37.5 fps at 75 Hz, up to 40 fps at 120 Hz; fine at 50/60 Hz (GPT, downgraded).",
+       "line": 382,
+       "summary": "loseGLContext() can throw without WEBGL_lose_context and stop teardown; wrap in try/catch.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "tests/composables/visualizer/useVisualizerEngine.test.ts",
+       "line": 1,
+       "summary": "New suite duplicates setup; header outdated.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/composables/visualizer/useVisualizer.ts",
+       "line": 181,
+       "summary": "Viewer path skips legacy_ids.",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/composables/visualizer/useVisualizerEngine.ts",
+       "line": 27,
+       "summary": "PACING_SLACK lets >60 Hz panels exceed 30 fps.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/plugins/visualizer-relay.ts",
        "line": 114,
-       "summary": "Capability report latches before the send: a first 'none' (engine failure, or cover during engine load) or a failed send blocks a later 'butterchurn' report.",
+       "summary": "Capability report latches before send (also a cancel during engine load reports none).",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/composables/visualizer/useVisualizer.ts",
-       "line": 72,
-       "summary": "show_on_dashboards is fetched only when provider availability changes, so an open cast display keeps the old value until recast/reload (viewer prefs refresh live).",
+       "line": 73,
+       "summary": "show_on_dashboards refetched only on availability change.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/helpers/visualizer/quality.ts",
        "line": 91,
-       "summary": "Python-style ':param' docstrings in TS (also visualizer-relay.ts:104); neighbouring engine code uses JSDoc @param.",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "src/composables/visualizer/useVisualizer.ts",
-       "line": 125,
-       "summary": "Several new comment blocks are long (7-8 lines) and repeat nearby comments; cut to the non-obvious reason (Sage).",
+       "summary": ":param docstrings in TS; long comment blocks in useVisualizer.ts.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "tests/composables/visualizer/useVisualizer.test.ts",
        "line": 318,
-       "summary": "Watchers left over from earlier tests can satisfy 'waits for the connection before fetching'. Each test's vi.resetModules() leaves the previous module's detached watcher alive. Those watchers still track the shared apiMocks.state ref, which beforeEach does not replace (only routerMock.currentRoute gets a fresh ref, line 249). When the test flips state to authenticated, the old watchers call the shared sendCommand mock too, so the final toHaveBeenCalledWith would pass even if the new module never fetched. The line-249 comment overstates what the fresh ref achieves.",
-       "part": "tests"
-      },
-      {
-       "severity": "minor",
-       "file": "tests/composables/visualizer/useVisualizer.test.ts",
-       "line": 176,
-       "summary": "'lets an explicit global preference win over the default' and 'lets a per-player preference override everything' run as a regular session (isDashboardViewer false), where show_on_dashboards never applies. They repeat the existing 'honours the preference' test (line 103). The file header (lines 2-5) says an explicit preference always wins over show_on_dashboards, but the viewer path deliberately ignores the caster's global toggle (useVisualizer.ts:177-186, tested at 'ignores the owner's global toggle').",
-       "part": "tests"
-      },
-      {
-       "severity": "minor",
-       "file": "tests/composables/visualizer/useVisualizer.test.ts",
-       "line": 240,
-       "summary": "Some failure paths have no test: a rejected dashboard/viewer_preferences fetch (it should keep the previous preferences and only warn), a visualizerShownOnDashboards failure, and the constrained canvas ignoring quality changes or retrying after a failed engine start.",
-       "part": "tests"
+       "summary": "Leftover watchers, duplicate regular-session tests, missing failure-path tests.",
+       "posted": false
       }
      ]
     }
    },
-   "summary": "Head 148048e4 only merges main; the PR's own changes are identical to b0fe9fa (range-diff). Earlier threads stay fixed. CI green, merges cleanly, 2 behind main. One problem remains and is now posted: the maxFps pacing has no test. GPT/Sage ok on this head: no confirmed critical/problem (GPT's two points minor again; Sage's Sendspin point rejected, comment-length point minor). Depends on server#5928 (still open).",
-   "next": "Check the schema version question and update the branch.",
+   "summary": "New head 4bb9728 adds the maxFps pacing tests (fixes last problem). Full diff re-read in two parts: no critical/problem. GPT 3 problems all confirmed as minor; Sage 3 minors confirmed. Post-review skipped (responder thread reply counts as a review on this head). Depends on server#5928: merge that first.",
+   "next": "Maintainer: merge server#5928 first, then this.",
    "skipped_files": [],
-   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "last_run_reviewed": "2026-11-19T05:44:55Z",
    "merge_conflict": false,
    "backlog_links": [],
    "behind": true,
@@ -215,30 +208,30 @@
     "reviewers": [
      {
       "login": "jozefKruszynski",
-      "state": "COMMENTED (author replies only)",
-      "commit": "b0fe9fa2"
+      "state": "COMMENTED (author thread replies)",
+      "commit": "4bb97287"
      }
     ],
     "open_points": [],
-    "addressed_count": 1
+    "addressed_count": 4
    },
    "gpt": {
     "status": "ok",
     "model": "gpt-6.1-sol",
-    "head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
-    "findings": 2,
-    "confirmed": 2,
+    "head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
+    "findings": 3,
+    "confirmed": 3,
     "rejected": 0,
-    "note": "Same two points as on b0fe9fa: both confirmed, but downgraded to minor (legacy_ids override lookup on the viewer path; 0.75 pacing slack lets 75/120/144 Hz panels exceed 30 fps, cast receivers run at 50/60 Hz where the cap holds)."
+    "note": "pacing slack, cancel-as-failure capability report, viewer legacy_ids: all confirmed as minor"
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
-    "head_sha": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
-    "findings": 2,
-    "confirmed": 1,
-    "rejected": 1,
-    "note": "Rejected: the Sendspin sentence in en.json is stale, server dev's milkdrop_visualizer tap reads decoded PCM for any player (tap.py docstring, manifest). Confirmed minor: several new comment blocks are longer than needed (e.g. useVisualizer.ts:125-131)."
+    "head_sha": "4bb972872e20c0e946366acfed00be567a933a2a",
+    "findings": 3,
+    "confirmed": 3,
+    "rejected": 0,
+    "note": "config failure -> false, renderer docstring internals, long comment block: minor"
    },
    "updated": "2026-11-15T19:37:05Z",
    "base": "main",
@@ -252,13 +245,14 @@
     "tests/views/DashboardNowPlayingView.test.ts"
    ],
    "posted_review": {
-    "head": "148048e4dbd5113758902d6c2baae19ef4d2f65e",
+    "head": "4bb972872e20c0e946366acfed00be567a933a2a",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/2617#pullrequestreview-5966514147",
-    "at": "2026-11-18T22:54:53Z",
-    "by": "triage"
+    "url": "https://github.com/music-assistant/frontend/pull/2617#pullrequestreview-5969801573",
+    "at": "2026-11-19T05:31:39Z",
+    "by": "responder",
+    "note": "triage 'looks good' review skipped by post-review.yml (responder thread reply counts as a Bot-MArley review on this head); summary is ready to post on the dashboard"
    },
-   "behind_by": 0,
+   "behind_by": 10,
    "blast_radius": "Shared code: visualizerEnabledForPlayer (caller src/helpers/player_menu_items.ts) and the new visualizerPreference (VisualizerCanvas, useVisualizerPalette, useVisualizer) only change behaviour when authManager.isDashboardViewer(); regular sessions keep getPreference / the legacy_ids path (useVisualizer.ts:187-197). createVisualizerEngine keeps positional args and still takes a tier string; only caller useVisualizerCanvasEngine.ts:106. VisualizerRelayClient.reportError removed, no callers left. App.vue now prefers ?path= and always stores the pinned path; sanitizeDashboardViewerPath still allow-lists /party, /music-quiz/dashboard, /now-playing and router.ts:833 reads the same key. Main's changes since the last review (api chunking in plugins/api/index.ts, router.ts, VisualizerConfig a11y) don't touch what the PR relies on: sendCommand still takes suppressGlobalError (index.ts:226). Unproven: destroy() now calls butterchurn's loseGLContext(); the pinned fork (v3.0.0-beta.5.ma.4) wasn't reachable from this session to confirm the method exists, and the tests mock butterchurn.",
    "spec_result": null,
    "hardware_link": "https://github.com/music-assistant/frontend/pull/2617#issuecomment-6898296773",
@@ -1810,99 +1804,105 @@
    "title": "Add MilkDrop preset curator with live preview to the visualizer settings",
    "author": "jozefKruszynski",
    "draft": false,
-   "head_sha": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
-   "last_activity": "2026-11-18T22:23:23Z",
-   "last_activity_seen": "2026-11-18T22:23:23Z",
-   "status": "waiting for author",
-   "verdict": "almost ready",
-   "reviewed_head_sha": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
-   "attention_since": null,
+   "head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
+   "last_activity": "2026-11-19T05:19:47Z",
+   "last_activity_seen": "2026-11-19T05:31:50Z",
+   "status": "needs maintainer attention",
+   "verdict": "ready to merge",
+   "reviewed_head_sha": "00f64936acb95432826d4c316a5059e7d4ea13ee",
+   "attention_since": "2026-11-19T05:19:47Z",
    "auto_approved_at": null,
    "backport": null,
    "support_issues": [],
-   "last_run_reviewed": "2026-11-18T22:45:08Z",
+   "last_run_reviewed": "2026-11-19T05:44:55Z",
    "base": "main",
    "size": "L",
    "merge_conflict": false,
-   "behind": true,
+   "behind": false,
    "behind_by": 0,
    "review_incomplete": false,
    "skipped_files": [],
    "blast_radius": "Incremental change since ea283c5 is local to PresetPreviewCanvas.vue (useIntersectionObserver from @vueuse/core, already used by DetailHero/CommandCenter; loadedPreset guard so resuming doesn't reload). Earlier blast radius still holds (presetLibrary.ts only gains exports; remove_favorite key only in Lokalise-synced locales). New since last run: main's #3183 added tests/views/VisualizerConfig.test.ts, whose presetLibrary mock breaks against the embedded PresetCurator (CI red on the merge ref). main's #3183 aria-label changes to VisualizerConfig.vue merge cleanly with the PR's fixed-preset picker changes (tree/src/views/settings/VisualizerConfig.vue:217-245).",
    "schema": {},
    "human_reviews": {
-    "reviewers": [],
+    "reviewers": [
+     {
+      "login": "jozefKruszynski",
+      "state": "COMMENTED (author thread replies)",
+      "commit": "5a5868ed"
+     }
+    ],
     "open_points": [],
-    "addressed_count": 1
+    "addressed_count": 2
    },
    "hardware_test": {
     "status": "not needed",
     "url": null,
     "note": "frontend settings UI only"
    },
-   "summary": "New head 5a5868e fixes the earlier problem: the preview pauses when scrolled out of view (useIntersectionObserver) and resuming no longer reloads the preset, with tests. Remaining problem: CI red on the merge with main, because main's new VisualizerConfig.test.ts mocks presetLibrary without sortFavoritesFirst. GPT critical downgraded to minor; GPT problem and Sage minor rejected as last run.",
+   "summary": "New head 00f6493 merges main and stubs PresetCurator in VisualizerConfig.test.ts, fixing the CI-red problem. No critical/problem; minors only (favorites race, stale-favorite hint, file length, search aria-label, long header comments, pointer.ts docstring, test nits). GPT critical->minor, GPT problem rejected; Sage 2 minors confirmed, 1 rejected. Ready for a maintainer to merge.",
    "backlog_links": [],
    "spec_result": null,
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 1,
-     "minor": 7,
+     "problem": 0,
+     "minor": 8,
      "claude_items": [
       {
-       "severity": "problem",
-       "file": "tests/views/VisualizerConfig.test.ts",
-       "line": 22,
-       "summary": "CI red on the merge ref: tests/views/VisualizerConfig.test.ts (added on main in #3183) mocks presetLibrary without sortFavoritesFirst, which the embedded PresetCurator calls on mount; the test errors and expects 4 sliders but gets 3 (Test shard 3/4). Fix: merge main, stub PresetCurator in that test or spread importOriginal into the mock.",
-       "posted": true
-      },
-      {
        "severity": "minor",
        "file": "src/views/settings/VisualizerConfig.vue",
-       "line": 426,
-       "summary": "toggleFavorite computes the new list from favoritesPref at click time; with a write already queued behind a slow one, a third quick star can overwrite the second. updateUserPreferences (userPreferences.ts:88) exists for this read-modify-write. (GPT's point, downgraded.)",
+       "line": 436,
+       "summary": "toggleFavorite read-modify-write race on quick stars; use updateUserPreferences.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/views/settings/VisualizerConfig.vue",
-       "line": 137,
-       "summary": "Carried over: the 'No favorites yet' hint uses favoritesPref.length, so a stored favorite no longer in the library (now unremovable with the old card gone) hides it.",
+       "line": 140,
+       "summary": "'No favorites yet' hint uses favoritesPref.length; stale favorite hides it and can't be removed.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/views/settings/VisualizerConfig.vue",
-       "line": 143,
-       "summary": "Carried over: VisualizerConfig.vue is 432 lines on the head (442 merged), past the 300-400 guideline; the curator embed/sheet block could be its own component.",
+       "line": 140,
+       "summary": "File is 442 lines merged; curator sheet block could be its own component.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/components/PresetCurator.vue",
-       "line": 27,
-       "summary": "The search Input has only a placeholder, no aria-label; main just labeled every control on this page (#3183).",
+       "line": 28,
+       "summary": "Search input lacks aria-label.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "src/components/PresetPreviewCanvas.vue",
        "line": 1,
-       "summary": "Carried over: header comments in PresetPreviewCanvas.vue and PresetCurator.vue run 4-6 lines; inline comments restate code.",
+       "summary": "Long header comments (also PresetCurator.vue:1-5).",
+       "posted": false
+      },
+      {
+       "severity": "minor",
+       "file": "src/helpers/visualizer/pointer.ts",
+       "line": 1,
+       "summary": "Docstring still says hover previews; previews are click-only.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "tests/components/PresetCurator.test.ts",
-       "line": 60,
-       "summary": "(part2) Star-toggle test could also assert no update:previewed is emitted, guarding @click.stop directly.",
+       "line": 56,
+       "summary": "Star-toggle test could assert no update:previewed.",
        "posted": false
       },
       {
        "severity": "minor",
        "file": "tests/components/PresetPreviewCanvas.test.ts",
        "line": 50,
-       "summary": "(part2) FakeIntersectionObserver duplicates the one in tests/components/details/DetailHero.test.ts:42; could be shared from tests/fixtures/.",
+       "summary": "FakeIntersectionObserver duplicates DetailHero.test.ts.",
        "posted": false
       }
      ]
@@ -1915,31 +1915,28 @@
     "findings": 2,
     "confirmed": 1,
     "rejected": 1,
-    "note": "confirmed (downgraded critical->minor): favorites toggle race via stale favoritesPref; needs 3 distinct stars within one preference-write round trip, visible in the UI. rejected: sheet reopen 'Use previewed' mismatch, same point rejected last run (entry names the exact preset)."
+    "note": "critical favorites race confirmed as minor; Use-previewed mismatch rejected (entry names the preset)"
    },
    "sage": {
     "status": "ok",
     "model": "claude-opus-5.5",
     "head_sha": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
-    "findings": 1,
-    "confirmed": 0,
+    "findings": 3,
+    "confirmed": 2,
     "rejected": 1,
-    "note": "rejected: fixed-preset dropdown wrapping is needed for the feature's long 'Use previewed: {name}' entry, not unrelated churn (same as last run)."
+    "note": "stale favorite + long header comment confirmed minor; dropdown wrapping churn rejected"
    },
    "minor_comment": "A few optional nits: VisualizerConfig.vue is now 432 lines, so the desktop-embed/touch-sheet curator block could move into its own small component. With the old favorites card gone, a stored favorite whose preset is no longer in the library can't be seen or removed and hides the 'No favorites yet' hint; basing the hint on `availableFavorites(...)` would cover that. The header comments in PresetPreviewCanvas.vue and PresetCurator.vue could be trimmed to the non-obvious rationale.",
    "posted_review": {
     "head": "5a5868ede0eb5fafdc5c3605ffbcb4599a9c5678",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/2615#pullrequestreview-5966515244",
-    "at": "2026-11-18T22:55:00Z",
+    "url": "https://github.com/music-assistant/frontend/pull/2615#pullrequestreview-5969964819",
+    "at": "2026-11-19T05:51:30Z",
     "by": "triage"
    },
    "merge_request": null,
    "questions": [],
-   "badges": [
-    "behind main",
-    "CI red (merge ref)"
-   ],
+   "badges": [],
    "conflict_files": []
   },
   "models#439": {
