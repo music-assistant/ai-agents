@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "221dabceb84e3e952b0fedf32a79a3cd35aed6f1",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3467,
+      "explanation": "The PR adds an `_announcement_in_progress(queue_id)` helper and uses it in `play_pause`, `resume` and `_handle_stop`. `_move_to_index` is in the same controller but still checks `player.extra_data.get(ATTR_ANNOUNCEMENT_IN_PROGRESS)` inline, so the same check now exists twice.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1430,
+      "explanation": "The existing comment \"Queue can still look PLAYING during announce\" explained why the `queue.state == PlaybackState.PLAYING` guard below needs the announcement check. The new wording (\"parked\") no longer matches that guard, so the rewrite makes the comment less clear for no good reason.",
+      "principle": "Comments must describe the current code's behavior; don't rewrite existing comments without a good reason.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/player_queues/test_announcement_position.py",
+      "line": 1,
+      "explanation": "The module docstring and several test comments tell the story of the bug (\"the live report\", \"which is where the live report's jump came from\", \"without the guard ...\"). They should describe the behavior under test instead.",
+      "principle": "Comment only complex blocks and describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
