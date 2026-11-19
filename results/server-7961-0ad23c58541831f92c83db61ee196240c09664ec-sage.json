@@ -4,11 +4,19 @@
   "head_sha": "0ad23c58541831f92c83db61ee196240c09664ec",
   "findings": [
     {
+      "severity": "problem",
+      "file": "music_assistant/controllers/webserver/helpers/ssl.py",
+      "line": 191,
+      "explanation": "The private-key handler now catches only (OSError, ValueError). The cryptography key loaders raise TypeError when a key is password-protected and UnsupportedAlgorithm for key types they don't support. An encrypted or unsupported key that a user uploads would then raise out of verify_ssl_certificate instead of coming back as an invalid SSLCertificateInfo.",
+      "principle": "Catch the specific exception types the call can actually raise. Narrowing a handler must not let an expected failure escape.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
       "severity": "minor",
       "file": "music_assistant/helpers/tags.py",
       "line": 1944,
-      "explanation": "The existing `# Broad: ...` comments above several mutagen handlers say the same thing as the new `noqa: BLE001` reason on the `except` line. Remove the extra comment or keep one short reason.",
-      "principle": "Comment only complex blocks and keep comments short, with no duplicated explanation",
+      "explanation": "Some handlers already have a `# Broad: ...` comment above them (here and at the add_tags, save and MBID handlers). The new inline noqa reason says the same thing again. Keep one explanation per handler.",
+      "principle": "Comment only where needed and keep it short. Don't repeat the same explanation.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ]
