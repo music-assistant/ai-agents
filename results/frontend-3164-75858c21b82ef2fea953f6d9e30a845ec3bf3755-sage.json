@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "75858c21b82ef2fea953f6d9e30a845ec3bf3755",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/components/users/EditUserDialog.vue",
+      "line": 120,
+      "explanation": "The switch is shown for the Home Assistant system account too. The spec says plays through that account are never restricted, so turning it off there does nothing, yet the users list would still show the 'No explicit content' badge on it. Hide the switch for `isSystemAccount`, the same way the password fields already are.",
+      "principle": "Keep new UI consistent with equivalent existing views and follow the spec's scope: the Home Assistant system account is not restricted.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/users/EditUserDialog.vue",
+      "line": 263,
+      "explanation": "`props.user?.allow_explicit ?? true` silently fills in a value the server contract always sends. `resetForm` (line 340) then overwrites it with the raw field anyway, so the fallback either does nothing or hides a missing field.",
+      "principle": "Never add a silent fallback default that masks a broken server wire-contract.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/settings/UserManagement.vue",
+      "line": 135,
+      "explanation": "The PR adds a new switch to both user dialogs and a new badge to the users list, but the description has no screenshots or video of the result.",
+      "principle": "Include before and after screenshots (or a short video) in any PR that changes UI.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    }
+  ]
+}
