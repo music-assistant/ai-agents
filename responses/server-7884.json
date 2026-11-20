@@ -9,5 +9,19 @@
   "summary": "Reviewed on request (draft, stacked on #7870, base queue-audio-scope-3; local merge clean, not behind). Size M. No critical or problem findings; GPT ok (0 findings), Sage ok (2 minors, both confirmed). Verdict: ready to merge once out of draft and CI runs (no checks on this head yet, base is not dev). Spec backlog#481 'remove the older ways of releasing audio': the four removals met; what-stays items met. Backlog issue text could not be read from this session (403), so the spec check relied on the earlier #7867 dashboard table. No schema change. Hardware test not needed (core queue/buffer code). Blast radius: every buffer is registered on its queue at creation (controller.py:1913) and released via release_unneeded_audio (controller.py:1946) at each scope change plus _drop_user re-check (audio_buffer.py:671); inactivity timeout backstop unchanged. Unproven: readers that abandon a stream without releasing their BufferUser are now bounded by the ~300s inactivity timeout instead of the two-back sweep. Minors (dashboard only): stale comments in stream_feeder.py:98-104 (say no cleanup reaches the audio / it stays until inactivity timeout; no longer true); test_stream_feeder.py:380 private _prepare_and_hold has a :param: docstring; test_stream_feeder.py:406 duplicates _given_up from test_queue_audio_scope.py:73; test name test_an_aborted_prepare_releases_its_half_filled_source now also covers the keep case. Noted, not a finding: queue_loader.py:1438-1446 still clears discarded items' buffers unconditionally on the dynamic swap path, which belongs to the later 'dynamic queue rebuild spares a playing track' step of backlog#481.",
   "still_open": [],
   "time": "2026-11-17T22:30:27Z"
+ },
+ {
+  "action": "review_again",
+  "requested_by": "marcelveldt",
+  "head_sha": "b9d3083cc9fc2f74feab1e3b94915f575b1dc356",
+  "posted": [
+   "https://github.com/music-assistant/server/pull/7884#pullrequestreview-5998493562"
+  ],
+  "summary": "Reviewed the whole diff on the merged head. No findings from the review, GPT or OHF-Sage (both ok). Spec item of backlog#481 for this PR met. Not approved: draft, and it changes core code (outside a single provider); the author was pointed to the approve command. Review done by the main agent without subagents, so no review_tokens recorded. Hardware test not needed (queue audio buffering).",
+  "still_open": [
+   "Draft, CI not run yet",
+   "Approval needs '@Bot-MArley approve' from marcelveldt once out of draft"
+  ],
+  "time": "2026-11-20T19:50:51Z"
  }
 ]
