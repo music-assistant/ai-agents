@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "df2200db156b849638a4d144c35bbaddc2564660",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/podcast_index/provider.py",
+      "line": 256,
+      "explanation": "`make_api_request` already turns network, HTTP and JSON failures into `ProviderUnavailableError`/`InvalidDataError`/`LoginFailed`, and the line above re-raises those. So this catch-all only catches bugs in the feed parsing, which become a debug log and `MediaNotFoundError`. The noqa reason (\"anything else ends as not found\") only restates that; it doesn't justify keeping the catch-all. The same applies at lines 312, 339 and 412: narrow these to the parse errors that can happen, such as KeyError/TypeError/ValueError, or let them propagate.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors by collapsing them into a silent default",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+  ]
+}
