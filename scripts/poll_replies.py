@@ -36,8 +36,9 @@ PENDING_TTL = timedelta(hours=1)
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
 COMMAND = re.compile(
-    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|add[ \t]+to[ \t]+board|stop|start|help|approve|merge)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
+    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|add[ \t]+to[ \t]+board|link[ \t]+(?:to[ \t]+)?backlog[ \t]*#\d+|stop|start|help|approve|merge)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
     re.I | re.M)
+LINK = re.compile(r"^[ \t]*@bot-marley[ \t]+link[ \t]+(?:to[ \t]+)?backlog[ \t]*#(\d+)[ \t]*[.!]?[ \t]*$", re.I | re.M)
 MENTION = re.compile(r"@bot-marley\b", re.I)
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
 AUTHOR_COMMANDS = {"review", "recheck", "help"}
@@ -53,6 +54,7 @@ HELP = """Commands (on a line of their own):
 - `@Bot-MArley approve` approves the current commit of your own PR within a few minutes if its review is clean (I review it first if I haven't), also outside the auto-approval rules, except for dependency changes and new providers (server PRs into dev, repo admins only). It doesn't merge: use `merge` for that.
 - `@Bot-MArley merge` adds the PR to the merge queue once its current commit is approved, by the review or a maintainer (server PRs into dev: the codeowners of the one provider it changes, or a repo admin on their own PR). A change to a manifest's codeowners, tier or support URL needs a maintainer to merge it.
 - `@Bot-MArley add to board` has me write up a backlog issue for this PR, add it to the board and link it here (maintainers only).
+- `@Bot-MArley link backlog#N` links this PR to that backlog item and moves the item to In Progress if it's in Later or Next (maintainers only).
 - `@Bot-MArley help` shows this list.
 
 The PR's author can use `review`, `recheck` and `help`; maintainers can use all of them except `approve` and `merge`, which have their own rules above. When the PR's author or a maintainer replies to the bot, they get an answer within a few minutes."""
@@ -111,11 +113,18 @@ def is_bot(user):
 
 
 def find_command(body):
-    """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help/approve/merge."""
+    """The first command in a comment, ignoring fenced code blocks, as review/review_again/recheck/stop/start/help/approve/merge/add_to_board/link."""
     match = COMMAND.search(FENCED.sub("", body.replace("\r\n", "\n")))
     if not match:
         return None
-    return re.sub(r"\s+", "_", (match.group(1) or match.group(2)).lower())
+    name = re.sub(r"\s+", "_", (match.group(1) or match.group(2)).lower())
+    return "link" if name.startswith("link") else name
+
+
+def link_issue(body):
+    """The backlog issue number in a comment's first `@Bot-MArley link backlog#N`."""
+    match = LINK.search(FENCED.sub("", body.replace("\r\n", "\n")))
+    return int(match.group(1)) if match else None
 
 
 # --- state on the poller-state branch -------------------------------------------------------------
@@ -304,6 +313,7 @@ def main():
     approvals = state.setdefault("approve_requests", {})
     merges = state.setdefault("merge_requests", {})
     boards = state.setdefault("board_requests", {})
+    links = state.setdefault("link_requests", {})
     team = team_list(triage_repo, state_token)
     leads = leads_list(triage_repo, state_token)
     if not team:
@@ -377,7 +387,7 @@ def main():
             elif name == "merge":
                 # Codeowners get an answer either way; the author and maintainers get told why not
                 allowed = is_maintainer or is_author or is_codeowner(login, merge_target(repo, number, pr)[2], team)
-            elif name == "add_to_board":
+            elif name in ("add_to_board", "link"):
                 allowed = is_maintainer
             else:
                 allowed = is_maintainer or (is_author and name in AUTHOR_COMMANDS)
@@ -400,6 +410,7 @@ def main():
                 approvals.pop(key, None)
                 merges.pop(key, None)
                 boards.pop(key, None)
+                links.pop(key, None)
                 answer(bot_token, repo, number, comment, kind, "Muted on this PR. `@Bot-MArley start` turns me back on.")
             elif name == "start":
                 muted.discard(key)
@@ -426,6 +437,12 @@ def main():
                 answer(bot_token, repo, number, comment, kind,
                        "Noted: in the next triage run I'll write up a backlog issue for this PR, add it to the board "
                        "and link it here.")
+            elif name == "link":
+                issue = link_issue(body)
+                links[key] = {"issue": issue, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
+                answer(bot_token, repo, number, comment, kind,
+                       f"Noted: in the next triage run I'll link this PR to backlog#{issue} and move the item "
+                       "to In Progress if it's in Later or Next.")
             elif name == "merge":
                 files, provider, base_manifest = merge_target(repo, number, pr)
                 if repo != "server":
@@ -553,6 +570,7 @@ def main():
     state["approve_requests"] = {k: r for k, r in approvals.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     state["merge_requests"] = {k: r for k, r in merges.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     state["board_requests"] = {k: r for k, r in boards.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
+    state["link_requests"] = {k: r for k, r in links.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     store.save()
     if DRY:
         log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")

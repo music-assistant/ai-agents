@@ -162,6 +162,9 @@ def request_reasons(key, head, poller, entry, since):
     board = poller.get("board_requests", {}).get(key)
     if board and after(board.get("time"), since):
         reasons.append("board item requested")
+    link = poller.get("link_requests", {}).get(key)
+    if link and after(link.get("time"), since):
+        reasons.append("board link requested")
     return reasons
 
 
