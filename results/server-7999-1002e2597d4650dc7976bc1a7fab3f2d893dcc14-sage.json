@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1002e2597d4650dc7976bc1a7fab3f2d893dcc14",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/group_commands.py",
+      "line": 306,
+      "explanation": "This PR adds the `players/multi_channel_layouts` command for the UI and new user-facing crossover settings, but no frontend companion PR is linked. The description only says the frontend PR \"follows\", and that checklist item is left unticked.",
+      "principle": "Link the companion PR for cross-repo changes: UI-affecting changes need one in music-assistant/frontend.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/multi_channel.py",
+      "line": 458,
+      "explanation": "The docstring of the private `_take_channel_settings` runs to several lines and describes internals (the swap and the layout check) instead of what the method returns to its caller.",
+      "principle": "Write caller-facing docstrings that say what a method does, not how it works. Private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/multi_channel.py",
+      "line": 531,
+      "explanation": "The private `_current_channels` now has a multi-line docstring that explains internal behaviour. Keep it to one line and move the details into an inline comment if they are needed.",
+      "principle": "Write caller-facing docstrings that say what a method does, not how it works. Private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/multi_channel.py",
+      "line": 575,
+      "explanation": "The spec asks for two settings (crossover frequency and subwoofer level), but this adds two more toggles (own crossover, high-pass of the main speakers). None of the four is placed under the advanced category.",
+      "principle": "Prefer sane defaults over user-facing config options, and hide genuinely technical ones under category=\"advanced\".",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6250,
+      "explanation": "The subwoofer level is read, clamped and tested inside a walrus in the `if` condition, with a comment in the middle of the expression. Reading it into a plain variable first would be easier to follow.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    }
+  ]
+}
