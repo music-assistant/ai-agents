@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7d50b2f056821188016647e61ea1918664dde553",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+      "line": 252,
+      "explanation": "`drawerState.open()` suspends for the whole drawer animation, and `deepLinkBus.consume(dest)` only runs after it returns (line 274). If the user taps the scrim or a sidebar item during the animation, `close()` interrupts `open()` and the effect is cancelled, so the link is never consumed. It stays pending and runs again on the next `connectionState` change, which resets back stack 0 and opens the drawer without the user asking. Consume the link before the animation, or launch the open in its own scope.",
+      "principle": "A pending deep link is applied and consumed once, by the instance that stays on screen. The link must not be left pending to run again later.",
+      "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/.claude/deep-links.md"
+    },
+    {
+      "severity": "problem",
+      "file": "scripts/run-local-ma.sh",
+      "line": 2,
+      "explanation": "The `run-local-ma.sh` `$PWD` fix and the `project.pbxproj` JDK comment edit (line 325) have nothing to do with the deep-link library route or the local player lookup. They should go in their own PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 89448840000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 36
+      },
+      "cache_read": {
+        "tokenCount": 766347
+      },
+      "cache_write": {
+        "tokenCount": 126351
+      },
+      "output": {
+        "tokenCount": 5466
+      }
+    },
+    "totalApiDurationMs": 71277,
+    "sessionStartTime": "2026-11-20T19:44:41.360Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 16,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 892734,
+          "outputTokens": 5466,
+          "cacheReadTokens": 766347,
+          "cacheWriteTokens": 126351,
+          "reasoningTokens": 2063
+        },
+        "cacheExpiresAt": "2026-11-20T19:50:47.535Z",
+        "totalNanoAiu": 89448840000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 36
+          },
+          "cache_read": {
+            "tokenCount": 766347
+          },
+          "cache_write": {
+            "tokenCount": 126351
+          },
+          "output": {
+            "tokenCount": 5466
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 71277,
+        "totalNanoAiu": 89448840000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 16,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 892734,
+              "outputTokens": 5466,
+              "cacheReadTokens": 766347,
+              "cacheWriteTokens": 126351,
+              "reasoningTokens": 2063
+            },
+            "totalNanoAiu": 89448840000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 36
+              },
+              "cache_read": {
+                "tokenCount": 766347
+              },
+              "cache_write": {
+                "tokenCount": 126351
+              },
+              "output": {
+                "tokenCount": 5466
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 16,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 892734,
+            "outputTokens": 5466,
+            "cacheReadTokens": 766347,
+            "cacheWriteTokens": 126351,
+            "reasoningTokens": 2063
+          },
+          "totalNanoAiu": 89448840000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 36
+            },
+            "cache_read": {
+              "tokenCount": 766347
+            },
+            "cache_write": {
+              "tokenCount": 126351
+            },
+            "output": {
+              "tokenCount": 5466
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 126353,
+    "lastCallOutputTokens": 807
+  }
+}
