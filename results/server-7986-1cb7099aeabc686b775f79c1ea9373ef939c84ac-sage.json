@@ -1,0 +1,87 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1cb7099aeabc686b775f79c1ea9373ef939c84ac",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 225,
+      "explanation": "`get_library_albums` loops over every artist in the public catalog and pages through all of that artist's releases. A library sync therefore downloads the whole Live Phish show archive, and the number of requests grows with the catalogue.",
+      "principle": "A change must not walk a music service's catalogue for one user action or background job. Paging through the user's own library, through the throttler, is fine.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 254,
+      "explanation": "`get_artist_albums` uses `_get_all_items` to page through every release of the artist with no cap. For Phish that is thousands of shows, fetched 100 per request.",
+      "principle": "Catalogue listings must be capped: an artist's albums stop at 100 releases.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 209,
+      "explanation": "`get_library_artists` and `get_library_albums` fill the user's library from the public catalog instead of the account's own collection. The stash `/me` library routes are documented in constants.py but not used, so every catalog artist and show is added to the library.",
+      "principle": "Keep the library scoped to the user's own curated or favourited items, and never add items silently.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2339#discussion_r2449068587"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1312,
+      "explanation": "The Most Popular recommendation row makes a separate `shows/{id}` request for each of the 20 popular releases, although the listing already returns the release data.",
+      "principle": "Never make a per-item API call inside a loop over a listing (N+1). Reuse the data already fetched or batch the calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1222,
+      "explanation": "`_request_stream_link` calls the stream API without the throttler and turns every HTTP error, including 429, into `None`. `_get_stream_url` then sends up to two more stream requests, and `_sku_from_show` also swallows `RateLimited`. So requests continue while the service has asked us to wait.",
+      "principle": "Never call a service's API without throttling, or keep sending requests while a service has asked us to wait. Don't collapse failures into `None`.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 164,
+      "explanation": "The `quality` config entry (lossless/lossy) is shown to users but nothing reads it. The stream request sends no quality value, so the setting has no effect and its description misleads users.",
+      "principle": "Prefer sane defaults over user-facing config options, and question whether each option is needed.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 290,
+      "explanation": "`get_track` can only return tracks found in the provider's own per-track cache entries or in a cached search hit. It raises `MediaNotFoundError` once those expire. `_container_id` depends on it, so library or favourite tracks stop playing after the cache expires.",
+      "principle": "Route lookups through MA's cache (`mass.cache` / `@use_cache`) with a TTL instead of hand-rolling a cache layer as the only source of item data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/586#discussion_r1150074534"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 300,
+      "explanation": "`get_album_tracks` looks up the library artist for every artist of every track, so each listing makes one database call per track. It does this to work around a core now-playing mismatch, and that mismatch should be fixed in the core.",
+      "principle": "Fix a problem at its root cause and in the owning location, and avoid per-item calls inside a loop over a listing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 437,
+      "explanation": "Each login creates and closes a new aiohttp `ClientSession` through `create_clientsession`, instead of using the shared `self.mass.http_session`.",
+      "principle": "Reuse the shared global aiohttp session and never create a new `ClientSession` per request.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1817#discussion_r1903244819"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1101,
+      "explanation": "Private-method docstrings such as the one on `_get_stream_url` run to several lines, include parameter lists and describe how the player builds its requests, instead of saying what a caller gets back.",
+      "principle": "Write caller-facing docstrings. Private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
