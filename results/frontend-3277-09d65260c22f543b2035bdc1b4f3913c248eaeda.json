@@ -1,0 +1,25 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "09d65260c22f543b2035bdc1b4f3913c248eaeda",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useCalibrationSession.ts",
+      "line": 97,
+      "explanation": "A failed session command returns undefined, and refresh stores that as no session and clears owned. After a stop that never reached the server, the follow-up refresh then hides the running session, so the control that would release the speakers disappears while they are still held."
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useCalibrationRun.ts",
+      "line": 400,
+      "explanation": "restart always calls session.reset(), which drops state and owned even when stop returned false. stop then treats the missing local session as already ended and will not ask the server again, so the retry the failure toast asks for cannot release speakers that are still taken over."
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/SendspinSyncView.vue",
+      "line": 1,
+      "explanation": "This change adds a new visual flow, but the PR has no screenshots or video. Frontend standards require that for any UI change, and the description says the screenshots are still to be added."
+    }
+  ]
+}
