@@ -1,0 +1,15 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b27248e540e60fd05a3ac09641bbd5f2bf97977d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5384,
+      "explanation": "When the provider gives no length, the first-chunk code at line 5318 fills `streamdetails.duration` from ffmpeg's `parsed_duration` before this check runs. That number can be a bitrate estimate, for example a podcast with total_time=0. If the full playthrough ends more than the tolerance short of that estimate, the measured length is now dropped and the estimate is kept. This contradicts the PR's claim that \"streams without a known length are still measured as before\". Record whether a duration was known before the stream started, and always store the measurement when it was not.",
+      "principle": "StreamDetails accuracy is one of the judgment areas reviews must check. Fix the problem at its root cause and in the place that owns it, without regressing existing behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
