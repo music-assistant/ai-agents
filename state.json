@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-20T01:45:07Z",
+ "last_run_at": "2026-11-20T03:43:09Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -6909,56 +6909,60 @@
    "title": "Emby provider: support audiobook libraries",
    "author": "hatharry",
    "draft": false,
-   "head_sha": "a4cd16e27a7c3a4de4fe545417e737c375fb0fd5",
-   "reviewed_head_sha": "a4cd16e27a7c3a4de4fe545417e737c375fb0fd5",
-   "last_activity_seen": "2026-11-19T16:45:31Z",
-   "last_run_reviewed": "2026-11-19T16:45:31Z",
+   "head_sha": "7d94771a410207086e486dead2059458ebddcdb9",
+   "reviewed_head_sha": "7d94771a410207086e486dead2059458ebddcdb9",
+   "last_activity_seen": "2026-11-20T03:43:00Z",
+   "last_run_reviewed": "2026-11-20T03:43:09Z",
    "size": "L",
    "verdict": "almost ready",
    "status": "waiting for author",
    "review_incomplete": false,
    "skipped_files": [],
-   "merge_conflict": true,
-   "conflict_files": [
-    "music_assistant/providers/emby/manifest.json"
-   ],
    "behind": true,
    "backport": false,
-   "summary": "Adds audiobook libraries to the Emby provider (multi-part streams, chapters, resume position). Copilot's three earlier criticals look fixed. Three problems posted: a finished book also gets a resume position written, multi-disc books sort wrongly (no disc number), and the lint baseline is raised instead of ordering private methods last. The branch also conflicts with dev in `manifest.json` (`media_types` was renamed `provides`).",
+   "summary": "Adds audiobook libraries to the Emby provider. The branch was rebased: it merges cleanly with dev now and the earlier findings (finished-book resume position, disc ordering, lint baseline, Copilot's three criticals) are fixed. One problem left: part and chapter durations are cut to whole seconds, so resume and seek drift by up to 1 s per file.",
    "gpt": {
     "status": "ok",
-    "findings": 3,
-    "confirmed": [
-     "sort by disc",
-     "baseline minor"
-    ],
+    "findings": 1,
+    "confirmed": [],
     "rejected": [
-     "critical: progress on album"
+     "problem: position write when fully_played and is_playing (the stop event re-posts the played mark; same pattern as tracks)"
     ],
-    "head_sha": "a4cd16e27a7c3a4de4fe545417e737c375fb0fd5"
+    "head_sha": "7d94771a410207086e486dead2059458ebddcdb9"
    },
    "sage": {
     "status": "ok",
-    "findings": 1,
+    "findings": 2,
     "confirmed": [
-     "problem: private method ordering"
+     "problem: part durations truncated"
     ],
     "rejected": [],
-    "head_sha": "a4cd16e27a7c3a4de4fe545417e737c375fb0fd5"
+    "head_sha": "7d94771a410207086e486dead2059458ebddcdb9"
    },
    "hardware_test": "not needed (Emby is a media server, not a player)",
-   "human_reviews": "Copilot's three [CRITICAL] threads are fixed in code but not marked resolved (the critical gate may keep the PR in draft). No Team review. Open points: none from people.",
+   "human_reviews": "MarvinSchenkel asked for a review twice (not a point). Copilot's three [CRITICAL] threads are fixed in code but not marked resolved. No Team review. Open points from people: none.",
    "posted_review": {
-    "head": "a4cd16e27a7c3a4de4fe545417e737c375fb0fd5",
+    "head": "7d94771a410207086e486dead2059458ebddcdb9",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7962#pullrequestreview-5979467082",
-    "at": "2026-11-19T16:45:31Z",
+    "url": "https://github.com/music-assistant/server/pull/7962#pullrequestreview-5987223217",
+    "at": "2026-11-20T03:55:00Z",
     "by": "triage"
    },
    "schema": {},
    "backlog_links": [],
-   "last_run_updated": "2026-11-19T16:45:31Z",
-   "blast_radius": "provider-only; `_get_music_libraries` still filters the same way and has four callers, all in `emby/__init__.py`."
+   "last_run_updated": "2026-11-20T03:43:09Z",
+   "blast_radius": "provider-only; `_get_music_libraries` still filters the same way and has four callers, all in `emby/__init__.py`.",
+   "claude": {
+    "critical": 0,
+    "problem": 1,
+    "minor": 4,
+    "self_check": {
+     "confirmed": 1,
+     "downgraded": 0,
+     "rejected": 0
+    }
+   },
+   "approval_blocked": "verdict is almost ready"
   },
   "desktop-app#248": {
    "last_run_reviewed": "2026-11-19T17:38:23Z",
@@ -7902,6 +7906,79 @@
     "url": "https://github.com/music-assistant/server/pull/7982#pullrequestreview-5985476588"
    },
    "reviewed_by": "responder"
+  },
+  "server#7986": {
+   "repo": "server",
+   "number": 7986,
+   "title": "New Music Provider: Live Phish",
+   "author": "brian10048",
+   "draft": false,
+   "head_sha": "1cb7099aeabc686b775f79c1ea9373ef939c84ac",
+   "reviewed_head_sha": "1cb7099aeabc686b775f79c1ea9373ef939c84ac",
+   "last_activity_seen": "2026-11-20T03:43:00Z",
+   "last_run_reviewed": "2026-11-20T03:43:09Z",
+   "last_run_updated": "2026-11-20T03:43:09Z",
+   "size": "XL",
+   "verdict": "not ready yet",
+   "status": "waiting for author",
+   "review_incomplete": false,
+   "skipped_files": [
+    "music_assistant/providers/livephish/icon.png (binary)"
+   ],
+   "merge_conflict": false,
+   "behind": true,
+   "backport": false,
+   "summary": "New Live Phish streaming provider. Three criticals: library sync walks the whole public catalogue every 12 h, get_artist_albums has no 100-release cap, and get_track only reads caches so saved tracks stop playing. Plus three problems (unthrottled stream requests, dead quality option, library mappings returned from a provider).",
+   "gpt": {
+    "status": "ok",
+    "findings": 6,
+    "confirmed": [
+     "3 library/catalogue criticals",
+     "get_track cache",
+     "quality",
+     "most popular N+1 (minor)"
+    ],
+    "rejected": [],
+    "head_sha": "1cb7099aeabc686b775f79c1ea9373ef939c84ac"
+   },
+   "sage": {
+    "status": "ok",
+    "findings": 10,
+    "confirmed": [
+     "library sync critical x2",
+     "artist albums cap",
+     "stream throttle",
+     "quality",
+     "get_track",
+     "library mappings"
+    ],
+    "rejected": [
+     "new ClientSession per login (cookie session by design)"
+    ],
+    "head_sha": "1cb7099aeabc686b775f79c1ea9373ef939c84ac"
+   },
+   "claude": {
+    "critical": 3,
+    "problem": 3,
+    "minor": 8,
+    "self_check": {
+     "confirmed": 6,
+     "downgraded": 3,
+     "rejected": 0
+    }
+   },
+   "human_reviews": "No human reviews. github-actions posted the new-provider notice about the community catalog. Open points: none.",
+   "hardware_test": "not needed (music provider)",
+   "schema": {},
+   "backlog_links": [],
+   "approval_blocked": "new provider and verdict not ready",
+   "posted_review": {
+    "head": "1cb7099aeabc686b775f79c1ea9373ef939c84ac",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7986#pullrequestreview-5987223392",
+    "at": "2026-11-20T03:56:00Z",
+    "by": "triage"
+   }
   }
  }
 }
