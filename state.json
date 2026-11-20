@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-20T06:46:33Z",
+ "last_run_at": "2026-11-20T07:43:28Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -6040,18 +6040,17 @@
    "number": 7926,
    "title": "Keep a track's length when its source stops short",
    "author": "acuntex",
-   "author_association": "FIRST_TIME_CONTRIBUTOR",
-   "head_sha": "3d014abb2556f3b8f07e80e4092867eba4397039",
-   "reviewed_head_sha": "3d014abb2556f3b8f07e80e4092867eba4397039",
+   "author_association": "CONTRIBUTOR",
+   "head_sha": "b27248e540e60fd05a3ac09641bbd5f2bf97977d",
+   "reviewed_head_sha": "b27248e540e60fd05a3ac09641bbd5f2bf97977d",
    "last_activity": "2026-11-18T20:31:58Z",
-   "last_activity_seen": "2026-11-19T16:45:31Z",
+   "last_activity_seen": "2026-11-20T07:43:28Z",
    "first_seen": "2026-11-18T16:44:53Z",
    "size": "L",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
+   "verdict": "almost ready",
+   "status": "waiting for author",
    "behind_by": 2,
    "draft": false,
-   "attention_since": "2026-11-18T20:44:47Z",
    "backport": false,
    "auto_approved_at": null,
    "review_incomplete": false,
@@ -6063,50 +6062,28 @@
    "support_issues": [],
    "backlog_links": [],
    "hardware_test": {
-    "needed": false,
-    "reason": "Core stream duration bookkeeping only; no player provider or device protocol code touched.",
-    "bot_asked": false
+    "status": "not needed"
    },
-   "last_run_reviewed": "2026-11-18T20:44:47Z",
+   "last_run_reviewed": "2026-11-20T07:43:28Z",
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 0,
-     "minor": 4,
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/streams/audio.py",
-       "line": 397,
-       "end_line": 451,
-       "summary": "The three new private helpers (_delivered_media_covers_item, _duration_tolerance, _store_measured_duration) have multi-line docstrings with :param: lists; the team rule is one-line docstrings for private functions.",
-       "fix": "Reduce each to a one-line docstring saying what it does for the caller."
-      },
-      {
-       "severity": "minor",
-       "file": "tests/controllers/streams/test_get_media_stream.py",
-       "line": 770,
-       "end_line": 789,
-       "summary": "The docstring and comment present fade_in as the reason the length is kept, but get_media_stream never reads fade_in; the length is kept because requested_seek_position is set while the provider took the seek. The test also passes unchanged on base, so it is a guard for existing behavior rather than coverage for this PR.",
-       "fix": "Drop fade_in=True and its comment, and reword the docstring to 'A seek delegated to the provider keeps the declared length even when the source serves the whole item.'"
-      },
-      {
-       "severity": "minor",
-       "file": "tests/controllers/streams/test_get_media_stream.py",
-       "line": 598,
-       "end_line": 609,
-       "summary": "reported_duration=3600 equals the declared length, so the reported length plays no part: the test passes identically with reported_duration None and duplicates test_get_media_stream_keeps_duration_when_the_source_stops_short (line 581) and the (3600, 3600, 120.0, False) case of the unit test at the bottom of the file.",
-       "fix": "Either drop it, or use a reported length different from the declared one (e.g. 1800) so it checks that a source's own length cannot let a short delivery through."
-      },
-      {
-       "severity": "minor",
-       "file": "tests/controllers/streams/test_get_media_stream.py",
-       "line": 565,
-       "summary": "After the edit the test is about an item of unknown length, but it is still named ..._for_full_playthrough, which now reads as if a full playthrough of a known-length item is measured.",
-       "fix": "Rename to test_get_media_stream_stores_measured_duration_for_unknown_length.",
-       "suggestion": "async def test_get_media_stream_stores_measured_duration_for_unknown_length("
-      }
-     ]
+     "problem": 1,
+     "minor": 3,
+     "self_check": {
+      "confirmed": 1,
+      "downgraded": 1,
+      "rejected": 0
+     }
+    },
+    "gpt": {
+     "status": "ok",
+     "findings": 0
+    },
+    "sage": {
+     "status": "ok",
+     "findings": 1,
+     "downgraded": 1
     }
    },
    "blast_radius": {
@@ -6126,40 +6103,13 @@
     "findings": 3
    },
    "human_reviews": {
-    "reviewers": [
-     {
-      "login": "Bot-MArley",
-      "state": "COMMENTED",
-      "commit": "fc0846f"
-     }
-    ],
+    "reviewers": [],
     "open_points": [],
-    "addressed_count": 2,
-    "already_raised": [
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7926#discussion_r4617677582",
-      "summary": "[PROBLEM] over-declared lengths (podcast, 30 s preview) no longer corrected",
-      "fixed": true,
-      "evidence": "source_duration=ffmpeg_proc.parsed_duration passed at audio.py:5225-5229; _delivered_media_covers_item accepts either length (audio.py:397-412)"
-     },
-     {
-      "by": "Bot-MArley",
-      "url": "https://github.com/music-assistant/server/pull/7926#discussion_r4617677589",
-      "summary": "[PROBLEM] edited tests no longer tell clean from released source",
-      "fixed": true,
-      "evidence": "tests now declare length 4: clean stores 3, released keeps 4 (confirmed by responder; part2 to recheck)"
-     }
-    ],
-    "notes": "No Team member has reviewed. No Copilot review. Author is a first-time contributor."
+    "addressed_count": 2
    },
    "posted_review": {
-    "head": "c4bda36e3f7fcf833ea31bbd7c33d4743d967350",
-    "event": "COMMENT",
-    "url": null,
-    "at": "2026-11-18T20:44:47Z",
-    "by": "triage",
-    "note": "post-review.yml skipped it: the responder in-thread replies on this head count as a COMMENTED review; the responder recheck comment (issuecomment-6990779394) already told the author both points are fixed"
+    "head": "b27248e540e60fd05a3ac09641bbd5f2bf97977d",
+    "url": "https://github.com/music-assistant/server/pull/7926#pullrequestreview-5989263643"
    },
    "question": "Is losing the correction of over-declared lengths (podcast DAI, preview fallbacks) acceptable for this fix?",
    "summary": "Stops a source that ends early (stop, released slot) from shrinking a track's stored length: the measured length is only written when it reaches the declared length or ffmpeg's reported length within 2-10 s. Both earlier requested changes (over-declared lengths, test split) are fixed on c4bda36. Core changes in audio.py/ffmpeg.py look correct; the fastseek refactor in get_ffmpeg_args is behavior-neutral. GPT and Sage ok with minors only (private docstrings, verbose test comments). No maintainer review yet; core streaming change by a first-time contributor.",
@@ -6175,7 +6125,8 @@
     "url": "https://github.com/music-assistant/server/pull/7926#issuecomment-7001509045",
     "time": "2026-11-19T06:20:54Z",
     "summary": "both earlier points fixed"
-   }
+   },
+   "approval_blocked": "core code outside a provider folder"
   },
   "server#7928": {
    "repo": "server",
@@ -6339,49 +6290,9 @@
    "repo": "server",
    "number": 7937,
    "title": "Play a stereo pair of HomePods as one player",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "637fa1c4d4ae3429646094413c08af71c42574c8",
-   "last_activity": "2026-11-19T10:42:43Z",
-   "last_activity_seen": "2026-11-20T01:45:07Z",
-   "base": "dev",
-   "status": "needs maintainer attention",
-   "support_issues": [],
-   "reviewed_head_sha": "637fa1c4d4ae3429646094413c08af71c42574c8",
    "size": "XL",
-   "verdict": "ready to merge",
-   "last_run_reviewed": "2026-11-20T01:45:07Z",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "attention_since": "2026-11-20T01:45:07Z",
    "auto_approved_at": "2026-11-20T00:45:14Z",
-   "approved_on_request": true,
-   "hardware_test": {
-    "status": "confirmed",
-    "note": "marcelveldt tested on a HomePod stereo pair"
-   },
-   "schema": {},
-   "findings": {
-    "gpt": {
-     "status": "ok"
-    },
-    "sage": {
-     "status": "ok"
-    }
-   },
-   "human_reviews": {
-    "reviewers": [
-     "marcelveldt"
-    ],
-    "open_points": [],
-    "addressed_count": 1
-   },
-   "posted_review": {
-    "head": "637fa1c4d4ae3429646094413c08af71c42574c8",
-    "url": "https://github.com/music-assistant/server/pull/7937#pullrequestreview-5985799016"
-   },
-   "reviewed_by": "responder"
+   "closed": true
   },
   "server#7936": {
    "repo": "server",
@@ -7616,46 +7527,9 @@
    "repo": "server",
    "number": 7977,
    "title": "Keep an Apple TV room audible after switching its audio output",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "d32c4518ff06492ba9859bd9661df67ebdec3ccb",
-   "reviewed_head_sha": "d32c4518ff06492ba9859bd9661df67ebdec3ccb",
    "size": "M",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "last_run_reviewed": "2026-11-20T01:45:07Z",
-   "last_activity_seen": "2026-11-20T01:45:07Z",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "attention_since": "2026-11-20T01:45:07Z",
-   "base": "dev",
    "auto_approved_at": "2026-11-20T00:37:44Z",
-   "approved_on_request": true,
-   "hardware_test": {
-    "status": "confirmed",
-    "note": "marcelveldt, Apple TV 4K with HomePod pair"
-   },
-   "schema": {},
-   "findings": {
-    "gpt": {
-     "status": "ok"
-    },
-    "sage": {
-     "status": "ok",
-     "minor": 1
-    }
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0
-   },
-   "posted_review": {
-    "head": "d32c4518ff06492ba9859bd9661df67ebdec3ccb",
-    "url": "https://github.com/music-assistant/server/pull/7977#pullrequestreview-5984953236"
-   },
-   "reviewed_by": "responder"
+   "closed": true
   },
   "server#7978": {
    "repo": "server",
@@ -7663,13 +7537,13 @@
    "title": "Stop an AirPlay device from taking the model of another device with the same name",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "a7c21224d815efee030d94e1b55585b8489e2e0a",
-   "reviewed_head_sha": "a7c21224d815efee030d94e1b55585b8489e2e0a",
+   "head_sha": "e48317bc90847ecd7413777fe454e70e88cf4ecb",
+   "reviewed_head_sha": "e48317bc90847ecd7413777fe454e70e88cf4ecb",
    "size": "M",
    "verdict": "almost ready",
    "status": "waiting for author",
-   "last_run_reviewed": "2026-11-20T01:45:07Z",
-   "last_activity_seen": "2026-11-20T01:45:07Z",
+   "last_run_reviewed": "2026-11-20T07:43:28Z",
+   "last_activity_seen": "2026-11-20T07:43:28Z",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -7683,10 +7557,12 @@
    "schema": {},
    "findings": {
     "gpt": {
-     "status": "ok"
+     "status": "ok",
+     "findings": 0
     },
     "sage": {
-     "status": "ok"
+     "status": "ok",
+     "findings": 0
     }
    },
    "human_reviews": {
@@ -7695,13 +7571,11 @@
     "addressed_count": 0
    },
    "posted_review": {
-    "head": "a7c21224d815efee030d94e1b55585b8489e2e0a",
-    "url": "https://github.com/music-assistant/server/pull/7978#pullrequestreview-5984963458"
+    "head": "e48317bc90847ecd7413777fe454e70e88cf4ecb",
+    "url": "https://github.com/music-assistant/server/pull/7978#pullrequestreview-5989256698"
    },
    "reviewed_by": "responder",
-   "badges": [
-    "approve requested"
-   ]
+   "badges": []
   },
   "server#7980": {
    "repo": "server",
@@ -7868,19 +7742,19 @@
    "title": "Follow Home app volume changes on an idle HomePod",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "0ab91e7144b1c5de76005d27f7db37bc8abb83e0",
-   "reviewed_head_sha": "0ab91e7144b1c5de76005d27f7db37bc8abb83e0",
+   "head_sha": "59d92387af152972b005c279039a79d8c3f90b76",
+   "reviewed_head_sha": "59d92387af152972b005c279039a79d8c3f90b76",
    "size": "M",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "last_run_reviewed": "2026-11-20T01:45:07Z",
-   "last_activity_seen": "2026-11-20T01:45:07Z",
+   "last_run_reviewed": "2026-11-20T07:43:28Z",
+   "last_activity_seen": "2026-11-20T07:43:28Z",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
-   "attention_since": "2026-11-20T01:45:07Z",
+   "attention_since": "2026-11-20T07:43:28Z",
    "base": "dev",
-   "auto_approved_at": "2026-11-20T00:53:59Z",
+   "auto_approved_at": "2026-11-20T07:47:23Z",
    "approved_on_request": true,
    "hardware_test": {
     "status": "confirmed",
@@ -7903,8 +7777,8 @@
     "addressed_count": 0
    },
    "posted_review": {
-    "head": "0ab91e7144b1c5de76005d27f7db37bc8abb83e0",
-    "url": "https://github.com/music-assistant/server/pull/7982#pullrequestreview-5985476588"
+    "head": "59d92387af152972b005c279039a79d8c3f90b76",
+    "url": "https://github.com/music-assistant/server/pull/7982#pullrequestreview-5989183485"
    },
    "reviewed_by": "responder"
   },
@@ -8093,6 +7967,59 @@
    "review_incomplete": false,
    "skipped_files": [],
    "base": "main"
+  },
+  "server#7983": {
+   "repo": "server",
+   "number": 7983,
+   "title": "Describe how a player provider delivers a set of speakers",
+   "author": "marcelveldt",
+   "head_sha": "ed222c05b72f3d0b24a46ae0914f76939811697c",
+   "reviewed_head_sha": "ed222c05b72f3d0b24a46ae0914f76939811697c",
+   "size": "S",
+   "base": "dev",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-20T07:36:28Z",
+   "last_run_reviewed": "2026-11-20T07:43:28Z",
+   "last_activity_seen": "2026-11-20T07:43:28Z",
+   "auto_approved_at": "2026-11-20T07:36:28Z",
+   "approved_on_request": true,
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "schema": {},
+   "backlog_links": [
+    495
+   ],
+   "spec_result": {
+    "checked_at": "2026-11-20T07:43:28Z",
+    "met": 1,
+    "in_scope": 1
+   },
+   "findings": {
+    "gpt": {
+     "status": "ok",
+     "findings": 0
+    },
+    "sage": {
+     "status": "ok",
+     "findings": 0
+    }
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "posted_review": {
+    "head": "ed222c05b72f3d0b24a46ae0914f76939811697c",
+    "url": "https://github.com/music-assistant/server/pull/7983#pullrequestreview-5989083352"
+   },
+   "board_linked": [
+    495
+   ]
   }
  }
 }
