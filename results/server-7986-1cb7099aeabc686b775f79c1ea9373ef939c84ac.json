@@ -1,0 +1,43 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "1cb7099aeabc686b775f79c1ea9373ef939c84ac",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 202,
+      "explanation": "get_library_artists yields the public catalog.artists listing, so library sync silently adds every Live Phish artist instead of the account's favorites (stash me/artists, which this provider's own API notes already describe)."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 211,
+      "explanation": "Library album sync walks the whole catalog: for each catalog artist it pages every release via _get_all_items, so one background sync issues a request count that grows with the discography."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 239,
+      "explanation": "get_artist_albums pages releases/recent until the API total is exhausted and never stops at ARTIST_ALBUMS_LIMIT (100), so opening one artist can pull the entire Phish discography."
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 271,
+      "explanation": "get_track and therefore get_stream_details only resolve a track from a hand-filled cache (track id is not enough to recover the show). After that cache misses, a saved or queued track raises MediaNotFoundError and cannot play."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 163,
+      "explanation": "The quality config entry is never read; stream requests do not send a quality id, so the lossless/lossy option and its strings describe a choice the provider does not implement."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1394,
+      "explanation": "Most Popular recommendations fetch shows/{id} once per row (up to 20) instead of using the popular listing payload, an N+1 against the catalog API on one user action."
+    }
+  ]
+}
