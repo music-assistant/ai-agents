@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d3282be60085a27b25dabee13d5fbcaae6354883",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/calibration_session.py",
+      "line": 784,
+      "explanation": "The session pops `ATTR_MUTE_LOCK` out of `player.extra_data` itself. That is the volume controller's internal bookkeeping, held on players that can belong to any provider (AirPlay, Cast, squeezelite). The lock should be cleared through the players controller, for example with an unmute or a controller helper, rather than changed directly from the Sendspin provider.",
+      "principle": "A provider must not read or change player or queue state directly. It should go through the controller's documented API and leave the controller to own that state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/calibration.py",
+      "line": 673,
+      "explanation": "`except Exception` around `put_static_delay_back` catches everything during provider load. `put_static_delay_back` already handles `PlayerUnavailableError`/`UnsupportedFeaturedException`, and the only other expected error is `InvalidDataError`, so this broad catch hides real bugs. The same broad pattern appears in the session's teardown helpers.",
+      "principle": "Catch specific, expected exception types. A broad or bare `except` hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 1742,
+      "explanation": "The calibration track is now always in `get_audio_sources()`, which the legacy `select_source(provider_instance_id)` path reads without checking `can_initiate`. With no line-ins, that call would start the calibration chirp on an ordinary player. With exactly one line-in, the call now fails because two sources are listed.",
+      "principle": "Fix a problem at its root and in the place that owns it. Don't add a special case that leaks into shared paths.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/calibration_session.py",
+      "line": 1029,
+      "explanation": "The translated user-facing errors (`calibration_delay_out_of_range`, `calibration_player_not_measured`, `calibration_offset_not_finite`, `calibration_player_not_in_session`) get the raw player_id as `{0}`. The UI will show an internal id where it should show the speaker name, unlike the other calibration errors, which pass `player.state.name`.",
+      "principle": "User-facing error text is routed through `strings.json` with a `translation_key`. It must be readable, and it should be consistent with the surrounding code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 846,
+      "explanation": "The new public accessors (`supports_player_static_delay`, `get_player_static_delay`, `set_player_static_delay`, `store_player_static_delay`, and others) have long docstrings that explain internals and design rationale (\"published so that…\", sign conventions, hand-over mechanics) instead of what a caller needs. They also add a general-purpose API with only one consumer.",
+      "principle": "Docstrings should tell the caller what a method does, not how it works. Avoid speculative abstractions and keep the solution as simple as the problem needs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
