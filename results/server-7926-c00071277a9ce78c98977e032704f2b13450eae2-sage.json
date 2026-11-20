@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c00071277a9ce78c98977e032704f2b13450eae2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 407,
+      "explanation": "The bug is that a source which stops early overwrites the stored length, but the fix adds four tolerance and estimate constants, four private helpers, a new ffmpeg duration_estimated flag, byte-offset seek detection, and code that swaps in the header length after a resume. That is a lot of rules interacting, and they will be hard to maintain; a smaller rule (keep the declared length unless the delivery comes close to it) would cover the reported case.",
+      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5388,
+      "explanation": "The comment kept above the `_take_source_length` call still says the probed length is applied only when the duration is missing. The new helper also overwrites a declared duration after a byte-offset seek, so the comment no longer matches the code.",
+      "principle": "Comments must describe the current behavior; update docs and comments that the change makes wrong.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 407,
+      "explanation": "The new private module helpers (`_delivered_media_covers_item`, `_duration_tolerance`, `_take_source_length`, `_store_measured_duration`) have multi-line docstrings with full `:param:` lists, and some of them explain internals, such as how exact a seek is.",
+      "principle": "Write caller-facing docstrings; private-method docstrings stay one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
