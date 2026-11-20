@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "ae27a95107c0923747e36c19a3c9caa316c8ee38",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 398,
+      "explanation": "The broadcast time is applied inside _get_on_demand_episode, which @use_cache keeps for 30 days, so a show already resolved without a schedule time keeps that name and never picks up the time stored later. get_track is cached the same way and never reads the broadcast-time cache, so a short schedule item played as a track also drops the slot it was just listed with."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/browse.py",
+      "line": 504,
+      "explanation": "The broadcast time is cached only by pid, but the same pid can air more than once (live_programme matches start time for that reason). Browsing a later repeat overwrites the earlier slot, so playback of the first airing is named with the wrong time."
+    }
+  ]
+}
