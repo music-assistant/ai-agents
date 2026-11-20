@@ -1,6 +1,6 @@
 ## Run summary
 
-- **Run:** 2026-11-20T14:44Z (gate-triggered, 1 PR: server#8003)
+- **Run:** 2026-11-20T15:43Z (gate-triggered, 1 PR: server#8003; head 34761f0 unchanged since the 14:44Z review, nothing new, no post)
 - **This run:** server#8003 (OzGav, tests for `__main__.py` and the generated API docs, XL, no server code changed): no findings from any review, spec 2/2 met, CI green. Ready to merge but not auto-approvable (XL, not a single provider), so it needs a maintainer approval; [review posted](https://github.com/music-assistant/server/pull/8003#pullrequestreview-5994540073).
 - **Auto-approved this run:** none. **Queued on request:** none. **Needs maintainer attention (new):** server#8003.
 - **Failures / for a human:** none from this run. The admin permission check for OzGav was blocked by the proxy, so the review words the approve request as conditional.
