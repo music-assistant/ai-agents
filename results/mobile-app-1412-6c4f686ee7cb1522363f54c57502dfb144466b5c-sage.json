@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "6c4f686ee7cb1522363f54c57502dfb144466b5c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/share/DeviceAudioRouter.kt",
+      "line": 178,
+      "explanation": "The router calls `music/verify_item_uri` every 250 ms for up to 5 s because the server lists a source only some time after the source's first `client/state`. This works around a missing server event or ordering problem on the client side. The server should instead report the source when it can be played, or accept the play request at that point.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling; fix problems at their root cause, not with a workaround",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/SendspinSourceSupport.kt",
+      "line": 15,
+      "explanation": "The app detects the source feature from hardcoded provider domains (`sendspin_source`, or `sendspin` with `audio_source`) because the server commits that added the feature did not change the schema version. A companion app should gate on the server's `schema_version`, so the server should bump `API_SCHEMA_VERSION` for this feature and the app should gate on that version.",
+      "principle": "MUST bump API_SCHEMA_VERSION for a client-facing addition so that non-bundled clients (the companion apps) can gate on the server's schema_version",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    }
+  ]
+}
