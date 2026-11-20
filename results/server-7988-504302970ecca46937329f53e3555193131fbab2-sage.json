@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "504302970ecca46937329f53e3555193131fbab2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/grouping.py",
+      "line": 130,
+      "explanation": "A native set is dropped only when its leader reads it as gone. If the leader player is removed, or the leader device leaves the network for good, its entry stays in `_set_slaves` and in the persistent cache, which expires after 10 years. `is_native_set_member` then keeps telling discovery to skip the other speaker, so it never comes back as a player, even after it is reset or taken out of the pair.",
+      "principle": "Forget what the provider keeps about a device when that device is removed (`on_remove` / `on_protocol_removed`); do not keep state that can never be refreshed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/music_assistant/controllers/players/README.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/grouping.py",
+      "line": 906,
+      "explanation": "The docstring of the private `_update_native_set` runs over several lines with a parameter list and walks through the internal join, stay and leave logic.",
+      "principle": "Write docstrings for the caller, not about inner workings, and keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/provider.py",
+      "line": 223,
+      "explanation": "The private `_discover_device` used to have a one-line docstring. It now has a full parameter list.",
+      "principle": "Write docstrings for the caller, not about inner workings, and keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
