@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-20T10:44:05Z",
+ "last_run_at": "2026-11-20T11:43:38Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -1471,214 +1471,6 @@
      "confirmed": true
     }
    ]
-  },
-  "frontend#3040": {
-   "repo": "frontend",
-   "number": 3040,
-   "title": "Add share links for tracks, albums and artists",
-   "author": "dmoo500",
-   "draft": false,
-   "head_sha": "03b767e4b5d6b0a150830414002db550a3865dee",
-   "reviewed_head_sha": "03b767e4b5d6b0a150830414002db550a3865dee",
-   "last_activity_seen": "2026-11-20T08:49:17Z",
-   "size": "XL",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-18T20:44:47Z",
-   "backport": false,
-   "auto_approved_at": null,
-   "review_incomplete": false,
-   "merge_conflict": false,
-   "behind": false,
-   "skipped_files": [],
-   "support_issues": [],
-   "backlog_links": [],
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "03b767e4b5d6b0a150830414002db550a3865dee",
-    "findings": 0
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 7,
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "tests/layouts/ItemContextMenuScopes.test.ts",
-       "line": 102,
-       "summary": "The 'does not offer Share for an unavailable $kind' table includes playlist, which is never shareable (SHAREABLE_MEDIA_TYPES in src/composables/useShareLinkPreviewMenuItem.ts:13-17 is track/album/artist). So the playlist case passes because of its type, not because it is unavailable, and artist, which is shareable, has no unavailable case.",
-       "fix": "Replace the playlist row with an artist row (import the artist fixture) so every row tests the availability guard."
-      },
-      {
-       "severity": "minor",
-       "file": "tests/layouts/ItemContextMenuScopes.test.ts",
-       "line": 112,
-       "end_line": 122,
-       "summary": "The test is named 'provider is unavailable or missing' but only covers a missing provider instance. The case where the provider is loaded with available: false, which itemIsAvailable checks at src/plugins/api/helpers.ts:244, is not tested.",
-       "fix": "Either add a case with a provider whose available flag is false in apiMock.providers, or rename the test to 'missing'."
-      },
-      {
-       "severity": "minor",
-       "file": "tests/helpers/queue_item_menu_items.test.ts",
-       "line": 74,
-       "summary": "The new test adds 'share_provider' to the shared hoisted storeMock.enabledPlugins and never removes it, and beforeEach does not clear it. It passes only because it is the last test. Any later test that uses an exact toEqual label list with a track that has a provider mapping would get a stray 'share.open_preview' depending on test order.",
-       "fix": "Clear storeMock.enabledPlugins in the describe's beforeEach (as ItemContextMenuScopes.test.ts:90 does).",
-       "suggestion": "    storeMock.enabledPlugins.clear();\n    storeMock.enabledPlugins.add(\"share_provider\");"
-      },
-      {
-       "severity": "minor",
-       "file": "src/helpers/share_links.test.ts",
-       "line": 148,
-       "end_line": 169,
-       "summary": "The 'delegates trailing compressed bytes validation' test first checks whether the runtime's DecompressionStream accepts trailing bytes and then expects decodeSharePayload to do the same. Because it compares the code with the runtime it runs on, it passes whatever decodeSharePayload does with trailing bytes, so it pins no behaviour.",
-       "fix": "Drop the test, or state the intended behaviour and test it directly (for example by stubbing DecompressionStream as the 'cancels decompression' test does)."
-      },
-      {
-       "severity": "minor",
-       "file": "src/helpers/share_links.test.ts",
-       "line": 288,
-       "end_line": 321,
-       "summary": "The isSafeShareUrl tables carry a provider-domain column (_domain) that the function never receives (isSafeShareUrl(value) at src/helpers/share_links.ts:142). It suggests a per-provider host policy that does not exist and pads the test names.",
-       "fix": "Drop the domain column and pass a list of URLs."
-      },
-      {
-       "severity": "minor",
-       "file": "src/plugins/api/errorToast.test.ts",
-       "line": 22,
-       "end_line": 67,
-       "summary": "failCommandWithSuppressedGlobalError copies failCommand line for line and changes only the sendCommand arguments. The new test also spies on console.error again (line 64), although beforeEach already does that (line 45). The test also covers the existing suppressGlobalError mechanism, not code this PR adds.",
-       "fix": "Give failCommand an optional command and options argument and remove the second console.error spy."
-      },
-      {
-       "severity": "minor",
-       "file": "tests/layouts/ShareLinkDialog.test.ts",
-       "line": 209,
-       "end_line": 218,
-       "summary": "The 'layers the preview and backdrop above the mobile sidebar' test asserts the literal Tailwind class z-[100001]. It ties the test to a styling detail, so any z-index change breaks it without a behaviour change.",
-       "fix": "Optional: drop the test or move the z-index into a shared constant that the test imports."
-      }
-     ]
-    }
-   },
-   "summary": "Share links for tracks, albums and artists, through a preview dialog and a /share landing view. The only new commit (03b767e4) removes the unused share.link_copy key that stvncode flagged. Verified, and waiting on him to accept. The server side, server#7172, has now merged and its commands match. GPT is clean. Sage has 1 problem (rejected: the server-vs-frontend decoder point was already raised and resolved in Oct/Nov) and 4 minors (2 new: an unused allow_search param, and ShareView hiding error details). CI is green and the branch merges cleanly. Still open: stvncode's acceptance and functional test, and OzGav's question about the overlap with #3035.",
-   "copilot_on_head": "off",
-   "waiting_for_copilot": false,
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "MarvinSchenkel",
-      "state": "APPROVED",
-      "commit": "03b767e4"
-     },
-     {
-      "login": "stvncode",
-      "state": "COMMENTED",
-      "commit": "5c3f5c7b"
-     },
-     {
-      "login": "OzGav",
-      "state": "issue comment",
-      "commit": null
-     },
-     {
-      "login": "jetersen",
-      "state": "issue comment (non-Team, #3035 author)",
-      "commit": null
-     },
-     {
-      "login": "Bot-MArley",
-      "state": "COMMENTED",
-      "commit": "c25a9979 (last full review), replies on 5c3f5c7b"
-     },
-     {
-      "login": "copilot-pull-request-reviewer[bot]",
-      "state": "COMMENTED",
-      "commit": "2d5ede55 (last)"
-     }
-    ],
-    "open_points": [
-     {
-      "by": "stvncode",
-      "url": "https://github.com/music-assistant/frontend/pull/3040#discussion_r4618748813",
-      "summary": "en.json share.link_copy is unused. The author removed it in 03b767e4 and replied (20:10Z). Verified fixed; it only needs stvncode to accept. He also said 'code is good' and that he is testing the feature. MarvinSchenkel approved the head after this fix (Nov 20), but stvncode has not accepted it himself.",
-      "waiting_on": "maintainer (stvncode)"
-     },
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/frontend/pull/3040#issuecomment-6394973410",
-      "summary": "Does this clash with frontend#3035? The author answered and has since folded the queue and fullscreen entry points into this PR. jetersen (#3035's author) said on Nov 18 that he'll look over the weekend and that it looks feasible. OzGav hasn't followed up. MarvinSchenkel approved the head on Nov 20 without mentioning it; a maintainer should confirm that settles the overlap.",
-      "waiting_on": "maintainers"
-     }
-    ],
-    "addressed_count": 0,
-    "team_approval": "MarvinSchenkel (lead) APPROVED 03b767e at 2026-11-20T08:42:16Z",
-    "outstanding_changes_requested": "none",
-    "already_raised": [
-     "Bot-MArley 2026-10-26: duplicated decoder in ShareView, isUnresolvedSharedTrack helper, DetailHero reuse, dialog z-index under the mobile sheet. All fixed or removed with the playlist scope.",
-     "Bot-MArley 2026-10-26 (r4375314293): mirroring the server's host lists, and that share/generate could return the preview. Resolved by trimming the decoder (fd35681).",
-     "Bot-MArley 2026-10-27: Search-anyway confirmation not needed, DialogDeleteConfirmation guards unused, '1 tracks' plural. All fixed or removed.",
-     "Bot-MArley 2026-11-10 [PROBLEM] duplicated provider-host allowlist: fixed in fd35681 (confirmed in thread).",
-     "Bot-MArley 2026-11-16 [PROBLEM] unused getItemShareInfo, untested ShareView resolve_failed paths, untested ShareLinkDialog failure and copy paths: all fixed in 3ed578de/5c3f5c7 (confirmed in threads).",
-     "Copilot 2026-10-23..27: landing-page handoff, global error toasts (now suppressGlobalError), payload-change/stale navigation (onCleanup active flag), CSS-injection via art_ref, playlist preview without plugin, dialog races. Fixed in later commits or removed with the playlist scope.",
-     "Dashboard minors on 5c3f5c7: test store-mock leak, the import reorder in ItemContextMenu, the redundant uri guard, ShareLinkDialog race state, and the double decode in ShareView. All still present (optional)."
-    ]
-   },
-   "posted_review": {
-    "head": "03b767e4b5d6b0a150830414002db550a3865dee",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/3040#pullrequestreview-5964896465",
-    "at": "2026-11-18T20:44:47Z",
-    "by": "triage"
-   },
-   "last_run_reviewed": "2026-11-20T10:44:05Z",
-   "spec_result": {
-    "linked_backlog": null,
-    "status": "no backlog issue linked"
-   },
-   "next": "Maintainers decide #3040 vs #3035; merge server#7172 first; author pluralises track count.",
-   "ci": "running on new head",
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "03b767e4b5d6b0a150830414002db550a3865dee",
-    "findings": 5
-   },
-   "hardware_test": {
-    "needed": false,
-    "status": "not needed",
-    "reason": "frontend UI only, no device control"
-   },
-   "last_activity": "2026-11-18T20:10:21Z",
-   "note": "dmoo500 (author) commented 08:49Z about a possible follow-up for podcasts and audiobooks; not a point. Marvin's approval of 03b767e still stands.",
-   "open_maintainer_point": true,
-   "gpt_status": "ok",
-   "sage_status": "ok",
-   "responder_latest": "2026-11-11T07:34Z: confirmed in thread that the duplicated provider-host allowlist is gone in fd35681 (problem 1 resolved)",
-   "base": "main",
-   "behind_by": 51,
-   "blast_radius": "Additive only; nothing is removed. Shared code touched: getContextMenuItems (ItemContextMenu.vue:670-673, only when exactly one item is selected), getQueueItemMenuItems (queue_item_menu_items.ts:49-52), PlayerFullscreen openQueueMenu (PlayerFullscreen.vue:1336-1340), two new MusicAssistantApi methods, one eventbus event, the /share route and a new top-level 'share' block in en.json that collides with no existing key. Existing menus are unchanged for users without the plugin, because useShareLinkPreviewMenuItem returns undefined unless store.enabledPlugins has 'share_provider', LIBRARY_READ is granted, and the item is an available track, album or artist (useShareLinkPreviewMenuItem.ts:23-32). The ShareView plugin check is safe on a cold deep link because /share has meta.requiresScope, so the global guard waits for ConnectionState.INITIALIZED (router.ts:833-845) before the view mounts. INITIALIZED follows fetchState, which runs fetchProviders (api/index.ts:4211), so store.enabledPlugins is populated by then. | Only the test files are in this scope. Changes to existing test files are additive. queue_item_menu_items.test.ts changes its api mock (providers {} becomes one available provider) and adds an auth mock and an enabledPlugins field. The existing exact-list tests keep the same expectations and still pass, because share stays off while enabledPlugins is empty. ItemContextMenuScopes.test.ts and errorToast.test.ts only add tests.",
-   "schema": {},
-   "conflicting_files": [
-    "src/layouts/default/ItemContextMenu.vue"
-   ],
-   "minor_comment": "A few optional cleanups: `share.link_copy` in en.json is unused; the share block in `queue_item_menu_items.ts` now sits under the \"go to this item's radio\" comment; `resolveSharedItem`'s `allow_search` is never passed; the `api` import reorder in `ItemContextMenu.vue` is unrelated (and is one of the conflict hunks); `canShare` compares `item.uri` with itself; in the tests, the trailing-bytes case in `share_links.test.ts` can't fail, the `isSafeShareUrl` tables carry an unused domain column, and a few test names (playlist availability, \"unavailable or missing\", \"from a playlist\") don't match what they check.",
-   "questions": [
-    "Overlap with frontend#3035 (OzGav's question): author now proposes #3040 as the single Share action with queue/fullscreen entry points, and server#7172 also exposes share/item for other clients (asked jetersen). Which PR goes forward?",
-    "Design: the dialog decodes the server's compressed share fragment client-side to build the preview. Raised before and declined by the author; now that server#7172 has share/item, do you want the preview served by the server instead (it currently lacks artist/album/art)?"
-   ],
-   "unproven": [
-    "Not checked: whether api.state reaches INITIALIZED strictly after fetchState resolves. The INITIALIZED assignment site was not read. If providers can arrive later, a cold-loaded /share link could briefly show share.plugin_unavailable.",
-    "Not checked: the end-to-end flow with server#7172 and the external landing page (dmoo500/music-assistant-share) that turns the #fragment into /share?payload=. It depends on a server PR that is still open."
-   ],
-   "note_run_10_44": "MarvinSchenkel removed a label (10:14Z); nothing else changed",
-   "author_association": "MEMBER",
-   "spec_checked_at": "2026-11-18T20:44:47Z",
-   "last_run_updated": "2026-11-20T08:44:05Z",
-   "maintainer_approved_head": "03b767e4b5d6b0a150830414002db550a3865dee",
-   "maintainer_note": "maintainer approved, ready to merge"
   },
   "server#7173": {
    "repo": "server",
@@ -3183,15 +2975,15 @@
    "number": 7557,
    "title": "Add an allow explicit setting to the user record",
    "author": "realroywalker",
-   "draft": true,
-   "head_sha": "861d1527b3dc054a6d02df10f919995bf1f70bb0",
+   "draft": false,
+   "head_sha": "98cb7b79e53f3d21713f8549a18edd3d2951e3cd",
    "base": "dev",
    "verdict": "almost ready",
    "status": "waiting for author",
-   "last_activity_seen": "2026-11-16T22:14:26Z",
-   "last_activity": "2026-11-16T22:14:26Z",
-   "reviewed_head_sha": "3281b9f439953f0f199d2289e8e7fb7c8798d469",
-   "last_run_reviewed": "2026-11-16T19:45:45Z",
+   "last_activity_seen": "2026-11-20T11:32:25Z",
+   "last_activity": "2026-11-20T11:32:25Z",
+   "reviewed_head_sha": "98cb7b79e53f3d21713f8549a18edd3d2951e3cd",
+   "last_run_reviewed": "2026-11-20T11:43:38Z",
    "size": "XL",
    "attention_since": null,
    "backport": false,
@@ -3203,7 +2995,7 @@
    "behind": false,
    "hardware_test": "not needed",
    "schema": {
-    "API_SCHEMA_VERSION": 115,
+    "API_SCHEMA_VERSION": 125,
     "DB_SCHEMA_VERSION (auth)": 6
    },
    "support_issues": [],
@@ -3211,126 +3003,47 @@
     422,
     424
    ],
-   "spec_checked_at": "2026-11-16T19:45:45Z",
+   "spec_checked_at": "2026-11-20T11:43:38Z",
    "spec_result": {
-    "met": 11,
-    "in_scope": 14,
-    "items": {
-     "auth.db v6 column, idempotent migration": "met (auth.py:89, 2149, 2290-2297; test runs twice)",
-     "create/update under users.manage; member cannot set own": "met (auth.py:1360, 1814-1820)",
-     "takes effect in open sessions": "met (webserver/controller.py:575-576)",
-     "one predicate": "met (provider_access.explicit_allowed / explicit_allowed_by_flag)",
-     "listings (search, browse, library SQL, recommendations, recently played, similar/top)": "met (controller.py:736, 1057, 1122; base.py:711, 3001-3010)",
-     "library counts": "partly met: artist sub-counts unfiltered (artists.py:432, 545, 638)",
-     "track/episode lists in albums, playlists, artists, podcasts; episodes follow podcast": "partly met: builtin playlists let episodes of explicit podcasts through (playlists.py:291-298)",
-     "playback refusal with clear message, stored copy checked": "met (queue_loader.py:1276-1286)",
-     "container play enqueues allowed tracks only": "met (media_resolver.py:934-971)",
-     "refills: radio mode, AI Radio, managed pool, dynamic continuation": "met (managed_pool.py:262-268, 295; media_resolver.py:349-352; playback_tracker.py:631-643; ai_radio/runtime.py:144)",
-     "refills: autoplay": "partly met: next-in-series unfiltered (queue_loader.py:787)",
-     "docs PR": "met (music-assistant.io#1224 linked in issuecomment-6927221788)",
-     "tests": "met (no tests for next-in-series)",
-     "What stays: allowed users unchanged": "met (caches keyed or narrowed per read)"
-    }
+    "met": 12,
+    "in_scope": 14
    },
    "gpt": {
     "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "3281b9f439953f0f199d2289e8e7fb7c8798d469",
-    "findings": 3,
-    "confirmed": 3,
+    "model": "grok-4.7",
+    "head_sha": "98cb7b79e53f3d21713f8549a18edd3d2951e3cd",
+    "findings": 1,
+    "confirmed": 0,
     "rejected": 0,
-    "note": "G1 critical confirmed (real location queue_loader.py:787); G2 critical confirmed as problem; G3 minor docstrings"
+    "note": "managed_pool.py:270 critical downgraded to minor"
    },
    "sage": {
     "status": "ok",
-    "head_sha": "3281b9f439953f0f199d2289e8e7fb7c8798d469",
-    "findings": 4,
-    "confirmed": 4,
+    "head_sha": "98cb7b79e53f3d21713f8549a18edd3d2951e3cd",
+    "findings": 2,
+    "confirmed": 1,
     "rejected": 0,
-    "note": "S1 and S2 problems confirmed but downgraded to minor; S3, S4 minor"
+    "note": "controller.py:1331 problem downgraded to minor; managed_pool minor"
    },
    "findings": {
     "claude": {
-     "critical": 1,
-     "problem": 3,
-     "minor": 7,
-     "claude_items": [
-      {
-       "severity": "critical",
-       "file": "music_assistant/controllers/player_queues/queue_loader.py",
-       "line": 787,
-       "summary": "_fill_autoplay_next_in_series queues get_next_podcast_episode/get_next_audiobook results unfiltered (GPT G1 confirmed; inline on :156)."
-      },
-      {
-       "severity": "problem",
-       "file": "music_assistant/providers/builtin/__init__.py",
-       "line": 1657,
-       "summary": "Random album picked without listing_filter: empty/partly explicit playlist cached 1h for restricted members."
-      },
-      {
-       "severity": "problem",
-       "file": "music_assistant/controllers/music/media/artists.py",
-       "line": 432,
-       "summary": "tracks_count/albums_count/appears_on_count (432, 545, 638) not filtered while the lists are."
-      },
-      {
-       "severity": "problem",
-       "file": "music_assistant/controllers/music/media/playlists.py",
-       "line": 291,
-       "summary": "Builtin/plugin playlists skip cached_listing; sync check lets episodes with ItemMapping podcast through (GPT G2 confirmed, graded problem: rare)."
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/player_queues/managed_pool.py",
-       "line": 264,
-       "summary": "source.tracks overwritten with the filtered list; explicit tracks stay gone if ownership flips back (Sage S1, downgraded: shared-queue ownership out of scope; reassigning lets the source retire)."
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/helpers/provider_access.py",
-       "line": 468,
-       "summary": "One get_library_item per library ItemMapping for restricted users (Sage S2 N+1, downgraded: local DB only, lists of ~10)."
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/player_queues/media_resolver.py",
-       "line": 401,
-       "summary": "Starting a playlist at an explicit start_item gives 'No playable items' instead of the explicit-content message."
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/music/listing.py",
-       "line": 112,
-       "summary": "apply_listing reads request user from context; browse filters twice (Sage S3)."
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/builtin/__init__.py",
-       "line": 1630,
-       "summary": "Private helpers have multi-line :param: docstrings about cache-key internals (GPT/Sage), lines >100 chars at 1652, 1677, 1750."
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/music/listing_cache.py",
-       "line": 71,
-       "summary": "Edited docstring line 158 chars, not rewrapped."
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/music/controller.py",
-       "line": 1337,
-       "summary": "recently_played / in_progress_items filter after LIMIT, rows can come back short."
-      }
-     ]
+     "critical": 0,
+     "problem": 2,
+     "minor": 10,
+     "self_check": {
+      "confirmed": 2,
+      "downgraded": 1,
+      "rejected": 1
+     }
     }
    },
    "posted_review": {
-    "head": "3281b9f439953f0f199d2289e8e7fb7c8798d469",
+    "head": "98cb7b79e53f3d21713f8549a18edd3d2951e3cd",
     "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7557#pullrequestreview-5926562372",
-    "at": "2026-11-16T19:57:00Z",
+    "url": "https://github.com/music-assistant/server/pull/7557#pullrequestreview-5992331920",
+    "at": "2026-11-20T11:55:00Z",
     "by": "triage",
-    "inline": 2
+    "inline": 0
    },
    "human_reviews": {
     "reviewers": [
@@ -3351,8 +3064,7 @@
     ],
     "addressed_count": 0
    },
-   "summary": "Per-user allow_explicit (auth DB 5->6, API 114->115). All five earlier requested changes fixed (refills per owner, keyed builtin/smart caches, schema bump, stored-copy check, browse existence check); docs PR music-assistant.io#1224 linked. New: [CRITICAL] autoplay next-in-series unfiltered (spec autoplay partly met); [PROBLEM] random-album playlist picks explicit albums; [PROBLEM] artist sub-counts unfiltered; [PROBLEM] episodes of explicit podcasts in builtin playlists. Schema collision with server#7787 (both API 115).",
-   "note_draft": "moved to draft after the 17:45 review (critical-review gate); not re-reviewed while in draft",
+   "summary": "Per-user allow_explicit. Last review's gaps fixed; two [PROBLEM] remain: genre page _mapped_items and author/narrator series row still show explicit items to a restricted member.",
    "responder_latest": {
     "action": "reply",
     "time": "2026-11-16T19:51:35Z",
@@ -3361,11 +3073,9 @@
    },
    "badges": [
     "open maintainer point",
-    "spec 11/14",
-    "schema collision with #7787"
+    "spec 12/14"
    ],
-   "note_run": "Moved back to draft by the critical-review gate after the 19:45 review. server#7787 merged with API_SCHEMA_VERSION 115, so this PR (also 115) now needs 116.",
-   "schema_collision": "lost: dev is at 115 since server#7787 merged; needs 116"
+   "note_run": "Out of draft on 98cb7b7; two [PROBLEM] posted (genres _mapped_items, author/narrator series row)."
   },
   "server#7594": {
    "repo": "server",
@@ -7981,7 +7691,7 @@
    "draft": false,
    "head_sha": "b5a27694008627c64b87f9260d4d4d6067361660",
    "reviewed_head_sha": "b5a27694008627c64b87f9260d4d4d6067361660",
-   "last_activity_seen": "2026-11-20T10:07:27Z",
+   "last_activity_seen": "2026-11-20T11:13:50Z",
    "first_seen": "2026-11-20T10:07:27Z",
    "last_run_reviewed": "2026-11-20T10:44:05Z",
    "size": "M",
@@ -8026,7 +7736,78 @@
    "posted_review": {
     "head": "b5a27694008627c64b87f9260d4d4d6067361660",
     "url": "https://github.com/music-assistant/server/pull/7992#pullrequestreview-5991711086"
-   }
+   },
+   "note_run": "MarvinSchenkel asked @Bot-MArley review at 11:00; the responder already replied on this head."
+  },
+  "server#7998": {
+   "repo": "server",
+   "number": 7998,
+   "title": "Share one method for storing the main artists of albums and tracks",
+   "author": "OzGav",
+   "author_association": "MEMBER",
+   "draft": false,
+   "head_sha": "b6094e5e7941129b644d6a8430c2afe1acc0a9fb",
+   "reviewed_head_sha": "b6094e5e7941129b644d6a8430c2afe1acc0a9fb",
+   "last_activity_seen": "2026-11-20T11:34:06Z",
+   "last_activity": "2026-11-20T11:34:06Z",
+   "first_seen": "2026-11-20T11:43:38Z",
+   "last_run_reviewed": "2026-11-20T11:43:38Z",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-20T11:43:38Z",
+   "base": "dev",
+   "behind": false,
+   "merge_conflict": false,
+   "review_incomplete": false,
+   "skipped_files": [],
+   "schema": {},
+   "support_issues": [],
+   "backlog_links": [],
+   "backport": false,
+   "approval_blocked": "changes core code (albums.py, base.py, tracks.py); an admin can ask with @Bot-MArley approve",
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1,
+     "self_check": {
+      "confirmed": 0,
+      "downgraded": 0,
+      "rejected": 0
+     }
+    }
+   },
+   "gpt": {
+    "status": "ok",
+    "head_sha": "b6094e5e7941129b644d6a8430c2afe1acc0a9fb",
+    "findings": 1,
+    "confirmed": 1
+   },
+   "sage": {
+    "status": "ok",
+    "head_sha": "b6094e5e7941129b644d6a8430c2afe1acc0a9fb",
+    "findings": 1,
+    "confirmed": 1
+   },
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "posted_review": {
+    "head": "b6094e5e7941129b644d6a8430c2afe1acc0a9fb",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7998#pullrequestreview-5992332461",
+    "at": "2026-11-20T11:55:00Z",
+    "by": "triage"
+   },
+   "badges": [
+    "needs maintainer approval"
+   ]
   }
  }
 }
