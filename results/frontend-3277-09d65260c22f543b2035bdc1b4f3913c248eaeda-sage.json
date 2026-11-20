@@ -1,0 +1,47 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "09d65260c22f543b2035bdc1b4f3913c248eaeda",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "This PR adds a whole new page and a new button on the provider settings page, but the description has no screenshots or video. It says they are \"still to be added\".",
+      "principle": "Any PR that changes UI must include screenshots or a short video of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useCalibrationRun.ts",
+      "line": 278,
+      "explanation": "If the microphone stops delivering audio, `capture.record()` returns null and `measure()` returns false without setting `problem`. The view's `reportProblem()` then shows nothing. After a tap on a speaker, the spinner stops, no reading appears and the user gets no message.",
+      "principle": "Show feedback on every user-triggered action and surface failures with toast.error instead of failing silently.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1544#discussion_r2913687899"
+    },
+    {
+      "severity": "minor",
+      "file": "src/plugins/router.ts",
+      "line": 259,
+      "explanation": "The new `sendspin-sync` guard copies, line for line, the wait-for-connection promise that the ai-radio and visualizer guards already use. That makes three copies. A small shared helper would be better.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper over reimplementing it.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/sendspin-sync/SendspinSyncPlayerPicker.vue",
+      "line": 7,
+      "explanation": "The new components, composables and helpers carry long, prose-style comments on mostly obvious template blocks and simple computeds. Examples are the comments at line 7 here and at line 108 in SendspinSyncResults.vue, and the multi-paragraph headers in useCalibrationRun.ts and chirpCaptureProcessor.js. One or two lines would do, or none.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments restating what the code does are noise.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/sendspin-sync/chirpCaptureProcessor.js",
+      "line": 48,
+      "explanation": "The docstring compares the code with an earlier version (\"the same blindness this file had before and no worse\"). In a brand-new file it should describe only the current behaviour.",
+      "principle": "Comments describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
