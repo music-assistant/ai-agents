@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "98cb7b79e53f3d21713f8549a18edd3d2951e3cd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1331,
+      "explanation": "recently_played (and in_progress_items at line 1489) filters out explicit entries only after the query has applied `limit`, so a restricted member gets fewer entries than asked for, or an empty home widget. It also looks up each library ItemMapping's library item one by one. Filter on `json_extract(metadata,'$.explicit')` in the playlog SQL, or batch the lookup and keep fetching until the limit is filled.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 265,
+      "explanation": "The materialized source's deque is replaced with the filtered list for the current owner, so the explicit tracks are dropped for good. If the queue later passes back to an allowed owner, that owner's refills still lack them. Filter the candidates and leave `source.tracks` untouched.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that changes shared state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    }
+  ]
+}
