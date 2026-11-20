@@ -1,0 +1,55 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f1641322eda46af9c5dca20b1c4cc2b7b5418d72",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": ".claude/player-sources-plan.md",
+      "line": 3,
+      "explanation": "This adds a 169-line design plan for three future PRs (source list model, source state, source picker). Its own text says \"plan only. No code exists for it.\" It has nothing to do with the device-audio share this PR delivers, so it should go in its own PR or an issue.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated work into its own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/SendspinSourceSupport.kt",
+      "line": 15,
+      "explanation": "The feature is enabled by looking up hardcoded server provider domains (`sendspin_source`, or `sendspin` with the `audio_source` feature) because the server did not bump its schema. A companion app should gate on the server's `schema_version`. The right fix is a server `API_SCHEMA_VERSION` bump, not a client heuristic that breaks when a provider is renamed or restructured.",
+      "principle": "Clients that are not bundled with the server (the companion apps) gate client features on the server's schema_version, and the server bumps API_SCHEMA_VERSION for client-facing additions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100959"
+    },
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/share/DeviceAudioRouter.kt",
+      "line": 178,
+      "explanation": "The router calls `music/verify_item_uri` every 250 ms until the server lists the new source. This works around a race in the server, where a source is listed only after its first `client/state`. The server should send an event, or accept the play request once the role is granted, instead of the client polling.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+      "line": 243,
+      "explanation": "When a share ends, the client sends `select_source` to give the target its queue back, because the server leaves the device as the target's active source. If the app is killed or loses its session first, the command is never sent and the target is stuck with no queue. The server should drop a source that has gone away.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a client-side workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/share/DeviceAudioRouter.kt",
+      "line": 108,
+      "explanation": "The private helper `sourceUriOf` sits above the public `init`, `route` and `stop`. In `DeviceAudioShareService`, the private `muteMedia` and `unmuteMedia` sit above the public `onDestroy`. Public members should come first.",
+      "principle": "MUST order file/class contents public methods first, private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    },
+    {
+      "severity": "minor",
+      "file": "androidApp/src/main/kotlin/io/music_assistant/client/services/DeviceAudioShareService.kt",
+      "line": 88,
+      "explanation": "The private `muteMedia` has a five-line docstring that explains internals. So do `PlaybackCapture.observedAnchor` and `DeviceAudioRouter.awaitAccepted`. A private-method docstring should be one line.",
+      "principle": "MUST write caller-facing docstrings; private-method docstrings should be one line and not explain internals.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ]
+}
