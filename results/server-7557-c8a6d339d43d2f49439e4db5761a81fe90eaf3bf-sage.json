@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c8a6d339d43d2f49439e4db5761a81fe90eaf3bf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1331,
+      "explanation": "For a restricted user, `recently_played` (and `in_progress_items` at line 1489) passes a list of library `ItemMapping`s to `without_disallowed_explicit`, which runs one `get_library_item` DB query per entry. The filter also runs after the SQL limit, so the row returns fewer items than requested. Put the explicit condition in the existing playlog SQL, for example a join on the library item's `metadata.explicit`.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/listing.py",
+      "line": 113,
+      "explanation": "`apply_listing` was a pure in-memory helper and now reads `get_current_user()` to filter explicit items. Its callers already filter the same items through `cached_listing._allowed` or browse's `_listed` → `without_disallowed_explicit`, so the same check can run up to three times. Filter in one clearly owned place rather than adding a hidden context dependency to the shared helper.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/builtin/__init__.py",
+      "line": 1630,
+      "explanation": "The new private methods (`_random_tracks`, `_random_album_tracks`, `_random_artist_tracks`, `_recently_added_tracks`, and `_library_holds_items_of` in controller.py) have multi-line docstrings with `:param:` lists. Those lists describe internals, such as 'only shapes the cache key', rather than what a caller needs. A one-line docstring is enough for a private method.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
