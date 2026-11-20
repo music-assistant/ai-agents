@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7f5092900de43375b357de04122c6a20320e8e56",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/podcast_index/provider.py",
+      "line": 256,
+      "explanation": "This change keeps the catch-all and adds a noqa reason that approves turning any unexpected error into MediaNotFoundError. The same applies at lines 339 and 412. `_api_request` already raises the typed MA errors that are re-raised above, so the only errors left are parsing bugs such as KeyError or TypeError. They now show up as \"not found\" with only a debug or warning log and no traceback, so the handler should catch those specific types instead.",
+      "principle": "MUST catch specific, expected exception types and never collapse failures into a silent default such as not-found",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/podcast_index/provider.py",
+      "line": 312,
+      "explanation": "The new noqa reason \"anything else ends the listing\" approves quietly cutting the episode list short when parsing an episode fails. A user gets a partial podcast with no error, and the cause is logged without a traceback. The handler should catch only the parsing errors it expects, or skip just the bad episode.",
+      "principle": "MUST never silently swallow errors or anomalous data; catch specific, expected exception types",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+  ]
+}
