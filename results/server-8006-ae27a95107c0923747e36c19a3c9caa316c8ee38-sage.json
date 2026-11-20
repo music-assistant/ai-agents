@@ -1,0 +1,63 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ae27a95107c0923747e36c19a3c9caa316c8ee38",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/browse.py",
+      "line": 504,
+      "explanation": "Browsing a station's catch-up schedule now makes one `mass.cache.set` DB upsert per RadioShow, one after another inside the loop. That means dozens of writes every time a schedule day is opened.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1). Batch the work or reuse data that has already been fetched.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+      "line": 425,
+      "explanation": "This PR is described as a naming refactor, but it also includes unrelated fixes: the default duration changes from None to 0 so items survive a round trip, broadcast times are now cached and restored for aired shows, the `_get_on_demand_episode` cache checksum changes, and live programmes are now matched on their start time. These belong in their own PRs.",
+      "principle": "MUST keep pull requests small and single-purpose. Move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description only mentions extracting naming into naming.py. It does not mention the user-visible title changes (synopsis and date added to names, new date format, BBC prefix on station folders), the broadcast-time cache, or the duration fix, so it doesn't match what the diff changes. This needs to more clearly describe the issue you're having and what it's fixing.",
+      "principle": "MUST keep the PR description short, specific and accurate about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/bbc_sounds/test_descriptions.py",
+      "line": 91,
+      "explanation": "This existing test said the now-playing title is 'never its synopsis'. The PR rewrites it so it now expects the synopsis in the title. That reverses a tested behaviour inside a change described as a refactor, rather than keeping behaviour the same.",
+      "principle": "MUST keep pull requests single-purpose. Unrelated behaviour changes should not slip into a refactor PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/naming.py",
+      "line": 185,
+      "explanation": "`station_programme_title` repeats the title logic of `live_station_to_metadata` in now_playing.py, which the PR leaves in place. The now-playing station title is therefore still built in two places, which goes against the PR's own goal of putting naming in one module.",
+      "principle": "Prefer reusing existing helpers and extracting duplicated logic over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/naming.py",
+      "line": 70,
+      "explanation": "`TitleParts.STATION`, `LIVE_EDGE`, `LIVE_REWIND`, `ON_AIR_REWIND` and `REWOUND_MARKER` are only used in tests, never in provider code. They add flexibility for uses that don't exist yet.",
+      "principle": "Prefer not introducing abstractions for logic without a real consumer, and avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 318,
+      "explanation": "The new public `live_programme` method has a single caller, `_get_live_programme_episode`, so splitting it out only adds indirection to the provider's public surface.",
+      "principle": "Prefer not introducing an abstraction (helper method) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ]
+}
