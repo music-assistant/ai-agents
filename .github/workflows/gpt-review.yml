@@ -226,7 +226,8 @@ jobs:
           EOF
           fi
           # Actions runs this with bash -e; keep going on failure so the next step records the error
-          copilot -p "$(cat prompt.txt)" -s --model "$MODEL" ${EFFORT:+--reasoning-effort "$EFFORT"} "${tools[@]}" --no-ask-user > findings.raw 2> error.log \
+          copilot -p "$(cat prompt.txt)" -s --model "$MODEL" ${EFFORT:+--reasoning-effort "$EFFORT"} "${tools[@]}" --no-ask-user \
+            --usage-output-file usage.json > findings.raw 2> error.log \
             || echo "copilot exited with $?" >> error.log
 
       - name: Write the result to the gpt-results branch
@@ -257,12 +258,14 @@ jobs:
           if found is not None:
               json.dump(found, open("findings.json", "w"))
           PY
+          # The CLI's own usage stats (AI credits, tokens), kept as they are for cost tracking
+          jq -e . usage.json > usage.ok 2> /dev/null || echo null > usage.ok
           if [ -f findings.json ]; then
-            jq -n --arg model "$MODEL" --arg sha "$HEAD_SHA" --slurpfile f findings.json \
-              '{status: "ok", model: $model, head_sha: $sha, findings: $f[0]}' > result.json
+            jq -n --arg model "$MODEL" --arg sha "$HEAD_SHA" --slurpfile f findings.json --slurpfile u usage.ok \
+              '{status: "ok", model: $model, head_sha: $sha, findings: $f[0], usage: $u[0]}' > result.json
           else
-            jq -n --arg model "$MODEL" --arg sha "$HEAD_SHA" --rawfile err error.log --rawfile out findings.raw \
-              '{status: "failed", model: $model, head_sha: $sha, error: ($err + "\n" + $out)[0:4000]}' > result.json
+            jq -n --arg model "$MODEL" --arg sha "$HEAD_SHA" --rawfile err error.log --rawfile out findings.raw --slurpfile u usage.ok \
+              '{status: "failed", model: $model, head_sha: $sha, error: ($err + "\n" + $out)[0:4000], usage: $u[0]}' > result.json
           fi
 
           if ! gh api "repos/$GITHUB_REPOSITORY/branches/gpt-results" > /dev/null 2>&1; then
