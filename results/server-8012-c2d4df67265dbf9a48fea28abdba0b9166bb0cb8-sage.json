@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c2d4df67265dbf9a48fea28abdba0b9166bb0cb8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/browse.py",
+      "line": 504,
+      "explanation": "Each time a catch-up schedule is listed, the code awaits a separate `mass.cache.set` database upsert for every RadioShow in it, so one listing writes dozens of rows one after another. Store the day's broadcast times once per schedule, for example as a single entry keyed by station and date, or work them out at playback from the schedule.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/streaming.py",
+      "line": 229,
+      "explanation": "`live_programme()` calls `get_schedule` with no cache every time live-rewind stream details are built. The cached `_get_live_programme_episode` has just fetched the same schedule for the queue item, so the BBC API gets the same request twice. Put the schedule or programme lookup behind `mass.cache`/`@use_cache` so the second call reads it from the cache.",
+      "principle": "MUST route external-API lookups through MA's cache with a per-method TTL; never re-fetch what the cache already holds.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 191,
+      "explanation": "The docstring of the private `_show_now_playing` runs to several lines and explains how the generation counter works. Private-method docstrings should be one line, and internals belong in an inline comment.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 116617420000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 52
+      },
+      "cache_read": {
+        "tokenCount": 2143981
+      },
+      "cache_write": {
+        "tokenCount": 116066
+      },
+      "output": {
+        "tokenCount": 7842
+      }
+    },
+    "totalApiDurationMs": 80423,
+    "sessionStartTime": "2026-11-20T20:25:20.223Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 24,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2260099,
+          "outputTokens": 7842,
+          "cacheReadTokens": 2143981,
+          "cacheWriteTokens": 116066,
+          "reasoningTokens": 3753
+        },
+        "cacheExpiresAt": "2026-11-20T20:31:38.153Z",
+        "totalNanoAiu": 116617420000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 52
+          },
+          "cache_read": {
+            "tokenCount": 2143981
+          },
+          "cache_write": {
+            "tokenCount": 116066
+          },
+          "output": {
+            "tokenCount": 7842
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 80423,
+        "totalNanoAiu": 116617420000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 24,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2260099,
+              "outputTokens": 7842,
+              "cacheReadTokens": 2143981,
+              "cacheWriteTokens": 116066,
+              "reasoningTokens": 3753
+            },
+            "totalNanoAiu": 116617420000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 52
+              },
+              "cache_read": {
+                "tokenCount": 2143981
+              },
+              "cache_write": {
+                "tokenCount": 116066
+              },
+              "output": {
+                "tokenCount": 7842
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 24,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2260099,
+            "outputTokens": 7842,
+            "cacheReadTokens": 2143981,
+            "cacheWriteTokens": 116066,
+            "reasoningTokens": 3753
+          },
+          "totalNanoAiu": 116617420000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 52
+            },
+            "cache_read": {
+              "tokenCount": 2143981
+            },
+            "cache_write": {
+              "tokenCount": 116066
+            },
+            "output": {
+              "tokenCount": 7842
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 135571,
+    "lastCallOutputTokens": 828
+  }
+}
