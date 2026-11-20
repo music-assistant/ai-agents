@@ -1,0 +1,23 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "7d94771a410207086e486dead2059458ebddcdb9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/emby/__init__.py",
+      "line": 802,
+      "explanation": "Each part's duration is cut to whole seconds before it goes into `MultiPartPath`, and the chapters in parsers.py (line 413) are built the same way. In a book with many files the per-part errors add up, so resuming or seeking to a book position can land in the wrong part or at the wrong offset. Keep the durations as floats, as the Plex audiobook implementation does with `duration_s = plex_track.duration / 1000.0`.",
+      "principle": "StreamDetails fields that drive playback must be accurate.",
+      "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/emby/parsers.py",
+      "line": 331,
+      "explanation": "The `parse_audiobook` docstring explains how Emby stores audiobooks internally and how the provider gathers the parts. That belongs in an inline comment; the docstring should only tell the caller what the function returns and what its parameters mean.",
+      "principle": "Write caller-facing docstrings that say what the method does, not how it works.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ]
+}
