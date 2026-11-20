@@ -1,0 +1,31 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "68324a83ba9d8fc4bef1bb1976940543af9a777c",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/composables/sendspin-sync/useCalibrationRun.ts",
+      "line": 268,
+      "explanation": "measure() keeps writing visits and samples after an await with no run generation check. pagehide calls restart() (the copy says switching apps ends the run) and, if the page stays mounted, a recording that already has batches is appended onto the cleared run; begin() does not wipe them, so the next walk mixes two audio clocks and can apply wrong delays."
+    },
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useCalibrationSession.ts",
+      "line": 186,
+      "explanation": "stop() clears state and owned before stop_session succeeds. A failed release cannot be retried: the next stop() sees no session and returns true, so the UI toasts that the speakers were given back while they are still held."
+    },
+    {
+      "severity": "problem",
+      "file": "src/components/sendspin-sync/SendspinSyncResults.vue",
+      "line": 273,
+      "explanation": "The preview delay is offset minus the earliest offset, so the earliest speaker is shown as 0 ms and later speakers get a larger delay. That pushes already-late speakers further back instead of delaying the early ones (or advancing the late ones) to line them up, and the same figure is offered as a hand adjustment before apply."
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/SendspinSyncView.vue",
+      "line": null,
+      "explanation": "This PR adds a new UI page but includes no screenshots or video, which the frontend standards require for any visual change. The description itself says the screenshots are still to be added."
+    }
+  ]
+}
