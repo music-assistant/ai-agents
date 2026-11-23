@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f891ad74ec389a9c2fa9e4f2bd897e6dfcc0ebb7",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 400,
+      "explanation": "`get_artist_playlists` repeats work that `_browse_collection` and `_get_user_sets` already do for the same `get_playlists_from_user` endpoint, and adds `ARTIST_PLAYLISTS_LIMIT`, which duplicates `USER_SETS_LIMIT` (both 100). The new check also turns every error response, including 401, 403 and 503, into `MediaNotFoundError`. `_browse_collection` raises `MediaNotFoundError` only for a 404 and `InvalidDataError` for any other error.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing; never collapse failures into a misleading error.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 470,
+      "explanation": "The other provider-artist listings (`get_provider_artist_toptracks`, `get_provider_artist_topalbums`, `get_provider_artist_similar_artists`) swap each result for its in-library equivalent where one exists. This endpoint returns the raw provider playlists, so a playlist the user already has in the library shows up as a non-library item.",
+      "principle": "Resolve library identity correctly and prefer an existing library item whenever possible; stay consistent with the surrounding code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4804#discussion_r3582576959"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 470,
+      "explanation": "The controller cuts the result to 100 with a hard-coded `[:100]`, but the provider already caps it with `ARTIST_PLAYLISTS_LIMIT`. That leaves two copies of the same limit to keep in sync, plus a test just for the second one.",
+      "principle": "Prefer the simplest solution that works; avoid overengineered code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/controllers/music/test_artist_playlists.py",
+      "line": 58,
+      "explanation": "`test_soundcloud_library_paging_and_search_beyond_500_items` tests paging and search when browsing the SoundCloud library, which has nothing to do with the artist-playlists feature. It belongs in its own PR.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections the template doesn't have (\"Validation\" and \"Release dependency\"), plus long narrative about backports and test counts.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 70230560000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 40
+      },
+      "cache_read": {
+        "tokenCount": 1119203
+      },
+      "cache_write": {
+        "tokenCount": 69569
+      },
+      "output": {
+        "tokenCount": 6523
+      }
+    },
+    "totalApiDurationMs": 67736,
+    "sessionStartTime": "2026-11-23T13:45:53.452Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 19,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1188812,
+          "outputTokens": 6523,
+          "cacheReadTokens": 1119203,
+          "cacheWriteTokens": 69569,
+          "reasoningTokens": 2599
+        },
+        "cacheExpiresAt": "2026-11-23T13:51:56.551Z",
+        "totalNanoAiu": 70230560000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 40
+          },
+          "cache_read": {
+            "tokenCount": 1119203
+          },
+          "cache_write": {
+            "tokenCount": 69569
+          },
+          "output": {
+            "tokenCount": 6523
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 67736,
+        "totalNanoAiu": 70230560000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 19,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1188812,
+              "outputTokens": 6523,
+              "cacheReadTokens": 1119203,
+              "cacheWriteTokens": 69569,
+              "reasoningTokens": 2599
+            },
+            "totalNanoAiu": 70230560000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 40
+              },
+              "cache_read": {
+                "tokenCount": 1119203
+              },
+              "cache_write": {
+                "tokenCount": 69569
+              },
+              "output": {
+                "tokenCount": 6523
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 19,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1188812,
+            "outputTokens": 6523,
+            "cacheReadTokens": 1119203,
+            "cacheWriteTokens": 69569,
+            "reasoningTokens": 2599
+          },
+          "totalNanoAiu": 70230560000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 40
+            },
+            "cache_read": {
+              "tokenCount": 1119203
+            },
+            "cache_write": {
+              "tokenCount": 69569
+            },
+            "output": {
+              "tokenCount": 6523
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 89074,
+    "lastCallOutputTokens": 1221
+  }
+}
