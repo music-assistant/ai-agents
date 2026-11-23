@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "693feac50fa2c55a27243797881ff835120bef52",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description goes well beyond a short summary. It adds 'Validation' and 'Release dependency' sections and a documentation-companion paragraph that are not in the PR template, along with test counts, backport results and merge-commit details. This needs to more clearly describe the issue you're having and what it's fixing in a few sentences, and the extra sections should be removed.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 390,
+      "explanation": "`_get_user_sets` already fetches `get_playlists_from_user(user_id, USER_SETS_LIMIT)` and caches the parsed playlists for 3 hours. The new method calls the same endpoint again under its own 15-minute cache entry, so the browse folder and the artist page each send a separate request for the same user. Building on the existing cached fetch would avoid the duplicate request and logic.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing, and don't re-fetch what the cache already holds.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 400,
+      "explanation": "The eight-condition filter plus a separate dedup set is more defensive than a single bounded call to `playlists_without_albums` needs. The `is_album` and `kind` checks repeat what the endpoint already guarantees, and the existing `_get_user_sets` parses the same response with a plain try/except around `_parse_playlist`.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 474,
+      "explanation": "The 100-item cap is a bare magic number in the controller and duplicates the provider's own `USER_SETS_LIMIT` cap. The base-class docstring also states the cap, so the same limit lives in three places that can drift apart.",
+      "principle": "Prefer the simplest solution that works; avoid speculative, duplicated safeguards.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 133,
+      "explanation": "The command name is hardcoded as \"music/artists/artist_playlists\" and registered before `api_base` is set. Every sibling command uses `f\"music/{api_base}/...\"`, and the other artist listings (`artist_albums`, `artist_tracks`) also pass `allow_impersonation=True`. Register it with the sibling listing commands in the same way.",
+      "principle": "Keep new code consistent with the surrounding code and the codebase's existing naming conventions.",
+      "citation_url": "https://github.com/music-assistant/models/pull/217#discussion_r3179734631"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 72054360000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 26
+      },
+      "cache_read": {
+        "tokenCount": 621498
+      },
+      "cache_write": {
+        "tokenCount": 95056
+      },
+      "output": {
+        "tokenCount": 6043
+      }
+    },
+    "totalApiDurationMs": 58907,
+    "sessionStartTime": "2026-11-23T18:44:39.104Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 11,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 716580,
+          "outputTokens": 6043,
+          "cacheReadTokens": 621498,
+          "cacheWriteTokens": 95056,
+          "reasoningTokens": 2477
+        },
+        "cacheExpiresAt": "2026-11-23T18:50:22.924Z",
+        "totalNanoAiu": 72054360000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 26
+          },
+          "cache_read": {
+            "tokenCount": 621498
+          },
+          "cache_write": {
+            "tokenCount": 95056
+          },
+          "output": {
+            "tokenCount": 6043
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 58907,
+        "totalNanoAiu": 72054360000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 11,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 716580,
+              "outputTokens": 6043,
+              "cacheReadTokens": 621498,
+              "cacheWriteTokens": 95056,
+              "reasoningTokens": 2477
+            },
+            "totalNanoAiu": 72054360000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 26
+              },
+              "cache_read": {
+                "tokenCount": 621498
+              },
+              "cache_write": {
+                "tokenCount": 95056
+              },
+              "output": {
+                "tokenCount": 6043
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 11,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 716580,
+            "outputTokens": 6043,
+            "cacheReadTokens": 621498,
+            "cacheWriteTokens": 95056,
+            "reasoningTokens": 2477
+          },
+          "totalNanoAiu": 72054360000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 26
+            },
+            "cache_read": {
+              "tokenCount": 621498
+            },
+            "cache_write": {
+              "tokenCount": 95056
+            },
+            "output": {
+              "tokenCount": 6043
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 114561,
+    "lastCallOutputTokens": 2012
+  }
+}
