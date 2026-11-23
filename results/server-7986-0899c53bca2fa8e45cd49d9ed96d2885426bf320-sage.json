@@ -1,0 +1,226 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0899c53bca2fa8e45cd49d9ed96d2885426bf320",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1286,
+      "explanation": "The 'Most Popular' row makes one `shows/{id}` request for each of the 20 popular releases. That means every refresh costs 21 API calls when `releases/popular` already returns release objects that `_parse_album` can parse.",
+      "principle": "Never make a per-item API call inside a loop over a listing (N+1). Batch the calls or reuse data you already fetched.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1165,
+      "explanation": "`_request_playback_url` takes the throttler gate by hand instead of using `throttle_with_retries`. A 429 here with a long Retry-After never calls `throttler.set_cooldown`, so other track starts and catalog calls keep hitting the service while it has asked us to wait.",
+      "principle": "Don't bypass a throttler or keep sending requests while a service has asked us to wait.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 393,
+      "explanation": "`login()` has no lock and ignores the refresh token that the `offline_access` scope returns. Once the token expires, every concurrent `_get_data` call runs its own full scrape of the login form and code exchange, none of it throttled.",
+      "principle": "Keep the lock and the 'return the cached token if it's still valid' check around the token fetch, so concurrent callers share one login.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5502#discussion_r3751131340"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1174,
+      "explanation": "Any other 4xx from the playback endpoint, such as 403 'not entitled', is collapsed into `{}`. `_get_stream_url` then raises `MediaNotFoundError(\"No stream found\")`, which hides the real cause.",
+      "principle": "Never silently swallow errors or collapse failures into a silent default. Let them propagate as a typed error.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 245,
+      "explanation": "`get_artist` indexes `items[0]` unchecked. Browse lists the whole public artist catalog, so an artist with no recent release raises a raw IndexError instead of `MediaNotFoundError`.",
+      "principle": "Raise from MA's own typed exception hierarchy (MediaNotFoundError, …) for not-found cases.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1029,
+      "explanation": "`_get_user_id` is never called; its only reference is the cache purge. The `tokeninfo` kwarg in `_get_data` (line 1218) and the unused `_access_id` from `_subscription_access` are also dead flexibility.",
+      "principle": "Prefer the simplest solution that works and avoid speculative code, keeping AI-assisted code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 177,
+      "explanation": "Clearing `use_cache` entries by calling `mass.cache.delete(cached.__name__)` by hand repeats the shared `forget_cached` helper. That helper also blocks an in-flight fetch from re-storing a stale value.",
+      "principle": "Reuse existing shared helpers rather than reimplementing them in a provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 490,
+      "explanation": "User-facing login failures such as 'Invalid Live Phish username or password' are hardcoded English, with no translation_key in strings.json.",
+      "principle": "Route user-facing labels and typed error messages through strings.json / translation_key.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4874#issuecomment-5023863634"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/livephish/__init__.py",
+      "line": 1111,
+      "explanation": "The private-method docstrings of `_get_stream_url`, `_subscription_access` (line 1187) and `_request_playback_url` run to several lines with parameter lists, and they explain internals and the web player's behaviour rather than what a caller needs.",
+      "principle": "Write caller-facing docstrings, not internals. Private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/livephish/constants.py",
+      "line": 1,
+      "explanation": "The module docstring is a long reverse-engineering narrative, including client IDs of two other clients that the code doesn't use. One or two lines would do.",
+      "principle": "Comment only complex blocks, briefly. Verbose comments are noise.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 118293380000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 46
+      },
+      "cache_read": {
+        "tokenCount": 2002549
+      },
+      "cache_write": {
+        "tokenCount": 114776
+      },
+      "output": {
+        "tokenCount": 10418
+      }
+    },
+    "totalApiDurationMs": 108607,
+    "sessionStartTime": "2026-11-23T13:45:50.521Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 21,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2117371,
+          "outputTokens": 10418,
+          "cacheReadTokens": 2002549,
+          "cacheWriteTokens": 114776,
+          "reasoningTokens": 4718
+        },
+        "cacheExpiresAt": "2026-11-23T13:52:30.982Z",
+        "totalNanoAiu": 118293380000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 46
+          },
+          "cache_read": {
+            "tokenCount": 2002549
+          },
+          "cache_write": {
+            "tokenCount": 114776
+          },
+          "output": {
+            "tokenCount": 10418
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 108607,
+        "totalNanoAiu": 118293380000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 21,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2117371,
+              "outputTokens": 10418,
+              "cacheReadTokens": 2002549,
+              "cacheWriteTokens": 114776,
+              "reasoningTokens": 4718
+            },
+            "totalNanoAiu": 118293380000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 46
+              },
+              "cache_read": {
+                "tokenCount": 2002549
+              },
+              "cache_write": {
+                "tokenCount": 114776
+              },
+              "output": {
+                "tokenCount": 10418
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 21,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2117371,
+            "outputTokens": 10418,
+            "cacheReadTokens": 2002549,
+            "cacheWriteTokens": 114776,
+            "reasoningTokens": 4718
+          },
+          "totalNanoAiu": 118293380000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 46
+            },
+            "cache_read": {
+              "tokenCount": 2002549
+            },
+            "cache_write": {
+              "tokenCount": 114776
+            },
+            "output": {
+              "tokenCount": 10418
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 134281,
+    "lastCallOutputTokens": 2095
+  }
+}
