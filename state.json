@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-23T13:44:42Z",
+ "last_run_at": "2026-11-23T14:43:44Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -3248,91 +3248,37 @@
    "repo": "server",
    "number": 7741,
    "draft": false,
-   "head_sha": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
+   "head_sha": "9b30ec9c2dd37f3acd124638c21a2540d03f19e6",
    "updated": "2026-11-16T06:02:13Z",
    "author": "tony-schellenberg",
    "base": "dev",
    "title": "Lyrics continue to search for lrc lyrics after finding plain ones",
    "size": "L",
    "verdict": "almost ready",
-   "status": "waiting for author",
-   "attention_since": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-23T14:59:33Z",
    "backport": false,
    "review_incomplete": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": true,
-   "reviewed_head_sha": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
-   "last_run_reviewed": "2026-11-18T23:45:25Z",
+   "reviewed_head_sha": "9b30ec9c2dd37f3acd124638c21a2540d03f19e6",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
    "last_activity": "2026-11-18T23:32:36Z",
-   "last_activity_seen": "2026-11-18T23:32:36Z",
+   "last_activity_seen": "2026-11-23T14:54:22Z",
    "summary": "Keeps looking for synced (LRC) lyrics after plain lyrics are found: the on-demand lookup now continues through the metadata providers until one returns LRC (keeping the first plain result), LRCLIB only skips when LRC already exists, and enrichment strips provider lyrics when a local file supplied lyrics. The author worked through OzGav's first round (original test restored, full_track passed, library tracks return after refresh, helper moved to the bottom). OzGav's new CHANGES_REQUESTED review on b7a7f56c is still open: local-file plain lyrics still get LRCLIB's synced lyrics on the on-demand path (filesystem doesn't declare LYRICS, so the local check is unreachable), and LRCLIB/Genius get called for answers that are thrown away. One more problem: an existing enrichment test was rewritten to expect LRCLIB sync attached to local plain lyrics, which is the opposite of the PR's own policy. It only passes because its fake items look like library fallbacks. The PR doesn't merge cleanly onto dev: dev #7746 added a `music_controller` fixture and an `AsyncGenerator` TYPE_CHECKING import to test_metadata.py, and the PR adds a `Track` import to the same block, which is easy to resolve. After the rebase the new tests should use that fixture instead of `mass_minimal.music = MusicController(...)`. Usage policy is fine: there is one lookup per track per user action or library refresh, and LRCLIB (1 req/30s, 14-day cache) and Genius (7-day cache) stay throttled.",
    "findings": {
     "claude": {
      "critical": 0,
-     "problem": 2,
-     "minor": 4,
-     "claude_items": [
-      {
-       "severity": "problem",
-       "file": "music_assistant/controllers/metadata/controller.py",
-       "line": 523,
-       "summary": "Local-file plain lyrics still get LRCLIB's synced lyrics on the on-demand path. The filesystem provider doesn't declare ProviderFeature.LYRICS, so the non-streaming check inside the own-provider block never runs for local files, and LRCLIB (which no longer skips on plain lyrics) is called with them.",
-       "fix": "Check for a non-streaming source right after the first LRC check (OzGav's suggestion), simplify line 523 to `if has_lrc:`, and drop LYRICS from the fake local provider in test_track_lyrics_skips_metadata_lookup_for_local_lyrics.",
-       "already_raised": {
-        "by": "OzGav",
-        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622228354"
-       }
-      },
-      {
-       "severity": "problem",
-       "file": "tests/controllers/metadata/test_enrichment.py",
-       "line": 353,
-       "summary": "Existing test test_forced_track_refresh_takes_the_lyrics_of_the_local_file_first was rewritten to expect LRCLIB's synced lyrics on top of the local file's plain lyrics, the opposite of what the PR says it does. It passes only because its fake provider items have provider='library' (treated as a library fallback) and a MagicMock provider whose is_streaming_provider is truthy, so local_source_has_lyrics never flips. The test now documents the regression instead of guarding against it.",
-       "fix": "Keep the original expectation (`lrc_lyrics: None`). If the point is that the local file wins, give the local item a real provider ('local_1') and a non-streaming provider mock, as the new test_track_refresh_keeps_local_lyrics_but_updates_other_metadata does.",
-       "already_raised": null
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/metadata/enrichment.py",
-       "line": 658,
-       "summary": "When a local file has lyrics, LRCLIB is still called during enrichment and its answer is thrown away, which costs one throttled request per library track at each refresh.",
-       "fix": "Skip lyrics-only providers before the call (`_LYRICS_ONLY` per OzGav) and keep line 658 as a safety net. The mixed provider in test_track_refresh_keeps_local_lyrics_but_updates_other_metadata is exactly {TRACK_METADATA, LYRICS}, so it would then be skipped and the mood assertion would fail. Give it another feature (e.g. ARTIST_METADATA) and add a test that a lyrics-only provider isn't called.",
-       "already_raised": {
-        "by": "OzGav",
-        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622316558"
-       }
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/metadata/controller.py",
-       "line": 531,
-       "summary": "If an earlier provider (e.g. LRCLIB) returns only plain lyrics, Genius is still asked and its plain answer is discarded.",
-       "fix": "Pass a copy of full_track carrying the plain lyrics found so far, so Genius skips on its own (OzGav's suggestion).",
-       "already_raised": {
-        "by": "OzGav",
-        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622253514"
-       }
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/metadata/controller.py",
-       "line": 509,
-       "summary": "A library track with plain lyrics now triggers a non-forced metadata refresh when one is due, and for local-file lyrics that refresh can never add synced lyrics. Recently refreshed tracks also won't get synced lyrics until their next refresh, up to 90 days later (REFRESH_INTERVAL), and the PR description doesn't say so.",
-       "fix": "Skip the refresh when the plain lyrics come from a local file, and note the 90-day delay in the PR description.",
-       "already_raised": {
-        "by": "OzGav",
-        "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622237352"
-       }
-      },
-      {
-       "severity": "minor",
-       "file": "tests/controllers/metadata/test_metadata.py",
-       "line": 232,
-       "summary": "Merge conflict with dev: #7746 added a `music_controller` fixture (which closes the library DB) and an `AsyncGenerator` TYPE_CHECKING import. The PR's new tests still set `mass_minimal.music = MusicController(mass_minimal)` inline.",
-       "fix": "Rebase onto dev, merge both TYPE_CHECKING imports, and have the new tests take the `music_controller` fixture.",
-       "already_raised": null
-      }
-     ]
+     "problem": 0,
+     "minor": 1
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "9b30ec9c2dd37f3acd124638c21a2540d03f19e6"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "9b30ec9c2dd37f3acd124638c21a2540d03f19e6"
     }
    },
    "gpt": {
@@ -3362,60 +3308,34 @@
      }
     ]
    },
-   "hardware_test": "not needed",
+   "hardware_test": {
+    "status": "not needed"
+   },
    "schema": {},
    "skipped_files": [],
    "human_reviews": {
     "reviewers": [
      {
       "login": "OzGav",
-      "latest": "CHANGES_REQUESTED",
-      "commit": "b7a7f56c"
-     },
-     {
-      "login": "MarvinSchenkel",
-      "latest": "COMMENTED",
-      "commit": "28db4431"
+      "latest_state": "CHANGES_REQUESTED",
+      "commit": "b7a7f56",
+      "team": true
      }
     ],
     "open_points": [
      {
       "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622228354",
-      "waiting_on": "author",
-      "summary": "Return local-file plain lyrics before the provider lookup, since filesystem has no LYRICS feature and local lyrics still get LRCLIB sync (continues earlier point 1). Remove LYRICS from the fake local provider in the test."
-     },
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622237352",
-      "waiting_on": "author",
-      "summary": "Skip the library refresh when the plain lyrics are from a local file, and note the up-to-90-day delay for synced lyrics in the PR description."
-     },
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622242228",
-      "waiting_on": "author",
-      "summary": "Simplify the own-provider return to `if has_lrc:` once the local check is at the top."
-     },
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622253514",
-      "waiting_on": "author",
-      "summary": "Pass the plain lyrics found so far to providers (copy + replace) so Genius doesn't do a lookup that is thrown away."
-     },
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7741#discussion_r4622316558",
-      "waiting_on": "author",
-      "summary": "In enrichment, skip lyrics-only providers (_LYRICS_ONLY) before the call when a local source has lyrics. Keep line 658 as a safety net. This also answers the author's two questions: use the feature-set check, and the non-streaming check is the right way to spot local sources."
+      "link": "https://github.com/music-assistant/server/pull/7741",
+      "waiting_on": "maintainer",
+      "text": "all five inline points and the 37fbfe5 follow-up are done in code; waiting for OzGav to re-review 9b30ec9"
      }
     ],
-    "addressed_count": 4
+    "addressed_count": 1
    },
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7741#pullrequestreview-5967121070",
-    "head": "b7a7f56c68ae567ae8ff5f1f81b3f3a54af89110",
-    "event": "COMMENT"
+    "head": "9b30ec9c2dd37f3acd124638c21a2540d03f19e6",
+    "url": "https://github.com/music-assistant/server/pull/7741#pullrequestreview-6023798411",
+    "by": "triage"
    },
    "behind_by": 230,
    "blast_radius": "_get_track_lyrics is only called by the metadata/get_track_lyrics API command (controller.py:482); behaviour change: non-final plain lyrics now trigger further provider lookups. LRCLIB get_track_metadata (lrclib/__init__.py:83) now also runs for tracks with plain lyrics, which changes enrichment (_update_track_metadata) results for local-file tracks (already raised). No other callers affected.",
@@ -3423,11 +3343,17 @@
    "spec_result": [],
    "minor_comment": "Small one: `_select_track_lyrics` returns a bool that is always `bool(result[1])`, so it could return just the `(lyrics, lrc_lyrics)` tuple and the callers check `lrc_lyrics` directly.",
    "support_issues": [],
-   "auto_approved_at": null,
    "conflict_files": [
     "tests/controllers/metadata/test_metadata.py"
    ],
-   "open_maintainer_point": true
+   "open_maintainer_point": true,
+   "author_association": "FIRST_TIME_CONTRIBUTOR",
+   "review_tokens": {
+    "head": "9b30ec9c2dd37f3acd124638c21a2540d03f19e6",
+    "review": 130776,
+    "self_check": null,
+    "subagents": 1
+   }
   },
   "server#7761": {
    "repo": "server",
@@ -5365,12 +5291,12 @@
    "closed": true
   },
   "mobile-app#1241": {
-   "last_run_reviewed": "2026-11-19T17:38:23Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
    "last_run_updated": "2026-11-19T17:38:23Z",
-   "last_activity_seen": "2026-11-19T17:38:23Z",
+   "last_activity_seen": "2026-11-23T14:54:18Z",
    "review_incomplete": false,
    "skipped_files": [],
-   "merge_conflict": true,
+   "merge_conflict": false,
    "conflict_files": [],
    "backport": false,
    "schema": {},
@@ -5378,12 +5304,12 @@
    "draft": false,
    "repo": "mobile-app",
    "number": 1241,
-   "title": "Share music links and text from item, player and queue menus",
+   "title": "Share media through Music Assistant Share Links",
    "author": "jetersen",
-   "head_sha": "71ea910978b8928ca2d9da8315d40c1b627b10a3",
-   "reviewed_head_sha": "71ea910978b8928ca2d9da8315d40c1b627b10a3",
+   "head_sha": "dc1ab39aaeca22c3f148c4464232b02a0d92c6c9",
+   "reviewed_head_sha": "dc1ab39aaeca22c3f148c4464232b02a0d92c6c9",
    "size": "L",
-   "verdict": "not ready yet",
+   "verdict": "almost ready",
    "status": "waiting for author",
    "summary": "Share entries in three menus via music/share_item, which the server does not have yet.",
    "gpt": {
@@ -5406,14 +5332,56 @@
      "minor"
     ]
    },
-   "hardware_test": "not needed",
-   "human_reviews": "formatBCE CHANGES_REQUESTED on old commit b80e108 (open, needs maintainer re-review)",
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "human_reviews": {
+    "reviewers": [
+     {
+      "login": "formatBCE",
+      "latest_state": "CHANGES_REQUESTED",
+      "commit": "b80e108",
+      "team": true
+     }
+    ],
+    "open_points": [
+     {
+      "by": "formatBCE",
+      "link": "https://github.com/music-assistant/mobile-app/pull/1241",
+      "waiting_on": "author",
+      "text": "use share/item for provider links; log.w(it) in ShareRepository.generateLink"
+     }
+    ],
+    "addressed_count": 4
+   },
    "posted_review": {
-    "head": "71ea910978b8928ca2d9da8315d40c1b627b10a3",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/mobile-app/pull/1241#pullrequestreview-5980285589",
-    "at": "2026-11-19T17:43:50Z",
+    "head": "dc1ab39aaeca22c3f148c4464232b02a0d92c6c9",
+    "url": "https://github.com/music-assistant/mobile-app/pull/1241#pullrequestreview-6023797518",
     "by": "triage"
+   },
+   "author_association": "FIRST_TIME_CONTRIBUTOR",
+   "behind": true,
+   "base": "main",
+   "review_tokens": {
+    "head": "dc1ab39aaeca22c3f148c4464232b02a0d92c6c9",
+    "review": 139355,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "dc1ab39aaeca22c3f148c4464232b02a0d92c6c9"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "dc1ab39aaeca22c3f148c4464232b02a0d92c6c9"
+    }
    }
   },
   "mobile-app#1343": {
@@ -6145,7 +6113,7 @@
    "size": "XL",
    "verdict": "almost ready",
    "status": "waiting for author",
-   "last_run_reviewed": "2026-11-23T13:44:42Z",
+   "last_run_reviewed": "2026-11-23T14:59:48Z",
    "last_activity_seen": "2026-11-23T13:54:10Z",
    "review_incomplete": false,
    "skipped_files": [],
@@ -6163,6 +6131,14 @@
    "findings": {
     "claude": {
      "note": "see dashboard entry"
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "3fcdcead4d4cfe139f6af178457112482ab1a4f5"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "3fcdcead4d4cfe139f6af178457112482ab1a4f5"
     }
    },
    "review_tokens": {
@@ -6186,10 +6162,10 @@
    "head_sha": "d25514eda9d497813bb0a44786c8378febceaa42",
    "reviewed_head_sha": "d25514eda9d497813bb0a44786c8378febceaa42",
    "size": "XL",
-   "verdict": "almost ready",
+   "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "last_run_reviewed": "2026-11-23T13:44:42Z",
-   "last_activity_seen": "2026-11-22T04:47:04Z",
+   "last_run_reviewed": "2026-11-23T14:59:48Z",
+   "last_activity_seen": "2026-11-23T14:54:11Z",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -6206,6 +6182,14 @@
    "findings": {
     "claude": {
      "note": "see dashboard entry"
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "d25514eda9d497813bb0a44786c8378febceaa42"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "d25514eda9d497813bb0a44786c8378febceaa42"
     }
    },
    "review_tokens": {
@@ -6214,7 +6198,12 @@
     "self_check": null,
     "subagents": 1
    },
-   "attention_since": "2026-11-23T13:44:42Z"
+   "attention_since": "2026-11-23T13:44:42Z",
+   "posted_review": {
+    "head": "d25514eda9d497813bb0a44786c8378febceaa42",
+    "url": "https://github.com/music-assistant/desktop-app/pull/263#pullrequestreview-6023795564",
+    "by": "triage"
+   }
   },
   "mobile-app#1425": {
    "repo": "mobile-app",
@@ -6387,6 +6376,362 @@
     "head": "08ab7a8c314fc4ab1b841656088cc7daf537dbc2",
     "url": "https://github.com/music-assistant/local-audio-addon/pull/61#pullrequestreview-6022873860",
     "by": "triage"
+   }
+  },
+  "frontend#3306": {
+   "head_sha": "68fcf9dddd1e0f368666a1474d617da9b58736bc",
+   "reviewed_head_sha": "68fcf9dddd1e0f368666a1474d617da9b58736bc",
+   "title": "Simplify the seed search in the smart playlist editor",
+   "author": "marcelveldt",
+   "author_association": "MEMBER",
+   "last_activity_seen": "2026-11-23T14:56:09Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
+   "size": "L",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": true,
+   "base": "main",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "posted_review": {
+    "head": "68fcf9dddd1e0f368666a1474d617da9b58736bc",
+    "url": "https://github.com/music-assistant/frontend/pull/3306#pullrequestreview-6023796680",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "68fcf9dddd1e0f368666a1474d617da9b58736bc",
+    "review": 109539,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "68fcf9dddd1e0f368666a1474d617da9b58736bc"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "68fcf9dddd1e0f368666a1474d617da9b58736bc"
+    }
+   },
+   "schema": {},
+   "attention_since": "2026-11-23T14:59:33Z"
+  },
+  "models#490": {
+   "head_sha": "29146888a14c117595ef80eb07c8c8104aae8c7c",
+   "reviewed_head_sha": "29146888a14c117595ef80eb07c8c8104aae8c7c",
+   "title": "Add the user a queue item plays for",
+   "author": "fmunkes",
+   "author_association": "MEMBER",
+   "last_activity_seen": "2026-11-23T14:54:17Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": true,
+   "base": "main",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "posted_review": {
+    "head": "29146888a14c117595ef80eb07c8c8104aae8c7c",
+    "url": "https://github.com/music-assistant/models/pull/490#pullrequestreview-6023797134",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "29146888a14c117595ef80eb07c8c8104aae8c7c",
+    "review": 110172,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "29146888a14c117595ef80eb07c8c8104aae8c7c"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "29146888a14c117595ef80eb07c8c8104aae8c7c"
+    }
+   },
+   "schema": {},
+   "attention_since": "2026-11-23T14:59:33Z"
+  },
+  "server#8053": {
+   "head_sha": "fcdfabd421e0ae46b9801ba8cb23e2fc2cf0209e",
+   "reviewed_head_sha": "fcdfabd421e0ae46b9801ba8cb23e2fc2cf0209e",
+   "title": "airplay: schedule bounded queue resume on unexpected solo stream loss",
+   "author": "willowkap",
+   "author_association": "CONTRIBUTOR",
+   "last_activity_seen": "2026-11-23T14:56:55Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
+   "size": "L",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": true,
+   "base": "dev",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "asked",
+    "time": "2026-11-23T14:59:33Z"
+   },
+   "posted_review": {
+    "head": "fcdfabd421e0ae46b9801ba8cb23e2fc2cf0209e",
+    "url": "https://github.com/music-assistant/server/pull/8053#pullrequestreview-6023840411",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "fcdfabd421e0ae46b9801ba8cb23e2fc2cf0209e",
+    "review": 149158,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 2,
+     "self_check": {
+      "confirmed": 0,
+      "downgraded": 1,
+      "rejected": 0
+     }
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "fcdfabd421e0ae46b9801ba8cb23e2fc2cf0209e"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "fcdfabd421e0ae46b9801ba8cb23e2fc2cf0209e"
+    }
+   },
+   "schema": {}
+  },
+  "server#8057": {
+   "head_sha": "824fd0742ff8bcfaa9176bbe049eddca7f510ef9",
+   "reviewed_head_sha": "824fd0742ff8bcfaa9176bbe049eddca7f510ef9",
+   "title": "Fix missing last track when a CUE sheet lists one file per track",
+   "author": "OzGav",
+   "author_association": "MEMBER",
+   "last_activity_seen": "2026-11-23T14:54:22Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": false,
+   "base": "dev",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "posted_review": {
+    "head": "824fd0742ff8bcfaa9176bbe049eddca7f510ef9",
+    "url": "https://github.com/music-assistant/server/pull/8057#pullrequestreview-6023798565",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "824fd0742ff8bcfaa9176bbe049eddca7f510ef9",
+    "review": 129608,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "824fd0742ff8bcfaa9176bbe049eddca7f510ef9"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "824fd0742ff8bcfaa9176bbe049eddca7f510ef9"
+    }
+   },
+   "schema": {},
+   "approval_blocked": "changes shared helpers/cue_sheet.py (not only the filesystem_local folder): comment `@Bot-MArley approve` if you are a server admin, otherwise another maintainer approves it",
+   "attention_since": "2026-11-23T14:59:33Z"
+  },
+  "server#8064": {
+   "head_sha": "6d35a9ed006c78642e38c5a5443153e526cc030f",
+   "reviewed_head_sha": "6d35a9ed006c78642e38c5a5443153e526cc030f",
+   "title": "Show \"auto\" as the volume and mute control default when another protocol can take it",
+   "author": "fmunkes",
+   "author_association": "MEMBER",
+   "last_activity_seen": "2026-11-23T14:54:24Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": true,
+   "base": "dev",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "posted_review": {
+    "head": "6d35a9ed006c78642e38c5a5443153e526cc030f",
+    "url": "https://github.com/music-assistant/server/pull/8064#pullrequestreview-6023799171",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "6d35a9ed006c78642e38c5a5443153e526cc030f",
+    "review": 120598,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "6d35a9ed006c78642e38c5a5443153e526cc030f"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "6d35a9ed006c78642e38c5a5443153e526cc030f"
+    }
+   },
+   "schema": {},
+   "approval_blocked": "changes core controllers/config/players.py: comment `@Bot-MArley approve` if you are a server admin, otherwise another maintainer approves it",
+   "attention_since": "2026-11-23T14:59:33Z"
+  },
+  "server#8065": {
+   "head_sha": "08b3e217b3ae6efe5f537c4daa057b6ccb858156",
+   "reviewed_head_sha": "08b3e217b3ae6efe5f537c4daa057b6ccb858156",
+   "title": "Fix the AirPlay Receiver sometimes not starting or stopping playback",
+   "author": "marcelveldt",
+   "author_association": "MEMBER",
+   "last_activity_seen": "2026-11-23T14:54:42Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
+   "size": "M",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": false,
+   "base": "stable",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "asked",
+    "time": "2026-11-23T14:59:33Z"
+   },
+   "posted_review": {
+    "head": "08b3e217b3ae6efe5f537c4daa057b6ccb858156",
+    "url": "https://github.com/music-assistant/server/pull/8065#pullrequestreview-6023799761",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "08b3e217b3ae6efe5f537c4daa057b6ccb858156",
+    "review": 110437,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "08b3e217b3ae6efe5f537c4daa057b6ccb858156"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "08b3e217b3ae6efe5f537c4daa057b6ccb858156"
+    }
+   },
+   "schema": {}
+  },
+  "server#8068": {
+   "head_sha": "f7b56dd6ebd44f4f0dd4e7611586c2ed31d68582",
+   "reviewed_head_sha": "f7b56dd6ebd44f4f0dd4e7611586c2ed31d68582",
+   "title": "Credit plays and progress to the user who added the item to the queue",
+   "author": "fmunkes",
+   "author_association": "MEMBER",
+   "last_activity_seen": "2026-11-23T14:54:28Z",
+   "last_run_reviewed": "2026-11-23T14:59:33Z",
+   "size": "L",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": true,
+   "base": "dev",
+   "review_incomplete": false,
+   "skipped_files": [],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "posted_review": {
+    "head": "f7b56dd6ebd44f4f0dd4e7611586c2ed31d68582",
+    "url": "https://github.com/music-assistant/server/pull/8068#pullrequestreview-6023800174",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "f7b56dd6ebd44f4f0dd4e7611586c2ed31d68582",
+    "review": 173919,
+    "self_check": null,
+    "subagents": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 0,
+     "self_check": {
+      "confirmed": 1,
+      "downgraded": 0,
+      "rejected": 0
+     }
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "f7b56dd6ebd44f4f0dd4e7611586c2ed31d68582"
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "f7b56dd6ebd44f4f0dd4e7611586c2ed31d68582"
+    }
+   },
+   "schema": {
+    "API_SCHEMA_VERSION": 126
    }
   }
  }
