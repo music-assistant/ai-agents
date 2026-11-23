@@ -1,0 +1,210 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "08ab7a8c314fc4ab1b841656088cc7daf537dbc2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "docker-compose.yml",
+      "line": 79,
+      "explanation": "This PR swaps the file that Compose users already run for a new one. That changes the volume name from `local-audio-data` to `data`, adds a required `.env` (`env_file`), and makes host Avahi mandatory. Anyone who updates and runs `docker compose up -d` gets an empty `/data` volume, so the player gets a new keypair and has to be paired again. Neither the changelog nor any migration note says so.",
+      "principle": "The version and the changelog section are part of the PR that makes the change, and a breaking change has to be announced there.",
+      "citation_url": "https://github.com/music-assistant/local-audio-addon/blob/main/README.md#cutting-a-release"
+    },
+    {
+      "severity": "problem",
+      "file": "local_audio/config.yaml",
+      "line": 36,
+      "explanation": "The PR adds a new app option (`port`) and a new `map` entry but does not bump `version:` or add a `CHANGELOG.md` section. The new setting and the shared control socket would ship without a version or changelog entry that describes them.",
+      "principle": "The version is bumped by the pull request that makes the change, and `local_audio/CHANGELOG.md` gains its section as part of the work.",
+      "citation_url": "https://github.com/music-assistant/local-audio-addon/blob/main/README.md#cutting-a-release"
+    },
+    {
+      "severity": "problem",
+      "file": "docker-compose.yml",
+      "line": 1,
+      "explanation": "Several separate changes are bundled in one PR: the compose file rename and a new standalone project, a new `SENDSPIN_PORT` / app `port` option, moving the control socket directory, and a new HA `map`. Each could be reviewed and reverted on its own, and the PR itself offers to split them.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "problem",
+      "file": "docker-compose.yml",
+      "line": 58,
+      "explanation": "Bind-mounting `/etc/timezone` fails on hosts that don't have that file, such as Fedora, RHEL and Arch, which the README names. Docker then creates a directory there on the host and tries to mount it over the image's file, so the container doesn't start.",
+      "principle": "MUST fix a problem at its root cause and correct location rather than add a fragile workaround; the standalone project should not depend on a host file that many supported hosts lack.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": ".env.example",
+      "line": 97,
+      "explanation": "`SENDSPIN_ALLOW_UNPAIRED=\"true\"` is active in the template users are told to copy to `.env`. Every standalone install would let anyone on the network play without pairing, while the image and the app default to `false` and the changelog says it is best left off.",
+      "principle": "Prefer sane defaults over user-facing toggles; the shipped default should be the safe one.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "docker-compose.yml",
+      "line": 28,
+      "explanation": "`security_opt: apparmor=unconfined` removes all AppArmor confinement from the container for every user, only to get around one denied D-Bus registration on Ubuntu. A narrower profile, or an opt-in setting, would fix that one issue without the blanket loss of protection.",
+      "principle": "MUST fix a problem at its root cause rather than with a broad workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "local_audio/README.md",
+      "line": 278,
+      "explanation": "This says the shared config folder also holds the file the player starts with, including the server login. `config.yaml`, the root README and the PR all say only the socket is there and the rendered `sendspin-cli.conf` stays in `/run/sendspin-cli`, so the user documentation describes behavior the code doesn't have.",
+      "principle": "Documentation and comments describe the current behavior of the code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "README.md",
+      "line": 107,
+      "explanation": "The table now lists nineteen variables because both `SENDSPIN_PORT` and `SENDSPIN_SOCKET_DIR` were added, but the text was changed to say \"eighteen\".",
+      "principle": "Documentation and comments describe the current behavior of the code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 91837320000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 40
+      },
+      "cache_read": {
+        "tokenCount": 1366441
+      },
+      "cache_write": {
+        "tokenCount": 87069
+      },
+      "output": {
+        "tokenCount": 10479
+      }
+    },
+    "totalApiDurationMs": 109806,
+    "sessionStartTime": "2026-11-23T13:45:44.514Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 19,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1453550,
+          "outputTokens": 10479,
+          "cacheReadTokens": 1366441,
+          "cacheWriteTokens": 87069,
+          "reasoningTokens": 5081
+        },
+        "cacheExpiresAt": "2026-11-23T13:52:25.209Z",
+        "totalNanoAiu": 91837320000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 40
+          },
+          "cache_read": {
+            "tokenCount": 1366441
+          },
+          "cache_write": {
+            "tokenCount": 87069
+          },
+          "output": {
+            "tokenCount": 10479
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 109806,
+        "totalNanoAiu": 91837320000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 19,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1453550,
+              "outputTokens": 10479,
+              "cacheReadTokens": 1366441,
+              "cacheWriteTokens": 87069,
+              "reasoningTokens": 5081
+            },
+            "totalNanoAiu": 91837320000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 40
+              },
+              "cache_read": {
+                "tokenCount": 1366441
+              },
+              "cache_write": {
+                "tokenCount": 87069
+              },
+              "output": {
+                "tokenCount": 10479
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 19,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1453550,
+            "outputTokens": 10479,
+            "cacheReadTokens": 1366441,
+            "cacheWriteTokens": 87069,
+            "reasoningTokens": 5081
+          },
+          "totalNanoAiu": 91837320000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 40
+            },
+            "cache_read": {
+              "tokenCount": 1366441
+            },
+            "cache_write": {
+              "tokenCount": 87069
+            },
+            "output": {
+              "tokenCount": 10479
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 106574,
+    "lastCallOutputTokens": 1658
+  }
+}
