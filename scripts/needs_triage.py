@@ -11,6 +11,7 @@ Environment:
   GITHUB_REPOSITORY    music-assistant/pr-triage
   TRIAGE_FIRE_URL      the pr-review routine's API trigger URL (without it, nothing is fired: a dry run)
   TRIAGE_FIRE_TOKEN    its token
+  ALARM_WEBHOOK_URL    optional Discord webhook, also told when the triage run stops saving its state
   DRY_RUN=1            print what would happen, change nothing
   FORCE=1              fire even if nothing changed
 """
@@ -31,6 +32,7 @@ NOW = datetime.now(timezone.utc)
 DRY = os.environ.get("DRY_RUN") == "1"
 DAILY = timedelta(hours=24)
 RUN_GRACE = timedelta(minutes=75)  # a fired run that hasn't saved state yet is still going
+ALARM_AFTER = 2  # wake-ups in a row that never led to a saved state before the gate raises the alarm
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
 
@@ -259,6 +261,69 @@ def save_gate(repo, token, gate, sha):
     api("PUT", f"repos/{repo}/contents/{GATE_PATH}", token, body)
 
 
+def missed(gate, last_run):
+    """True when the last run the gate woke never saved its state."""
+    return bool(gate.get("fired_at")) and parse_time(gate["fired_at"]) > last_run
+
+
+def after_wake(gate, last_run, woke, prs, daily):
+    """The gate state after a wake-up attempt. A failed wake-up, or one after a run that never saved its state,
+    adds to `misses`; anything else resets it."""
+    new = {key: value for key, value in gate.items() if key.startswith("alarm_")}
+    new.update({"fired_at": NOW.isoformat() if woke else gate.get("fired_at"), "prs": prs, "daily": daily,
+                "misses": gate.get("misses", 0) + 1 if missed(gate, last_run) or not woke else 0})
+    return new
+
+
+def notify(text):
+    url = os.environ.get("ALARM_WEBHOOK_URL")
+    if DRY or not url:
+        return
+    req = urllib.request.Request(url, method="POST", data=json.dumps({"content": text[:1900]}).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "pr-triage-gate"})
+    try:
+        urllib.request.urlopen(req, timeout=15).close()
+    except (urllib.error.URLError, TimeoutError) as err:
+        log(f"warning: the alarm webhook failed: {err}")
+
+
+def raise_alarm(repo, token, gate, last_run):
+    text = (f"Bot-MArley's triage run has saved nothing since {last_run.isoformat()}: the last {gate['misses']} "
+            "wake-ups never led to a saved state. Most likely the Claude account behind the routines is out of "
+            "usage, and the responder has stopped too; otherwise the routine itself is failing, so check its "
+            "latest session. This closes on its own once a run saves its state again.")
+    log("alarm: " + text)
+    gate.update({"alarm_at": NOW.isoformat(), "alarm_last_run": last_run.isoformat(), "alarm_issue": None})
+    if DRY:
+        return
+    try:
+        issue = api("POST", f"repos/{repo}/issues", token, {"title": "Bot-MArley's triage run has stopped", "body": text})
+        gate["alarm_issue"] = issue["number"]
+        text += f"\nhttps://github.com/{repo}/issues/{issue['number']}"
+    except RuntimeError as err:
+        log(f"warning: couldn't open the alarm issue: {err}")
+    notify(text)
+
+
+def clear_alarm(repo, token, gate, last_run):
+    """Close the alarm once a run has saved its state again. Returns whether the gate state changed."""
+    if "alarm_at" not in gate or last_run <= parse_time(gate["alarm_last_run"]):
+        return False
+    text = f"Bot-MArley's triage run is back: a run saved its state at {last_run.isoformat()}."
+    log(text)
+    if not DRY and gate.get("alarm_issue"):
+        try:
+            api("POST", f"repos/{repo}/issues/{gate['alarm_issue']}/comments", token, {"body": text})
+            api("PATCH", f"repos/{repo}/issues/{gate['alarm_issue']}", token, {"state": "closed", "state_reason": "completed"})
+        except RuntimeError as err:
+            log(f"warning: couldn't close the alarm issue: {err}")
+    notify(text)
+    for key in ("alarm_at", "alarm_last_run", "alarm_issue"):
+        gate.pop(key, None)
+    gate["misses"] = 0
+    return True
+
+
 def main():
     triage_repo = os.environ["GITHUB_REPOSITORY"]
     state_token, bot_token = os.environ["STATE_TOKEN"], os.environ["BOT_TOKEN"]
@@ -268,9 +333,12 @@ def main():
     gate = gate or {}
     last_run = parse_time(state["last_run_at"])
     last_fired = parse_time(gate["fired_at"]) if gate.get("fired_at") else None
+    cleared = clear_alarm(triage_repo, state_token, gate, last_run)
 
     if last_fired and last_fired > last_run and NOW - last_fired < RUN_GRACE:
         log(f"a run fired at {gate['fired_at']} hasn't saved its state yet; not firing again")
+        if cleared:
+            save_gate(triage_repo, state_token, gate, gate_sha)
         return
     team = team_list(triage_repo, state_token)
     work = find_work(state, poller or {}, bot_token, team)
@@ -280,11 +348,17 @@ def main():
         log(f"  {key}: {', '.join(reasons)}")
     if not work and not daily and os.environ.get("FORCE") != "1":
         log("nothing to do: not waking the triage run")
+        if cleared:
+            save_gate(triage_repo, state_token, gate, gate_sha)
         return
     payload = {"since": state["last_run_at"], "daily": daily,
                "prs": [{"key": k, "reasons": r} for k, r in sorted(work.items())]}
-    if fire(payload):
-        save_gate(triage_repo, state_token, {"fired_at": NOW.isoformat(), "prs": len(work), "daily": daily}, gate_sha)
+    gate = after_wake(gate, last_run, fire(payload), len(work), daily)
+    if gate["misses"]:
+        log(f"{gate['misses']} wake-up(s) in a row without a saved state")
+    if gate["misses"] >= ALARM_AFTER and "alarm_at" not in gate:
+        raise_alarm(triage_repo, state_token, gate, last_run)
+    save_gate(triage_repo, state_token, gate, gate_sha)
 
 
 if __name__ == "__main__":

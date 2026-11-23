@@ -69,3 +69,27 @@ def test_base_merge_only_is_its_own_reason():
     assert nt.state_reasons("server#1", p, {"reviewed_head_sha": "h1"}) == ["new commit"]
     p = pr(commits={"nodes": [merge]})
     assert nt.state_reasons("server#1", p, {"reviewed_head_sha": "h0"}) == ["new commit"]
+
+
+RUN = datetime(2026, 11, 20, 19, 43, tzinfo=timezone.utc)
+
+
+def test_wake_ups_without_a_saved_state_count_as_misses():
+    saved = {"fired_at": "2026-11-20T19:42:00+00:00"}
+    assert nt.after_wake(saved, RUN, True, 3, False)["misses"] == 0
+    unsaved = {"fired_at": "2026-11-20T22:42:00+00:00", "misses": 1}
+    gate = nt.after_wake(unsaved, RUN, True, 3, False)
+    assert gate["misses"] == 2 and gate["fired_at"] == nt.NOW.isoformat()
+    failed = nt.after_wake(saved, RUN, False, 3, False)
+    assert failed["misses"] == 1 and failed["fired_at"] == saved["fired_at"]
+
+
+def test_alarm_fields_survive_a_wake_up_and_clear_after_a_saved_run():
+    gate = {"fired_at": "2026-11-21T00:50:00+00:00", "misses": 2, "alarm_at": "2026-11-21T00:50:00+00:00",
+            "alarm_last_run": RUN.isoformat(), "alarm_issue": None}
+    assert nt.after_wake(gate, RUN, True, 3, False)["alarm_at"] == gate["alarm_at"]
+    assert nt.clear_alarm("music-assistant/pr-triage", "t", dict(gate), RUN) is False
+    later = datetime(2026, 11, 23, 13, 44, tzinfo=timezone.utc)
+    cleared = dict(gate)
+    assert nt.clear_alarm("music-assistant/pr-triage", "t", cleared, later) is True
+    assert "alarm_at" not in cleared and cleared["misses"] == 0
