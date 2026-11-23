@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "cbb4a6284b495be5aaf00cca03f7ff68c2ccb475",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 1135,
+      "explanation": "When MA runs as an app, the image request always uses the certificate-verifying `self.mass.http_session`, even when Home Assistant's internal URL is HTTPS. Many HA installs serve their own certificate on a LAN IP or a self-signed certificate, so verification fails. The resulting certificate error is a `ClientConnectionError`, so the user sees \"Home Assistant could not be reached\" and image downloads stay broken for these users.",
+      "principle": "Self-signed hosts are the norm for URLs that come from Home Assistant, so requests to them should not fail only because the certificate can't be verified (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/6769#discussion_r4269147811"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 1138,
+      "explanation": "The `http_session.get` call is written out twice and only `allow_redirects` differs; one call with `allow_redirects=not direct` would do. In the same way, the `if internal_url is not None` branch in `ai_generate_image` (lines 774-776) is unnecessary because `_fetch_image` already accepts `internal_url=None`.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 46855200000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 439880
+      },
+      "cache_write": {
+        "tokenCount": 58024
+      },
+      "output": {
+        "tokenCount": 4518
+      }
+    },
+    "totalApiDurationMs": 45743,
+    "sessionStartTime": "2026-11-23T13:45:40.183Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 10,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 497928,
+          "outputTokens": 4518,
+          "cacheReadTokens": 439880,
+          "cacheWriteTokens": 58024,
+          "reasoningTokens": 1959
+        },
+        "cacheExpiresAt": "2026-11-23T13:51:27.590Z",
+        "totalNanoAiu": 46855200000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 439880
+          },
+          "cache_write": {
+            "tokenCount": 58024
+          },
+          "output": {
+            "tokenCount": 4518
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 45743,
+        "totalNanoAiu": 46855200000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 10,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 497928,
+              "outputTokens": 4518,
+              "cacheReadTokens": 439880,
+              "cacheWriteTokens": 58024,
+              "reasoningTokens": 1959
+            },
+            "totalNanoAiu": 46855200000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 439880
+              },
+              "cache_write": {
+                "tokenCount": 58024
+              },
+              "output": {
+                "tokenCount": 4518
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 10,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 497928,
+            "outputTokens": 4518,
+            "cacheReadTokens": 439880,
+            "cacheWriteTokens": 58024,
+            "reasoningTokens": 1959
+          },
+          "totalNanoAiu": 46855200000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 439880
+            },
+            "cache_write": {
+              "tokenCount": 58024
+            },
+            "output": {
+              "tokenCount": 4518
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 77529,
+    "lastCallOutputTokens": 716
+  }
+}
