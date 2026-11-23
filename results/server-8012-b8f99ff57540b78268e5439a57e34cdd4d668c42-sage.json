@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b8f99ff57540b78268e5439a57e34cdd4d668c42",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 122,
+      "explanation": "This change removes the `@use_cache`-wrapped `_current_programme_metadata`. Live stations now call `client.schedules.on_air()` directly on every tick with no track, and `NOW_PLAYING_REFRESH_TIME` drops from 10s to 3s, so a talk station could re-request the same programme from the BBC about every 3 seconds per stream. Keep the programme lookup behind MA's cache, for example for the rest of the programme.",
+      "principle": "External-API lookups go through MA's cache with a per-method TTL, and must not re-fetch what the cache already holds.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/streaming.py",
+      "line": 123,
+      "explanation": "The first metadata update used to catch `exceptions.SoundsException`. It now catches every `Exception`, which also hides programming errors in the new now-playing code. Catch the specific errors you expect, such as `SoundsException` and `MusicAssistantError`.",
+      "principle": "Catch specific, expected exception types; no broad or bare except, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/streaming.py",
+      "line": 148,
+      "explanation": "A broad `except Exception` around `programme_segments` turns any failure, including a bug, into an empty track list that is logged only as a warning. Narrow it to the Sounds or cache errors you expect.",
+      "principle": "Catch specific, expected exception types and never silently swallow errors into a default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 235,
+      "explanation": "The docstrings on the private `_show_segment_image` (and `_show_now_playing` at line 185) run to several lines and explain internal generation counting and background tasks. Keep each to one line for the caller and move the explanation into an inline comment.",
+      "principle": "Docstrings tell the caller what a method does, not its internals; private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/naming.py",
+      "line": 201,
+      "explanation": "Replacing `isascii()` with `_is_latin_script` changes station naming: an accented Latin name now gets the 'BBC' prefix where it did not before. This is not part of the now-playing work and no test covers it, so move it to its own PR or add a test for it.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 97544480000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 36
+      },
+      "cache_read": {
+        "tokenCount": 1130629
+      },
+      "cache_write": {
+        "tokenCount": 124083
+      },
+      "output": {
+        "tokenCount": 6438
+      }
+    },
+    "totalApiDurationMs": 63939,
+    "sessionStartTime": "2026-11-23T22:00:31.470Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 16,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1254748,
+          "outputTokens": 6438,
+          "cacheReadTokens": 1130629,
+          "cacheWriteTokens": 124083,
+          "reasoningTokens": 2549
+        },
+        "cacheExpiresAt": "2026-11-23T22:06:27.143Z",
+        "totalNanoAiu": 97544480000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 36
+          },
+          "cache_read": {
+            "tokenCount": 1130629
+          },
+          "cache_write": {
+            "tokenCount": 124083
+          },
+          "output": {
+            "tokenCount": 6438
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 63939,
+        "totalNanoAiu": 97544480000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 16,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1254748,
+              "outputTokens": 6438,
+              "cacheReadTokens": 1130629,
+              "cacheWriteTokens": 124083,
+              "reasoningTokens": 2549
+            },
+            "totalNanoAiu": 97544480000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 36
+              },
+              "cache_read": {
+                "tokenCount": 1130629
+              },
+              "cache_write": {
+                "tokenCount": 124083
+              },
+              "output": {
+                "tokenCount": 6438
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 16,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1254748,
+            "outputTokens": 6438,
+            "cacheReadTokens": 1130629,
+            "cacheWriteTokens": 124083,
+            "reasoningTokens": 2549
+          },
+          "totalNanoAiu": 97544480000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 36
+            },
+            "cache_read": {
+              "tokenCount": 1130629
+            },
+            "cache_write": {
+              "tokenCount": 124083
+            },
+            "output": {
+              "tokenCount": 6438
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 124085,
+    "lastCallOutputTokens": 1200
+  }
+}
