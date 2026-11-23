@@ -33,7 +33,8 @@ Review this PR now, as the hourly run would: `TRIAGE.md`'s "Review workflow (per
 - **Step 4:** reuse GPT and OHF-Sage results for this head if they're already on `gpt-results`. Otherwise dispatch once and wait at most 15 minutes; post without them if they don't arrive, and say so in your record.
 - **Anything `TRIAGE.md` records in `state.json`** goes into your `responses/` record instead. There's no "next run" for you: do what you can now.
 - **`review`:** if Bot-MArley already posted a review on the current head, don't post another; reply in the PR conversation with one line linking it.
-- **`review_again`:** post even if one exists (dispatch with `allow_repeat`).
+- **Full or incremental:** as `TRIAGE.md` step 3 decides. A `review` of a PR the bot already reviewed is usually incremental.
+- **`review_again`:** always a fresh full review, and post even if one exists (dispatch with `allow_repeat`).
 - If the PR qualifies for approval, approve it (see "Approving") instead of posting a `COMMENT`. If it doesn't, post the `COMMENT`, and on a server PR say which rule fails, worded for the author as `TRIAGE.md`'s "Auto-approval: server" describes.
 
 ### `approve`
@@ -59,7 +60,7 @@ Answer the comments in `comments`. For each one, read its thread or the surround
 Use event `REPLY`, short and human, one voice, never naming models or reviewers (`CLAUDE.md`, and "Posting feedback on PRs" in `TRIAGE.md`).
 
 ## Record
-Record what you did as one entry, `{action, requested_by, head_sha, posted: [URLs], summary, still_open: [points]}`, and nothing else. Leave out `time`: the workflow stamps it. You can't write files in `pr-triage` from this session (the proxy refuses it), so the `Record response` workflow appends it to `responses/{repo}-{pr}.json` on the `responses` branch for you:
+Record what you did as one entry, `{action, requested_by, head_sha, posted: [URLs], summary, still_open: [points]}`, and nothing else. After a `review` or `review_again`, add `review`: `{"mode": "full" or "incremental", "full_head": SHA of the last full review, "reason": why it was full (or null), "since_full_lines": N}`, so the next review knows where the last full one was. Leave out `time`: the workflow stamps it. You can't write files in `pr-triage` from this session (the proxy refuses it), so the `Record response` workflow appends it to `responses/{repo}-{pr}.json` on the `responses` branch for you:
 1. Write the entry to `/tmp/triage/{repo}-{pr}/entry.json`.
 2. Note the time, then dispatch:
    ```bash
