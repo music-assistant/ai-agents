@@ -667,9 +667,9 @@ Player options page rework (shadcn-vue), listed in the fullscreen settings menu.
 
 <details><summary><a href="https://github.com/music-assistant/frontend/pull/3089">frontend#3089</a> Add a combobox component and use it in the link alias dialog (L, spec 5/7, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 11:45 UTC, Nov 18 run._
+_Entry written in the 11:45 UTC, Nov 18 run; head updated in the 21:43 UTC, Nov 23 run._
 
-A shadcn-vue combobox on reka-ui's `Combobox` (single, multiple and free text) replaces the Vuetify autocomplete in the genre "Link alias" dialog, and the alias search asks for full genres so the list is no longer empty. New head fe7c48b only merges main; the PR's own files are identical to 164861b. Merges cleanly, CI green. Still waits on a maintainer: building on reka's `Combobox` instead of Popover + Command (backlog#371), and the unticked AI policy box. Nothing new to post (no review posted on this merge-only head).
+A shadcn-vue combobox on reka-ui's `Combobox` (single, multiple and free text) replaces the Vuetify autocomplete in the genre "Link alias" dialog, and the alias search asks for full genres so the list is no longer empty. New head f2cf880 only merges main again; the PR's own change (19 files, +935/-33) is the same as at the reviewed head fe7c48b, so the earlier findings and verdict carry over. Merges cleanly, CI green. Still waits on a maintainer: building on reka's `Combobox` instead of Popover + Command (backlog#371), and the unticked AI policy box. Nothing new to post (no review posted on this merge-only head).
 
 **Human reviews:** pierosavi (author, maintainer) answered all Copilot and earlier review threads (Nov 4). 0 open points from people; the backlog deviation is a maintainer decision.
 
