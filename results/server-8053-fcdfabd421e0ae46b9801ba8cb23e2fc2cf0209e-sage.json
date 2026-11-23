@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fcdfabd421e0ae46b9801ba8cb23e2fc2cf0209e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1850,
+      "explanation": "The PR adds an AirPlay-only restart loop (its own backoff, a 30 s repeat guard and `player_queues.resume`) even though the queue controller already has a seam for this: `restart_lost_flow_stream`. That seam restarts at the position that plays now, skips halted queues and players switched off at their power control, and enforces LOST_FLOW_RESTART_LIMIT within a window. Calling it from the stream-loss path would keep restart policy in the controller and give every player the same behaviour.",
+      "principle": "Fix a problem at its root cause and in its owning location; keep shared player/queue logic in its controller rather than special-casing it in a provider",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1446,
+      "explanation": "`get_resumable_solo_queue_id` reads the queue controller's internal `PlayerQueueData` (`halted_by_command`, `session_id`) to decide whether to restart the queue. That makes the provider depend on queue internals instead of letting the queue controller decide.",
+      "principle": "Do not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1887,
+      "explanation": "The repeat guard only blocks a new drop within 30 s of a successful resume. A speaker that keeps dropping every minute or so is therefore resumed indefinitely, each time with up to 5 attempts. The controller's own lost-stream restart caps this at LOST_FLOW_RESTART_LIMIT per LOST_FLOW_RESTART_WINDOW.",
+      "principle": "Prefer the simplest solution that works and reuse existing shared mechanisms over reimplementing them",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1125,
+      "explanation": "The new `elif` sets `halted_by_command` for an active queue that is not playing, but the `except` branch below only rolls the flag back when `pauses_playback` is true. A failed pause on an idle queue therefore leaves the queue marked halted. The README says the flag is 'taken back by a pause or a stop that fails'.",
+      "principle": "Never silently leave anomalous state behind on failure; keep the documented halted_by_command contract consistent",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1304,
+      "explanation": "A session-wide `_starting` flag is set in `start()` and read with `getattr(self, \"_starting\", False)`, and it is never declared in `__init__`. Its only purpose is to tell `_start_client` which caller it has. Passing an explicit parameter from the two call sites would be simpler and clearer.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1350,
+      "explanation": "The docstring of `schedule_solo_resume` describes internals (the backoff and the conditions under which the task is abandoned) rather than what a caller needs to know.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals)",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 98091600000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 46
+      },
+      "cache_read": {
+        "tokenCount": 1664360
+      },
+      "cache_write": {
+        "tokenCount": 94488
+      },
+      "output": {
+        "tokenCount": 8771
+      }
+    },
+    "totalApiDurationMs": 87387,
+    "sessionStartTime": "2026-11-23T14:45:28.812Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 21,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1758894,
+          "outputTokens": 8771,
+          "cacheReadTokens": 1664360,
+          "cacheWriteTokens": 94488,
+          "reasoningTokens": 3377
+        },
+        "cacheExpiresAt": "2026-11-23T14:51:47.830Z",
+        "totalNanoAiu": 98091600000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 46
+          },
+          "cache_read": {
+            "tokenCount": 1664360
+          },
+          "cache_write": {
+            "tokenCount": 94488
+          },
+          "output": {
+            "tokenCount": 8771
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 87387,
+        "totalNanoAiu": 98091600000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 21,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1758894,
+              "outputTokens": 8771,
+              "cacheReadTokens": 1664360,
+              "cacheWriteTokens": 94488,
+              "reasoningTokens": 3377
+            },
+            "totalNanoAiu": 98091600000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 46
+              },
+              "cache_read": {
+                "tokenCount": 1664360
+              },
+              "cache_write": {
+                "tokenCount": 94488
+              },
+              "output": {
+                "tokenCount": 8771
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 21,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1758894,
+            "outputTokens": 8771,
+            "cacheReadTokens": 1664360,
+            "cacheWriteTokens": 94488,
+            "reasoningTokens": 3377
+          },
+          "totalNanoAiu": 98091600000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 46
+            },
+            "cache_read": {
+              "tokenCount": 1664360
+            },
+            "cache_write": {
+              "tokenCount": 94488
+            },
+            "output": {
+              "tokenCount": 8771
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 113993,
+    "lastCallOutputTokens": 1347
+  }
+}
