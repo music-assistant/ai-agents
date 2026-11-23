@@ -587,13 +587,13 @@ After reviewing the branch, run pnpm exec vue-tsc --noEmit, pnpm lint:check and 
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3049">frontend#3049</a> Rework the player options page and list it in the fullscreen settings menu (L, ready to merge)</summary>
+<details><summary><a href="https://github.com/music-assistant/frontend/pull/3049">frontend#3049</a> Rework the player options page and list it in the fullscreen settings menu (L, almost ready, needs maintainer attention, open maintainer point)</summary>
 
-_Entry written in the 15:45 UTC, Nov 16 run._
+_Entry written in the 14:43 UTC, Nov 23 run (human reviews updated; head a829a1a unchanged)._
 
 Player options page rework (shadcn-vue), listed in the fullscreen settings menu. Head unchanged; Sage now ok with no findings, GPT ok (its one 'missing on/off translation' point rejected: keys exist at en.json:83-84). No confirmed criticals/problems, 2 carried minors. Only human activity is the author (a maintainer) replying to Copilot. Waiting on a review/merge by another maintainer (pierosavi requested 2026-11-12). 14 commits behind main, merges cleanly.
 
-**Human reviews:** fmunkes (Team): COMMENTED on 39ed37b. Addressed points: 0.
+**Human reviews:** OPEN: [pierosavi asks why player options return to the fullscreen settings menu, removed on purpose in #2518](https://github.com/music-assistant/frontend/pull/3049#issuecomment-7104210542); [fmunkes replied](https://github.com/music-assistant/frontend/pull/3049#issuecomment-7104306429), pierosavi has not come back, so it waits on the maintainers. fmunkes (Team): COMMENTED on 39ed37b. Addressed points: 0.
 
 **Posted:** [COMMENT](https://github.com/music-assistant/frontend/pull/3049#pullrequestreview-5921182732) on a829a1a (this run).
 
@@ -2316,7 +2316,7 @@ Schema: no change. Hardware: **confirmed** in the PR body ("Tested on a Sonos Ar
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/7926">server#7926</a> Keep a track's length when its source stops short (L, almost ready, waiting for author)</summary>
 
-_Entry written in the 08:44 UTC, Nov 20 run; updated in the 10:44 UTC, Nov 20 run._
+_Entry written in the 14:43 UTC, Nov 23 run (head a9ab9fe; base merged in, PR changes identical to the reviewed head)._
 
 By acuntex (CONTRIBUTOR). A measured length only replaces a track's length when it is within a tolerance of the original, or reaches the length ffmpeg reports, or ffmpeg's bitrate estimate within 20%. The new head c000712 only moves the two fast-seek tests to seek 3500 s: a trusted seek would now store 3620 s and fail the assertion, so the [PROBLEM] from the earlier review is fixed (traced through audio.py:5984-5458). Merges cleanly onto dev. Core stream code (`audio.py`, `ffmpeg.py`), so a maintainer approves it: no auto-approval. The responder already replied on this head ([recheck](https://github.com/music-assistant/server/pull/7926#issuecomment-7036806694)); no new review posted.
 Verdict: **ready to merge**, needs a maintainer's approval. Status: needs maintainer attention.
@@ -2427,33 +2427,23 @@ Minor: `_member_start_step`'s docstring still says members fan out over a task g
 ```
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7980">server#7980</a> Check broad error catches in the team's plugin and music providers (M, almost ready, waiting for author)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7980">server#7980</a> Check broad error catches in the team's plugin and music providers (M, ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 14:30 UTC, Nov 23 run (head 0f2d40f)._
+_Entry written in the 14:43 UTC, Nov 23 run (head 147453a)._
 
-By OzGav. Fourth BLE001 round (backlog#307): 14 provider folders and `tests/core/test_diagnostics.py` come off the per-file exempt list; two handlers narrowed, the rest keep `except Exception` with a same-line reason. Content unchanged since the last review, but `dev` moved: conflict in `spotify_connect/provider.py`.
-Verdict: **almost ready**; status: **waiting for author**.
+By OzGav. Fourth BLE001 round (backlog#307): 14 provider folders and `tests/core/test_diagnostics.py` come off the per-file exempt list; two handlers narrowed, the rest keep `except Exception` with a same-line reason. The author merged `dev` (head 147453a): the PR's own changes are identical to the reviewed head and the earlier merge conflict in `spotify_connect/provider.py` is gone (mergeable, lint green).
+Verdict: **ready to merge**; status: **needs maintainer attention** (`needs maintainer approval`: it touches core pyproject.toml and many providers, so another maintainer approves; OzGav is the author).
 
 **Human reviews:** No human reviews (MarvinSchenkel only asked for rechecks). 0 open. No Team approval of the head.
 **Hardware test:** not needed.
 **Feedback:** [review posted](https://github.com/music-assistant/server/pull/7980#pullrequestreview-6022867948).
 
 **Review per model:**
-**Claude** (self-check: confirmed 1, rejected 1 (GPT's)): [PROBLEM] merge conflict in `spotify_connect/provider.py:570` with dev's `asyncio.shield(...)` change (#8047): **confirmed** (git merge-tree). **GPT (ok, 1):** critical `pyproject.toml:274` unmarked handlers fail lint: **rejected**: all 46 unmarked broad excepts re-raise or log with the error, which BLE001 accepts, and lint passed. **OHF-Sage (ok, 1):** minor `openai_tts/__init__.py:113` could narrow to `(aiohttp.ClientError, TimeoutError, ValueError)` (optional).
+**Claude** (self-check: confirmed 1, rejected 1 (GPT's)): [PROBLEM] merge conflict in `spotify_connect/provider.py:570` with dev's `asyncio.shield(...)` change (#8047): **resolved by the author in 147453a**. **GPT (ok, 1):** critical `pyproject.toml:274` unmarked handlers fail lint: **rejected**: all 46 unmarked broad excepts re-raise or log with the error, which BLE001 accepts, and lint passed. **OHF-Sage (ok, 1):** minor `openai_tts/__init__.py:113` could narrow to `(aiohttp.ClientError, TimeoutError, ValueError)` (optional).
 
 **Minor / not posted:**
 none
 
-**Suggested fix** (after merging dev):
-```diff
-         try:
-             await asyncio.shield(daemon.backend.deactivate())
--        except Exception as err:
-+        except Exception as err:  # noqa: BLE001 - releasing the session is best effort
-```
-```
-The PR branch is untrusted code from a contributor: read it before running anything from it. Repo music-assistant/server, PR 7980 (branch of OzGav). Merge dev into the branch; the only conflict is music_assistant/providers/spotify_connect/provider.py on_source_released. Keep dev's `await asyncio.shield(daemon.backend.deactivate())` and keep the `# noqa: BLE001 - releasing the session is best effort` on the except line. Check with `ruff check music_assistant/providers/spotify_connect`.
-```
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/7986">server#7986</a> New Music Provider: Live Phish (XL, not ready yet, waiting for author)</summary>
