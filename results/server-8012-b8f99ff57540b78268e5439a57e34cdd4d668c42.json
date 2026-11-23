@@ -1,0 +1,157 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "b8f99ff57540b78268e5439a57e34cdd4d668c42",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/streaming.py",
+      "line": 121,
+      "explanation": "This catches Exception around the live metadata update, which hides unexpected bugs instead of the specific errors that can come from the BBC client. Catch SoundsException (and MediaNotFoundError if that path can raise it) so playback still starts but other failures surface."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/streaming.py",
+      "line": 146,
+      "explanation": "The catch-up segment load also uses a bare except Exception. Limit it to the client errors that mean \"no track list\", otherwise a programming error is logged and playback continues with an empty list."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 118,
+      "explanation": "Now-playing is refreshed every 3s without waiting for the previous callback, and the generation counter is only bumped after refresh_history/on_air return. A slower older poll can then overwrite a newer track or clear it back to the fallback; stamp a generation before the await and ignore a stale result in both update_station and update_live_programme."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+      "line": 253,
+      "explanation": "This private-method docstring explains the generation counter's internals rather than what a caller needs. One line on looking up artwork and applying it only if that track is still showing is enough."
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 1,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 72621000000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 73044
+      },
+      "cache_read": {
+        "tokenCount": 1048704
+      },
+      "output": {
+        "tokenCount": 9295
+      }
+    },
+    "totalApiDurationMs": 226581,
+    "sessionStartTime": "2026-11-23T22:00:31.818Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "grok-4.7": {
+        "requests": {
+          "count": 21,
+          "cost": 1
+        },
+        "usage": {
+          "inputTokens": 1121748,
+          "outputTokens": 9295,
+          "cacheReadTokens": 1048704,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 7348
+        },
+        "totalNanoAiu": 72621000000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 73044
+          },
+          "cache_read": {
+            "tokenCount": 1048704
+          },
+          "output": {
+            "tokenCount": 9295
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 226581,
+        "totalNanoAiu": 72621000000,
+        "modelMetrics": {
+          "grok-4.7": {
+            "requests": {
+              "count": 21,
+              "cost": 1
+            },
+            "usage": {
+              "inputTokens": 1121748,
+              "outputTokens": 9295,
+              "cacheReadTokens": 1048704,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 7348
+            },
+            "totalNanoAiu": 72621000000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 73044
+              },
+              "cache_read": {
+                "tokenCount": 1048704
+              },
+              "output": {
+                "tokenCount": 9295
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "grok-4.7",
+        "metrics": {
+          "requests": {
+            "count": 21,
+            "cost": 1
+          },
+          "usage": {
+            "inputTokens": 1121748,
+            "outputTokens": 9295,
+            "cacheReadTokens": 1048704,
+            "cacheWriteTokens": 0,
+            "reasoningTokens": 7348
+          },
+          "totalNanoAiu": 72621000000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 73044
+            },
+            "cache_read": {
+              "tokenCount": 1048704
+            },
+            "output": {
+              "tokenCount": 9295
+            }
+          }
+        },
+        "modelDisplayName": "Grok 4.7"
+      }
+    ],
+    "currentModel": "grok-4.7",
+    "lastCallInputTokens": 77866,
+    "lastCallOutputTokens": 2504
+  }
+}
