@@ -6,89 +6,81 @@
     {
       "severity": "problem",
       "file": "src/views/Login.vue",
-      "line": 680,
-      "explanation": "About 140 lines of saved-login state are added directly to Login.vue, which is already over 2,700 lines. This covers the generation counters, restore and forget flows, the ready-event listener and a large async watcher. The logic belongs in a dedicated composable with its own tests, and the watcher body should be a named function.",
-      "principle": "Extract shared or heavy stateful logic into composables under src/composables/ so components stay focused on rendering, keep components under 300 to 400 lines, and keep watchers thin.",
+      "line": 220,
+      "explanation": "The new Remember password control is a plain HTML `<input type=\"checkbox\">` and the Forget action is a plain `<button>`. Neither uses the shadcn-vue `Checkbox`/`Button` from `src/components/ui/`, so they look and behave differently from the project's other controls.",
+      "principle": "New UI uses shadcn-vue components from src/components/ui/ and matches the interaction patterns of equivalent existing views.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+      "severity": "problem",
+      "file": "src/views/Login.vue",
+      "line": 645,
+      "explanation": "About 140 lines of stateful saved-login logic (a watcher, generation counters, a window listener and the forget flow) are added to `<script setup>` in a component that is already more than 2,700 lines long. This logic belongs in a dedicated composable, for example `useDesktopSavedLogin`, with its own unit tests.",
+      "principle": "Extract shared or heavy logic into composables under src/composables/ so components stay focused on rendering; keep components under 300–400 lines.",
       "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
-    },
-    {
-      "severity": "problem",
-      "file": "src/views/Login.vue",
-      "line": 218,
-      "explanation": "The new 'Remember password' control is a raw <input type=\"checkbox\"> and 'Forget saved password' is a raw <button>. The project's shadcn-vue Checkbox and Button components exist in src/components/ui/ and should be used instead.",
-      "principle": "New UI uses shadcn-vue components from src/components/ui/ and matches the interaction patterns of existing views.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/2180#issuecomment-5059719792"
-    },
-    {
-      "severity": "problem",
-      "file": "src/views/Login.vue",
-      "line": 213,
-      "explanation": "This PR adds new controls to the login form, but the description has no screenshots or video of the end result.",
-      "principle": "PRs that change UI must include before and after screenshots or a short video.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
-    },
-    {
-      "severity": "minor",
-      "file": "src/App.vue",
-      "line": 276,
-      "explanation": "The server ID and connection identity are checked before the status call and then the same two checks are repeated inside it. The nested guards make a simple 'save after login' step hard to follow.",
-      "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and maintainable.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     },
     {
       "severity": "minor",
       "file": "src/App.vue",
       "line": 233,
-      "explanation": "getSavedLoginConnection repeats the serverId+connection key logic that Login.vue computes separately in savedLoginConnection. The two copies can drift apart, and if they do the save is skipped without telling the user. One shared helper should build this key.",
-      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing in several places.",
+      "explanation": "`getSavedLoginConnection` repeats the `savedLoginConnection` computed in Login.vue (connection identity + server_id). The password is saved only when the two strings match exactly, so if one copy changes the save is skipped with only a generic warning. A single shared helper or composable would avoid this.",
+      "principle": "Reuse existing shared helpers and extract duplicated logic instead of reimplementing it.",
       "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "minor",
+      "file": "src/App.vue",
+      "line": 276,
+      "explanation": "The save path checks the same server_id and connection identity before the status call and again after it. Login.vue adds generation counters, cancellation flags and `stillCurrent` checks on top of this. That much defensive state is more complex than an opt-in Remember checkbox needs and is harder to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     },
     {
       "severity": "minor",
       "file": "src/plugins/companion.ts",
       "line": 90,
-      "explanation": "The new interfaces and functions are inserted between getCompanionInvoke's JSDoc ('Get the invoke function…') and the function itself. That comment now sits above SavedLoginStatus.",
-      "principle": "Comments and docstrings must describe the code they sit on.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+      "explanation": "The new interfaces and functions are inserted between the existing `/** Get the invoke function from the companion app context */` docstring and `getCompanionInvoke`. The docstring now sits above `SavedLoginStatus`, and `getCompanionInvoke` is left without one.",
+      "principle": "Write caller-facing docstrings that describe the code they document.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     },
     {
       "severity": "minor",
       "file": "src/views/Login.vue",
       "line": 657,
-      "explanation": "The 'companion-saved-login-ready' event name is written twice as a string literal (lines 657 and 780). The protocol version 1 is also hard-coded in companion.ts. These should be named constants.",
+      "explanation": "The event name `\"companion-saved-login-ready\"` is repeated as a raw string in two places. The bridge also checks for protocol version `=== 1` inline in companion.ts. Both should be named constants.",
       "principle": "No magic numbers or strings.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+      "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
     },
     {
-      "severity": "minor",
-      "file": "src/App.vue",
-      "line": 325,
-      "explanation": "The PR also removes the existing console.error logging of authentication failures, here and in Login.vue's handleAuthenticationError. It changes the call to optional chaining as well. Neither change is needed for the saved-password feature.",
-      "principle": "Keep PRs small and single-purpose, with no unrelated changes mixed in.",
-      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+      "severity": "problem",
+      "file": "src/views/Login.vue",
+      "line": 213,
+      "explanation": "The PR adds new controls to the login form, but the description has no screenshots or video of the result.",
+      "principle": "PRs that change UI must include screenshots (or a short video) of the visual end result.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 51247700000,
+    "totalNanoAiu": 58316000000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
         "tokenCount": 26
       },
       "cache_read": {
-        "tokenCount": 555090
+        "tokenCount": 541655
       },
       "cache_write": {
-        "tokenCount": 58451
+        "tokenCount": 71349
       },
       "output": {
-        "tokenCount": 5455
+        "tokenCount": 5899
       }
     },
-    "totalApiDurationMs": 58980,
-    "sessionStartTime": "2026-11-23T13:45:49.425Z",
+    "totalApiDurationMs": 59409,
+    "sessionStartTime": "2026-11-23T14:45:17.746Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -102,35 +94,35 @@
           "cost": 15
         },
         "usage": {
-          "inputTokens": 613567,
-          "outputTokens": 5455,
-          "cacheReadTokens": 555090,
-          "cacheWriteTokens": 58451,
-          "reasoningTokens": 2099
+          "inputTokens": 613030,
+          "outputTokens": 5899,
+          "cacheReadTokens": 541655,
+          "cacheWriteTokens": 71349,
+          "reasoningTokens": 2823
         },
-        "cacheExpiresAt": "2026-11-23T13:51:37.794Z",
-        "totalNanoAiu": 51247700000,
+        "cacheExpiresAt": "2026-11-23T14:50:59.376Z",
+        "totalNanoAiu": 58316000000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
             "tokenCount": 26
           },
           "cache_read": {
-            "tokenCount": 555090
+            "tokenCount": 541655
           },
           "cache_write": {
-            "tokenCount": 58451
+            "tokenCount": 71349
           },
           "output": {
-            "tokenCount": 5455
+            "tokenCount": 5899
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 58980,
-        "totalNanoAiu": 51247700000,
+        "totalApiDurationMs": 59409,
+        "totalNanoAiu": 58316000000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
@@ -138,25 +130,25 @@
               "cost": 15
             },
             "usage": {
-              "inputTokens": 613567,
-              "outputTokens": 5455,
-              "cacheReadTokens": 555090,
-              "cacheWriteTokens": 58451,
-              "reasoningTokens": 2099
+              "inputTokens": 613030,
+              "outputTokens": 5899,
+              "cacheReadTokens": 541655,
+              "cacheWriteTokens": 71349,
+              "reasoningTokens": 2823
             },
-            "totalNanoAiu": 51247700000,
+            "totalNanoAiu": 58316000000,
             "tokenDetails": {
               "input": {
                 "tokenCount": 26
               },
               "cache_read": {
-                "tokenCount": 555090
+                "tokenCount": 541655
               },
               "cache_write": {
-                "tokenCount": 58451
+                "tokenCount": 71349
               },
               "output": {
-                "tokenCount": 5455
+                "tokenCount": 5899
               }
             }
           }
@@ -177,26 +169,26 @@
             "cost": 15
           },
           "usage": {
-            "inputTokens": 613567,
-            "outputTokens": 5455,
-            "cacheReadTokens": 555090,
-            "cacheWriteTokens": 58451,
-            "reasoningTokens": 2099
+            "inputTokens": 613030,
+            "outputTokens": 5899,
+            "cacheReadTokens": 541655,
+            "cacheWriteTokens": 71349,
+            "reasoningTokens": 2823
           },
-          "totalNanoAiu": 51247700000,
+          "totalNanoAiu": 58316000000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
               "tokenCount": 26
             },
             "cache_read": {
-              "tokenCount": 555090
+              "tokenCount": 541655
             },
             "cache_write": {
-              "tokenCount": 58451
+              "tokenCount": 71349
             },
             "output": {
-              "tokenCount": 5455
+              "tokenCount": 5899
             }
           }
         },
@@ -204,7 +196,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 77956,
-    "lastCallOutputTokens": 1680
+    "lastCallInputTokens": 71351,
+    "lastCallOutputTokens": 2440
   }
 }
