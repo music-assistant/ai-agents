@@ -1,0 +1,163 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "08ab7a8c314fc4ab1b841656088cc7daf537dbc2",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "local_audio/config.yaml",
+      "line": 39,
+      "explanation": "The app_config share is mounted on /run/sendspin-cli/socket, but this image's s6-overlay init (running as root in the app) mounts a tmpfs on /run and covers that bind. control.sock is created on the tmpfs, so it never shows up in the app config folder for another app to open."
+    },
+    {
+      "severity": "critical",
+      "file": "docker-compose.yml",
+      "line": 60,
+      "explanation": "The Pulse runtime dir, /etc/timezone, and /var/run/dbus are always bind-mounted, so `docker compose up` fails when any of them is missing. That is the normal case for the default ALSA output on a headless host, and setting SENDSPIN_SERVER does not make the D-Bus mount optional."
+    },
+    {
+      "severity": "problem",
+      "file": ".env.example",
+      "line": 97,
+      "explanation": "The quickstart copies this file to .env, and the uncommented SENDSPIN_ALLOW_UNPAIRED=true turns pairing off so any host on the network can play. That contradicts the image default and the changelog's warning to leave unpaired play off."
+    },
+    {
+      "severity": "problem",
+      "file": "local_audio/README.md",
+      "line": 278,
+      "explanation": "This new section says the app config folder holds the file the player is started with, including the Music Assistant server login. The rendered sendspin-cli.conf stays in /run/sendspin-cli and is not in the mapped socket directory, so the warning describes a credential leak this change does not create."
+    },
+    {
+      "severity": "problem",
+      "file": "local_audio/config.yaml",
+      "line": 2,
+      "explanation": "The app gains a Port option and a config-folder map, but version stays 0.3.0 and CHANGELOG.md has no new section. This repo's release process requires that bump in the PR that makes the change, otherwise the store never publishes the new setting or socket share."
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 1,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 119897000000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 141916
+      },
+      "cache_read": {
+        "tokenCount": 1533696
+      },
+      "output": {
+        "tokenCount": 24715
+      }
+    },
+    "totalApiDurationMs": 401401,
+    "sessionStartTime": "2026-11-23T13:45:42.028Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "grok-4.7": {
+        "requests": {
+          "count": 28,
+          "cost": 1
+        },
+        "usage": {
+          "inputTokens": 1675612,
+          "outputTokens": 24715,
+          "cacheReadTokens": 1533696,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 22048
+        },
+        "totalNanoAiu": 119897000000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 141916
+          },
+          "cache_read": {
+            "tokenCount": 1533696
+          },
+          "output": {
+            "tokenCount": 24715
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 401401,
+        "totalNanoAiu": 119897000000,
+        "modelMetrics": {
+          "grok-4.7": {
+            "requests": {
+              "count": 28,
+              "cost": 1
+            },
+            "usage": {
+              "inputTokens": 1675612,
+              "outputTokens": 24715,
+              "cacheReadTokens": 1533696,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 22048
+            },
+            "totalNanoAiu": 119897000000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 141916
+              },
+              "cache_read": {
+                "tokenCount": 1533696
+              },
+              "output": {
+                "tokenCount": 24715
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "grok-4.7",
+        "metrics": {
+          "requests": {
+            "count": 28,
+            "cost": 1
+          },
+          "usage": {
+            "inputTokens": 1675612,
+            "outputTokens": 24715,
+            "cacheReadTokens": 1533696,
+            "cacheWriteTokens": 0,
+            "reasoningTokens": 22048
+          },
+          "totalNanoAiu": 119897000000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 141916
+            },
+            "cache_read": {
+              "tokenCount": 1533696
+            },
+            "output": {
+              "tokenCount": 24715
+            }
+          }
+        },
+        "modelDisplayName": "Grok 4.7"
+      }
+    ],
+    "currentModel": "grok-4.7",
+    "lastCallInputTokens": 87659,
+    "lastCallOutputTokens": 1083
+  }
+}
