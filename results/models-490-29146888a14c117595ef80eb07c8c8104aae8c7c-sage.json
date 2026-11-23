@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "29146888a14c117595ef80eb07c8c8104aae8c7c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant_models/queue_item.py",
+      "line": 51,
+      "explanation": "`userid` is server-side bookkeeping. Its purpose is to decide whose progress and play history the server saves, but as a plain field it goes out to every API client in each queue-items payload. That also sends other users' ids to all connected clients. The matching `queue.userid` lives only in the server, not in the `PlayerQueue` model. Keep this value on the server, or add it as an omit-serialized field and have `to_cache`/`from_cache` persist it explicitly.",
+      "principle": "MUST keep server-internal state out of the serialized API contract: either it lives in the server repo, or it goes on the model as a server-side-only field via mashumaro `field_options(serialize=\"omit\", deserialize=pass_through)`.",
+      "citation_url": "https://github.com/music-assistant/models/pull/356#discussion_r3745612848"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/test_queue_item.py",
+      "line": 45,
+      "explanation": "The PR rewrites the existing origin tests: it merges, parametrizes and renames them instead of just adding `userid` cases next to them. That churn is not needed to test the new field.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated fixes or refactors into their own dedicated PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 34322540000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 433172
+      },
+      "cache_write": {
+        "tokenCount": 37735
+      },
+      "output": {
+        "tokenCount": 3391
+      }
+    },
+    "totalApiDurationMs": 40587,
+    "sessionStartTime": "2026-11-23T14:45:23.402Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 11,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 470931,
+          "outputTokens": 3391,
+          "cacheReadTokens": 433172,
+          "cacheWriteTokens": 37735,
+          "reasoningTokens": 1325
+        },
+        "cacheExpiresAt": "2026-11-23T14:50:56.578Z",
+        "totalNanoAiu": 34322540000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 433172
+          },
+          "cache_write": {
+            "tokenCount": 37735
+          },
+          "output": {
+            "tokenCount": 3391
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 40587,
+        "totalNanoAiu": 34322540000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 11,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 470931,
+              "outputTokens": 3391,
+              "cacheReadTokens": 433172,
+              "cacheWriteTokens": 37735,
+              "reasoningTokens": 1325
+            },
+            "totalNanoAiu": 34322540000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 433172
+              },
+              "cache_write": {
+                "tokenCount": 37735
+              },
+              "output": {
+                "tokenCount": 3391
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 11,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 470931,
+            "outputTokens": 3391,
+            "cacheReadTokens": 433172,
+            "cacheWriteTokens": 37735,
+            "reasoningTokens": 1325
+          },
+          "totalNanoAiu": 34322540000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 433172
+            },
+            "cache_write": {
+              "tokenCount": 37735
+            },
+            "output": {
+              "tokenCount": 3391
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 57240,
+    "lastCallOutputTokens": 1022
+  }
+}
