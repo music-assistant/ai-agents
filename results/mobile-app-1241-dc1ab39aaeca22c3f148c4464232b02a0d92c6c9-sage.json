@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "dc1ab39aaeca22c3f148c4464232b02a0d92c6c9",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ShareLinkMenu.kt",
+      "line": 112,
+      "explanation": "The share picker hard-codes a display name for the `ytmusic` domain. Every other service gets the provider name from the server, or its raw domain when that provider isn't loaded. This special case overrides the server's name and labels unconfigured services inconsistently, for example `apple_music` next to `YouTube Music`.",
+      "principle": "Keep provider-specific knowledge out of shared code and use what core supplies for each provider, instead of special-casing individual services.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7172#issuecomment-6767867098"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/share/ShareLinkDestinations.kt",
+      "line": 27,
+      "explanation": "`runCatching { ... }.getOrDefault(emptyMap())` catches every Throwable while decoding the payload and returns an empty map. A real bug would look the same as a malformed link. The expected failures are IllegalArgumentException and SerializationException from `require`, base64 decoding and JSON parsing, plus CharacterCodingException from UTF-8 decoding, so catch only those. The same applies to `isPublicShareUrl` on line 38.",
+      "principle": "Catch specific, expected exception types, not broad ones that hide real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/CollapsibleQueue.kt",
+      "line": 459,
+      "explanation": "`(isPlayed || !isCurrent)` is redundant because a played row can never be the current row. The original `!isCurrent && isPlayable` check already covers it.",
+      "principle": "Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/CollapsibleQueue.kt",
+      "line": 290,
+      "explanation": "Keying `menuItemId` on `queueData.info.id` changes when the long-press menu resets. Sharing doesn't need this, and the PR description says there are no unrelated changes.",
+      "principle": "Keep pull requests small and single-purpose. Move unrelated fixes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 59612780000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 32
+      },
+      "cache_read": {
+        "tokenCount": 732499
+      },
+      "cache_write": {
+        "tokenCount": 60688
+      },
+      "output": {
+        "tokenCount": 7303
+      }
+    },
+    "totalApiDurationMs": 73462,
+    "sessionStartTime": "2026-11-23T14:45:21.170Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 793219,
+          "outputTokens": 7303,
+          "cacheReadTokens": 732499,
+          "cacheWriteTokens": 60688,
+          "reasoningTokens": 4046
+        },
+        "cacheExpiresAt": "2026-11-23T14:51:29.282Z",
+        "totalNanoAiu": 59612780000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 32
+          },
+          "cache_read": {
+            "tokenCount": 732499
+          },
+          "cache_write": {
+            "tokenCount": 60688
+          },
+          "output": {
+            "tokenCount": 7303
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 73462,
+        "totalNanoAiu": 59612780000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 793219,
+              "outputTokens": 7303,
+              "cacheReadTokens": 732499,
+              "cacheWriteTokens": 60688,
+              "reasoningTokens": 4046
+            },
+            "totalNanoAiu": 59612780000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 32
+              },
+              "cache_read": {
+                "tokenCount": 732499
+              },
+              "cache_write": {
+                "tokenCount": 60688
+              },
+              "output": {
+                "tokenCount": 7303
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 793219,
+            "outputTokens": 7303,
+            "cacheReadTokens": 732499,
+            "cacheWriteTokens": 60688,
+            "reasoningTokens": 4046
+          },
+          "totalNanoAiu": 59612780000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 32
+            },
+            "cache_read": {
+              "tokenCount": 732499
+            },
+            "cache_write": {
+              "tokenCount": 60688
+            },
+            "output": {
+              "tokenCount": 7303
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 80193,
+    "lastCallOutputTokens": 973
+  }
+}
