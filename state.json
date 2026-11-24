@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-24T14:44:29Z",
+ "last_run_at": "2026-11-24T16:43:35Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -20,7 +20,7 @@
    "review_incomplete": false,
    "support_issues": [],
    "reviewed_head_sha": "a43aa32fa65a2d9c1e68afaf58c04afc4063e3f7",
-   "last_activity_seen": "2026-11-23T17:17:03Z",
+   "last_activity_seen": "2026-11-24T14:49:29Z",
    "findings": {
     "claude": {
      "critical": 0,
@@ -3583,13 +3583,13 @@
    "title": "Apply provider filters before deduplicating search targets",
    "author": "digitalvir",
    "draft": false,
-   "head_sha": "2f4fc9be682cf746101e28141ed0a936eb2b7c2a",
-   "reviewed_head_sha": "2f4fc9be682cf746101e28141ed0a936eb2b7c2a",
-   "last_activity_seen": "2026-11-23T14:48:56Z",
+   "head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
+   "reviewed_head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
+   "last_activity_seen": "2026-11-24T16:01:40Z",
    "last_run_reviewed": "2026-11-23T15:45:00Z",
    "size": "S",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "needs maintainer attention",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -3607,17 +3607,22 @@
     "head_sha": "2f4fc9be682cf746101e28141ed0a936eb2b7c2a"
    },
    "findings": {
-    "claude": [
-     {
-      "severity": "minor",
-      "file": "music_assistant/controllers/music/controller.py",
-      "line": 746,
-      "start_line": 707,
-      "explanation": "The per-domain collapse loop (lines 723-732) is a copy of get_unique_providers (line 2585), and the 'requested instance or domain' predicate is written out twice, for music providers and plugins. The prov.available check on plugins is also redundant: get_providers_supporting_feature already skips unavailable providers (mass.py:872).",
-      "fix": "Pull the predicate into a small local function (e.g. `def _requested(prov) -> bool`), drop the redundant `prov.available` on the plugin list, and either give get_unique_providers an optional `explicit`/filter argument or note why it can't be reused here, so the collapse rule lives in one place.",
-      "suggestion": null
-     }
-    ]
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "note": "incremental on 8d4f6bc: earlier minor fixed (controller now matches Marvin's snippet)"
+    },
+    "gpt": {
+     "status": "ok",
+     "head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
+     "findings": 0
+    },
+    "sage": {
+     "status": "ok",
+     "head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
+     "findings": 0
+    }
    },
    "human_reviews": {
     "reviewers": [
@@ -3632,14 +3637,17 @@
      {
       "by": "MarvinSchenkel",
       "url": "https://github.com/music-assistant/server/pull/7848#pullrequestreview-6023713690",
-      "point": "Replace the controller change with Marvin's snippet (keep get_unique_providers, add accounts requested by instance id); drop two tests (test_search_unavailable_connection_cannot_shadow_available_sibling and the ['service','service--second'] case); trim new tests to the cases that fail on dev without the fix; retitle the PR to say what the user sees.",
-      "waits_on": "author"
+      "point": "all four asks done in 8d4f6bc (snippet, tests dropped and trimmed, retitled); author replied at 15:50Z",
+      "waits_on": "maintainer"
+     },
+     {
+      "by": "OzGav",
+      "url": "https://github.com/music-assistant/server/pull/7848#issuecomment-6952483666",
+      "point": "description rewritten by author; not yet accepted",
+      "waits_on": "maintainer"
      }
     ],
-    "addressed_count": 2,
-    "already_raised": [
-     "Marvin's point matches the earlier minor finding that the PR copies get_unique_providers"
-    ]
+    "addressed_count": 2
    },
    "hardware_test": {
     "value": "not needed",
@@ -3650,14 +3658,16 @@
    "blast_radius": "Only MusicController.search target selection changes (controller.py:704-747); get_unique_providers itself is untouched, so its other callers (radio.py:308, audiobooks.py:431, tracks.py:584/2069, albums.py:1127, podcasts.py:467, artists.py:1114, mass.py:1892) keep their behaviour. Callers of search with providers=None (controller.py:1972/2317/4442, msx_bridge, mcp_server, music_quiz, bose_soundtouch) get the same targets: requested_providers is None, so every instance is non-explicit and the stable sort keeps the old self.providers order, giving the same per-domain pick as get_unique_providers; the only difference is that an unavailable instance is skipped up front, which the later get_visible_provider (non-strict, provider_access.py:206) already substituted with an available sibling anyway. tracks.py:584 passes library + get_unique_providers() instance ids: these are all explicit, so the result matches the old filter. If the unique pick for a domain is unavailable, that domain is dropped, the same as before (old code substituted a sibling whose instance id then failed the requested filter). Hidden sources: self.providers already applies _apply_user_provider_filter (controller.py:570-583), and the per-target get_visible_provider check stays in place. Plugins are not narrowed by visibility (provider_access.py:222), the same as before.",
    "unproven": [],
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/7848#pullrequestreview-5941768114",
-    "head": "2f4fc9be682cf746101e28141ed0a936eb2b7c2a",
-    "event": "COMMENT"
+    "head": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/7848#pullrequestreview-6043624756",
+    "by": "triage"
    },
    "summary": "Fixes how music/search picks its provider targets when providers= is given: it now filters the visible, available music providers by the requested instance ids/domains first and only then collapses streaming accounts to one per domain, so an explicitly requested second account (e.g. spotify--second) is no longer dropped because its sibling was picked first. Explicit instances are always kept, a domain-only request still searches one account, and non-streaming libraries stay separate. Plugin search providers get the same requested/available filter. Behaviour for providers=None is unchanged (stable sort keeps the old per-domain pick). The logic is correct and well tested, but it re-implements the per-domain collapse of get_unique_providers inline and repeats the requested-filter predicate twice. The PR description is AI-generated and a team member (OzGav) has asked for it to be rewritten; that is still open.",
    "author_association": "FIRST_TIME_CONTRIBUTOR",
    "last_activity": "2026-11-19T21:13:15Z",
-   "last_run_updated": "2026-11-19T21:44:02Z"
+   "last_run_updated": "2026-11-19T21:44:02Z",
+   "attention_since": "2026-11-24T15:50:52Z"
   },
   "server#7854": {
    "repo": "server",
@@ -4016,13 +4026,13 @@
    "title": "Keep a track's length when its source stops short",
    "author": "acuntex",
    "author_association": "CONTRIBUTOR",
-   "head_sha": "01c26dc72dddae9ce335410e1aacdc77884e8d26",
-   "reviewed_head_sha": "01c26dc72dddae9ce335410e1aacdc77884e8d26",
+   "head_sha": "46112139fe4ee1e9421ddeb0b28176f14f4567ca",
+   "reviewed_head_sha": "4611213",
    "last_activity": "2026-11-18T20:31:58Z",
-   "last_activity_seen": "2026-11-24T09:43:40Z",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
    "first_seen": "2026-11-18T16:44:53Z",
-   "size": "L",
-   "verdict": "ready to merge",
+   "size": "XL",
+   "verdict": "almost ready",
    "status": "needs maintainer attention",
    "behind_by": 0,
    "draft": false,
@@ -4045,22 +4055,17 @@
      "critical": 0,
      "problem": 0,
      "minor": 4,
-     "self_check": {
-      "confirmed": 0,
-      "downgraded": 0,
-      "rejected": 1
-     }
+     "note": "incremental on 46112139: pure rebase onto dev, one adapted line; no new findings"
     },
     "gpt": {
-     "status": "ok",
-     "head_sha": "c00071277a9ce78c98977e032704f2b13450eae2",
-     "findings": 1
+     "status": "pending",
+     "head_sha": "46112139fe4ee1e9421ddeb0b28176f14f4567ca"
     },
     "sage": {
      "status": "ok",
-     "head_sha": "c00071277a9ce78c98977e032704f2b13450eae2",
-     "findings": 3,
-     "downgraded": 1
+     "head_sha": "46112139fe4ee1e9421ddeb0b28176f14f4567ca",
+     "findings": 2,
+     "note": "same points as earlier heads (stale comment; complexity), decided earlier"
     }
    },
    "blast_radius": {
@@ -4999,13 +5004,13 @@
    "title": "Fix AI Task image downloads in the Home Assistant app",
    "author": "dmoo500",
    "draft": false,
-   "head_sha": "cbb4a6284b495be5aaf00cca03f7ff68c2ccb475",
-   "reviewed_head_sha": "cbb4a6284b495be5aaf00cca03f7ff68c2ccb475",
+   "head_sha": "752e57586965738ffab3934aa853448333d6a328",
+   "reviewed_head_sha": "752e57586965738ffab3934aa853448333d6a328",
    "size": "M",
    "verdict": "almost ready",
-   "status": "waiting for author",
+   "status": "needs maintainer attention",
    "last_run_reviewed": "2026-11-23T13:44:42Z",
-   "last_activity_seen": "2026-11-24T10:52:36Z",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
    "review_incomplete": false,
    "skipped_files": [],
    "merge_conflict": false,
@@ -5021,7 +5026,18 @@
    },
    "findings": {
     "claude": {
-     "note": "see dashboard entry"
+     "critical": 0,
+     "problem": 0,
+     "minor": 3,
+     "note": "incremental on 752e575: Supervisor /core/info used, non-/api paths routed directly; direct flag and redirect guard remain (minor)"
+    },
+    "gpt": {
+     "status": "ok"
+    },
+    "sage": {
+     "status": "ok",
+     "findings": 3,
+     "note": "all minor"
     }
    },
    "review_tokens": {
@@ -5040,18 +5056,19 @@
      {
       "login": "MarvinSchenkel",
       "state": "CHANGES_REQUESTED",
-      "head": "cbb4a62"
+      "commit": "cbb4a62"
      }
     ],
     "open_points": [
      {
       "by": "MarvinSchenkel",
       "url": "https://github.com/music-assistant/server/pull/8023#pullrequestreview-6037897202",
-      "waiting_on": "author (use Supervisor /core/info for the Core address, route all non-/api paths directly, simplify _fetch_image, test on HAOS)"
+      "waiting_on": "maintainer (asked @Bot-MArley review again at 16:01Z); HAOS test not reported by author"
      }
     ],
     "addressed_count": 0
-   }
+   },
+   "attention_since": "2026-11-24T16:01:03Z"
   },
   "server#8046": {
    "repo": "server",
@@ -6267,7 +6284,7 @@
    "base": "dev",
    "verdict": "almost ready",
    "status": "needs maintainer attention",
-   "last_activity_seen": "2026-11-24T12:14:25Z",
+   "last_activity_seen": "2026-11-24T15:18:12Z",
    "last_run_reviewed": "2026-11-24T12:44:35Z",
    "review_incomplete": false,
    "skipped_files": [],
@@ -6351,12 +6368,16 @@
    "reviewed_head_sha": "82252617a8389a21e6df28e90f607b23ce6952f1",
    "size": "XL",
    "draft": false,
-   "verdict": "almost ready",
-   "status": "waiting for author",
-   "last_activity_seen": "2026-11-24T13:56:15Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
    "backport": false,
    "approval_blocked": "airplay is excluded and the PR is XL; needs a maintainer's approval or `@Bot-MArley approve` from a server admin",
-   "hardware_test": "asked",
+   "hardware_test": {
+    "status": "confirmed",
+    "link": "https://github.com/music-assistant/server/pull/8093#issuecomment-7137023729",
+    "note": "author (Team) tested on Sonos and WiiM; real network drop and 3+ member groups not covered"
+   },
    "hardware_asked_at": "2026-11-24T13:56:15Z",
    "backlog_links": [],
    "schema": {},
@@ -6423,144 +6444,31 @@
     "open_points": [],
     "addressed": 3,
     "notes": "Copilot threads: #1 and #2 existing behaviour, waived by marcelveldt (follow-up); #3 fixed"
-   }
+   },
+   "attention_since": "2026-11-24T16:02:29Z"
   },
   "server#8080": {
-   "last_run_reviewed": "2026-11-24T14:44:29Z",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "schema": {},
-   "head_sha": "f8697ab6564d2c2307806f697f7f969f7eb0fa7e",
-   "reviewed_head_sha": "f8697ab6564d2c2307806f697f7f969f7eb0fa7e",
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-24T14:06:49Z",
-   "last_activity_seen": "2026-11-24T14:06:49Z",
-   "auto_approved_at": "2026-11-24T14:06:49Z",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "f8697ab6564d2c2307806f697f7f969f7eb0fa7e"
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "f8697ab6564d2c2307806f697f7f969f7eb0fa7e"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2
-    },
-    "gpt": {
-     "status": "ok",
-     "confirmed": 0,
-     "downgraded": 1
-    },
-    "sage": {
-     "status": "ok"
-    }
-   },
-   "posted_review": {
-    "head": "f8697ab6564d2c2307806f697f7f969f7eb0fa7e",
-    "url": "https://github.com/music-assistant/server/pull/8080#pullrequestreview-6040671548",
-    "by": "responder"
-   },
    "repo": "server",
    "number": 8080,
    "title": "Fix Repeat One starting mid-track after a seek",
-   "author": "maximmaxim345",
-   "author_association": "MEMBER",
-   "draft": false,
-   "base": "dev",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0
-   }
-  },
-  "server#8081": {
-   "last_run_reviewed": "2026-11-24T14:44:29Z",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "schema": {},
-   "head_sha": "eaf192063018ab5ac40fdf20a3fbdc0d7551eb1d",
-   "reviewed_head_sha": "eaf192063018ab5ac40fdf20a3fbdc0d7551eb1d",
-   "size": "L",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-24T14:44:29Z",
-   "last_activity_seen": "2026-11-24T13:57:22Z",
-   "approval_blocked": "core code outside a single provider",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "eaf192063018ab5ac40fdf20a3fbdc0d7551eb1d"
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "eaf192063018ab5ac40fdf20a3fbdc0d7551eb1d"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 3
-    },
-    "gpt": {
-     "status": "ok",
-     "confirmed": 0,
-     "rejected": 1
-    },
-    "sage": {
-     "status": "ok"
-    }
-   },
-   "full_review": {
-    "head": "eaf192063018ab5ac40fdf20a3fbdc0d7551eb1d",
-    "reason": "head changed after rebase onto the stack base; whole diff re-read",
-    "since_full_lines": 0
-   },
-   "posted_review": {
-    "head": "eaf192063018ab5ac40fdf20a3fbdc0d7551eb1d",
-    "url": "https://github.com/music-assistant/server/pull/8081#pullrequestreview-6041643901",
-    "by": "triage"
-   },
-   "repo": "server",
-   "number": 8081,
-   "title": "Crossfade and hand over the next track on direct PCM queue streams",
-   "author": "maximmaxim345",
-   "author_association": "MEMBER",
-   "draft": false,
-   "base": "fix/repeat-after-seek",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0
-   }
+   "size": "S",
+   "auto_approved_at": "2026-11-24T14:06:49Z",
+   "closed": true
   },
   "server#8082": {
    "last_run_reviewed": "2026-11-24T14:44:29Z",
    "hardware_test": {
     "status": "confirmed",
-    "link": "https://github.com/music-assistant/server/pull/8082#issuecomment-author-2026-11-24T10:24"
+    "link": "https://github.com/music-assistant/server/pull/8082#issuecomment-7128744261"
    },
    "schema": {},
-   "head_sha": "d81bdf65b13dc52ab6614b9a8138f0b7a4af982b",
-   "reviewed_head_sha": "d81bdf65b13dc52ab6614b9a8138f0b7a4af982b",
+   "head_sha": "2abf6b420d5fcaff83420bb38eb68b47caccbb88",
+   "reviewed_head_sha": "2abf6b420d5fcaff83420bb38eb68b47caccbb88",
    "size": "XL",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "attention_since": "2026-11-24T14:44:29Z",
-   "last_activity_seen": "2026-11-24T13:57:25Z",
-   "approval_blocked": "XL and core code outside a single provider (sendspin)",
+   "attention_since": "2026-11-24T16:38:32Z",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
    "gpt": {
     "status": "ok",
     "head_sha": "d81bdf65b13dc52ab6614b9a8138f0b7a4af982b"
@@ -6573,15 +6481,20 @@
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 8
+     "minor": 9,
+     "self_check": {
+      "confirmed": 0,
+      "downgraded": 2,
+      "rejected": 1
+     }
     },
     "gpt": {
      "status": "ok",
-     "confirmed": 0,
-     "rejected": 1
+     "note": "2 criticals: one rejected (bridge is resampled by aiosendspin), one downgraded to nit (joiner format)"
     },
     "sage": {
-     "status": "ok"
+     "status": "ok",
+     "note": "1 problem downgraded to nit: unwithdrawn next item existed on dev too (flow mode)"
     }
    },
    "full_review": {
@@ -6615,21 +6528,28 @@
     "reviewers": [],
     "open_points": [],
     "addressed_count": 0
+   },
+   "approved_on_request_at": "2026-11-24T16:38:32Z",
+   "approved_on_request_by": "maximmaxim345",
+   "approval_url": "https://github.com/music-assistant/server/pull/8082#pullrequestreview-6043412427",
+   "spec_result": {
+    "linked_backlog": "PR body links Sendspin/backlog#82 (unreadable here); music-assistant/backlog#82 is a different issue",
+    "note": "link needs a maintainer's check; the no-next-item gap is the known cross-player one"
    }
   },
   "server#8083": {
    "last_run_reviewed": "2026-11-24T14:44:29Z",
    "hardware_test": {
-    "status": "asked",
-    "time": "2026-11-24T15:01:05Z"
+    "status": "confirmed",
+    "link": "https://github.com/music-assistant/server/pull/8083#issuecomment-7135719076"
    },
    "schema": {},
-   "head_sha": "bc7671daa6dc8dacc04638949b8d615ee9be164d",
-   "reviewed_head_sha": "bc7671daa6dc8dacc04638949b8d615ee9be164d",
+   "head_sha": "2ca002c3b1d5964930f54f4ead6f0a799bd6354f",
+   "reviewed_head_sha": "2ca002c3b1d5964930f54f4ead6f0a799bd6354f",
    "size": "L",
    "verdict": "not ready yet",
-   "status": "waiting for author",
-   "last_activity_seen": "2026-11-24T13:57:28Z",
+   "status": "needs maintainer attention",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
    "gpt": {
     "status": "ok",
     "head_sha": "bc7671daa6dc8dacc04638949b8d615ee9be164d"
@@ -6643,18 +6563,15 @@
      "critical": 1,
      "problem": 0,
      "minor": 5,
-     "self_check": {
-      "confirmed": 1,
-      "downgraded": 0,
-      "rejected": 2
-     }
+     "note": "pure rebase, code identical; reviewer suggests the critical (clear_from sent to every client, only with legacy clients off) may be minor; maintainer decides"
     },
     "gpt": {
      "status": "ok",
-     "confirmed": 0
+     "note": "critical about backlog#82 scope; link ambiguous, unconfirmed"
     },
     "sage": {
-     "status": "ok"
+     "status": "ok",
+     "note": "problem about backlog#82 scope; link ambiguous, unconfirmed"
     }
    },
    "full_review": {
@@ -6689,121 +6606,171 @@
     "reviewers": [],
     "open_points": [],
     "addressed_count": 0
-   }
+   },
+   "attention_since": "2026-11-24T15:15:00Z"
   },
   "server#8101": {
-   "last_run_reviewed": "2026-11-24T14:44:29Z",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "schema": {},
-   "head_sha": "f5dbed2977351d03d4cea1e6dccdfb1139b16e9b",
-   "reviewed_head_sha": "f5dbed2977351d03d4cea1e6dccdfb1139b16e9b",
-   "size": "S",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-24T14:06:25Z",
-   "last_activity_seen": "2026-11-24T14:06:25Z",
-   "auto_approved_at": "2026-11-24T14:06:25Z",
-   "backport": true,
-   "gpt": {
-    "status": "ok",
-    "head_sha": "f5dbed2977351d03d4cea1e6dccdfb1139b16e9b"
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "f5dbed2977351d03d4cea1e6dccdfb1139b16e9b"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    },
-    "gpt": {
-     "status": "ok",
-     "confirmed": 0
-    },
-    "sage": {
-     "status": "ok"
-    }
-   },
-   "posted_review": {
-    "head": "f5dbed2977351d03d4cea1e6dccdfb1139b16e9b",
-    "url": "https://github.com/music-assistant/server/pull/8101#pullrequestreview-6040664825",
-    "by": "responder"
-   },
    "repo": "server",
    "number": 8101,
    "title": "Fix playback stopping when the next track changes right after a track starts",
-   "author": "maximmaxim345",
-   "author_association": "MEMBER",
-   "draft": false,
-   "base": "dev",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0
-   }
-  },
-  "server#8108": {
-   "last_run_reviewed": "2026-11-24T14:44:29Z",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "schema": {},
-   "head_sha": "a55fd548debfb2e94bdef92f630685a139ec6b98",
-   "reviewed_head_sha": "a55fd548debfb2e94bdef92f630685a139ec6b98",
    "size": "S",
+   "auto_approved_at": "2026-11-24T14:06:25Z",
+   "closed": true
+  },
+  "server#8112": {
+   "repo": "server",
+   "number": 8112,
+   "title": "Keep a group silent when you stop it while it changes leader",
+   "author": "marcelveldt",
+   "head_sha": "a6399cff0ab90a70206ba60c69f3b3cbbabffc43",
+   "reviewed_head_sha": "a6399cff0ab90a70206ba60c69f3b3cbbabffc43",
+   "size": "M",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
-   "attention_since": "2026-11-24T14:20:52Z",
-   "last_activity_seen": "2026-11-24T14:20:52Z",
-   "approval_blocked": "spotify is an excluded provider",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "a55fd548debfb2e94bdef92f630685a139ec6b98"
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "a55fd548debfb2e94bdef92f630685a139ec6b98"
+   "attention_since": "2026-11-24T16:21:00Z",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
+   "backport": false,
+   "schema": {},
+   "full_review": {
+    "head": "a6399cff0ab90a70206ba60c69f3b3cbbabffc43",
+    "reason": "no earlier full review",
+    "since_full_lines": 0
    },
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 0
+     "minor": 1
     },
     "gpt": {
      "status": "ok",
-     "confirmed": 0
+     "findings": 0
     },
     "sage": {
-     "status": "ok"
+     "status": "ok",
+     "findings": 0
     }
    },
-   "posted_review": {
-    "head": "a55fd548debfb2e94bdef92f630685a139ec6b98",
-    "url": "https://github.com/music-assistant/server/pull/8108#pullrequestreview-6040875937",
-    "by": "responder"
+   "hardware_test": {
+    "status": "not needed",
+    "note": "core stop path covered by scenario tests; author says nothing about real hardware; flagged for a maintainer"
    },
-   "repo": "server",
-   "number": 8108,
-   "title": "Fix the end of some Spotify songs being cut off",
-   "author": "marcelveldt",
-   "author_association": "MEMBER",
-   "draft": false,
-   "base": "dev",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
+   "approval_blocked": "changes core controller code (playback.py), so another maintainer approves; author is a Team member",
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
     "addressed_count": 0
+   },
+   "posted_review": {
+    "head": "a6399cff0ab90a70206ba60c69f3b3cbbabffc43",
+    "url": "https://github.com/music-assistant/server/pull/8112#pullrequestreview-6043129668",
+    "by": "responder"
+   }
+  },
+  "server#8113": {
+   "repo": "server",
+   "number": 8113,
+   "title": "YouTube Music: option to search with your account",
+   "author": "MarvinSchenkel",
+   "head_sha": "580ba8e21a7a388cbdcf94e4ab02c7fa78a66644",
+   "reviewed_head_sha": "580ba8e21a7a388cbdcf94e4ab02c7fa78a66644",
+   "size": "S",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-24T16:28:00Z",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
+   "backport": false,
+   "schema": {},
+   "full_review": {
+    "head": "580ba8e21a7a388cbdcf94e4ab02c7fa78a66644",
+    "reason": "no earlier full review",
+    "since_full_lines": 0
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 2
+    },
+    "gpt": {
+     "status": "ok",
+     "findings": 0
+    },
+    "sage": {
+     "status": "ok",
+     "findings": 0
+    }
+   },
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "approved_on_request_at": "2026-11-24T16:28:00Z",
+   "approved_on_request_by": "MarvinSchenkel",
+   "approval_url": "https://github.com/music-assistant/server/pull/8113#pullrequestreview-6043252719",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "posted_review": {
+    "head": "580ba8e21a7a388cbdcf94e4ab02c7fa78a66644",
+    "url": "https://github.com/music-assistant/server/pull/8113#pullrequestreview-6043129636",
+    "by": "responder"
+   }
+  },
+  "server#8114": {
+   "repo": "server",
+   "number": 8114,
+   "title": "Sync uploaded YouTube Music music into the library",
+   "author": "MarvinSchenkel",
+   "head_sha": "53514301cfc7444fc06381b8368d94d31f729652",
+   "reviewed_head_sha": "53514301cfc7444fc06381b8368d94d31f729652",
+   "size": "M",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-11-24T16:43:00Z",
+   "last_activity_seen": "2026-11-24T16:43:35Z",
+   "backport": false,
+   "schema": {},
+   "full_review": {
+    "head": "53514301cfc7444fc06381b8368d94d31f729652",
+    "reason": "no earlier full review",
+    "since_full_lines": 0
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 3,
+     "self_check": {
+      "confirmed": 0,
+      "downgraded": 1,
+      "rejected": 0
+     }
+    },
+    "gpt": {
+     "status": "ok",
+     "findings": 0
+    },
+    "sage": {
+     "status": "ok",
+     "findings": 1,
+     "downgraded": 1
+    }
+   },
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "approval_blocked": "author is a Team member; another maintainer approves (ready to merge, request `@Bot-MArley approve` is only for server admins on their own PR)",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "posted_review": {
+    "head": "53514301cfc7444fc06381b8368d94d31f729652",
+    "url": "https://github.com/music-assistant/server/pull/8114#pullrequestreview-6043381524",
+    "by": "responder"
    }
   }
  }
