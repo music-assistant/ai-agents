@@ -7,32 +7,40 @@
       "severity": "problem",
       "file": "music_assistant/controllers/player_queues/stream_feeder.py",
       "line": 350,
-      "explanation": "The handover now calls `_load_item` itself, repeating the 'a repeat plays from the start' logic that already lives in `load_next_queue_item` (controller.py:1942-1946). It also drops that path's handling of `MediaNotFoundError` and `AudioError`. If the details have expired and the fetch fails, the error escapes the scheduled handover, nothing is enqueued, and the player runs out of audio. The fetch also runs while the PLAYBACK player lock is held. Reuse the existing next-item load path, which owns this logic and its error handling, or at least catch the same errors here.",
-      "principle": "Fix a problem at its root cause and in the code that owns it, and reuse existing logic instead of reimplementing it.",
+      "explanation": "`_load_item(next_item)` reuses the item's streamdetails and resets `seek_position` (and `fade_in`) to 0 on the same object that the seeked pass is still playing from. The handover runs about 1 s after Repeat One is turned on, so for the rest of that pass the elapsed time in `controller.py:1827` and `playback_tracker.py:150` (player elapsed + `streamdetails.seek_position`) drops the seek offset and the position jumps back near 0. The PR protects only the duration writeback in `audio.py`, not these other readers of the shared object.",
+      "principle": "Must fix before merge: bugs and broken functionality. A fix must not break other readers of the state it changes.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+      "line": 344,
+      "explanation": "`load_next_queue_item` already has a seam for this: a repeat loads the item from 0 (`controller.py:1942`). This PR adds a second special case inside the handover instead, and runs a possibly network-bound `_load_item` while holding the playback lock. If expired streamdetails fail to refetch, the error is not handled (only `ResourceBusyError` is caught), so the next track is never enqueued. Reloading the next item where the repeat mode changes (`set_repeat`), through the existing load path, would be cleaner.",
+      "principle": "A fix that patches a symptom, sits at the wrong layer, or adds a special case where the existing design already had a seam is a [PROBLEM]. Fix problems at their root cause and in the location that owns them.",
       "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 76799280000,
+    "totalNanoAiu": 69040360000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 40
+        "tokenCount": 36
       },
       "cache_read": {
-        "tokenCount": 955914
+        "tokenCount": 795348
       },
       "cache_write": {
-        "tokenCount": 83830
+        "tokenCount": 79086
       },
       "output": {
-        "tokenCount": 7875
+        "tokenCount": 6788
       }
     },
-    "totalApiDurationMs": 82643,
-    "sessionStartTime": "2026-11-24T13:59:11.234Z",
+    "totalApiDurationMs": 65916,
+    "sessionStartTime": "2026-11-24T14:46:05.413Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -42,65 +50,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 18,
+          "count": 16,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1039784,
-          "outputTokens": 7875,
-          "cacheReadTokens": 955914,
-          "cacheWriteTokens": 83830,
-          "reasoningTokens": 4775
+          "inputTokens": 874470,
+          "outputTokens": 6788,
+          "cacheReadTokens": 795348,
+          "cacheWriteTokens": 79086,
+          "reasoningTokens": 3395
         },
-        "cacheExpiresAt": "2026-11-24T14:05:26.055Z",
-        "totalNanoAiu": 76799280000,
+        "cacheExpiresAt": "2026-11-24T14:51:58.708Z",
+        "totalNanoAiu": 69040360000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 40
+            "tokenCount": 36
           },
           "cache_read": {
-            "tokenCount": 955914
+            "tokenCount": 795348
           },
           "cache_write": {
-            "tokenCount": 83830
+            "tokenCount": 79086
           },
           "output": {
-            "tokenCount": 7875
+            "tokenCount": 6788
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 82643,
-        "totalNanoAiu": 76799280000,
+        "totalApiDurationMs": 65916,
+        "totalNanoAiu": 69040360000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 18,
+              "count": 16,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1039784,
-              "outputTokens": 7875,
-              "cacheReadTokens": 955914,
-              "cacheWriteTokens": 83830,
-              "reasoningTokens": 4775
+              "inputTokens": 874470,
+              "outputTokens": 6788,
+              "cacheReadTokens": 795348,
+              "cacheWriteTokens": 79086,
+              "reasoningTokens": 3395
             },
-            "totalNanoAiu": 76799280000,
+            "totalNanoAiu": 69040360000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 40
+                "tokenCount": 36
               },
               "cache_read": {
-                "tokenCount": 955914
+                "tokenCount": 795348
               },
               "cache_write": {
-                "tokenCount": 83830
+                "tokenCount": 79086
               },
               "output": {
-                "tokenCount": 7875
+                "tokenCount": 6788
               }
             }
           }
@@ -117,30 +125,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 18,
+            "count": 16,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1039784,
-            "outputTokens": 7875,
-            "cacheReadTokens": 955914,
-            "cacheWriteTokens": 83830,
-            "reasoningTokens": 4775
+            "inputTokens": 874470,
+            "outputTokens": 6788,
+            "cacheReadTokens": 795348,
+            "cacheWriteTokens": 79086,
+            "reasoningTokens": 3395
           },
-          "totalNanoAiu": 76799280000,
+          "totalNanoAiu": 69040360000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 40
+              "tokenCount": 36
             },
             "cache_read": {
-              "tokenCount": 955914
+              "tokenCount": 795348
             },
             "cache_write": {
-              "tokenCount": 83830
+              "tokenCount": 79086
             },
             "output": {
-              "tokenCount": 7875
+              "tokenCount": 6788
             }
           }
         },
@@ -148,7 +156,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 103337,
-    "lastCallOutputTokens": 1033
+    "lastCallInputTokens": 98593,
+    "lastCallOutputTokens": 1584
   }
 }
