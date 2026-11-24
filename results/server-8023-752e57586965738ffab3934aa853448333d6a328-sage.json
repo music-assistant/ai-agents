@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "752e57586965738ffab3934aa853448333d6a328",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 1136,
+      "explanation": "Running as an app, every non-/api/ path now takes the direct route, including `/local/` entity pictures from `resolve_image`. A redirect on those raises a `MusicAssistantError` that talks about the \"generated image request\", which gives the wrong cause, and it is not the `FileNotFoundError` the image cache handles for a failed source. Use a neutral message and raise `FileNotFoundError` (the type `_fetch_image` already uses for a bad image) for the entity-picture case.",
+      "principle": "Raise from MA's own typed exception hierarchy with accurate errors, and keep behaviour consistent with the surrounding code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 1127,
+      "explanation": "The same `running_as_hass_addon and not path.startswith(\"/api/\")` decision is made in `_fetch_image` and again in `_get_ha_http_for`, so the two can drift apart. Have `_get_ha_http_for` return the direct flag (or decide it in one place) so the redirect policy always matches the chosen connection.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 694,
+      "explanation": "The `resolve_image` docstring still lists only `FileNotFoundError`. Through `_fetch_image` it can now also raise `ProviderUnavailableError` (when the Supervisor lookup fails) and `MusicAssistantError` (on a redirect), so the docstring is now wrong for callers.",
+      "principle": "Review docs the change makes wrong; docstrings must give the caller accurate information.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 47173820000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 457811
+      },
+      "cache_write": {
+        "tokenCount": 58208
+      },
+      "output": {
+        "tokenCount": 4452
+      }
+    },
+    "totalApiDurationMs": 42444,
+    "sessionStartTime": "2026-11-24T16:16:32.249Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 10,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 516043,
+          "outputTokens": 4452,
+          "cacheReadTokens": 457811,
+          "cacheWriteTokens": 58208,
+          "reasoningTokens": 1824
+        },
+        "cacheExpiresAt": "2026-11-24T16:22:06.609Z",
+        "totalNanoAiu": 47173820000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 457811
+          },
+          "cache_write": {
+            "tokenCount": 58208
+          },
+          "output": {
+            "tokenCount": 4452
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 42444,
+        "totalNanoAiu": 47173820000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 10,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 516043,
+              "outputTokens": 4452,
+              "cacheReadTokens": 457811,
+              "cacheWriteTokens": 58208,
+              "reasoningTokens": 1824
+            },
+            "totalNanoAiu": 47173820000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 457811
+              },
+              "cache_write": {
+                "tokenCount": 58208
+              },
+              "output": {
+                "tokenCount": 4452
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 10,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 516043,
+            "outputTokens": 4452,
+            "cacheReadTokens": 457811,
+            "cacheWriteTokens": 58208,
+            "reasoningTokens": 1824
+          },
+          "totalNanoAiu": 47173820000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 457811
+            },
+            "cache_write": {
+              "tokenCount": 58208
+            },
+            "output": {
+              "tokenCount": 4452
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 77713,
+    "lastCallOutputTokens": 1237
+  }
+}
