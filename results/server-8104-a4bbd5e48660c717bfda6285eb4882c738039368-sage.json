@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a4bbd5e48660c717bfda6285eb4882c738039368",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/samsung_wam/features/discovery/handler.py",
+      "line": 168,
+      "explanation": "The handler around `temp_speaker.connect()` now catches only `ConnectionError`. Every other pywam speaker call in this provider also catches `PywamError` and `TimeoutError`. A speaker that is off or unreachable can raise those, or a plain `OSError` such as host unreachable. That error now escapes `_setup_player` and aborts `_handle_presence`/`_probe_ips` for the remaining IPs, where before it was only logged as a warning.",
+      "principle": "Catch the specific exception types the call can really raise. When narrowing a catch-all, keep every expected type, here `(ConnectionError, PywamError, TimeoutError)` as the rest of the provider does, so expected failures are not turned into crashes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/roku_media_assistant/player.py",
+      "line": 94,
+      "explanation": "All eight Roku device-call handlers stay `except Exception` with reasons like \"device call, any failure is only logged\". These say what the handler does, not why it can't be narrowed. rokuecp wraps request failures and timeouts in its own `RokuError` hierarchy, so most of these could catch that instead.",
+      "principle": "Catch specific, expected exception types; a broad except hides real bugs. Narrow to the library's error type where one exists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2332#discussion_r2322577896"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 411,
+      "explanation": "The kept catch-all has `# noqa: BLE001 - see the comment below` instead of a reason. The linked issue asks for the reason on the same line as the noqa.",
+      "principle": "Narrow each blind except, or keep `except Exception` with `noqa: BLE001` and the reason on the same line.",
+      "citation_url": "https://github.com/music-assistant/backlog/issues/307"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 86739540000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 62
+      },
+      "cache_read": {
+        "tokenCount": 1587537
+      },
+      "cache_write": {
+        "tokenCount": 76384
+      },
+      "output": {
+        "tokenCount": 8386
+      }
+    },
+    "totalApiDurationMs": 90182,
+    "sessionStartTime": "2026-11-24T11:13:20.833Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 30,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1663983,
+          "outputTokens": 8386,
+          "cacheReadTokens": 1587537,
+          "cacheWriteTokens": 76384,
+          "reasoningTokens": 3822
+        },
+        "cacheExpiresAt": "2026-11-24T11:19:36.780Z",
+        "totalNanoAiu": 86739540000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 62
+          },
+          "cache_read": {
+            "tokenCount": 1587537
+          },
+          "cache_write": {
+            "tokenCount": 76384
+          },
+          "output": {
+            "tokenCount": 8386
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 90182,
+        "totalNanoAiu": 86739540000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 30,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1663983,
+              "outputTokens": 8386,
+              "cacheReadTokens": 1587537,
+              "cacheWriteTokens": 76384,
+              "reasoningTokens": 3822
+            },
+            "totalNanoAiu": 86739540000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 62
+              },
+              "cache_read": {
+                "tokenCount": 1587537
+              },
+              "cache_write": {
+                "tokenCount": 76384
+              },
+              "output": {
+                "tokenCount": 8386
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 30,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1663983,
+            "outputTokens": 8386,
+            "cacheReadTokens": 1587537,
+            "cacheWriteTokens": 76384,
+            "reasoningTokens": 3822
+          },
+          "totalNanoAiu": 86739540000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 62
+            },
+            "cache_read": {
+              "tokenCount": 1587537
+            },
+            "cache_write": {
+              "tokenCount": 76384
+            },
+            "output": {
+              "tokenCount": 8386
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 76386,
+    "lastCallOutputTokens": 2000
+  }
+}
