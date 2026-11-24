@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c0b7e15da1e2af62358ab79f146c143dba47a7c0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/helpers/queue_item_menu_items.ts",
+      "line": 31,
+      "explanation": "`lastBuffered` puts a rule about the player into the frontend: a player can only replace the buffered item with an item that follows it. When there is no following item, the server should report the buffered item through `last_locked_index`, which it already sends for this purpose. Without that, every API client has to repeat this guess, and it can disagree with the server in cases like repeat mode or autoplay appending items.",
+      "principle": "MUST implement behavior that all API clients need (volume logic, queue handling, item filtering) in the server, not the frontend. Frontend-only workarounds for backend concerns are rejected.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2140#discussion_r3582143735"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/helpers/queue_item_menu_items.test.ts",
+      "line": 93,
+      "explanation": "The new menu tests only cover `last_locked_index` changing which items are locked. No test covers the new `lastBuffered` case, where delete is disabled on a buffered item that is last in the queue even though the server left it unlocked, or the new Play Now rule (`index === lockedIndex`).",
+      "principle": "MUST ship Vitest unit tests with new composables/helpers, covering edge cases.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    },
+    {
+      "severity": "minor",
+      "file": "src/layouts/default/PlayerOSD/useQueueDragReorder.ts",
+      "line": 182,
+      "explanation": "`finishDrag` now checks the drag again against the lock when the item is dropped. If the lock has moved past the drop point, it moves the drop to the first free row; if it has moved past the dragged item, it cancels the move. No test in `useQueueDragReorder.test.ts` covers either case.",
+      "principle": "MUST ship Vitest unit tests with new composables/helpers, covering edge cases, and add regression coverage with every bug fix.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 48563220000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 18
+      },
+      "cache_read": {
+        "tokenCount": 298001
+      },
+      "cache_write": {
+        "tokenCount": 64360
+      },
+      "output": {
+        "tokenCount": 5208
+      }
+    },
+    "totalApiDurationMs": 50255,
+    "sessionStartTime": "2026-11-24T11:56:30.094Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 8,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 362379,
+          "outputTokens": 5208,
+          "cacheReadTokens": 298001,
+          "cacheWriteTokens": 64360,
+          "reasoningTokens": 3132
+        },
+        "cacheExpiresAt": "2026-11-24T12:02:10.616Z",
+        "totalNanoAiu": 48563220000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 18
+          },
+          "cache_read": {
+            "tokenCount": 298001
+          },
+          "cache_write": {
+            "tokenCount": 64360
+          },
+          "output": {
+            "tokenCount": 5208
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 50255,
+        "totalNanoAiu": 48563220000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 8,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 362379,
+              "outputTokens": 5208,
+              "cacheReadTokens": 298001,
+              "cacheWriteTokens": 64360,
+              "reasoningTokens": 3132
+            },
+            "totalNanoAiu": 48563220000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 18
+              },
+              "cache_read": {
+                "tokenCount": 298001
+              },
+              "cache_write": {
+                "tokenCount": 64360
+              },
+              "output": {
+                "tokenCount": 5208
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 8,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 362379,
+            "outputTokens": 5208,
+            "cacheReadTokens": 298001,
+            "cacheWriteTokens": 64360,
+            "reasoningTokens": 3132
+          },
+          "totalNanoAiu": 48563220000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 18
+            },
+            "cache_read": {
+              "tokenCount": 298001
+            },
+            "cache_write": {
+              "tokenCount": 64360
+            },
+            "output": {
+              "tokenCount": 5208
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 64362,
+    "lastCallOutputTokens": 1341
+  }
+}
