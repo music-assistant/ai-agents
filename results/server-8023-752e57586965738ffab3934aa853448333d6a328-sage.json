@@ -6,49 +6,49 @@
     {
       "severity": "minor",
       "file": "music_assistant/providers/hass/__init__.py",
-      "line": 1136,
-      "explanation": "Running as an app, every non-/api/ path now takes the direct route, including `/local/` entity pictures from `resolve_image`. A redirect on those raises a `MusicAssistantError` that talks about the \"generated image request\", which gives the wrong cause, and it is not the `FileNotFoundError` the image cache handles for a failed source. Use a neutral message and raise `FileNotFoundError` (the type `_fetch_image` already uses for a bad image) for the entity-picture case.",
-      "principle": "Raise from MA's own typed exception hierarchy with accurate errors, and keep behaviour consistent with the surrounding code.",
-      "citation_url": "https://github.com/music-assistant/server/pull/1982#discussion_r1974013590"
-    },
-    {
-      "severity": "minor",
-      "file": "music_assistant/providers/hass/__init__.py",
       "line": 1127,
-      "explanation": "The same `running_as_hass_addon and not path.startswith(\"/api/\")` decision is made in `_fetch_image` and again in `_get_ha_http_for`, so the two can drift apart. Have `_get_ha_http_for` return the direct flag (or decide it in one place) so the redirect policy always matches the chosen connection.",
-      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "explanation": "The add-on check (`running_as_hass_addon and not path.startswith(\"/api/\")`) appears twice: once as `direct` here and again inside `_get_ha_http_for`. The request is then built with two nearly identical `http_session.get` calls. Computing `direct` once and passing `allow_redirects=not direct` in one call would be simpler.",
+      "principle": "Prefer the simplest solution that works; keep code simple and human-maintainable.",
       "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/hass/__init__.py",
-      "line": 694,
-      "explanation": "The `resolve_image` docstring still lists only `FileNotFoundError`. Through `_fetch_image` it can now also raise `ProviderUnavailableError` (when the Supervisor lookup fails) and `MusicAssistantError` (on a redirect), so the docstring is now wrong for callers.",
-      "principle": "Review docs the change makes wrong; docstrings must give the caller accurate information.",
+      "line": 1136,
+      "explanation": "The direct route also serves `/local/` entity pictures through `resolve_image`, not only generated images. So this message is misleading for those requests, and `resolve_image`'s docstring now leaves out the `MusicAssistantError` and `ProviderUnavailableError` it can raise.",
+      "principle": "Docstrings must tell the caller what the method does, including what it raises.",
       "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The checklist ticks \"`pre-commit run --all-files` passes\", but the description says the run failed locally. The description should match what was actually done.",
+      "principle": "Keep the PR description short, specific and accurate to the change, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 47173820000,
+    "totalNanoAiu": 60317980000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 24
+        "tokenCount": 28
       },
       "cache_read": {
-        "tokenCount": 457811
+        "tokenCount": 610014
       },
       "cache_write": {
-        "tokenCount": 58208
+        "tokenCount": 78969
       },
       "output": {
-        "tokenCount": 4452
+        "tokenCount": 4311
       }
     },
-    "totalApiDurationMs": 42444,
-    "sessionStartTime": "2026-11-24T16:16:32.249Z",
+    "totalApiDurationMs": 43435,
+    "sessionStartTime": "2026-11-24T16:44:41.593Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -58,65 +58,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 10,
+          "count": 12,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 516043,
-          "outputTokens": 4452,
-          "cacheReadTokens": 457811,
-          "cacheWriteTokens": 58208,
-          "reasoningTokens": 1824
+          "inputTokens": 689011,
+          "outputTokens": 4311,
+          "cacheReadTokens": 610014,
+          "cacheWriteTokens": 78969,
+          "reasoningTokens": 1832
         },
-        "cacheExpiresAt": "2026-11-24T16:22:06.609Z",
-        "totalNanoAiu": 47173820000,
+        "cacheExpiresAt": "2026-11-24T16:50:13.404Z",
+        "totalNanoAiu": 60317980000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 24
+            "tokenCount": 28
           },
           "cache_read": {
-            "tokenCount": 457811
+            "tokenCount": 610014
           },
           "cache_write": {
-            "tokenCount": 58208
+            "tokenCount": 78969
           },
           "output": {
-            "tokenCount": 4452
+            "tokenCount": 4311
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 42444,
-        "totalNanoAiu": 47173820000,
+        "totalApiDurationMs": 43435,
+        "totalNanoAiu": 60317980000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 10,
+              "count": 12,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 516043,
-              "outputTokens": 4452,
-              "cacheReadTokens": 457811,
-              "cacheWriteTokens": 58208,
-              "reasoningTokens": 1824
+              "inputTokens": 689011,
+              "outputTokens": 4311,
+              "cacheReadTokens": 610014,
+              "cacheWriteTokens": 78969,
+              "reasoningTokens": 1832
             },
-            "totalNanoAiu": 47173820000,
+            "totalNanoAiu": 60317980000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 24
+                "tokenCount": 28
               },
               "cache_read": {
-                "tokenCount": 457811
+                "tokenCount": 610014
               },
               "cache_write": {
-                "tokenCount": 58208
+                "tokenCount": 78969
               },
               "output": {
-                "tokenCount": 4452
+                "tokenCount": 4311
               }
             }
           }
@@ -133,30 +133,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 10,
+            "count": 12,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 516043,
-            "outputTokens": 4452,
-            "cacheReadTokens": 457811,
-            "cacheWriteTokens": 58208,
-            "reasoningTokens": 1824
+            "inputTokens": 689011,
+            "outputTokens": 4311,
+            "cacheReadTokens": 610014,
+            "cacheWriteTokens": 78969,
+            "reasoningTokens": 1832
           },
-          "totalNanoAiu": 47173820000,
+          "totalNanoAiu": 60317980000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 24
+              "tokenCount": 28
             },
             "cache_read": {
-              "tokenCount": 457811
+              "tokenCount": 610014
             },
             "cache_write": {
-              "tokenCount": 58208
+              "tokenCount": 78969
             },
             "output": {
-              "tokenCount": 4452
+              "tokenCount": 4311
             }
           }
         },
@@ -164,7 +164,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 77713,
-    "lastCallOutputTokens": 1237
+    "lastCallInputTokens": 98474,
+    "lastCallOutputTokens": 1569
   }
 }
