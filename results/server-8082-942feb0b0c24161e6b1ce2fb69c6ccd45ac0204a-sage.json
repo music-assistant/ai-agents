@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "942feb0b0c24161e6b1ce2fb69c6ccd45ac0204a",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1896,
+      "explanation": "When the stream can no longer take the next item the queue hands over, for example after Repeat One is turned on near the end of a track, `enqueue_next_media` seeks the queue to the current position. This restarts playback with an audible pause. The PR description lists it as a known limit, so the PR ships a restart workaround instead of handling a late change to the next item inside the session.",
+      "principle": "MUST fix a problem at its root cause and in the code that owns it, not with a restart or reconnect workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 1035,
+      "explanation": "The wait for a late handover uses hand-written `asyncio.sleep` loops in `_play_out`, then a fixed 10-second `asyncio.sleep(_LATE_HANDOVER_TIMEOUT_S)` guess. It would be cleaner to wait on the queue's handover event or use the built-in scheduler.",
+      "principle": "Prefer the built-in scheduler/debouncer and wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 2192,
+      "explanation": "Many new private helpers have multi-line docstrings with `:param:` lists, and some of them explain internals. Examples are `_playing_item`, `_history_in_session_format`, `_takes_handovers`, `_following_item_id` and `_next_item_start_us` here, and `_album_artist`, `_fetch_album_artwork` and `_cancel_upcoming_metadata` in player.py. A one-line docstring would do for these private methods.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 145232960000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 58
+      },
+      "cache_read": {
+        "tokenCount": 2490163
+      },
+      "cache_write": {
+        "tokenCount": 149333
+      },
+      "output": {
+        "tokenCount": 10370
+      }
+    },
+    "totalApiDurationMs": 106091,
+    "sessionStartTime": "2026-11-24T10:33:32.921Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 27,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2639554,
+          "outputTokens": 10370,
+          "cacheReadTokens": 2490163,
+          "cacheWriteTokens": 149333,
+          "reasoningTokens": 5059
+        },
+        "cacheExpiresAt": "2026-11-24T10:40:14.990Z",
+        "totalNanoAiu": 145232960000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 58
+          },
+          "cache_read": {
+            "tokenCount": 2490163
+          },
+          "cache_write": {
+            "tokenCount": 149333
+          },
+          "output": {
+            "tokenCount": 10370
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 106091,
+        "totalNanoAiu": 145232960000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 27,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2639554,
+              "outputTokens": 10370,
+              "cacheReadTokens": 2490163,
+              "cacheWriteTokens": 149333,
+              "reasoningTokens": 5059
+            },
+            "totalNanoAiu": 145232960000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 58
+              },
+              "cache_read": {
+                "tokenCount": 2490163
+              },
+              "cache_write": {
+                "tokenCount": 149333
+              },
+              "output": {
+                "tokenCount": 10370
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 27,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2639554,
+            "outputTokens": 10370,
+            "cacheReadTokens": 2490163,
+            "cacheWriteTokens": 149333,
+            "reasoningTokens": 5059
+          },
+          "totalNanoAiu": 145232960000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 58
+            },
+            "cache_read": {
+              "tokenCount": 2490163
+            },
+            "cache_write": {
+              "tokenCount": 149333
+            },
+            "output": {
+              "tokenCount": 10370
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 149335,
+    "lastCallOutputTokens": 876
+  }
+}
