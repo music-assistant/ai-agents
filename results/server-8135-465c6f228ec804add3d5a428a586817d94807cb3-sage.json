@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "465c6f228ec804add3d5a428a586817d94807cb3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic/__init__.py",
+      "line": 1238,
+      "explanation": "`_parse_upload_search_result` is an async parser that calls the API (`self.get_track`) for each untagged upload, and `search()` gathers these calls into a burst of up to `limit` requests. Parsing should stay synchronous and IO-free: either list the untagged uploads without fetching their full details, or move the fetch out of the parser and say why each search result needs its own request.",
+      "principle": "MUST keep parsers lightweight, synchronous, and IO-free (raw provider data → MA models); making a parser async or giving it network calls is a hard no.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2472#discussion_r2400974607"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ytmusic/__init__.py",
+      "line": 1250,
+      "explanation": "Only `MediaNotFoundError` is caught here. A `YTMusicServerError` from looking up one untagged upload goes up through `asyncio.gather` and fails the whole search, catalogue results included. The library sync path this mirrors catches `(MediaNotFoundError, YTMusicServerError)` for exactly this case.",
+      "principle": "MUST catch specific, expected exception types, consistent with the surrounding code (the same per-track lookup in get_library_tracks handles YTMusicServerError).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 76161020000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 34
+      },
+      "cache_read": {
+        "tokenCount": 820296
+      },
+      "cache_write": {
+        "tokenCount": 99671
+      },
+      "output": {
+        "tokenCount": 4953
+      }
+    },
+    "totalApiDurationMs": 53134,
+    "sessionStartTime": "2026-11-25T08:07:49.560Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 920001,
+          "outputTokens": 4953,
+          "cacheReadTokens": 820296,
+          "cacheWriteTokens": 99671,
+          "reasoningTokens": 2108
+        },
+        "cacheExpiresAt": "2026-11-25T08:13:39.275Z",
+        "totalNanoAiu": 76161020000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 34
+          },
+          "cache_read": {
+            "tokenCount": 820296
+          },
+          "cache_write": {
+            "tokenCount": 99671
+          },
+          "output": {
+            "tokenCount": 4953
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 53134,
+        "totalNanoAiu": 76161020000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 920001,
+              "outputTokens": 4953,
+              "cacheReadTokens": 820296,
+              "cacheWriteTokens": 99671,
+              "reasoningTokens": 2108
+            },
+            "totalNanoAiu": 76161020000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 34
+              },
+              "cache_read": {
+                "tokenCount": 820296
+              },
+              "cache_write": {
+                "tokenCount": 99671
+              },
+              "output": {
+                "tokenCount": 4953
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 920001,
+            "outputTokens": 4953,
+            "cacheReadTokens": 820296,
+            "cacheWriteTokens": 99671,
+            "reasoningTokens": 2108
+          },
+          "totalNanoAiu": 76161020000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 34
+            },
+            "cache_read": {
+              "tokenCount": 820296
+            },
+            "cache_write": {
+              "tokenCount": 99671
+            },
+            "output": {
+              "tokenCount": 4953
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 99673,
+    "lastCallOutputTokens": 604
+  }
+}
