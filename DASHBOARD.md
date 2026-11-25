@@ -2377,6 +2377,20 @@ By jgruber (CONTRIBUTOR). `--dev-providers-dir` can be repeated, first folder wi
 
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/server/pull/8155">server#8155</a> Sonos: keep crossfade after replacing upcoming tracks (S, ready to merge, needs maintainer attention, approved on request)</summary>
+
+_Entry written in the 21:43 UTC, Nov 25 run._
+
+By marcelveldt (Team). `has_received_next_item` now counts any current-load window entry at the item's queue position as received, so the crossfade survives replacing the upcoming tracks; one test rewritten to match (11 additions, 2 files). The responder reviewed this head in full (no critical or problem findings) and approved it at marcelveldt's request; the author states a SYMFONISK stereo-pair test (hardware confirmed). Ready for a maintainer to merge; no merge request yet.
+Verdict: **ready to merge**; status: **needs maintainer attention** (maintainer to merge).
+
+**Human reviews:** none besides the author. 0 open, 0 addressed.
+**Feedback:** [review](https://github.com/music-assistant/server/pull/8155#pullrequestreview-6064691588), [approval](https://github.com/music-assistant/server/pull/8155#pullrequestreview-6064850615) (responder, 20:54Z).
+
+**Review per model (team only):** Claude (responder review): no critical or problem findings. GPT (ok) and OHF-Sage (ok): no findings. Self-check: nothing to check.
+**Minor / not posted:** the test comment calls `items[4]` the "last position"; PR type box is `maintenance` though it fixes a bug.
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
 
 _Entry written in the 14:45 UTC, Nov 16 run._
