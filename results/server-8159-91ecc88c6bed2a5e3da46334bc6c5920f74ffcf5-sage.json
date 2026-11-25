@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "91ecc88c6bed2a5e3da46334bc6c5920f74ffcf5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1990,
+      "explanation": "After the last delay, the AirPlay re-join waits on `_announced` with no time limit and does not check whether the group still plays, so `rejoins_group()` stays True until the next mDNS record change. If the device is reachable but its attempts failed, and it sends no new record, `_missing_members` now skips it on every leader report and the fixed group never re-adds it. Before, the leader's reports kept retrying.",
+      "principle": "Fix a problem at its root cause and correct owning location, without a change that has a wide blast radius. Stay event-driven, but don't drop the recovery path that existed when the event may never come.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/sync_group/test_sync_group.py",
+      "line": 2010,
+      "explanation": "The test drops its check that the member is re-added at the leader's next report (`await group._rejoin_members(); join.assert_awaited_once()`). Nothing in the diff explains the change, and the MockProtocol members keep the default `rejoins_group() == False`. Removing the assertion takes away coverage of the static-group re-add instead of showing that the behaviour changed on purpose.",
+      "principle": "Add or update tests under tests/ for new functionality; editing an existing test so it passes against new behaviour can hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 85733740000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 42
+      },
+      "cache_read": {
+        "tokenCount": 1304947
+      },
+      "cache_write": {
+        "tokenCount": 79244
+      },
+      "output": {
+        "tokenCount": 9998
+      }
+    },
+    "totalApiDurationMs": 114816,
+    "sessionStartTime": "2026-11-25T23:37:38.383Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 20,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1384233,
+          "outputTokens": 9998,
+          "cacheReadTokens": 1304947,
+          "cacheWriteTokens": 79244,
+          "reasoningTokens": 6180
+        },
+        "cacheExpiresAt": "2026-11-25T23:44:20.897Z",
+        "totalNanoAiu": 85733740000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 42
+          },
+          "cache_read": {
+            "tokenCount": 1304947
+          },
+          "cache_write": {
+            "tokenCount": 79244
+          },
+          "output": {
+            "tokenCount": 9998
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 114816,
+        "totalNanoAiu": 85733740000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 20,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1384233,
+              "outputTokens": 9998,
+              "cacheReadTokens": 1304947,
+              "cacheWriteTokens": 79244,
+              "reasoningTokens": 6180
+            },
+            "totalNanoAiu": 85733740000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 42
+              },
+              "cache_read": {
+                "tokenCount": 1304947
+              },
+              "cache_write": {
+                "tokenCount": 79244
+              },
+              "output": {
+                "tokenCount": 9998
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 20,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1384233,
+            "outputTokens": 9998,
+            "cacheReadTokens": 1304947,
+            "cacheWriteTokens": 79244,
+            "reasoningTokens": 6180
+          },
+          "totalNanoAiu": 85733740000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 42
+            },
+            "cache_read": {
+              "tokenCount": 1304947
+            },
+            "cache_write": {
+              "tokenCount": 79244
+            },
+            "output": {
+              "tokenCount": 9998
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 98749,
+    "lastCallOutputTokens": 1436
+  }
+}
