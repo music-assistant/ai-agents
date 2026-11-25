@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5ad542f3182323d7f219cedaebf5013f6ddc4258",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 417,
+      "explanation": "`resync_live` uses a bare `except Exception` for the first attempt and for the retry (line 423). That also catches programming errors and turns them into a retry or a `PlayerCommandFailed`. It should catch only the failures a flush or re-START can raise, such as `PlayerCommandFailed` and `MusicAssistantError`.",
+      "principle": "MUST catch specific, expected exception types: no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1555,
+      "explanation": "`_resync_player` debounces with its own `asyncio.sleep(delay_s)`. It then polls the player up to 100 times at 50 ms intervals, waiting for its stream to come up. The built-in `mass.call_later` with a `task_id` should handle the debounce, and an event or the player controller's wait helpers should handle readiness, instead of a fixed sleep loop.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) and the player controller's wait helpers over hand-rolled timers, sleep loops, or arbitrary `sleep` guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1564,
+      "explanation": "The re-sync goes to `player.resolve_output_protocol()`. For a sync group, that is the `SyncGroupPlayer` itself, which does not override `resync_live_source` and falls back to the no-op default. Spotify Connect playing to a sync group of AirPlay speakers therefore keeps the out-of-sync timer this PR is meant to fix. The sync group should forward the hook to its leader's output protocol.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller (the group player should forward the hook to its leader).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1544,
+      "explanation": "Several new private methods have multi-paragraph docstrings with `:param:` lists, and some explain how they work inside: `_resync_player`, `_set_play_state` (line 1496), and `_resync_live_once` and `_wait_for_live_anchor` in `stream_session.py`. A one-line summary would do for each.",
+      "principle": "MUST write caller-facing docstrings that say what a method does, not how it works; a private method's docstring should be one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 76837720000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 30
+      },
+      "cache_read": {
+        "tokenCount": 804611
+      },
+      "cache_write": {
+        "tokenCount": 91251
+      },
+      "output": {
+        "tokenCount": 7554
+      }
+    },
+    "totalApiDurationMs": 74498,
+    "sessionStartTime": "2026-11-25T13:43:47.406Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 14,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 895892,
+          "outputTokens": 7554,
+          "cacheReadTokens": 804611,
+          "cacheWriteTokens": 91251,
+          "reasoningTokens": 4243
+        },
+        "cacheExpiresAt": "2026-11-25T13:49:50.113Z",
+        "totalNanoAiu": 76837720000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 30
+          },
+          "cache_read": {
+            "tokenCount": 804611
+          },
+          "cache_write": {
+            "tokenCount": 91251
+          },
+          "output": {
+            "tokenCount": 7554
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 74498,
+        "totalNanoAiu": 76837720000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 14,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 895892,
+              "outputTokens": 7554,
+              "cacheReadTokens": 804611,
+              "cacheWriteTokens": 91251,
+              "reasoningTokens": 4243
+            },
+            "totalNanoAiu": 76837720000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 30
+              },
+              "cache_read": {
+                "tokenCount": 804611
+              },
+              "cache_write": {
+                "tokenCount": 91251
+              },
+              "output": {
+                "tokenCount": 7554
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 14,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 895892,
+            "outputTokens": 7554,
+            "cacheReadTokens": 804611,
+            "cacheWriteTokens": 91251,
+            "reasoningTokens": 4243
+          },
+          "totalNanoAiu": 76837720000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 30
+            },
+            "cache_read": {
+              "tokenCount": 804611
+            },
+            "cache_write": {
+              "tokenCount": 91251
+            },
+            "output": {
+              "tokenCount": 7554
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 91253,
+    "lastCallOutputTokens": 1681
+  }
+}
