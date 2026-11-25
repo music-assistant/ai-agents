@@ -1836,7 +1836,9 @@ Schema: no change. Hardware: **confirmed** in the PR body ("Tested on a Sonos Ar
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7926">server#7926</a> Keep a track's length when its source stops short (XL, ready to merge, needs maintainer attention)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7926">server#7926</a> Keep a track's length when its source stops short (XL, almost ready, needs maintainer attention)</summary>
+
+**Update (08:44 UTC, Nov 25 run):** MarvinSchenkel [commented at 07:47 UTC](https://github.com/music-assistant/server/pull/7926#issuecomment-7156265148) that he is still deciding whether the fix belongs at this level or should move down to the ffmpeg level, and will get back to the author. That is an open point from a lead on the approach, so the verdict drops from ready to merge to **almost ready** until he decides; status stays **needs maintainer attention** (waiting on him). Head unchanged (46112139), so the earlier findings and GPT/OHF-Sage results carry over. Nothing posted.
 
 **Update (06:48 UTC, Nov 25 run):** MarvinSchenkel asked for a recheck and the responder replied at 06:26 UTC (head unchanged). GPT and OHF-Sage are both ok for head 46112139; GPT's one problem (`audio.py:498`, `queue_item.duration` not updated after the header-corrected length) is rejected again: `queue_item.duration` is written at `audio.py:534` and the existing missing-duration path at `:488` has the same shape. Verdict **ready to merge**; a maintainer approves (core stream code). Nothing posted.
 
