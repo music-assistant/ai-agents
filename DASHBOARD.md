@@ -1,10 +1,7 @@
 ## Run summary
 
-- **Run 2026-11-25 08:44 UTC (gate-triggered, 3 PRs):**
-  - **Newly need maintainer attention:** [server#7926](https://github.com/music-assistant/server/pull/7926) drops from ready to merge to almost ready: MarvinSchenkel said he is still deciding whether the fix belongs at this level or at the ffmpeg level, so it waits on him. [server#8117](https://github.com/music-assistant/server/pull/8117) was approved by Bot-MArley on the current head (a rebase only, the PR's own diff is identical to the responder-approved one; GPT ok with no findings, OHF-Sage one minor) and was merged at 08:52 UTC, so it drops off.
-  - **Posted this run:** one reply on [server#8125](https://github.com/music-assistant/server/pull/8125) asking the author whether it was tested on real hardware (it changes how volume reaches device protocols). No review: the earlier problem is fixed in 9fd2dc7 and no critical or problem findings remain (OHF-Sage's one problem is downgraded to minor). Not approved: core code, and the hardware test is not confirmed.
-  - **Auto-approved / queued:** none this run (8117's approval was the responder's, at the author's request). **Reporter replies:** none. **Schema collisions:** none.
-  - **SLA breaches:** unchanged, the 🔴 items in the matrix. **Failures:** none.
+- **Run 2026-11-25 09:44 UTC (gate-triggered, 2 PRs):** [server#7926](https://github.com/music-assistant/server/pull/7926) was rebased onto dev (new head cbcd3b2, its own diff identical to the reviewed one), so findings and verdict carry over, no new post; it still waits on MarvinSchenkel's decision. [server#8125](https://github.com/music-assistant/server/pull/8125) only got the responder's recheck reply, nothing new from people, hardware ask still open. Nothing posted, no approvals, no failures.
+  - **Newly need maintainer attention:** none. **Auto-approved / queued:** none. **Reporter replies:** none. **Schema collisions:** none. **SLA breaches:** unchanged, the 🔴 items in the matrix. **Failures:** none.
 
 ### Matrix
 
@@ -1847,7 +1844,7 @@ Schema: no change. Hardware: **confirmed** in the PR body ("Tested on a Sonos Ar
 
 **Update (19:43 UTC, Nov 24 run):** GPT is in for head 46112139 (ok). Its one [problem] (header-corrected length is written to `streamdetails.duration` only, not `queue_item.duration`, audio.py:498) is downgraded to minor: `queue_item.duration` is written at audio.py:534 once delivery covers the item. Its second point is the stale comment already known. Nothing posted; verdict stays almost ready (core stream code, a maintainer approves).
 
-_Entry written in the 14:43 UTC, Nov 23 run; head moved to 01c26dc in the 09:43 UTC, Nov 24 run (dev merged in again, PR changes identical to the reviewed head, earlier findings and verdict carried over)._
+_Entry written in the 14:43 UTC, Nov 23 run; head moved to cbcd3b2 in the 09:44 UTC, Nov 25 run (dev rebased, the PR's own changes are identical to the reviewed head, earlier findings and verdict carried over; MarvinSchenkel's decision on the fix level is still pending)._
 
 By acuntex (CONTRIBUTOR). A measured length only replaces a track's length when it is within a tolerance of the original, or reaches the length ffmpeg reports, or ffmpeg's bitrate estimate within 20%. The new head c000712 only moves the two fast-seek tests to seek 3500 s: a trusted seek would now store 3620 s and fail the assertion, so the [PROBLEM] from the earlier review is fixed (traced through audio.py:5984-5458). Merges cleanly onto dev. Core stream code (`audio.py`, `ffmpeg.py`), so a maintainer approves it: no auto-approval. The responder already replied on this head ([recheck](https://github.com/music-assistant/server/pull/7926#issuecomment-7036806694)); no new review posted.
 Verdict: **ready to merge**, needs a maintainer's approval. Status: needs maintainer attention.
@@ -2165,7 +2162,7 @@ _Entry written in the 18:43 UTC, Nov 24 run._
 
 Sends volume and mute to a speaker's own control while its audio output (AirPlay, Sendspin over AirPlay) plays nothing, drops outputs a speaker no longer needs after leaving a group, and hands a member its kept level and mute again when its group restarts. The one problem from the responder's full review of 2006540 (a stopped member's volume lost on resume) is fixed in 9fd2dc7 ([playback.py:815](https://github.com/music-assistant/server/blob/9fd2dc793a3855375847fefe314786de8c7cf5a8/music_assistant/controllers/players/playback.py#L815)) with unit and scenario tests that fail without it. No critical or problem findings left. Not approved: it changes core player-controller code, and it controls how volume reaches devices but there is no statement of a test on real hardware. Asked the author once in a [reply](https://github.com/music-assistant/server/pull/8125#issuecomment-7157574799). Merges cleanly onto dev (17 behind).
 
-_Entry written in the 08:44 UTC, Nov 25 run._
+_Entry written in the 08:44 UTC, Nov 25 run; 09:44 UTC run: the only new activity was the responder's recheck reply for MarvinSchenkel at 09:16 UTC (fixed point confirmed, head unchanged), nothing new from people; hardware ask still unanswered._
 
 **Human reviews:** none besides the author's requests; no open points. **Hardware test:** asked (not confirmed; Team member's PR, so not moved to draft). **Schema:** no change. **Backlog:** none linked.
 **Review per model:**
