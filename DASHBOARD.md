@@ -1009,7 +1009,9 @@ By Stefterv (contributor). Adds `BadgeVisibility` (type, source, explicit, progr
 
 <details><summary><a href="https://github.com/music-assistant/mobile-app/pull/1405">mobile-app#1405</a> Add connection screen (XL, not ready yet, waiting for author, open maintainer point)</summary>
 
-_Entry updated in the 21:43 UTC, Nov 25 run._
+_Entry updated in the 22:43 UTC, Nov 25 run (human reviews only; head d621b27 unchanged)._
+
+**For maintainers (22:43 UTC run):** seadowg [asked](https://github.com/music-assistant/mobile-app/pull/1405#issuecomment-7175690747) what makes Bot-MArley review before he re-requests one, and said repeated comments could get annoying; formatBCE [asked MarvinSchenkel](https://github.com/music-assistant/mobile-app/pull/1405#issuecomment-7175983117) whether it's set up at org level. The 21:48 review was posted by the previous run for the new commit d621b27 (a new commit triggers an incremental review). Not for the bot to answer; a maintainer may want to reply. Verdict and open points unchanged (the critical and the docs problem wait on seadowg).
 
 By seadowg (COLLABORATOR). Adds a Connect screen that shows when the app is disconnected or signed out, and splits `SettingsScreen` into section files. The section split is faithful (every setting, gate and string key moved over). The navigation rule in `TopLevelNavRoot` is too broad: it redirects on every `Connected` state that isn't `Authenticated`, which includes the re-auth window after each reconnect or background resume.
 Verdict: **not ready yet** (a confirmed critical); status: **waiting for author**.
@@ -1969,7 +1971,9 @@ Schema: no change. Hardware: **confirmed** in the PR body ("Tested on a Sonos Ar
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7926">server#7926</a> Keep a track's length when its source stops short (XL, ready to merge, needs maintainer attention)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7926">server#7926</a> Keep a track's length when its source stops short (XL, ready to merge, needs maintainer attention, maintainer approved)</summary>
+
+**Update (22:43 UTC, Nov 25 run):** [marcelveldt (lead) approved](https://github.com/music-assistant/server/pull/7926#pullrequestreview-6065903465) head 9f1098e at 22:32 UTC. Maintainer approved, ready to merge; the bot doesn't merge it. Head unchanged, earlier findings carry over, nothing posted.
 
 **Update (20:43 UTC, Nov 25 run):** [marcelveldt (lead) decided](https://github.com/music-assistant/server/pull/7926#issuecomment-7173356894) the level question: the fix belongs in `_get_media_stream`, not in the ffmpeg helper, and he pushed one small commit (head 9f1098e, a bitrate-estimated length counts when the delivered audio ends on it; already covered by the 19:43 incremental review). He told MarvinSchenkel it is good from his side. That settles MarvinSchenkel's open point, so the verdict is back to **ready to merge**; a maintainer approves (core stream code), no auto-approval. His `@Bot-MArley review` got a reply that the head was already reviewed. CI green. Nothing new posted.
 
@@ -1981,7 +1985,7 @@ Schema: no change. Hardware: **confirmed** in the PR body ("Tested on a Sonos Ar
 
 **Update (19:43 UTC, Nov 24 run):** GPT is in for head 46112139 (ok). Its one [problem] (header-corrected length is written to `streamdetails.duration` only, not `queue_item.duration`, audio.py:498) is downgraded to minor: `queue_item.duration` is written at audio.py:534 once delivery covers the item. Its second point is the stale comment already known. Nothing posted; verdict stays almost ready (core stream code, a maintainer approves).
 
-_Entry updated in the 20:43 UTC, Nov 25 run (human reviews and verdict only; head 9f1098e unchanged)._
+_Entry updated in the 22:43 UTC, Nov 25 run (human reviews only; head 9f1098e unchanged)._
 
 By acuntex (CONTRIBUTOR). A measured length only replaces a track's length when it is within a tolerance of the original, or reaches the length ffmpeg reports, or ffmpeg's bitrate estimate within 20%. The new head c000712 only moves the two fast-seek tests to seek 3500 s: a trusted seek would now store 3620 s and fail the assertion, so the [PROBLEM] from the earlier review is fixed (traced through audio.py:5984-5458). Merges cleanly onto dev. Core stream code (`audio.py`, `ffmpeg.py`), so a maintainer approves it: no auto-approval. The responder already replied on this head ([recheck](https://github.com/music-assistant/server/pull/7926#issuecomment-7036806694)); no new review posted.
 Verdict: **ready to merge**, needs a maintainer's approval. Status: needs maintainer attention.
