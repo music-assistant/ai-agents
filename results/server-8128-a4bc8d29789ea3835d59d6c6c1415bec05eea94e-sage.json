@@ -4,35 +4,43 @@
   "head_sha": "a4bc8d29789ea3835d59d6c6c1415bec05eea94e",
   "findings": [
     {
+      "severity": "problem",
+      "file": "music_assistant/controllers/metadata/controller.py",
+      "line": 604,
+      "explanation": "The PR removes the whole task, not just the `album_type = unknown` part that searched entire local libraries. The duplicate-sibling part, which re-matched only albums that already have a same-artist, same-title duplicate, goes with it. Nothing now merges duplicates that already exist in a library, or finishes an interrupted merge (the base.py:4221 comment says 'a later merge can finish'), unless MusicBrainz linking is enabled and finds an id.",
+      "principle": "Review covers correctness and bugs and the docs a change makes wrong. Fixing the load problem should not silently drop the self-healing of existing duplicate albums, which did not grow with the catalogue.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
       "severity": "minor",
-      "file": "music_assistant/helpers/compare.py",
-      "line": 1110,
-      "explanation": "`album_retail_suffix_sql_match` was only called by the removed `_duplicate_album_sibling_guard`, so after this PR only its own test still calls it. Its comment also still describes the selection pass that this PR removes. Remove the helper and its test in `tests/helpers/test_compare.py` together with the task.",
-      "principle": "Remove code that a change leaves unused instead of keeping it around (prior project decision on dead code).",
-      "citation_url": "https://github.com/music-assistant/server/pull/3167#discussion_r2817383029"
+      "file": "music_assistant/controllers/metadata/constants.py",
+      "line": 95,
+      "explanation": "The scheduled task's persisted runtime state under `metadata_album_reconciliation_v1` (in `core/tasks/scheduled_task_states`) is never cleared. Existing installs keep an orphaned entry forever because nothing registers or unregisters that id any more.",
+      "principle": "Clear legacy stored config keys in a core migration step (`controllers/config/migrations.py`), so users don't keep unused stored values forever.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175662425"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 71686620000,
+    "totalNanoAiu": 74342360000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 40
+        "tokenCount": 48
       },
       "cache_read": {
-        "tokenCount": 1299206
+        "tokenCount": 1151883
       },
       "cache_write": {
-        "tokenCount": 72913
+        "tokenCount": 73891
       },
       "output": {
-        "tokenCount": 4615
+        "tokenCount": 7170
       }
     },
-    "totalApiDurationMs": 49513,
-    "sessionStartTime": "2026-11-24T23:39:11.955Z",
+    "totalApiDurationMs": 71156,
+    "sessionStartTime": "2026-11-25T00:54:26.758Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -42,65 +50,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 19,
+          "count": 23,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1372159,
-          "outputTokens": 4615,
-          "cacheReadTokens": 1299206,
-          "cacheWriteTokens": 72913,
-          "reasoningTokens": 1301
+          "inputTokens": 1225822,
+          "outputTokens": 7170,
+          "cacheReadTokens": 1151883,
+          "cacheWriteTokens": 73891,
+          "reasoningTokens": 2760
         },
-        "cacheExpiresAt": "2026-11-24T23:45:01.857Z",
-        "totalNanoAiu": 71686620000,
+        "cacheExpiresAt": "2026-11-25T01:00:34.630Z",
+        "totalNanoAiu": 74342360000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 40
+            "tokenCount": 48
           },
           "cache_read": {
-            "tokenCount": 1299206
+            "tokenCount": 1151883
           },
           "cache_write": {
-            "tokenCount": 72913
+            "tokenCount": 73891
           },
           "output": {
-            "tokenCount": 4615
+            "tokenCount": 7170
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 49513,
-        "totalNanoAiu": 71686620000,
+        "totalApiDurationMs": 71156,
+        "totalNanoAiu": 74342360000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 19,
+              "count": 23,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1372159,
-              "outputTokens": 4615,
-              "cacheReadTokens": 1299206,
-              "cacheWriteTokens": 72913,
-              "reasoningTokens": 1301
+              "inputTokens": 1225822,
+              "outputTokens": 7170,
+              "cacheReadTokens": 1151883,
+              "cacheWriteTokens": 73891,
+              "reasoningTokens": 2760
             },
-            "totalNanoAiu": 71686620000,
+            "totalNanoAiu": 74342360000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 40
+                "tokenCount": 48
               },
               "cache_read": {
-                "tokenCount": 1299206
+                "tokenCount": 1151883
               },
               "cache_write": {
-                "tokenCount": 72913
+                "tokenCount": 73891
               },
               "output": {
-                "tokenCount": 4615
+                "tokenCount": 7170
               }
             }
           }
@@ -117,30 +125,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 19,
+            "count": 23,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1372159,
-            "outputTokens": 4615,
-            "cacheReadTokens": 1299206,
-            "cacheWriteTokens": 72913,
-            "reasoningTokens": 1301
+            "inputTokens": 1225822,
+            "outputTokens": 7170,
+            "cacheReadTokens": 1151883,
+            "cacheWriteTokens": 73891,
+            "reasoningTokens": 2760
           },
-          "totalNanoAiu": 71686620000,
+          "totalNanoAiu": 74342360000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 40
+              "tokenCount": 48
             },
             "cache_read": {
-              "tokenCount": 1299206
+              "tokenCount": 1151883
             },
             "cache_write": {
-              "tokenCount": 72913
+              "tokenCount": 73891
             },
             "output": {
-              "tokenCount": 4615
+              "tokenCount": 7170
             }
           }
         },
@@ -148,7 +156,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 92418,
-    "lastCallOutputTokens": 290
+    "lastCallInputTokens": 73893,
+    "lastCallOutputTokens": 746
   }
 }
