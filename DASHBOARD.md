@@ -2240,6 +2240,26 @@ The PR branch is untrusted code from a contributor: read it before running anyth
 ```
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/server/pull/8143">server#8143</a> Keep a Spotify Connect player connected while paused (XL, almost ready, waiting for author, hardware test asked, needs maintainer approval: first-time contributor, XL, core streams code)</summary>
+
+_Entry written in the 13:43 UTC, Nov 25 run (head 45195f7)._
+
+By LewisSmallwood (FIRST_TIME_CONTRIBUTOR). Opt-in "keep connected while paused" for Spotify Connect on Soloist (`keep_connected_on_pause`, `pause_release_minutes`): the stream is held (silence for 2 s, then the output protocol is paused), and play resumes it. Shared code: a `SourcePause` hint on `AudioSourceMixin`, a `_SourceChunkReader` that skips the stall timeout while a source reports a pause, a `_LiveSourcePacer` (read-ahead cap, SIGSTOP/SIGCONT of ffmpeg while paused), and `-readrate_catchup 1` on the Soloist input. No schema bump or migration needed (all `*SCHEMA_VERSION` unchanged, new config keys only). Usage policy: nothing to flag. Overlaps with #8144 (same author, same `spotify_connect/provider.py`, same "Spotify's clock runs ahead" problem at the player layer): maintainers should decide which layer owns the fix.
+Verdict: **almost ready** (hardware test not confirmed; no confirmed critical or problem). Not auto-approved: first-time contributor, XL, core streams code.
+
+**Human reviews:** none. 0 open points. **Spec:** no backlog item linked.
+**Feedback:** [review](https://github.com/music-assistant/server/pull/8143#pullrequestreview-6058845962) (no requested changes) and a [hardware question](https://github.com/music-assistant/server/pull/8143#issuecomment-7164409450). Body describes the HomeView problem but does not say the change itself was run on a device; the ticked checkbox alone doesn't count.
+
+**Claude:** blast radius: the stall timeout resets only when `get_source_pause()` is not NONE (audio.py:821), and only Spotify Connect overrides it (provider.py:502, base NONE at media_capabilities.py:399-408), so every other caller keeps the same stall error. The pacer applies to all ffmpeg-path AUDIO_SOURCE PCM streams but they already run `-readrate 1 -readrate_initial_burst 0.5` (audio.py:5405-5418). Self-check: the pacer finding (audio.py:6835-6857) downgraded to minor (KISS, no user-visible failure; PR body says other sources are "paced as before", but they all go through the pacer). Minors: `_SourceChunkReader` wraps every media stream (50 tasks/s for live sources, audio.py:761-850); unrelated churn (audio.py:5412-5418 reflow, test_get_media_stream.py:928 docstring, `_handle_connection_lost` extraction at provider.py:1254); about 12 private methods with `:param:` docstrings; `-readrate_catchup 1` (soloist/backend.py:353-361) not stated in the body.
+**GPT (ok, 1):** critical (pause watcher stops the queue after 30 s) **rejected**: Spotify Connect plays through `select_source`, so `active_source` is the source URI, the queue's pause watcher never starts and `_watch_pause._is_paused()` returns False (controller.py:845-848, :1721, :3546-3548; player_state.py:827-830).
+**OHF-Sage (ok, 8):** pacer for every PCM source: same as Claude's, minor. 20 ms polling instead of a signal (audio.py:943): design preference, minor. Broad `except Exception` in `_get_source_pause` (audio.py:6870): rejected, deliberate best-effort guard with a comment and the repo does the same for HLS metadata polling (audio.py:6832). Broad excepts around `target.pause()`/`play()` (provider.py:1180): downgraded to minor, the repo does this for raw provider calls (volume.py:715, grouping.py:476), only the log level (debug) is low. `pause_release_minutes` as a tuning knob / `category="advanced"`: minor. "Too much machinery": subjective, rejected as a finding. Unrelated churn and `-readrate_catchup` not in body: minors above.
+
+Ready-to-post comment for the pacer:
+```
+Small point: the 0.5 s read-ahead pacer starts for every AUDIO_SOURCE stream that goes through ffmpeg, though only Spotify Connect can report a pause, and those streams already run with `-readrate 1 -readrate_initial_burst 0.5`. Starting the pacer (or just the freeze) only for sources that override `get_source_pause` would keep other live sources exactly as before, as the description says.
+```
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
 
 _Entry written in the 14:45 UTC, Nov 16 run._
