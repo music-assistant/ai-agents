@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9fd2dc793a3855375847fefe314786de8c7cf5a8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/player.py",
+      "line": 2256,
+      "explanation": "This changes how every player picks its volume control, not just stopped group outputs. For any player playing through an audio-protocol output (for example a preferred AirPlay output) whose own protocol has a volume control, `volume_control` and `mute_control` now switch between the protocol id and `native` on every play and stop. Each switch makes `state_updates.py` (around lines 250-259) send `PLAYER_CONFIG_UPDATED` to the Home Assistant integration, and every fresh start then pushes level and mute to the output again.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 815,
+      "explanation": "On every fresh group start, this loop awaits a volume and mute hand-over for each member's output, one member after another, before `play_media`. Idle members now resolve to the native control, so this runs even when a join or the REGROUP_FOR_START just before it already handed the level over. That sends duplicate device commands and adds start-up delay that grows with group size; it could be limited to members whose kept output really missed a change.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 119919960000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 58
+      },
+      "cache_read": {
+        "tokenCount": 2015713
+      },
+      "cache_write": {
+        "tokenCount": 106725
+      },
+      "output": {
+        "tokenCount": 13110
+      }
+    },
+    "totalApiDurationMs": 152689,
+    "sessionStartTime": "2026-11-25T08:44:52.000Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 28,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2122496,
+          "outputTokens": 13110,
+          "cacheReadTokens": 2015713,
+          "cacheWriteTokens": 106725,
+          "reasoningTokens": 8308
+        },
+        "cacheExpiresAt": "2026-11-25T08:52:20.970Z",
+        "totalNanoAiu": 119919960000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 58
+          },
+          "cache_read": {
+            "tokenCount": 2015713
+          },
+          "cache_write": {
+            "tokenCount": 106725
+          },
+          "output": {
+            "tokenCount": 13110
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 152689,
+        "totalNanoAiu": 119919960000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 28,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2122496,
+              "outputTokens": 13110,
+              "cacheReadTokens": 2015713,
+              "cacheWriteTokens": 106725,
+              "reasoningTokens": 8308
+            },
+            "totalNanoAiu": 119919960000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 58
+              },
+              "cache_read": {
+                "tokenCount": 2015713
+              },
+              "cache_write": {
+                "tokenCount": 106725
+              },
+              "output": {
+                "tokenCount": 13110
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 28,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2122496,
+            "outputTokens": 13110,
+            "cacheReadTokens": 2015713,
+            "cacheWriteTokens": 106725,
+            "reasoningTokens": 8308
+          },
+          "totalNanoAiu": 119919960000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 58
+            },
+            "cache_read": {
+              "tokenCount": 2015713
+            },
+            "cache_write": {
+              "tokenCount": 106725
+            },
+            "output": {
+              "tokenCount": 13110
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 106727,
+    "lastCallOutputTokens": 675
+  }
+}
