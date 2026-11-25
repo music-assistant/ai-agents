@@ -6,41 +6,57 @@
     {
       "severity": "problem",
       "file": "music_assistant/controllers/streams/controller.py",
-      "line": 2729,
-      "explanation": "This adds a whole subsystem to answer byte-range requests: a virtual WAV file, an encode per range, an in-memory head, probing for hang-ups, and a cache of files per player. Earlier the project chose to keep telling players that streams take no range requests, and to fix player trouble in the stream or flow mode instead of adding WAV range serving. The added complexity is large for an opt-in DLNA workaround.",
-      "principle": "Prefer the simplest solution that works and fix the root issue so everyone benefits. A prior project decision chose to advertise no range support and to fix player issues through flow mode rather than WAV range serving.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3088#issuecomment-3859008253"
+      "line": 2885,
+      "explanation": "Each Range request starts a new `get_queue_item_stream`, and that call works out the normalization mode again. With the default FALLBACK_DYNAMIC, an unmeasured track gets a loudnorm filter that keeps running state, so one or two seconds of run-in is not enough for it to settle. If the live analysis finishes during playback, the next part switches to a fixed gain. A pause/resume or seek can then join audio at a different level, which breaks the rule that the same offset always gives the same audio. Fix: when the file is created, fix its normalization mode, pass it as the existing `normalization_override` (as the crossfade path already does), or skip file mode for DYNAMIC.",
+      "principle": "Review covers correctness and bugs, and consistency with the surrounding code. Reuse the existing seam instead of adding a new path.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/upnp.py",
+      "line": 181,
+      "explanation": "Sonos S1, WiiM and Raumfeld never set `fetches_files`, so the new `stream_url_serves_as_file` calls in those providers always return False. Their only effect is to change the DIDL `ORG_OP` those players have always received from 01 to 00. This behaviour change to three other providers was not tested on them and is not needed for the DLNA feature, so it belongs in its own PR.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
     },
     {
       "severity": "minor",
       "file": "music_assistant/controllers/streams/controller.py",
-      "line": 2692,
-      "explanation": "The new private methods `_serve_file`, `_send_file_part` and `_encode_file` have multi-line docstrings with full `:param:` lists, and some of them explain how the code works inside. A one-line docstring is enough for a private method.",
-      "principle": "Write docstrings for the caller, not about the internals. Private-method docstrings should be one line, without parameter lists.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "line": 1004,
+      "explanation": "`play_media` and `enqueue_next_media` build the DIDL before the item's stream details are resolved, and this check returns True when they are None. Once they are resolved, `allow_seek=False` or `fade_in` makes the serve route fall back to the plain stream. The renderer has then been told byte-seek (OP=01) for a response that ignores Range, so its resume restarts the track from the beginning.",
+      "principle": "Review covers correctness and bugs: the metadata should describe what the stream actually answers.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/file_stream.py",
+      "line": 107,
+      "explanation": "`player_hangs_up` checks the transport every 20 ms over a fixed 0.3 s guess, which is a hand-rolled sleep loop.",
+      "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled timers, sleep loops or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 126031900000,
+    "totalNanoAiu": 149550060000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 54
+        "tokenCount": 66
       },
       "cache_read": {
-        "tokenCount": 2055140
+        "tokenCount": 3037458
       },
       "cache_write": {
-        "tokenCount": 130843
+        "tokenCount": 115661
       },
       "output": {
-        "tokenCount": 9743
+        "tokenCount": 15472
       }
     },
-    "totalApiDurationMs": 103476,
-    "sessionStartTime": "2026-11-25T21:03:31.261Z",
+    "totalApiDurationMs": 160359,
+    "sessionStartTime": "2026-11-25T22:44:23.299Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -50,65 +66,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 25,
+          "count": 32,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 2186037,
-          "outputTokens": 9743,
-          "cacheReadTokens": 2055140,
-          "cacheWriteTokens": 130843,
-          "reasoningTokens": 5596
+          "inputTokens": 3153185,
+          "outputTokens": 15472,
+          "cacheReadTokens": 3037458,
+          "cacheWriteTokens": 115661,
+          "reasoningTokens": 9349
         },
-        "cacheExpiresAt": "2026-11-25T21:10:12.508Z",
-        "totalNanoAiu": 126031900000,
+        "cacheExpiresAt": "2026-11-25T22:51:53.979Z",
+        "totalNanoAiu": 149550060000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 54
+            "tokenCount": 66
           },
           "cache_read": {
-            "tokenCount": 2055140
+            "tokenCount": 3037458
           },
           "cache_write": {
-            "tokenCount": 130843
+            "tokenCount": 115661
           },
           "output": {
-            "tokenCount": 9743
+            "tokenCount": 15472
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 103476,
-        "totalNanoAiu": 126031900000,
+        "totalApiDurationMs": 160359,
+        "totalNanoAiu": 149550060000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 25,
+              "count": 32,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 2186037,
-              "outputTokens": 9743,
-              "cacheReadTokens": 2055140,
-              "cacheWriteTokens": 130843,
-              "reasoningTokens": 5596
+              "inputTokens": 3153185,
+              "outputTokens": 15472,
+              "cacheReadTokens": 3037458,
+              "cacheWriteTokens": 115661,
+              "reasoningTokens": 9349
             },
-            "totalNanoAiu": 126031900000,
+            "totalNanoAiu": 149550060000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 54
+                "tokenCount": 66
               },
               "cache_read": {
-                "tokenCount": 2055140
+                "tokenCount": 3037458
               },
               "cache_write": {
-                "tokenCount": 130843
+                "tokenCount": 115661
               },
               "output": {
-                "tokenCount": 9743
+                "tokenCount": 15472
               }
             }
           }
@@ -125,30 +141,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 25,
+            "count": 32,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 2186037,
-            "outputTokens": 9743,
-            "cacheReadTokens": 2055140,
-            "cacheWriteTokens": 130843,
-            "reasoningTokens": 5596
+            "inputTokens": 3153185,
+            "outputTokens": 15472,
+            "cacheReadTokens": 3037458,
+            "cacheWriteTokens": 115661,
+            "reasoningTokens": 9349
           },
-          "totalNanoAiu": 126031900000,
+          "totalNanoAiu": 149550060000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 54
+              "tokenCount": 66
             },
             "cache_read": {
-              "tokenCount": 2055140
+              "tokenCount": 3037458
             },
             "cache_write": {
-              "tokenCount": 130843
+              "tokenCount": 115661
             },
             "output": {
-              "tokenCount": 9743
+              "tokenCount": 15472
             }
           }
         },
@@ -156,7 +172,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 130845,
-    "lastCallOutputTokens": 486
+    "lastCallInputTokens": 135166,
+    "lastCallOutputTokens": 1486
   }
 }
