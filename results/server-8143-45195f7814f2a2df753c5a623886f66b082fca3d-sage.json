@@ -1,0 +1,210 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "45195f7814f2a2df753c5a623886f66b082fca3d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6851,
+      "explanation": "The pacer starts for every PCM AUDIO_SOURCE stream, not only for sources that report a pause. Every live source now gets the 0.5 s read-ahead cap and its own 20 ms watch task, although the PR description says other live sources are paced as before. Start the pacer only for sources that can actually be paused in place.",
+      "principle": "Fix a problem at its root cause and in the location that owns it, not with a change to a broadly shared path that has a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 943,
+      "explanation": "The streams controller polls the provider's pause state every 20 ms for each stream, and every 0.25 s during reads. The provider already learns about pauses and resumes from backend events, so it could signal the hold directly instead.",
+      "principle": "Stay event-driven: when state needs to be tracked, add or fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6870,
+      "explanation": "`_get_source_pause` catches every Exception from the provider and logs it only at debug level. It runs up to 50 times a second, so a real provider bug is hidden and turned into SourcePause.NONE. Catch the specific expected errors, or let them surface.",
+      "principle": "Catch specific, expected exception types, and never silently swallow errors by collapsing them into a default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1180,
+      "explanation": "A broad `except Exception` around `target.pause()` (and again around `target.play()` in `_resume_output`) turns any failure, including programming errors, into a silent stop or restart. Catch the player errors that are actually expected.",
+      "principle": "Catch specific, expected exception types; no broad except that hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 338,
+      "explanation": "`pause_release_minutes` is a tuning knob the user has to set; a fixed default release time would do. If it stays, it belongs under `category=\"advanced\"`.",
+      "principle": "Prefer sane defaults over user-facing config options, and hide genuinely technical ones under the advanced category.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 950,
+      "explanation": "Keeping a player connected while paused now takes SIGSTOP/SIGCONT on ffmpeg, a read-ahead pacer, a reader that fills silence, and six new daemon fields with three more racing tasks. That is a lot of hard-to-maintain machinery for one opt-in option; look for a simpler design.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5413,
+      "explanation": "The `-readrate` argument list is reformatted with no change in behaviour. The existing test docstring at tests/controllers/streams/test_get_media_stream.py:928 is also reworded for no reason. Both are unrelated churn.",
+      "principle": "Keep pull requests small and single-purpose, without unrelated changes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+      "line": 355,
+      "explanation": "The PR description says the `-readrate` pacing is unchanged, but this adds `-readrate_catchup 1` to the Soloist input. The description should state the change accurately.",
+      "principle": "Keep the PR description short, specific and accurate about what actually changed.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 73377500000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 32
+      },
+      "cache_read": {
+        "tokenCount": 980110
+      },
+      "cache_write": {
+        "tokenCount": 74165
+      },
+      "output": {
+        "tokenCount": 8340
+      }
+    },
+    "totalApiDurationMs": 81869,
+    "sessionStartTime": "2026-11-25T13:43:47.819Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1054307,
+          "outputTokens": 8340,
+          "cacheReadTokens": 980110,
+          "cacheWriteTokens": 74165,
+          "reasoningTokens": 4030
+        },
+        "cacheExpiresAt": "2026-11-25T13:49:59.765Z",
+        "totalNanoAiu": 73377500000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 32
+          },
+          "cache_read": {
+            "tokenCount": 980110
+          },
+          "cache_write": {
+            "tokenCount": 74165
+          },
+          "output": {
+            "tokenCount": 8340
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 81869,
+        "totalNanoAiu": 73377500000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1054307,
+              "outputTokens": 8340,
+              "cacheReadTokens": 980110,
+              "cacheWriteTokens": 74165,
+              "reasoningTokens": 4030
+            },
+            "totalNanoAiu": 73377500000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 32
+              },
+              "cache_read": {
+                "tokenCount": 980110
+              },
+              "cache_write": {
+                "tokenCount": 74165
+              },
+              "output": {
+                "tokenCount": 8340
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1054307,
+            "outputTokens": 8340,
+            "cacheReadTokens": 980110,
+            "cacheWriteTokens": 74165,
+            "reasoningTokens": 4030
+          },
+          "totalNanoAiu": 73377500000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 32
+            },
+            "cache_read": {
+              "tokenCount": 980110
+            },
+            "cache_write": {
+              "tokenCount": 74165
+            },
+            "output": {
+              "tokenCount": 8340
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 93670,
+    "lastCallOutputTokens": 1623
+  }
+}
