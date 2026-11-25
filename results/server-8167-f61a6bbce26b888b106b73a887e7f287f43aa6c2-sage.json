@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f61a6bbce26b888b106b73a887e7f287f43aa6c2",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/cloud_queue.py",
+      "line": 280,
+      "explanation": "The new `is_served_as_file` check repeats the stream server's choice on its own. It rereads the output codec from config and looks the item up by `media.queue_item_id`, so it can disagree with what `media.uri` actually serves. Sonos gets position URLs (`/single/.../pos/<index>/...`), which serve whatever item now sits at that index, and a plugin that forces flow mode gives a `/flow/` URL, but the check can still return True and send `canSeek: True` for audio that does not answer range requests. This PR already extends `streams.stream_url_serves_as_file` to accept these `pos` URLs but never calls it; calling `self.mass.streams.stream_url_serves_as_file(media.uri)` here, and for the current item in `_plays_file`, would remove the duplicate and the mismatch.",
+      "principle": "Reuse existing shared helpers over reimplementing the same logic, and fix things in the owning location (the streams controller decides how a URL is served)",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1022,
+      "explanation": "The new `pos/<index>` branch in `stream_url_serves_as_file` has no caller. Only Sonos builds position URLs, and Sonos uses its own `is_served_as_file` instead, so this branch and its flipped test case cover code that nothing in the PR runs.",
+      "principle": "Don't add logic without a real consumer; avoid speculative flexibility",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 91537860000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 44
+      },
+      "cache_read": {
+        "tokenCount": 1444163
+      },
+      "cache_write": {
+        "tokenCount": 95138
+      },
+      "output": {
+        "tokenCount": 7534
+      }
+    },
+    "totalApiDurationMs": 79364,
+    "sessionStartTime": "2026-11-25T23:53:54.917Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 20,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1539345,
+          "outputTokens": 7534,
+          "cacheReadTokens": 1444163,
+          "cacheWriteTokens": 95138,
+          "reasoningTokens": 3765
+        },
+        "cacheExpiresAt": "2026-11-26T00:00:07.542Z",
+        "totalNanoAiu": 91537860000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 44
+          },
+          "cache_read": {
+            "tokenCount": 1444163
+          },
+          "cache_write": {
+            "tokenCount": 95138
+          },
+          "output": {
+            "tokenCount": 7534
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 79364,
+        "totalNanoAiu": 91537860000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 20,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1539345,
+              "outputTokens": 7534,
+              "cacheReadTokens": 1444163,
+              "cacheWriteTokens": 95138,
+              "reasoningTokens": 3765
+            },
+            "totalNanoAiu": 91537860000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 44
+              },
+              "cache_read": {
+                "tokenCount": 1444163
+              },
+              "cache_write": {
+                "tokenCount": 95138
+              },
+              "output": {
+                "tokenCount": 7534
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 20,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1539345,
+            "outputTokens": 7534,
+            "cacheReadTokens": 1444163,
+            "cacheWriteTokens": 95138,
+            "reasoningTokens": 3765
+          },
+          "totalNanoAiu": 91537860000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 44
+            },
+            "cache_read": {
+              "tokenCount": 1444163
+            },
+            "cache_write": {
+              "tokenCount": 95138
+            },
+            "output": {
+              "tokenCount": 7534
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 114643,
+    "lastCallOutputTokens": 1056
+  }
+}
