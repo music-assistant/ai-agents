@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8531bbfd0fe6012f1f99faa1ea1b0bbc504ff65d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6851,
+      "explanation": "The new pacer starts for every PCM `AUDIO_SOURCE` stream, not only for sources that implement `get_source_pause`. Every live plugin source now gets the 0.5 s read-ahead cap and a 20 ms pause-watch task, even though the PR says other live sources are paced as before. Only start the pacer for sources that opt in.",
+      "principle": "Fix a problem in the place that owns it, not with a change to a shared helper that affects much more than the problem needs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1136,
+      "explanation": "The plugin looks up the player's output protocol and calls `pause()`/`play()` on it directly (lines 1110, 1136, 1171). This skips the players controller, so its playback lock, group handling and state tracking are all left out. Route the pause through a players-controller helper instead.",
+      "principle": "Do not read or change queue or player state directly from a provider. Report playback through the documented helpers and let the controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1725,
+      "explanation": "Releasing a paused plugin source is about the player's source session, which the players controller owns through `deselect_source` and `get_audio_source_session`. The queue controller now handles it from `on_player_update`, even when its queue is inactive. The `deselect_source` docstring (audio_sources.py:537) still says a paused source keeps the player, which is now wrong.",
+      "principle": "Keep provider quirks inside the provider and player logic in its own controller; don't special-case other core controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1137,
+      "explanation": "A bare `except Exception` around `target.pause()` (and `target.play()` at line 1172) turns any bug into a debug log and a fallback. Catch the expected player errors instead, such as `PlayerCommandFailed` and `PlayerUnavailableError`, which `deselect_source` already does.",
+      "principle": "Catch specific, expected exception types; no broad or bare except.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 92,
+      "explanation": "This comment describes a config constant that isn't there; it's left over from the opt-in toggle that was removed.",
+      "principle": "Comments describe the current code; use them only to explain complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5413,
+      "explanation": "The existing one-line `-readrate` argument list is split over several lines with no change to what it does. The docstring edit in `tests/controllers/streams/test_get_media_stream.py` is the same kind of unneeded change.",
+      "principle": "Keep pull requests small and single-purpose; leave unrelated churn out.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 73224960000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 28
+      },
+      "cache_read": {
+        "tokenCount": 874288
+      },
+      "cache_write": {
+        "tokenCount": 79092
+      },
+      "output": {
+        "tokenCount": 8091
+      }
+    },
+    "totalApiDurationMs": 79012,
+    "sessionStartTime": "2026-11-25T14:45:16.058Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 13,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 953408,
+          "outputTokens": 8091,
+          "cacheReadTokens": 874288,
+          "cacheWriteTokens": 79092,
+          "reasoningTokens": 4377
+        },
+        "cacheExpiresAt": "2026-11-25T14:51:23.377Z",
+        "totalNanoAiu": 73224960000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 28
+          },
+          "cache_read": {
+            "tokenCount": 874288
+          },
+          "cache_write": {
+            "tokenCount": 79092
+          },
+          "output": {
+            "tokenCount": 8091
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 79012,
+        "totalNanoAiu": 73224960000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 13,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 953408,
+              "outputTokens": 8091,
+              "cacheReadTokens": 874288,
+              "cacheWriteTokens": 79092,
+              "reasoningTokens": 4377
+            },
+            "totalNanoAiu": 73224960000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 28
+              },
+              "cache_read": {
+                "tokenCount": 874288
+              },
+              "cache_write": {
+                "tokenCount": 79092
+              },
+              "output": {
+                "tokenCount": 8091
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 13,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 953408,
+            "outputTokens": 8091,
+            "cacheReadTokens": 874288,
+            "cacheWriteTokens": 79092,
+            "reasoningTokens": 4377
+          },
+          "totalNanoAiu": 73224960000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 28
+            },
+            "cache_read": {
+              "tokenCount": 874288
+            },
+            "cache_write": {
+              "tokenCount": 79092
+            },
+            "output": {
+              "tokenCount": 8091
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 98597,
+    "lastCallOutputTokens": 1562
+  }
+}
