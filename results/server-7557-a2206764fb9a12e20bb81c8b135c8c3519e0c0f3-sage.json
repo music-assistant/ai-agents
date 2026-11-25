@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a2206764fb9a12e20bb81c8b135c8c3519e0c0f3",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1350,
+      "explanation": "The explicit filter runs after the limit has been applied, and it calls `get_library_item` once for each entry. A restricted member can therefore get a short page. Entries logged under a streaming provider's id are returned with that provider rather than `library`, so they are always treated as allowed, even when the SQL already resolves them to a library track that is flagged explicit. Explicit tracks the member played before the admin restricted them stay in the list. Put the flag check in the playlog query, which already joins to the library mapping (`entry_item_id`/`entry_provider`).",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch or reuse already-fetched data",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/listing.py",
+      "line": 115,
+      "explanation": "`apply_listing` is a pure search/sort/page helper, and this makes it read the request user implicitly. Most of its callers already filter the items first, through `cached_listing`, browse `_listed` or `playlists.tracks`, so the same filter runs two or three times on one listing. Keep a single choke point.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 404,
+      "explanation": "`get_playlist_tracks` filters explicit tracks at three call sites. Its results then reach the new `_resolve_media_items` wrapper, which filters every resolved entry again. The spec puts the container filter in `_resolve_media_items` alone, so the per-track checks here are duplicated logic.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 181916540000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 80
+      },
+      "cache_read": {
+        "tokenCount": 4130327
+      },
+      "cache_write": {
+        "tokenCount": 131580
+      },
+      "output": {
+        "tokenCount": 16744
+      }
+    },
+    "totalApiDurationMs": 166306,
+    "sessionStartTime": "2026-11-25T17:44:44.599Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 38,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 4261987,
+          "outputTokens": 16744,
+          "cacheReadTokens": 4130327,
+          "cacheWriteTokens": 131580,
+          "reasoningTokens": 9736
+        },
+        "cacheExpiresAt": "2026-11-25T17:52:25.601Z",
+        "totalNanoAiu": 181916540000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 80
+          },
+          "cache_read": {
+            "tokenCount": 4130327
+          },
+          "cache_write": {
+            "tokenCount": 131580
+          },
+          "output": {
+            "tokenCount": 16744
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 166306,
+        "totalNanoAiu": 181916540000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 38,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 4261987,
+              "outputTokens": 16744,
+              "cacheReadTokens": 4130327,
+              "cacheWriteTokens": 131580,
+              "reasoningTokens": 9736
+            },
+            "totalNanoAiu": 181916540000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 80
+              },
+              "cache_read": {
+                "tokenCount": 4130327
+              },
+              "cache_write": {
+                "tokenCount": 131580
+              },
+              "output": {
+                "tokenCount": 16744
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 38,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 4261987,
+            "outputTokens": 16744,
+            "cacheReadTokens": 4130327,
+            "cacheWriteTokens": 131580,
+            "reasoningTokens": 9736
+          },
+          "totalNanoAiu": 181916540000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 80
+            },
+            "cache_read": {
+              "tokenCount": 4130327
+            },
+            "cache_write": {
+              "tokenCount": 131580
+            },
+            "output": {
+              "tokenCount": 16744
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 151085,
+    "lastCallOutputTokens": 904
+  }
+}
