@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-11-25T11:43:45Z",
+ "last_run_at": "2026-11-25T12:44:58Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -3561,98 +3561,6 @@
    "status": "draft (not reviewed)",
    "auto_approved_at": null
   },
-  "server#7848": {
-   "repo": "server",
-   "number": 7848,
-   "title": "Apply provider filters before deduplicating search targets",
-   "author": "digitalvir",
-   "draft": false,
-   "head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
-   "reviewed_head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
-   "last_activity_seen": "2026-11-24T16:01:40Z",
-   "last_run_reviewed": "2026-11-23T15:45:00Z",
-   "size": "S",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "review_incomplete": false,
-   "skipped_files": [],
-   "merge_conflict": false,
-   "backport": false,
-   "backlog_links": [],
-   "support_issues": [],
-   "schema": {},
-   "auto_approved_at": null,
-   "gpt": {
-    "status": "ok",
-    "head_sha": "2f4fc9be682cf746101e28141ed0a936eb2b7c2a"
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "2f4fc9be682cf746101e28141ed0a936eb2b7c2a"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0,
-     "note": "incremental on 8d4f6bc: earlier minor fixed (controller now matches Marvin's snippet)"
-    },
-    "gpt": {
-     "status": "ok",
-     "head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
-     "findings": 0
-    },
-    "sage": {
-     "status": "ok",
-     "head_sha": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
-     "findings": 0
-    }
-   },
-   "human_reviews": {
-    "reviewers": [
-     {
-      "by": "MarvinSchenkel",
-      "state": "CHANGES_REQUESTED",
-      "commit": "2f4fc9b",
-      "url": "https://github.com/music-assistant/server/pull/7848#pullrequestreview-6023713690"
-     }
-    ],
-    "open_points": [
-     {
-      "by": "MarvinSchenkel",
-      "url": "https://github.com/music-assistant/server/pull/7848#pullrequestreview-6023713690",
-      "point": "all four asks done in 8d4f6bc (snippet, tests dropped and trimmed, retitled); author replied at 15:50Z",
-      "waits_on": "maintainer"
-     },
-     {
-      "by": "OzGav",
-      "url": "https://github.com/music-assistant/server/pull/7848#issuecomment-6952483666",
-      "point": "description rewritten by author; not yet accepted",
-      "waits_on": "maintainer"
-     }
-    ],
-    "addressed_count": 2
-   },
-   "hardware_test": {
-    "value": "not needed",
-    "url": null,
-    "device": "",
-    "author_said": "Search target selection in the music controller; no player or device code."
-   },
-   "blast_radius": "Only MusicController.search target selection changes (controller.py:704-747); get_unique_providers itself is untouched, so its other callers (radio.py:308, audiobooks.py:431, tracks.py:584/2069, albums.py:1127, podcasts.py:467, artists.py:1114, mass.py:1892) keep their behaviour. Callers of search with providers=None (controller.py:1972/2317/4442, msx_bridge, mcp_server, music_quiz, bose_soundtouch) get the same targets: requested_providers is None, so every instance is non-explicit and the stable sort keeps the old self.providers order, giving the same per-domain pick as get_unique_providers; the only difference is that an unavailable instance is skipped up front, which the later get_visible_provider (non-strict, provider_access.py:206) already substituted with an available sibling anyway. tracks.py:584 passes library + get_unique_providers() instance ids: these are all explicit, so the result matches the old filter. If the unique pick for a domain is unavailable, that domain is dropped, the same as before (old code substituted a sibling whose instance id then failed the requested filter). Hidden sources: self.providers already applies _apply_user_provider_filter (controller.py:570-583), and the per-target get_visible_provider check stays in place. Plugins are not narrowed by visibility (provider_access.py:222), the same as before.",
-   "unproven": [],
-   "posted_review": {
-    "head": "8d4f6bcd31c10ffe5fecb7ba2e4ca394960ce305",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/server/pull/7848#pullrequestreview-6043624756",
-    "by": "triage"
-   },
-   "summary": "Fixes how music/search picks its provider targets when providers= is given: it now filters the visible, available music providers by the requested instance ids/domains first and only then collapses streaming accounts to one per domain, so an explicitly requested second account (e.g. spotify--second) is no longer dropped because its sibling was picked first. Explicit instances are always kept, a domain-only request still searches one account, and non-streaming libraries stay separate. Plugin search providers get the same requested/available filter. Behaviour for providers=None is unchanged (stable sort keeps the old per-domain pick). The logic is correct and well tested, but it re-implements the per-domain collapse of get_unique_providers inline and repeats the requested-filter predicate twice. The PR description is AI-generated and a team member (OzGav) has asked for it to be rewritten; that is still open.",
-   "author_association": "FIRST_TIME_CONTRIBUTOR",
-   "last_activity": "2026-11-19T21:13:15Z",
-   "last_run_updated": "2026-11-19T21:44:02Z",
-   "attention_since": "2026-11-24T15:50:52Z"
-  },
   "server#7856": {
    "repo": "server",
    "number": 7856,
@@ -5192,73 +5100,6 @@
     "addressed_count": 4
    }
   },
-  "server#8069": {
-   "repo": "server",
-   "number": 8069,
-   "title": "Give a clear message for items that can not be favorites or library items",
-   "author": "OzGav",
-   "author_association": "MEMBER",
-   "head_sha": "b43b89b8850b1c11919a720f7bfd49a21b2736fa",
-   "reviewed_head_sha": "b43b89b8850b1c11919a720f7bfd49a21b2736fa",
-   "base": "dev",
-   "size": "S",
-   "draft": false,
-   "merge_conflict": false,
-   "review_incomplete": false,
-   "skipped_files": [],
-   "backport": false,
-   "schema": {},
-   "backlog_links": [],
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "last_run_reviewed": "2026-11-23T15:43:48Z",
-   "last_activity_seen": "2026-11-24T10:26:32Z",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-24T10:26:32Z",
-   "approval_blocked": "changes core code (music controller), needs another maintainer's approval",
-   "findings": {
-    "claude": {
-     "minor": 2
-    },
-    "gpt": {
-     "status": "ok",
-     "head_sha": "b43b89b8850b1c11919a720f7bfd49a21b2736fa"
-    },
-    "sage": {
-     "status": "ok",
-     "head_sha": "b43b89b8850b1c11919a720f7bfd49a21b2736fa"
-    }
-   },
-   "posted_review": {
-    "head": "b43b89b8850b1c11919a720f7bfd49a21b2736fa",
-    "url": "posted 2026-11-23 ~15:57 UTC (review id 6024685834)",
-    "by": "triage"
-   },
-   "review_tokens": {
-    "head": "b43b89b8850b1c11919a720f7bfd49a21b2736fa",
-    "review": 103952,
-    "self_check": null,
-    "subagents": 1
-   },
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "MarvinSchenkel",
-      "state": "COMMENTED"
-     }
-    ],
-    "open_points": [
-     {
-      "by": "MarvinSchenkel",
-      "url": "https://github.com/music-assistant/server/pull/8069#issuecomment-7128584420",
-      "waiting_on": "maintainer (author replied)"
-     }
-    ],
-    "addressed_count": 1
-   }
-  },
   "server#8076": {
    "repo": "server",
    "number": 8076,
@@ -6411,6 +6252,157 @@
     "url": "https://github.com/music-assistant/frontend/pull/3334#pullrequestreview-6057053432",
     "at": "2026-11-25T11:55:00Z",
     "by": "triage"
+   }
+  },
+  "server#8141": {
+   "repo": "server",
+   "draft": false,
+   "base": "dev",
+   "backport": false,
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "behind": false,
+   "support_issues": [],
+   "last_run_reviewed": "2026-11-25T13:10:00Z",
+   "last_activity": "2026-11-25T13:10:00Z",
+   "last_activity_seen": "2026-11-25T13:10:00Z",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "schema": {},
+   "number": 8141,
+   "title": "Add podcast and audiobook examples to the demo music provider",
+   "author": "OzGav",
+   "head_sha": "833bd563fa0e5b856957cf3f434d084fe979f3c5",
+   "reviewed_head_sha": "833bd563fa0e5b856957cf3f434d084fe979f3c5",
+   "size": "M",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "hardware_test": {
+    "status": "not needed",
+    "at": "2026-11-25T13:10:00Z"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "grok-4.7",
+    "head_sha": "833bd563fa0e5b856957cf3f434d084fe979f3c5",
+    "findings": 0
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "833bd563fa0e5b856957cf3f434d084fe979f3c5",
+    "findings": 1
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 1,
+     "minor": 3,
+     "self_check": {
+      "confirmed": 1,
+      "downgraded": 1,
+      "rejected": 0
+     }
+    }
+   },
+   "full_review": {
+    "head": "833bd563fa0e5b856957cf3f434d084fe979f3c5",
+    "reason": "no earlier review",
+    "since_full_lines": 0
+   },
+   "summary": "Adds podcast and audiobook examples to the demo template; signatures and models check out. One problem: the author and narrator listing comments don't tell authors to cap the listing. Waiting for OzGav.",
+   "posted_review": {
+    "head": "833bd563fa0e5b856957cf3f434d084fe979f3c5",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/8141#pullrequestreview-6057993298",
+    "at": "2026-11-25T13:10:00Z",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "833bd563fa0e5b856957cf3f434d084fe979f3c5",
+    "mode": "full",
+    "review": 66870,
+    "self_check": 30526,
+    "subagents": 1
+   }
+  },
+  "server#8142": {
+   "repo": "server",
+   "draft": false,
+   "base": "dev",
+   "backport": false,
+   "review_incomplete": false,
+   "merge_conflict": false,
+   "behind": false,
+   "support_issues": [],
+   "last_run_reviewed": "2026-11-25T13:10:00Z",
+   "last_activity": "2026-11-25T13:10:00Z",
+   "last_activity_seen": "2026-11-25T13:10:00Z",
+   "human_reviews": {
+    "reviewers": [],
+    "open_points": [],
+    "addressed_count": 0
+   },
+   "schema": {},
+   "number": 8142,
+   "title": "Keep the position and playing state steady while an announcement plays",
+   "author": "acuntex",
+   "head_sha": "b4a213966d5c4026a2ada8f162af506d74a9ef13",
+   "reviewed_head_sha": "b4a213966d5c4026a2ada8f162af506d74a9ef13",
+   "size": "XL",
+   "verdict": "almost ready",
+   "status": "waiting for author",
+   "hardware_test": {
+    "status": "asked",
+    "at": "2026-11-25T13:10:00Z",
+    "note": "PR says tested on a native Sendspin player, unclear if real hardware or a group"
+   },
+   "gpt": {
+    "status": "ok",
+    "model": "grok-4.7",
+    "head_sha": "b4a213966d5c4026a2ada8f162af506d74a9ef13",
+    "findings": 5
+   },
+   "sage": {
+    "status": "ok",
+    "model": "claude-opus-5.5",
+    "head_sha": "b4a213966d5c4026a2ada8f162af506d74a9ef13",
+    "findings": 4
+   },
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 6,
+     "self_check": {
+      "confirmed": 0,
+      "downgraded": 2,
+      "rejected": 0
+     }
+    }
+   },
+   "full_review": {
+    "head": "b4a213966d5c4026a2ada8f162af506d74a9ef13",
+    "reason": "no earlier review",
+    "since_full_lines": 0
+   },
+   "summary": "Holds queue position and published playing state during an announcement, and keeps Sendspin metadata steady. No confirmed critical or problem findings; two minors worth mentioning to the author. Needs a hardware-test confirmation.",
+   "posted_review": {
+    "head": "b4a213966d5c4026a2ada8f162af506d74a9ef13",
+    "event": "COMMENT",
+    "url": "https://github.com/music-assistant/server/pull/8142#pullrequestreview-6057999102",
+    "at": "2026-11-25T13:10:00Z",
+    "by": "triage"
+   },
+   "review_tokens": {
+    "head": "b4a213966d5c4026a2ada8f162af506d74a9ef13",
+    "mode": "full",
+    "review": 278790,
+    "self_check": 54263,
+    "subagents": 2
    }
   }
  }
