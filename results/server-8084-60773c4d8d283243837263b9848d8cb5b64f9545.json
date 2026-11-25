@@ -6,34 +6,40 @@
     {
       "severity": "critical",
       "file": "music_assistant/controllers/player_queues/controller.py",
-      "line": 2032,
-      "explanation": "The next-item lock is a wall-clock call_later from the moment the track is buffered, and nothing cancels or reschedules it on pause. A pause therefore locks the buffered track (duration − 5s) of real time later, often minutes before it would actually start, so play next, move, delete and shuffle stop replacing it for the rest of the item."
+      "line": 2031,
+      "explanation": "The next-item lock is a one-shot wall-clock call_later from the remaining time at buffer load, so it does not follow pause, seek, or a speed change: a pause locks the buffered track while minutes are left, and a seek into the last few seconds leaves it replaceable inside the window the 5s margin exists to close."
     },
     {
       "severity": "critical",
       "file": "music_assistant/controllers/player_queues/stream_feeder.py",
-      "line": 289,
-      "explanation": "Once the buffered next item is replaceable, a pause-time play next, move, delete or shuffle updates the queue, but update_next_item_on_player returns immediately unless state is PLAYING and resume never calls it. Sendspin keeps the old next item in the session, so the track the user replaced still plays when the current one ends."
+      "line": 287,
+      "explanation": "Marking the buffered track replaceable lets move, delete, and play-next change it while paused, but update_next_item_on_player returns unless the queue is PLAYING and unpause only calls protocol.play(), so the player keeps the old next item and then plays a different track than the queue."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2018,
+      "explanation": "replaces_enqueued_media is snapshotted into next_item_replaceable when the track loads and never re-read, so a bridged client that cannot timestamped-clear joining afterward still leaves the next item editable and the cut the guard was added to prevent still runs."
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 1,
     "totalUserRequests": 1,
-    "totalNanoAiu": 99676200000,
+    "totalNanoAiu": 214635800000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 101408
+        "tokenCount": 254310
       },
       "cache_read": {
-        "tokenCount": 1429888
+        "tokenCount": 3053440
       },
       "output": {
-        "tokenCount": 13167
+        "tokenCount": 18503
       }
     },
-    "totalApiDurationMs": 169037,
-    "sessionStartTime": "2026-11-25T14:09:04.667Z",
+    "totalApiDurationMs": 341477,
+    "sessionStartTime": "2026-11-25T14:45:15.226Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -43,58 +49,58 @@
     "modelMetrics": {
       "grok-4.7": {
         "requests": {
-          "count": 23,
+          "count": 44,
           "cost": 1
         },
         "usage": {
-          "inputTokens": 1531296,
-          "outputTokens": 13167,
-          "cacheReadTokens": 1429888,
+          "inputTokens": 3307750,
+          "outputTokens": 18503,
+          "cacheReadTokens": 3053440,
           "cacheWriteTokens": 0,
-          "reasoningTokens": 10589
+          "reasoningTokens": 14437
         },
-        "totalNanoAiu": 99676200000,
+        "totalNanoAiu": 214635800000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 101408
+            "tokenCount": 254310
           },
           "cache_read": {
-            "tokenCount": 1429888
+            "tokenCount": 3053440
           },
           "output": {
-            "tokenCount": 13167
+            "tokenCount": 18503
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 169037,
-        "totalNanoAiu": 99676200000,
+        "totalApiDurationMs": 341477,
+        "totalNanoAiu": 214635800000,
         "modelMetrics": {
           "grok-4.7": {
             "requests": {
-              "count": 23,
+              "count": 44,
               "cost": 1
             },
             "usage": {
-              "inputTokens": 1531296,
-              "outputTokens": 13167,
-              "cacheReadTokens": 1429888,
+              "inputTokens": 3307750,
+              "outputTokens": 18503,
+              "cacheReadTokens": 3053440,
               "cacheWriteTokens": 0,
-              "reasoningTokens": 10589
+              "reasoningTokens": 14437
             },
-            "totalNanoAiu": 99676200000,
+            "totalNanoAiu": 214635800000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 101408
+                "tokenCount": 254310
               },
               "cache_read": {
-                "tokenCount": 1429888
+                "tokenCount": 3053440
               },
               "output": {
-                "tokenCount": 13167
+                "tokenCount": 18503
               }
             }
           }
@@ -111,27 +117,27 @@
         "modelId": "grok-4.7",
         "metrics": {
           "requests": {
-            "count": 23,
+            "count": 44,
             "cost": 1
           },
           "usage": {
-            "inputTokens": 1531296,
-            "outputTokens": 13167,
-            "cacheReadTokens": 1429888,
+            "inputTokens": 3307750,
+            "outputTokens": 18503,
+            "cacheReadTokens": 3053440,
             "cacheWriteTokens": 0,
-            "reasoningTokens": 10589
+            "reasoningTokens": 14437
           },
-          "totalNanoAiu": 99676200000,
+          "totalNanoAiu": 214635800000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 101408
+              "tokenCount": 254310
             },
             "cache_read": {
-              "tokenCount": 1429888
+              "tokenCount": 3053440
             },
             "output": {
-              "tokenCount": 13167
+              "tokenCount": 18503
             }
           }
         },
@@ -139,7 +145,7 @@
       }
     ],
     "currentModel": "grok-4.7",
-    "lastCallInputTokens": 100264,
-    "lastCallOutputTokens": 1018
+    "lastCallInputTokens": 113395,
+    "lastCallOutputTokens": 763
   }
 }
