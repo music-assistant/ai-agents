@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4b3f10789240688b4fbf83a92c57130e98ba60d4",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/smart_playlist/__init__.py",
+      "line": 1376,
+      "explanation": "When a track-year range is set, `_get_library_tracks` loads fully hydrated library pages (`summary=False`, randomly sorted) and filters them in Python until it has `limit` matches. If few or no tracks have a release date in the range, every evaluation, preview and `count_tracks` call reads the whole library. Filter on `release_date` inside the library query instead, the same way `explicit` is filtered in SQL, so the database returns only matching rows.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/smart_playlist/__init__.py",
+      "line": 1211,
+      "explanation": "`_evaluate_rules` already runs `_filter_by_track_year` on every result at line 844, so this extra filter on the folder tracks in `_evaluate_and` does the same work twice.",
+      "principle": "Prefer the simplest solution that works",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/smart_playlist/__init__.py",
+      "line": 844,
+      "explanation": "The track-year inclusion filter was placed under the comment \"Apply exclusions regardless of source mode\", so the comment no longer matches the code below it. Move the call above the comment, or reword the comment.",
+      "principle": "MUST write caller-facing docstrings; comment only complex blocks and describe current behavior",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/smart_playlist/helpers.py",
+      "line": 379,
+      "explanation": "The existing `year_from`/`year_to` check was rewritten into a loop, and the error message no longer includes the offending values. This refactor isn't needed to add the new rule; a separate `if` for the track-year range would leave the existing check alone.",
+      "principle": "MUST keep pull requests small and single-purpose",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/smart_playlist/helpers.py",
+      "line": 354,
+      "explanation": "An open-ended range shows as \"Track release year: 1950-\" or \"-1959\", while `_format_year_range` next to it uses \"from X\" / \"to Y\". Use the same wording for both. The `parts.extend` rewrite at line 315 is also unnecessary churn; a plain `if` would do.",
+      "principle": "Prefer the simplest solution that works",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 81073140000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 42
+      },
+      "cache_read": {
+        "tokenCount": 1255967
+      },
+      "cache_write": {
+        "tokenCount": 87166
+      },
+      "output": {
+        "tokenCount": 6177
+      }
+    },
+    "totalApiDurationMs": 68598,
+    "sessionStartTime": "2026-11-25T06:49:07.409Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 19,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1343175,
+          "outputTokens": 6177,
+          "cacheReadTokens": 1255967,
+          "cacheWriteTokens": 87166,
+          "reasoningTokens": 2231
+        },
+        "cacheExpiresAt": "2026-11-25T06:55:10.735Z",
+        "totalNanoAiu": 81073140000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 42
+          },
+          "cache_read": {
+            "tokenCount": 1255967
+          },
+          "cache_write": {
+            "tokenCount": 87166
+          },
+          "output": {
+            "tokenCount": 6177
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 68598,
+        "totalNanoAiu": 81073140000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 19,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1343175,
+              "outputTokens": 6177,
+              "cacheReadTokens": 1255967,
+              "cacheWriteTokens": 87166,
+              "reasoningTokens": 2231
+            },
+            "totalNanoAiu": 81073140000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 42
+              },
+              "cache_read": {
+                "tokenCount": 1255967
+              },
+              "cache_write": {
+                "tokenCount": 87166
+              },
+              "output": {
+                "tokenCount": 6177
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 19,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1343175,
+            "outputTokens": 6177,
+            "cacheReadTokens": 1255967,
+            "cacheWriteTokens": 87166,
+            "reasoningTokens": 2231
+          },
+          "totalNanoAiu": 81073140000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 42
+            },
+            "cache_read": {
+              "tokenCount": 1255967
+            },
+            "cache_write": {
+              "tokenCount": 87166
+            },
+            "output": {
+              "tokenCount": 6177
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 106671,
+    "lastCallOutputTokens": 998
+  }
+}
