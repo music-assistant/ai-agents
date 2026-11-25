@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "755e2d7bc7e6f885b1270a54748df1271823d887",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1135,
+      "explanation": "The plugin provider resolves the player's output protocol and calls `pause()`/`play()` on it directly. This goes around the players controller, so its locking, state tracking and the `halted_by_command` handling never run. The players controller should offer a way to pause the output without sending the command back to the source, instead of the provider driving the protocol player itself.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6870,
+      "explanation": "`_get_source_pause` catches every exception from the provider and turns it into `SourcePause.NONE`, logging only at debug level. The pacer polls it every 20 ms, so a broken provider fails silently over and over. Catch only the specific errors you expect, or let them propagate.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors by collapsing them into a default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5412,
+      "explanation": "The existing one-line `-readrate` argument list is reformatted across several lines with no change in behaviour. The same goes for the reworded docstring in `test_get_media_stream.py`. Both are churn this PR doesn't need.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated changes out.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3589,
+      "explanation": "New private methods carry multi-line docstrings with `:param:` lists and internal detail, for example `_start_source_pause_watch`, `_watch_source_pause` and the new private helpers in the Spotify provider. A short one-line docstring would do.",
+      "principle": "Write caller-facing docstrings that don't explain internals; private-method docstrings should be one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 68859960000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 34
+      },
+      "cache_read": {
+        "tokenCount": 895618
+      },
+      "cache_write": {
+        "tokenCount": 67316
+      },
+      "output": {
+        "tokenCount": 8638
+      }
+    },
+    "totalApiDurationMs": 88096,
+    "sessionStartTime": "2026-11-25T15:48:42.829Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 16,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 962968,
+          "outputTokens": 8638,
+          "cacheReadTokens": 895618,
+          "cacheWriteTokens": 67316,
+          "reasoningTokens": 5449
+        },
+        "cacheExpiresAt": "2026-11-25T15:55:02.895Z",
+        "totalNanoAiu": 68859960000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 34
+          },
+          "cache_read": {
+            "tokenCount": 895618
+          },
+          "cache_write": {
+            "tokenCount": 67316
+          },
+          "output": {
+            "tokenCount": 8638
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 88096,
+        "totalNanoAiu": 68859960000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 16,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 962968,
+              "outputTokens": 8638,
+              "cacheReadTokens": 895618,
+              "cacheWriteTokens": 67316,
+              "reasoningTokens": 5449
+            },
+            "totalNanoAiu": 68859960000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 34
+              },
+              "cache_read": {
+                "tokenCount": 895618
+              },
+              "cache_write": {
+                "tokenCount": 67316
+              },
+              "output": {
+                "tokenCount": 8638
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 16,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 962968,
+            "outputTokens": 8638,
+            "cacheReadTokens": 895618,
+            "cacheWriteTokens": 67316,
+            "reasoningTokens": 5449
+          },
+          "totalNanoAiu": 68859960000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 34
+            },
+            "cache_read": {
+              "tokenCount": 895618
+            },
+            "cache_write": {
+              "tokenCount": 67316
+            },
+            "output": {
+              "tokenCount": 8638
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 86821,
+    "lastCallOutputTokens": 1230
+  }
+}
