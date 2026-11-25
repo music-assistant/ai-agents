@@ -2207,12 +2207,12 @@ The PR branch is untrusted code from a contributor: read it before running anyth
 ```
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/8142">server#8142</a> Keep the position and playing state steady while an announcement plays (XL, almost ready, waiting for author, hardware test asked)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/8142">server#8142</a> Keep the position and playing state steady while an announcement plays (XL, ready to merge, needs maintainer attention, hardware test confirmed)</summary>
 
-_Entry written in the 12:44 UTC, Nov 25 run (head b4a2139)._
+_Entry written in the 12:44 UTC, Nov 25 run (head b4a2139); verdict and hardware check updated in the 13:43 UTC run._
 
-By acuntex (CONTRIBUTOR), follow-up to #7847. Holds the queue's resume position during an announcement, publishes `playing` for a held queue, and keeps the Sendspin track and speed steady. No schema bump or migration is needed (`API_SCHEMA_VERSION` 125 on both, nothing stored). No confirmed critical or problem findings. It changes Sendspin player-provider code, so a real-hardware test is needed: the PR says "a native Sendspin player", which I asked to name and to say whether a group was tried. CI: tests green; the PR Checks "Verify" job failed at its report step (cause not visible in the log, the bot comment says title and description are fine).
-Verdict: **almost ready** (hardware test not confirmed). **Maintainer question:** does "a native Sendspin player" count as real hardware? I asked the author once in the review.
+By acuntex (CONTRIBUTOR), follow-up to #7847. Holds the queue's resume position during an announcement, publishes `playing` for a held queue, and keeps the Sendspin track and speed steady. No schema bump or migration is needed (`API_SCHEMA_VERSION` 125 on both, nothing stored). No confirmed critical or problem findings. Hardware test confirmed: the author [says](https://github.com/music-assistant/server/pull/8142#issuecomment-7163295934) it ran a build of this branch with a Sendspin group of a Google Nest Hub 2 and an LG TV with Takt. CI: tests green; the PR Checks "Verify" job failed at its report step (cause not visible in the log, the bot comment says title and description are fine).
+Verdict: **ready to merge**. Not auto-approved: it is XL and touches core code (`player_queues`, `sendspin`), so a maintainer approves it (`needs maintainer approval`). The bot answered the author's hardware reply in the conversation.
 
 **Human reviews:** none. 0 open points.
 **Spec:** no backlog item linked.
