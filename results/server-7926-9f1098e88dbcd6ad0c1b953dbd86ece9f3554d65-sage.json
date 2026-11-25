@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9f1098e88dbcd6ad0c1b953dbd86ece9f3554d65",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 299,
+      "explanation": "The fix is a stack of heuristics: a length tolerance with a floor, a ratio and a cap, a 20% ratio for estimated lengths, an overshoot check for resumed items, detection of seeks by byte offset, and replacing the length with the one from the file header. Together they guess whether a source was aborted. The PR says the real signal would be the source reporting the abort, and the flow paths already skip the writeback when the source buffer is `cancelled`. That is a workaround, not a root-cause fix, and it is hard to maintain.",
+      "principle": "Fix a problem at its root cause and in the code that owns it. Prefer the simplest solution that works, and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 498,
+      "explanation": "`_take_source_length` overwrites the item's declared length with the length ffmpeg reads from the header whenever a remote MP3 is resumed by byte offset. Before this PR a resumed stream never changed the length, so this adds new behaviour instead of fixing the reported bug, where an aborted source shortened the length. It should go in its own PR.",
+      "principle": "Keep pull requests small and single-purpose. Put unrelated or additional behaviour changes in their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 421,
+      "explanation": "The new private helpers (`_delivered_media_covers_item`, `_duration_tolerance`, `_take_source_length`, `_confirmed_source_length` and `_store_measured_duration`) have multi-line docstrings with full `:param:` lists, and some of them describe internals. A one-line docstring is enough for a private helper.",
+      "principle": "Write docstrings for the caller, not about internals. Keep docstrings on private methods to one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 82307020000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 32
+      },
+      "cache_read": {
+        "tokenCount": 1055436
+      },
+      "cache_write": {
+        "tokenCount": 87611
+      },
+      "output": {
+        "tokenCount": 8690
+      }
+    },
+    "totalApiDurationMs": 85397,
+    "sessionStartTime": "2026-11-25T19:45:04.211Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1143079,
+          "outputTokens": 8690,
+          "cacheReadTokens": 1055436,
+          "cacheWriteTokens": 87611,
+          "reasoningTokens": 5442
+        },
+        "cacheExpiresAt": "2026-11-25T19:51:24.843Z",
+        "totalNanoAiu": 82307020000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 32
+          },
+          "cache_read": {
+            "tokenCount": 1055436
+          },
+          "cache_write": {
+            "tokenCount": 87611
+          },
+          "output": {
+            "tokenCount": 8690
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 85397,
+        "totalNanoAiu": 82307020000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1143079,
+              "outputTokens": 8690,
+              "cacheReadTokens": 1055436,
+              "cacheWriteTokens": 87611,
+              "reasoningTokens": 5442
+            },
+            "totalNanoAiu": 82307020000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 32
+              },
+              "cache_read": {
+                "tokenCount": 1055436
+              },
+              "cache_write": {
+                "tokenCount": 87611
+              },
+              "output": {
+                "tokenCount": 8690
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1143079,
+            "outputTokens": 8690,
+            "cacheReadTokens": 1055436,
+            "cacheWriteTokens": 87611,
+            "reasoningTokens": 5442
+          },
+          "totalNanoAiu": 82307020000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 32
+            },
+            "cache_read": {
+              "tokenCount": 1055436
+            },
+            "cache_write": {
+              "tokenCount": 87611
+            },
+            "output": {
+              "tokenCount": 8690
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 107116,
+    "lastCallOutputTokens": 772
+  }
+}
