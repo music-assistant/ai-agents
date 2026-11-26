@@ -6,33 +6,33 @@
     {
       "severity": "problem",
       "file": "music_assistant/providers/sync_group/player.py",
-      "line": 1612,
-      "explanation": "The new block calls `_handle_set_members` on the old leader directly, but the same function already has `_release_members` for this job. That helper also waits for each member to report `synced_to=None` and logs a failure instead of raising. With the direct call, an error while releasing the leaving members, for example from an offline leader, stops the whole handoff partway, after `_attr_group_members` has already been changed. Calling `_release_members(old_leader, leaving_ids)` would avoid this.",
-      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "line": 1614,
+      "explanation": "This new call does the same job as the existing `_release_members(old_leader, ...)` helper but leaves out two things the helper does. It doesn't wait for the members to report `synced_to=None`, and it doesn't catch errors so the handover can carry on. If the old leader fails to release them, the exception stops the seamless handoff partway through, before the remaining members get a new leader. Calling `await self._release_members(old_leader, leaving_ids)` instead fixes both.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing, and keep the fix consistent with the surrounding code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 36820880000,
+    "totalNanoAiu": 55960620000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 22
+        "tokenCount": 32
       },
       "cache_read": {
-        "tokenCount": 383629
+        "tokenCount": 685191
       },
       "cache_write": {
-        "tokenCount": 44891
+        "tokenCount": 70392
       },
       "output": {
-        "tokenCount": 3347
+        "tokenCount": 3524
       }
     },
-    "totalApiDurationMs": 35038,
-    "sessionStartTime": "2026-11-26T20:20:48.334Z",
+    "totalApiDurationMs": 37548,
+    "sessionStartTime": "2026-11-26T20:44:16.577Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -42,65 +42,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 10,
+          "count": 14,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 428542,
-          "outputTokens": 3347,
-          "cacheReadTokens": 383629,
-          "cacheWriteTokens": 44891,
-          "reasoningTokens": 1679
+          "inputTokens": 755615,
+          "outputTokens": 3524,
+          "cacheReadTokens": 685191,
+          "cacheWriteTokens": 70392,
+          "reasoningTokens": 1171
         },
-        "cacheExpiresAt": "2026-11-26T20:26:20.740Z",
-        "totalNanoAiu": 36820880000,
+        "cacheExpiresAt": "2026-11-26T20:49:52.919Z",
+        "totalNanoAiu": 55960620000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 22
+            "tokenCount": 32
           },
           "cache_read": {
-            "tokenCount": 383629
+            "tokenCount": 685191
           },
           "cache_write": {
-            "tokenCount": 44891
+            "tokenCount": 70392
           },
           "output": {
-            "tokenCount": 3347
+            "tokenCount": 3524
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 35038,
-        "totalNanoAiu": 36820880000,
+        "totalApiDurationMs": 37548,
+        "totalNanoAiu": 55960620000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 10,
+              "count": 14,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 428542,
-              "outputTokens": 3347,
-              "cacheReadTokens": 383629,
-              "cacheWriteTokens": 44891,
-              "reasoningTokens": 1679
+              "inputTokens": 755615,
+              "outputTokens": 3524,
+              "cacheReadTokens": 685191,
+              "cacheWriteTokens": 70392,
+              "reasoningTokens": 1171
             },
-            "totalNanoAiu": 36820880000,
+            "totalNanoAiu": 55960620000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 22
+                "tokenCount": 32
               },
               "cache_read": {
-                "tokenCount": 383629
+                "tokenCount": 685191
               },
               "cache_write": {
-                "tokenCount": 44891
+                "tokenCount": 70392
               },
               "output": {
-                "tokenCount": 3347
+                "tokenCount": 3524
               }
             }
           }
@@ -117,30 +117,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 10,
+            "count": 14,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 428542,
-            "outputTokens": 3347,
-            "cacheReadTokens": 383629,
-            "cacheWriteTokens": 44891,
-            "reasoningTokens": 1679
+            "inputTokens": 755615,
+            "outputTokens": 3524,
+            "cacheReadTokens": 685191,
+            "cacheWriteTokens": 70392,
+            "reasoningTokens": 1171
           },
-          "totalNanoAiu": 36820880000,
+          "totalNanoAiu": 55960620000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 22
+              "tokenCount": 32
             },
             "cache_read": {
-              "tokenCount": 383629
+              "tokenCount": 685191
             },
             "cache_write": {
-              "tokenCount": 44891
+              "tokenCount": 70392
             },
             "output": {
-              "tokenCount": 3347
+              "tokenCount": 3524
             }
           }
         },
@@ -148,7 +148,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 64396,
-    "lastCallOutputTokens": 517
+    "lastCallInputTokens": 89897,
+    "lastCallOutputTokens": 285
   }
 }
