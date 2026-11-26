@@ -1,13 +1,8 @@
 ## Run summary
 
-- **Run 2026-11-26 21:43 UTC (gate-triggered, 3 PRs):**
-  - **Reviewed and posted:** [server#8144](https://github.com/music-assistant/server/pull/8144) (full review of the rewritten PR, 2 problems: the live-anchor wait double-flushes on RAOP, and the remote-seek repeat guard, carried).
-  - **No post:** [frontend#3334](https://github.com/music-assistant/frontend/pull/3334) (only the base branch merged in; own diff identical, recorded as reviewed) and [server#8205](https://github.com/music-assistant/server/pull/8205) (the responder already reviewed and approved this head at marcelveldt's request; merged at 21:50 UTC, entry removed).
-  - **Approve requests:** server#8205 (current head, approved by Bot-MArley at 21:36 UTC). **Merge requests:** none.
-  - **Newly needs maintainer attention:** none. server#8144 waits for its author.
-  - **Merged during the run:** server#8205 (21:50 UTC) and server#8206 (21:14 UTC). Board: server#8206 links backlog#489, but its spec check was only recorded as "all in scope" without the itemized requirements, so no tick was dispatched; a maintainer can tick backlog#489.
-  - **Reporter replies, schema collisions, failures:** none. Other entries are unchanged from the 20:43 UTC run.
-
+- **Run 2026-11-26 22:43 UTC (gate-triggered, 1 PR):**
+  - **No post:** [server#8068](https://github.com/music-assistant/server/pull/8068). The responder already reviewed head 2ebcc38 on request (one open problem: anonymous-owner case, waiting on the author). GPT and Sage are both `ok`; GPT's critical on `stream_feeder.py:633` was downgraded to minor (narrow case), Sage's problem is the one already posted. MarvinSchenkel's owner-check point is still unconfirmed.
+  - **Newly needs maintainer attention, SLA breaches, approvals, queued merges, reporter replies, schema collisions, failures:** none. Other entries are unchanged from the 21:43 UTC run.
 
 
 | status | ready to merge | almost ready | not ready yet | auto approved |
@@ -677,40 +672,6 @@ _Entry written in the 23:44 UTC, Nov 16 run._
 - OHF-Sage (ok): minor [vuetify.ts:72](https://github.com/music-assistant/frontend/blob/0534ce3236413666d4d418eb0900e730ddb962d5/src/plugins/vuetify.ts#L72) more Vuetify-specific code to migrate. Rejected: no new Vuetify component; the theme entry is needed so existing Vuetify surfaces get the black background.
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3290">frontend#3290</a> Unify the media detail page headers (XL, almost ready, open maintainer point)</summary>
-
-_Entry updated in the 18:43 UTC, Nov 26 run (earlier write-up below)._
-
-**18:43 UTC update (incremental review, head f60d1b2, then 8d4b2e4):** the delta f60d1b2 fixes the 11 Copilot points (providers pill wraps, one-column phone grid, Space acts on keyup, hold guard, focus return, dialog chips, `store.dialogActive` restore, genre title no longer clamped). The earlier **[PROBLEM]** (unrelated `ItemContextMenu` fix bundled in) is **fixed**: 8d4b2e4 removes `ItemContextMenu.vue` and its test changes (moved to #3349, the responder confirmed in the [thread](https://github.com/music-assistant/frontend/pull/3290#discussion_r4712413970)). The PR now touches nothing under `src/layouts`. No critical or problem finding remains. GPT ok, no findings; OHF-Sage ok, one problem (genre dialog is a separate feature, which the PR description presents as part of the new hero: **downgraded to minor**, the hero's genre row is the header) and two minors.
-**Human reviews:** OzGav's point (larger cover on every detail page) is still open on his side: pierosavi answered it at 14:18Z and the code has the 280px cover on every hero with a cover; OzGav hasn't confirmed. Verdict almost ready (open Team point), status needs maintainer attention. Behind main (merges cleanly). The responder's review of 8d4b2e4 counts as the post for this head.
-**Minor (dashboard only):** `DetailHeroProviders.vue:70-71` dead selector `.detail-hero--phone .detail-hero-providers__pill` (the component only renders when not phone); `DetailHeroGenres.vue:44` may have lost `font: inherit` (sibling `DetailHeroLink.vue:4` keeps `[font:inherit]`; unverified); `DetailHero.vue` is 402 lines, just over the 400 limit; 4-5 line comments in `DetailHeroGenres.vue:6-10,16-19` could be shorter.
-Review tokens (delta, f60d1b2): 71154.
-
-
-
-Moves all ten media detail heroes onto the shared `DetailHero` slots, with one `heroBackdrop` helper, a genres list with an "All genres" dialog and the larger cover from the latest push. Merges cleanly, 0 behind main, CI green. Read in full (two review parts); blast radius checked: no caller still uses the removed `height` props or `#main` slot.
-
-**Human reviews:** OzGav (issue comment): wants the larger cover on every page; the author updated it and the screenshots (14:18Z), OzGav hasn't confirmed, so it is open and waits on him. Copilot has 11 open threads (genres dialog focus, Space repeat, provider pill overflow, scoped CSS, ...); not repeated.
-
-**Feedback posted:** [review](https://github.com/music-assistant/frontend/pull/3290#pullrequestreview-6076293196) with one `[PROBLEM]`.
-
-**Per model (team only):**
-| finding | verdict |
-|---|---|
-| Claude: `ItemContextMenu.vue:221-269` unrelated bugfix bundled into an enhancement PR (single-purpose rule) | confirmed (problem), posted |
-| Sage: same point (`ItemContextMenu.vue:223`) | confirmed, same finding |
-| Sage: new scoped CSS in `DetailHeroGenres.vue:176` that Tailwind can express | confirmed, but already raised by Copilot, not posted |
-| Sage minor: `.detail-hero-genres__all` declared twice (`:211`); verbose comments in `DetailHero.vue:56`; `DetailHero.vue` 401 lines | minor |
-| GPT: `DetailHeroGenres.test.ts:215` expects the English string while `$t` is mocked to return the key | rejected: the suite is green in CI on this head |
-| Claude minor: unused import `getImageThumbForItem` in `trackData.ts:2`; the title now shows version and explicit badge on every type; no test for the track-falls-back-to-album-art path (`hero_backdrop.test.ts:57`); `ExplicitBadge.test.ts:48` edit is fine; `DetailHeroGenres.test.ts:45` tests don't unmount | minor |
-
-Ready-to-post minor (not posted):
-```
-[MINOR] `trackData.ts:2` still imports `getImageThumbForItem`, which nothing uses since `trackBackdrop` was removed (lint misses it because no-unused-vars is off).
-```
-
-</details>
-
 <details><summary><a href="https://github.com/music-assistant/frontend/pull/3298">frontend#3298</a> Remember desktop companion login passwords securely (XL, ready to merge, needs maintainer attention, behind main)</summary>
 
 _Entry written in the 01:44 UTC Nov 24 run (head 4288910, incremental review on top of the 4f8c0f0 full review); verdict and second opinions updated in the 23:43 UTC, Nov 24 run._
@@ -795,155 +756,6 @@ Verdict: **ready to merge**. Status: **needs maintainer attention** (since 07:05
 - Minors, not posted: add-rule menu `w-[160px]` to `w-max` for all fields (`SmartPlaylistRulesList.vue:98`); same `CalendarRange` icon for both year rules; no reversed-range test.
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3334">frontend#3334</a> Open the top hit when you press Enter in search (M, almost ready, open maintainer point, spec 3/3)</summary>
-
-_Entry updated in the 21:43 UTC, Nov 26 run (earlier write-up below)._
-
-**21:43 UTC update:** head 332e764 only merges main in; the PR's own diff is identical to b61234b, so the verdict and findings stand and nothing was posted.
-
-**20:43 UTC update (incremental, head b61234b "Forget the row picked before a search is submitted"):** the delta adds `activeSearchTerm` to CommandCenter's `resetKey` and one test, so an arrow pick made before Enter is forgotten when the search is submitted. That fixes stvncode's [inline point](https://github.com/music-assistant/frontend/pull/3334#discussion_r4712910241); pierosavi replied "fixed", stvncode hasn't confirmed, so the Team point is still open (verdict almost ready, **needs maintainer attention**). No critical or problem finding. Self-check not needed. GPT ok, no findings. OHF-Sage ok: [PROBLEM] "`scrollTop > 0` early return (`useTopHitHighlight.ts:50`) leaves the spec's reopen case unfixed" **downgraded to minor**: it is deliberate (the comment says a scrolled list stays put, the PR description says so), the code is unchanged by the delta, and the earlier decision on it stands. Minors, not posted: the new test covers the composable, not that CommandCenter passes `activeSearchTerm` (a revert of `CommandCenter.vue:1040` fails no test; suggested: a CommandCenter test typing "bohemian", ArrowDown, Enter, results land, expect Home); `resetKey` ignores a source toggle; the earlier stand-in-for-reka note. [Review posted](https://github.com/music-assistant/frontend/pull/3334#pullrequestreview-6080378598) saying the delta is fixed with no requested changes. Frontend is never auto-approved.
-
-
-By pierosavi. New `useTopHitHighlight` composable: when rows land above an automatically highlighted row it sends Home to the listbox so the first row is highlighted; an arrow-key or mouse pick stays, a scrolled list is left alone. Watchers and listeners clean up through `useEventListener`, one caller (`CommandCenter.vue`), test colocated, CI green. Before and after screenshots are in the body (the live-source case has no After image).
-Verdict: **ready to merge**; frontend PRs are never auto-approved, so a maintainer approves and merges. The author asked `@Bot-MArley review`.
-
-**Human reviews:** none. 0 open points.
-**Spec** [backlog#587](https://github.com/music-assistant/backlog/issues/587) (no Team comments): highlight first row when rows land above: met (useTopHitHighlight.ts:39-55); keeps an arrow pick: met (:27-29); keeps a mouse pick: met (:30-33); both repro cases: met (CommandCenter.vue:1035-1040); tests: met at unit level (useTopHitHighlight.test.ts). Beyond spec: scrolled list guard (:50), synthetic key Home instead of ArrowDown. Board: linked by the bot.
-**Feedback:** [review](https://github.com/music-assistant/frontend/pull/3334#pullrequestreview-6057053432), no requested changes.
-
-**Claude:** no critical or problem findings. minor: tests use a hand-written stand-in for reka, and the three edited `CommandCenter.test.ts` tests only check that `"Home"` was sent, so a reka change would go unnoticed; minor: [CommandCenter.vue:1040](https://github.com/music-assistant/frontend/blob/ce3abcf70dfafbf9c4104efaef1b9f9bba0d92b8/src/components/CommandCenter.vue#L1040) `resetKey` ignores scope and source changes, so an earlier arrow pick survives a chip change; minor: no After screenshot for the live-source case.
-**GPT (ok, 0):** no findings.
-**OHF-Sage (ok, 1):** minor useTopHitHighlight.test.ts:46, no test for `resetKey` or the CommandCenter wiring: **confirmed (minor)**, not posted.
-Optional comment:
-```
-Small follow-up idea: a test with the real listbox (like "lets enter play a live source that loads after a reopen") for the live-source-first case would protect this against reka upgrades, since the unit tests use a stand-in.
-```
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3336">frontend#3336</a> Move the config sliders, checkboxes and action buttons to shadcn-vue (L, almost ready, waiting for author, spec in scope)</summary>
-
-_Entry updated in the 19:43 UTC, Nov 25 run._ Head 077013e.
-
-By pierosavi, part 5 of 5 (top of the stack). Sliders with their number field, checkboxes, dividers and action buttons move to shadcn-vue; `EditConfig` uses a plain `<form>`. The responder reviewed this head at 18:29 UTC on pierosavi's request; I reused that review. One [PROBLEM]: no emit tests for `SliderField` and the checkbox. Not re-reviewed by this run.
-
-**Human reviews:** pierosavi asked `@Bot-MArley review` twice (author). Copilot's four inline points were addressed in the responder's assessment. 0 other open points.
-**Spec** [backlog#244](https://github.com/music-assistant/backlog/issues/244): items in scope met per the responder's record.
-**Feedback:** [review](https://github.com/music-assistant/frontend/pull/3336#pullrequestreview-6062893609) (responder), inline [problem](https://github.com/music-assistant/frontend/pull/3336#discussion_r4699171505).
-
-**Review per model (team only):** Claude (responder): the [PROBLEM] above, confirmed by self-check. GPT: ok, none. Sage: 3 minor (moved test, reshuffled script, trimmed comments), not posted.
-
-
-**Incremental, head 89b9879:** the head only reworks the validation tests; the [PROBLEM] (no emit tests for `SliderField` and the checkbox) is still open. Review [posted](https://github.com/music-assistant/frontend/pull/3336#pullrequestreview-6064085313). GPT: none. Sage: 3 minor.
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3337">frontend#3337</a> Add config form validation and move the unsaved-changes dialog to shadcn-vue (L, ready to merge, needs maintainer attention, spec in scope)</summary>
-
-_Entry updated in the 19:43 UTC, Nov 25 run._ Head 89eeaa5.
-
-By pierosavi, part 1 of 5 of the config form stack. Adds `config_field.ts` (tested), `useConfigFormValidation`, a Save button that ignores fields not on screen, and the unsaved-changes `AlertDialog`. No critical findings; one confirmed [PROBLEM]: the composable has no tests.
-
-**Human reviews:** none. 0 open points.
-**Spec** [backlog#244](https://github.com/music-assistant/backlog/issues/244): Validation without Vuetify: partly (composable added, not yet used for display until later parts); Unsaved changes dialog on AlertDialog: met (EditConfig.vue). Everything else: not applicable to this PR.
-**Feedback:** [review](https://github.com/music-assistant/frontend/pull/3337#pullrequestreview-6063292604) with the one requested change.
-
-**Review per model (team only):**
-- Claude: [PROBLEM] no tests for `useConfigFormValidation.ts:27`: confirmed (also raised by Sage). Hidden required advanced entry no longer blocks Save and sends null: rejected as a finding (server `Config.validate()` rejects a missing required value, no advanced required entry without default exists), minor note. Minor: nothing renders `validation.error` yet; "Refactor" box ticked but Save and setup-flow submit gating change; `hass_control_picker` branch not on `kind`; comment at EditConfig.vue:626 rewritten without its reason (also GPT); `data-field-kind` unused; no tests for dialog Escape and `validate()` blocking submit; EditConfig.vue is 759 lines (pre-existing).
-- GPT: 2 minor (docstring says error shows on blur; rewritten comment). Sage: the no-tests problem (confirmed) and 3 minor (kind branch, comment, change type).
-
-
-**Incremental, head ce75f20:** the new commit adds composable tests, so the [PROBLEM] "no tests" is fixed. Review [posted](https://github.com/music-assistant/frontend/pull/3337#pullrequestreview-6064083596). GPT critical (EditConfig.vue:466, an empty required read-only field enables Save but the v-form check may still block the submit) is **unproven by reading**; the stack already treats it that way on the base. Sage: 6 (problem about the bundled dialog move decided earlier; minors).
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3338">frontend#3338</a> Move the config dropdowns to the shadcn-vue select (L, ready to merge, needs maintainer attention, spec in scope)</summary>
-
-_Entry updated in the 19:43 UTC, Nov 25 run._ Head 6725a9e.
-
-By pierosavi, part 2 of 5, stacked on the PR 3337 branch. `SelectField` replaces `v-select`, labels move above the control, `configFieldOptions` is a tested helper, the row chip becomes a `Badge`. No critical or problem findings. Merge the stack together.
-
-**Human reviews:** none. 0 open points.
-**Spec** [backlog#244](https://github.com/music-assistant/backlog/issues/244): Select and multiple select: met (SelectField.vue, tests in config_field.test.ts and ConfigEntryField.test.ts); ConfigEntryRow `v-chip`: met. Others: not applicable to this PR.
-**Feedback:** [review](https://github.com/music-assistant/frontend/pull/3338#pullrequestreview-6063293169), no requested changes.
-
-**Review per model (team only):**
-- Claude: minor, [AIEngineSettingControl.vue:8,31](https://github.com/music-assistant/frontend/blob/6725a9e39be20f11ef53f70690f9a0b6aa83caa8/src/components/settings/ai/AIEngineSettingControl.vue#L31): the `h-12` skeleton is shorter than the new select (~70px), one-time 22px jump, dead `[&_.v-input__details]:hidden` (Sage called it a problem: downgraded to minor, cosmetic). Typeahead duplicating reka's: rejected (reka 2.11 only focuses the item, which is detached while closed). Minor: `mb-4` changes the gap above the Home Assistant picker; empty label gives "Clear " aria-label; `MIGRATED_KINDS` typed as `string`; "Refactor" box ticked.
-- GPT: ok, no findings. Sage: the two points above.
-
-Ready-to-post comment for the skeleton, if a maintainer wants it:
-```
-The AI engine row now loads a taller field (label above the select), so the `h-12` skeleton in AIEngineSettingControl.vue no longer matches and the row jumps a little. Maybe use a taller skeleton and drop the dead `[&_.v-input__details]:hidden`.
-```
-
-
-**Incremental, head changes tests only:** review [posted](https://github.com/music-assistant/frontend/pull/3338#pullrequestreview-6064083821). GPT problem (SelectField.vue:19, multi-select chips clipped by the trigger's `line-clamp-1`) is unproven by reading: the value slot is `overflow-hidden` and the chips sit in a flex-wrap span; check it in a browser.
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3339">frontend#3339</a> Move the config text, number and password fields to shadcn-vue (L, ready to merge, needs maintainer attention, spec in scope)</summary>
-
-_Entry updated in the 19:43 UTC, Nov 25 run._ Head 863c2f4.
-
-By pierosavi, part 3 of 5. `TextField` replaces the Vuetify text, number and password fields; numbers are sent as numbers, 0 is a value, a read-only action value can be cleared. All description claims verified. No confirmed critical or problem findings.
-
-**Human reviews:** none. 0 open points.
-**Spec** [backlog#244](https://github.com/music-assistant/backlog/issues/244): Text, password and number: met (TextField.vue, ConfigEntryField.test.ts); clearing a value and the stored-secret placeholder: met. Others: not applicable to this PR.
-**Feedback:** [review](https://github.com/music-assistant/frontend/pull/3339#pullrequestreview-6063293946), no requested changes.
-
-**Review per model (team only):**
-- GPT critical (number fields cannot keep an in-progress value, TextField.vue:124): rejected. The input gets a real number, so Vue's `vModelText` skips the DOM write when `looseToNumber(el.value)` matches ("1." stays); only a browser reporting "" for "-" snaps back, and the base had the same `onUpdateValue` with `v-text-field`.
-- Claude minor: integer fields accept 2.5 and the server's `int(2.5)` stores 2 silently (before, `int("2.5")` raised a save error); no test for the password reveal; empty label gives "Clear " aria-label; "Refactor" box ticked. Sage: the change type.
-
-Ready-to-post comment for the integer point:
-```
-Integer entries get no `step`, so 2.5 is typed, sent as the number 2.5 and the server's `int(2.5)` stores 2 without an error (before, the string "2.5" made the save fail). Consider rounding for INTEGER entries or treating `:invalid` as a validation error.
-```
-
-
-**Incremental, head changes tests only:** review [posted](https://github.com/music-assistant/frontend/pull/3339#pullrequestreview-6064084368). GPT problem (TextField blur remount drops the Clear click) rejected: the Clear and toggle buttons are siblings of the keyed input and are not remounted. Caret reset on numbers rejected: Vue compares the value as a string.
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3340">frontend#3340</a> Move the config list of text values to the shadcn-vue tags input (M, ready to merge, needs maintainer attention, spec in scope)</summary>
-
-_Entry updated in the 19:43 UTC, Nov 25 run._ Head 9c4af24.
-
-By pierosavi, part 4 of 5. `StringListField` replaces `v-combobox` for free-text lists using the existing `ui/tags-input`. All description claims verified. No critical or problem findings.
-
-**Human reviews:** none. 0 open points.
-**Spec** [backlog#244](https://github.com/music-assistant/backlog/issues/244): Combobox (after #371): partly, differently: the backlog lists a combobox after #371; the PR deliberately uses tags-input since these lists have no options. For a maintainer to confirm. Others: not applicable.
-**Feedback:** [review](https://github.com/music-assistant/frontend/pull/3340#pullrequestreview-6063293899), no requested changes.
-
-**Review per model (team only):**
-- Claude: chips can go out of sync with reka's copy when the emptied list is replaced by a default array: downgraded to latent (every multi-value string entry without options defaults to `[]`; entries with non-empty defaults have options and render as selects). Minor: single-line paste is added immediately (`add-on-paste`), `aria-invalid`/required on the root not the input, clear loses keyboard focus, dead `.v-combobox` CSS in ConfigEntryRow.vue:199, stale test name, "Refactor" box ticked.
-- GPT: ok, no findings. Sage: the change type.
-
-
-**Incremental, head changes tests only:** review [posted](https://github.com/music-assistant/frontend/pull/3340#pullrequestreview-6064084904). GPT critical (StringListField.vue:102, Clear remounts the input and a blur may add the draft) is unproven by reading: the Clear button has `@mousedown.prevent`, and whether the removal fires blur depends on the browser. At most minor.
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3342">frontend#3342</a> Add some setup wizard UI/UX improvements (L, almost ready, behind main, open maintainer point)</summary>
-
-_Entry written in the 14:43 UTC, Nov 26 run._
-
-Setup wizard polish: header layout, a remote-access QR code, "Add..." first in the lists, a collapsing music-source list. Incremental review of 55876b4 to a31de6a (104 lines since the full review of a1bbacf, so no full review due). The Show all / Show less problem is fixed and the earlier advanced-settings problem stays fixed. Merges cleanly, 4 behind main.
-
-**Human reviews:** MarvinSchenkel: asked for the add button at the top of every list; the author updated all lists (12:22Z), Marvin hasn't confirmed, so it is open and waits on him.
-
-**Feedback posted:** [follow-up review](https://github.com/music-assistant/frontend/pull/3342#pullrequestreview-6076314232) with one `[PROBLEM]` (the Show all button is a bare child of the `role=list` group, `ProvidersStep.vue:16`); earlier recheck at a31de6a said nothing else is open.
-
-**Per model (team only):**
-| finding | verdict |
-|---|---|
-| Claude: Show all button inside `role=list` (`ProvidersStep.vue:16`) | confirmed (problem), posted |
-| GPT: same point | confirmed, same finding |
-| GPT: QR row mounts late and shifts the step (`CoreSettingsStep.vue:66`) | downgraded to minor: one-off shift, desktop only |
-| GPT: QR canvas paints at 300x150 first (`RemoteAccessQrItem.vue:16`) | rejected: sized before the browser paints |
-| Claude/GPT/Sage minor: `hiddenCount` unused (`ProvidersStep.vue:104`); `remoteAccessLink` duplicates the hard-coded link in `RemoteAccessSettings.vue:448` and `ServerUrlsCard.vue:236`; several separate changes in one PR | minor |
-
-</details>
-
 <details><summary><a href="https://github.com/music-assistant/frontend/pull/3345">frontend#3345</a> Fix the Music Quiz dashboard on older Cast receivers (S, ready to merge, needs maintainer attention)</summary>
 
 _Entry written in the 12:44 UTC, Nov 26 run._ Head 4de08e2.
@@ -969,49 +781,6 @@ Dependency bump by a maintainer. Only the sendspin-js entry changes in `package.
 
 **Feedback posted:** [comment](https://github.com/music-assistant/frontend/pull/3346#pullrequestreview-6076274550), no requested changes. GPT and Sage: no findings.
 
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3347">frontend#3347</a> Browse the Marketplace from one toolbar, with smaller cards (XL, ready to merge, behind main, CI green)</summary>
-
-_Entry written in the 16:44 UTC, Nov 26 run._
-
-By stvncode (Team). Replaces the Marketplace's row of tabs with one toolbar: a section picker (Discover, each type, Installed, with counts), the label pills and Stage filter beside it, and the search in the page header. Cards get a thin banner in the logo's colour, a small stage tag and one status line. Merges cleanly (3 commits behind main), tests cover the picker, toolbar, card status order and stage tag, before/after screenshots are in the body. No critical or problem. The review of this head was done by the responder at stvncode's request while the PR was a draft; he marked it ready at 16:10 UTC. It waits for a maintainer to merge (frontend PRs are not bot-approved).
-
-**Human reviews:** none (Copilot's review of dbd9a25: approval recommended, no issues).
-
-**Feedback posted:** [review](https://github.com/music-assistant/frontend/pull/3347#pullrequestreview-6077255411), no requested changes.
-
-**Per model (team only):**
-| finding | verdict |
-|---|---|
-| GPT critical `ProviderLabelFilter.vue:10`: the `inline-flex` pill row never wraps, pills overflow under the Stage filter | rejected: an inline-flex box is shrink-to-fit and capped by its `max-w-full` parent (the toolbar sets `min-w-0`), so `md:flex-wrap` does wrap |
-| Sage minor `CatalogStageTag.vue:36`: second stage-tag look next to `ProviderStageBadge` (upper case in AddProviderDialog) | minor |
-| Sage minor `ProviderLabelFilter.vue:9`: shared pill group restyles the provider list pages too | minor |
-| Claude minor: card credit for contributor-maintained built-in providers is dropped on the card and `CatalogCard.test.ts` was changed to match | checked: the body says the credit moves to the details; intended, minor |
-| Claude minor: no scroll hint for the pills on phones | minor |
-
-Ready-to-post minors (not posted):
-```
-The stage tag now exists twice: CatalogStageTag here and ProviderStageBadge in AddProviderDialog (upper case). Extending ProviderStageBadge would keep one look.
-```
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3348">frontend#3348</a> Show music sources in a list with columns, or as Marketplace cards (L, ready to merge)</summary>
-
-_Entry written in the 18:43 UTC, Nov 26 run._
-
-Restyles the provider settings pages: list view as one bordered box with Name / Offers / Who can use it columns (CSS subgrid), card view reusing the Marketplace card from #3347 (`CatalogBannerCard` gains `tone` and slots), new List/Grid pills in the shared `SettingsListPanel` header. Stacked on #3347 (base `marketplace-one-toolbar`), merges cleanly, CI green. Full review (19 files, nothing skipped): no critical or problem. Verdict ready to merge, status needs maintainer attention; it can merge once #3347 has.
-
-**Human reviews:** Copilot's one point (error reason rendered grey instead of red) is fixed at this head, with a test; stvncode replied. No open points.
-
-**Posted:** [review](https://github.com/music-assistant/frontend/pull/3348#pullrequestreview-6079235110) (no requested changes).
-
-**Team only:** GPT ok, no findings. OHF-Sage ok, two minors (both confirmed as minor). Blast radius checked for `shortLabel`, `SettingsListPanel`, `CatalogBannerCard`, `CatalogArt`, `ProviderLabels`: all safe (new props default to the old behaviour). Changed tests add coverage or follow the new rendering, none hides a regression.
-Minor findings: (1) `SettingsViewModeToggle.vue:25-36` the `small` prop and its branches are dead; (2) two kinds of list/card switch now exist (`BackgroundTasks.vue:18`, `Settings.vue:17` keep the icon toggle); (3) `SettingsViewModeTabs.vue:11,17-19` copies the pill classes of `ProviderLabelFilter.vue`; (4) `ProviderCard.vue:10` `left-[72px]`/`right-12` assume the card's padding and tile size; (5) `ProviderList.vue:183-188` columns come from the filtered list, so the grid can reflow while searching; (6) `CatalogCard.vue:171` could use `getShownLabels`; (7) the shared header change could have been its own PR.
-```
-Minor: SettingsViewModeToggle.vue — the "small" prop is no longer passed by any caller; the prop and its size/iconClass branches can go.
-```
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/local-audio-addon/pull/61">local-audio-addon#61</a> Run Local Audio standalone and control it through its socket: Compose project, port option, shared socket (L, not ready yet, waiting for author)</summary>
@@ -2127,9 +1896,17 @@ Verdict: **almost ready**; status: **waiting for author**.
 Hardware: needed, not confirmed (asked once in the PR conversation, no draft; author is not in the Team). Blast radius: only the `pause()` change; the flag clears as soon as the queue is seen playing (`playback_tracker.py:336`) and in `_play_index` (`controller.py:3703`).
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/8068">server#8068</a> Credit plays and progress to the user who added the item to the queue (L, almost ready, 1 problem: pool rebuilt as the adder, open maintainer point)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/8068">server#8068</a> Credit plays and progress to the user who added the item to the queue (L, almost ready, 1 problem: anonymous-owner case, open maintainer point)</summary>
 
-_Entry updated in the 20:43 UTC, Nov 26 run (earlier write-up below)._
+_Entry updated in the 22:43 UTC, Nov 26 run (head 2ebcc38; earlier write-up below)._
+
+**22:43 UTC update (head 2ebcc38, "Carry the queue owner over on a transfer, refuse a radio the owner can not fetch"):** the responder did a full review on request (review 6081180281, posted). The pool rebuild is fixed (resolved in its thread). One problem is open: for a queue with no owner, `resolve_playback_user` gives None, so the owner check and the pool rebuild run as the server and see every source (`queue_loader.py:1058-1070`, `1264-1271`). It is posted and waits on the author. GPT and Sage both returned `ok`; Sage's one problem is the same point (confirmed, already posted).
+**GPT critical, downgraded to minor, not posted:** `stream_feeder.py:633` (`_gives_way`, `_playback_userid`) keys stream-slot takeover on the queue owner, while the stream is now for the item's user (`audio.py:4641` passes `queue_item.queue_id`). It only shows with a one-stream realtime provider and a second user adding to someone else's queue. Confirmed as a gap, not a bug in normal use. Ready-to-post comment:
+```
+This slot check still reads the queue owner (`_playback_userid`), while the stream is now for the user of the item. On a one-stream account, a track someone else added could be refused or take the slot of the wrong user. Consider passing the item's user through here.
+```
+**Human reviews:** MarvinSchenkel's owner-check point (r4707218035) is still unconfirmed by him; fmunkes replied that it is done. Waiting on MarvinSchenkel. fmunkes asked for a review again (done by the responder).
+Verdict **almost ready**, status **waiting for author** (new problem on the author). `mergeable_state` is blocked (needs approval); not auto-approved: core queue code, L.
 
 **20:43 UTC update (incremental, head 908b131 "Also refuse a dynamic playlist or station the queue owner can not play"):** the owner check moved before the first-item logic (`queue_loader.py:1042-1060`), so a dynamic playlist or station and every finite item on a dynamic queue are checked against the queue owner; the earlier station problem is **fixed**. Marvin's [point](https://github.com/music-assistant/server/pull/8068#discussion_r4707218035) was implemented (fmunkes replied) but Marvin hasn't confirmed, so it stays an open Team point. API_SCHEMA_VERSION 127 vs dev 126, bump intact.
 **New [PROBLEM] confirmed by the self-check:** `_enter_dynamic_mode` (called at `queue_loader.py:1249`, stamps at :1458) rebuilds the pool as the adding user B but stamps tracks with owner A; smart_playlist samples with B's visible sources, so B-only tracks fail with `media_not_available_for_user`. Regression against dev, where the adder became the owner. `_fill_dynamic_tracks` (:695) uses `set_current_user(owner)`. Posted as an inline comment on :1458, [review](https://github.com/music-assistant/server/pull/8068#pullrequestreview-6080379143).
@@ -2462,22 +2239,6 @@ Ready-to-post minor:
 Minor: `_get_initial_power` runs for every client that sends HELO, also for a player that is disabled in Music Assistant, so such a player is switched on at connect now. Returning None when `not self.mass.players.wants_protocol(client.player_id)` would keep the old behaviour; setup() would then need to restore the saved power when the player is enabled later.
 ```
 
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/server/pull/8204">server#8204</a> Stop the speakers taken out of a playing group along with its leader (S, almost ready, hardware test not confirmed, approve requested)</summary>
-
-_Entry written in the 20:43 UTC, Nov 26 run._
-
-By marcelveldt (Team, admin). When the leader of a playing AirPlay, Snapcast or Sendspin sync group is removed together with other members, `_dynamic_leader_switch` now first releases the leaving members (`player.py:1612-1616`), so they stop instead of playing on without a group. Verdict **almost ready** only because of the hardware rule: the body says "tested with simulated AirPlay receivers", which doesn't count; no real-speaker confirmation. Status **waiting for author**. `@Bot-MArley approve` (20:10Z) covers the current head a28f4f3, but the approval can't be given until a real-hardware test is stated, and the responder's [review](https://github.com/music-assistant/server/pull/8204#pullrequestreview-6080156999) of this head already told marcelveldt so (that review counts as the post for this head; nothing new posted, no second ask). Hardware test: **asked** (by the responder's review, 20:26Z). Not needed: schema (API 126, DB 74 unchanged, no migration).
-
-**Human reviews:** none. **Backlog:** none linked.
-
-**Review per model (team only):** Claude 0 critical, 0 problem; the fix sits in the right place and the same call already exists in the plain removal branch (`player.py:807`) and `_release_members` (:1757). Blast radius: the only caller is `set_members` (:791); ids outside the old leader's group are ignored by the planner (`grouping_plan.py:1967-1985`); AirPlay needs members released before the leader alone (`airplay/player.py:961-963`). The new AirPlay test (`test_group_leader_loss.py:1214-1250`) checks `sync_clients` and IDLE and would fail on the old code; the edited unit test (`test_sync_group.py:4688`) only follows the new argument. Minor (also OHF-Sage's [PROBLEM], **downgraded to minor**: unlikely to raise): the new call has no error guard and doesn't wait for `synced_to` to clear, unlike `_release_members` (`player.py:1612-1616`, helper :1757-1765); a provider `set_members` that raises would leave the leader in place after the user asked to remove it. Minor: no unit test passes a non-empty `leaving_ids` (Snapcast, Sendspin). GPT ok, no findings.
-
-Ready-to-post minor comment (optional):
-```
-Optional: route the release through `_release_members(old_leader, leaving_ids)` so a failing `set_members` doesn't abort the handoff halfway and the handover waits for `synced_to` to clear.
-```
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
