@@ -1008,7 +1008,9 @@ By Stefterv (contributor). Adds `BadgeVisibility` (type, source, explicit, progr
 
 <details><summary><a href="https://github.com/music-assistant/mobile-app/pull/1405">mobile-app#1405</a> Add connection screen (XL, not ready yet, waiting for author, open maintainer point)</summary>
 
-_Entry updated in the 22:43 UTC, Nov 25 run (human reviews only; head d621b27 unchanged)._
+_Entry updated in the 07:43 UTC, Nov 26 run (human reviews only; head d621b27 unchanged)._
+
+**For maintainers (07:43 UTC run):** MarvinSchenkel [explained](https://github.com/music-assistant/mobile-app/pull/1405#issuecomment-7185358555) to formatBCE that the repo is on the triage list and runs hourly (and on a tag), and the responder answered his `help` request. No code change, no new point for the author. Verdict and open points unchanged; the critical and the docs problem still wait on seadowg.
 
 **For maintainers (22:43 UTC run):** seadowg [asked](https://github.com/music-assistant/mobile-app/pull/1405#issuecomment-7175690747) what makes Bot-MArley review before he re-requests one, and said repeated comments could get annoying; formatBCE [asked MarvinSchenkel](https://github.com/music-assistant/mobile-app/pull/1405#issuecomment-7175983117) whether it's set up at org level. The 21:48 review was posted by the previous run for the new commit d621b27 (a new commit triggers an incremental review). Not for the bot to answer; a maintainer may want to reply. Verdict and open points unchanged (the critical and the docs problem wait on seadowg).
 
@@ -1146,9 +1148,11 @@ Magic SOAP codes/timeouts, long private docstrings and obvious comments, wall-cl
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/4050">server#4050</a> Add web broadcast provider (XL, almost ready, open maintainer point, 🔴 10d)</summary>
 
-_Entry written in the 06:48 UTC, Nov 26 run (head 57854b5, full review: the PR moved to the new player model and now broadcasts live items)._
+_Entry updated in the 07:43 UTC, Nov 26 run (responder note and human reviews only; head 57854b5 unchanged). Earlier: written in the 06:48 UTC, Nov 26 run (head 57854b5, full review: the PR moved to the new player model and now broadcasts live items)._
 
 **Summary:** OzGav's new Web Broadcast player provider. Each configured station is a virtual player whose queue is served as an HTTP Shoutcast/ICY stream (MP3 or AAC) through one shared ffmpeg pipeline fanned out to every listener. Since the last review the author moved it to the new player model, lets a station broadcast radio and other live sources, keeps the resume point, waits for the next item, and refuses media a station cannot broadcast (Spotify Connect, announcements). Core changes only by moving ICY frame building into `helpers/audio.format_icy_metadata_frame`. Merges cleanly onto dev, no schema constant changed, no new dependency. All earlier critical and problem findings are fixed in the current code. One new problem remains: track broadcasts bypass `get_stream`. Verdict **almost ready**, held back by the open design threads of marcelveldt. Status **needs maintainer attention**.
+
+**Responder (07:17 UTC):** MarvinSchenkel asked `@Bot-MArley review again` ([comment](https://github.com/music-assistant/server/pull/4050#issuecomment-7185002430)); the responder reviewed 57854b5 in full and posted [this review](https://github.com/music-assistant/server/pull/4050#pullrequestreview-6069931689): no new critical or problem, the `get_stream` problem is still open. GPT's critical (non-latin-1 icy-name) was rejected, and Sage's problem (provider writes `queue.flow_mode` and `seek_position`) was downgraded to minor by the self-check. Verdict, status and open points are unchanged, and nothing was posted by the 07:43 run.
 
 **Human reviews:** marcelveldt (Team) commented on 14011e0; his architecture threads (dynamic players, naming, overlap with `MultiClientStream`) are still open and wait on him, and OzGav asked whether it can merge as is with dynamic mode as a follow-up ([comment](https://github.com/music-assistant/server/pull/4050#issuecomment-6810837287)). meiser79's idle-silence request is a follow-up the author agreed to (addressed). Hardware test: asked on Nov 12; the author tested with VLC, a Chrome tab and a raw socket client only, so it stays `asked` (Team member's PR, never moved to draft).
 
