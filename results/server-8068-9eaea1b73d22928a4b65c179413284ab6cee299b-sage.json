@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9eaea1b73d22928a4b65c179413284ab6cee299b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+      "line": 640,
+      "explanation": "Streams now play from the sources of the user who added the item (`playback_sources(self.mass, queue_item)`), but stream-slot takeover and refusal (`_playback_userid`/`_gives_way`, used at lines 208, 603 and 633) still use the queue owner. Example: user B adds a track that plays from B's private account to user A's queue. If B then plays from that account on another player, A's queue counts as playing for someone else and is made to give up the slot, which cuts off B's own track. The slot logic should use the current item's `userid` as well.",
+      "principle": "Review for correctness and for consistency with the surrounding code: when ownership moves from the queue to the queue item, every place that decides by that user must move with it.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 680,
+      "explanation": "The party provider now reads the queue controller's internal record (`self.mass.player_queues.queue_data(queue_id).userid`, also at line 835). That accessor is documented as internal, for the controller's own helper services, and it raises `KeyError` for an unknown queue. The controller should set the item's user, or expose it through a public method, instead of the provider reaching into queue state.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 104832400000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 48
+      },
+      "cache_read": {
+        "tokenCount": 1754135
+      },
+      "cache_write": {
+        "tokenCount": 109833
+      },
+      "output": {
+        "tokenCount": 7407
+      }
+    },
+    "totalApiDurationMs": 75953,
+    "sessionStartTime": "2026-11-26T19:44:53.311Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 22,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1864016,
+          "outputTokens": 7407,
+          "cacheReadTokens": 1754135,
+          "cacheWriteTokens": 109833,
+          "reasoningTokens": 3300
+        },
+        "cacheExpiresAt": "2026-11-26T19:51:02.018Z",
+        "totalNanoAiu": 104832400000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 48
+          },
+          "cache_read": {
+            "tokenCount": 1754135
+          },
+          "cache_write": {
+            "tokenCount": 109833
+          },
+          "output": {
+            "tokenCount": 7407
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 75953,
+        "totalNanoAiu": 104832400000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 22,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1864016,
+              "outputTokens": 7407,
+              "cacheReadTokens": 1754135,
+              "cacheWriteTokens": 109833,
+              "reasoningTokens": 3300
+            },
+            "totalNanoAiu": 104832400000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 48
+              },
+              "cache_read": {
+                "tokenCount": 1754135
+              },
+              "cache_write": {
+                "tokenCount": 109833
+              },
+              "output": {
+                "tokenCount": 7407
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 22,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1864016,
+            "outputTokens": 7407,
+            "cacheReadTokens": 1754135,
+            "cacheWriteTokens": 109833,
+            "reasoningTokens": 3300
+          },
+          "totalNanoAiu": 104832400000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 48
+            },
+            "cache_read": {
+              "tokenCount": 1754135
+            },
+            "cache_write": {
+              "tokenCount": 109833
+            },
+            "output": {
+              "tokenCount": 7407
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 129338,
+    "lastCallOutputTokens": 895
+  }
+}
