@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "60a0d662d38ddc38940f64bb00ee780533037351",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/share/PlaybackCapture.kt",
+      "line": 62,
+      "explanation": "When the encoder falls behind, the new 4-block DROP_OLDEST queue discards captured blocks and logs nothing. The frame-count timeline does not re-anchor on these drops, so the existing 'Capture timeline moved' warning never fires either. Capture loss is invisible in the logs, while SourceStreamer logs its own drops.",
+      "principle": "Never silently swallow errors or anomalous data; don't collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/share/PlaybackCapture.kt",
+      "line": 53,
+      "explanation": "The new KDoc on the public `frames()` override describes internals (thread priority, the queue size, drop-oldest, the record not overrunning) rather than what a caller of `AudioCapture.frames()` needs. That detail belongs in a short implementation comment.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "sendspin-kmp/src/commonTest/kotlin/io/music_assistant/sendspin/player/SendspinPlayerWireTest.kt",
+      "line": 481,
+      "explanation": "The stall harness fills `StallReport` with `stallMillis`, `inFlightAgeMs`, `queuedChunks` and `lostChunks`, but no assertion reads them. The helper itself admits it does not check the queue size, so the `BACKLOG_CHUNKS` change is untested. By the PR's own table, the test passes the same on `main`. Trim it to the fields it asserts, or assert the behaviour this PR changes.",
+      "principle": "Prefer the simplest solution that works; reject overengineered AI-generated code and keep it simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 69042700000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 38
+      },
+      "cache_read": {
+        "tokenCount": 921825
+      },
+      "cache_write": {
+        "tokenCount": 76498
+      },
+      "output": {
+        "tokenCount": 6171
+      }
+    },
+    "totalApiDurationMs": 72378,
+    "sessionStartTime": "2026-11-26T08:45:15.252Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 17,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 998361,
+          "outputTokens": 6171,
+          "cacheReadTokens": 921825,
+          "cacheWriteTokens": 76498,
+          "reasoningTokens": 2775
+        },
+        "cacheExpiresAt": "2026-11-26T08:51:21.109Z",
+        "totalNanoAiu": 69042700000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 38
+          },
+          "cache_read": {
+            "tokenCount": 921825
+          },
+          "cache_write": {
+            "tokenCount": 76498
+          },
+          "output": {
+            "tokenCount": 6171
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 72378,
+        "totalNanoAiu": 69042700000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 17,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 998361,
+              "outputTokens": 6171,
+              "cacheReadTokens": 921825,
+              "cacheWriteTokens": 76498,
+              "reasoningTokens": 2775
+            },
+            "totalNanoAiu": 69042700000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 38
+              },
+              "cache_read": {
+                "tokenCount": 921825
+              },
+              "cache_write": {
+                "tokenCount": 76498
+              },
+              "output": {
+                "tokenCount": 6171
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 17,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 998361,
+            "outputTokens": 6171,
+            "cacheReadTokens": 921825,
+            "cacheWriteTokens": 76498,
+            "reasoningTokens": 2775
+          },
+          "totalNanoAiu": 69042700000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 38
+            },
+            "cache_read": {
+              "tokenCount": 921825
+            },
+            "cache_write": {
+              "tokenCount": 76498
+            },
+            "output": {
+              "tokenCount": 6171
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 96003,
+    "lastCallOutputTokens": 963
+  }
+}
