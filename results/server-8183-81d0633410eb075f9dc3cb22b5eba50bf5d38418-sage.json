@@ -7,32 +7,32 @@
       "severity": "problem",
       "file": "music_assistant/models/player.py",
       "line": 2361,
-      "explanation": "With no saved choice, `_control_for_output` now returns NATIVE for a Snapcast player that is about to play over Sendspin, because the snapclient still lists volume and mute before Sendspin becomes the active output. As a result, `_activate_output_protocol` does not hand over the player's level. Once Sendspin is active, Snapcast drops those features and `_resolve_control` sends volume to Sendspin, so Sendspin starts at its own unrelated level. The Snapcast test was changed to select \"auto\", which hides this regression for default users instead of making both functions give the same answer.",
-      "principle": "A change must not break existing behaviour. Bugs and broken functionality must be fixed before merge, and the fix should be made at the layer where the problem starts, not around it.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+      "explanation": "On a Snapcast player with no saved choice, `volume_control_for_output(sendspin)` now returns native before Sendspin becomes the active output. Once it is active, Snapcast hides its own VOLUME_SET/VOLUME_MUTE, so `_resolve_control` switches to Sendspin. Because the control `_activate_output_protocol` compares against is still native, Sendspin never gets the player's level and starts at its own, which may be louder. That is the bug this PR fixes for AirPlay receivers, and the test for this path was changed to select \"auto\" rather than fixed.",
+      "principle": "Fix a problem at its root cause and in the place that owns it. A changed test that hides a regression is a warning sign.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 68951320000,
+    "totalNanoAiu": 61417880000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 38
+        "tokenCount": 34
       },
       "cache_read": {
-        "tokenCount": 956956
+        "tokenCount": 911039
       },
       "cache_write": {
-        "tokenCount": 76574
+        "tokenCount": 67755
       },
       "output": {
-        "tokenCount": 5755
+        "tokenCount": 4653
       }
     },
-    "totalApiDurationMs": 60013,
-    "sessionStartTime": "2026-11-26T11:25:40.991Z",
+    "totalApiDurationMs": 48163,
+    "sessionStartTime": "2026-11-26T11:44:08.020Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -42,65 +42,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 18,
+          "count": 16,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1033568,
-          "outputTokens": 5755,
-          "cacheReadTokens": 956956,
-          "cacheWriteTokens": 76574,
-          "reasoningTokens": 2680
+          "inputTokens": 978828,
+          "outputTokens": 4653,
+          "cacheReadTokens": 911039,
+          "cacheWriteTokens": 67755,
+          "reasoningTokens": 1887
         },
-        "cacheExpiresAt": "2026-11-26T11:31:38.394Z",
-        "totalNanoAiu": 68951320000,
+        "cacheExpiresAt": "2026-11-26T11:49:52.216Z",
+        "totalNanoAiu": 61417880000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 38
+            "tokenCount": 34
           },
           "cache_read": {
-            "tokenCount": 956956
+            "tokenCount": 911039
           },
           "cache_write": {
-            "tokenCount": 76574
+            "tokenCount": 67755
           },
           "output": {
-            "tokenCount": 5755
+            "tokenCount": 4653
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 60013,
-        "totalNanoAiu": 68951320000,
+        "totalApiDurationMs": 48163,
+        "totalNanoAiu": 61417880000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 18,
+              "count": 16,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1033568,
-              "outputTokens": 5755,
-              "cacheReadTokens": 956956,
-              "cacheWriteTokens": 76574,
-              "reasoningTokens": 2680
+              "inputTokens": 978828,
+              "outputTokens": 4653,
+              "cacheReadTokens": 911039,
+              "cacheWriteTokens": 67755,
+              "reasoningTokens": 1887
             },
-            "totalNanoAiu": 68951320000,
+            "totalNanoAiu": 61417880000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 38
+                "tokenCount": 34
               },
               "cache_read": {
-                "tokenCount": 956956
+                "tokenCount": 911039
               },
               "cache_write": {
-                "tokenCount": 76574
+                "tokenCount": 67755
               },
               "output": {
-                "tokenCount": 5755
+                "tokenCount": 4653
               }
             }
           }
@@ -117,30 +117,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 18,
+            "count": 16,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1033568,
-            "outputTokens": 5755,
-            "cacheReadTokens": 956956,
-            "cacheWriteTokens": 76574,
-            "reasoningTokens": 2680
+            "inputTokens": 978828,
+            "outputTokens": 4653,
+            "cacheReadTokens": 911039,
+            "cacheWriteTokens": 67755,
+            "reasoningTokens": 1887
           },
-          "totalNanoAiu": 68951320000,
+          "totalNanoAiu": 61417880000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 38
+              "tokenCount": 34
             },
             "cache_read": {
-              "tokenCount": 956956
+              "tokenCount": 911039
             },
             "cache_write": {
-              "tokenCount": 76574
+              "tokenCount": 67755
             },
             "output": {
-              "tokenCount": 5755
+              "tokenCount": 4653
             }
           }
         },
@@ -148,7 +148,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 76576,
-    "lastCallOutputTokens": 469
+    "lastCallInputTokens": 87260,
+    "lastCallOutputTokens": 546
   }
 }
