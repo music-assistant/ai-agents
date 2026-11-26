@@ -1,0 +1,163 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "d47758e949ec9e36a16deb93db41679324a81bc9",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 524,
+      "explanation": "On a clean last-listener exit the producer clears producer_ready and sets producer_task to None, then releases the station lock before this finally runs and sets producer_ready again. A reconnect in that gap starts a new producer, clears output_format, and waits; the old finally wakes it while output_format is still None, so the listener gets HTTP 503 and the new broadcast is dropped. Only set producer_ready here when this task is still station.producer_task and it failed before becoming ready."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 977,
+      "explanation": "play_media writes queue.flow_mode directly, which providers must not do (server#2283). With no play log yet, the queue tracker treats flow mode as position 0 and resets elapsed time every update until a listener actually starts the flow. ENQUEUE is not advertised, so this pre-set is unnecessary; leave flow_mode to the streams controller."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 819,
+      "explanation": "Catch-up writes start_item.streamdetails.seek_position on the queue item instead of going through the queue controller (_load_item / a new play_media). That is the same forbidden direct queue-item mutation, and a stale seek can stick for the next flow session. Ask the queue controller to set the resume point."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 797,
+      "explanation": "_sanitize_header reimplements helpers.util.sanitize_http_header_value and only strips newline, CR, and tab. icy-name and icy-description can still carry other control characters and break the response. Call the shared helper."
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 539,
+      "explanation": "Private methods such as _run_one_flow_session, _resolve_pending_media, and _serve_subscriber have multi-line docstrings with parameter lists. Those should be a single caller-facing line; keep the mechanics in comments."
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 1,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 589286400000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 212754
+      },
+      "cache_read": {
+        "tokenCount": 10531200
+      },
+      "output": {
+        "tokenCount": 33626
+      }
+    },
+    "totalApiDurationMs": 577286,
+    "sessionStartTime": "2026-11-26T08:45:13.745Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "grok-4.7": {
+        "requests": {
+          "count": 97,
+          "cost": 1
+        },
+        "usage": {
+          "inputTokens": 10743954,
+          "outputTokens": 33626,
+          "cacheReadTokens": 10531200,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 27578
+        },
+        "totalNanoAiu": 589286400000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 212754
+          },
+          "cache_read": {
+            "tokenCount": 10531200
+          },
+          "output": {
+            "tokenCount": 33626
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 577286,
+        "totalNanoAiu": 589286400000,
+        "modelMetrics": {
+          "grok-4.7": {
+            "requests": {
+              "count": 97,
+              "cost": 1
+            },
+            "usage": {
+              "inputTokens": 10743954,
+              "outputTokens": 33626,
+              "cacheReadTokens": 10531200,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 27578
+            },
+            "totalNanoAiu": 589286400000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 212754
+              },
+              "cache_read": {
+                "tokenCount": 10531200
+              },
+              "output": {
+                "tokenCount": 33626
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "grok-4.7",
+        "metrics": {
+          "requests": {
+            "count": 97,
+            "cost": 1
+          },
+          "usage": {
+            "inputTokens": 10743954,
+            "outputTokens": 33626,
+            "cacheReadTokens": 10531200,
+            "cacheWriteTokens": 0,
+            "reasoningTokens": 27578
+          },
+          "totalNanoAiu": 589286400000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 212754
+            },
+            "cache_read": {
+              "tokenCount": 10531200
+            },
+            "output": {
+              "tokenCount": 33626
+            }
+          }
+        },
+        "modelDisplayName": "Grok 4.7"
+      }
+    ],
+    "currentModel": "grok-4.7",
+    "lastCallInputTokens": 160857,
+    "lastCallOutputTokens": 807
+  }
+}
