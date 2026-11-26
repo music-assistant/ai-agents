@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bda267797a33bb77e89816e9119db745b2fd627e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 1140,
+      "explanation": "The plugin pauses and resumes the player's output protocol directly with `target.pause()` here and `target.play()` at line 1176. This skips the players controller, so its playback lock is not taken and its source-session state is not updated. The controller already has a seam for a paused live source (`pause_audio_source` and `output.hold()`); extend that instead of having the provider drive the player itself.",
+      "principle": "Keep provider-specific quirks inside the provider and shared player logic in its controller. A provider must not change player state outside its own domain; it coordinates through the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3608,
+      "explanation": "The pause timeout for a live source is a hand-rolled one-second sleep loop in the queue controller, even though the player has no active queue. The players controller already ends a live-source pause with a `mass.call_later` and `task_id` timer (`_schedule_fake_pause_end`); reuse that scheduler and keep this logic in the players controller.",
+      "principle": "Prefer the built-in scheduler and debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 1104,
+      "explanation": "Every PCM `AUDIO_SOURCE` stream, not only the ones that opt in, now starts a task that asks the provider `get_source_pause()` every 20 ms for the whole stream. The reader also re-checks every 0.25 s. The provider knows when it pauses and resumes, so it should signal those changes rather than be polled at 50 Hz.",
+      "principle": "Stay event-driven: add or fix the missing event instead of polling.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5681,
+      "explanation": "The `-readrate` argument list is reformatted with no change in behaviour. The docstring of an existing test is also reworded (`tests/controllers/streams/test_get_media_stream.py:1111`). Both are churn the feature doesn't need.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated changes to their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 71533860000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 36
+      },
+      "cache_read": {
+        "tokenCount": 1008073
+      },
+      "cache_write": {
+        "tokenCount": 69752
+      },
+      "output": {
+        "tokenCount": 8241
+      }
+    },
+    "totalApiDurationMs": 81379,
+    "sessionStartTime": "2026-11-26T14:44:48.719Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 17,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1077861,
+          "outputTokens": 8241,
+          "cacheReadTokens": 1008073,
+          "cacheWriteTokens": 69752,
+          "reasoningTokens": 4609
+        },
+        "cacheExpiresAt": "2026-11-26T14:51:03.347Z",
+        "totalNanoAiu": 71533860000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 36
+          },
+          "cache_read": {
+            "tokenCount": 1008073
+          },
+          "cache_write": {
+            "tokenCount": 69752
+          },
+          "output": {
+            "tokenCount": 8241
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 81379,
+        "totalNanoAiu": 71533860000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 17,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1077861,
+              "outputTokens": 8241,
+              "cacheReadTokens": 1008073,
+              "cacheWriteTokens": 69752,
+              "reasoningTokens": 4609
+            },
+            "totalNanoAiu": 71533860000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 36
+              },
+              "cache_read": {
+                "tokenCount": 1008073
+              },
+              "cache_write": {
+                "tokenCount": 69752
+              },
+              "output": {
+                "tokenCount": 8241
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 17,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1077861,
+            "outputTokens": 8241,
+            "cacheReadTokens": 1008073,
+            "cacheWriteTokens": 69752,
+            "reasoningTokens": 4609
+          },
+          "totalNanoAiu": 71533860000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 36
+            },
+            "cache_read": {
+              "tokenCount": 1008073
+            },
+            "cache_write": {
+              "tokenCount": 69752
+            },
+            "output": {
+              "tokenCount": 8241
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 89257,
+    "lastCallOutputTokens": 1028
+  }
+}
