@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "873706895e60b5aa8a330c0543f0dd963cfd4b5b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 263,
+      "explanation": "`ProviderFeature.LIBRARY_PODCASTS` is always advertised, but `get_library_podcasts` returns an empty list without any error when the client isn't signed in. If a login lapses, a library sync would read that as 'no subscriptions' and could remove the user's podcasts. Advertise the feature only when signed in, or raise instead of returning nothing.",
+      "principle": "MUST never silently swallow errors or anomalous data; don't turn failures into None or a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bbc_sounds/provider.py",
+      "line": 258,
+      "explanation": "No tests cover the new `get_library_podcasts`, or the rewritten `get_podcast_episodes` logic that assigns season numbers (named seasons vs. list positions) and date-ranked positions. No tests exist for either method under `tests/providers/bbc_sounds`.",
+      "principle": "MUST add or update tests under tests/ for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description doesn't match what the diff changes. It leaves out the user-visible title changes: the new EPISODE_DETAILS title drops the brand and date on an episode's page, and the date separator changes from '·' to '•'. It also leaves out the new `supported_media_types`, which makes the provider eligible for per-type searches.",
+      "principle": "MUST keep the PR description short, specific and accurate to what the diff actually changes.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/naming.py",
+      "line": 156,
+      "explanation": "Switching the date separator from ' · ' to ' • ' changes every listing title. It is a cosmetic change unrelated to the library, season and resume features the PR describes.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/bbc_sounds/adaptor.py",
+      "line": 433,
+      "explanation": "The docstring on the private `_convert_episode` runs to several lines and explains internals (why position is 0 and that `get_podcast_episodes` fills it in later). A one-line docstring is enough here; the explanation belongs in an inline comment if it is needed.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); keep private-method docstrings to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 96826860000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 50
+      },
+      "cache_read": {
+        "tokenCount": 1559293
+      },
+      "cache_write": {
+        "tokenCount": 96122
+      },
+      "output": {
+        "tokenCount": 8780
+      }
+    },
+    "totalApiDurationMs": 89508,
+    "sessionStartTime": "2026-11-26T14:26:44.438Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 23,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1655465,
+          "outputTokens": 8780,
+          "cacheReadTokens": 1559293,
+          "cacheWriteTokens": 96122,
+          "reasoningTokens": 3562
+        },
+        "cacheExpiresAt": "2026-11-26T14:33:01.801Z",
+        "totalNanoAiu": 96826860000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 50
+          },
+          "cache_read": {
+            "tokenCount": 1559293
+          },
+          "cache_write": {
+            "tokenCount": 96122
+          },
+          "output": {
+            "tokenCount": 8780
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 89508,
+        "totalNanoAiu": 96826860000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 23,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1655465,
+              "outputTokens": 8780,
+              "cacheReadTokens": 1559293,
+              "cacheWriteTokens": 96122,
+              "reasoningTokens": 3562
+            },
+            "totalNanoAiu": 96826860000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 50
+              },
+              "cache_read": {
+                "tokenCount": 1559293
+              },
+              "cache_write": {
+                "tokenCount": 96122
+              },
+              "output": {
+                "tokenCount": 8780
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 23,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1655465,
+            "outputTokens": 8780,
+            "cacheReadTokens": 1559293,
+            "cacheWriteTokens": 96122,
+            "reasoningTokens": 3562
+          },
+          "totalNanoAiu": 96826860000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 50
+            },
+            "cache_read": {
+              "tokenCount": 1559293
+            },
+            "cache_write": {
+              "tokenCount": 96122
+            },
+            "output": {
+              "tokenCount": 8780
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 115627,
+    "lastCallOutputTokens": 1653
+  }
+}
