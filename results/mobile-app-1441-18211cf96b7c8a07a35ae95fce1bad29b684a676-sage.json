@@ -1,0 +1,226 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "18211cf96b7c8a07a35ae95fce1bad29b684a676",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/data/MaSession.kt",
+      "line": 83,
+      "explanation": "The Wear OS module ships its own copies of MaSession, MaRepository, ServerDtos, the models, the server config and the API commands, which watchShared also defines. The copies have already drifted (Wear has the OkHttp ping but not the handling for malformed frames; watchOS has the reverse), and ApiCommands.kt tells maintainers to keep three copies in step by hand. Give watchShared an Android target and use it from wearApp.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing per consumer.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "wearApp/build.gradle.kts",
+      "line": 44,
+      "explanation": "The watch release build is always signed with the local debug keystore. The phone app is only released through Play with the release key, and the Data Layer only delivers to an app with the same signing key, so a released phone can never send the server or token to this watch app.",
+      "principle": "Must fix before merge: bugs and broken functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "wearApp/build.gradle.kts",
+      "line": 63,
+      "explanation": "implementation(projects.composeApp) pulls the whole phone app (Koin, Sendspin, WebRTC and so on) into the watch APK, with minification turned off. The watch only needs a few icons and WatchLinkContract; move those into a small shared module instead.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "settings.gradle.kts",
+      "line": 40,
+      "explanation": "This one PR (about 10k lines) adds a Wear OS app, a watchOS app with its own KMP module, and the phone-side token publishing. These are independent pieces that should be reviewed and landed as separate PRs.",
+      "principle": "MUST keep pull requests small and single-purpose.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/build.gradle.kts",
+      "line": 86,
+      "explanation": "coil.compose is declared as a dependency but nothing uses it. Instead, the module hand-rolls its own HTTP fetch, decode and LRU cache in ArtworkLoader.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/build.gradle.kts",
+      "line": 20,
+      "explanation": "versionName is hardcoded to \"0.18.0\". androidApp reads the shared version.properties, which is already at 0.19.0, so the watch app's version is already stale.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+      "line": 247,
+      "explanation": "Frame parsing catches a generic Exception and suppresses detekt's TooGenericExceptionCaught. composeApp has no such suppressions, and the new modules add seven. Catch SerializationException/IllegalArgumentException here, and narrow the request and session catches the same way.",
+      "principle": "MUST catch specific, expected exception types — no broad catch that hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+      "line": 3,
+      "explanation": "The comment says the server token is compiled in. In this PR the token actually comes from the phone through the Data Layer, so the comment does not match the code.",
+      "principle": "Comments describe current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/MainActivity.kt",
+      "line": 24,
+      "explanation": "The new code has long, essay-style KDoc on simple classes and members (here an 11-line class comment, and similar blocks in MaSession, WearApplication and the UI files). One or two lines would do.",
+      "principle": "Write caller-facing docstrings; only comment complex blocks, briefly.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/MainActivity.kt",
+      "line": 56,
+      "explanation": "The private helper canPostNotifications() sits above the public lifecycle overrides (onCreate, onStart, onStop).",
+      "principle": "Order public methods first and private/helper methods at the bottom.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3428284831"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 145375140000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 74
+      },
+      "cache_read": {
+        "tokenCount": 3008777
+      },
+      "cache_write": {
+        "tokenCount": 110340
+      },
+      "output": {
+        "tokenCount": 15000
+      }
+    },
+    "totalApiDurationMs": 155154,
+    "sessionStartTime": "2026-11-26T00:54:04.769Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 36,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 3119191,
+          "outputTokens": 15000,
+          "cacheReadTokens": 3008777,
+          "cacheWriteTokens": 110340,
+          "reasoningTokens": 6327
+        },
+        "cacheExpiresAt": "2026-11-26T01:01:30.000Z",
+        "totalNanoAiu": 145375140000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 74
+          },
+          "cache_read": {
+            "tokenCount": 3008777
+          },
+          "cache_write": {
+            "tokenCount": 110340
+          },
+          "output": {
+            "tokenCount": 15000
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 155154,
+        "totalNanoAiu": 145375140000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 36,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 3119191,
+              "outputTokens": 15000,
+              "cacheReadTokens": 3008777,
+              "cacheWriteTokens": 110340,
+              "reasoningTokens": 6327
+            },
+            "totalNanoAiu": 145375140000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 74
+              },
+              "cache_read": {
+                "tokenCount": 3008777
+              },
+              "cache_write": {
+                "tokenCount": 110340
+              },
+              "output": {
+                "tokenCount": 15000
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 36,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 3119191,
+            "outputTokens": 15000,
+            "cacheReadTokens": 3008777,
+            "cacheWriteTokens": 110340,
+            "reasoningTokens": 6327
+          },
+          "totalNanoAiu": 145375140000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 74
+            },
+            "cache_read": {
+              "tokenCount": 3008777
+            },
+            "cache_write": {
+              "tokenCount": 110340
+            },
+            "output": {
+              "tokenCount": 15000
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 129845,
+    "lastCallOutputTokens": 1880
+  }
+}
