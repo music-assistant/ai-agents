@@ -1,0 +1,154 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "69649f0a68cbf932bd4ee6f78bb0c713414274db",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1612,
+      "explanation": "The new release of the other leaving members calls `_handle_set_members` directly, and nothing catches its errors or waits for the members to report that they were released. The method already has `_release_members` for this; it waits until `synced_to` is cleared and logs a failure so the handoff continues. As written, a `TimeoutError` or `PlayerCommandFailed` from the old leader aborts the leader switch halfway, after the group's member list has already changed, so the remaining speakers are never handed over. Use `await self._release_members(old_leader, leaving_ids)` instead.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing (here an existing helper in the same class that already handles release failure and waits for the release to complete).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 61746680000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 431729
+      },
+      "cache_write": {
+        "tokenCount": 94685
+      },
+      "output": {
+        "tokenCount": 2880
+      }
+    },
+    "totalApiDurationMs": 30031,
+    "sessionStartTime": "2026-11-26T19:57:18.301Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 10,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 526438,
+          "outputTokens": 2880,
+          "cacheReadTokens": 431729,
+          "cacheWriteTokens": 94685,
+          "reasoningTokens": 1167
+        },
+        "cacheExpiresAt": "2026-11-26T20:02:37.209Z",
+        "totalNanoAiu": 61746680000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 431729
+          },
+          "cache_write": {
+            "tokenCount": 94685
+          },
+          "output": {
+            "tokenCount": 2880
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 30031,
+        "totalNanoAiu": 61746680000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 10,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 526438,
+              "outputTokens": 2880,
+              "cacheReadTokens": 431729,
+              "cacheWriteTokens": 94685,
+              "reasoningTokens": 1167
+            },
+            "totalNanoAiu": 61746680000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 431729
+              },
+              "cache_write": {
+                "tokenCount": 94685
+              },
+              "output": {
+                "tokenCount": 2880
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 10,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 526438,
+            "outputTokens": 2880,
+            "cacheReadTokens": 431729,
+            "cacheWriteTokens": 94685,
+            "reasoningTokens": 1167
+          },
+          "totalNanoAiu": 61746680000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 431729
+            },
+            "cache_write": {
+              "tokenCount": 94685
+            },
+            "output": {
+              "tokenCount": 2880
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 94687,
+    "lastCallOutputTokens": 1335
+  }
+}
