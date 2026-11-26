@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e9a00b0a69c6bacb8a15585299163c979497dd9f",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/constants.py",
+      "line": 406,
+      "explanation": "The AirPlay provider now checks other providers by their domain names (\"wiim\", \"bose_soundtouch\") at player.py:1235 to decide whether to send a start volume. The rest of the AirPlay provider has no such check. This ties AirPlay to other providers' identities and means every new device needs another edit here. The native provider should report that its device sets its own volume when a session starts, through a generic player or protocol flag, and AirPlay should read that flag.",
+      "principle": "Treat providers as isolated units: never reference another provider by name. Coordinate through the controller API or a generic feature flag. Keep provider-specific quirks inside that provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1247,
+      "explanation": "volume_commanded_since reads ATTR_VOLUME_TARGET from player.extra_data. That is internal state the players controller keeps for volume nudges and deletes once it expires. Reading it couples the provider to how the controller works inside, so a change there could quietly break the guard on the 2-second repeat.",
+      "principle": "Providers must not reach into an unrelated controller or read its internal state directly. They should use the controller API.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2502#discussion_r2428668195"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream.py",
+      "line": 1932,
+      "explanation": "The private method _resend_native_start_volume has a docstring of several lines with a parameter list and a description of its internal logic. A one-line docstring is enough for a private method.",
+      "principle": "Docstrings are written for the caller, not to explain internals. Private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 37906740000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 413532
+      },
+      "cache_write": {
+        "tokenCount": 43785
+      },
+      "output": {
+        "tokenCount": 3867
+      }
+    },
+    "totalApiDurationMs": 40679,
+    "sessionStartTime": "2026-11-26T01:00:41.350Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 11,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 457341,
+          "outputTokens": 3867,
+          "cacheReadTokens": 413532,
+          "cacheWriteTokens": 43785,
+          "reasoningTokens": 1617
+        },
+        "cacheExpiresAt": "2026-11-26T01:06:16.695Z",
+        "totalNanoAiu": 37906740000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 413532
+          },
+          "cache_write": {
+            "tokenCount": 43785
+          },
+          "output": {
+            "tokenCount": 3867
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 40679,
+        "totalNanoAiu": 37906740000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 11,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 457341,
+              "outputTokens": 3867,
+              "cacheReadTokens": 413532,
+              "cacheWriteTokens": 43785,
+              "reasoningTokens": 1617
+            },
+            "totalNanoAiu": 37906740000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 413532
+              },
+              "cache_write": {
+                "tokenCount": 43785
+              },
+              "output": {
+                "tokenCount": 3867
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 11,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 457341,
+            "outputTokens": 3867,
+            "cacheReadTokens": 413532,
+            "cacheWriteTokens": 43785,
+            "reasoningTokens": 1617
+          },
+          "totalNanoAiu": 37906740000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 413532
+            },
+            "cache_write": {
+              "tokenCount": 43785
+            },
+            "output": {
+              "tokenCount": 3867
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 63290,
+    "lastCallOutputTokens": 759
+  }
+}
