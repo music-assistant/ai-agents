@@ -1,9 +1,8 @@
 ## Run summary
 
-- **Run 2026-11-26 01:44 UTC (gate-triggered, 2 PRs):**
-  - **Needs maintainer attention, 🔴 SLA breach:** [server#4050](https://github.com/music-assistant/server/pull/4050) (Web broadcast provider, XL, 🔴 10d). The new head only swaps icons. The critical (live items never broadcast) and 2 problems that were found on the last head but never posted are re-checked against current dev and now posted as [one review](https://github.com/music-assistant/server/pull/4050#pullrequestreview-6067536336). marcelveldt's design threads and OzGav's "merge as is?" question still wait on a maintainer; hardware test still only software clients.
-  - **Unchanged:** [server#8166](https://github.com/music-assistant/server/pull/8166): backlog#588 was closed by OzGav; spec and head unchanged, so it stays ready to merge and auto approved. A maintainer merges.
-  - **Reporter replies, schema collisions, queued PRs:** none. No failures this run.
+- **Run 2026-11-26 02:43 UTC (gate-triggered, 1 PR):**
+  - **Re-cut, unchanged:** [server#8163](https://github.com/music-assistant/server/pull/8163) (models bump to 1.1.252) got a new head with the identical diff. Lint still fails on the same 4 mypy errors (`access_allows` now takes a `PlaylistAccess`), so it stays not ready yet and needs a server change from a maintainer. Nothing posted.
+  - **Needs maintainer attention, 🔴 SLA breach, reporter replies, schema collisions, queued PRs, failures:** nothing new this run; other entries are as the 01:44 UTC run left them.
 
 | status | ready to merge | almost ready | not ready yet | auto approved |
 |---|---|---|---|---|
@@ -2368,9 +2367,9 @@ By marcelveldt (Team, admin). Playback of a streaming service uses the listener'
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8163">server#8163</a> ⬆️ Update music-assistant-models to 1.1.252 (S, not ready yet, needs maintainer attention)</summary>
 
-_Entry written in the 23:43 UTC, Nov 25 run._
+_Entry written in the 23:43 UTC, Nov 25 run; head `6209f1c` recorded in the 02:43 UTC, Nov 26 run (same diff)._
 
-Bot bump of music-assistant-models 1.1.251 to 1.1.252 (pyproject.toml and requirements_all.txt, pypi.org). The `github-actions` bot approved it, but **CI is red** ([lint job](https://github.com/music-assistant/server/pull/8163/checks)): mypy reports `Argument 1 to "access_allows" has incompatible type "PlaylistAccess"; expected "ProviderAccess | None"` at `controllers/webserver/websocket_client.py:722`, `controllers/music/media/playlists.py:998` and `:2458`, `controllers/music/controller.py:3153`, and all pytest shards fail. The new models version changes `access_allows`, so the server needs a change before this bump can merge. Not approved, nothing posted on the PR (bot PR, the models change is marcelveldt's #493).
+The bot re-cut the PR (new head `6209f1c`, same two-line diff, the `github-actions` bot approved it again); lint still fails the same way and the pytest shards were still running. Bot bump of music-assistant-models 1.1.251 to 1.1.252 (pyproject.toml and requirements_all.txt, pypi.org). The `github-actions` bot approved it, but **CI is red** ([lint job](https://github.com/music-assistant/server/pull/8163/checks)): mypy reports `Argument 1 to "access_allows" has incompatible type "PlaylistAccess"; expected "ProviderAccess | None"` at `controllers/webserver/websocket_client.py:722`, `controllers/music/media/playlists.py:998` and `:2458`, `controllers/music/controller.py:3153`, and all pytest shards fail. The new models version changes `access_allows`, so the server needs a change before this bump can merge. Not approved, nothing posted on the PR (bot PR, the models change is marcelveldt's #493).
 
 **Review per model (team only):** Claude: 1 problem (the CI breakage above), GPT ok 0, OHF-Sage ok 0.
 
