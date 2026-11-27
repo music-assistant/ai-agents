@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d168aaff10d1cdb8396aa06b1779a20d47095ccc",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 995,
+      "explanation": "The new `_read_device_status` builds its own `https://{ip}/httpapi.asp?command=getPlayerStatus` request. The provider already has a LinkPlay client for the same API: `make_command_client()` returns a pywiim `WiiMClient`, and `linkplay_player.py` already calls `get_player_status()` on it. Use that client instead of a second, hard-coded HTTP path.",
+      "principle": "Reuse existing shared helpers and clients instead of reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/sources.py",
+      "line": 29,
+      "explanation": "`MODE_TO_SOURCE_ID` is only read through `input_source_for_mode`, which drops anything not in `DEVICE_INPUT_SOURCE_IDS`. That makes the airplay, dlna, network, usb, spotify, lyrion and qobuz entries dead code. `DEFAULT_OWN_HOSTS` (line 80) is never used, and `_own_stream_hosts` keeps a separate host set that leaves out `::1`.",
+      "principle": "Prefer the simplest solution that works and avoid speculative or unused code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/sources.py",
+      "line": 136,
+      "explanation": "`external_source_for` checks the host fragments against the whole lower-cased URL, not the parsed host. Any URL that has e.g. `amazon.com` or `tidal.com` anywhere in its path or query gets labelled as that service. The `resources.tidal.com` entry is also redundant next to `tidal.com`.",
+      "principle": "Fix the problem in the correct place with the simplest working logic.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 971,
+      "explanation": "`getattr(self.mass.streams, \"publish_ip\", None)` guards an attribute that the streams controller always sets. Read `self.mass.streams.publish_ip` directly.",
+      "principle": "Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 975,
+      "explanation": "The docstring of the private `_invalidate_device_status` runs over several lines and explains the internal polling reason rather than what a caller gets.",
+      "principle": "Docstrings are caller-facing: they say what the method does, not its internals, and a private method's docstring stays to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 1006,
+      "explanation": "No test covers the new metadata mirroring for external sessions: the hex decoding in `_device_status_text` and the fallback to the device's status Title/Artist/Album in `_update_ma_state_from_sdk_cache`.",
+      "principle": "Add or update tests under tests/ for new functionality.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 92481980000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 48
+      },
+      "cache_read": {
+        "tokenCount": 1588239
+      },
+      "cache_write": {
+        "tokenCount": 79944
+      },
+      "output": {
+        "tokenCount": 10363
+      }
+    },
+    "totalApiDurationMs": 105195,
+    "sessionStartTime": "2026-11-27T12:45:40.518Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 23,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1668231,
+          "outputTokens": 10363,
+          "cacheReadTokens": 1588239,
+          "cacheWriteTokens": 79944,
+          "reasoningTokens": 5744
+        },
+        "cacheExpiresAt": "2026-11-27T12:52:18.474Z",
+        "totalNanoAiu": 92481980000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 48
+          },
+          "cache_read": {
+            "tokenCount": 1588239
+          },
+          "cache_write": {
+            "tokenCount": 79944
+          },
+          "output": {
+            "tokenCount": 10363
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 105195,
+        "totalNanoAiu": 92481980000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 23,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1668231,
+              "outputTokens": 10363,
+              "cacheReadTokens": 1588239,
+              "cacheWriteTokens": 79944,
+              "reasoningTokens": 5744
+            },
+            "totalNanoAiu": 92481980000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 48
+              },
+              "cache_read": {
+                "tokenCount": 1588239
+              },
+              "cache_write": {
+                "tokenCount": 79944
+              },
+              "output": {
+                "tokenCount": 10363
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 23,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1668231,
+            "outputTokens": 10363,
+            "cacheReadTokens": 1588239,
+            "cacheWriteTokens": 79944,
+            "reasoningTokens": 5744
+          },
+          "totalNanoAiu": 92481980000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 48
+            },
+            "cache_read": {
+              "tokenCount": 1588239
+            },
+            "cache_write": {
+              "tokenCount": 79944
+            },
+            "output": {
+              "tokenCount": 10363
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 99449,
+    "lastCallOutputTokens": 1384
+  }
+}
