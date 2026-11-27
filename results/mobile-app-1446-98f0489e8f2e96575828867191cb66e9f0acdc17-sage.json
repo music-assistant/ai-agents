@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "98f0489e8f2e96575828867191cb66e9f0acdc17",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/ProviderRepository.kt",
+      "line": 98,
+      "explanation": "`provider_filter` lists only music sources: the server applies it only to providers whose type is MUSIC. This filter, however, drops every instance whose id is not in the list, including plugin and other non-music providers. For a restricted user, AI Radio (`MainDataSource.aiRadioSupported`), Party (`PartyRepository.instanceId`) and sound effects (`QueueOverlayRepository.available`) all disappear, even though the server still returns them. The new tests only use music instances, so they miss this.",
+      "principle": "MUST fix a problem at its root cause and in the place that owns it, not by changing a widely shared component in a way that breaks other callers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/ProviderRepository.kt",
+      "line": 47,
+      "explanation": "The server's `providers` command already returns only the music sources the current user may see (`get_providers_for_user`), and the class KDoc already says so. Repeating that permission filter on the client is redundant and can drift from the server's rules. The duplicate headers in #1445 more likely come from somewhere else, such as item provider mappings or older servers, and that is where the fix belongs.",
+      "principle": "Won't support implementing a cross-client feature in one client. Logic that affects every client, here per-user provider visibility, belongs in the server so all clients benefit.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4106241960"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/AuthClasses.kt",
+      "line": 21,
+      "explanation": "`playerFilter` is deserialized but nothing in the PR or the codebase reads it. It is speculative and has nothing to do with the provider-filter fix.",
+      "principle": "MUST keep pull requests small and single-purpose. Prefer not to add speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 37860660000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 433053
+      },
+      "cache_write": {
+        "tokenCount": 43880
+      },
+      "output": {
+        "tokenCount": 3625
+      }
+    },
+    "totalApiDurationMs": 36887,
+    "sessionStartTime": "2026-11-27T04:43:52.070Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 11,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 476957,
+          "outputTokens": 3625,
+          "cacheReadTokens": 433053,
+          "cacheWriteTokens": 43880,
+          "reasoningTokens": 996
+        },
+        "cacheExpiresAt": "2026-11-27T04:49:25.280Z",
+        "totalNanoAiu": 37860660000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 433053
+          },
+          "cache_write": {
+            "tokenCount": 43880
+          },
+          "output": {
+            "tokenCount": 3625
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 36887,
+        "totalNanoAiu": 37860660000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 11,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 476957,
+              "outputTokens": 3625,
+              "cacheReadTokens": 433053,
+              "cacheWriteTokens": 43880,
+              "reasoningTokens": 996
+            },
+            "totalNanoAiu": 37860660000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 433053
+              },
+              "cache_write": {
+                "tokenCount": 43880
+              },
+              "output": {
+                "tokenCount": 3625
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 11,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 476957,
+            "outputTokens": 3625,
+            "cacheReadTokens": 433053,
+            "cacheWriteTokens": 43880,
+            "reasoningTokens": 996
+          },
+          "totalNanoAiu": 37860660000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 433053
+            },
+            "cache_write": {
+              "tokenCount": 43880
+            },
+            "output": {
+              "tokenCount": 3625
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 63385,
+    "lastCallOutputTokens": 857
+  }
+}
