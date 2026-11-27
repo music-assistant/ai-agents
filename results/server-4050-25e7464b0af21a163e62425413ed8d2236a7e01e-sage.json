@@ -1,0 +1,202 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "25e7464b0af21a163e62425413ed8d2236a7e01e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 956,
+      "explanation": "`play_media` sets `queue.flow_mode = True` on the queue directly. The queue controller owns this state, so a player provider should not change it to stop `enqueue_next_media` from being scheduled.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 793,
+      "explanation": "`_join_at_live_position` writes `seek_position` straight onto a queue item's `streamdetails` from the provider. The seek should go through the queue/streams controller instead of the provider changing a queue item's state.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 812,
+      "explanation": "The `WebRadioPlayer` class sits at the end of a provider.py of about 1000 lines, after the module's private helper functions. The demo player provider keeps the player in its own player.py, and moving it there would also put the public class above the private helpers.",
+      "principle": "MUST review a new provider PR against the matching demo provider as ground truth; Prefer splitting a large provider into __init__.py, constants.py, helpers.py, provider.py.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3429#issuecomment-4095335341"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 392,
+      "explanation": "The producer state machine is spread across pending-media events, a resume flag, stop events and session-id checks. It needs a `noqa: PLR0915` to pass the statement cap, which makes it hard to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 615,
+      "explanation": "Private methods such as `_resolve_pending_media`, `_run_producer`, `_serve_subscriber` and `_join_at_live_position` have multi-line docstrings with `:param:` lists, and some describe internal behaviour. A one-line docstring is enough for a private method.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 257,
+      "explanation": "The banner divider comments (`# -----` / section title) only label groups of methods. They are not explaining any complex code.",
+      "principle": "Only use comments to explain complex, multi-line blocks of code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description runs to several paragraphs of design narrative, including alternatives that were dropped (cover art variant, off switch). It also still has the placeholder 'related issue <link to issue>'. Cut it to a few sentences on what the PR adds and remove the placeholder.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 84588260000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 38
+      },
+      "cache_read": {
+        "tokenCount": 1140878
+      },
+      "cache_write": {
+        "tokenCount": 93019
+      },
+      "output": {
+        "tokenCount": 7623
+      }
+    },
+    "totalApiDurationMs": 76360,
+    "sessionStartTime": "2026-11-27T12:42:54.906Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 17,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1233935,
+          "outputTokens": 7623,
+          "cacheReadTokens": 1140878,
+          "cacheWriteTokens": 93019,
+          "reasoningTokens": 3197
+        },
+        "cacheExpiresAt": "2026-11-27T12:49:02.551Z",
+        "totalNanoAiu": 84588260000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 38
+          },
+          "cache_read": {
+            "tokenCount": 1140878
+          },
+          "cache_write": {
+            "tokenCount": 93019
+          },
+          "output": {
+            "tokenCount": 7623
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 76360,
+        "totalNanoAiu": 84588260000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 17,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1233935,
+              "outputTokens": 7623,
+              "cacheReadTokens": 1140878,
+              "cacheWriteTokens": 93019,
+              "reasoningTokens": 3197
+            },
+            "totalNanoAiu": 84588260000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 38
+              },
+              "cache_read": {
+                "tokenCount": 1140878
+              },
+              "cache_write": {
+                "tokenCount": 93019
+              },
+              "output": {
+                "tokenCount": 7623
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 17,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1233935,
+            "outputTokens": 7623,
+            "cacheReadTokens": 1140878,
+            "cacheWriteTokens": 93019,
+            "reasoningTokens": 3197
+          },
+          "totalNanoAiu": 84588260000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 38
+            },
+            "cache_read": {
+              "tokenCount": 1140878
+            },
+            "cache_write": {
+              "tokenCount": 93019
+            },
+            "output": {
+              "tokenCount": 7623
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 112524,
+    "lastCallOutputTokens": 1449
+  }
+}
