@@ -2,25 +2,38 @@
   "status": "ok",
   "model": "grok-4.7",
   "head_sha": "20108f8eecf1e160808b53b1a152d6a31ad5d0e4",
-  "findings": [],
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1701,
+      "explanation": "resync takes the session lock and only then kills ffmpeg, but the audio streamer holds that same lock across ffmpeg.write, which blocks while the receiver ring this re-sync exists to drop is full. The re-sync then waits out the 35s write timeout while also holding the player lock, so pause, stop, and the flush cannot run; kill ffmpeg before acquiring the lock, as replace() does."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 421,
+      "explanation": "A failed attempt that already waited out the cold-start lead adds that wait only to a local position_ms, and the retry calls _resync_live_once with the original position. The second attempt then often waits 0 and STARTs seconds behind Spotify, so the desync this PR fixes comes back whenever the first start fails."
+    }
+  ],
   "usage": {
     "totalPremiumRequestCost": 1,
     "totalUserRequests": 1,
-    "totalNanoAiu": 292345200000,
+    "totalNanoAiu": 184324000000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 163314
+        "tokenCount": 111854
       },
       "cache_read": {
-        "tokenCount": 4767360
+        "tokenCount": 2971392
       },
       "output": {
-        "tokenCount": 35524
+        "tokenCount": 22306
       }
     },
-    "totalApiDurationMs": 581007,
-    "sessionStartTime": "2026-11-27T14:44:30.593Z",
+    "totalApiDurationMs": 359844,
+    "sessionStartTime": "2026-11-27T14:54:40.442Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -30,58 +43,58 @@
     "modelMetrics": {
       "grok-4.7": {
         "requests": {
-          "count": 57,
+          "count": 41,
           "cost": 1
         },
         "usage": {
-          "inputTokens": 4930674,
-          "outputTokens": 35524,
-          "cacheReadTokens": 4767360,
+          "inputTokens": 3083246,
+          "outputTokens": 22306,
+          "cacheReadTokens": 2971392,
           "cacheWriteTokens": 0,
-          "reasoningTokens": 31546
+          "reasoningTokens": 18744
         },
-        "totalNanoAiu": 292345200000,
+        "totalNanoAiu": 184324000000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 163314
+            "tokenCount": 111854
           },
           "cache_read": {
-            "tokenCount": 4767360
+            "tokenCount": 2971392
           },
           "output": {
-            "tokenCount": 35524
+            "tokenCount": 22306
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 581007,
-        "totalNanoAiu": 292345200000,
+        "totalApiDurationMs": 359844,
+        "totalNanoAiu": 184324000000,
         "modelMetrics": {
           "grok-4.7": {
             "requests": {
-              "count": 57,
+              "count": 41,
               "cost": 1
             },
             "usage": {
-              "inputTokens": 4930674,
-              "outputTokens": 35524,
-              "cacheReadTokens": 4767360,
+              "inputTokens": 3083246,
+              "outputTokens": 22306,
+              "cacheReadTokens": 2971392,
               "cacheWriteTokens": 0,
-              "reasoningTokens": 31546
+              "reasoningTokens": 18744
             },
-            "totalNanoAiu": 292345200000,
+            "totalNanoAiu": 184324000000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 163314
+                "tokenCount": 111854
               },
               "cache_read": {
-                "tokenCount": 4767360
+                "tokenCount": 2971392
               },
               "output": {
-                "tokenCount": 35524
+                "tokenCount": 22306
               }
             }
           }
@@ -98,27 +111,27 @@
         "modelId": "grok-4.7",
         "metrics": {
           "requests": {
-            "count": 57,
+            "count": 41,
             "cost": 1
           },
           "usage": {
-            "inputTokens": 4930674,
-            "outputTokens": 35524,
-            "cacheReadTokens": 4767360,
+            "inputTokens": 3083246,
+            "outputTokens": 22306,
+            "cacheReadTokens": 2971392,
             "cacheWriteTokens": 0,
-            "reasoningTokens": 31546
+            "reasoningTokens": 18744
           },
-          "totalNanoAiu": 292345200000,
+          "totalNanoAiu": 184324000000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 163314
+              "tokenCount": 111854
             },
             "cache_read": {
-              "tokenCount": 4767360
+              "tokenCount": 2971392
             },
             "output": {
-              "tokenCount": 35524
+              "tokenCount": 22306
             }
           }
         },
@@ -126,7 +139,7 @@
       }
     ],
     "currentModel": "grok-4.7",
-    "lastCallInputTokens": 125633,
-    "lastCallOutputTokens": 6899
+    "lastCallInputTokens": 115183,
+    "lastCallOutputTokens": 1269
   }
 }
