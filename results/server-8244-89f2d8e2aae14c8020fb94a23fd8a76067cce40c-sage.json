@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "89f2d8e2aae14c8020fb94a23fd8a76067cce40c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 2519,
+      "explanation": "`_poll_groups` keeps calling getGroups on every speaker, sleeping 0.25 s between calls, until MOVED_GROUP_TIMEOUT (5 s) runs out. That can mean dozens of requests for a single leader change. The same file already waits for a moved group through events: `_wait_for_moved_group` subscribes to GROUP_ADDED/GROUP_UPDATED/PLAYER_UPDATED, and `_refresh_groups` sends a single nudge. Wait on those events, with at most one refresh, instead of a sleep loop.",
+      "principle": "MUST stay event-driven: when state looks stale, add or fix the missing event instead of polling. Prefer the existing wait helpers over hand-rolled sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The checklist item \"The code change is tested and works locally\" is not ticked. This change depends on how real Sonos speakers time their group changes, and the tests only simulate that timing with mocks.",
+      "principle": "Fill in the PR template checklist. A required checklist item left unticked is worth raising.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 86885580000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 32
+      },
+      "cache_read": {
+        "tokenCount": 1078064
+      },
+      "cache_write": {
+        "tokenCount": 105263
+      },
+      "output": {
+        "tokenCount": 6340
+      }
+    },
+    "totalApiDurationMs": 61499,
+    "sessionStartTime": "2026-11-27T13:14:53.645Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 14,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1183359,
+          "outputTokens": 6340,
+          "cacheReadTokens": 1078064,
+          "cacheWriteTokens": 105263,
+          "reasoningTokens": 3539
+        },
+        "cacheExpiresAt": "2026-11-27T13:20:52.332Z",
+        "totalNanoAiu": 86885580000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 32
+          },
+          "cache_read": {
+            "tokenCount": 1078064
+          },
+          "cache_write": {
+            "tokenCount": 105263
+          },
+          "output": {
+            "tokenCount": 6340
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 61499,
+        "totalNanoAiu": 86885580000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 14,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1183359,
+              "outputTokens": 6340,
+              "cacheReadTokens": 1078064,
+              "cacheWriteTokens": 105263,
+              "reasoningTokens": 3539
+            },
+            "totalNanoAiu": 86885580000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 32
+              },
+              "cache_read": {
+                "tokenCount": 1078064
+              },
+              "cache_write": {
+                "tokenCount": 105263
+              },
+              "output": {
+                "tokenCount": 6340
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 14,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1183359,
+            "outputTokens": 6340,
+            "cacheReadTokens": 1078064,
+            "cacheWriteTokens": 105263,
+            "reasoningTokens": 3539
+          },
+          "totalNanoAiu": 86885580000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 32
+            },
+            "cache_read": {
+              "tokenCount": 1078064
+            },
+            "cache_write": {
+              "tokenCount": 105263
+            },
+            "output": {
+              "tokenCount": 6340
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 124768,
+    "lastCallOutputTokens": 590
+  }
+}
