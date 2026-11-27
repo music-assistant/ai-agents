@@ -1,0 +1,202 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1d2bd49a65e3fc47a040d29274348c390d36827e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 345,
+      "explanation": "Before this change, `release_after_announcement` ran after every announcement. It re-fed the player's state into its queue because the queue ignores player updates while the clip plays, including for a queue the announcement did not hold. Now it only runs when a queue was held, so native announcements and announcements on a paused or idle player never resync the queue. A paused queue can then stay PAUSED while its device is idle with the clip loaded, and pressing play sends play() to that device.",
+      "principle": "Fix a problem at its root and correct owning location without breaking existing behaviour; don't drop a resync the controller relies on.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 1048,
+      "explanation": "`_release_held_queue` catches a bare `Exception` inside a nested try/finally/try/except, which hides real bugs in the publish and release paths. Catch the specific errors you expect and keep the flow flat.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2220,
+      "explanation": "The Sendspin provider reads the hold state itself: the controller's internal `ATTR_ANNOUNCEMENT_HELD_QUEUE` key from `player.extra_data`, plus `queue.extra_attributes[ATTR_ANNOUNCEMENT_IN_PROGRESS]` and `queue.elapsed_time`. This ties the provider to the announcement internals of the queue controller. The held state and position should come from a controller API.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the queue controller own the state and expose it through documented helpers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1258,
+      "explanation": "`previous()` still reads `queue.corrected_elapsed_time`, which keeps running while an announcement holds the queue. Pressing previous during a clip can restart the held track instead of going to the previous one. The new `_item_position` helper should be used here, as it is in the other readers this PR moves over.",
+      "principle": "Fix a problem at its root and correct owning location consistently.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 342,
+      "explanation": "The existing comment in the `finally` block is rewritten without changing what it says. The same happens to the restore comment in `state.py` `from_cache`.",
+      "principle": "Respect existing comments and don't rewrite them without a good reason; comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/state_updates.py",
+      "line": 349,
+      "explanation": "`wait_for_player_update` can now also wait on a `Player` attribute that is not part of the published state. Its docstring still says `attribute_name` is a state attribute, so callers can't tell they may use it this way.",
+      "principle": "MUST write caller-facing docstrings (what the method does).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a long 'Changes' section with an essay-style write-up of three separate fixes (queue position, published player state, Sendspin), beyond the PR template.",
+      "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 114269560000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 66
+      },
+      "cache_read": {
+        "tokenCount": 2069183
+      },
+      "cache_write": {
+        "tokenCount": 82439
+      },
+      "output": {
+        "tokenCount": 15820
+      }
+    },
+    "totalApiDurationMs": 154387,
+    "sessionStartTime": "2026-11-27T08:44:18.083Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 32,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2151688,
+          "outputTokens": 15820,
+          "cacheReadTokens": 2069183,
+          "cacheWriteTokens": 82439,
+          "reasoningTokens": 9588
+        },
+        "cacheExpiresAt": "2026-11-27T08:51:43.844Z",
+        "totalNanoAiu": 114269560000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 66
+          },
+          "cache_read": {
+            "tokenCount": 2069183
+          },
+          "cache_write": {
+            "tokenCount": 82439
+          },
+          "output": {
+            "tokenCount": 15820
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 154387,
+        "totalNanoAiu": 114269560000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 32,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2151688,
+              "outputTokens": 15820,
+              "cacheReadTokens": 2069183,
+              "cacheWriteTokens": 82439,
+              "reasoningTokens": 9588
+            },
+            "totalNanoAiu": 114269560000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 66
+              },
+              "cache_read": {
+                "tokenCount": 2069183
+              },
+              "cache_write": {
+                "tokenCount": 82439
+              },
+              "output": {
+                "tokenCount": 15820
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 32,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2151688,
+            "outputTokens": 15820,
+            "cacheReadTokens": 2069183,
+            "cacheWriteTokens": 82439,
+            "reasoningTokens": 9588
+          },
+          "totalNanoAiu": 114269560000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 66
+            },
+            "cache_read": {
+              "tokenCount": 2069183
+            },
+            "cache_write": {
+              "tokenCount": 82439
+            },
+            "output": {
+              "tokenCount": 15820
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 101944,
+    "lastCallOutputTokens": 1438
+  }
+}
