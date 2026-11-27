@@ -5,42 +5,58 @@
   "findings": [
     {
       "severity": "problem",
-      "file": "music_assistant/providers/airplay/player.py",
-      "line": 199,
-      "explanation": "AirPlay now declares a single playback quality level, and the controller shows a setting for any protocol with non-empty `playback_quality_codecs`. AirPlay players therefore get a visible 'Playback quality' setting with one usable option that changes nothing. ESPHome players in `hass_players` (line 164) had this entry hidden before and now show it too, also with one usable option. Show the entry only when more than one level is playable.",
-      "principle": "Prefer sane defaults over user-facing config options. A prior project decision says a codec option on AirPlay is a UI glitch, because the setting does nothing there.",
-      "citation_url": "https://github.com/music-assistant/support/issues/3609#issuecomment-2676828956"
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 100,
+      "explanation": "Users who chose AAC are moved to \"compressed\" without any notice. On every player except Fully Kiosk that level plays MP3, and no player can pick AAC any more. The PR says earlier choices are carried over, but these users silently lose the codec they chose.",
+      "principle": "Prefer no migration over an unfaithful one: skip a step that would have to guess or fabricate values, and state the trade-off in the PR description.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6188#discussion_r3923461110"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/msx_bridge/player.py",
+      "line": 96,
+      "explanation": "MSX TVs used to offer AAC, and `build_audio_params` still supports it, but the new levels only offer FLAC and MP3. A TV set to AAC now gets MP3. The `aac` case was taken out of `test_independent_audio_uses_saved_tv_codec` instead of being kept, which hides this regression. MPD lost AAC in the same way.",
+      "principle": "Fix a problem at its root and in the place that owns it. A change to shared behaviour must not silently remove what a provider supported before, and changing a test so it passes against new behaviour can hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
     },
     {
       "severity": "minor",
-      "file": "music_assistant/providers/msx_bridge/player.py",
-      "line": 96,
-      "explanation": "MSX TVs could stream AAC before, and `build_audio_params` still supports it. The migration now maps a saved 'aac' to the compressed level, which is MP3 here, and AAC can no longer be chosen. The test edit that removes the `aac` case hides this change. MPD loses the AAC option it offered in the same way.",
-      "principle": "Changed tests are a warning sign: check whether an edited test hides a regression in behavior existing installs rely on.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 199,
+      "explanation": "AirPlay, and now also ESPHome players in `hass_players/player.py:164` (where the codec entry used to be hidden), show a Playback quality setting with only one level the user can pick. The other two are listed but disabled, so the setting adds UI clutter without giving a real choice.",
+      "principle": "Prefer sane defaults over user-facing config options; question whether each setting is needed, and hide genuinely technical ones.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR description adds a \"## Changes\" section that is not part of the PR template.",
+      "principle": "Keep the PR description short and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 142458820000,
+    "totalNanoAiu": 130218240000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 56
+        "tokenCount": 52
       },
       "cache_read": {
-        "tokenCount": 2822871
+        "tokenCount": 2478172
       },
       "cache_write": {
-        "tokenCount": 123102
+        "tokenCount": 119672
       },
       "output": {
-        "tokenCount": 12214
+        "tokenCount": 10399
       }
     },
-    "totalApiDurationMs": 142629,
-    "sessionStartTime": "2026-11-27T11:14:12.892Z",
+    "totalApiDurationMs": 107286,
+    "sessionStartTime": "2026-11-27T11:44:17.192Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -50,65 +66,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 27,
+          "count": 25,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 2946029,
-          "outputTokens": 12214,
-          "cacheReadTokens": 2822871,
-          "cacheWriteTokens": 123102,
-          "reasoningTokens": 7210
+          "inputTokens": 2597896,
+          "outputTokens": 10399,
+          "cacheReadTokens": 2478172,
+          "cacheWriteTokens": 119672,
+          "reasoningTokens": 5432
         },
-        "cacheExpiresAt": "2026-11-27T11:21:32.162Z",
-        "totalNanoAiu": 142458820000,
+        "cacheExpiresAt": "2026-11-27T11:50:59.641Z",
+        "totalNanoAiu": 130218240000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 56
+            "tokenCount": 52
           },
           "cache_read": {
-            "tokenCount": 2822871
+            "tokenCount": 2478172
           },
           "cache_write": {
-            "tokenCount": 123102
+            "tokenCount": 119672
           },
           "output": {
-            "tokenCount": 12214
+            "tokenCount": 10399
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 142629,
-        "totalNanoAiu": 142458820000,
+        "totalApiDurationMs": 107286,
+        "totalNanoAiu": 130218240000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 27,
+              "count": 25,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 2946029,
-              "outputTokens": 12214,
-              "cacheReadTokens": 2822871,
-              "cacheWriteTokens": 123102,
-              "reasoningTokens": 7210
+              "inputTokens": 2597896,
+              "outputTokens": 10399,
+              "cacheReadTokens": 2478172,
+              "cacheWriteTokens": 119672,
+              "reasoningTokens": 5432
             },
-            "totalNanoAiu": 142458820000,
+            "totalNanoAiu": 130218240000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 56
+                "tokenCount": 52
               },
               "cache_read": {
-                "tokenCount": 2822871
+                "tokenCount": 2478172
               },
               "cache_write": {
-                "tokenCount": 123102
+                "tokenCount": 119672
               },
               "output": {
-                "tokenCount": 12214
+                "tokenCount": 10399
               }
             }
           }
@@ -125,30 +141,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 27,
+            "count": 25,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 2946029,
-            "outputTokens": 12214,
-            "cacheReadTokens": 2822871,
-            "cacheWriteTokens": 123102,
-            "reasoningTokens": 7210
+            "inputTokens": 2597896,
+            "outputTokens": 10399,
+            "cacheReadTokens": 2478172,
+            "cacheWriteTokens": 119672,
+            "reasoningTokens": 5432
           },
-          "totalNanoAiu": 142458820000,
+          "totalNanoAiu": 130218240000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 56
+              "tokenCount": 52
             },
             "cache_read": {
-              "tokenCount": 2822871
+              "tokenCount": 2478172
             },
             "cache_write": {
-              "tokenCount": 123102
+              "tokenCount": 119672
             },
             "output": {
-              "tokenCount": 12214
+              "tokenCount": 10399
             }
           }
         },
@@ -156,7 +172,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 142607,
-    "lastCallOutputTokens": 793
+    "lastCallInputTokens": 139177,
+    "lastCallOutputTokens": 975
   }
 }
