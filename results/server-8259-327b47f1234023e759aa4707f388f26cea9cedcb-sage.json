@@ -6,24 +6,24 @@
     {
       "severity": "problem",
       "file": "music_assistant/controllers/streams/controller.py",
-      "line": 3167,
-      "explanation": "Single-item radio and live streams now follow the player's ICY setting. But CONF_ENTRY_ENABLE_ICY_METADATA still has `depends_on=CONF_FLOW_MODE`, so the UI greys the setting out when flow mode is off. A user without flow mode can't turn it on, as the PR description says they can, while a value left from when flow mode was on now silently frames item streams.",
-      "principle": "Drive all configuration through the UI/config controller: a behaviour a setting governs must be one the user can actually configure.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2928#discussion_r2683016235"
+      "line": 1268,
+      "explanation": "For a player with shows_stream_titles, ICY titles are added to every radio or live item stream it requests with Icy-MetaData: 1, whatever the route or codec. That includes the lossless WAV/FLAC cloud-queue path and the AAC single-item stream used in flow mode. The PR says lossless levels and flow mode stay unchanged, so this should only apply where the Sonos player actually chose the compressed stream-URL route.",
+      "principle": "Correctness: the change must do what the PR says and not change behaviour outside its stated scope (fix at the correct owning location).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
     },
     {
       "severity": "problem",
       "file": "music_assistant/controllers/streams/controller.py",
-      "line": 1267,
-      "explanation": "The ICY setting now applies outside flow mode, but its label and description in strings.json and translations/en.json still describe it in terms of flow mode (e.g. \"the player won't show track info during flow mode\"). The setting's text and its dependency should be updated in this PR.",
-      "principle": "Review docs the change makes wrong.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+      "line": 3167,
+      "explanation": "The ICY metadata setting now also turns on titles for single-item radio and live streams. The setting still has depends_on=CONF_FLOW_MODE, so it is hidden when flow mode is off, and its description still says it is about flow mode. Players with flow mode off are now affected by a stored value the user cannot see.",
+      "principle": "Review docs the change makes wrong and keep configuration driven through visible UI settings.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2928#discussion_r2683016235"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/sonos/player.py",
-      "line": 2185,
-      "explanation": "The codec is worked out by building a stream URL and parsing its file extension back into a ContentType, and `_play_stream` then resolves the same URL again. Reading the player's output codec and the prefer-WAV-for-live-sources setting directly would be simpler, and an extension that doesn't parse would no longer fall through to the compressed path.",
+      "line": 2178,
+      "explanation": "_plays_as_compressed_stream works out the codec by building a stream URL and parsing its file extension. Deciding it from the player's output_codec and the CONF_PREFER_WAV_FOR_LIVE_SOURCES setting would be simpler and less fragile.",
       "principle": "Prefer the simplest solution that works.",
       "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
     }
@@ -31,24 +31,24 @@
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 87737540000,
+    "totalNanoAiu": 71951080000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 42
+        "tokenCount": 28
       },
       "cache_read": {
-        "tokenCount": 1351262
+        "tokenCount": 693319
       },
       "cache_write": {
-        "tokenCount": 90511
+        "tokenCount": 90207
       },
       "output": {
-        "tokenCount": 7720
+        "tokenCount": 6485
       }
     },
-    "totalApiDurationMs": 86090,
-    "sessionStartTime": "2026-11-27T21:24:39.437Z",
+    "totalApiDurationMs": 64704,
+    "sessionStartTime": "2026-11-27T21:32:02.606Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -58,65 +58,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 19,
+          "count": 12,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1441815,
-          "outputTokens": 7720,
-          "cacheReadTokens": 1351262,
-          "cacheWriteTokens": 90511,
-          "reasoningTokens": 3914
+          "inputTokens": 783554,
+          "outputTokens": 6485,
+          "cacheReadTokens": 693319,
+          "cacheWriteTokens": 90207,
+          "reasoningTokens": 3703
         },
-        "cacheExpiresAt": "2026-11-27T21:31:00.248Z",
-        "totalNanoAiu": 87737540000,
+        "cacheExpiresAt": "2026-11-27T21:38:01.204Z",
+        "totalNanoAiu": 71951080000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 42
+            "tokenCount": 28
           },
           "cache_read": {
-            "tokenCount": 1351262
+            "tokenCount": 693319
           },
           "cache_write": {
-            "tokenCount": 90511
+            "tokenCount": 90207
           },
           "output": {
-            "tokenCount": 7720
+            "tokenCount": 6485
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 86090,
-        "totalNanoAiu": 87737540000,
+        "totalApiDurationMs": 64704,
+        "totalNanoAiu": 71951080000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 19,
+              "count": 12,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1441815,
-              "outputTokens": 7720,
-              "cacheReadTokens": 1351262,
-              "cacheWriteTokens": 90511,
-              "reasoningTokens": 3914
+              "inputTokens": 783554,
+              "outputTokens": 6485,
+              "cacheReadTokens": 693319,
+              "cacheWriteTokens": 90207,
+              "reasoningTokens": 3703
             },
-            "totalNanoAiu": 87737540000,
+            "totalNanoAiu": 71951080000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 42
+                "tokenCount": 28
               },
               "cache_read": {
-                "tokenCount": 1351262
+                "tokenCount": 693319
               },
               "cache_write": {
-                "tokenCount": 90511
+                "tokenCount": 90207
               },
               "output": {
-                "tokenCount": 7720
+                "tokenCount": 6485
               }
             }
           }
@@ -133,30 +133,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 19,
+            "count": 12,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1441815,
-            "outputTokens": 7720,
-            "cacheReadTokens": 1351262,
-            "cacheWriteTokens": 90511,
-            "reasoningTokens": 3914
+            "inputTokens": 783554,
+            "outputTokens": 6485,
+            "cacheReadTokens": 693319,
+            "cacheWriteTokens": 90207,
+            "reasoningTokens": 3703
           },
-          "totalNanoAiu": 87737540000,
+          "totalNanoAiu": 71951080000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 42
+              "tokenCount": 28
             },
             "cache_read": {
-              "tokenCount": 1351262
+              "tokenCount": 693319
             },
             "cache_write": {
-              "tokenCount": 90511
+              "tokenCount": 90207
             },
             "output": {
-              "tokenCount": 7720
+              "tokenCount": 6485
             }
           }
         },
@@ -164,7 +164,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 110016,
-    "lastCallOutputTokens": 859
+    "lastCallInputTokens": 90209,
+    "lastCallOutputTokens": 868
   }
 }
