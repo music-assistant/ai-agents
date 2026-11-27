@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ea124325dd0edb6f13a6c5514190afe2e3a6f2a0",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "src/helpers/queue_item_menu_items.ts",
+      "line": 27,
+      "explanation": "The PR description says the server sends `last_locked_index` inside the queue's `extra_attributes`, but this line, useFullscreenQueue.ts:71 and useQueueDragReorder.ts:79 read it as a top-level `queue.last_locked_index`. If the server sends it as described, the value is always undefined. The code then falls back to locking only up to the current index, so the buffered track becomes movable and deletable on every player, including non-Sendspin players that can't replace it.",
+      "principle": "Read the field from where the server's API model actually puts it, and keep the frontend in lockstep with the matching server PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/8084"
+    },
+    {
+      "severity": "problem",
+      "file": "src/plugins/api/interfaces.ts",
+      "line": 1599,
+      "explanation": "This declares `last_locked_index` as a required top-level `PlayerQueue` field. The PR description says the server sends it in `extra_attributes`. If so, the type hides the mismatch from the type checker and from the tests, whose fixture sets the field at the top level.",
+      "principle": "Type definitions in interfaces.ts must mirror the server's model.",
+      "citation_url": "https://github.com/music-assistant/server/pull/8084"
+    },
+    {
+      "severity": "problem",
+      "file": "src/layouts/default/PlayerOSD/useQueueDragReorder.ts",
+      "line": 180,
+      "explanation": "`finishDrag` gains new behaviour: it checks the lock again on drop, moves the drop point forward to the first free index, and drops the move when the source became locked during the drag. None of this is tested, although useQueueDragReorder.test.ts already covers `finishDrag`.",
+      "principle": "Tests must be added or updated where applicable for new behaviour (PR checklist and CLAUDE.md: run the tests before a change is done).",
+      "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 30357940000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 18
+      },
+      "cache_read": {
+        "tokenCount": 221987
+      },
+      "cache_write": {
+        "tokenCount": 41466
+      },
+      "output": {
+        "tokenCount": 2589
+      }
+    },
+    "totalApiDurationMs": 30070,
+    "sessionStartTime": "2026-11-27T14:44:26.017Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 8,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 263471,
+          "outputTokens": 2589,
+          "cacheReadTokens": 221987,
+          "cacheWriteTokens": 41466,
+          "reasoningTokens": 893
+        },
+        "cacheExpiresAt": "2026-11-27T14:49:49.535Z",
+        "totalNanoAiu": 30357940000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 18
+          },
+          "cache_read": {
+            "tokenCount": 221987
+          },
+          "cache_write": {
+            "tokenCount": 41466
+          },
+          "output": {
+            "tokenCount": 2589
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 30070,
+        "totalNanoAiu": 30357940000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 8,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 263471,
+              "outputTokens": 2589,
+              "cacheReadTokens": 221987,
+              "cacheWriteTokens": 41466,
+              "reasoningTokens": 893
+            },
+            "totalNanoAiu": 30357940000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 18
+              },
+              "cache_read": {
+                "tokenCount": 221987
+              },
+              "cache_write": {
+                "tokenCount": 41466
+              },
+              "output": {
+                "tokenCount": 2589
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 8,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 263471,
+            "outputTokens": 2589,
+            "cacheReadTokens": 221987,
+            "cacheWriteTokens": 41466,
+            "reasoningTokens": 893
+          },
+          "totalNanoAiu": 30357940000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 18
+            },
+            "cache_read": {
+              "tokenCount": 221987
+            },
+            "cache_write": {
+              "tokenCount": 41466
+            },
+            "output": {
+              "tokenCount": 2589
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 41468,
+    "lastCallOutputTokens": 849
+  }
+}
