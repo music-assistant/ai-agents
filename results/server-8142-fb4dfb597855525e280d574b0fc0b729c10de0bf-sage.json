@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fb4dfb597855525e280d574b0fc0b729c10de0bf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2697,
+      "explanation": "The Sendspin provider works out the announcement hold from the controllers' internal markers: the player's `extra_data[ATTR_ANNOUNCEMENT_HELD_QUEUE]` and the queue's `extra_attributes[ATTR_ANNOUNCEMENT_IN_PROGRESS]`. It then reads the held position from `queue.elapsed_time`, which repeats the queue controller's private `_item_position`/`announcement_position` logic in the provider. The queue controller should expose the hold and its position, for example as a public helper, so the controller stays the owner of this state.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 1050,
+      "explanation": "`_release_held_queue` puts a try/finally inside a try that catches bare `Exception`, so any bug in `update_state` or `release_after_announcement` becomes a log line. The finally in `_run_announcement` can run its cleanup in order without one broad catch over both calls.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/state_updates.py",
+      "line": 320,
+      "explanation": "`wait_for_player_update` can now be given a player attribute that is not part of the published state, but its docstring still describes `attribute_name` as a state attribute only. The wait only works for keys that `_diff_state` puts in `changed_values` (such as `device_playback_state`), and the docstring should say so.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals) and keep docs accurate to the current behavior.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 788,
+      "explanation": "`ATTR_ANNOUNCEMENT_HELD_QUEUE` is already set to the same queue id before `_handle_stop`, so setting it again after `hold_for_announcement` succeeds does nothing. Only the publish (`update_state`) is needed in that branch.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description is a long essay: an extra '## Changes' section of dense paragraphs plus 'Stored data', 'Tests' and 'Manual test' paragraphs, not a short statement of the fix. It needs to describe the issue more clearly and what the PR fixes. Keep to the template, with a short bulleted list of the changes.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 87285820000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 42
+      },
+      "cache_read": {
+        "tokenCount": 1257351
+      },
+      "cache_write": {
+        "tokenCount": 92816
+      },
+      "output": {
+        "tokenCount": 7857
+      }
+    },
+    "totalApiDurationMs": 79591,
+    "sessionStartTime": "2026-11-27T10:44:20.234Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 19,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1350209,
+          "outputTokens": 7857,
+          "cacheReadTokens": 1257351,
+          "cacheWriteTokens": 92816,
+          "reasoningTokens": 4107
+        },
+        "cacheExpiresAt": "2026-11-27T10:50:31.825Z",
+        "totalNanoAiu": 87285820000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 42
+          },
+          "cache_read": {
+            "tokenCount": 1257351
+          },
+          "cache_write": {
+            "tokenCount": 92816
+          },
+          "output": {
+            "tokenCount": 7857
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 79591,
+        "totalNanoAiu": 87285820000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 19,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1350209,
+              "outputTokens": 7857,
+              "cacheReadTokens": 1257351,
+              "cacheWriteTokens": 92816,
+              "reasoningTokens": 4107
+            },
+            "totalNanoAiu": 87285820000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 42
+              },
+              "cache_read": {
+                "tokenCount": 1257351
+              },
+              "cache_write": {
+                "tokenCount": 92816
+              },
+              "output": {
+                "tokenCount": 7857
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 19,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1350209,
+            "outputTokens": 7857,
+            "cacheReadTokens": 1257351,
+            "cacheWriteTokens": 92816,
+            "reasoningTokens": 4107
+          },
+          "totalNanoAiu": 87285820000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 42
+            },
+            "cache_read": {
+              "tokenCount": 1257351
+            },
+            "cache_write": {
+              "tokenCount": 92816
+            },
+            "output": {
+              "tokenCount": 7857
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 112321,
+    "lastCallOutputTokens": 1231
+  }
+}
