@@ -7,55 +7,55 @@
       "severity": "problem",
       "file": "music_assistant/providers/webradio/provider.py",
       "line": 956,
-      "explanation": "`play_media` sets `queue.flow_mode = True` on the queue directly. The queue controller owns this state, so a player provider should not change it to stop `enqueue_next_media` from being scheduled.",
+      "explanation": "`play_media` sets `queue.flow_mode = True` directly on the queue controller's PlayerQueue so the controller won't schedule `enqueue_next_media`. The player already reports flow mode through `requires_flow_mode`, because it doesn't advertise ENQUEUE. If that isn't enough, fix it in the player or queue controller rather than writing to queue state from a provider.",
       "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
       "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
     },
     {
       "severity": "problem",
       "file": "music_assistant/providers/webradio/provider.py",
-      "line": 793,
-      "explanation": "`_join_at_live_position` writes `seek_position` straight onto a queue item's `streamdetails` from the provider. The seek should go through the queue/streams controller instead of the provider changing a queue item's state.",
-      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "line": 449,
+      "explanation": "`_join_at_live_position` writes `seek_position` into the `streamdetails` of a queue item owned by the queue controller to catch a late listener up. That changes queue state from the provider. The seek should be requested through the queue or streams controller instead.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the queue controller own the state.",
       "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
     },
     {
       "severity": "problem",
+      "file": "music_assistant/providers/webradio/provider.py",
+      "line": 802,
+      "explanation": "`_icy_title_for_queue` reimplements the ICY title logic from core's `_icy_metadata_block` and drifts from it. It skips `audio_analysis.shown_stream_metadata`, so radio titles recognised by audio analysis never reach listeners, and it doesn't build \"artist - title\" from stream metadata. The PR extracted only the frame encoding; the title selection should be shared as well.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing per-provider.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
       "file": "music_assistant/providers/webradio/provider.py",
       "line": 812,
-      "explanation": "The `WebRadioPlayer` class sits at the end of a provider.py of about 1000 lines, after the module's private helper functions. The demo player provider keeps the player in its own player.py, and moving it there would also put the public class above the private helpers.",
-      "principle": "MUST review a new provider PR against the matching demo provider as ground truth; Prefer splitting a large provider into __init__.py, constants.py, helpers.py, provider.py.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3429#issuecomment-4095335341"
+      "explanation": "The `WebRadioPlayer` protocol class sits in `provider.py`. The demo player provider, which is the reference layout for new player providers, keeps the player class in its own `player.py`.",
+      "principle": "MUST review a new provider PR against the matching demo provider as ground truth.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/webradio/provider.py",
-      "line": 392,
-      "explanation": "The producer state machine is spread across pending-media events, a resume flag, stop events and session-id checks. It needs a `noqa: PLR0915` to pass the statement cap, which makes it hard to maintain.",
-      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
-      "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+      "line": 894,
+      "explanation": "The fallback text \"(unavailable)\" is hardcoded. It is passed as a translation parameter into a label shown to the user, so it bypasses strings.json and won't be translated.",
+      "principle": "MUST route all user-facing labels, descriptions, and typed error messages through strings.json / a translation_key, never hardcoding display text.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4462#discussion_r3486751116"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/webradio/provider.py",
-      "line": 615,
-      "explanation": "Private methods such as `_resolve_pending_media`, `_run_producer`, `_serve_subscriber` and `_join_at_live_position` have multi-line docstrings with `:param:` lists, and some describe internal behaviour. A one-line docstring is enough for a private method.",
-      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
-    },
-    {
-      "severity": "minor",
-      "file": "music_assistant/providers/webradio/provider.py",
-      "line": 257,
-      "explanation": "The banner divider comments (`# -----` / section title) only label groups of methods. They are not explaining any complex code.",
-      "principle": "Only use comments to explain complex, multi-line blocks of code.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "line": 796,
+      "explanation": "`_is_startable` wraps a single `queue_item_id is not None` check and has only one caller, in `play_media`. Inlining the check would be clearer.",
+      "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
     },
     {
       "severity": "minor",
       "file": "pr.md",
       "line": null,
-      "explanation": "The description runs to several paragraphs of design narrative, including alternatives that were dropped (cover art variant, off switch). It also still has the placeholder 'related issue <link to issue>'. Cut it to a few sentences on what the PR adds and remove the placeholder.",
+      "explanation": "The description runs to several paragraphs on internal design (producer pipeline, `play_media` versus `current_item`, options left out) where a few sentences would do. It also leaves the \"related issue <link to issue>\" placeholder in place. This needs to describe more clearly what problem the PR solves and what it changes.",
       "principle": "MUST keep the PR description short, specific, and in your own words, using the PR template as-is.",
       "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
     }
@@ -63,24 +63,24 @@
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 84588260000,
+    "totalNanoAiu": 125378600000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 38
+        "tokenCount": 50
       },
       "cache_read": {
-        "tokenCount": 1140878
+        "tokenCount": 1959230
       },
       "cache_write": {
-        "tokenCount": 93019
+        "tokenCount": 135220
       },
       "output": {
-        "tokenCount": 7623
+        "tokenCount": 9282
       }
     },
-    "totalApiDurationMs": 76360,
-    "sessionStartTime": "2026-11-27T12:42:54.906Z",
+    "totalApiDurationMs": 88160,
+    "sessionStartTime": "2026-11-27T12:53:00.561Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -90,65 +90,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 17,
+          "count": 23,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1233935,
-          "outputTokens": 7623,
-          "cacheReadTokens": 1140878,
-          "cacheWriteTokens": 93019,
-          "reasoningTokens": 3197
+          "inputTokens": 2094500,
+          "outputTokens": 9282,
+          "cacheReadTokens": 1959230,
+          "cacheWriteTokens": 135220,
+          "reasoningTokens": 3261
         },
-        "cacheExpiresAt": "2026-11-27T12:49:02.551Z",
-        "totalNanoAiu": 84588260000,
+        "cacheExpiresAt": "2026-11-27T12:59:22.003Z",
+        "totalNanoAiu": 125378600000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 38
+            "tokenCount": 50
           },
           "cache_read": {
-            "tokenCount": 1140878
+            "tokenCount": 1959230
           },
           "cache_write": {
-            "tokenCount": 93019
+            "tokenCount": 135220
           },
           "output": {
-            "tokenCount": 7623
+            "tokenCount": 9282
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 76360,
-        "totalNanoAiu": 84588260000,
+        "totalApiDurationMs": 88160,
+        "totalNanoAiu": 125378600000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 17,
+              "count": 23,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1233935,
-              "outputTokens": 7623,
-              "cacheReadTokens": 1140878,
-              "cacheWriteTokens": 93019,
-              "reasoningTokens": 3197
+              "inputTokens": 2094500,
+              "outputTokens": 9282,
+              "cacheReadTokens": 1959230,
+              "cacheWriteTokens": 135220,
+              "reasoningTokens": 3261
             },
-            "totalNanoAiu": 84588260000,
+            "totalNanoAiu": 125378600000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 38
+                "tokenCount": 50
               },
               "cache_read": {
-                "tokenCount": 1140878
+                "tokenCount": 1959230
               },
               "cache_write": {
-                "tokenCount": 93019
+                "tokenCount": 135220
               },
               "output": {
-                "tokenCount": 7623
+                "tokenCount": 9282
               }
             }
           }
@@ -165,30 +165,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 17,
+            "count": 23,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1233935,
-            "outputTokens": 7623,
-            "cacheReadTokens": 1140878,
-            "cacheWriteTokens": 93019,
-            "reasoningTokens": 3197
+            "inputTokens": 2094500,
+            "outputTokens": 9282,
+            "cacheReadTokens": 1959230,
+            "cacheWriteTokens": 135220,
+            "reasoningTokens": 3261
           },
-          "totalNanoAiu": 84588260000,
+          "totalNanoAiu": 125378600000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 38
+              "tokenCount": 50
             },
             "cache_read": {
-              "tokenCount": 1140878
+              "tokenCount": 1959230
             },
             "cache_write": {
-              "tokenCount": 93019
+              "tokenCount": 135220
             },
             "output": {
-              "tokenCount": 7623
+              "tokenCount": 9282
             }
           }
         },
@@ -196,7 +196,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 112524,
-    "lastCallOutputTokens": 1449
+    "lastCallInputTokens": 135222,
+    "lastCallOutputTokens": 1693
   }
 }
