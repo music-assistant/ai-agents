@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5475bbe41b5532b1aa8e958e45a431186cdd3f7e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/sources.py",
+      "line": 167,
+      "explanation": "The raw device `mode` beats everything else, but `_device_status` is only re-read every 15 s (DEVICE_STATUS_INTERVAL). For up to 15 s after Music Assistant starts its own stream from Optical/Line In, the stale mode (for example \"43\") reports the input as the active source. Because `is_ma_source` is then false, the metadata that `play_media` set is replaced. Re-read the status on play/source changes, or let a loaded own-stream URI win over the cached mode.",
+      "principle": "MUST fix a problem at its root cause, not leave a stale-state workaround that misreports playback",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 973,
+      "explanation": "`_read_device_status` builds its own `https://<ip>/httpapi.asp?command=getPlayerStatus` request and adds its own timestamp throttle. The provider already reads this endpoint through pywiim's `WiiMClient.get_player_status()` (see `linkplay_player.py` `_refresh_volume`, and `make_command_client()` on this class), which also handles the device's protocol and transport details.",
+      "principle": "Prefer reusing existing shared helpers/clients over reimplementing the same thing per-provider",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 671,
+      "explanation": "The new tests cover only the pure functions in `sources.py`. Nothing in `test_player.py` covers the player-side changes: reading and refreshing the device status, the hex-decoded Title/Artist/Album mirroring for external sessions, or how the cached status interacts with `play_media`.",
+      "principle": "MUST add or update tests under `tests/` for new functionality",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/sources.py",
+      "line": 80,
+      "explanation": "`DEFAULT_OWN_HOSTS` is never used; `_own_stream_hosts` in `player.py` keeps its own host set, and that set leaves out `::1`. Also, only `MODE_TO_SOURCE_ID` entries that are physical inputs are ever read, so the airplay/dlna/spotify/qobuz/usb/lyrion entries (for example `\"36\": \"qobuz\"`) are dead and suggest those modes are handled when they are not.",
+      "principle": "Prefer the simplest solution that works; avoid speculative flexibility",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 958,
+      "explanation": "`getattr(self.mass.streams, \"publish_ip\", None)` guards an attribute the streams controller always sets. It also uses only the primary publish address, while stream URLs come from the per-target `get_publish_ip(...)`, so a stream on another publish address after a restart is reported as `external`.",
+      "principle": "Prefer the simplest solution that works",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/sources.py",
+      "line": 1,
+      "explanation": "The module docstring, and the `resolve_active_source` docstring's \"physical input always wins\" paragraph, explain internal reasoning rather than what a caller needs.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals)",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 99348060000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 40
+      },
+      "cache_read": {
+        "tokenCount": 1490828
+      },
+      "cache_write": {
+        "tokenCount": 104455
+      },
+      "output": {
+        "tokenCount": 8644
+      }
+    },
+    "totalApiDurationMs": 82378,
+    "sessionStartTime": "2026-11-27T10:44:18.464Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 18,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1595323,
+          "outputTokens": 8644,
+          "cacheReadTokens": 1490828,
+          "cacheWriteTokens": 104455,
+          "reasoningTokens": 4005
+        },
+        "cacheExpiresAt": "2026-11-27T10:50:27.406Z",
+        "totalNanoAiu": 99348060000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 40
+          },
+          "cache_read": {
+            "tokenCount": 1490828
+          },
+          "cache_write": {
+            "tokenCount": 104455
+          },
+          "output": {
+            "tokenCount": 8644
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 82378,
+        "totalNanoAiu": 99348060000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 18,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1595323,
+              "outputTokens": 8644,
+              "cacheReadTokens": 1490828,
+              "cacheWriteTokens": 104455,
+              "reasoningTokens": 4005
+            },
+            "totalNanoAiu": 99348060000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 40
+              },
+              "cache_read": {
+                "tokenCount": 1490828
+              },
+              "cache_write": {
+                "tokenCount": 104455
+              },
+              "output": {
+                "tokenCount": 8644
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 18,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1595323,
+            "outputTokens": 8644,
+            "cacheReadTokens": 1490828,
+            "cacheWriteTokens": 104455,
+            "reasoningTokens": 4005
+          },
+          "totalNanoAiu": 99348060000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 40
+            },
+            "cache_read": {
+              "tokenCount": 1490828
+            },
+            "cache_write": {
+              "tokenCount": 104455
+            },
+            "output": {
+              "tokenCount": 8644
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 123960,
+    "lastCallOutputTokens": 1780
+  }
+}
