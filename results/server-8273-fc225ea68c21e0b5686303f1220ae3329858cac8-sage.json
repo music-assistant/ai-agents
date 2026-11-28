@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "fc225ea68c21e0b5686303f1220ae3329858cac8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1519,
+      "explanation": "`_version_with_as_many_tracks` fetches the full tracklist of each matching version in a loop. It does this for each streaming service when an album is played, so one user action can cause many tracklist requests per service.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or bound the calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 2093,
+      "explanation": "The public `music/refresh_item` command now returns an item from another service when the refreshed non-library track or album is unavailable, or raises `no_playable_copy` when no service has it. It also skips `invalidate_listings` for that item. A plain refresh from any API client now fails or returns a different item, instead of the find-copy feature having its own entry point.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared function with wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 1186,
+      "explanation": "When the album falls back to its copy, `start_item` is dropped. Playing such an album from a chosen track starts at track 1 instead; the chosen track could be mapped to the same disc and track number on the copy.",
+      "principle": "Prefer the simplest solution that works while keeping existing behaviour (start-from-track) intact.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1506,
+      "explanation": "This four-line comment explains why the versions listing is used and how search caching works; one or two lines would do.",
+      "principle": "Comment only complex blocks, concisely; caller-facing docstrings, no long explanatory comments where one or two lines would do.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 88990540000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 48
+      },
+      "cache_read": {
+        "tokenCount": 1421842
+      },
+      "cache_write": {
+        "tokenCount": 83673
+      },
+      "output": {
+        "tokenCount": 9349
+      }
+    },
+    "totalApiDurationMs": 95891,
+    "sessionStartTime": "2026-11-28T14:44:46.815Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 23,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1505563,
+          "outputTokens": 9349,
+          "cacheReadTokens": 1421842,
+          "cacheWriteTokens": 83673,
+          "reasoningTokens": 5078
+        },
+        "cacheExpiresAt": "2026-11-28T14:51:18.449Z",
+        "totalNanoAiu": 88990540000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 48
+          },
+          "cache_read": {
+            "tokenCount": 1421842
+          },
+          "cache_write": {
+            "tokenCount": 83673
+          },
+          "output": {
+            "tokenCount": 9349
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 95891,
+        "totalNanoAiu": 88990540000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 23,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1505563,
+              "outputTokens": 9349,
+              "cacheReadTokens": 1421842,
+              "cacheWriteTokens": 83673,
+              "reasoningTokens": 5078
+            },
+            "totalNanoAiu": 88990540000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 48
+              },
+              "cache_read": {
+                "tokenCount": 1421842
+              },
+              "cache_write": {
+                "tokenCount": 83673
+              },
+              "output": {
+                "tokenCount": 9349
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 23,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1505563,
+            "outputTokens": 9349,
+            "cacheReadTokens": 1421842,
+            "cacheWriteTokens": 83673,
+            "reasoningTokens": 5078
+          },
+          "totalNanoAiu": 88990540000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 48
+            },
+            "cache_read": {
+              "tokenCount": 1421842
+            },
+            "cache_write": {
+              "tokenCount": 83673
+            },
+            "output": {
+              "tokenCount": 9349
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 83675,
+    "lastCallOutputTokens": 782
+  }
+}
