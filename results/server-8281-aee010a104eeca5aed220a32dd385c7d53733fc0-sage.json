@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "aee010a104eeca5aed220a32dd385c7d53733fc0",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 1330,
+      "explanation": "If the user has no second streaming service, `_keep` runs `get_library_match` once for every unavailable playlist entry, while the listing is still being read. Each call makes several library queries (by mappings, by external ids, by name). A free iHeartRadio playlist, where every entry is unavailable, therefore costs hundreds of queries before playback starts, and `_load_item` then repeats the same lookup when the track plays. Do the lookup once, either in bulk or only when the item loads.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or asyncio.gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3171#discussion_r2813508549"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5229,
+      "explanation": "The loose search for a track with no playable copy turns off the per-provider no-match cache (`_had_no_match` / `_remember_no_match`), and it never stores the match it finds. Every replay of the playlist therefore searches every other service again for every unplayable entry, including album reads per candidate in `find_provider_match`, for up to 15 s each time. Record misses, and ideally hits, in `mass.cache` with a TTL.",
+      "principle": "MUST route external-API lookups through MA's cache (mass.cache / @use_cache) with a per-method TTL, and do not re-fetch what the cache already holds.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 115160780000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 58
+      },
+      "cache_read": {
+        "tokenCount": 2180204
+      },
+      "cache_write": {
+        "tokenCount": 104583
+      },
+      "output": {
+        "tokenCount": 9621
+      }
+    },
+    "totalApiDurationMs": 111130,
+    "sessionStartTime": "2026-11-28T16:44:32.834Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 27,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2284845,
+          "outputTokens": 9621,
+          "cacheReadTokens": 2180204,
+          "cacheWriteTokens": 104583,
+          "reasoningTokens": 4639
+        },
+        "cacheExpiresAt": "2026-11-28T16:51:19.578Z",
+        "totalNanoAiu": 115160780000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 58
+          },
+          "cache_read": {
+            "tokenCount": 2180204
+          },
+          "cache_write": {
+            "tokenCount": 104583
+          },
+          "output": {
+            "tokenCount": 9621
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 111130,
+        "totalNanoAiu": 115160780000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 27,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2284845,
+              "outputTokens": 9621,
+              "cacheReadTokens": 2180204,
+              "cacheWriteTokens": 104583,
+              "reasoningTokens": 4639
+            },
+            "totalNanoAiu": 115160780000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 58
+              },
+              "cache_read": {
+                "tokenCount": 2180204
+              },
+              "cache_write": {
+                "tokenCount": 104583
+              },
+              "output": {
+                "tokenCount": 9621
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 27,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2284845,
+            "outputTokens": 9621,
+            "cacheReadTokens": 2180204,
+            "cacheWriteTokens": 104583,
+            "reasoningTokens": 4639
+          },
+          "totalNanoAiu": 115160780000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 58
+            },
+            "cache_read": {
+              "tokenCount": 2180204
+            },
+            "cache_write": {
+              "tokenCount": 104583
+            },
+            "output": {
+              "tokenCount": 9621
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 124088,
+    "lastCallOutputTokens": 697
+  }
+}
