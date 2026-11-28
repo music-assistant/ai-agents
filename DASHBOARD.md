@@ -625,20 +625,20 @@ Verdict: **ready to merge**. Status: **needs maintainer attention** (since 07:05
 - Minors, not posted: add-rule menu `w-[160px]` to `w-max` for all fields (`SmartPlaylistRulesList.vue:98`); same `CalendarRange` icon for both year rules; no reversed-range test.
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3370">frontend#3370</a> Open the copy another music service has when finding an item (M, almost ready, waiting for author)</summary>
+<details><summary><a href="https://github.com/music-assistant/frontend/pull/3370">frontend#3370</a> Open the copy another music service has when finding an item (M, ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 12:43 UTC, Nov 28 run._
+_Entry written in the 12:43 UTC, Nov 28 run; verdict and human reviews updated in the 13:43 UTC run._
 
 By @OzGav (maintainer), head `f618a23`, CI green, merges cleanly, label "Waiting on backend" (pairs with server#8273). When "Find on your music services" returns an item from another service, the app shows a "Found on …" toast and opens its page; library items keep the update event; the latest commit adds a loading toast while the search runs. No critical finding. Copilot's two points (audiobook authors/narrators routing, a library merge shown as a service copy) were fixed by the author with tests: settled. Matches what server#8273 returns; harmless on its own.
 
-**One problem (posted):** the description says screenshots aren't useful, but frontend `CLAUDE.md` asks for before/after screenshots or a short video on every PR, and the toasts and navigation are visible.
+**Screenshots problem: addressed.** The description now has a video (the author struck the "not useful" line), which was the one posted problem. I could not play the video, so its content is not checked, and it shows the after state only. Merge it after server#8273 (label "Waiting on backend"); the team merges, the bot does not approve frontend PRs.
 
 **Human reviews:** none other than the author's replies to Copilot. **Feedback posted:** https://github.com/music-assistant/frontend/pull/3370#pullrequestreview-6097892895.
 
 **Review per model**
-- Claude: [problem, posted] screenshots as above. Minors (not posted): [ItemContextMenu.vue:1336](https://github.com/music-assistant/frontend/blob/f618a23d076e870b46b8b63b97c7556f3b954588/src/layouts/default/ItemContextMenu.vue#L1336) the condition checks the uri changed, not the service, so a same-service relink says "Found on X"; navigating to the copy even if the user moved on during the search ([:1352](https://github.com/music-assistant/frontend/blob/f618a23d076e870b46b8b63b97c7556f3b954588/src/layouts/default/ItemContextMenu.vue#L1352), GPT's point).
+- Claude: [problem, posted, now addressed] no screenshots/video. Minors (not posted): [ItemContextMenu.vue:1336](https://github.com/music-assistant/frontend/blob/f618a23d076e870b46b8b63b97c7556f3b954588/src/layouts/default/ItemContextMenu.vue#L1336) the condition checks the uri changed, not the service, so a same-service relink says "Found on X"; navigating to the copy even if the user moved on during the search ([:1352](https://github.com/music-assistant/frontend/blob/f618a23d076e870b46b8b63b97c7556f3b954588/src/layouts/default/ItemContextMenu.vue#L1352), GPT's point).
 - GPT (ok): navigates after the search even if the user moved on: **downgraded to minor** (the user pressed Find on purpose).
-- OHF-Sage (ok): no screenshots: **confirmed** (same as the problem).
+- OHF-Sage (ok): no screenshots: confirmed at the time, addressed by the video.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/local-audio-addon/pull/61">local-audio-addon#61</a> Run Local Audio standalone and control it through its socket: Compose project, port option, shared socket (L, not ready yet, waiting for author)</summary>
@@ -1997,6 +1997,21 @@ By @OzGav (maintainer), head `4efc53e`, CI green. `parse_podcast` no longer sets
 **Human reviews:** none (Copilot recommended approval). **Feedback posted:** https://github.com/music-assistant/server/pull/8274#pullrequestreview-6097865218.
 
 **Review per model:** Claude: 1 minor, not posted: [podcastfeed/__init__.py:135](https://github.com/music-assistant/server/blob/4efc53e5c6c41c4f19ed816449eeb973b197441b/music_assistant/providers/podcastfeed/__init__.py#L135) `get_podcast` is cached 7 days with the whole `Podcast`, so the old website uri can show until it expires; fixes itself. GPT (ok) and OHF-Sage (ok): no findings. A client that saved the old address would have to switch; maybe a release note.
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8275">server#8275</a> Send 16 bit audio to players for 16 bit and compressed sources (L, ready to merge, needs maintainer attention, auto approved)</summary>
+
+_Entry written in the 13:43 UTC, Nov 28 run, from the responder's review of this head._
+
+By @marcelveldt (lead), head `a0d4dfa`, CI clean. Players get 16 bit for 16 bit and compressed sources even with normalization, crossfade or DSP; hi-res and DSD stay 24 bit. Responder reviewed this head in full on request and approved it on `@Bot-MArley approve` (13:26 UTC); GPT and OHF-Sage both ok. **Maintainer approved, ready to merge**: the bot doesn't merge. Hardware: author says tested on two Sonos speakers (confirmed).
+
+**Human reviews:** none. **Feedback:** https://github.com/music-assistant/server/pull/8275#pullrequestreview-6097980666, approval https://github.com/music-assistant/server/pull/8275#pullrequestreview-6098017975.
+
+**Review per model**
+- Claude (responder): no critical or problem. Minor: stale `_bit_depth_limit` docstring at `squeezelite/sendspin_bridge.py:1017`.
+- GPT (ok): critical claim that a gapless Sendspin bridge session starting on 16 bit never restarts for a later 24 bit track: **downgraded to minor** by the responder's check (stated in the PR body, dev behaves the same without processing).
+- OHF-Sage (ok): two problems (fixed-rate flow modes, Sendspin bridge) lose hi-res bits when the flow starts on a 16 bit item: **downgraded to minor**, same reason.
+- Open question for a maintainer: the three downgrades rest on the PR body stating the limit; if you consider a possible hi-res truncation in `highest`/`96000` flow mode a regression, it's worth a look before merge.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
