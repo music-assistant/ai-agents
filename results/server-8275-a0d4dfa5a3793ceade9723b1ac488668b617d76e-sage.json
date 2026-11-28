@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a0d4dfa5a3793ceade9723b1ac488668b617d76e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6797,
+      "explanation": "In the fixed sample rate flow modes (48000, 96000, highest), a processed flow that starts with a 16 bit or lossy item now caps the whole flow at 16 bit and never restarts. Later 24 bit tracks are cut to 16 bit, where before this PR they went out at 24 bit. This hits users who picked 'highest' or '96000' for hi-res playback, and crossfade is the usual reason a queue runs in flow mode.",
+      "principle": "Review for correctness and bugs: a change must not quietly lower the output quality of an existing configuration. Either restart for more bits in these modes too, or keep the full player depth for fixed-rate flows.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 2030,
+      "explanation": "A Sendspin session's bit depth now follows its first item, even when the audio is processed. A bridge keeps that first format for later items, and the Sendspin flow restart check only looks at the sample rate. So a session that starts with a CD-quality track sends later hi-res tracks at the same rate as 16 bit, where before this PR they went out at 24 bit. The new restart for more bits only covers the HTTP flow handler.",
+      "principle": "Review for correctness and bugs: the PR says it covers Sendspin, but on this path it lowers hi-res output without the restart that the HTTP flow path gets.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 98357540000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 58
+      },
+      "cache_read": {
+        "tokenCount": 1598267
+      },
+      "cache_write": {
+        "tokenCount": 88114
+      },
+      "output": {
+        "tokenCount": 11156
+      }
+    },
+    "totalApiDurationMs": 111763,
+    "sessionStartTime": "2026-11-28T13:09:13.328Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 28,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1686439,
+          "outputTokens": 11156,
+          "cacheReadTokens": 1598267,
+          "cacheWriteTokens": 88114,
+          "reasoningTokens": 6327
+        },
+        "cacheExpiresAt": "2026-11-28T13:16:04.025Z",
+        "totalNanoAiu": 98357540000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 58
+          },
+          "cache_read": {
+            "tokenCount": 1598267
+          },
+          "cache_write": {
+            "tokenCount": 88114
+          },
+          "output": {
+            "tokenCount": 11156
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 111763,
+        "totalNanoAiu": 98357540000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 28,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1686439,
+              "outputTokens": 11156,
+              "cacheReadTokens": 1598267,
+              "cacheWriteTokens": 88114,
+              "reasoningTokens": 6327
+            },
+            "totalNanoAiu": 98357540000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 58
+              },
+              "cache_read": {
+                "tokenCount": 1598267
+              },
+              "cache_write": {
+                "tokenCount": 88114
+              },
+              "output": {
+                "tokenCount": 11156
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 28,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1686439,
+            "outputTokens": 11156,
+            "cacheReadTokens": 1598267,
+            "cacheWriteTokens": 88114,
+            "reasoningTokens": 6327
+          },
+          "totalNanoAiu": 98357540000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 58
+            },
+            "cache_read": {
+              "tokenCount": 1598267
+            },
+            "cache_write": {
+              "tokenCount": 88114
+            },
+            "output": {
+              "tokenCount": 11156
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 88116,
+    "lastCallOutputTokens": 682
+  }
+}
