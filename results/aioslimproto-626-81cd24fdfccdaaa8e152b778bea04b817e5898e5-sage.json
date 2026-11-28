@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "81cd24fdfccdaaa8e152b778bea04b817e5898e5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "aioslimproto/server.py",
+      "line": 243,
+      "explanation": "The alarm reaches the new connection only if the old client saved it to `_alarms` when it disconnected. In the 'player reconnected while we did not yet cleanup the old socket' branch, `existing` is still registered and its alarm is never saved. After `existing.disconnect()` cancels its reader, no PLAYER_DISCONNECTED arrives, so the new client sends `alarm_state: none` and the player's alarm is switched off.",
+      "principle": "MUST fix a problem at its root cause and in the place that owns it: pass the alarm on where the old client is replaced (take `existing.alarm` there), not only through the disconnect event.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "aioslimproto/client.py",
+      "line": 562,
+      "explanation": "This adds an LMS-only feature for SqueezePlay firmware's own alarm applet (Radio/Touch/Controller/Boom), copying LMS status keys like `alarm_next`/`alarm_next2` and `alarm_version` 2. The reference squeezelite client does not use any of this.",
+      "principle": "Won't support cloning LMS quirk-for-quirk or chasing end-of-life hardware: implement the protocol in its clean base form and support only the reference client.",
+      "citation_url": "https://github.com/music-assistant/support/issues/1490#issuecomment-2011834530"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/cli.py",
+      "line": 996,
+      "explanation": "`result` already holds `player.alarm_fields()` from line 972, so spreading it again in the menu branch does nothing. The 'last' comment is also wrong, because `count`, `offset` and other keys come after it. Removing the old literals was enough.",
+      "principle": "Prefer the simplest solution that works, and keep comments accurate to the current code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "aioslimproto/client.py",
+      "line": 615,
+      "explanation": "The `alarm`/`restore_alarm` docstrings (and `clear_alarm`'s) describe internals: how the server hands the alarm across connections, RTC behaviour, 'Wi-Fi drop or a server restart'. The restart claim is also misleading, because the server keeps `_alarms` only in memory and loses it on restart.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 56712080000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 32
+      },
+      "cache_read": {
+        "tokenCount": 669939
+      },
+      "cache_write": {
+        "tokenCount": 61893
+      },
+      "output": {
+        "tokenCount": 6177
+      }
+    },
+    "totalApiDurationMs": 67710,
+    "sessionStartTime": "2026-11-28T12:45:10.368Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 731864,
+          "outputTokens": 6177,
+          "cacheReadTokens": 669939,
+          "cacheWriteTokens": 61893,
+          "reasoningTokens": 2951
+        },
+        "cacheExpiresAt": "2026-11-28T12:51:06.055Z",
+        "totalNanoAiu": 56712080000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 32
+          },
+          "cache_read": {
+            "tokenCount": 669939
+          },
+          "cache_write": {
+            "tokenCount": 61893
+          },
+          "output": {
+            "tokenCount": 6177
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 67710,
+        "totalNanoAiu": 56712080000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 731864,
+              "outputTokens": 6177,
+              "cacheReadTokens": 669939,
+              "cacheWriteTokens": 61893,
+              "reasoningTokens": 2951
+            },
+            "totalNanoAiu": 56712080000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 32
+              },
+              "cache_read": {
+                "tokenCount": 669939
+              },
+              "cache_write": {
+                "tokenCount": 61893
+              },
+              "output": {
+                "tokenCount": 6177
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 731864,
+            "outputTokens": 6177,
+            "cacheReadTokens": 669939,
+            "cacheWriteTokens": 61893,
+            "reasoningTokens": 2951
+          },
+          "totalNanoAiu": 56712080000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 32
+            },
+            "cache_read": {
+              "tokenCount": 669939
+            },
+            "cache_write": {
+              "tokenCount": 61893
+            },
+            "output": {
+              "tokenCount": 6177
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 61895,
+    "lastCallOutputTokens": 1498
+  }
+}
