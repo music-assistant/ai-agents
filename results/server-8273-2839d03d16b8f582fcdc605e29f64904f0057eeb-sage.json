@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2839d03d16b8f582fcdc605e29f64904f0057eeb",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1518,
+      "explanation": "`_version_with_as_many_tracks` fetches the full tracklist of each search-result version, one at a time, for every streaming provider it checks. A single press of play can therefore send up to 10 album-tracks requests per service just to compare track counts.",
+      "principle": "Never make a per-item API call inside a loop over a listing (N+1). Batch the work, reuse data already fetched, or keep the number of requests bounded.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 1502,
+      "explanation": "The fallback accepts any version that has a loosely similar name (substring match), shares one artist and has the same track count. A different release such as \"Greatest Hits\" and \"Greatest Hits II\" can pass this test, and that wrong album is then played and cached for a week. The album path has no duration check to catch it.",
+      "principle": "Fix the problem at its root and keep matching strict. Do not add a loose heuristic that can quietly give a wrong result.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 1186,
+      "explanation": "When the copy is played, `start_item` is replaced with None. If the user pressed play on a specific track of the unplayable album, the queue starts at track 1 instead of the chosen track. The track could be mapped to its place on the copy, the same way `_track_on_album_copy` does.",
+      "principle": "Fix the problem at its root and in the place that owns it, so existing behaviour keeps working.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/README.md",
+      "line": 479,
+      "explanation": "The README says the copy is \"matched as strictly as when the album is linked in the library\". The code also falls back to any version on the other service with the same track count, so the README now describes the matching wrongly.",
+      "principle": "A change that makes a controller's README wrong or incomplete must update it in the same PR.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 76316380000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 42
+      },
+      "cache_read": {
+        "tokenCount": 1219254
+      },
+      "cache_write": {
+        "tokenCount": 67777
+      },
+      "output": {
+        "tokenCount": 9013
+      }
+    },
+    "totalApiDurationMs": 94321,
+    "sessionStartTime": "2026-11-28T13:44:17.738Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 20,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1287073,
+          "outputTokens": 9013,
+          "cacheReadTokens": 1219254,
+          "cacheWriteTokens": 67777,
+          "reasoningTokens": 5151
+        },
+        "cacheExpiresAt": "2026-11-28T13:50:47.677Z",
+        "totalNanoAiu": 76316380000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 42
+          },
+          "cache_read": {
+            "tokenCount": 1219254
+          },
+          "cache_write": {
+            "tokenCount": 67777
+          },
+          "output": {
+            "tokenCount": 9013
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 94321,
+        "totalNanoAiu": 76316380000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 20,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1287073,
+              "outputTokens": 9013,
+              "cacheReadTokens": 1219254,
+              "cacheWriteTokens": 67777,
+              "reasoningTokens": 5151
+            },
+            "totalNanoAiu": 76316380000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 42
+              },
+              "cache_read": {
+                "tokenCount": 1219254
+              },
+              "cache_write": {
+                "tokenCount": 67777
+              },
+              "output": {
+                "tokenCount": 9013
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 20,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1287073,
+            "outputTokens": 9013,
+            "cacheReadTokens": 1219254,
+            "cacheWriteTokens": 67777,
+            "reasoningTokens": 5151
+          },
+          "totalNanoAiu": 76316380000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 42
+            },
+            "cache_read": {
+              "tokenCount": 1219254
+            },
+            "cache_write": {
+              "tokenCount": 67777
+            },
+            "output": {
+              "tokenCount": 9013
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 87282,
+    "lastCallOutputTokens": 855
+  }
+}
