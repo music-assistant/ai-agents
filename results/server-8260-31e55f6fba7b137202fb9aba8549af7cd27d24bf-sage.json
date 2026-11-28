@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "31e55f6fba7b137202fb9aba8549af7cd27d24bf",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/media/tracks.py",
+      "line": 1949,
+      "explanation": "`merge_library_items` calls `_update_library_item_for_merge` (no overwrite) with the source item. Because the source has artists, this now runs `overwrite=True`, which deletes the target's own track_artists rows. `_copy_library_item_relations` then copies back only the source's artists, so the merged track loses the target's artists. That contradicts the merge contract and the existing assertion in tests/controllers/music/test_library_item_merge.py that the target ends up with both artists.",
+      "principle": "Correctness and bugs: the change must not break existing behaviour. `merge_library_items` keeps the target's values authoritative and transfers all source state.",
+      "citation_url": "https://github.com/music-assistant/server/blob/dev/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/controllers/music/media/albums.py",
+      "line": 971,
+      "explanation": "The same regression hits album merges. A non-overwrite merge now replaces the target album's artists with the source's, and the later relation copy only adds the source's artists back, so the target's album artists are lost.",
+      "principle": "Correctness and bugs: the change must not break existing behaviour. `merge_library_items` keeps the target's values authoritative and transfers all source state.",
+      "citation_url": "https://github.com/music-assistant/server/blob/dev/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/tracks.py",
+      "line": 1948,
+      "explanation": "In the non-overwrite path, every other field keeps the current value first (name, version, sort_name). Artists now go last-writer-wins: whenever an item from a second provider matches an existing library item in `add_item_to_library`, its artists replace the stored ones, and the result flips depending on which provider synced last. That only treats the symptom. Fixing whatever stores wrong artists (for example a bad match) would be cleaner than dropping merge semantics for every caller.",
+      "principle": "Linked issues: a fix that patches a symptom or sits at the wrong layer is a PROBLEM.",
+      "citation_url": "https://github.com/music-assistant/server/blob/dev/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/media/tracks.py",
+      "line": 1949,
+      "explanation": "No test covers the new replace-on-update artist behaviour for tracks or albums. A test would also have caught the clash with the existing merge test.",
+      "principle": "Test coverage: a behaviour change needs tests (missing tests are a PROBLEM).",
+      "citation_url": "https://github.com/music-assistant/server/blob/dev/.github/copilot-instructions.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 39651440000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 379692
+      },
+      "cache_write": {
+        "tokenCount": 48512
+      },
+      "output": {
+        "tokenCount": 3896
+      }
+    },
+    "totalApiDurationMs": 43799,
+    "sessionStartTime": "2026-11-28T06:45:23.635Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 11,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 428228,
+          "outputTokens": 3896,
+          "cacheReadTokens": 379692,
+          "cacheWriteTokens": 48512,
+          "reasoningTokens": 1164
+        },
+        "cacheExpiresAt": "2026-11-28T06:50:58.570Z",
+        "totalNanoAiu": 39651440000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 379692
+          },
+          "cache_write": {
+            "tokenCount": 48512
+          },
+          "output": {
+            "tokenCount": 3896
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 43799,
+        "totalNanoAiu": 39651440000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 11,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 428228,
+              "outputTokens": 3896,
+              "cacheReadTokens": 379692,
+              "cacheWriteTokens": 48512,
+              "reasoningTokens": 1164
+            },
+            "totalNanoAiu": 39651440000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 379692
+              },
+              "cache_write": {
+                "tokenCount": 48512
+              },
+              "output": {
+                "tokenCount": 3896
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 11,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 428228,
+            "outputTokens": 3896,
+            "cacheReadTokens": 379692,
+            "cacheWriteTokens": 48512,
+            "reasoningTokens": 1164
+          },
+          "totalNanoAiu": 39651440000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 379692
+            },
+            "cache_write": {
+              "tokenCount": 48512
+            },
+            "output": {
+              "tokenCount": 3896
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 48514,
+    "lastCallOutputTokens": 1114
+  }
+}
