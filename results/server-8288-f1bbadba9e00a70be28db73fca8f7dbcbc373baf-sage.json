@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f1bbadba9e00a70be28db73fca8f7dbcbc373baf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin_lights/analyzer.py",
+      "line": 644,
+      "explanation": "Party mode builds its colours with `hsv_to_rgb(..., 1.0, 1.0)` and does not use `_active_palette`/`_equalize_palette`, so it ignores `palette_ceiling`. On Hue, `PALETTE_CEILING = 0.85` is set so bulbs don't reach the gamut edge, where their firmware can show the wrong colour, often green. Party mode sends exactly those full-gamut colours to Hue lights.",
+      "principle": "Review for correctness and bugs, and for consistency with the surrounding code. New code must keep the safeguards the existing render paths apply.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin_lights/analyzer.py",
+      "line": 644,
+      "explanation": "The party colours already have their top channel at 1.0, and the other modes leave `1/pulse_peak` of headroom that this path doesn't. The 1.2/1.45 beat pulse is then clipped in `_to_command` whenever a light's channel multiplier is near 1.0, so the advertised punchy pulse mostly disappears at full brightness. Scale the party palette with `_equalize_palette(colors, max(pulse_peak, downbeat_pulse_peak), self._palette_ceiling)`.",
+      "principle": "Review for correctness and bugs, and for consistency with the surrounding code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin_lights/analyzer.py",
+      "line": 126,
+      "explanation": "`party_beats_per_change` defaults to 2, but only the party preset reads it, and that preset sets it to 8. The default of 2 is never used and can mislead readers; default it to 8 or leave only the preset value.",
+      "principle": "Prefer the simplest solution that works and avoid speculative flexibility.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 71571160000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 36
+      },
+      "cache_read": {
+        "tokenCount": 901613
+      },
+      "cache_write": {
+        "tokenCount": 88205
+      },
+      "output": {
+        "tokenCount": 4711
+      }
+    },
+    "totalApiDurationMs": 48067,
+    "sessionStartTime": "2026-11-28T19:44:14.961Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 16,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 989854,
+          "outputTokens": 4711,
+          "cacheReadTokens": 901613,
+          "cacheWriteTokens": 88205,
+          "reasoningTokens": 1144
+        },
+        "cacheExpiresAt": "2026-11-28T19:49:57.754Z",
+        "totalNanoAiu": 71571160000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 36
+          },
+          "cache_read": {
+            "tokenCount": 901613
+          },
+          "cache_write": {
+            "tokenCount": 88205
+          },
+          "output": {
+            "tokenCount": 4711
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 48067,
+        "totalNanoAiu": 71571160000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 16,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 989854,
+              "outputTokens": 4711,
+              "cacheReadTokens": 901613,
+              "cacheWriteTokens": 88205,
+              "reasoningTokens": 1144
+            },
+            "totalNanoAiu": 71571160000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 36
+              },
+              "cache_read": {
+                "tokenCount": 901613
+              },
+              "cache_write": {
+                "tokenCount": 88205
+              },
+              "output": {
+                "tokenCount": 4711
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 16,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 989854,
+            "outputTokens": 4711,
+            "cacheReadTokens": 901613,
+            "cacheWriteTokens": 88205,
+            "reasoningTokens": 1144
+          },
+          "totalNanoAiu": 71571160000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 36
+            },
+            "cache_read": {
+              "tokenCount": 901613
+            },
+            "cache_write": {
+              "tokenCount": 88205
+            },
+            "output": {
+              "tokenCount": 4711
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 88207,
+    "lastCallOutputTokens": 858
+  }
+}
