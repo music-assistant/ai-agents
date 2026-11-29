@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f74716caa28b7a2e221fe772f7149c83f51740bb",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/universal_group/player.py",
+      "line": 496,
+      "explanation": "Any member whose playback-quality codec is not in UGP_STREAM_CODECS falls back to MP3. AirPlay always reports ALAC (LOSSLESS_COMPRESSED), so every AirPlay member now gets a lossy MP3 stream even when its quality is set to lossless. Before this PR, a group set to FLAC sent those members lossless audio, and the PR says each member now follows its own quality. The fallback should go by the quality level instead, e.g. FLAC for a lossless codec the group doesn't serve and MP3 only for lossy ones.",
+      "principle": "MUST process audio internally as raw/float PCM and only pick the final output codec at the end of the chain based on the target player.",
+      "citation_url": "https://github.com/music-assistant/support/issues/3550#issuecomment-2642730583"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/universal_group/player.py",
+      "line": 483,
+      "explanation": "The docstring of the private `_member_media` runs to several lines, has a parameter list and explains how the codec is chosen internally. A one-line docstring is enough for a private helper.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 2580,
+      "explanation": "Sonos now rewrites every lossless stream URL it plays outside the cloud queue to MP3, and the universal group now hands out per-member codecs. The PR says neither change has been tried on real speakers, and the 'tested and works locally' checklist item is unticked.",
+      "principle": "MUST add or update tests and confirm that the change is tested and works, as the PR template checklist requires.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 98980040000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 38
+      },
+      "cache_read": {
+        "tokenCount": 1382617
+      },
+      "cache_write": {
+        "tokenCount": 114161
+      },
+      "output": {
+        "tokenCount": 7116
+      }
+    },
+    "totalApiDurationMs": 69948,
+    "sessionStartTime": "2026-11-29T12:19:09.542Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 17,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1496816,
+          "outputTokens": 7116,
+          "cacheReadTokens": 1382617,
+          "cacheWriteTokens": 114161,
+          "reasoningTokens": 3335
+        },
+        "cacheExpiresAt": "2026-11-29T12:25:14.969Z",
+        "totalNanoAiu": 98980040000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 38
+          },
+          "cache_read": {
+            "tokenCount": 1382617
+          },
+          "cache_write": {
+            "tokenCount": 114161
+          },
+          "output": {
+            "tokenCount": 7116
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 69948,
+        "totalNanoAiu": 98980040000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 17,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1496816,
+              "outputTokens": 7116,
+              "cacheReadTokens": 1382617,
+              "cacheWriteTokens": 114161,
+              "reasoningTokens": 3335
+            },
+            "totalNanoAiu": 98980040000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 38
+              },
+              "cache_read": {
+                "tokenCount": 1382617
+              },
+              "cache_write": {
+                "tokenCount": 114161
+              },
+              "output": {
+                "tokenCount": 7116
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 17,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1496816,
+            "outputTokens": 7116,
+            "cacheReadTokens": 1382617,
+            "cacheWriteTokens": 114161,
+            "reasoningTokens": 3335
+          },
+          "totalNanoAiu": 98980040000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 38
+            },
+            "cache_read": {
+              "tokenCount": 1382617
+            },
+            "cache_write": {
+              "tokenCount": 114161
+            },
+            "output": {
+              "tokenCount": 7116
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 133666,
+    "lastCallOutputTokens": 765
+  }
+}
