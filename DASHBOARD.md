@@ -1,7 +1,7 @@
 ## Run summary
 
-- **Run 2026-11-29 04:43 UTC (gate-triggered, 1 PR):**
-  - **server#8284** (Kyzcreig): the author changed the approach (a config reload instead of setting the speaker up again) and confirmed a test on a JBL Bar 300. Full review on `eb0e3d6`: the code is sound, but the title and description still describe the old approach, which is one confirmed problem (GPT, OHF-Sage and the self-check agree). [Review posted](https://github.com/music-assistant/server/pull/8284#pullrequestreview-6101454046). Waiting for author. The optional `/info` probe is left to a maintainer.
+- **Run 2026-11-29 06:46 UTC (gate-triggered, 1 PR):**
+  - **server#8294** (OzGav): OzGav added the `backport-to-stable` label. No new commit, comment or review, so the earlier review and the verdict stay: ready to merge, needs maintainer attention. Backport recommended is unproven, because the three changed source files differ a lot between `dev` and `stable` and one test file is not on `stable`. server#8286 left the report (merged or closed).
   - **Auto-approved this run:** none. Nothing queued. **Failures:** none. Schema collisions, reporter replies: none.
 
 | status | ready to merge | almost ready | not ready yet | auto approved |
@@ -2011,21 +2011,6 @@ README.md line 174: "loads the config of the player again" reloads the config of
 ```
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/8286">server#8286</a> Sync OpenSubsonic library and album tracks without per-track lyrics fetches (M, ready to merge, needs maintainer attention)</summary>
-
-_Entry written in the 00:54 UTC, Nov 29 run._
-
-By @jDmacD (first-time contributor), head `1f969b3`. Drops the per-track lyrics request from OpenSubsonic `get_library_tracks` and `get_album_tracks` (one request per track in a sync), like earlier changes for playlists, search and top tracks. Reduces load on the service. Blast radius: library sync merges metadata and skips `None` values (`models/.../metadata.py:253-255`), so stored lyrics are kept; lyrics still resolve on demand through `get_track` (sonic_provider.py:634-635). No schema change. Behind dev by 1, CI green.
-
-**Hardware:** not needed. **Human reviews:** none. **Maintainer action:** needs a maintainer's approval (first-time contributor). The PR-checks bot asks the author to tick two unticked checklist items. **Feedback posted:** [review on this head](https://github.com/music-assistant/server/pull/8286#pullrequestreview-6099675517) (no requested changes).
-
-**Review per model**
-- Claude: no critical or problem. [minor] `_favorites_recommendation` (sonic_provider.py:1135) and `_parse_similar_songs` (:1208) still fetch lyrics per track; both capped, so a possible follow-up.
-- GPT (ok): no findings. OHF-Sage (ok): no findings.
-
-**Update, 00:54 UTC run:** the only new comment is OzGav pinging `@khers`; not a review point. Verdict unchanged.
-</details>
-
 <details><summary><a href="https://github.com/music-assistant/server/pull/8288">server#8288</a> Add a party mode to Hue and LIFX Lights Sync (M, ready to merge, needs maintainer attention)</summary>
 
 _Entry written in the 20:43 UTC, Nov 28 run._
@@ -2116,11 +2101,13 @@ The PR branch is untrusted code from a contributor: read it before running anyth
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8294">server#8294</a> Give each self-titled album its own folder in Local files (M, needs maintainer approval: shared helper, ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 00:54 UTC, Nov 29 run._
+_Entry written in the 00:54 UTC, Nov 29 run; label note added in the 06:46 UTC, Nov 29 run._
 
 By @OzGav (maintainer), head `4076490`, full review. `get_album_dir` takes `album_artists` and skips a parent folder named after the artist when the track folder already matches the album, so `Weezer/Weezer` and `Weezer/Pinkerton`-style self-titled albums stop merging; `has_disc_marker` makes `(CD)`/`[CD]` not count as discs. Only the exact-tier call passes it; the relaxed tier lands on the track folder. Album `item_id` is the album folder, so affected albums get new ids only when re-parsed; the PR body says this. No schema change, no migration needed. 13 parametrized cases plus an end-to-end `_parse_album` test.
 
 **Hardware:** not needed. **Human reviews:** no open points. Copilot's [CRITICAL] on `Weezer/Weezer/Weezer (Remaster)` ([thread](https://github.com/music-assistant/server/pull/8294#discussion_r4729419559)) was declined by OzGav ("not seen in a real library"): waived by @OzGav. The CD-label thread is fixed in `4076490`. **Maintainer action:** touches shared `helpers/util.py`; the author can comment `@Bot-MArley approve` if they are a server admin, otherwise another maintainer approves. **Feedback posted:** [review on this head](https://github.com/music-assistant/server/pull/8294#pullrequestreview-6100829020).
+
+**Labels:** OzGav added `backport-to-stable` at 05:56 UTC. Backport recommended: not confirmed. `helpers.py`, `__init__.py` and `util.py` differ a lot between `dev` and `stable` (190, 1389 and 474 changed lines) and `test_dir_helpers.py` is not on `stable`, so a clean cherry-pick is unproven; whoever merges should check the backport PR.
 
 **Review per model**
 - Claude: no critical or problem. [minor] helpers.py:491-496 sends any loosely matching non-disc subfolder of a self-titled album folder to the subfolder (e.g. `Weezer/Weezer/Weezer [FLAC]`), splitting the album if tracks also sit in the album folder; uncommon layout. [minor] an old merged album re-parses only partly until removed and rescanned; accepted in the PR body.
