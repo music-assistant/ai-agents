@@ -670,7 +670,7 @@ Optional: a small createI18n test with a two-form message would show the plural 
 
 <details><summary><a href="https://github.com/music-assistant/frontend/pull/3373">frontend#3373</a> Show a podcast's episode count from the server (S, ready to merge, needs maintainer attention: server#8305 first)</summary>
 
-_Entry written in the 14:43 UTC, Nov 29 run._
+_Entry written in the 14:43 UTC, Nov 29 run; 15:43 UTC run: only the labels changed ("Waiting on backend" added), nothing else new._
 
 By @OzGav (maintainer), head `fdd7d8a`. The podcast page shows the server's stored `total_episodes` in the hero and rows editor and counts episodes itself only when it is 0, null or missing. Blast radius: `episodeCount` is only used in `PodcastDetails.vue:7,117-119`, so the change stays in this view. Not an older-server fallback (no schema gating). Needs server#8305 merged first; clean merge onto main.
 
@@ -2232,20 +2232,18 @@ The description could say that the 48 kHz / 24-bit group option is gone and grou
 ```
 </details>
 
-<details><summary><b>server#8302</b> <a href="https://github.com/music-assistant/server/pull/8302">Playback quality: Sendspin players use the setting instead of a preferred format</a> — L, almost ready</summary>
+<details><summary><b>server#8302</b> <a href="https://github.com/music-assistant/server/pull/8302">Playback quality: Sendspin players use the setting instead of a preferred format</a> — L, ready to merge, approved</summary>
 
-_Entry written in the 13:43 UTC, Nov 29 run._
+_Entry written in the 15:43 UTC, Nov 29 run._
 
-Sendspin players get the Playback quality setting like other players: the level picks the codec out of what the client offers, the default is the codec the client picks itself, and the old "Preferred audio format" is removed (a stored format moves to the level of its codec). The earlier [PROBLEM] (override cleared when the default equals the first format) is fixed. No critical or problem findings on head b4893fe (a rebase with an identical PR diff). CI green; behind dev by 1 commit. **Approve requested by marcelveldt, but not approved:** it changes the Sendspin player provider and the description says it was tried only with the headless aiosendspin client, so the real-hardware test is not confirmed. The bot asked once for a real-player test ([comment](https://github.com/music-assistant/server/pull/8302#issuecomment-7256773537)); the responder had also explained why it can't approve. The PR is by a Team member, so it is not moved to draft. A maintainer can decide whether a headless client counts. When the author confirms a real-player run, the next run can approve it.
+Sendspin players get the Playback quality setting like other players: the level picks the codec out of what the client offers, the default is the codec the client picks itself, and the old "Preferred audio format" is removed (a stored format moves to the level of its codec). Head eea8d36 is another rebase on dev: the PR's own diff is identical to b4893fe (checked per file), so the earlier review stands, with no critical or problem findings. The description now says it was tested on a real Sendspin player (Apollo Cast Pro, ESPHome), so the hardware requirement is met. **Approved** by Bot-MArley (the responder) on this head at 15:24 UTC, at marcelveldt's request ([review](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6103513231)). CI green, mergeable. Nobody has asked for the merge yet: a maintainer merges, or marcelveldt comments `@Bot-MArley merge`.
 
-**Human reviews:** marcelveldt (author) replied to the earlier problem; no open points. Hardware test asked, waiting for the author.
-
-**Feedback posted:** [review on b4893fe](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6103104039) (responder), earlier [4459f0c](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6103040232) and [597f752](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6102877346). No schema constants changed.
+**Hardware:** confirmed in the PR body (Apollo Cast Pro). **Human reviews:** marcelveldt (author) answered the earlier problem; no open points. **Feedback posted:** [approval on eea8d36](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6103513231), earlier [b4893fe](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6103104039), [4459f0c](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6103040232), [597f752](https://github.com/music-assistant/server/pull/8302#pullrequestreview-6102877346). No schema constants changed.
 
 **Review per model (team only)**
-- Claude (responder reviews): 0 critical, 0 problem on this head; the earlier problem was confirmed and fixed.
-- GPT: ok. Critical on `sendspin/player.py:2784` (a client that lists 48 kHz first but asks for 44.1 kHz stays at 44.1 in a 48 kHz session): **rejected**, that is the intended "plays exactly as before" default for the codec the client picks itself, and no realistic client does this. Problem on `controllers/config/migrations.py:766` (migration tagged "remove after 2.13", claims 2.13 has shipped): **rejected**, the repo is on the 2.11 beta and every sibling step carries the same tag.
-- OHF-Sage: ok, one minor (`sendspin/player.py:2313`, provider imports a controllers helper): the responder rejected the same point on the earlier head, decision kept.
+- Claude (responder reviews, delta is a pure rebase): 0 critical, 0 problem; the earlier problem was confirmed and fixed.
+- GPT: ok, one critical on `sendspin/player.py:2785` (a client that lists 48 kHz first but asks for 44.1 kHz stays at 44.1 in a 48 kHz session): **rejected** again, same point as on b4893fe, the intended "plays exactly as before" default for the codec the client picks itself. Its earlier migration-tag problem no longer appears.
+- OHF-Sage: ok, one minor (description is long, beyond the template; test reports could be cut): not posted.
 
 Unproven, minor: a client with no stored config (web or virtual) may count an attach-time default as a pick; no realistic case.
 </details>
