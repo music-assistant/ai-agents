@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "64e1f214c96970da5c5074a03acb87fea38ff800",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 604,
+      "explanation": "This adds a queue behaviour: a player that stops at the end of an item while a next item is waiting gets that item from the queue after the protocol's delay, with its own session and lock checks. The player queues README describes what happens when a player goes idle, but covers only the end of the queue, and the PR does not update it.",
+      "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 844,
+      "explanation": "The delayed advance is a task that waits with `asyncio.sleep(delay)` and is deduplicated through `create_task(..., abort_existing=True)`. The project's scheduler, `mass.call_later` with a `task_id`, already does this.",
+      "principle": "Prefer the built-in scheduler/debouncer (`mass.call_later` with a `task_id`) over hand-rolled timers or sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 816,
+      "explanation": "The new private helpers have multi-line docstrings with `:param:` lists. `_schedule_end_of_item_advance`, `_advance_past_ended_item` and `_end_of_item_advance_delay` here, and `_mark_served_to_end` in the streams controller, also explain internals that do not help a caller.",
+      "principle": "Docstrings are for the caller and do not explain internals; private-method docstrings stay to one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 86929960000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 34
+      },
+      "cache_read": {
+        "tokenCount": 959568
+      },
+      "cache_write": {
+        "tokenCount": 112422
+      },
+      "output": {
+        "tokenCount": 5757
+      }
+    },
+    "totalApiDurationMs": 58833,
+    "sessionStartTime": "2026-11-29T14:56:24.876Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1072024,
+          "outputTokens": 5757,
+          "cacheReadTokens": 959568,
+          "cacheWriteTokens": 112422,
+          "reasoningTokens": 2880
+        },
+        "cacheExpiresAt": "2026-11-29T15:02:09.854Z",
+        "totalNanoAiu": 86929960000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 34
+          },
+          "cache_read": {
+            "tokenCount": 959568
+          },
+          "cache_write": {
+            "tokenCount": 112422
+          },
+          "output": {
+            "tokenCount": 5757
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 58833,
+        "totalNanoAiu": 86929960000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1072024,
+              "outputTokens": 5757,
+              "cacheReadTokens": 959568,
+              "cacheWriteTokens": 112422,
+              "reasoningTokens": 2880
+            },
+            "totalNanoAiu": 86929960000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 34
+              },
+              "cache_read": {
+                "tokenCount": 959568
+              },
+              "cache_write": {
+                "tokenCount": 112422
+              },
+              "output": {
+                "tokenCount": 5757
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1072024,
+            "outputTokens": 5757,
+            "cacheReadTokens": 959568,
+            "cacheWriteTokens": 112422,
+            "reasoningTokens": 2880
+          },
+          "totalNanoAiu": 86929960000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 34
+            },
+            "cache_read": {
+              "tokenCount": 959568
+            },
+            "cache_write": {
+              "tokenCount": 112422
+            },
+            "output": {
+              "tokenCount": 5757
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 112424,
+    "lastCallOutputTokens": 1716
+  }
+}
