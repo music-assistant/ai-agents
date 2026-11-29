@@ -7,32 +7,32 @@
       "severity": "problem",
       "file": "music_assistant/controllers/players/base.py",
       "line": 618,
-      "explanation": "The fallback to `player.active_group` makes the group the owner whenever the member still reports one, even when its sync leader is not in that group. For example, a member that just moved to a leader outside the group may still report its old group for a moment, so its playback commands and lock order would go to a group it no longer plays in. Use the member's group only when that group's members include the sync leader (`owner.player_id in group.group_members`), which still covers the leader-switch case in the new test.",
-      "principle": "MUST fix a problem at its root cause and in the place that owns it, not with a change to a widely shared helper whose effects reach further than the bug",
-      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+      "explanation": "The new fallback `owner.active_group or player.active_group` makes the member's group the owner without checking that the group also holds the sync leader. So a member that a group still lists, but that is now synced to a leader outside that group (for example after it was regrouped natively), sends playback commands and lock ordering to the wrong group instead of its real leader. Use the fallback only when `owner.player_id` is in that group's `group_members`.",
+      "principle": "Playback ownership resolves synced_to before active_group, so a synced child acts on its actual leader; group capture applies only when the group holds that leader.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5914#discussion_r3837527233"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 59876460000,
+    "totalNanoAiu": 27237440000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 36
+        "tokenCount": 24
       },
       "cache_read": {
-        "tokenCount": 779653
+        "tokenCount": 373367
       },
       "cache_write": {
-        "tokenCount": 67954
+        "tokenCount": 26521
       },
       "output": {
-        "tokenCount": 5146
+        "tokenCount": 3250
       }
     },
-    "totalApiDurationMs": 62733,
-    "sessionStartTime": "2026-11-29T22:40:56.123Z",
+    "totalApiDurationMs": 36724,
+    "sessionStartTime": "2026-11-29T23:43:41.828Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -42,65 +42,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 17,
+          "count": 11,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 847643,
-          "outputTokens": 5146,
-          "cacheReadTokens": 779653,
-          "cacheWriteTokens": 67954,
-          "reasoningTokens": 2348
+          "inputTokens": 399912,
+          "outputTokens": 3250,
+          "cacheReadTokens": 373367,
+          "cacheWriteTokens": 26521,
+          "reasoningTokens": 1487
         },
-        "cacheExpiresAt": "2026-11-29T22:46:57.846Z",
-        "totalNanoAiu": 59876460000,
+        "cacheExpiresAt": "2026-11-29T23:49:16.327Z",
+        "totalNanoAiu": 27237440000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 36
+            "tokenCount": 24
           },
           "cache_read": {
-            "tokenCount": 779653
+            "tokenCount": 373367
           },
           "cache_write": {
-            "tokenCount": 67954
+            "tokenCount": 26521
           },
           "output": {
-            "tokenCount": 5146
+            "tokenCount": 3250
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 62733,
-        "totalNanoAiu": 59876460000,
+        "totalApiDurationMs": 36724,
+        "totalNanoAiu": 27237440000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 17,
+              "count": 11,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 847643,
-              "outputTokens": 5146,
-              "cacheReadTokens": 779653,
-              "cacheWriteTokens": 67954,
-              "reasoningTokens": 2348
+              "inputTokens": 399912,
+              "outputTokens": 3250,
+              "cacheReadTokens": 373367,
+              "cacheWriteTokens": 26521,
+              "reasoningTokens": 1487
             },
-            "totalNanoAiu": 59876460000,
+            "totalNanoAiu": 27237440000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 36
+                "tokenCount": 24
               },
               "cache_read": {
-                "tokenCount": 779653
+                "tokenCount": 373367
               },
               "cache_write": {
-                "tokenCount": 67954
+                "tokenCount": 26521
               },
               "output": {
-                "tokenCount": 5146
+                "tokenCount": 3250
               }
             }
           }
@@ -117,30 +117,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 17,
+            "count": 11,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 847643,
-            "outputTokens": 5146,
-            "cacheReadTokens": 779653,
-            "cacheWriteTokens": 67954,
-            "reasoningTokens": 2348
+            "inputTokens": 399912,
+            "outputTokens": 3250,
+            "cacheReadTokens": 373367,
+            "cacheWriteTokens": 26521,
+            "reasoningTokens": 1487
           },
-          "totalNanoAiu": 59876460000,
+          "totalNanoAiu": 27237440000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 36
+              "tokenCount": 24
             },
             "cache_read": {
-              "tokenCount": 779653
+              "tokenCount": 373367
             },
             "cache_write": {
-              "tokenCount": 67954
+              "tokenCount": 26521
             },
             "output": {
-              "tokenCount": 5146
+              "tokenCount": 3250
             }
           }
         },
@@ -148,7 +148,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 67956,
-    "lastCallOutputTokens": 301
+    "lastCallInputTokens": 46026,
+    "lastCallOutputTokens": 440
   }
 }
