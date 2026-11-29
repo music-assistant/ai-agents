@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2fa47ad13eec592b346764b1b82cf2eb7555da6b",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 2678,
+      "explanation": "Passthrough tracks skip the streams controller. The Sonos provider swaps in a URL to a route it serves itself, so volume normalization, DSP and crossfade are lost and the audio pipeline reports the wrong details. The linked story asks for multi-channel to go through the normal stream with those features, rules Atmos out of scope, and names exactly this kind of local-file workaround as the problem to avoid.",
+      "principle": "MUST route audio through the streams controller. Raw-file passthrough would have to be a proper player capability in the core pipeline, not a per-provider side path. Multi-channel/Atmos is listed as won't support.",
+      "citation_url": "https://github.com/music-assistant/server/pull/7429#issuecomment-6877706740"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/passthrough.py",
+      "line": 136,
+      "explanation": "The Sonos provider looks for the `filesystem_local` provider by name and calls its `get_stream_details` directly to get a file path, which ties a player provider to one music provider's internals.",
+      "principle": "MUST treat providers as isolated units: never reference another provider by name or reach into another provider. Coordinate through the controller API or a generic feature flag.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/passthrough.py",
+      "line": 96,
+      "explanation": "`take_start_position` sets `queue_item.streamdetails.seek_position = 0` on the queue controller's own queue item. That changes queue state from a player provider, and anything that later reads the seek position (resume, elapsed-time reporting) gets the wrong value.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider. Let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/passthrough.py",
+      "line": 150,
+      "explanation": "`except Exception` around `get_stream_details` catches every error, real bugs included, and turns them into a silent fallback logged at debug level. Catch the specific not-found or unavailable errors instead.",
+      "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sonos/passthrough.py",
+      "line": 168,
+      "explanation": "`except Exception` around `async_parse_tags` treats every failure, unexpected ones included, as 'not E-AC-3' and logs it only at debug level. This hides real errors.",
+      "principle": "MUST never silently swallow errors or collapse failures into a bool.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 64134900000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 30
+      },
+      "cache_read": {
+        "tokenCount": 662920
+      },
+      "cache_write": {
+        "tokenCount": 79249
+      },
+      "output": {
+        "tokenCount": 5620
+      }
+    },
+    "totalApiDurationMs": 64395,
+    "sessionStartTime": "2026-11-29T16:45:03.433Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 14,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 742199,
+          "outputTokens": 5620,
+          "cacheReadTokens": 662920,
+          "cacheWriteTokens": 79249,
+          "reasoningTokens": 2512
+        },
+        "cacheExpiresAt": "2026-11-29T16:50:54.356Z",
+        "totalNanoAiu": 64134900000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 30
+          },
+          "cache_read": {
+            "tokenCount": 662920
+          },
+          "cache_write": {
+            "tokenCount": 79249
+          },
+          "output": {
+            "tokenCount": 5620
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 64395,
+        "totalNanoAiu": 64134900000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 14,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 742199,
+              "outputTokens": 5620,
+              "cacheReadTokens": 662920,
+              "cacheWriteTokens": 79249,
+              "reasoningTokens": 2512
+            },
+            "totalNanoAiu": 64134900000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 30
+              },
+              "cache_read": {
+                "tokenCount": 662920
+              },
+              "cache_write": {
+                "tokenCount": 79249
+              },
+              "output": {
+                "tokenCount": 5620
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 14,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 742199,
+            "outputTokens": 5620,
+            "cacheReadTokens": 662920,
+            "cacheWriteTokens": 79249,
+            "reasoningTokens": 2512
+          },
+          "totalNanoAiu": 64134900000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 30
+            },
+            "cache_read": {
+              "tokenCount": 662920
+            },
+            "cache_write": {
+              "tokenCount": 79249
+            },
+            "output": {
+              "tokenCount": 5620
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 79251,
+    "lastCallOutputTokens": 1681
+  }
+}
