@@ -42,6 +42,7 @@ GAVE_UP = f"Bot-MArley couldn't handle these comments (after {MAX_TRIES} tries o
 TOO_OLD = "Bot-MArley dropped these requests, held for more than 24 hours:"
 UNANSWERED = "Bot-MArley couldn't tell these people their PR had closed before their request was handled:"
 NO_PR = "Bot-MArley dropped these requests, their PR can't be found:"
+NO_PERMISSION = "Bot-MArley couldn't read the permission of the writers of these `approve` comments, so they weren't handled:"
 
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
@@ -113,28 +114,32 @@ def paged(path, token):
 
 
 def notify(text):
-    """Post to the alarm webhook, without pinging anyone. Never raises."""
+    """Post to the alarm webhook, without pinging anyone. Never raises. True when Discord took it, or there is no webhook."""
     url = os.environ.get("ALARM_WEBHOOK_URL")
     if DRY or not url:
-        return
+        return True
     req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "pr-triage-poller"},
                                  data=json.dumps({"content": text[:NOTIFY_LIMIT], "allowed_mentions": {"parse": []}}).encode())
     try:
         urllib.request.urlopen(req, timeout=15).close()
-    except (OSError, ValueError) as err:
+        return True
+    except (OSError, ValueError, http.client.HTTPException) as err:
         log(f"warning: the alarm webhook failed: {err}")
+        return False
 
 
 def notify_list(intro, items):
-    """Send the intro and the items, in as many messages as the limit needs, splitting between items."""
+    """Send the intro and the items, in as many messages as the limit needs, splitting between items. True when all were taken."""
+    taken = True
     message = intro
     for item in items:
         if message != intro and len(message) + len(item) + 2 > NOTIFY_LIMIT:
-            notify(message)
+            taken = notify(message) and taken
             message = intro
         message += f"{', ' if message != intro else ' '}{item}"
     if message != intro:
-        notify(message)
+        taken = notify(message) and taken
+    return taken
 
 
 def parse_time(value):
@@ -320,27 +325,35 @@ def react(token, repo, comment, kind):
 
 def marker(request_id, head, part):
     """The hidden last line of an answer, so a repeated attempt can see it was already posted."""
-    return f"<!-- marley {request_id} {(head or '-')[:12]} {part} -->"
+    return f"<!-- marley {request_id} {head or '-'} {part} -->"
 
 
-def already_posted(token, repo, pr, kind, mark):
-    """Whether the bot has a comment on the PR (review or conversation, by kind) containing the marker."""
+def already_posted(token, repo, pr, kind, mark, writer):
+    """Whether the bot has an answer to writer on the PR (review or conversation, by kind) whose last line is the marker."""
     path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
-    return any((c.get("user") or {}).get("id") == BOT_ID and mark in (c.get("body") or "") for c in paged(path, token))
-
-
-def answered_head(token, repo, pr, kind, request_id, part):
-    """The head in the bot's own answer with this request ID and part (a "-" if it names none), or None if it hasn't posted one."""
-    path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
-    pattern = re.compile(rf"<!-- marley {re.escape(request_id)} (\S+) {re.escape(part)} -->")
     for c in paged(path, token):
-        if (c.get("user") or {}).get("id") == BOT_ID and (found := pattern.search(c.get("body") or "")):
+        text = (c.get("body") or "").replace("\r\n", "\n").rstrip()
+        if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(f"{NOTE}\n\n@{writer} ") and text.rsplit("\n", 1)[-1] == mark:
+            return True
+    return False
+
+
+def answered_head(token, repo, pr, kind, comment, part):
+    """The head (or "-") in the bot's "Noted" answer to this comment for this part, or None if it hasn't posted one.
+    Only a comment of the router's own form counts: the responder writes under the same account."""
+    path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
+    start = f"{NOTE}\n\n@{comment['user']['login']} Noted"
+    request_id = f"{kind}-{comment['id']}"
+    last = re.compile(rf"<!-- marley {re.escape(request_id)} ([0-9a-f]{{40}}|-) {re.escape(part)} -->")
+    for c in paged(path, token):
+        text = (c.get("body") or "").replace("\r\n", "\n").rstrip()
+        if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(start) and (found := last.fullmatch(text.rsplit("\n", 1)[-1])):
             return found.group(1)
     return None
 
 
-def answer(token, repo, pr, comment, kind, text, part="answer", head=None):
-    """Reply to a comment once; raises RuntimeError when the reply can't be posted."""
+def answer(token, repo, pr, comment, kind, text, part="answer", head=None, once=True):
+    """Reply to a comment, once unless once is False; raises RuntimeError when the reply can't be posted."""
     mark = marker(f"{kind}-{comment['id']}", head, part)
     # Mention whoever asked, so GitHub notifies them
     body = {"body": f"{NOTE}\n\n@{comment['user']['login']} {text}\n\n{mark}"}
@@ -349,7 +362,7 @@ def answer(token, repo, pr, comment, kind, text, part="answer", head=None):
     if DRY:
         log(f"[dry run] would answer {comment['html_url']}: {text.splitlines()[0]}")
         return
-    if already_posted(token, repo, pr, kind, mark):
+    if once and already_posted(token, repo, pr, kind, mark, comment["user"]["login"]):
         return
     if api("POST", path, token, body) is None:
         raise RuntimeError(f"answering {comment['html_url']}: {path} not found")
@@ -458,9 +471,10 @@ def main():
             number = int(match.group(1))
         else:
             number = int(comment["pull_request_url"].rsplit("/", 1)[1])
-        pr = pr_info(repo, number)
+        # An approve or merge is judged on one fresh read of the PR: its state, base, files and head
+        pr = pr_info(repo, number, fresh=find_command(comment.get("body") or "") in ("approve", "merge"))
         if not pr:
-            return
+            raise RuntimeError(f"{repo}#{number} not found")
         is_open = pr["state"] == "open"
         key, login, body = f"{repo}#{number}", comment["user"]["login"], comment.get("body") or ""
         is_maintainer = login.lower() in team
@@ -471,7 +485,10 @@ def main():
         name = find_command(body)
         if name:
             if name == "approve":
-                allowed = is_server_admin(login, bot_token)
+                permission = permission_on(login, "server", bot_token)
+                allowed = permission == "admin"
+                if retry and permission is None:
+                    report(NO_PERMISSION, comment["html_url"])
             elif name == "merge":
                 # Codeowners get an answer either way; the author and maintainers get told why not
                 allowed = is_maintainer or is_author or is_codeowner(login, merge_target(repo, number, pr)[2], team)
@@ -483,24 +500,19 @@ def main():
                 log(f"ignoring {name} from {login} on {key} (not allowed)")
                 return
 
-            def noted(part, text, bound=True):
-                """Tell the writer first, record second: the head to record ("-" for a request without one), or None when
-                nothing may be recorded. The bot's own "Noted" answer is what counts; text has {head} for its commit."""
-                request_id = f"{kind}-{comment['id']}"
-                current = pr_info(repo, number, fresh=True)
-                if not current:
-                    return None
-                head_now = current["head"]["sha"] if bound else "-"
-                told = answered_head(bot_token, repo, number, kind, request_id, part)
+            def noted(part, text, head=None):
+                """Tell the writer first, record second: whether the request may be recorded. The bot's own "Noted" answer
+                is what counts, and an approve or merge (which has a head) is recorded only for the head it names."""
+                told = answered_head(bot_token, repo, number, kind, comment, part)
                 if told is not None:
-                    return head_now if not bound or head_now.startswith(told) else None
-                if bound and (retry or parse_time(comment["created_at"]) < NOW - FRESH):
+                    return head is None or told == head
+                if head and (retry or parse_time(comment["created_at"]) < NOW - FRESH):
                     answer(bot_token, repo, number, comment, kind,
                            f"I only saw your `{name}` now, and the PR may have changed since. Please ask again.", part="late")
-                    return None
-                answer(bot_token, repo, number, comment, kind, text.replace("{head}", head_now[:7]),
-                       part=part, head=head_now if bound else None)
-                return head_now
+                    return False
+                answer(bot_token, repo, number, comment, kind, text.replace("{head}", (head or "")[:7]), part=part, head=head,
+                       once=False)
+                return True
 
             react(bot_token, repo, comment, kind)
             if not is_open:
@@ -526,20 +538,20 @@ def main():
                        "`approve` only works on your own server PRs into dev. On someone else's PR, approve it yourself.")
             elif name == "approve":
                 # Bound to the head named in the answer; only that commit is approved, by the responder or else the hourly run
-                if approved := noted("approve", "Noted for {head}: I'll approve it in a few minutes if my review of this commit is clean, "
+                if noted("approve", head=head, text="Noted for {head}: I'll approve it in a few minutes if my review of this commit is clean, "
                                      "and review it first if I haven't. Dependency changes and new providers still need a maintainer's "
                                      "approval. To have it merged, say `@Bot-MArley merge`. After a new push, ask again."):
-                    approvals[key] = {"head_sha": approved, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
+                    approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                     queue(repo, number, "approve", comment, login, kind,
-                          thread_root or (comment["id"] if kind == "review" else None), approved)
+                          thread_root or (comment["id"] if kind == "review" else None), head)
             elif name == "add_to_board":
                 if noted("board", "Noted: in the next triage run I'll write up a backlog issue for this PR, add it to the board "
-                         "and link it here.", bound=False):
+                         "and link it here."):
                     boards[key] = {"by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
             elif name == "link":
                 issue = link_issue(body)
                 if noted(f"link-{issue}", f"Noted: in the next triage run I'll link this PR to backlog#{issue} and move the item "
-                         "to In Progress if it's in Later or Next.", bound=False):
+                         "to In Progress if it's in Later or Next."):
                     links[key] = {"issue": issue, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
             elif name == "merge":
                 files, provider, base_manifest = merge_target(repo, number, pr)
@@ -566,9 +578,9 @@ def main():
                     else:
                         by = "by my review or a maintainer"
                     # Bound to the head named in the answer; the hourly run queues only that commit, once it's approved
-                    if merged := noted("merge", f"Noted for {{head}}: I'll add it to the merge queue once this commit is approved, {by}, "
+                    if noted("merge", head=head, text=f"Noted for {{head}}: I'll add it to the merge queue once this commit is approved, {by}, "
                                        "and its checks are green. After a new push, ask again."):
-                        merges[key] = {"head_sha": merged, "by": login, "kind": kind, "id": comment["id"],
+                        merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
                                        "provider": provider, "time": NOW.isoformat()}
             elif name == "review" and not is_maintainer and any(
                     r["key"] == key and r["head_sha"] == head for r in state["author_reviews"]):
@@ -789,9 +801,7 @@ def main():
         by_intro = {}
         for intro, item in reports:
             by_intro.setdefault(intro, []).append(item)
-        for intro, items in by_intro.items():
-            notify_list(intro, items)
-        reports.clear()
+        reports[:] = [[intro, item] for intro, items in by_intro.items() if not notify_list(intro, items) for item in items]
         store.save()
     if DRY:
         log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")

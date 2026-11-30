@@ -44,7 +44,8 @@ class FakeGitHub:
         self.lost_reply = set()  # "POST path" prefixes whose post lands but then raises, like a timeout
         self.die_on_put = None  # the number of the state save that raises
         self.puts = 0
-        self.on_listing = None  # called once, the next time server's issue comments are listed
+        self.hooks = []  # (path prefix, function): the function runs once, the next time a request starts with the prefix
+        self.discord_down = False
         self.fire_works = True
         self._next_id = 900000
 
@@ -63,15 +64,25 @@ class FakeGitHub:
             "comments": [{"kind": "issue", "id": comment_id, "thread": None, "by": by, "role": "maintainer"}],
             "author_review": False, "queued_at": (self.now - timedelta(hours=hours_ago)).isoformat()}
 
+    def when(self, prefix, function):
+        self.hooks.append((prefix, function))
+
     def later(self, minutes):
         self.now += timedelta(minutes=minutes)
 
     def run(self, monkeypatch):
         monkeypatch.setattr(pr, "NOW", self.now)
         monkeypatch.setattr(pr, "api", self.api)
-        monkeypatch.setattr(pr, "notify", self.discord.append)
+        monkeypatch.setattr(pr, "notify", self.take)
         monkeypatch.setattr(pr, "fire", lambda payload: self.fire_works and (self.fired.append(payload) or True))
         pr.main()
+
+    def take(self, text):
+        """What the alarm webhook does: keeps the message, or refuses it while discord_down."""
+        if self.discord_down:
+            return False
+        self.discord.append(text)
+        return True
 
     def api(self, method, path, token, body=None, accept=None, raw=False):
         path = re.sub(r"^https://api.github.com/", "", path)
@@ -85,9 +96,9 @@ class FakeGitHub:
         if any(f"{method} {path}".startswith(prefix) for prefix in self.missing):
             return None
         route, _, query = path.partition("?")
-        if self.on_listing and route == f"repos/{pr.ORG}/server/issues/comments":
-            hook, self.on_listing = self.on_listing, None
-            hook()
+        for hook in [h for h in self.hooks if path.startswith(h[0])]:
+            self.hooks.remove(hook)
+            hook[1]()
         page = int(m.group(1)) if (m := re.search(r"(?:^|&)page=(\d+)", query)) else 1
         if route.startswith(f"repos/{self.triage_repo}/"):
             return self._triage(method, route[len(self.triage_repo) + 7:], body, raw)
