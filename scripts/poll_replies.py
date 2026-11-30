@@ -10,6 +10,7 @@ Environment:
   GITHUB_REPOSITORY      this repo (music-assistant/pr-triage)
   RESPONDER_FIRE_URL     the responder routine's API trigger URL (optional: without it nothing is fired)
   RESPONDER_FIRE_TOKEN   its token
+  ALARM_WEBHOOK_URL      Discord webhook for alarms (optional: without it nothing is sent)
   DRY_RUN=1              print what would happen, change nothing
   POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
 """
@@ -706,9 +707,13 @@ def main():
             continue
         positions[repo] = NOW.isoformat()
         failures.pop(repo, None)
-        for kind, comment in sorted(sources, key=lambda source: parse_time(source[1]["created_at"])):
+        # In the order they were sent: an inline comment is sent when its review is submitted, which is its updated_at
+        sent = lambda source: parse_time(source[1].get("updated_at") or source[1]["created_at"] if source[0] == "review" else source[1]["created_at"])
+        for kind, comment in sorted(sources, key=sent):
             uid = f"{kind}:{comment['id']}"
-            if uid in seen or uid in failed or parse_time(comment["created_at"]) <= since - OVERLAP or is_bot(comment.get("user")):
+            # An inline comment keeps the time it was drafted as created_at, so only the listing's updated_at tells it is new
+            oldest = NOW - MAX_LOOKBACK if kind == "review" else since - OVERLAP
+            if uid in seen or uid in failed or parse_time(comment["created_at"]) <= oldest or is_bot(comment.get("user")):
                 continue
             key = pr_key(repo, kind, comment)
             if key and find_command(comment.get("body") or "") == "stop" and (comment.get("user") or {}).get("login", "").lower() in team:

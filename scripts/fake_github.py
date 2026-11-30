@@ -11,14 +11,16 @@ CLAUDE = "# CLAUDE.md\n\n## Team\nThe maintainers.\n\nalice, bob\n\n## Leads\nTh
 METHODS = ("GET ", "POST ", "PUT ", "PATCH ", "DELETE ")
 
 
-def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue", reply_to=None):
-    """A comment with the fields the poller reads."""
+def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue", reply_to=None, updated_minutes_ago=None):
+    """A comment with the fields the poller reads; updated_at is created_at unless updated_minutes_ago is given."""
     base = f"https://api.github.com/repos/{pr.ORG}/{repo}"
     anchor = f"discussion_r{id}" if kind == "review" else f"issuecomment-{id}"
     item = {"id": id, "body": body, "user": {"login": login, "id": 1000 + id, "type": "User"},
             "created_at": (pr.NOW - timedelta(minutes=minutes_ago)).isoformat(),
             "html_url": f"https://github.com/{pr.ORG}/{repo}/pull/{pr_number}#{anchor}",
             "_repo": repo, "_kind": kind}
+    if updated_minutes_ago is not None:
+        item["updated_at"] = (pr.NOW - timedelta(minutes=updated_minutes_ago)).isoformat()
     if kind == "review":
         item["pull_request_url"] = f"{base}/pulls/{pr_number}"
         item["in_reply_to_id"] = reply_to

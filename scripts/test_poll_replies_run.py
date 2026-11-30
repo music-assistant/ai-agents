@@ -1215,3 +1215,71 @@ def test_a_list_counts_as_sent_only_if_every_message_was_taken(monkeypatch, refu
     urls = [f"https://github.com/music-assistant/server/pull/1#issuecomment-{n}" for n in range(1000, 1040)]
     assert pr.notify_list("These failed:", urls) is False
     assert len(calls) == 2
+
+
+def drafted_inline(id, body, drafted=8, reply_to=None, login="alice"):
+    """An inline comment written `drafted` minutes ago as part of a review submitted now."""
+    return comment(id, "server", 1, body, login=login, kind="review", reply_to=reply_to,
+                   minutes_ago=drafted, updated_minutes_ago=0)
+
+
+def bot_thread(gh):
+    root = comment(20, "server", 1, "Earlier finding", kind="review", minutes_ago=60)
+    root["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+    gh.add(root)
+
+
+def test_an_inline_reply_drafted_before_the_last_poll_is_queued(gh, monkeypatch):
+    bot_thread(gh)
+    gh.run(monkeypatch)
+    gh.add(drafted_inline(21, "I disagree", reply_to=20))
+    gh.run(monkeypatch)
+    assert [f["action"] for f in gh.fired] == ["reply"]
+
+
+def test_an_inline_review_command_drafted_before_the_last_poll_is_queued(gh, monkeypatch):
+    gh.run(monkeypatch)
+    gh.add(drafted_inline(21, "@Bot-MArley review"))
+    gh.run(monkeypatch)
+    assert [f["action"] for f in gh.fired] == ["review"]
+
+
+def test_an_issue_comment_edited_after_the_last_poll_is_still_dropped_by_its_created_time(gh, monkeypatch):
+    gh.run(monkeypatch)
+    gh.add(comment(21, "server", 1, "@Bot-MArley review", minutes_ago=8, updated_minutes_ago=0))
+    gh.run(monkeypatch)
+    assert gh.fired == [] and "issue:21" not in gh.state["seen"]
+
+
+@pytest.mark.parametrize("hours_ago,seen", [(5, True), (25, False)])
+def test_an_old_inline_comment_with_a_fresh_updated_time_is_left_alone(gh, monkeypatch, hours_ago, seen):
+    gh.add(comment(21, "server", 1, "@Bot-MArley review", kind="review", minutes_ago=hours_ago * 60, updated_minutes_ago=0))
+    if seen:
+        gh.state["seen"] = ["review:21"]
+    gh.run(monkeypatch)
+    assert gh.fired == [] and gh.posted == [] and gh.reactions == []
+
+
+def test_a_start_submitted_after_a_stop_wins_even_when_it_was_drafted_before_it(gh, monkeypatch):
+    gh.run(monkeypatch)
+    gh.add(drafted_inline(21, "@Bot-MArley start", drafted=8))
+    gh.add(comment(22, "server", 1, "@Bot-MArley stop", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == []
+
+
+def test_a_stop_submitted_after_a_start_wins_even_when_it_was_drafted_before_it(gh, monkeypatch):
+    gh.run(monkeypatch)
+    gh.add(drafted_inline(21, "@Bot-MArley stop", drafted=8))
+    gh.add(comment(22, "server", 1, "@Bot-MArley start", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == ["server#1"]
+
+
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_an_approve_or_merge_drafted_long_before_it_was_submitted_is_not_recorded(gh, monkeypatch, command, key):
+    own_pr_by_admin(gh)
+    gh.run(monkeypatch)
+    gh.add(drafted_inline(21, f"@Bot-MArley {command}", drafted=40))
+    gh.run(monkeypatch)
+    assert gh.state[key] == {} and "Please ask again" in gh.posted[0][1]["body"]
