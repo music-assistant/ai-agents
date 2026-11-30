@@ -1422,3 +1422,154 @@ def test_a_poll_logs_what_is_left_of_the_bots_calls_once(gh, monkeypatch, capsys
     monkeypatch.setattr(pr, "CALLS_LEFT", {"bot": "4321", "state": "900"}, raising=False)
     gh.run(monkeypatch)
     assert capsys.readouterr().out == "API calls left this hour: 4321\n"
+
+
+# --- the limits on wake-ups --------------------------------------------------------------------------
+
+def add_fires(gh, keys, minutes_ago, action="review"):
+    gh.state["fires"] += [{"key": key, "time": (gh.now - timedelta(minutes=minutes_ago)).isoformat(), "action": action, "head_sha": "a" * 40}
+                          for key in keys]
+
+
+def hold_several(gh, actions):
+    """One held request per action, on server#1, server#2 and so on."""
+    for number, action in enumerate(actions, 1):
+        gh.prs[f"server#{number}"] = dict(gh.prs["server#1"], number=number)
+        gh.hold(f"server#{number}", action=action, comment_id=number, by="alice")
+
+
+@pytest.mark.parametrize("minutes_ago,fired", [(59, 1), (61, 3)])
+def test_the_responder_is_woken_twenty_times_an_hour_at_most(gh, monkeypatch, minutes_ago, fired):
+    add_fires(gh, [f"frontend#{n}" for n in range(19)], minutes_ago)
+    hold_several(gh, ["review"] * 3)
+    gh.run(monkeypatch)
+    assert len(gh.fired) == fired and len(gh.state["pending"]) == 3 - fired
+
+
+@pytest.mark.parametrize("replies,fired", [(9, ["review", "recheck", "reply"]), (10, ["review", "recheck"])])
+def test_replies_wake_the_responder_ten_times_an_hour_at_most(gh, monkeypatch, replies, fired):
+    add_fires(gh, [f"frontend#{n}" for n in range(replies)], 59, action="reply")
+    hold_several(gh, ["reply", "reply", "review", "recheck"])
+    gh.run(monkeypatch)
+    assert [f["action"] for f in gh.fired] == fired
+
+
+@pytest.mark.parametrize("earlier,fired", [([50, 40], 1), ([50, 40, 30], 0), ([70, 50, 40], 1)])
+def test_a_pr_wakes_the_responder_three_times_an_hour_at_most(gh, monkeypatch, earlier, fired):
+    for minutes_ago in earlier:
+        add_fires(gh, ["server#1"], minutes_ago)
+    hold_several(gh, ["review"])
+    gh.run(monkeypatch)
+    assert len(gh.fired) == fired
+
+
+@pytest.mark.parametrize("key,minutes_ago,fired", [("server#1", 9, 0), ("server#1", 10, 1), ("server#2", 9, 1)])
+def test_a_pr_waits_ten_minutes_between_wake_ups(gh, monkeypatch, key, minutes_ago, fired):
+    add_fires(gh, [key], minutes_ago)
+    hold_several(gh, ["review"])
+    gh.run(monkeypatch)
+    assert len(gh.fired) == fired
+
+
+def test_held_requests_fire_in_order_of_priority(gh, monkeypatch):
+    order = ["review_again", "review", "approve", "recheck", "reply"]
+    hold_several(gh, order[::-1])
+    gh.run(monkeypatch)
+    assert [f["action"] for f in gh.fired] == order
+
+
+def test_the_head_is_read_fresh_before_firing(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.when("repos/music-assistant/frontend/issues/comments?", lambda: push(gh))  # after server's comments were handled
+    gh.run(monkeypatch)
+    assert gh.fired[0]["head_sha"] == "b" * 40
+
+
+def test_the_authors_review_works_once_per_commit(gh, monkeypatch):
+    def review(id):
+        gh.add(comment(id, "server", 1, "@Bot-MArley review", login="carol", minutes_ago=1))
+        gh.run(monkeypatch)
+    review(5)
+    assert [(r["key"], r["head_sha"]) for r in gh.state["author_reviews"]] == [("server#1", "a" * 40)]
+    gh.state["fires"].clear()
+    review(6)
+    assert len(gh.fired) == 1 and "already been reviewed on request" in gh.posted[0][1]["body"]
+    push(gh)
+    review(7)
+    assert [f["head_sha"] for f in gh.fired] == ["a" * 40, "b" * 40]
+
+
+def test_a_maintainers_review_is_not_limited_or_counted(gh, monkeypatch):
+    by_author = {"key": "server#1", "head_sha": "a" * 40, "time": pr.NOW.isoformat()}
+    gh.state["author_reviews"] = [by_author]
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.run(monkeypatch)
+    assert len(gh.fired) == 1 and gh.state["author_reviews"] == [by_author]
+
+
+# --- who the bot listens to --------------------------------------------------------------------------
+
+@pytest.mark.parametrize("body", ["@Bot-MArley why?", "@Bot-MArley review", "@Bot-MArley help"])
+def test_a_strangers_mention_wakes_nobody(gh, monkeypatch, body):
+    gh.add(comment(5, "server", 1, body, login="mallory"))
+    gh.run(monkeypatch)
+    assert gh.fired == [] and gh.posted == [] and gh.reactions == [] and "issue:5" in gh.state["seen"]
+
+
+def test_an_inline_reply_in_another_persons_thread_is_not_for_the_bot(gh, monkeypatch):
+    gh.add(comment(20, "server", 1, "Why this?", login="bob", kind="review", minutes_ago=60))
+    gh.add(comment(21, "server", 1, "Because", login="carol", kind="review", reply_to=20))
+    gh.run(monkeypatch)
+    assert gh.fired == [] and gh.reactions == []
+
+
+def test_a_codeowners_merge_is_recorded(gh, monkeypatch):
+    provider_pr(gh, owner="dave")
+    gh.add(comment(5, "server", 1, "@Bot-MArley merge", login="dave"))
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"]["server#1"] == {"head_sha": "a" * 40, "by": "dave", "kind": "issue", "id": 5,
+                                                      "provider": "demo", "time": pr.NOW.isoformat()}
+    assert "Noted for aaaaaaa" in gh.posted[0][1]["body"] and "by my review or a maintainer," in gh.posted[0][1]["body"]
+
+
+def test_a_merge_from_someone_who_is_neither_author_team_nor_codeowner_is_ignored(gh, monkeypatch):
+    # Being a codeowner only in the PR's own version of the manifest doesn't count
+    provider_pr(gh, owner="dave", head_manifest={"codeowners": ["@mallory"], "tier": "community"})
+    gh.add(comment(5, "server", 1, "@Bot-MArley merge", login="mallory"))
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"] == {} and gh.posted == [] and gh.reactions == []
+
+
+@pytest.mark.parametrize("login", ["carol", "alice"])
+def test_a_merge_from_the_author_or_a_maintainer_who_may_not_ask_is_told_why(gh, monkeypatch, login):
+    provider_pr(gh, owner="dave")
+    gh.add(comment(5, "server", 1, "@Bot-MArley merge", login=login))
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"] == {} and "only the codeowners" in gh.posted[0][1]["body"]
+
+
+# --- what the state keeps ----------------------------------------------------------------------------
+
+def test_seen_keeps_the_newest_two_thousand(gh, monkeypatch):
+    gh.state["seen"] = [f"issue:{n}" for n in range(1000, 3000)]
+    gh.add(comment(5, "server", 1, "Hello", login="mallory"))
+    gh.run(monkeypatch)
+    assert gh.state["seen"] == [f"issue:{n}" for n in range(1001, 3000)] + ["issue:5"]
+
+
+def test_a_recovered_listing_starts_its_count_again(gh, monkeypatch):
+    def poll(working):
+        gh.broken = set() if working else {"repos/music-assistant/server/issues/comments"}
+        gh.run(monkeypatch)
+    for working in (False, False, True, False, False):
+        poll(working)
+    assert gh.discord == []
+    poll(False)
+    assert len(gh.discord) == 1
+
+
+@pytest.mark.parametrize("key", ["approve_requests", "merge_requests", "board_requests", "link_requests"])
+def test_a_request_is_kept_for_thirty_days(gh, monkeypatch, key):
+    gh.state[key] = {f"server#{days}": {"time": (pr.NOW - timedelta(days=days)).isoformat()} for days in (29, 31)}
+    gh.run(monkeypatch)
+    assert list(gh.state[key]) == ["server#29"]
