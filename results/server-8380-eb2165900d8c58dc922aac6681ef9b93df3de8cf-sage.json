@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "eb2165900d8c58dc922aac6681ef9b93df3de8cf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/radio_playlist/__init__.py",
+      "line": 223,
+      "explanation": "The old loop stopped once it had 50 similar tracks, which usually meant after one or two base tracks. Now every one of the 5 sampled base tracks gets its own similar lookup each batch, and each batch keeps only about 25 tracks, so more refills are needed. For Last.fm-backed similars the edited test now allows up to 5 × 25 title searches against the music service per batch instead of 50, so the number of requests per queued track rises several times over.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or bound the number of independent calls, especially against rate-limited provider APIs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/music_quiz/test_sources.py",
+      "line": 385,
+      "explanation": "Halving DYNAMIC_RADIO_DYNAMIC_TARGET to 25 also halves the cap on Music Quiz similar-music expansion in quiz_types/base.py, and smaller batches mean one call now returns at most about 25 similar tracks. A 100-round quiz therefore loses half of its similar pool. The expected value of 50 in this test was replaced with the constant, so the regression doesn't show up.",
+      "principle": "MUST not hardcode a limit a real user can exceed; derive the value instead (changing an existing test so it passes against new behaviour can hide a regression).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 76239980000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 38
+      },
+      "cache_read": {
+        "tokenCount": 1123014
+      },
+      "cache_write": {
+        "tokenCount": 83925
+      },
+      "output": {
+        "tokenCount": 5901
+      }
+    },
+    "totalApiDurationMs": 58165,
+    "sessionStartTime": "2026-11-30T20:58:18.310Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 17,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1206977,
+          "outputTokens": 5901,
+          "cacheReadTokens": 1123014,
+          "cacheWriteTokens": 83925,
+          "reasoningTokens": 2515
+        },
+        "cacheExpiresAt": "2026-11-30T21:04:12.982Z",
+        "totalNanoAiu": 76239980000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 38
+          },
+          "cache_read": {
+            "tokenCount": 1123014
+          },
+          "cache_write": {
+            "tokenCount": 83925
+          },
+          "output": {
+            "tokenCount": 5901
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 58165,
+        "totalNanoAiu": 76239980000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 17,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1206977,
+              "outputTokens": 5901,
+              "cacheReadTokens": 1123014,
+              "cacheWriteTokens": 83925,
+              "reasoningTokens": 2515
+            },
+            "totalNanoAiu": 76239980000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 38
+              },
+              "cache_read": {
+                "tokenCount": 1123014
+              },
+              "cache_write": {
+                "tokenCount": 83925
+              },
+              "output": {
+                "tokenCount": 5901
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 17,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1206977,
+            "outputTokens": 5901,
+            "cacheReadTokens": 1123014,
+            "cacheWriteTokens": 83925,
+            "reasoningTokens": 2515
+          },
+          "totalNanoAiu": 76239980000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 38
+            },
+            "cache_read": {
+              "tokenCount": 1123014
+            },
+            "cache_write": {
+              "tokenCount": 83925
+            },
+            "output": {
+              "tokenCount": 5901
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 103430,
+    "lastCallOutputTokens": 644
+  }
+}
