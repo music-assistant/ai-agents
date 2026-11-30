@@ -1,11 +1,16 @@
 # Every 5 minutes, look for new PR comments aimed at Bot-MArley: handle stop/start/help/approve/merge directly,
 # and wake the responder routine for reviews, rechecks and replies. See scripts/poll_replies.py.
+# Also runs at once on the bot-wake event that bot-relay.yml in the monitored repos sends when someone writes to the bot.
 
 name: Reply poller
 
 on:
   schedule:
     - cron: "*/5 * * * *"
+  # Sent by bot-relay.yml in the monitored repos. Anyone holding the app's key can send it, so it only means "look now"
+  # and its payload is never read.
+  repository_dispatch:
+    types: [bot-wake]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -38,5 +43,6 @@ jobs:
           STATE_TOKEN: ${{ github.token }}
           RESPONDER_FIRE_URL: ${{ secrets.RESPONDER_FIRE_URL }}
           RESPONDER_FIRE_TOKEN: ${{ secrets.RESPONDER_FIRE_TOKEN }}
+          ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
         run: python3 scripts/poll_replies.py
