@@ -1,0 +1,206 @@
+"""A fake GitHub for testing poll_replies.main() end to end, with no network."""
+import base64
+import copy
+import json
+import re
+import urllib.error
+from datetime import timedelta
+
+import poll_replies as pr
+
+CLAUDE = "# CLAUDE.md\n\n## Team\nThe maintainers.\n\nalice, bob\n\n## Leads\nThe leads.\n\nalice\n"
+METHODS = ("GET ", "POST ", "PUT ", "PATCH ", "DELETE ")
+
+
+def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue", reply_to=None, updated_minutes_ago=None):
+    """A comment with the fields the poller reads; updated_at is created_at unless updated_minutes_ago is given."""
+    base = f"https://api.github.com/repos/{pr.ORG}/{repo}"
+    anchor = f"discussion_r{id}" if kind == "review" else f"issuecomment-{id}"
+    item = {"id": id, "body": body, "user": {"login": login, "id": 1000 + id, "type": "User"},
+            "created_at": (pr.NOW - timedelta(minutes=minutes_ago)).isoformat(),
+            "html_url": f"https://github.com/{pr.ORG}/{repo}/pull/{pr_number}#{anchor}",
+            "_repo": repo, "_kind": kind}
+    if updated_minutes_ago is not None:
+        item["updated_at"] = (pr.NOW - timedelta(minutes=updated_minutes_ago)).isoformat()
+    if kind == "review":
+        item["pull_request_url"] = f"{base}/pulls/{pr_number}"
+        item["in_reply_to_id"] = reply_to
+    return item
+
+
+class Garbled(Exception):
+    """An error the poller has no name for."""
+
+
+class FakeGitHub:
+    def __init__(self, triage_repo="music-assistant/pr-triage"):
+        self.triage_repo = triage_repo
+        self.comments = {repo: [] for repo in pr.REPOS}
+        self.review_comments = {repo: [] for repo in pr.REPOS}
+        self.prs = {"server#1": {"number": 1, "state": "open", "user": {"login": "carol"}, "merged_at": None,
+                                 "head": {"sha": "a" * 40}, "base": {"ref": "dev"}}}
+        self.state = {"last_seen": (pr.NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
+                      "pending": {}, "seen": [], "author_reviews": []}
+        self.broken = set()
+        self.fail_first = set()  # like broken, but each prefix fails only the first time it matches
+        self.missing = set()  # "POST path" prefixes that answer 404
+        self.garbled = set()  # path prefixes that raise Garbled, like a response nobody expected
+        self.now = pr.NOW
+        self.posted, self.discord, self.fired, self.reactions = [], [], [], []
+        self.admins = set()
+        self.lost_reply = set()  # "POST path" prefixes whose post lands but then raises, like a timeout
+        self.failing_puts = set()  # the numbers of the state saves that raise
+        self.lost_puts = set()  # the numbers of the state saves that land but then raise, like a timeout
+        self.puts, self.sha = 0, "s0"
+        self.files = {}  # "repo#number": the paths of the PR's changed files
+        self.manifests = {}  # (provider, branch or commit): its manifest.json
+        self.calls = []  # every request, as "METHOD path"
+        self.hooks = []  # (path prefix, function): the function runs once, the next time a request starts with the prefix
+        self.discord_down = False
+        self.fire_works = True
+        self.fire_tries = 0
+        self._next_id = 900000
+
+    def add(self, item):
+        target = self.review_comments if item["_kind"] == "review" else self.comments
+        target[item["_repo"]].append(item)
+
+    def admin(self, login):
+        self.admins.add(login)
+
+    def hold(self, key, action, comment_id, by, hours_ago=0):
+        """A pending wake-up for a PR, as if its comment had been queued hours_ago."""
+        repo, number = key.split("#")
+        self.state["pending"][key] = {
+            "repo": repo, "pr": int(number), "action": action, "head_sha": self.prs[key]["head"]["sha"], "requested_by": by,
+            "comments": [{"kind": "issue", "id": comment_id, "thread": None, "by": by, "role": "maintainer"}],
+            "author_review": False, "queued_at": (self.now - timedelta(hours=hours_ago)).isoformat()}
+
+    def when(self, prefix, function):
+        self.hooks.append((prefix, function))
+
+    def later(self, minutes):
+        self.now += timedelta(minutes=minutes)
+
+    def run(self, monkeypatch):
+        monkeypatch.setattr(pr, "NOW", self.now)
+        monkeypatch.setattr(pr, "api", self.api)
+        monkeypatch.setattr(pr, "notify", self.take)
+        monkeypatch.setattr(pr, "fire", self.wake)
+        pr.main()
+
+    def wake(self, payload):
+        self.fire_tries += 1
+        if self.fire_works:
+            self.fired.append(payload)
+        return self.fire_works
+
+    def take(self, text):
+        """What the alarm webhook does: keeps the message, or refuses it while discord_down."""
+        if self.discord_down:
+            return False
+        self.discord.append(text)
+        return True
+
+    def api(self, method, path, token, body=None, accept=None, raw=False):
+        path = re.sub(r"^https://api.github.com/", "", path)
+        self.calls.append(f"{method} {path}")
+        for prefix in self.broken | self.fail_first:
+            word = prefix.split(" ", 1)[0] + " "
+            if (word in METHODS and f"{method} {path}".startswith(prefix)) or (word not in METHODS and path.startswith(prefix)):
+                self.fail_first.discard(prefix)
+                raise RuntimeError(f"{method} {path}: broken in the test")
+        if any(path.startswith(prefix) for prefix in self.garbled):
+            raise Garbled(f"{method} {path}: garbled in the test")
+        if any(f"{method} {path}".startswith(prefix) for prefix in self.missing):
+            return None
+        route, _, query = path.partition("?")
+        for hook in [h for h in self.hooks if path.startswith(h[0])]:
+            self.hooks.remove(hook)
+            hook[1]()
+        page = int(m.group(1)) if (m := re.search(r"(?:^|&)page=(\d+)", query)) else 1
+        if route.startswith(f"repos/{self.triage_repo}/"):
+            return self._triage(method, route[len(self.triage_repo) + 7:], body, raw)
+        match = re.match(rf"repos/{pr.ORG}/([\w-]+)/(.*)", route)
+        if not match:
+            return None
+        repo, rest = match.groups()
+        if method == "GET":
+            if match := re.fullmatch(r"contents/music_assistant/providers/(\w+)/manifest.json", rest):
+                manifest = self.manifests.get((match.group(1), query.removeprefix("ref=")))
+                return None if manifest is None else json.dumps(manifest)
+            result = self._get(repo, rest)
+            if rest in ("issues/comments", "pulls/comments") and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
+                cutoff = pr.parse_time(since.group(1))
+                result = [c for c in result if pr.parse_time(c.get("updated_at") or c["created_at"]) >= cutoff]
+            return (result if page == 1 else []) if isinstance(result, list) else result
+        result = self._post(repo, rest, body)
+        if any(f"{method} {path}".startswith(prefix) for prefix in self.lost_reply):
+            raise RuntimeError(f"{method} {path}: timed out after the post landed")
+        return result
+
+    def _triage(self, method, rest, body, raw):
+        if rest.startswith("branches/"):
+            return {"name": rest}
+        if rest == "contents/CLAUDE.md":
+            return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
+        if method == "PUT":
+            self.puts += 1
+            if self.puts in self.failing_puts:
+                raise RuntimeError("the state save failed in the test")
+            if body.get("sha") != self.sha:
+                raise RuntimeError("sha conflict") from urllib.error.HTTPError(rest, 409, "Conflict", {}, None)
+            self.state = json.loads(base64.b64decode(body["content"]))
+            self.sha = f"s{self.puts}"
+            if self.puts in self.lost_puts:
+                raise RuntimeError("timed out after the state was saved")
+            return {"content": {"sha": self.sha}}
+        return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": self.sha}
+
+    def _on_pr(self, items, repo, number):
+        return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
+
+    def _get(self, repo, rest):
+        if rest == "issues/comments":
+            return self.comments[repo]
+        if rest == "pulls/comments":
+            return self.review_comments[repo]
+        if match := re.fullmatch(r"issues/(\d+)/comments", rest):
+            return self._on_pr(self.comments, repo, match.group(1))
+        if match := re.fullmatch(r"pulls/(\d+)/comments", rest):
+            return self._on_pr(self.review_comments, repo, match.group(1))
+        if match := re.fullmatch(r"issues/comments/(\d+)", rest):
+            return next((c for c in self.comments[repo] if c["id"] == int(match.group(1))), None)
+        if match := re.fullmatch(r"pulls/comments/(\d+)", rest):
+            return next((c for c in self.review_comments[repo] if c["id"] == int(match.group(1))), None)
+        if match := re.fullmatch(r"pulls/(\d+)", rest):
+            return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
+        if match := re.fullmatch(r"pulls/(\d+)/files", rest):
+            return [{"filename": path} for path in self.files.get(f"{repo}#{match.group(1)}", [])]
+        if re.fullmatch(r"pulls/\d+/reviews", rest):
+            return []
+        if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
+            return {"permission": "admin" if match.group(1) in self.admins else "read"}
+        return None
+
+    def _post(self, repo, rest, body):
+        if match := re.fullmatch(r"(issues|pulls)/comments/(\d+)/reactions", rest):
+            self.reactions.append(f"{'review' if match.group(1) == 'pulls' else 'issue'}:{match.group(2)}")
+            return {}
+        if match := re.fullmatch(r"issues/(\d+)/comments", rest):
+            self._next_id += 1
+            item = comment(self._next_id, repo, int(match.group(1)), body["body"], minutes_ago=0)
+            item["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+            self.add(item)
+            self.posted.append((f"repos/{pr.ORG}/{repo}/{rest}", body))
+        elif match := re.fullmatch(r"pulls/(\d+)/comments/(\d+)/replies", rest):
+            target = next((c for c in self.review_comments[repo] if c["id"] == int(match.group(2))), None)
+            if not target or target.get("in_reply_to_id"):
+                return None  # GitHub only takes a reply to the first comment of a thread
+            self._next_id += 1
+            item = comment(self._next_id, repo, int(match.group(1)), body["body"], minutes_ago=0, kind="review",
+                           reply_to=int(match.group(2)))
+            item["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+            self.add(item)
+            self.posted.append((f"repos/{pr.ORG}/{repo}/{rest}", body))
+        return {}

@@ -26,7 +26,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from poll_replies import BOT_ID, ORG, REPOS, api, paged, parse_time, team_list  # noqa: E402
+from poll_replies import BOT_ID, ORG, REPOS, api, notify, paged, parse_time, team_list  # noqa: E402
 
 NOW = datetime.now(timezone.utc)
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -273,18 +273,6 @@ def after_wake(gate, last_run, woke, prs, daily):
     new.update({"fired_at": NOW.isoformat() if woke else gate.get("fired_at"), "prs": prs, "daily": daily,
                 "misses": gate.get("misses", 0) + 1 if missed(gate, last_run) or not woke else 0})
     return new
-
-
-def notify(text):
-    url = os.environ.get("ALARM_WEBHOOK_URL")
-    if DRY or not url:
-        return
-    req = urllib.request.Request(url, method="POST", data=json.dumps({"content": text[:1900]}).encode(),
-                                 headers={"Content-Type": "application/json", "User-Agent": "pr-triage-gate"})
-    try:
-        urllib.request.urlopen(req, timeout=15).close()
-    except (urllib.error.URLError, TimeoutError) as err:
-        log(f"warning: the alarm webhook failed: {err}")
 
 
 def raise_alarm(repo, token, gate, last_run):
