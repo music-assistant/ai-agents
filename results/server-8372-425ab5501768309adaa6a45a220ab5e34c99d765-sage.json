@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "425ab5501768309adaa6a45a220ab5e34c99d765",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/squeezelite/player.py",
+      "line": 266,
+      "explanation": "The new `_update_current_media()` call reads `client.current_media`. The repo still pins `aioslimproto==3.6.10` in manifest.json and requirements_all.txt, and that version reports the flushed stream until STMs arrive. The PR description says this read still returns the old stream without aioslimproto#637, so the Next bounce from the linked issue is still there as shipped.",
+      "principle": "A change that leaves part of the linked issue unaddressed is critical. Bump aioslimproto to the release that contains #637 before this merges.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/squeezelite/test_player.py",
+      "line": 622,
+      "explanation": "The `_play_url` mock sets `current_media` to the new stream as soon as `play_url` returns. That is how the unreleased aioslimproto#637 behaves, not the pinned 3.6.10, so the regression test passes while the bug remains with the dependency this PR ships with.",
+      "principle": "Tests added under tests/ must check the behaviour the change actually delivers, so pytest passing means the fix works.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 66054140000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 22
+      },
+      "cache_read": {
+        "tokenCount": 511117
+      },
+      "cache_write": {
+        "tokenCount": 99574
+      },
+      "output": {
+        "tokenCount": 3018
+      }
+    },
+    "totalApiDurationMs": 30565,
+    "sessionStartTime": "2026-11-30T18:12:29.261Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 9,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 610713,
+          "outputTokens": 3018,
+          "cacheReadTokens": 511117,
+          "cacheWriteTokens": 99574,
+          "reasoningTokens": 983
+        },
+        "cacheExpiresAt": "2026-11-30T18:17:55.561Z",
+        "totalNanoAiu": 66054140000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 22
+          },
+          "cache_read": {
+            "tokenCount": 511117
+          },
+          "cache_write": {
+            "tokenCount": 99574
+          },
+          "output": {
+            "tokenCount": 3018
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 30565,
+        "totalNanoAiu": 66054140000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 9,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 610713,
+              "outputTokens": 3018,
+              "cacheReadTokens": 511117,
+              "cacheWriteTokens": 99574,
+              "reasoningTokens": 983
+            },
+            "totalNanoAiu": 66054140000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 22
+              },
+              "cache_read": {
+                "tokenCount": 511117
+              },
+              "cache_write": {
+                "tokenCount": 99574
+              },
+              "output": {
+                "tokenCount": 3018
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 9,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 610713,
+            "outputTokens": 3018,
+            "cacheReadTokens": 511117,
+            "cacheWriteTokens": 99574,
+            "reasoningTokens": 983
+          },
+          "totalNanoAiu": 66054140000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 22
+            },
+            "cache_read": {
+              "tokenCount": 511117
+            },
+            "cache_write": {
+              "tokenCount": 99574
+            },
+            "output": {
+              "tokenCount": 3018
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 99576,
+    "lastCallOutputTokens": 650
+  }
+}
