@@ -6,6 +6,7 @@ import io
 import json
 import os
 import sys
+import time
 from datetime import timedelta
 
 import pytest
@@ -1533,3 +1534,22 @@ def test_a_request_is_kept_for_thirty_days(gh, monkeypatch, key):
     gh.state[key] = {f"server#{days}": {"time": (pr.NOW - timedelta(days=days)).isoformat()} for days in (29, 31)}
     gh.run(monkeypatch)
     assert list(gh.state[key]) == ["server#29"]
+
+# --- commands: huge comments ---
+
+@pytest.mark.parametrize("body", ["@bot-marley stop" + " " * 65_000 + "x", "@bot-marley link backlog#1" + "\t" * 65_000 + "x",
+                                  "@bot-marley stop !" + " " * 65_000 + "x"])
+def test_a_huge_comment_is_searched_for_commands_quickly(body):
+    start = time.perf_counter()
+    assert pr.find_command(body) is None and pr.link_issue(body) is None
+    assert time.perf_counter() - start < 1
+
+
+@pytest.mark.parametrize("tail,found", [("", True), (" ", True), (".", True), ("!", True), (" .", True), (". ", True), (" \t! \t", True),
+                                        ("..", False), (". !", False), ("!.", False), (" x", False), (".x", False), ("?", False)])
+def test_what_may_follow_a_command(tail, found):
+    for name in ("stop", "start", "help", "approve", "merge", "review again", "add to board"):
+        expected = name.replace(" ", "_") if found else "review" if name == "review again" else None
+        assert pr.find_command(f"@Bot-MArley {name}{tail}") == expected
+        assert pr.find_command(f"hi\n@Bot-MArley {name}{tail}\nbye") == expected
+    assert pr.link_issue(f"@Bot-MArley link to backlog#12{tail}") == (12 if found else None)
