@@ -30,8 +30,9 @@ MAX_REPLY_FIRES_PER_HOUR = 10  # leaves room for maintainers' commands
 MAX_FIRES_PER_PR_PER_HOUR = 3
 MIN_GAP = timedelta(minutes=10)
 OVERLAP = timedelta(minutes=2)
-MAX_LOOKBACK = timedelta(hours=2)  # after an outage, don't act on old comments
-PENDING_TTL = timedelta(hours=1)
+MAX_LOOKBACK = timedelta(hours=24)  # after an outage, don't act on older comments
+PENDING_TTL = timedelta(hours=24)
+MAX_TRIES = 3  # polls in a row that can't list a repo before the maintainers are told
 
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
@@ -102,6 +103,19 @@ def paged(path, token):
         page += 1
 
 
+def notify(text):
+    """Post to the alarm webhook, without pinging anyone. Never raises."""
+    url = os.environ.get("ALARM_WEBHOOK_URL")
+    if DRY or not url:
+        return
+    req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "pr-triage-poller"},
+                                 data=json.dumps({"content": text[:1900], "allowed_mentions": {"parse": []}}).encode())
+    try:
+        urllib.request.urlopen(req, timeout=15).close()
+    except (OSError, ValueError) as err:
+        log(f"warning: the alarm webhook failed: {err}")
+
+
 def parse_time(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
@@ -127,11 +141,27 @@ def link_issue(body):
     return int(match.group(1)) if match else None
 
 
+def position(state, repo):
+    """Where to read a repo's comments from: its saved position, else the global one, never older than MAX_LOOKBACK."""
+    if os.environ.get("POLL_SINCE"):
+        return parse_time(os.environ["POLL_SINCE"])
+    saved = state.get("positions", {}).get(repo) or state["last_seen"]
+    return max(parse_time(saved), NOW - MAX_LOOKBACK)
+
+
+def list_comments(repo, since, token):
+    """A repo's issue and review comments since a time, as (kind, comment); raises RuntimeError when it can't list them."""
+    since_param = (since - OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
+    sources = [("issue", c) for c in paged(f"repos/{ORG}/{repo}/issues/comments?since={since_param}&sort=created&direction=asc", token)]
+    sources += [("review", c) for c in paged(f"repos/{ORG}/{repo}/pulls/comments?since={since_param}&sort=created&direction=asc", token)]
+    return sources
+
+
 # --- state on the poller-state branch -------------------------------------------------------------
 
 def load_state(repo, token):
     first_run = {"last_seen": (NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
-                 "pending": {}, "seen": [], "author_reviews": []}
+                 "pending": {}, "seen": [], "author_reviews": [], "positions": {}, "list_failures": {}}
     if not api("GET", f"repos/{repo}/branches/{STATE_BRANCH}", token):
         return first_run, None
     meta = api("GET", f"repos/{repo}/contents/{STATE_PATH}?ref={STATE_BRANCH}", token)
@@ -304,9 +334,8 @@ def main():
     bot_token, state_token = os.environ["BOT_TOKEN"], os.environ["STATE_TOKEN"]
     store = StateStore(triage_repo, state_token)
     state = store.state
-    since = max(parse_time(os.environ.get("POLL_SINCE") or state["last_seen"]), NOW - MAX_LOOKBACK)
-    if os.environ.get("POLL_SINCE"):
-        since = parse_time(os.environ["POLL_SINCE"])
+    old_positions, old_last_seen = dict(state.get("positions", {})), state["last_seen"]
+    positions, failures = {}, state.setdefault("list_failures", {})
     seen_order = list(state["seen"])
     seen = set(seen_order)
     muted = set(state["muted"])
@@ -498,14 +527,20 @@ def main():
                   thread_root or (comment["id"] if kind == "review" else None), head)
 
     # 1. Read new comments; one bad comment or API error never stops the rest
-    since_param = (since - OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
+    unreadable = []
     for repo in REPOS:
+        since = position(state, repo)
         try:
-            sources = [("issue", c) for c in paged(f"repos/{ORG}/{repo}/issues/comments?since={since_param}&sort=created&direction=asc", bot_token)]
-            sources += [("review", c) for c in paged(f"repos/{ORG}/{repo}/pulls/comments?since={since_param}&sort=created&direction=asc", bot_token)]
+            sources = list_comments(repo, since, bot_token)
         except RuntimeError as err:
             log(f"warning: couldn't list comments in {repo}: {err}")
+            positions[repo] = old_positions.get(repo) or old_last_seen  # read again from where it was
+            failures[repo] = failures.get(repo, 0) + 1
+            if failures[repo] == MAX_TRIES:
+                unreadable.append(repo)
             continue
+        positions[repo] = NOW.isoformat()
+        failures.pop(repo, None)
         for kind, comment in sources:
             uid = f"{kind}:{comment['id']}"
             if uid in seen or parse_time(comment["created_at"]) <= since - OVERLAP or is_bot(comment.get("user")):
@@ -518,9 +553,13 @@ def main():
                 log(f"warning: skipped {comment.get('html_url')}: {err}")
 
     state["last_seen"] = NOW.isoformat()
+    state["positions"] = positions
     state["seen"] = seen_order[-2000:]
     state["muted"] = sorted(muted)
     store.save()
+    if unreadable:
+        notify(f"Bot-MArley can't read the comments of {', '.join(unreadable)}: {MAX_TRIES} polls in a row failed. "
+               "It keeps trying, and catches up once it can.")
 
     # 2. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]

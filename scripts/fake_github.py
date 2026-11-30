@@ -1,0 +1,105 @@
+"""A fake GitHub for testing poll_replies.main() end to end, with no network."""
+import base64
+import json
+import re
+from datetime import timedelta
+
+import poll_replies as pr
+
+CLAUDE = "# CLAUDE.md\n\n## Team\nThe maintainers.\n\nalice, bob\n\n## Leads\nThe leads.\n\nalice\n"
+METHODS = ("GET ", "POST ", "PUT ", "PATCH ", "DELETE ")
+
+
+def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue", reply_to=None):
+    """A comment with the fields the poller reads."""
+    base = f"https://api.github.com/repos/{pr.ORG}/{repo}"
+    item = {"id": id, "body": body, "user": {"login": login, "id": 1000 + id, "type": "User"},
+            "created_at": (pr.NOW - timedelta(minutes=minutes_ago)).isoformat(),
+            "html_url": f"https://github.com/{pr.ORG}/{repo}/pull/{pr_number}#comment-{id}",
+            "_repo": repo, "_kind": kind}
+    if kind == "review":
+        item["pull_request_url"] = f"{base}/pulls/{pr_number}"
+        item["in_reply_to_id"] = reply_to
+    return item
+
+
+class FakeGitHub:
+    def __init__(self, triage_repo="music-assistant/pr-triage"):
+        self.triage_repo = triage_repo
+        self.comments = {repo: [] for repo in pr.REPOS}
+        self.review_comments = {repo: [] for repo in pr.REPOS}
+        self.prs = {"server#1": {"number": 1, "state": "open", "user": {"login": "carol"}, "merged_at": None,
+                                 "head": {"sha": "a" * 40}, "base": {"ref": "dev"}}}
+        self.state = {"last_seen": (pr.NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
+                      "pending": {}, "seen": [], "author_reviews": []}
+        self.broken = set()
+        self.posted, self.discord, self.fired = [], [], []
+        self._next_id = 900000
+
+    def add(self, item):
+        target = self.review_comments if item["_kind"] == "review" else self.comments
+        target[item["_repo"]].append(item)
+
+    def run(self, monkeypatch):
+        monkeypatch.setattr(pr, "api", self.api)
+        monkeypatch.setattr(pr, "notify", self.discord.append)
+        monkeypatch.setattr(pr, "fire", lambda payload: self.fired.append(payload) or True)
+        pr.main()
+
+    def api(self, method, path, token, body=None, accept=None, raw=False):
+        path = re.sub(r"^https://api.github.com/", "", path)
+        for prefix in self.broken:
+            word = prefix.split(" ", 1)[0] + " "
+            if (word in METHODS and f"{method} {path}".startswith(prefix)) or (word not in METHODS and path.startswith(prefix)):
+                raise RuntimeError(f"{method} {path}: broken in the test")
+        route, _, query = path.partition("?")
+        page = int(m.group(1)) if (m := re.search(r"(?:^|&)page=(\d+)", query)) else 1
+        if route.startswith(f"repos/{self.triage_repo}/"):
+            return self._triage(method, route[len(self.triage_repo) + 7:], body, raw)
+        match = re.match(rf"repos/{pr.ORG}/([\w-]+)/(.*)", route)
+        if not match:
+            return None
+        repo, rest = match.groups()
+        if method == "GET":
+            result = self._get(repo, rest)
+            return (result if page == 1 else []) if isinstance(result, list) else result
+        return self._post(repo, rest, body)
+
+    def _triage(self, method, rest, body, raw):
+        if rest.startswith("branches/"):
+            return {"name": rest}
+        if rest == "contents/CLAUDE.md":
+            return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
+        if method == "PUT":
+            self.state = json.loads(base64.b64decode(body["content"]))
+            return {"content": {"sha": "s"}}
+        return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": "s"}
+
+    def _on_pr(self, items, repo, number):
+        return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
+
+    def _get(self, repo, rest):
+        if rest == "issues/comments":
+            return self.comments[repo]
+        if rest == "pulls/comments":
+            return self.review_comments[repo]
+        if match := re.fullmatch(r"issues/(\d+)/comments", rest):
+            return self._on_pr(self.comments, repo, match.group(1))
+        if match := re.fullmatch(r"pulls/comments/(\d+)", rest):
+            return next((c for c in self.review_comments[repo] if c["id"] == int(match.group(1))), None)
+        if match := re.fullmatch(r"pulls/(\d+)", rest):
+            return self.prs.get(f"{repo}#{match.group(1)}")
+        if re.fullmatch(r"pulls/\d+/(reviews|files)", rest):
+            return []
+        if re.fullmatch(r"collaborators/[\w-]+/permission", rest):
+            return {"permission": "read"}
+        return None
+
+    def _post(self, repo, rest, body):
+        if match := re.fullmatch(r"issues/(\d+)/comments", rest):
+            self._next_id += 1
+            item = comment(self._next_id, repo, int(match.group(1)), body["body"], minutes_ago=0)
+            item["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+            self.add(item)
+            self.posted.append((f"repos/{pr.ORG}/{repo}/{rest}", body))
+        return {}
