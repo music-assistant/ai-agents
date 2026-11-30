@@ -33,6 +33,7 @@ MIN_GAP = timedelta(minutes=10)
 OVERLAP = timedelta(minutes=2)
 MAX_LOOKBACK = timedelta(hours=24)  # after an outage, don't act on older comments
 PENDING_TTL = timedelta(hours=24)
+FRESH = timedelta(minutes=30)  # an approve or merge older than this is not bound to the PR's head as it is now
 MAX_TRIES = 3  # polls in a row that can't list a repo, or tries at a comment, before the maintainers are told
 RETRY_GAP = timedelta(minutes=5)  # between two counted tries at a comment
 NOTIFY_LIMIT = 1900  # characters in one alarm message
@@ -340,6 +341,11 @@ def answer(token, repo, pr, comment, kind, text, part="answer"):
         raise RuntimeError(f"answering {comment['html_url']}: {path} not found")
 
 
+def closed_line(pr, name):
+    how = "merged" if pr.get("merged_at") else "closed"
+    return f"This PR was {how} before I got to your `{name.replace('_', ' ')}`, so there's nothing left to do."
+
+
 def fire(payload):
     url, token = os.environ.get("RESPONDER_FIRE_URL"), os.environ.get("RESPONDER_FIRE_TOKEN")
     if DRY:
@@ -360,7 +366,7 @@ def fire(payload):
         return True
     except urllib.error.HTTPError as err:
         log(f"warning: firing the responder failed: {err.code} {err.read()[:300]!r}")
-    except (urllib.error.URLError, TimeoutError) as err:
+    except (OSError, http.client.HTTPException) as err:  # URLError, TimeoutError, a reset or cut-off connection
         log(f"warning: firing the responder failed: {err}")
     return False
 
@@ -429,7 +435,7 @@ def main():
                                  "requested_by": login, "comments": [entry], "author_review": author_review,
                                  "queued_at": NOW.isoformat()}
 
-    def handle(repo, kind, comment):
+    def handle(repo, kind, comment, retry=False):
         if kind == "issue":
             match = re.search(r"/pull/(\d+)", comment["html_url"])
             if not match:
@@ -461,15 +467,27 @@ def main():
             if not allowed:
                 log(f"ignoring {name} from {login} on {key} (not allowed)")
                 return
+
+            def keeps(records):
+                """Whether a retry finds the record this very comment made, with the head it saw."""
+                own = records.get(key) or {}
+                return retry and (own.get("kind"), own.get("id")) == (kind, comment["id"])
+
+            def ask_again(records):
+                """For an approve or merge that mustn't be bound to the head as it is now (late, or a retry): answer and say True."""
+                if keeps(records) or not (retry or parse_time(comment["created_at"]) < NOW - FRESH):
+                    return False
+                answer(bot_token, repo, number, comment, kind,
+                       f"I only saw your `{name}` now, and the PR may have changed since. Please ask again.", part="late")
+                return True
+
             react(bot_token, repo, comment, kind)
             if not is_open:
                 # Always acknowledge, even when the PR closed before this poll came round
                 if name == "help":
                     answer(bot_token, repo, number, comment, kind, HELP)
                 else:
-                    how = "merged" if pr.get("merged_at") else "closed"
-                    answer(bot_token, repo, number, comment, kind,
-                           f"This PR was {how} before I got to your `{name.replace('_', ' ')}`, so there's nothing left to do.")
+                    answer(bot_token, repo, number, comment, kind, closed_line(pr, name))
                 return
             if name == "stop":
                 stop_pr(key, comment)
@@ -486,8 +504,12 @@ def main():
                 answer(bot_token, repo, number, comment, kind,
                        "`approve` only works on your own server PRs into dev. On someone else's PR, approve it yourself.")
             elif name == "approve":
-                # Bound to the head seen now; only that commit is approved, by the responder or else the hourly run
-                approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
+                if ask_again(approvals):
+                    return
+                if not keeps(approvals):
+                    # Bound to the head seen now; only that commit is approved, by the responder or else the hourly run
+                    approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
+                head = approvals[key]["head_sha"]
                 answer(bot_token, repo, number, comment, kind,
                        f"Noted for {head[:7]}: I'll approve it in a few minutes if my review of this commit is clean, "
                        "and review it first if I haven't. Dependency changes and new providers still need a maintainer's "
@@ -514,6 +536,8 @@ def main():
                     head_manifest = manifest_at(provider, head, bot_token) if provider else None
                     reasons = merge_refusals(login, pr, files, base_manifest, head_manifest, team, admin)
                 if reasons:
+                    if keeps(merges):
+                        del merges[key]  # a retry that is refused now
                     # A maintainer asking shouldn't be told to find a maintainer
                     if not is_maintainer:
                         who = "A maintainer can merge it."
@@ -522,10 +546,12 @@ def main():
                     else:
                         who = "Another maintainer can merge it."
                     answer(bot_token, repo, number, comment, kind, f"I can't queue this one: {'; '.join(reasons)}. {who}")
-                else:
-                    # Bound to the head seen now; the hourly run queues only that commit, once it's approved
-                    merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
-                                   "provider": provider, "time": NOW.isoformat()}
+                elif not ask_again(merges):
+                    if not keeps(merges):
+                        # Bound to the head seen now; the hourly run queues only that commit, once it's approved
+                        merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
+                                       "provider": provider, "time": NOW.isoformat()}
+                    head = merges[key]["head_sha"]
                     if admin:
                         by = "by my review, or comment `@Bot-MArley approve` if it doesn't qualify on its own"
                     elif is_maintainer:
@@ -556,6 +582,7 @@ def main():
             first = first_bot_post(repo, number)
             aimed_at_bot = first is not None and parse_time(comment["created_at"]) > first
         if aimed_at_bot:
+            react(bot_token, repo, comment, kind)
             queue(repo, number, "reply", comment, login, kind,
                   thread_root or (comment["id"] if kind == "review" else None), head)
 
@@ -569,6 +596,7 @@ def main():
         for requests in (state["pending"], approvals, merges, boards, links):
             requests.pop(key, None)
         for uid in [u for u, e in failed.items() if e["pr"] == key and parse_time(e["created_at"]) < parse_time(stop["created_at"])]:
+            log(f"dropping {failed[uid]['url']}: stopped on {key}")
             del failed[uid]
             mark_seen(uid)
 
@@ -578,8 +606,15 @@ def main():
             seen_order.append(uid)
 
     def give_up(uid):
-        gave_up.append(failed.pop(uid)["url"])
+        """Drop a comment and any request it made: Discord is told it couldn't be handled, so nothing may act on it."""
+        entry = failed.pop(uid)
+        gave_up.append(entry["url"])
         mark_seen(uid)
+        kind, _, comment_id = uid.partition(":")
+        for requests in (approvals, merges, boards, links):
+            own = requests.get(entry["pr"]) or {}
+            if own.get("kind") == kind and str(own.get("id")) == comment_id:
+                del requests[entry["pr"]]
 
     def new_entry(repo, comment, key):
         return {"repo": repo, "url": comment.get("html_url"), "pr": key, "created_at": comment["created_at"],
@@ -596,11 +631,11 @@ def main():
             return True
         return False
 
-    def attempt(repo, kind, comment, key):
+    def attempt(repo, kind, comment, key, retry=False):
         """Handle a comment. True when it's settled (handled or given up), False when it stays in `failed`."""
         uid = f"{kind}:{comment['id']}"
         try:
-            handle(repo, kind, comment)
+            handle(repo, kind, comment, retry)
         except CAUGHT as err:
             log(f"warning: couldn't handle {comment.get('html_url')}: {err}")
             failed.setdefault(uid, new_entry(repo, comment, key))
@@ -625,7 +660,7 @@ def main():
         if not comment or is_bot(comment.get("user")):
             del failed[uid]  # deleted, or not a person's comment
             return True
-        return attempt(entry["repo"], kind, comment, entry["pr"])
+        return attempt(entry["repo"], kind, comment, entry["pr"], retry=True)
 
     def retry_failed():
         """Retry each PR's failed comments in the order they were written; a PR waits at the first one that fails again."""
@@ -679,11 +714,15 @@ def main():
     # 2. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]
     recent = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=1)]
+    too_old, unanswered = [], []
     for key in sorted(state["pending"], key=lambda k: -PRIORITY[state["pending"][k]["action"]]):
         event = state["pending"][key]
-        if key in muted or parse_time(event.get("queued_at", NOW.isoformat())) < NOW - PENDING_TTL:
-            log(f"dropping {key} ({'muted' if key in muted else 'too old'})")
+        is_muted = key in muted
+        if is_muted or parse_time(event.get("queued_at", NOW.isoformat())) < NOW - PENDING_TTL:
+            log(f"dropping {key} ({'muted' if is_muted else 'too old'})")
             del state["pending"][key]
+            if not is_muted:
+                too_old.append(f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}")
             continue
         mine = [f for f in recent if f["key"] == key]
         replies = [f for f in recent if f["action"] == "reply"]
@@ -702,6 +741,18 @@ def main():
         if not pr or pr["state"] != "open":
             log(f"dropping {key} (PR closed)")
             del state["pending"][key]
+            asked = [c for c in event["comments"] if c["by"] == event["requested_by"]]
+            if pr and event["action"] != "reply" and asked:
+                last = asked[-1]
+                anchor = f"discussion_r{last['id']}" if last["kind"] == "review" else f"issuecomment-{last['id']}"
+                url = f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}#{anchor}"
+                try:
+                    answer(bot_token, event["repo"], event["pr"],
+                           {"id": last["id"], "user": {"login": last["by"]}, "html_url": url, "in_reply_to_id": last["thread"]},
+                           last["kind"], closed_line(pr, event["action"]), part="closed")
+                except CAUGHT as err:
+                    log(f"warning: couldn't tell {last['by']} that {key} closed: {err}")
+                    unanswered.append(url)
             continue
         event["head_sha"] = pr["head"]["sha"]
         payload = {k: event[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
@@ -726,6 +777,8 @@ def main():
     state["board_requests"] = {k: r for k, r in boards.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     state["link_requests"] = {k: r for k, r in links.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     store.save()
+    notify_list("Bot-MArley dropped these requests, held for more than 24 hours:", too_old)
+    notify_list("Bot-MArley couldn't tell these people their PR had closed before their request was handled:", unanswered)
     if DRY:
         log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")
 

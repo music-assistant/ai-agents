@@ -38,12 +38,25 @@ class FakeGitHub:
         self.missing = set()  # "POST path" prefixes that answer 404
         self.garbled = set()  # path prefixes that raise ValueError, like an unreadable response
         self.now = pr.NOW
-        self.posted, self.discord, self.fired = [], [], []
+        self.posted, self.discord, self.fired, self.reactions = [], [], [], []
+        self.admins = set()
+        self.fire_works = True
         self._next_id = 900000
 
     def add(self, item):
         target = self.review_comments if item["_kind"] == "review" else self.comments
         target[item["_repo"]].append(item)
+
+    def admin(self, login):
+        self.admins.add(login)
+
+    def hold(self, key, action, comment_id, by, hours_ago=0):
+        """A pending wake-up for a PR, as if its comment had been queued hours_ago."""
+        repo, number = key.split("#")
+        self.state["pending"][key] = {
+            "repo": repo, "pr": int(number), "action": action, "head_sha": self.prs[key]["head"]["sha"], "requested_by": by,
+            "comments": [{"kind": "issue", "id": comment_id, "thread": None, "by": by, "role": "maintainer"}],
+            "author_review": False, "queued_at": (self.now - timedelta(hours=hours_ago)).isoformat()}
 
     def later(self, minutes):
         self.now += timedelta(minutes=minutes)
@@ -52,7 +65,7 @@ class FakeGitHub:
         monkeypatch.setattr(pr, "NOW", self.now)
         monkeypatch.setattr(pr, "api", self.api)
         monkeypatch.setattr(pr, "notify", self.discord.append)
-        monkeypatch.setattr(pr, "fire", lambda payload: self.fired.append(payload) or True)
+        monkeypatch.setattr(pr, "fire", lambda payload: self.fire_works and (self.fired.append(payload) or True))
         pr.main()
 
     def api(self, method, path, token, body=None, accept=None, raw=False):
@@ -112,11 +125,14 @@ class FakeGitHub:
             return self.prs.get(f"{repo}#{match.group(1)}")
         if re.fullmatch(r"pulls/\d+/(reviews|files)", rest):
             return []
-        if re.fullmatch(r"collaborators/[\w-]+/permission", rest):
-            return {"permission": "read"}
+        if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
+            return {"permission": "admin" if match.group(1) in self.admins else "read"}
         return None
 
     def _post(self, repo, rest, body):
+        if match := re.fullmatch(r"(issues|pulls)/comments/(\d+)/reactions", rest):
+            self.reactions.append(f"{'review' if match.group(1) == 'pulls' else 'issue'}:{match.group(2)}")
+            return {}
         if match := re.fullmatch(r"issues/(\d+)/comments", rest):
             self._next_id += 1
             item = comment(self._next_id, repo, int(match.group(1)), body["body"], minutes_ago=0)
