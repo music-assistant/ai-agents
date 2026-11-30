@@ -118,13 +118,6 @@ def test_a_poll_that_died_before_saving_doesnt_answer_twice(gh, monkeypatch):
     assert len(gh.posted) == 1
 
 
-def test_only_the_bots_own_marker_counts(gh, monkeypatch):
-    gh.add(comment(4, "server", 1, pr.marker("issue-5", None, "answer"), login="mallory"))
-    gh.add(comment(5, "server", 1, "@Bot-MArley help"))
-    gh.run(monkeypatch)
-    assert len(gh.posted) == 1
-
-
 def test_an_answer_that_cant_be_posted_is_retried(gh, monkeypatch):
     gh.add(comment(5, "server", 1, "@Bot-MArley help"))
     gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
@@ -1149,3 +1142,76 @@ def test_notify_reports_whether_discord_took_the_message(monkeypatch):
     for error in (pr.urllib.error.HTTPError("u", 500, "boom", {}, None), pr.http.client.IncompleteRead(b""), ConnectionResetError()):
         monkeypatch.setattr(pr.urllib.request, "urlopen", refuse(error))
         assert pr.notify("x") is False
+
+
+# --- round 3 -----------------------------------------------------------------------------------------
+
+def answer_form(login, request="issue-5", part="answer"):
+    return f"{pr.NOTE}\n\n@{login} Hello.\n\n{pr.marker(request, None, part)}"
+
+
+@pytest.mark.parametrize("kind", ["issue", "review"])
+def test_an_answer_in_the_routers_form_counts_only_from_the_bot(gh, monkeypatch, kind):
+    gh.add(comment(4, "server", 1, answer_form("alice", f"{kind}-5"), login="mallory", kind=kind, minutes_ago=2))
+    gh.add(comment(5, "server", 1, "@Bot-MArley help", kind=kind, minutes_ago=1))
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1
+
+
+@pytest.mark.parametrize("body", [
+    f"@alice Hello.\n\n{pr.marker('issue-5', None, 'answer')}",
+    f"{pr.marker('issue-5', None, 'answer')}",
+    f"{answer_form('alice')}\n\nMore from the responder.",
+])
+def test_a_bot_comment_of_the_wrong_form_doesnt_suppress_an_answer(gh, monkeypatch, body):
+    bot_says(gh, 4, body)
+    gh.add(comment(5, "server", 1, "@Bot-MArley help", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1
+
+
+@pytest.mark.parametrize("change", [
+    lambda body: body.replace("\n", "\r\n"),
+    lambda body: body + "   ",
+    lambda body: body + "\n\n\n",
+    lambda body: body + " \r\n \r\n",
+    lambda body: "\n\n" + body,
+], ids=["crlf", "trailing spaces", "trailing blank lines", "trailing crlf blanks", "leading blank lines"])
+@pytest.mark.parametrize("command", ["help", "approve"])
+def test_a_posted_answer_is_still_found_after_github_reshapes_its_body(gh, monkeypatch, command, change):
+    own_pr_by_admin(gh)
+    gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", minutes_ago=2))
+    saved = copy.deepcopy(gh.state)
+    gh.run(monkeypatch)
+    posted = gh.comments["server"][-1]
+    posted["body"] = change(posted["body"])
+    gh.state = saved
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1
+    if command == "approve":
+        assert gh.state["approve_requests"]["server#1"]["id"] == 5
+
+
+def test_two_reports_of_one_intro_stay_when_discord_refuses(gh, monkeypatch):
+    gh.prs["server#2"] = dict(gh.prs["server#1"], number=2)
+    gh.hold("server#1", action="review", comment_id=5, by="alice", hours_ago=30)
+    gh.hold("server#2", action="review", comment_id=6, by="alice", hours_ago=30)
+    gh.discord_down = True
+    gh.run(monkeypatch)
+    assert len(gh.state["reports"]) == 2
+    gh.discord_down = False
+    gh.run(monkeypatch)
+    assert "server/pull/1" in gh.discord[0] and "server/pull/2" in gh.discord[0] and gh.state["reports"] == []
+
+
+@pytest.mark.parametrize("refused", ["first", "last"])
+def test_a_list_counts_as_sent_only_if_every_message_was_taken(monkeypatch, refused):
+    calls = []
+
+    def notify(text):
+        calls.append(text)
+        return not (len(calls) == (1 if refused == "first" else 2))
+    monkeypatch.setattr(pr, "notify", notify)
+    urls = [f"https://github.com/music-assistant/server/pull/1#issuecomment-{n}" for n in range(1000, 1040)]
+    assert pr.notify_list("These failed:", urls) is False
+    assert len(calls) == 2

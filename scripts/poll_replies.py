@@ -332,7 +332,7 @@ def already_posted(token, repo, pr, kind, mark, writer):
     """Whether the bot has an answer to writer on the PR (review or conversation, by kind) whose last line is the marker."""
     path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
     for c in paged(path, token):
-        text = (c.get("body") or "").replace("\r\n", "\n").rstrip()
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
         if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(f"{NOTE}\n\n@{writer} ") and text.rsplit("\n", 1)[-1] == mark:
             return True
     return False
@@ -346,7 +346,7 @@ def answered_head(token, repo, pr, kind, comment, part):
     request_id = f"{kind}-{comment['id']}"
     last = re.compile(rf"<!-- marley {re.escape(request_id)} ([0-9a-f]{{40}}|-) {re.escape(part)} -->")
     for c in paged(path, token):
-        text = (c.get("body") or "").replace("\r\n", "\n").rstrip()
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
         if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(start) and (found := last.fullmatch(text.rsplit("\n", 1)[-1])):
             return found.group(1)
     return None
@@ -500,18 +500,18 @@ def main():
                 log(f"ignoring {name} from {login} on {key} (not allowed)")
                 return
 
-            def noted(part, text, head=None):
+            def noted(part, text, commit=None):
                 """Tell the writer first, record second: whether the request may be recorded. The bot's own "Noted" answer
                 is what counts, and an approve or merge (which has a head) is recorded only for the head it names."""
                 told = answered_head(bot_token, repo, number, kind, comment, part)
                 if told is not None:
-                    return head is None or told == head
-                if head and (retry or parse_time(comment["created_at"]) < NOW - FRESH):
+                    return commit is None or told == commit
+                if commit and (retry or parse_time(comment["created_at"]) < NOW - FRESH):
                     answer(bot_token, repo, number, comment, kind,
                            f"I only saw your `{name}` now, and the PR may have changed since. Please ask again.", part="late")
                     return False
-                answer(bot_token, repo, number, comment, kind, text.replace("{head}", (head or "")[:7]), part=part, head=head,
-                       once=False)
+                answer(bot_token, repo, number, comment, kind, text.replace("{head}", (commit or "")[:7]), part=part,
+                       head=commit, once=False)
                 return True
 
             react(bot_token, repo, comment, kind)
@@ -538,9 +538,10 @@ def main():
                        "`approve` only works on your own server PRs into dev. On someone else's PR, approve it yourself.")
             elif name == "approve":
                 # Bound to the head named in the answer; only that commit is approved, by the responder or else the hourly run
-                if noted("approve", head=head, text="Noted for {head}: I'll approve it in a few minutes if my review of this commit is clean, "
-                                     "and review it first if I haven't. Dependency changes and new providers still need a maintainer's "
-                                     "approval. To have it merged, say `@Bot-MArley merge`. After a new push, ask again."):
+                if noted("approve", commit=head,
+                         text="Noted for {head}: I'll approve it in a few minutes if my review of this commit is clean, "
+                              "and review it first if I haven't. Dependency changes and new providers still need a maintainer's "
+                              "approval. To have it merged, say `@Bot-MArley merge`. After a new push, ask again."):
                     approvals[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"], "time": NOW.isoformat()}
                     queue(repo, number, "approve", comment, login, kind,
                           thread_root or (comment["id"] if kind == "review" else None), head)
@@ -578,8 +579,9 @@ def main():
                     else:
                         by = "by my review or a maintainer"
                     # Bound to the head named in the answer; the hourly run queues only that commit, once it's approved
-                    if noted("merge", head=head, text=f"Noted for {{head}}: I'll add it to the merge queue once this commit is approved, {by}, "
-                                       "and its checks are green. After a new push, ask again."):
+                    if noted("merge", commit=head,
+                             text=f"Noted for {{head}}: I'll add it to the merge queue once this commit is approved, {by}, "
+                                  "and its checks are green. After a new push, ask again."):
                         merges[key] = {"head_sha": head, "by": login, "kind": kind, "id": comment["id"],
                                        "provider": provider, "time": NOW.isoformat()}
             elif name == "review" and not is_maintainer and any(
