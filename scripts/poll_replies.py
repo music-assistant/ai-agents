@@ -32,7 +32,10 @@ MIN_GAP = timedelta(minutes=10)
 OVERLAP = timedelta(minutes=2)
 MAX_LOOKBACK = timedelta(hours=24)  # after an outage, don't act on older comments
 PENDING_TTL = timedelta(hours=24)
-MAX_TRIES = 3  # polls in a row that can't list a repo before the maintainers are told
+MAX_TRIES = 3  # polls in a row that can't list a repo, or tries at a comment, before the maintainers are told
+RETRY_GAP = timedelta(minutes=5)  # between two counted tries at a comment
+NOTIFY_LIMIT = 1900  # characters in one alarm message
+CAUGHT = (RuntimeError, KeyError, ValueError, TypeError)
 
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
@@ -85,7 +88,7 @@ def api(method, path, token, body=None, accept="application/vnd.github+json", ra
         if err.code == 404:
             return None
         raise RuntimeError(f"{method} {url}: {err.code} {err.read()[:300]!r}") from err
-    except (urllib.error.URLError, TimeoutError) as err:
+    except OSError as err:  # URLError, TimeoutError, a reset connection
         raise RuntimeError(f"{method} {url}: {err}") from err
     if raw:
         return payload.decode()
@@ -109,11 +112,23 @@ def notify(text):
     if DRY or not url:
         return
     req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "pr-triage-poller"},
-                                 data=json.dumps({"content": text[:1900], "allowed_mentions": {"parse": []}}).encode())
+                                 data=json.dumps({"content": text[:NOTIFY_LIMIT], "allowed_mentions": {"parse": []}}).encode())
     try:
         urllib.request.urlopen(req, timeout=15).close()
     except (OSError, ValueError) as err:
         log(f"warning: the alarm webhook failed: {err}")
+
+
+def notify_list(intro, items):
+    """Send the intro and the items, in as many messages as the limit needs, splitting between items."""
+    message = intro
+    for item in items:
+        if message != intro and len(message) + len(item) + 2 > NOTIFY_LIMIT:
+            notify(message)
+            message = intro
+        message += f"{', ' if message != intro else ' '}{item}"
+    if message != intro:
+        notify(message)
 
 
 def parse_time(value):
@@ -147,6 +162,15 @@ def position(state, repo):
         return parse_time(os.environ["POLL_SINCE"])
     saved = state.get("positions", {}).get(repo) or state["last_seen"]
     return max(parse_time(saved), NOW - MAX_LOOKBACK)
+
+
+def pr_key(repo, kind, comment):
+    """repo#number of the PR a comment is on, from its own URLs; None for a comment on an issue."""
+    if kind == "review":
+        number = (comment.get("pull_request_url") or "").rsplit("/", 1)[-1]
+        return f"{repo}#{number}" if number.isdigit() else None
+    match = re.search(r"/pull/(\d+)", comment.get("html_url") or "")
+    return f"{repo}#{match.group(1)}" if match else None
 
 
 def list_comments(repo, since, token):
@@ -311,7 +335,8 @@ def answer(token, repo, pr, comment, kind, text, part="answer"):
         return
     if already_posted(token, repo, pr, kind, mark):
         return
-    api("POST", path, token, body)
+    if api("POST", path, token, body) is None:
+        raise RuntimeError(f"answering {comment['html_url']}: {path} not found")
 
 
 def fire(payload):
@@ -376,15 +401,15 @@ def main():
             merge_targets[key] = (files, provider, manifest_at(provider, pr["base"]["ref"], bot_token) if provider else None)
         return merge_targets[key]
 
-    def last_bot_post(repo, number):
-        """When the bot last reviewed or commented in the PR conversation (a draft-for-testing ask is only a comment)."""
+    def first_bot_post(repo, number):
+        """When the bot first reviewed or commented in the PR conversation (a draft-for-testing ask is only a comment)."""
         key = (repo, number)
         if key not in bot_post_times:
             times = [parse_time(r["submitted_at"]) for r in paged(f"repos/{ORG}/{repo}/pulls/{number}/reviews", bot_token)
                      if (r.get("user") or {}).get("id") == BOT_ID and r.get("submitted_at")]
             times += [parse_time(c["created_at"]) for c in paged(f"repos/{ORG}/{repo}/issues/{number}/comments", bot_token)
                       if (c.get("user") or {}).get("id") == BOT_ID]
-            bot_post_times[key] = max(times) if times else None
+            bot_post_times[key] = min(times) if times else None
         return bot_post_times[key]
 
     def queue(repo, number, action, comment, login, kind, thread, head, author_review=False):
@@ -532,8 +557,8 @@ def main():
             root = api("GET", f"repos/{ORG}/{repo}/pulls/comments/{thread_root}", bot_token)
             aimed_at_bot = bool(root) and (root.get("user") or {}).get("id") == BOT_ID
         if not aimed_at_bot and kind == "issue" and is_author:
-            last = last_bot_post(repo, number)
-            aimed_at_bot = last is not None and parse_time(comment["created_at"]) > last
+            first = first_bot_post(repo, number)
+            aimed_at_bot = first is not None and parse_time(comment["created_at"]) > first
         if aimed_at_bot:
             queue(repo, number, "reply", comment, login, kind,
                   thread_root or (comment["id"] if kind == "review" else None), head)
@@ -542,41 +567,72 @@ def main():
     failed = state.setdefault("failed", {})
     gave_up = []
 
-    def attempt(repo, kind, comment):
-        uid = f"{kind}:{comment['id']}"
-        try:
-            handle(repo, kind, comment)
-        except (RuntimeError, KeyError, ValueError, TypeError) as err:
-            fail(uid, repo, comment.get("html_url"), err)
-            return
-        failed.pop(uid, None)
+    def mark_seen(uid):
         if uid not in seen:
             seen.add(uid)
             seen_order.append(uid)
 
-    def fail(uid, repo, url, err):
-        log(f"warning: couldn't handle {url}: {err}")
-        entry = failed.setdefault(uid, {"repo": repo, "url": url, "tries": 0})
-        entry["tries"] += 1
-        if entry["tries"] >= MAX_TRIES:
-            del failed[uid]
-            gave_up.append(url)
-            seen.add(uid)
-            seen_order.append(uid)
+    def give_up(uid):
+        gave_up.append(failed.pop(uid)["url"])
+        mark_seen(uid)
 
-    for uid, entry in list(failed.items()):
+    def new_entry(repo, comment, key):
+        return {"repo": repo, "url": comment.get("html_url"), "pr": key, "created_at": comment["created_at"],
+                "tries": 0, "last_try": None}
+
+    def count_try(uid):
+        """Count a failed try, at most one per RETRY_GAP. True when that gave the comment up."""
+        entry = failed[uid]
+        if not entry["last_try"] or NOW - parse_time(entry["last_try"]) >= RETRY_GAP:
+            entry["tries"] += 1
+            entry["last_try"] = NOW.isoformat()
+        if entry["tries"] >= MAX_TRIES:
+            give_up(uid)
+            return True
+        return False
+
+    def attempt(repo, kind, comment, key):
+        """Handle a comment. True when it's settled (handled or given up), False when it stays in `failed`."""
+        uid = f"{kind}:{comment['id']}"
+        try:
+            handle(repo, kind, comment)
+        except CAUGHT as err:
+            log(f"warning: couldn't handle {comment.get('html_url')}: {err}")
+            failed.setdefault(uid, new_entry(repo, comment, key))
+            return count_try(uid)
+        failed.pop(uid, None)
+        mark_seen(uid)
+        return True
+
+    def retry(uid):
+        """Fetch a failed comment again and handle it. True when it's settled, False when it failed again."""
+        entry = failed[uid]
         kind, _, comment_id = uid.partition(":")
+        if parse_time(entry["created_at"]) < NOW - MAX_LOOKBACK:
+            give_up(uid)
+            return True
         route = "pulls" if kind == "review" else "issues"
         try:
             comment = api("GET", f"repos/{ORG}/{entry['repo']}/{route}/comments/{comment_id}", bot_token)
-        except RuntimeError as err:
-            fail(uid, entry["repo"], entry["url"], err)
-            continue
+        except CAUGHT as err:
+            log(f"warning: couldn't fetch {entry['url']}: {err}")
+            return count_try(uid)
         if not comment or is_bot(comment.get("user")):
             del failed[uid]  # deleted, or not a person's comment
-            continue
-        attempt(entry["repo"], kind, comment)
+            return True
+        return attempt(entry["repo"], kind, comment, entry["pr"])
 
+    def retry_failed():
+        """Retry each PR's failed comments in the order they were written; a PR waits at the first one that fails again."""
+        by_pr = {}
+        for uid, entry in failed.items():
+            by_pr.setdefault(entry["pr"], []).append(uid)
+        for uids in by_pr.values():
+            for uid in sorted(uids, key=lambda u: parse_time(failed[u]["created_at"])):
+                if not retry(uid):
+                    break
+
+    retry_failed()
     unreadable = []
     for repo in REPOS:
         since = position(state, repo)
@@ -591,11 +647,17 @@ def main():
             continue
         positions[repo] = NOW.isoformat()
         failures.pop(repo, None)
-        for kind, comment in sources:
+        for kind, comment in sorted(sources, key=lambda source: parse_time(source[1]["created_at"])):
             uid = f"{kind}:{comment['id']}"
             if uid in seen or uid in failed or parse_time(comment["created_at"]) <= since - OVERLAP or is_bot(comment.get("user")):
                 continue
-            attempt(repo, kind, comment)
+            key = pr_key(repo, kind, comment)
+            if not key:
+                mark_seen(uid)  # a comment on an issue, not a PR
+            elif any(entry["pr"] == key for entry in failed.values()):
+                failed[uid] = new_entry(repo, comment, key)  # waits for the PR's earlier comments
+            else:
+                attempt(repo, kind, comment, key)
 
     state["last_seen"] = NOW.isoformat()
     state["positions"] = positions
@@ -605,8 +667,7 @@ def main():
     if unreadable:
         notify(f"Bot-MArley can't read the comments of {', '.join(unreadable)}: {MAX_TRIES} polls in a row failed. "
                "It keeps trying, and catches up once it can.")
-    if gave_up:
-        notify(f"Bot-MArley couldn't handle these comments after {MAX_TRIES} tries: {', '.join(gave_up)}")
+    notify_list(f"Bot-MArley couldn't handle these comments after {MAX_TRIES} tries:", gave_up)
 
     # 2. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]
