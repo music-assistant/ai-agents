@@ -1,5 +1,6 @@
 """End-to-end tests of poll_replies.main() against a fake GitHub. Run: python -m pytest scripts/test_poll_replies_run.py"""
 
+import copy
 import io
 import json
 import os
@@ -68,3 +69,73 @@ def test_notify_never_pings(monkeypatch):
     pr.notify("@everyone " + "x" * 3000)
     assert sent[0]["allowed_mentions"] == {"parse": []}
     assert len(sent[0]["content"]) == 1900
+
+
+def test_marker_text():
+    assert pr.marker("issue-5", "a" * 40, "review") == "<!-- marley issue-5 aaaaaaaaaaaa review -->"
+    assert pr.marker("issue-5", None, "answer") == "<!-- marley issue-5 - answer -->"
+
+
+def test_a_comment_that_fails_is_handled_at_the_next_poll(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    gh.run(monkeypatch)
+    assert gh.fired == [] and "issue:5" not in gh.state["seen"]
+    gh.broken.clear()
+    gh.run(monkeypatch)
+    assert [f["action"] for f in gh.fired] == ["review"]
+    assert gh.state["failed"] == {} and "issue:5" in gh.state["seen"]
+
+
+def test_three_failed_tries_are_reported_and_dropped(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    for _ in range(5):
+        gh.run(monkeypatch)
+    assert len(gh.discord) == 1 and "server/pull/1#issuecomment-5" in gh.discord[0]
+    assert "@Bot-MArley review" not in gh.discord[0]
+    assert gh.state["failed"] == {} and "issue:5" in gh.state["seen"]
+
+
+def test_a_comment_deleted_before_its_retry_is_dropped_quietly(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    gh.run(monkeypatch)
+    gh.broken.clear()
+    gh.comments["server"].clear()
+    gh.run(monkeypatch)
+    assert gh.state["failed"] == {} and gh.discord == [] and gh.fired == []
+
+
+def test_a_poll_that_died_before_saving_doesnt_answer_twice(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley help"))
+    saved = copy.deepcopy(gh.state)
+    gh.run(monkeypatch)
+    gh.state = saved
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1
+
+
+def test_only_the_bots_own_marker_counts(gh, monkeypatch):
+    gh.add(comment(4, "server", 1, pr.marker("issue-5", None, "answer"), login="mallory"))
+    gh.add(comment(5, "server", 1, "@Bot-MArley help"))
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1
+
+
+def test_an_answer_that_cant_be_posted_is_retried(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley help"))
+    gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
+    gh.run(monkeypatch)
+    assert gh.state["failed"]["issue:5"]["tries"] == 1
+    gh.broken.clear()
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1 and gh.state["failed"] == {}
+
+
+def test_a_failed_comment_is_tried_once_per_poll(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    gh.run(monkeypatch)
+    gh.run(monkeypatch)
+    assert gh.state["failed"]["issue:5"]["tries"] == 2 and gh.discord == []

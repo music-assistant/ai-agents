@@ -13,9 +13,10 @@ METHODS = ("GET ", "POST ", "PUT ", "PATCH ", "DELETE ")
 def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue", reply_to=None):
     """A comment with the fields the poller reads."""
     base = f"https://api.github.com/repos/{pr.ORG}/{repo}"
+    anchor = f"discussion_r{id}" if kind == "review" else f"issuecomment-{id}"
     item = {"id": id, "body": body, "user": {"login": login, "id": 1000 + id, "type": "User"},
             "created_at": (pr.NOW - timedelta(minutes=minutes_ago)).isoformat(),
-            "html_url": f"https://github.com/{pr.ORG}/{repo}/pull/{pr_number}#comment-{id}",
+            "html_url": f"https://github.com/{pr.ORG}/{repo}/pull/{pr_number}#{anchor}",
             "_repo": repo, "_kind": kind}
     if kind == "review":
         item["pull_request_url"] = f"{base}/pulls/{pr_number}"
@@ -88,6 +89,10 @@ class FakeGitHub:
             return self.review_comments[repo]
         if match := re.fullmatch(r"issues/(\d+)/comments", rest):
             return self._on_pr(self.comments, repo, match.group(1))
+        if match := re.fullmatch(r"pulls/(\d+)/comments", rest):
+            return self._on_pr(self.review_comments, repo, match.group(1))
+        if match := re.fullmatch(r"issues/comments/(\d+)", rest):
+            return next((c for c in self.comments[repo] if c["id"] == int(match.group(1))), None)
         if match := re.fullmatch(r"pulls/comments/(\d+)", rest):
             return next((c for c in self.review_comments[repo] if c["id"] == int(match.group(1))), None)
         if match := re.fullmatch(r"pulls/(\d+)", rest):

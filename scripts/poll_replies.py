@@ -161,7 +161,7 @@ def list_comments(repo, since, token):
 
 def load_state(repo, token):
     first_run = {"last_seen": (NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
-                 "pending": {}, "seen": [], "author_reviews": [], "positions": {}, "list_failures": {}}
+                 "pending": {}, "seen": [], "author_reviews": [], "positions": {}, "list_failures": {}, "failed": {}}
     if not api("GET", f"repos/{repo}/branches/{STATE_BRANCH}", token):
         return first_run, None
     meta = api("GET", f"repos/{repo}/contents/{STATE_PATH}?ref={STATE_BRANCH}", token)
@@ -288,18 +288,30 @@ def react(token, repo, comment, kind):
         log(f"warning: reaction failed: {err}")
 
 
-def answer(token, repo, pr, comment, kind, text):
+def marker(request_id, head, part):
+    """The hidden last line of an answer, so a repeated attempt can see it was already posted."""
+    return f"<!-- marley {request_id} {(head or '-')[:12]} {part} -->"
+
+
+def already_posted(token, repo, pr, kind, mark):
+    """Whether the bot has a comment on the PR (review or conversation, by kind) containing the marker."""
+    path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
+    return any((c.get("user") or {}).get("id") == BOT_ID and mark in (c.get("body") or "") for c in paged(path, token))
+
+
+def answer(token, repo, pr, comment, kind, text, part="answer"):
+    """Reply to a comment once; raises RuntimeError when the reply can't be posted."""
+    mark = marker(f"{kind}-{comment['id']}", None, part)
     # Mention whoever asked, so GitHub notifies them
-    body = {"body": f"{NOTE}\n\n@{comment['user']['login']} {text}"}
+    body = {"body": f"{NOTE}\n\n@{comment['user']['login']} {text}\n\n{mark}"}
     path = (f"repos/{ORG}/{repo}/pulls/{pr}/comments/{comment.get('in_reply_to_id') or comment['id']}/replies"
             if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments")
     if DRY:
         log(f"[dry run] would answer {comment['html_url']}: {text.splitlines()[0]}")
         return
-    try:
-        api("POST", path, token, body)
-    except RuntimeError as err:
-        log(f"warning: answering {comment['html_url']} failed: {err}")
+    if already_posted(token, repo, pr, kind, mark):
+        return
+    api("POST", path, token, body)
 
 
 def fire(payload):
@@ -526,7 +538,45 @@ def main():
             queue(repo, number, "reply", comment, login, kind,
                   thread_root or (comment["id"] if kind == "review" else None), head)
 
-    # 1. Read new comments; one bad comment or API error never stops the rest
+    # 1. Retry failed comments, then read new ones; one bad comment or API error never stops the rest
+    failed = state.setdefault("failed", {})
+    gave_up = []
+
+    def attempt(repo, kind, comment):
+        uid = f"{kind}:{comment['id']}"
+        try:
+            handle(repo, kind, comment)
+        except (RuntimeError, KeyError, ValueError, TypeError) as err:
+            fail(uid, repo, comment.get("html_url"), err)
+            return
+        failed.pop(uid, None)
+        if uid not in seen:
+            seen.add(uid)
+            seen_order.append(uid)
+
+    def fail(uid, repo, url, err):
+        log(f"warning: couldn't handle {url}: {err}")
+        entry = failed.setdefault(uid, {"repo": repo, "url": url, "tries": 0})
+        entry["tries"] += 1
+        if entry["tries"] >= MAX_TRIES:
+            del failed[uid]
+            gave_up.append(url)
+            seen.add(uid)
+            seen_order.append(uid)
+
+    for uid, entry in list(failed.items()):
+        kind, _, comment_id = uid.partition(":")
+        route = "pulls" if kind == "review" else "issues"
+        try:
+            comment = api("GET", f"repos/{ORG}/{entry['repo']}/{route}/comments/{comment_id}", bot_token)
+        except RuntimeError as err:
+            fail(uid, entry["repo"], entry["url"], err)
+            continue
+        if not comment or is_bot(comment.get("user")):
+            del failed[uid]  # deleted, or not a person's comment
+            continue
+        attempt(entry["repo"], kind, comment)
+
     unreadable = []
     for repo in REPOS:
         since = position(state, repo)
@@ -543,14 +593,9 @@ def main():
         failures.pop(repo, None)
         for kind, comment in sources:
             uid = f"{kind}:{comment['id']}"
-            if uid in seen or parse_time(comment["created_at"]) <= since - OVERLAP or is_bot(comment.get("user")):
+            if uid in seen or uid in failed or parse_time(comment["created_at"]) <= since - OVERLAP or is_bot(comment.get("user")):
                 continue
-            seen.add(uid)  # marked seen before acting, so a failure is never retried into a duplicate
-            seen_order.append(uid)
-            try:
-                handle(repo, kind, comment)
-            except (RuntimeError, KeyError, ValueError, TypeError) as err:
-                log(f"warning: skipped {comment.get('html_url')}: {err}")
+            attempt(repo, kind, comment)
 
     state["last_seen"] = NOW.isoformat()
     state["positions"] = positions
@@ -560,6 +605,8 @@ def main():
     if unreadable:
         notify(f"Bot-MArley can't read the comments of {', '.join(unreadable)}: {MAX_TRIES} polls in a row failed. "
                "It keeps trying, and catches up once it can.")
+    if gave_up:
+        notify(f"Bot-MArley couldn't handle these comments after {MAX_TRIES} tries: {', '.join(gave_up)}")
 
     # 2. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]
