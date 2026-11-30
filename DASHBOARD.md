@@ -2017,6 +2017,8 @@ By @OzGav (maintainer), head `4efc53e`, CI green. `parse_podcast` no longer sets
 
 **Update, 22:44 UTC run:** OzGav commented `@Bot-MArley approve` ([comment](https://github.com/music-assistant/server/pull/8274#issuecomment-7293909044)), but the poller has no approve request recorded for it (it only records a request from a server admin who is the PR's author), so no approval was given. It still changes shared code in `helpers/podcast_parsers.py`, so another maintainer approves it or an admin asks.
 
+**Update, 23:44 UTC run:** OzGav commented `@Bot-MArley approve` again at 23:27 UTC; still no `approve_requests` record for server#8274 in `poller.json`, so nothing was approved. Same as before: it changes shared code in `helpers/podcast_parsers.py`, so another maintainer approves, or the poller has to record the request.
+
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8281">server#8281</a> Play playlist songs from your other services when the playlist's own service cannot play them (XL, ready to merge, needs maintainer attention)</summary>
@@ -2296,6 +2298,8 @@ The provider-wide Retry-After cooldown fixes the earlier problem. Approved on 16
 **GPT:** `__init__.py:878` cover-correction guard: rejected (cover lookup only runs for songs without a cover; swapped artist with identical URL not plausible).
 **OHF-Sage:** `__init__.py:599` in-band title handoff: unproven, treated as minor. Stations with no program data may lose the ICY title they showed before; the PR says they show the station as before. A maintainer may want to check with an ICY-sending web channel.
 
+**Update, 23:44 UTC run:** head unchanged (`1685140`, bot-approved). OzGav at 23:31 UTC: agrees it looks good but waits a bit for @jfeil to comment before it is merged. No open point for the author.
+
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8342">server#8342</a> ARD Sounds: browse the shows by category (L, ready to merge, needs maintainer attention, needs maintainer approval: also changes music_assistant/translations/en.json)</summary>
@@ -2309,6 +2313,8 @@ Adds a "Categories" folder to the ARD Sounds browse root: one cached request for
 **Review per model:**
 - Claude: no critical or problem. Minor: the new calls are not throttled, like every other GraphQL call in the provider; a provider-wide throttler belongs in its own PR. Does not conflict with #8335 (`git apply --check` passes).
 - GPT: ok. Sage: ok.
+
+**Update, 23:44 UTC run:** @OzGav approved the current head `1530890` at 23:32 UTC (maintainer approved, ready to merge). A maintainer can merge it; the bot does not.
 
 </details>
 
@@ -2325,6 +2331,8 @@ Both earlier problems are fixed on 262faef (Ogg reader checks the server's answe
 **Note, 15:44 UTC run:** repeat [responder recheck](https://github.com/music-assistant/server/pull/8344#issuecomment-7282645857) at the unchanged head `262faef` (asked by @MarvinSchenkel): both earlier changes still fixed, nothing open.
 
 **Update, 22:44 UTC run:** The new head 20978a8 only rebases the PR onto dev: its own diff is identical to the reviewed 262faef (checked line by line), so the earlier findings and verdict stand and nothing new was posted. No schema constant changed.
+
+**Update, 23:44 UTC run:** head moved to `3af9a73`, which only merges `dev` into the reviewed head `20978a8`. None of the PR's 11 files is touched by the merged commits, so the PR's own diff is the same; earlier findings and verdict carry over. No new post.
 
 </details>
 
@@ -2344,6 +2352,8 @@ Ready-to-post comment:
 ```
 Private helpers keep a one-line docstring: `"""Add the MusicBrainz ids Emby holds for an item to the media item, skipping invalid ones."""`
 ```
+
+**Update, 23:44 UTC run:** OzGav asked @hatharry (Emby codeowner) for his view at 22:55 UTC; no answer yet. That is a question to a maintainer, not a request to the author. Head unchanged, nothing new to post.
 
 </details>
 
@@ -2368,6 +2378,8 @@ Minor, not posted:
 ```
 [MINOR] `_add_disc_subtitle_columns` repeats `_table_columns`; follow the `<= 73` step above it (a plain `ALTER TABLE ... ADD COLUMN` that ignores "duplicate column"), move the helper below the public functions, and let a real SQL error raise like the neighbouring steps so the backup and reset path runs.
 ```
+
+**Update, 23:44 UTC run:** OzGav at 22:49 UTC: the change needs a documentation PR as well. That is an open point for the author, so the PR stays waiting for author. Head unchanged, nothing new to post.
 
 </details>
 
