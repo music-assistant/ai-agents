@@ -39,10 +39,10 @@ MAX_TRIES = 3  # polls in a row that can't list a repo, or tries at a comment, b
 RETRY_GAP = timedelta(minutes=5)  # between two counted tries at a comment
 NOTIFY_LIMIT = 1900  # characters in one alarm message
 GAVE_UP = f"Bot-MArley couldn't handle these comments (after {MAX_TRIES} tries or 24 hours):"
-TOO_OLD = "Bot-MArley dropped these requests, held for more than 24 hours:"
+DROPPED = "Bot-MArley dropped these requests (held for more than 24 hours, or their PR can't be found):"
 UNANSWERED = "Bot-MArley couldn't tell these people their PR had closed before their request was handled:"
-NO_PR = "Bot-MArley dropped these requests, their PR can't be found:"
-NO_PERMISSION = "Bot-MArley couldn't read the permission of the writers of these `approve` comments, so they weren't handled:"
+UNREADABLE = (f"Bot-MArley couldn't read the comments of some repos in {MAX_TRIES} polls in a row. "
+              "It keeps trying, and catches up on the last 24 hours once it can. The repos:")
 
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
@@ -190,6 +190,12 @@ def pr_key(repo, kind, comment):
     return f"{repo}#{match.group(1)}" if match else None
 
 
+def sent_at(source):
+    """When a (kind, comment) was sent. An inline comment is sent with its review, which is its updated_at."""
+    kind, comment = source
+    return parse_time(kind == "review" and comment.get("updated_at") or comment["created_at"])
+
+
 def list_comments(repo, since, token):
     """A repo's issue and review comments since a time, as (kind, comment); raises RuntimeError when it can't list them."""
     since_param = (since - OVERLAP).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -202,7 +208,7 @@ def list_comments(repo, since, token):
 
 def load_state(repo, token):
     first_run = {"last_seen": (NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
-                 "pending": {}, "seen": [], "author_reviews": [], "positions": {}, "list_failures": {}, "failed": {}, "reports": []}
+                 "pending": {}, "seen": [], "author_reviews": [], "positions": {}, "list_failures": {}, "failed": {}, "reports": {}}
     if not api("GET", f"repos/{repo}/branches/{STATE_BRANCH}", token):
         return first_run, None
     meta = api("GET", f"repos/{repo}/contents/{STATE_PATH}?ref={STATE_BRANCH}", token)
@@ -344,23 +350,12 @@ def marker(request_id, head, part):
     return f"<!-- marley {request_id} {head or '-'} {part} -->"
 
 
-def already_posted(token, repo, pr, kind, mark, writer):
-    """Whether the bot has an answer to writer on the PR (review or conversation, by kind) whose last line is the marker."""
-    path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
-    for c in paged(path, token):
-        text = (c.get("body") or "").replace("\r\n", "\n").strip()
-        if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(f"{NOTE}\n\n@{writer} ") and text.rsplit("\n", 1)[-1] == mark:
-            return True
-    return False
-
-
 def answered_head(token, repo, pr, kind, comment, part):
-    """The head (or "-") in the bot's "Noted" answer to this comment for this part, or None if it hasn't posted one.
+    """The head (or "-") in the bot's answer to this comment for this part, or None if it hasn't posted one.
     Only a comment of the router's own form counts: the responder writes under the same account."""
     path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
-    start = f"{NOTE}\n\n@{comment['user']['login']} Noted"
-    request_id = f"{kind}-{comment['id']}"
-    last = re.compile(rf"<!-- marley {re.escape(request_id)} ([0-9a-f]{{40}}|-) {re.escape(part)} -->")
+    start = f"{NOTE}\n\n@{comment['user']['login']} "
+    last = re.compile(rf"<!-- marley {kind}-{comment['id']} ([0-9a-f]{{40}}|-) {re.escape(part)} -->")
     for c in paged(path, token):
         text = (c.get("body") or "").replace("\r\n", "\n").strip()
         if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(start) and (found := last.fullmatch(text.rsplit("\n", 1)[-1])):
@@ -378,7 +373,7 @@ def answer(token, repo, pr, comment, kind, text, part="answer", head=None, once=
     if DRY:
         log(f"[dry run] would answer {comment['html_url']}: {text.splitlines()[0]}")
         return
-    if once and already_posted(token, repo, pr, kind, mark, comment["user"]["login"]):
+    if once and answered_head(token, repo, pr, kind, comment, part) is not None:
         return
     if api("POST", path, token, body) is None:
         raise RuntimeError(f"answering {comment['html_url']}: {path} not found")
@@ -430,7 +425,7 @@ def main():
     merges = state.setdefault("merge_requests", {})
     boards = state.setdefault("board_requests", {})
     links = state.setdefault("link_requests", {})
-    reports = state.setdefault("reports", [])
+    reports = state.setdefault("reports", {})
     team = team_list(triage_repo, state_token)
     leads = leads_list(triage_repo, state_token)
     if not team:
@@ -479,32 +474,26 @@ def main():
                                  "requested_by": login, "comments": [entry], "author_review": author_review,
                                  "queued_at": NOW.isoformat()}
 
-    def handle(repo, kind, comment, retry=False):
-        if kind == "issue":
-            match = re.search(r"/pull/(\d+)", comment["html_url"])
-            if not match:
-                return  # a comment on an issue, not a PR
-            number = int(match.group(1))
-        else:
-            number = int(comment["pull_request_url"].rsplit("/", 1)[1])
+    def handle(kind, comment, key, name, retry):
+        repo, number = key.split("#")
+        number = int(number)
         # An approve or merge is judged on one fresh read of the PR: its state, base, files and head
-        pr = pr_info(repo, number, fresh=find_command(comment.get("body") or "") in ("approve", "merge"))
+        pr = pr_info(repo, number, fresh=name in ("approve", "merge"))
         if not pr:
-            raise RuntimeError(f"{repo}#{number} not found")
+            raise RuntimeError(f"{key} not found")
         is_open = pr["state"] == "open"
-        key, login, body = f"{repo}#{number}", comment["user"]["login"], comment.get("body") or ""
+        login, body = comment["user"]["login"], comment.get("body") or ""
         is_maintainer = login.lower() in team
         is_author = login.lower() == pr["user"]["login"].lower()
         thread_root = comment.get("in_reply_to_id") if kind == "review" else None
         head = pr["head"]["sha"]
 
-        name = find_command(body)
         if name:
             if name == "approve":
                 permission = permission_on(login, "server", bot_token)
+                if permission is None:
+                    raise RuntimeError(f"{login}'s permission on server not found")
                 allowed = permission == "admin"
-                if retry and permission is None:
-                    report(NO_PERMISSION, comment["html_url"])
             elif name == "merge":
                 # Codeowners get an answer either way; the author and maintainers get told why not
                 allowed = is_maintainer or is_author or is_codeowner(login, merge_target(repo, number, pr)[2], team)
@@ -630,7 +619,7 @@ def main():
 
     def report(intro, item):
         """Something Discord must be told; kept in the state so a poll that dies still tells it later."""
-        reports.append([intro, item])
+        reports.setdefault(intro, []).append(item)
 
     def stop_pr(key, stop):
         """What a maintainer's `stop` does at once: mute the PR, drop its requests and its comments in `failed` from before the stop."""
@@ -651,8 +640,8 @@ def main():
         report(GAVE_UP, failed.pop(uid)["url"])
         mark_seen(uid)
 
-    def new_entry(repo, comment, key):
-        return {"repo": repo, "url": comment.get("html_url"), "pr": key, "created_at": comment["created_at"],
+    def new_entry(comment, key):
+        return {"url": comment.get("html_url"), "pr": key, "created_at": comment["created_at"],
                 "tries": 0, "last_try": None}
 
     def count_try(uid):
@@ -666,14 +655,14 @@ def main():
             return True
         return False
 
-    def attempt(repo, kind, comment, key, retry=False):
+    def attempt(kind, comment, key, name, retry=False):
         """Handle a comment. True when it's settled (handled or given up), False when it stays in `failed`."""
         uid = f"{kind}:{comment['id']}"
         try:
-            handle(repo, kind, comment, retry)
+            handle(kind, comment, key, name, retry)
         except Exception as err:
             log(f"warning: couldn't handle {comment.get('html_url')}: {err}")
-            failed.setdefault(uid, new_entry(repo, comment, key))
+            failed.setdefault(uid, new_entry(comment, key))
             return count_try(uid)
         failed.pop(uid, None)
         mark_seen(uid)
@@ -686,16 +675,16 @@ def main():
         if parse_time(entry["created_at"]) < NOW - MAX_LOOKBACK:
             give_up(uid)
             return True
-        route = "pulls" if kind == "review" else "issues"
+        repo, route = entry["pr"].split("#")[0], "pulls" if kind == "review" else "issues"
         try:
-            comment = api("GET", f"repos/{ORG}/{entry['repo']}/{route}/comments/{comment_id}", bot_token)
+            comment = api("GET", f"repos/{ORG}/{repo}/{route}/comments/{comment_id}", bot_token)
         except Exception as err:
             log(f"warning: couldn't fetch {entry['url']}: {err}")
             return count_try(uid)
         if not comment or is_bot(comment.get("user")):
             del failed[uid]  # deleted, or not a person's comment
             return True
-        return attempt(entry["repo"], kind, comment, entry["pr"], retry=True)
+        return attempt(kind, comment, entry["pr"], find_command(comment.get("body") or ""), retry=True)
 
     def retry_failed():
         """Retry each PR's failed comments in the order they were written; a PR waits at the first one that fails again."""
@@ -706,11 +695,10 @@ def main():
             by_pr.setdefault(entry["pr"], []).append(uid)
         for uids in by_pr.values():
             for uid in sorted(uids, key=lambda u: parse_time(failed[u]["created_at"])):
-                if uid in failed and not retry(uid):
+                if not retry(uid):
                     break
 
     retry_failed()
-    unreadable = []
     for repo in REPOS:
         since = position(state, repo)
         try:
@@ -720,36 +708,33 @@ def main():
             positions[repo] = old_positions.get(repo) or old_last_seen  # read again from where it was
             failures[repo] = failures.get(repo, 0) + 1
             if failures[repo] == MAX_TRIES:
-                unreadable.append(repo)
+                report(UNREADABLE, repo)
             continue
         positions[repo] = NOW.isoformat()
         failures.pop(repo, None)
-        # In the order they were sent: an inline comment is sent when its review is submitted, which is its updated_at
-        sent = lambda source: parse_time(source[1].get("updated_at") or source[1]["created_at"] if source[0] == "review" else source[1]["created_at"])
-        for kind, comment in sorted(sources, key=sent):
+        for kind, comment in sorted(sources, key=sent_at):
             uid = f"{kind}:{comment['id']}"
             # An inline comment keeps the time it was drafted as created_at, so only the listing's updated_at tells it is new
             oldest = NOW - MAX_LOOKBACK if kind == "review" else since - OVERLAP
             if uid in seen or uid in failed or parse_time(comment["created_at"]) <= oldest or is_bot(comment.get("user")):
                 continue
             key = pr_key(repo, kind, comment)
-            if key and find_command(comment.get("body") or "") == "stop" and (comment.get("user") or {}).get("login", "").lower() in team:
-                stop_pr(key, comment)  # takes effect even when the PR's other comments keep failing
             if not key:
                 mark_seen(uid)  # a comment on an issue, not a PR
-            elif any(entry["pr"] == key for entry in failed.values()):
-                failed[uid] = new_entry(repo, comment, key)  # waits for the PR's earlier comments
+                continue
+            name = find_command(comment.get("body") or "")
+            if name == "stop" and comment["user"].get("login", "").lower() in team:
+                stop_pr(key, comment)  # takes effect even when the PR's other comments keep failing
+            if any(entry["pr"] == key for entry in failed.values()):
+                failed[uid] = new_entry(comment, key)  # waits for the PR's earlier comments
             else:
-                attempt(repo, kind, comment, key)
+                attempt(kind, comment, key, name)
 
     state["last_seen"] = NOW.isoformat()
     state["positions"] = positions
     state["seen"] = seen_order[-2000:]
     state["muted"] = sorted(muted)
     store.save()
-    if unreadable:
-        notify(f"Bot-MArley can't read the comments of {', '.join(unreadable)}: {MAX_TRIES} polls in a row failed. "
-               "It keeps trying, and catches up on the last 24 hours once it can.")
 
     # 2. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]
@@ -762,7 +747,7 @@ def main():
             log(f"dropping {key} ({'muted' if is_muted else 'too old'})")
             del state["pending"][key]
             if not is_muted:
-                report(TOO_OLD, f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}")
+                report(DROPPED, f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}")
             continue
         if fire_failed:
             continue  # the next poll tries the rest
@@ -783,7 +768,7 @@ def main():
         if not pr:
             log(f"dropping {key} (PR not found)")
             del state["pending"][key]
-            report(NO_PR, f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}")
+            report(DROPPED, f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}")
             continue
         if pr["state"] != "open":
             log(f"dropping {key} (PR closed)")
@@ -827,10 +812,8 @@ def main():
     state["link_requests"] = {k: r for k, r in links.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
     store.save()
     if reports:
-        by_intro = {}
-        for intro, item in reports:
-            by_intro.setdefault(intro, []).append(item)
-        reports[:] = [[intro, item] for intro, items in by_intro.items() if not notify_list(intro, items) for item in items]
+        for intro in [intro for intro, items in reports.items() if notify_list(intro, items)]:
+            del reports[intro]
         store.save()
     log(f"API calls left this hour: {CALLS_LEFT.get(bot_token)}")
     if DRY:

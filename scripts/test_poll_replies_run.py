@@ -924,7 +924,7 @@ def test_a_given_up_comment_is_told_even_when_the_poll_dies_at_the_final_save(gh
     assert gh.discord == []
     gh.later(6)
     gh.run(monkeypatch)
-    assert "server/pull/1#issuecomment-5" in gh.discord[0] and gh.state["reports"] == []
+    assert "server/pull/1#issuecomment-5" in gh.discord[0] and gh.state["reports"] == {}
 
 
 def test_a_held_request_whose_pr_answers_404_is_dropped_and_reported(gh, monkeypatch):
@@ -1000,8 +1000,9 @@ def test_a_noted_in_the_routers_form_counts_only_from_the_bot(gh, monkeypatch, k
 @pytest.mark.parametrize("body", [
     noted_body() + "\n\nMore from the responder.",
     noted_body().replace(pr.NOTE + "\n\n", ""),
-    noted_body().replace("Noted", "Seen"),
     noted_body(login="bob"),
+    noted_body(login="alice2"),
+    noted_body().replace("\n\n<!--", " <!--"),
     noted_body(request="issue-55"),
 ])
 def test_a_bot_comment_that_isnt_the_routers_noted_for_this_request_doesnt_count(gh, monkeypatch, body):
@@ -1103,30 +1104,25 @@ def test_a_command_on_a_pr_that_cant_be_found_is_retried_and_then_reported(gh, m
     assert "server/pull/1#issuecomment-5" in gh.discord[0]
 
 
-def test_an_approve_retry_whose_permission_read_is_404_is_reported(gh, monkeypatch):
-    ask(gh, "approve")
-    fail_once(gh, monkeypatch)
-    gh.missing.add("GET repos/music-assistant/server/collaborators/alice/permission")
-    gh.later(6)
-    gh.run(monkeypatch)
-    assert gh.state["approve_requests"] == {} and "server/pull/1#issuecomment-5" in gh.discord[0]
-
-
-def test_a_first_try_whose_permission_read_is_404_is_not_reported(gh, monkeypatch):
+def test_an_approve_whose_permission_read_is_404_is_retried_and_then_reported(gh, monkeypatch):
     ask(gh, "approve")
     gh.missing.add("GET repos/music-assistant/server/collaborators/alice/permission")
     gh.run(monkeypatch)
-    assert gh.state["approve_requests"] == {} and gh.discord == []
+    assert gh.state["failed"]["issue:5"]["tries"] == 1 and gh.discord == []
+    for _ in range(2):
+        gh.later(6)
+        gh.run(monkeypatch)
+    assert gh.state["approve_requests"] == {} and gh.state["failed"] == {} and "server/pull/1#issuecomment-5" in gh.discord[0]
 
 
 def test_a_500_from_discord_keeps_the_reports_for_the_next_poll(gh, monkeypatch):
     gh.hold("server#1", action="review", comment_id=5, by="alice", hours_ago=30)
     gh.discord_down = True
     gh.run(monkeypatch)
-    assert gh.discord == [] and gh.state["reports"] == [[pr.TOO_OLD, "https://github.com/music-assistant/server/pull/1"]]
+    assert gh.discord == [] and gh.state["reports"] == {pr.DROPPED: ["https://github.com/music-assistant/server/pull/1"]}
     gh.discord_down = False
     gh.run(monkeypatch)
-    assert "server/pull/1" in gh.discord[0] and gh.state["reports"] == []
+    assert "server/pull/1" in gh.discord[0] and gh.state["reports"] == {}
 
 
 def test_notify_reports_whether_discord_took_the_message(monkeypatch):
@@ -1199,10 +1195,10 @@ def test_two_reports_of_one_intro_stay_when_discord_refuses(gh, monkeypatch):
     gh.hold("server#2", action="review", comment_id=6, by="alice", hours_ago=30)
     gh.discord_down = True
     gh.run(monkeypatch)
-    assert len(gh.state["reports"]) == 2
+    assert len(gh.state["reports"][pr.DROPPED]) == 2
     gh.discord_down = False
     gh.run(monkeypatch)
-    assert "server/pull/1" in gh.discord[0] and "server/pull/2" in gh.discord[0] and gh.state["reports"] == []
+    assert "server/pull/1" in gh.discord[0] and "server/pull/2" in gh.discord[0] and gh.state["reports"] == {}
 
 
 @pytest.mark.parametrize("refused", ["first", "last"])
@@ -1250,6 +1246,13 @@ def test_an_issue_comment_edited_after_the_last_poll_is_still_dropped_by_its_cre
     gh.add(comment(21, "server", 1, "@Bot-MArley review", minutes_ago=8, updated_minutes_ago=0))
     gh.run(monkeypatch)
     assert gh.fired == [] and "issue:21" not in gh.state["seen"]
+
+
+def test_an_edited_issue_comment_keeps_its_place_in_the_order(gh, monkeypatch):
+    gh.add(comment(4, "server", 1, "@Bot-MArley stop", minutes_ago=2, updated_minutes_ago=0))
+    gh.add(comment(5, "server", 1, "@Bot-MArley start", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == []
 
 
 @pytest.mark.parametrize("hours_ago,seen", [(5, True), (25, False)])
