@@ -43,7 +43,7 @@ def test_a_repo_that_cant_be_listed_keeps_its_position(gh, monkeypatch):
 
 
 def test_a_comment_missed_by_a_failed_listing_is_found_later(gh, monkeypatch):
-    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.add(comment(5, "server", 1, "@Bot-MArley review", minutes_ago=5))
     gh.broken.add("repos/music-assistant/server/issues/comments")
     gh.run(monkeypatch)
     assert gh.fired == []

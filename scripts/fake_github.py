@@ -62,6 +62,9 @@ class FakeGitHub:
         repo, rest = match.groups()
         if method == "GET":
             result = self._get(repo, rest)
+            if rest in ("issues/comments", "pulls/comments") and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
+                cutoff = pr.parse_time(since.group(1))
+                result = [c for c in result if pr.parse_time(c.get("updated_at") or c["created_at"]) >= cutoff]
             return (result if page == 1 else []) if isinstance(result, list) else result
         return self._post(repo, rest, body)
 
