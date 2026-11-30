@@ -97,11 +97,11 @@ Verdict: **ready to merge**; status: **needs maintainer attention**.
 
 <details><summary><a href="https://github.com/music-assistant/desktop-app/pull/269">desktop-app#269</a> Preserve maximized windows when reopening from the tray (S, ready to merge, needs maintainer attention, first-time contributor, not auto-approved)</summary>
 
-_Entry written in the 15:44 UTC, Nov 30 run._
+_Entry written in the 15:44 UTC, Nov 30 run; human reviews updated in the 16:43 UTC run._
 
 Skips the saved-position restore in `show_app_window` when the window is maximized or fullscreen, because Tao's Windows backend clears the maximized flag on `set_position`. The stash is still taken (cleared) on every show. Reads correct against the merged code (`src-tauri/src/lib.rs:825`). CI green, 7 lines.
 
-**Human reviews:** none, no open points.
+**Human reviews:** none from reviewers, no open points. The author commented "Works" at 16:39 UTC ([comment](https://github.com/music-assistant/desktop-app/pull/269#issuecomment-7285029413)); it doesn't say what was tested, so the Windows manual check from the description is only loosely confirmed.
 
 **Claude:** minor, not posted: no unit test for the new condition (it needs a live window, so reasonable). GPT and Sage both ok, no findings. [Review posted](https://github.com/music-assistant/desktop-app/pull/269#pullrequestreview-6115400186), no requested changes; it asks the author to confirm the Windows manual check from the description.
 
@@ -2254,6 +2254,19 @@ Only connection, timeout and pywam failures are retried now (`RetryableCommandEr
 **Claude (minor, from the responder, unproven):** `play_media` right after `leave_group` may now fail at once with "is a group member" where it was retried before; not a confirmed failure.
 
 [Review posted by the responder](https://github.com/music-assistant/server/pull/8367#pullrequestreview-6114243144). No schema change.
+
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8368">server#8368</a> A universal group follows its speakers right away (M, ready to merge, needs maintainer attention, approved at request, behind dev)</summary>
+
+_Entry written in the 16:43 UTC, Nov 30 run._
+
+By marcelveldt. The universal group player now follows its members as soon as one changes instead of polling every 30 s: it shows playing from a start until a member plays (ten-second grace), stays stopped after a stop or release, and frees every member right away. Touches `universal_group/player.py`, its constants, tests and `SCENARIOS.md`. CI is green on the head. Bot-MArley approved this head at marcelveldt's request ([approval](https://github.com/music-assistant/server/pull/8368#pullrequestreview-6116250326), made by the responder at 16:33 UTC), so a maintainer can merge.
+
+**Human reviews:** none other than the author; no open points. **Hardware test:** confirmed by the author on a Sonos speaker and a Snapcast client ([comment](https://github.com/music-assistant/server/pull/8368#issuecomment-7284385660)). No schema constant touched.
+**Feedback:** earlier [comment review on 5e0c862](https://github.com/music-assistant/server/pull/8368#pullrequestreview-6115157510) (the problem found on 9526034 was fixed), then the approval above on the rebased head. The responder's last action: approve on request, full review, no critical or problem findings.
+**Review per model:** **Claude (responder):** no critical or problem. **GPT (ok):** none. **OHF-Sage (ok):** minor, not posted: `_members_playback_state` has a multi-line docstring with a `:param:` list (`universal_group/player.py:697`), but private-method docstrings should be one line ([precedent](https://github.com/music-assistant/server/pull/3387#discussion_r3011674453)).
+Unproven (from the earlier review): a member that reports old audio as playing after its play command returned, then goes idle, could flash IDLE.
 
 </details>
 
