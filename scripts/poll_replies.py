@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Find new PR comments aimed at Bot-MArley, handle the simple commands, and wake the responder routine.
 
-Runs every few minutes from the reply-poller workflow. No AI here: commands are matched exactly,
-and everything else is passed to the responder as comment IDs, never as text.
+Runs every few minutes, and on the event sent when someone writes to the bot, from the reply-poller workflow.
+No AI here: commands are matched exactly, and everything else is passed to the responder as comment IDs, never as text.
 
 Environment:
   BOT_TOKEN              Bot-MArley's token: reads comments and repo permissions, adds reactions, posts command replies
@@ -351,9 +351,9 @@ def marker(request_id, head, part):
 
 
 def answered_head(token, repo, pr, kind, comment, part):
-    """The head (or "-") in the bot's answer to this comment for this part, or None if it hasn't posted one.
-    Only a comment of the router's own form counts: the responder writes under the same account."""
+    """The head the bot's answer to this comment for this part names ("-" for none), or None if it hasn't posted that answer."""
     path = f"repos/{ORG}/{repo}/pulls/{pr}/comments" if kind == "review" else f"repos/{ORG}/{repo}/issues/{pr}/comments"
+    # The responder writes under the same account, so only the exact form of answer() counts
     start = f"{NOTE}\n\n@{comment['user']['login']} "
     last = re.compile(rf"<!-- marley {kind}-{comment['id']} ([0-9a-f]{{40}}|-) {re.escape(part)} -->")
     for c in paged(path, token):
@@ -506,8 +506,7 @@ def main():
                 return
 
             def noted(part, text, commit=None):
-                """Tell the writer first, record second: whether the request may be recorded. The bot's own "Noted" answer
-                is what counts, and an approve or merge (which has a head) is recorded only for the head it names."""
+                """Tell the writer. True when the request may be recorded, for this commit if one is given."""
                 told = answered_head(bot_token, repo, number, kind, comment, part)
                 if told is not None:
                     return commit is None or told == commit

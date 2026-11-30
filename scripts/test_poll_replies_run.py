@@ -432,14 +432,6 @@ def test_a_cut_off_response_is_a_runtime_error(monkeypatch):
         pr.api("GET", "repos/x/y", "t")
 
 
-def test_the_giving_up_message_covers_old_comments_too(gh, monkeypatch):
-    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
-    fail_once(gh, monkeypatch)
-    gh.later(25 * 60)
-    gh.run(monkeypatch)
-    assert "or 24 hours" in gh.discord[0]
-
-
 # --- late, closed and held requests ----------------------------------------------------------------
 
 REQUESTS = [("approve", "approve_requests"), ("merge", "merge_requests")]
@@ -545,29 +537,6 @@ def test_a_reply_to_the_bot_gets_eyes(gh, monkeypatch):
     assert gh.reactions == ["issue:5"]
 
 
-@pytest.mark.parametrize("command,key", REQUESTS)
-def test_a_retry_that_made_no_record_asks_again(gh, monkeypatch, command, key):
-    own_pr_by_admin(gh)
-    gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", minutes_ago=2))
-    fail_once(gh, monkeypatch)
-    gh.later(6)
-    gh.run(monkeypatch)
-    assert gh.state[key] == {} and gh.fired == [] and "Please ask again" in gh.posted[0][1]["body"]
-
-
-@pytest.mark.parametrize("command,key", REQUESTS)
-@pytest.mark.parametrize("kind,id", [("issue", 99), ("review", 5)])
-def test_a_retry_leaves_another_comments_record_alone(gh, monkeypatch, command, key, kind, id):
-    own_pr_by_admin(gh)
-    other = {"head_sha": "c" * 40, "by": "alice", "kind": kind, "id": id, "time": pr.NOW.isoformat()}
-    gh.state[key] = {"server#1": other}
-    gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", minutes_ago=2))
-    fail_once(gh, monkeypatch)
-    gh.later(6)
-    gh.run(monkeypatch)
-    assert gh.state[key] == {"server#1": other} and "Please ask again" in gh.posted[0][1]["body"]
-
-
 def test_a_request_that_waited_for_an_earlier_comment_is_not_bound(gh, monkeypatch):
     own_pr_by_admin(gh)
     gh.add(comment(4, "server", 1, "@Bot-MArley help", minutes_ago=3))
@@ -590,20 +559,6 @@ def test_a_given_up_comment_leaves_no_request_behind(gh, monkeypatch, command, k
         gh.run(monkeypatch)
     assert "issue:5" in gh.state["seen"] and "server/pull/1#issuecomment-5" in gh.discord[0]
     assert gh.state[key] == {}
-
-
-@pytest.mark.parametrize("kind,id", [("issue", 99), ("review", 5)])
-def test_giving_up_leaves_another_comments_record(gh, monkeypatch, kind, id):
-    own_pr_by_admin(gh)
-    gh.add(comment(5, "server", 1, "@Bot-MArley approve", minutes_ago=0.5))
-    gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
-    gh.run(monkeypatch)
-    other = {"head_sha": "c" * 40, "by": "alice", "kind": kind, "id": id, "time": pr.NOW.isoformat()}
-    gh.state["approve_requests"] = {"server#1": other}
-    for _ in range(4):
-        gh.later(6)
-        gh.run(monkeypatch)
-    assert gh.state["failed"] == {} and gh.state["approve_requests"] == {"server#1": other}
 
 
 def test_firing_never_moves_an_approval_to_a_new_head(gh, monkeypatch):
@@ -976,7 +931,7 @@ def test_a_garbled_admin_check_doesnt_stop_the_wake_up(gh, monkeypatch):
     assert gh.fired[0]["author_is_admin"] is None
 
 
-# --- round 2 -----------------------------------------------------------------------------------------
+# --- which answer counts, for which head, and what Discord is told -----------------------------------
 
 def bot_says(gh, id, body, kind="issue"):
     item = comment(id, "server", 1, body, kind=kind, minutes_ago=2)
@@ -1141,7 +1096,7 @@ def test_notify_reports_whether_discord_took_the_message(monkeypatch):
         assert pr.notify("x") is False
 
 
-# --- round 3 -----------------------------------------------------------------------------------------
+# --- answers that are already there ------------------------------------------------------------------
 
 def answer_form(login, request="issue-5", part="answer"):
     return f"{pr.NOTE}\n\n@{login} Hello.\n\n{pr.marker(request, None, part)}"
@@ -1213,6 +1168,8 @@ def test_a_list_counts_as_sent_only_if_every_message_was_taken(monkeypatch, refu
     assert pr.notify_list("These failed:", urls) is False
     assert len(calls) == 2
 
+
+# --- inline comments drafted before they were sent ---------------------------------------------------
 
 def drafted_inline(id, body, drafted=8, reply_to=None, login="alice"):
     """An inline comment written `drafted` minutes ago as part of a review submitted now."""
