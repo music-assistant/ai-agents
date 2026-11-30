@@ -552,22 +552,6 @@ def test_a_reply_to_the_bot_gets_eyes(gh, monkeypatch):
 
 
 @pytest.mark.parametrize("command,key", REQUESTS)
-def test_a_retry_keeps_its_record_and_the_head_in_it(gh, monkeypatch, command, key):
-    own_pr_by_admin(gh)
-    gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", minutes_ago=2))
-    gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
-    gh.run(monkeypatch)
-    record = copy.deepcopy(gh.state[key]["server#1"])
-    assert record["head_sha"] == "a" * 40
-    gh.broken.clear()
-    gh.prs["server#1"]["head"]["sha"] = "b" * 40
-    gh.later(6)
-    gh.run(monkeypatch)
-    assert gh.state[key]["server#1"] == record
-    assert "Noted for aaaaaaa" in gh.posted[0][1]["body"] and "bbbbbbb" not in gh.posted[0][1]["body"]
-
-
-@pytest.mark.parametrize("command,key", REQUESTS)
 def test_a_retry_that_made_no_record_asks_again(gh, monkeypatch, command, key):
     own_pr_by_admin(gh)
     gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", minutes_ago=2))
@@ -601,26 +585,12 @@ def test_a_request_that_waited_for_an_earlier_comment_is_not_bound(gh, monkeypat
     assert gh.state["approve_requests"] == {} and "Please ask again" in gh.posted[-1][1]["body"]
 
 
-def test_a_merge_refused_on_retry_drops_the_record_it_made(gh, monkeypatch):
-    own_pr_by_admin(gh)
-    gh.add(comment(5, "server", 1, "@Bot-MArley merge", minutes_ago=2))
-    gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
-    gh.run(monkeypatch)
-    assert gh.state["merge_requests"]
-    gh.broken.clear()
-    gh.prs["server#1"]["base"]["ref"] = "main"
-    gh.later(6)
-    gh.run(monkeypatch)
-    assert gh.state["merge_requests"] == {} and "I can't queue" in gh.posted[0][1]["body"]
-
-
 @pytest.mark.parametrize("command,key", ALL_REQUESTS)
 def test_a_given_up_comment_leaves_no_request_behind(gh, monkeypatch, command, key):
     own_pr_by_admin(gh)
     gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", minutes_ago=0.5))
     gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
     gh.run(monkeypatch)
-    assert gh.state[key]
     for _ in range(4):
         gh.later(6)
         gh.run(monkeypatch)
@@ -754,3 +724,266 @@ def test_a_closed_pr_keeps_its_own_answer_for_an_old_request(gh, monkeypatch):
     gh.add(comment(5, "server", 1, "@Bot-MArley approve", minutes_ago=31))
     gh.run(monkeypatch)
     assert "closed before I got to your `approve`" in gh.posted[0][1]["body"]
+
+
+# --- told first, recorded second ---------------------------------------------------------------------
+
+POST_ISSUE_COMMENT = "POST repos/music-assistant/server/issues/1/comments"
+
+
+def ask(gh, command, minutes_ago=2):
+    own_pr_by_admin(gh)
+    gh.add(comment(5, "server", 1, f"@Bot-MArley {command}", minutes_ago=minutes_ago))
+
+
+def push(gh, sha="b"):
+    gh.prs["server#1"]["head"]["sha"] = sha * 40
+
+
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_a_lost_save_doesnt_move_a_request_to_a_head_its_writer_never_saw(gh, monkeypatch, command, key):
+    ask(gh, command)
+    saved = copy.deepcopy(gh.state)
+    gh.run(monkeypatch)
+    assert "Noted for aaaaaaa" in gh.posted[0][1]["body"]
+    gh.state = saved
+    gh.fired.clear()
+    push(gh)
+    gh.run(monkeypatch)
+    assert gh.state[key] == {} and len(gh.posted) == 1 and gh.fired == []
+
+
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_a_lost_save_with_the_head_unchanged_records_it_and_posts_nothing_more(gh, monkeypatch, command, key):
+    ask(gh, command)
+    saved = copy.deepcopy(gh.state)
+    gh.run(monkeypatch)
+    gh.state = saved
+    gh.fired.clear()
+    gh.run(monkeypatch)
+    assert gh.state[key]["server#1"]["head_sha"] == "a" * 40 and len(gh.posted) == 1
+    assert [f["action"] for f in gh.fired] == (["approve"] if command == "approve" else [])
+
+
+@pytest.mark.parametrize("moved", [False, True])
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_a_post_that_landed_but_raised_is_recorded_only_if_its_head_is_current(gh, monkeypatch, command, key, moved):
+    ask(gh, command)
+    gh.lost_reply.add(POST_ISSUE_COMMENT)
+    gh.run(monkeypatch)
+    assert gh.state[key] == {} and len(gh.posted) == 1
+    gh.lost_reply.clear()
+    if moved:
+        push(gh)
+    gh.later(6)
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1 and gh.state["failed"] == {}
+    if moved:
+        assert gh.state[key] == {}
+    else:
+        assert gh.state[key]["server#1"]["head_sha"] == "a" * 40
+
+
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_a_post_that_fails_records_nothing_and_the_retry_asks_again(gh, monkeypatch, command, key):
+    ask(gh, command)
+    gh.broken.add(POST_ISSUE_COMMENT)
+    gh.run(monkeypatch)
+    assert gh.state[key] == {}
+    gh.broken.clear()
+    gh.later(6)
+    gh.run(monkeypatch)
+    assert gh.state[key] == {} and "Please ask again" in gh.posted[0][1]["body"]
+
+
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_a_second_request_that_is_given_up_leaves_the_first_ones_record(gh, monkeypatch, command, key):
+    ask(gh, command, minutes_ago=0.5)
+    first = {"head_sha": "c" * 40, "by": "alice", "kind": "issue", "id": 4, "time": pr.NOW.isoformat()}
+    gh.state[key] = {"server#1": first}
+    gh.broken.add(POST_ISSUE_COMMENT)
+    for _ in range(5):
+        gh.run(monkeypatch)
+        gh.later(6)
+    assert gh.state["failed"] == {} and "issue:5" in gh.state["seen"]
+    assert gh.state[key] == {"server#1": first}
+
+
+def settle(gh, how):
+    if how == "closed":
+        gh.prs["server#1"].update(state="closed")
+    elif how == "retargeted":
+        gh.prs["server#1"]["base"]["ref"] = "main"
+    elif how == "not_allowed":
+        gh.admins.clear()
+    elif how == "permission_404":
+        gh.missing.add("GET repos/music-assistant/server/collaborators/alice/permission")
+    elif how == "pr_404":
+        del gh.prs["server#1"]
+    elif how == "deleted":
+        gh.comments["server"].clear()
+    elif how == "edited":
+        gh.comments["server"][0]["body"] = "thanks, done"
+
+
+SETTLES = ([(c, k, h) for c, k in REQUESTS for h in ("closed", "retargeted", "not_allowed", "permission_404", "pr_404", "deleted", "edited")]
+           + [(c, k, h) for c, k in ALL_REQUESTS[2:] for h in ("closed", "pr_404", "deleted", "edited")])
+
+
+@pytest.mark.parametrize("command,key,how", SETTLES)
+def test_a_retry_that_settles_another_way_leaves_no_record(gh, monkeypatch, command, key, how):
+    ask(gh, command)
+    gh.broken.add(POST_ISSUE_COMMENT)
+    gh.run(monkeypatch)
+    gh.broken.clear()
+    settle(gh, how)
+    gh.later(6)
+    gh.run(monkeypatch)
+    assert gh.state[key] == {}
+
+
+def test_an_approve_edited_into_a_merge_doesnt_take_the_approves_noted(gh, monkeypatch):
+    ask(gh, "approve")
+    gh.lost_reply.add(POST_ISSUE_COMMENT)
+    gh.run(monkeypatch)
+    gh.lost_reply.clear()
+    gh.comments["server"][0]["body"] = "@Bot-MArley merge"
+    gh.later(6)
+    gh.run(monkeypatch)
+    assert gh.state["merge_requests"] == {} and gh.state["approve_requests"] == {}
+    assert "Please ask again" in gh.posted[-1][1]["body"]
+
+
+def test_a_link_edited_to_another_issue_doesnt_take_the_first_ones_noted(gh, monkeypatch):
+    ask(gh, "link backlog#12")
+    gh.lost_reply.add(POST_ISSUE_COMMENT)
+    gh.run(monkeypatch)
+    gh.lost_reply.clear()
+    gh.comments["server"][0]["body"] = "@Bot-MArley link backlog#13"
+    gh.later(6)
+    gh.run(monkeypatch)
+    assert gh.state["link_requests"]["server#1"]["issue"] == 13 and "backlog#13" in gh.posted[-1][1]["body"]
+
+
+@pytest.mark.parametrize("kind", ["issue", "review"])
+def test_only_the_bots_own_noted_counts(gh, monkeypatch, kind):
+    own_pr_by_admin(gh)
+    gh.add(comment(4, "server", 1, f"<!-- marley {kind}-5 {'a' * 12} approve -->", login="mallory", kind=kind, minutes_ago=2))
+    gh.add(comment(5, "server", 1, "@Bot-MArley approve", kind=kind, minutes_ago=1))
+    gh.run(monkeypatch)
+    assert len(gh.posted) == 1 and "Noted for aaaaaaa" in gh.posted[0][1]["body"]
+    assert gh.state["approve_requests"]["server#1"]["id"] == 5
+
+
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_a_request_exactly_thirty_minutes_old_is_recorded(gh, monkeypatch, command, key):
+    look_back_two_hours(gh)
+    ask(gh, command, minutes_ago=30)
+    gh.run(monkeypatch)
+    assert gh.state[key]["server#1"]["id"] == 5
+
+
+@pytest.mark.parametrize("command,key", REQUESTS)
+def test_a_request_a_second_over_thirty_minutes_is_not(gh, monkeypatch, command, key):
+    look_back_two_hours(gh)
+    ask(gh, command, minutes_ago=30 + 1 / 60)
+    gh.run(monkeypatch)
+    assert gh.state[key] == {} and "Please ask again" in gh.posted[0][1]["body"]
+
+
+def test_the_head_is_read_fresh_when_a_request_is_recorded(gh, monkeypatch):
+    own_pr_by_admin(gh)
+    gh.add(comment(4, "server", 1, "@Bot-MArley help", minutes_ago=3))
+    gh.broken.add(POST_ISSUE_COMMENT)
+    gh.run(monkeypatch)
+    gh.broken.clear()
+    gh.add(comment(5, "server", 1, "@Bot-MArley approve", minutes_ago=0))
+    gh.on_listing = lambda: push(gh)
+    gh.later(6)
+    gh.run(monkeypatch)
+    assert gh.state["approve_requests"]["server#1"]["head_sha"] == "b" * 40
+    assert "Noted for bbbbbbb" in gh.posted[-1][1]["body"]
+
+
+def test_a_too_old_request_is_reported_even_when_a_later_prs_response_is_garbled(gh, monkeypatch):
+    gh.prs["server#2"] = dict(gh.prs["server#1"], number=2)
+    gh.hold("server#1", action="review", comment_id=5, by="alice", hours_ago=30)
+    gh.hold("server#2", action="reply", comment_id=6, by="alice")
+    gh.garbled.add("repos/music-assistant/server/pulls/2")
+    gh.run(monkeypatch)
+    assert "server/pull/1" in gh.discord[0] and list(gh.state["pending"]) == ["server#2"]
+
+
+def test_a_poll_that_dies_at_the_final_save_tells_discord_at_the_end_of_the_next(gh, monkeypatch):
+    gh.hold("server#1", action="review", comment_id=5, by="alice", hours_ago=30)
+    gh.die_on_put = gh.puts + 2
+    with pytest.raises(RuntimeError):
+        gh.run(monkeypatch)
+    assert gh.discord == []
+    gh.run(monkeypatch)
+    assert "server/pull/1" in gh.discord[0]
+
+
+def test_a_given_up_comment_is_told_even_when_the_poll_dies_at_the_final_save(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    for _ in range(2):
+        gh.run(monkeypatch)
+        gh.later(6)
+    assert gh.discord == []
+    gh.die_on_put = gh.puts + 2
+    with pytest.raises(RuntimeError):
+        gh.run(monkeypatch)
+    assert gh.discord == []
+    gh.later(6)
+    gh.run(monkeypatch)
+    assert "server/pull/1#issuecomment-5" in gh.discord[0] and gh.state["reports"] == []
+
+
+def test_a_held_request_whose_pr_answers_404_is_dropped_and_reported(gh, monkeypatch):
+    gh.hold("server#1", action="review", comment_id=5, by="alice")
+    del gh.prs["server#1"]
+    gh.run(monkeypatch)
+    assert gh.state["pending"] == {} and "server/pull/1" in gh.discord[0]
+
+
+def test_a_held_request_whose_pr_cant_be_read_stays_pending(gh, monkeypatch):
+    gh.hold("server#1", action="review", comment_id=5, by="alice")
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    gh.run(monkeypatch)
+    assert "server#1" in gh.state["pending"] and gh.discord == []
+
+
+def held_by_two_people(gh):
+    gh.add(comment(11, "server", 1, "@Bot-MArley review", kind="review", minutes_ago=60))
+    gh.add(comment(12, "server", 1, "looks good", login="bob", kind="review", reply_to=11, minutes_ago=60))
+    gh.add(comment(13, "server", 1, "@Bot-MArley review", kind="review", reply_to=11, minutes_ago=60))
+    gh.hold("server#1", action="review", comment_id=11, by="alice")
+    gh.state["pending"]["server#1"]["comments"] = [
+        {"kind": "review", "id": 11, "thread": 11, "by": "alice", "role": "maintainer"},
+        {"kind": "review", "id": 12, "thread": 11, "by": "bob", "role": "maintainer"},
+        {"kind": "review", "id": 13, "thread": 11, "by": "alice", "role": "maintainer"},
+        {"kind": "issue", "id": 14, "thread": None, "by": "bob", "role": "maintainer"}]
+    gh.prs["server#1"].update(state="closed", merged_at=None)
+
+
+def test_the_closed_line_answers_the_newest_comment_of_the_requester_in_its_thread(gh, monkeypatch):
+    held_by_two_people(gh)
+    gh.run(monkeypatch)
+    path, body = gh.posted[0]
+    assert len(gh.posted) == 1 and path.endswith("/pulls/1/comments/11/replies")
+    assert pr.marker("review-13", None, "closed") in body["body"] and "@alice " in body["body"]
+
+
+def test_a_closed_line_that_fails_in_a_review_thread_lists_that_comments_url(gh, monkeypatch):
+    held_by_two_people(gh)
+    gh.broken.add("POST repos/music-assistant/server/pulls/1/comments/11/replies")
+    gh.run(monkeypatch)
+    assert "server/pull/1#discussion_r13" in gh.discord[0]
+
+
+def test_a_garbled_admin_check_doesnt_stop_the_wake_up(gh, monkeypatch):
+    gh.hold("server#1", action="review", comment_id=5, by="alice")
+    gh.garbled.add("repos/music-assistant/server/collaborators/carol/permission")
+    gh.run(monkeypatch)
+    assert gh.fired[0]["author_is_admin"] is None

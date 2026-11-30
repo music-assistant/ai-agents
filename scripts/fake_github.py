@@ -1,5 +1,6 @@
 """A fake GitHub for testing poll_replies.main() end to end, with no network."""
 import base64
+import copy
 import json
 import re
 from datetime import timedelta
@@ -40,6 +41,10 @@ class FakeGitHub:
         self.now = pr.NOW
         self.posted, self.discord, self.fired, self.reactions = [], [], [], []
         self.admins = set()
+        self.lost_reply = set()  # "POST path" prefixes whose post lands but then raises, like a timeout
+        self.die_on_put = None  # the number of the state save that raises
+        self.puts = 0
+        self.on_listing = None  # called once, the next time server's issue comments are listed
         self.fire_works = True
         self._next_id = 900000
 
@@ -80,6 +85,9 @@ class FakeGitHub:
         if any(f"{method} {path}".startswith(prefix) for prefix in self.missing):
             return None
         route, _, query = path.partition("?")
+        if self.on_listing and route == f"repos/{pr.ORG}/server/issues/comments":
+            hook, self.on_listing = self.on_listing, None
+            hook()
         page = int(m.group(1)) if (m := re.search(r"(?:^|&)page=(\d+)", query)) else 1
         if route.startswith(f"repos/{self.triage_repo}/"):
             return self._triage(method, route[len(self.triage_repo) + 7:], body, raw)
@@ -93,7 +101,10 @@ class FakeGitHub:
                 cutoff = pr.parse_time(since.group(1))
                 result = [c for c in result if pr.parse_time(c.get("updated_at") or c["created_at"]) >= cutoff]
             return (result if page == 1 else []) if isinstance(result, list) else result
-        return self._post(repo, rest, body)
+        result = self._post(repo, rest, body)
+        if any(f"{method} {path}".startswith(prefix) for prefix in self.lost_reply):
+            raise RuntimeError(f"{method} {path}: timed out after the post landed")
+        return result
 
     def _triage(self, method, rest, body, raw):
         if rest.startswith("branches/"):
@@ -101,6 +112,9 @@ class FakeGitHub:
         if rest == "contents/CLAUDE.md":
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
         if method == "PUT":
+            self.puts += 1
+            if self.puts == self.die_on_put:
+                raise RuntimeError("the state save failed in the test")
             self.state = json.loads(base64.b64decode(body["content"]))
             return {"content": {"sha": "s"}}
         return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": "s"}
@@ -122,7 +136,7 @@ class FakeGitHub:
         if match := re.fullmatch(r"pulls/comments/(\d+)", rest):
             return next((c for c in self.review_comments[repo] if c["id"] == int(match.group(1))), None)
         if match := re.fullmatch(r"pulls/(\d+)", rest):
-            return self.prs.get(f"{repo}#{match.group(1)}")
+            return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
         if re.fullmatch(r"pulls/\d+/(reviews|files)", rest):
             return []
         if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
@@ -140,6 +154,9 @@ class FakeGitHub:
             self.add(item)
             self.posted.append((f"repos/{pr.ORG}/{repo}/{rest}", body))
         elif match := re.fullmatch(r"pulls/(\d+)/comments/(\d+)/replies", rest):
+            target = next((c for c in self.review_comments[repo] if c["id"] == int(match.group(2))), None)
+            if not target or target.get("in_reply_to_id"):
+                return None  # GitHub only takes a reply to the first comment of a thread
             self._next_id += 1
             item = comment(self._next_id, repo, int(match.group(1)), body["body"], minutes_ago=0, kind="review",
                            reply_to=int(match.group(2)))
