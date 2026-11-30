@@ -1,0 +1,234 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "45f12b517331e5c77b2cbd97f3adb01bd35d88b9",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "wearApp/build.gradle.kts",
+      "line": 123,
+      "explanation": "`libs.coil.compose` is added to the watch app, but nothing in wearApp imports Coil: artwork goes through the custom `ArtworkLoader`. The PR's own docs (.claude/wear-app.md, 'Not Coil') say the watch avoids Coil. Because minify is off, the unused library ships in the APK as dead weight.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable, without unneeded additions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/build.gradle.kts",
+      "line": 112,
+      "explanation": "The whole `material-icons-extended` artifact is pulled into an unminified APK for three icons (Speaker, SpeakerGroup, CompareArrows). The PR's own rationale for not reusing :composeApp names 'the extended icon pack' as weight to avoid. The module already uses vector drawables (it even adds an unused ic_speaker.xml), so the few icons should be drawables instead.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable, without unneeded additions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/src/main/res/drawable/ic_ma_play.xml",
+      "line": 1,
+      "explanation": "ic_ma_play.xml is a byte-identical copy of ic_badge.xml and is never referenced. ic_headphones.xml, ic_queue.xml and ic_speaker.xml are also unused anywhere in wearApp. They are dead resources and should be removed.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable, without unneeded additions.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "wearApp/build.gradle.kts",
+      "line": 29,
+      "explanation": "`versionCode = 1019` is a hardcoded literal. The docs say the watch's version code carries a +1000 offset from the phone app, but the phone's code is 21, so the documented offset already does not hold. Nothing derives the offset, so it will keep drifting with every release; it should be computed from the phone's version code.",
+      "principle": "Comments and docs must describe current behaviour accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+      "line": 254,
+      "explanation": "`receiveJson` catches the generic `Exception` under a lint suppression just to skip a malformed frame. Only the parse failures (`SerializationException` / `IllegalArgumentException`) should be caught. The broad catch also hides real bugs, and the catches at lines 176 and 231 are equally broad.",
+      "principle": "MUST catch specific, expected exception types; no broad catch-all that hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+      "line": 37,
+      "explanation": "`runCatching { link.publish(state) }` inside a coroutine catches every Throwable, including CancellationException, and only logs it. Failures and cancellation are both swallowed instead of handling the specific Data Layer exceptions.",
+      "principle": "MUST never silently swallow errors; catch specific exception types.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+      "line": 3,
+      "explanation": "The comment says 'the server token is compiled in'. In fact the token arrives from the phone over the Data Layer and is stored on the watch (PhoneLinkStore), so the stated reason for excluding backups is wrong.",
+      "principle": "Comments must describe the current behaviour accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+      "line": 5,
+      "explanation": "The KDoc says to keep these in step with 'the Wear module's copy of them', but wearApp has no copy; it uses this file. The comment is stale.",
+      "principle": "Comments must describe the current behaviour, never history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/QueueSheet.kt",
+      "line": 174,
+      "explanation": "The docstring says the handle is 'the first item of the list rather than a bar'. The code renders the handle as a separate element above the list, not as a list item, so the doc describes an earlier design.",
+      "principle": "Write caller-facing docstrings that describe current behaviour, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": ".claude/wear-app.md",
+      "line": 480,
+      "explanation": "The doc says the rim button is inset by `RIM_INSET + QUEUE_HANDLE_HEIGHT`, but NowPlayingScreen passes `RIM_INSET + QUEUE_HANDLE_REACH`, which also includes the margin.",
+      "principle": "Documentation must describe the current behaviour accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "wearApp/src/test/kotlin/io/music_assistant/client/wear/ui/ControlSizesTest.kt",
+      "line": 24,
+      "explanation": "The comment 'is what let the row overflow in the first place' tells the history of a bug rather than what the test checks; the same narrative style runs through the new UI files.",
+      "principle": "Comments describe current behaviour, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 180358380000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 68
+      },
+      "cache_read": {
+        "tokenCount": 2299509
+      },
+      "cache_write": {
+        "tokenCount": 205218
+      },
+      "output": {
+        "tokenCount": 15866
+      }
+    },
+    "totalApiDurationMs": 118076,
+    "sessionStartTime": "2026-11-30T14:45:07.532Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 31,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2339989,
+          "outputTokens": 11824,
+          "cacheReadTokens": 2136378,
+          "cacheWriteTokens": 203547,
+          "reasoningTokens": 4379
+        },
+        "cacheExpiresAt": "2026-11-30T14:52:20.971Z",
+        "totalNanoAiu": 180358380000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 68
+          },
+          "cache_read": {
+            "tokenCount": 2299509
+          },
+          "cache_write": {
+            "tokenCount": 205218
+          },
+          "output": {
+            "tokenCount": 15866
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 118076,
+        "totalNanoAiu": 180358380000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 31,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2339989,
+              "outputTokens": 11824,
+              "cacheReadTokens": 2136378,
+              "cacheWriteTokens": 203547,
+              "reasoningTokens": 4379
+            },
+            "totalNanoAiu": 180358380000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 68
+              },
+              "cache_read": {
+                "tokenCount": 2299509
+              },
+              "cache_write": {
+                "tokenCount": 205218
+              },
+              "output": {
+                "tokenCount": 15866
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 31,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2339989,
+            "outputTokens": 11824,
+            "cacheReadTokens": 2136378,
+            "cacheWriteTokens": 203547,
+            "reasoningTokens": 4379
+          },
+          "totalNanoAiu": 180358380000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 68
+            },
+            "cache_read": {
+              "tokenCount": 2299509
+            },
+            "cache_write": {
+              "tokenCount": 205218
+            },
+            "output": {
+              "tokenCount": 15866
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 74458,
+    "lastCallOutputTokens": 2226
+  }
+}
