@@ -6,41 +6,57 @@
     {
       "severity": "problem",
       "file": "music_assistant/providers/ard_audiothek/__init__.py",
+      "line": 825,
+      "explanation": "A `Retry-After` from the program service only delays the stream that received it. Other ARD stations playing on other players keep calling `programm-api.ard.de` while the service has asked MA to wait. The shared `ThrottlerManager` in `helpers/throttle_retry.py` already has a cooldown that covers every caller of the provider; use it instead of a per-stream interval.",
+      "principle": "Never bypass a throttler or keep sending requests while a service has asked us to wait. Reuse the existing shared helpers instead of reimplementing them per provider.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/ard_audiothek/__init__.py",
       "line": 595,
-      "explanation": "Setting the in-band title handoff key means the core records the ICY title in `data` and never shows it. `_update_stream_metadata` never reads `STREAMDETAILS_INBAND_TITLE_KEY`, so when the program service has no entry (line 841 shows `None`), a station whose stream sends a title now shows only the station name. That is a regression from before, not the 'show the station as before' the PR describes. Other providers that opt into the handoff, such as sunshine_live, radioparadise and iheartradio, fall back to the recorded in-band title.",
-      "principle": "Keep consistency with the surrounding code, and don't let a change break behaviour that already works (correctness and broken functionality are the core of the review).",
+      "explanation": "Setting the in-band title handoff on every radio stream stops ICY titles from being shown. The provider never reads `STREAMDETAILS_INBAND_TITLE_KEY` back as a fallback, as sunshine_live, radioparadise and iheartradio do. Stations without program data therefore lose the ICY program name or song they showed before, which contradicts the PR's claim that they show 'as before'.",
+      "principle": "Keep changes consistent with the surrounding code and preserve existing behavior: providers that opt into the in-band title handoff use the recorded in-band title as their fallback.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/ard_audiothek/now_playing.py",
+      "line": 127,
+      "explanation": "The `next_update_interval` docstring explains how the wait is calculated (studio vs. listener changes, polling between songs) rather than what a caller gets back.",
+      "principle": "Docstrings should tell the caller what the method does, not explain how it works inside.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     },
     {
       "severity": "minor",
       "file": "music_assistant/providers/ard_audiothek/__init__.py",
       "line": 811,
-      "explanation": "The private methods `_update_stream_metadata` and `_show_found_cover` (line 854) have multi-line docstrings with `:param:` lists. The project keeps private-method docstrings to one caller-facing line.",
-      "principle": "Write caller-facing docstrings that are kept short. Private-method docstrings are one line and have no parameter lists.",
+      "explanation": "The private methods `_update_stream_metadata` and `_show_found_cover` have multi-line docstrings with `:param:` lists. Private helpers should have a one-line docstring.",
+      "principle": "Private-method docstrings should be one line, without parameter lists.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 82151560000,
+    "totalNanoAiu": 88336200000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 44
+        "tokenCount": 42
       },
       "cache_read": {
-        "tokenCount": 1394023
+        "tokenCount": 1518445
       },
       "cache_write": {
-        "tokenCount": 74191
+        "tokenCount": 80893
       },
       "output": {
-        "tokenCount": 8579
+        "tokenCount": 8752
       }
     },
-    "totalApiDurationMs": 84011,
-    "sessionStartTime": "2026-11-30T07:45:06.659Z",
+    "totalApiDurationMs": 83032,
+    "sessionStartTime": "2026-11-30T13:45:16.026Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -50,65 +66,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 21,
+          "count": 20,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1468258,
-          "outputTokens": 8579,
-          "cacheReadTokens": 1394023,
-          "cacheWriteTokens": 74191,
-          "reasoningTokens": 4359
+          "inputTokens": 1599380,
+          "outputTokens": 8752,
+          "cacheReadTokens": 1518445,
+          "cacheWriteTokens": 80893,
+          "reasoningTokens": 4462
         },
-        "cacheExpiresAt": "2026-11-30T07:51:26.627Z",
-        "totalNanoAiu": 82151560000,
+        "cacheExpiresAt": "2026-11-30T13:51:34.797Z",
+        "totalNanoAiu": 88336200000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 44
+            "tokenCount": 42
           },
           "cache_read": {
-            "tokenCount": 1394023
+            "tokenCount": 1518445
           },
           "cache_write": {
-            "tokenCount": 74191
+            "tokenCount": 80893
           },
           "output": {
-            "tokenCount": 8579
+            "tokenCount": 8752
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 84011,
-        "totalNanoAiu": 82151560000,
+        "totalApiDurationMs": 83032,
+        "totalNanoAiu": 88336200000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 21,
+              "count": 20,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1468258,
-              "outputTokens": 8579,
-              "cacheReadTokens": 1394023,
-              "cacheWriteTokens": 74191,
-              "reasoningTokens": 4359
+              "inputTokens": 1599380,
+              "outputTokens": 8752,
+              "cacheReadTokens": 1518445,
+              "cacheWriteTokens": 80893,
+              "reasoningTokens": 4462
             },
-            "totalNanoAiu": 82151560000,
+            "totalNanoAiu": 88336200000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 44
+                "tokenCount": 42
               },
               "cache_read": {
-                "tokenCount": 1394023
+                "tokenCount": 1518445
               },
               "cache_write": {
-                "tokenCount": 74191
+                "tokenCount": 80893
               },
               "output": {
-                "tokenCount": 8579
+                "tokenCount": 8752
               }
             }
           }
@@ -125,30 +141,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 21,
+            "count": 20,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1468258,
-            "outputTokens": 8579,
-            "cacheReadTokens": 1394023,
-            "cacheWriteTokens": 74191,
-            "reasoningTokens": 4359
+            "inputTokens": 1599380,
+            "outputTokens": 8752,
+            "cacheReadTokens": 1518445,
+            "cacheWriteTokens": 80893,
+            "reasoningTokens": 4462
           },
-          "totalNanoAiu": 82151560000,
+          "totalNanoAiu": 88336200000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 44
+              "tokenCount": 42
             },
             "cache_read": {
-              "tokenCount": 1394023
+              "tokenCount": 1518445
             },
             "cache_write": {
-              "tokenCount": 74191
+              "tokenCount": 80893
             },
             "output": {
-              "tokenCount": 8579
+              "tokenCount": 8752
             }
           }
         },
@@ -156,7 +172,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 93696,
-    "lastCallOutputTokens": 703
+    "lastCallInputTokens": 100398,
+    "lastCallOutputTokens": 880
   }
 }
