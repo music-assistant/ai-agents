@@ -7,40 +7,48 @@
       "severity": "problem",
       "file": "music_assistant/controllers/player_queues/managed_pool.py",
       "line": 552,
-      "explanation": "For a playlist, album or artist added once, a track is now held back only if it was played within the song window and also within the duplicate gap. The gap setting offers 0 (off), and with it this check never holds anything back, so a song played minutes earlier can be offered again and the song window no longer protects such a source at all. The edit to test_all_gated_falls_back_ungated (tests/controllers/player_queues/test_managed_pool.py:398), which adds duplicate_gap_seconds=GAP so the test still passes, hides this case. Fall back to the song window, or a minimum gap, when the duplicate gap is disabled, and keep a test with the gap off.",
-      "principle": "Review for correctness and bugs, and treat an existing test edited to pass against new behaviour as a warning sign of a hidden regression.",
+      "explanation": "For a source added once, the only hard block is now the duplicate gap. The duplicate gap setting can be set to 'Off' (0), and then a track from a playlist added once is offered again even if it played minutes ago, because the song window no longer blocks anything. Before this change, the song window blocked such tracks. The edited test_all_gated_falls_back_ungated test (tests line 398) only passes because a duplicate gap was added to it, which hides this change.",
+      "principle": "Changed tests are a warning sign: a test edited to pass against new behaviour must not hide a regression. Fix the problem at its root without weakening an existing guard. When the gap is off, keep blocking tracks inside the song window for a source added once.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/translations/en.json",
+      "line": 952,
+      "explanation": "The duplicate gap setting is still described as applying only to songs added more than once. After this PR it is also the only thing that stops a repeat for every playlist, album or artist added once in a mixed Dynamic queue, so the description is now wrong and users may turn it off without knowing that.",
+      "principle": "Review covers docs the change makes wrong. User-facing text that could mislead someone into an error must be updated in the same PR.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
     },
     {
       "severity": "minor",
       "file": "music_assistant/controllers/player_queues/managed_pool.py",
       "line": 539,
-      "explanation": "The docstring of the new private helper `_held_back` runs over several lines, lists its parameters and describes how the gating works. A private helper only needs a one-line docstring.",
-      "principle": "Write docstrings for the caller, not about the internals; private-method docstrings stay to one line without parameter lists.",
+      "explanation": "The new private helper `_held_back` has a multi-paragraph docstring that restates its internal logic (song window AND duplicate gap) and lists every parameter. A one-line summary is enough for a private helper.",
+      "principle": "Docstrings tell the caller what a function does, not how it works inside. Private-method docstrings stay short.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 63736160000,
+    "totalNanoAiu": 77188580000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 34
+        "tokenCount": 44
       },
       "cache_read": {
-        "tokenCount": 762178
+        "tokenCount": 1201299
       },
       "cache_write": {
-        "tokenCount": 75642
+        "tokenCount": 79942
       },
       "output": {
-        "tokenCount": 5329
+        "tokenCount": 6587
       }
     },
-    "totalApiDurationMs": 55530,
-    "sessionStartTime": "2026-11-30T21:45:31.100Z",
+    "totalApiDurationMs": 66147,
+    "sessionStartTime": "2026-11-30T21:48:58.379Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -50,65 +58,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 15,
+          "count": 20,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 837854,
-          "outputTokens": 5329,
-          "cacheReadTokens": 762178,
-          "cacheWriteTokens": 75642,
-          "reasoningTokens": 2712
+          "inputTokens": 1281285,
+          "outputTokens": 6587,
+          "cacheReadTokens": 1201299,
+          "cacheWriteTokens": 79942,
+          "reasoningTokens": 2670
         },
-        "cacheExpiresAt": "2026-11-30T21:51:20.324Z",
-        "totalNanoAiu": 63736160000,
+        "cacheExpiresAt": "2026-11-30T21:54:58.388Z",
+        "totalNanoAiu": 77188580000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 34
+            "tokenCount": 44
           },
           "cache_read": {
-            "tokenCount": 762178
+            "tokenCount": 1201299
           },
           "cache_write": {
-            "tokenCount": 75642
+            "tokenCount": 79942
           },
           "output": {
-            "tokenCount": 5329
+            "tokenCount": 6587
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 55530,
-        "totalNanoAiu": 63736160000,
+        "totalApiDurationMs": 66147,
+        "totalNanoAiu": 77188580000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 15,
+              "count": 20,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 837854,
-              "outputTokens": 5329,
-              "cacheReadTokens": 762178,
-              "cacheWriteTokens": 75642,
-              "reasoningTokens": 2712
+              "inputTokens": 1281285,
+              "outputTokens": 6587,
+              "cacheReadTokens": 1201299,
+              "cacheWriteTokens": 79942,
+              "reasoningTokens": 2670
             },
-            "totalNanoAiu": 63736160000,
+            "totalNanoAiu": 77188580000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 34
+                "tokenCount": 44
               },
               "cache_read": {
-                "tokenCount": 762178
+                "tokenCount": 1201299
               },
               "cache_write": {
-                "tokenCount": 75642
+                "tokenCount": 79942
               },
               "output": {
-                "tokenCount": 5329
+                "tokenCount": 6587
               }
             }
           }
@@ -125,30 +133,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 15,
+            "count": 20,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 837854,
-            "outputTokens": 5329,
-            "cacheReadTokens": 762178,
-            "cacheWriteTokens": 75642,
-            "reasoningTokens": 2712
+            "inputTokens": 1281285,
+            "outputTokens": 6587,
+            "cacheReadTokens": 1201299,
+            "cacheWriteTokens": 79942,
+            "reasoningTokens": 2670
           },
-          "totalNanoAiu": 63736160000,
+          "totalNanoAiu": 77188580000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 34
+              "tokenCount": 44
             },
             "cache_read": {
-              "tokenCount": 762178
+              "tokenCount": 1201299
             },
             "cache_write": {
-              "tokenCount": 75642
+              "tokenCount": 79942
             },
             "output": {
-              "tokenCount": 5329
+              "tokenCount": 6587
             }
           }
         },
@@ -156,7 +164,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 95147,
-    "lastCallOutputTokens": 883
+    "lastCallInputTokens": 99447,
+    "lastCallOutputTokens": 950
   }
 }
