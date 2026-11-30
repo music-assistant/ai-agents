@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "089136d85ea45ac01ee200b398e13eef07b66fd8",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 552,
+      "explanation": "A playlist, album or artist added once is now held back only by the duplicate gap. If that gap is set to its \"Off\" option (0), this returns False for any track played within the song window, so a song heard minutes ago can be offered again. The song-window setting no longer stops replays for these sources. The duplicate-gap setting's description in translations/en.json still says it only applies to songs added more than once, so it is now wrong.",
+      "principle": "Review for correctness, and flag docs or user-facing text that the change makes wrong",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 552,
+      "explanation": "`track_recent(song_seconds) and track_recent(duplicate_gap_seconds)` is just the smaller of the two non-zero windows. Callers then reach `_held_back` after already testing the song window. A single gap check inline in `_eligible` and `_reconcile_tracks` would be easier to follow.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 539,
+      "explanation": "The new private helper `_held_back` has a multi-paragraph docstring that explains its internal logic and lists every parameter. A one-line summary is enough for a private function.",
+      "principle": "Docstrings serve the caller, not internals; private-method docstrings stay to one line without parameter lists",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 75814600000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 32
+      },
+      "cache_read": {
+        "tokenCount": 863240
+      },
+      "cache_write": {
+        "tokenCount": 90590
+      },
+      "output": {
+        "tokenCount": 6621
+      }
+    },
+    "totalApiDurationMs": 71546,
+    "sessionStartTime": "2026-11-30T20:49:44.426Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 14,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 953862,
+          "outputTokens": 6621,
+          "cacheReadTokens": 863240,
+          "cacheWriteTokens": 90590,
+          "reasoningTokens": 3713
+        },
+        "cacheExpiresAt": "2026-11-30T20:55:47.170Z",
+        "totalNanoAiu": 75814600000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 32
+          },
+          "cache_read": {
+            "tokenCount": 863240
+          },
+          "cache_write": {
+            "tokenCount": 90590
+          },
+          "output": {
+            "tokenCount": 6621
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 71546,
+        "totalNanoAiu": 75814600000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 14,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 953862,
+              "outputTokens": 6621,
+              "cacheReadTokens": 863240,
+              "cacheWriteTokens": 90590,
+              "reasoningTokens": 3713
+            },
+            "totalNanoAiu": 75814600000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 32
+              },
+              "cache_read": {
+                "tokenCount": 863240
+              },
+              "cache_write": {
+                "tokenCount": 90590
+              },
+              "output": {
+                "tokenCount": 6621
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 14,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 953862,
+            "outputTokens": 6621,
+            "cacheReadTokens": 863240,
+            "cacheWriteTokens": 90590,
+            "reasoningTokens": 3713
+          },
+          "totalNanoAiu": 75814600000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 32
+            },
+            "cache_read": {
+              "tokenCount": 863240
+            },
+            "cache_write": {
+              "tokenCount": 90590
+            },
+            "output": {
+              "tokenCount": 6621
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 110095,
+    "lastCallOutputTokens": 1190
+  }
+}
