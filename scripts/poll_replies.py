@@ -14,6 +14,7 @@ Environment:
   POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
 """
 import base64
+import http.client
 import json
 import os
 import re
@@ -88,7 +89,7 @@ def api(method, path, token, body=None, accept="application/vnd.github+json", ra
         if err.code == 404:
             return None
         raise RuntimeError(f"{method} {url}: {err.code} {err.read()[:300]!r}") from err
-    except OSError as err:  # URLError, TimeoutError, a reset connection
+    except (OSError, http.client.HTTPException) as err:  # URLError, TimeoutError, a reset or cut-off connection
         raise RuntimeError(f"{method} {url}: {err}") from err
     if raw:
         return payload.decode()
@@ -471,12 +472,7 @@ def main():
                            f"This PR was {how} before I got to your `{name.replace('_', ' ')}`, so there's nothing left to do.")
                 return
             if name == "stop":
-                muted.add(key)
-                state["pending"].pop(key, None)
-                approvals.pop(key, None)
-                merges.pop(key, None)
-                boards.pop(key, None)
-                links.pop(key, None)
+                stop_pr(key, comment)
                 answer(bot_token, repo, number, comment, kind, "Muted on this PR. `@Bot-MArley start` turns me back on.")
             elif name == "start":
                 muted.discard(key)
@@ -567,6 +563,15 @@ def main():
     failed = state.setdefault("failed", {})
     gave_up = []
 
+    def stop_pr(key, stop):
+        """What a maintainer's `stop` does at once: mute the PR, drop its requests and its comments in `failed` from before the stop."""
+        muted.add(key)
+        for requests in (state["pending"], approvals, merges, boards, links):
+            requests.pop(key, None)
+        for uid in [u for u, e in failed.items() if e["pr"] == key and parse_time(e["created_at"]) < parse_time(stop["created_at"])]:
+            del failed[uid]
+            mark_seen(uid)
+
     def mark_seen(uid):
         if uid not in seen:
             seen.add(uid)
@@ -629,7 +634,7 @@ def main():
             by_pr.setdefault(entry["pr"], []).append(uid)
         for uids in by_pr.values():
             for uid in sorted(uids, key=lambda u: parse_time(failed[u]["created_at"])):
-                if not retry(uid):
+                if uid in failed and not retry(uid):
                     break
 
     retry_failed()
@@ -638,7 +643,7 @@ def main():
         since = position(state, repo)
         try:
             sources = list_comments(repo, since, bot_token)
-        except RuntimeError as err:
+        except CAUGHT as err:
             log(f"warning: couldn't list comments in {repo}: {err}")
             positions[repo] = old_positions.get(repo) or old_last_seen  # read again from where it was
             failures[repo] = failures.get(repo, 0) + 1
@@ -652,6 +657,8 @@ def main():
             if uid in seen or uid in failed or parse_time(comment["created_at"]) <= since - OVERLAP or is_bot(comment.get("user")):
                 continue
             key = pr_key(repo, kind, comment)
+            if key and find_command(comment.get("body") or "") == "stop" and (comment.get("user") or {}).get("login", "").lower() in team:
+                stop_pr(key, comment)  # takes effect even when the PR's other comments keep failing
             if not key:
                 mark_seen(uid)  # a comment on an issue, not a PR
             elif any(entry["pr"] == key for entry in failed.values()):
@@ -667,7 +674,7 @@ def main():
     if unreadable:
         notify(f"Bot-MArley can't read the comments of {', '.join(unreadable)}: {MAX_TRIES} polls in a row failed. "
                "It keeps trying, and catches up once it can.")
-    notify_list(f"Bot-MArley couldn't handle these comments after {MAX_TRIES} tries:", gave_up)
+    notify_list(f"Bot-MArley couldn't handle these comments (after {MAX_TRIES} tries or 24 hours):", gave_up)
 
     # 2. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]

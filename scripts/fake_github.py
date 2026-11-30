@@ -34,6 +34,7 @@ class FakeGitHub:
         self.state = {"last_seen": (pr.NOW - timedelta(minutes=10)).isoformat(), "fires": [], "muted": [],
                       "pending": {}, "seen": [], "author_reviews": []}
         self.broken = set()
+        self.fail_first = set()  # like broken, but each prefix fails only the first time it matches
         self.missing = set()  # "POST path" prefixes that answer 404
         self.garbled = set()  # path prefixes that raise ValueError, like an unreadable response
         self.now = pr.NOW
@@ -56,9 +57,10 @@ class FakeGitHub:
 
     def api(self, method, path, token, body=None, accept=None, raw=False):
         path = re.sub(r"^https://api.github.com/", "", path)
-        for prefix in self.broken:
+        for prefix in self.broken | self.fail_first:
             word = prefix.split(" ", 1)[0] + " "
             if (word in METHODS and f"{method} {path}".startswith(prefix)) or (word not in METHODS and path.startswith(prefix)):
+                self.fail_first.discard(prefix)
                 raise RuntimeError(f"{method} {path}: broken in the test")
         if any(path.startswith(prefix) for prefix in self.garbled):
             raise ValueError(f"{method} {path}: garbled in the test")

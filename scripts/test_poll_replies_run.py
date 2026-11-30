@@ -322,3 +322,124 @@ def test_a_connection_reset_is_a_runtime_error(monkeypatch):
     monkeypatch.setattr(pr.urllib.request, "urlopen", reset)
     with pytest.raises(RuntimeError):
         pr.api("GET", "repos/x/y", "t")
+
+
+def record_requests(gh):
+    """A PR with a pending review and an approve, merge, board and link request recorded."""
+    when = pr.NOW.isoformat()
+    gh.state["pending"]["server#1"] = {"repo": "server", "pr": 1, "action": "review", "head_sha": "a" * 40,
+                                       "requested_by": "alice", "comments": [], "author_review": False, "queued_at": when}
+    for name in ("approve_requests", "merge_requests", "board_requests", "link_requests"):
+        gh.state[name] = {"server#1": {"by": "alice", "time": when}}
+
+
+def test_a_stop_takes_effect_before_the_prs_other_comments_are_handled(gh, monkeypatch):
+    record_requests(gh)
+    gh.add(review_comment(4, "@Bot-MArley help", minutes_ago=3))
+    gh.add(comment(5, "server", 1, "@Bot-MArley stop", minutes_ago=1))
+    gh.missing.add("POST repos/music-assistant/server/pulls/1/comments/4/replies")
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == ["server#1"] and gh.fired == [] and gh.state["pending"] == {}
+    for name in ("approve_requests", "merge_requests", "board_requests", "link_requests"):
+        assert gh.state[name] == {}
+    assert gh.state["failed"] == {} and {"review:4", "issue:5"} <= set(gh.state["seen"])
+
+
+def test_a_stop_mutes_even_when_the_pr_cant_be_read(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley stop"))
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == ["server#1"] and "issue:5" in gh.state["failed"]
+
+
+def test_a_stop_from_a_non_maintainer_waits_its_turn(gh, monkeypatch):
+    gh.add(comment(4, "server", 1, "@Bot-MArley help", minutes_ago=3))
+    gh.add(comment(5, "server", 1, "@Bot-MArley stop", login="carol", minutes_ago=1))
+    gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == [] and gh.state["failed"]["issue:5"]["tries"] == 0
+
+
+def test_a_stop_drops_older_failed_comments_so_they_cant_unmute(gh, monkeypatch):
+    gh.add(review_comment(3, "@Bot-MArley help", minutes_ago=4))
+    gh.add(comment(4, "server", 1, "@Bot-MArley start", minutes_ago=3))
+    gh.broken.add("POST repos/music-assistant/server/pulls/1/comments/3/replies")
+    gh.run(monkeypatch)
+    assert set(gh.state["failed"]) == {"review:3", "issue:4"}
+    gh.add(comment(5, "server", 1, "@Bot-MArley stop", minutes_ago=0))
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == ["server#1"] and gh.state["failed"] == {}
+    gh.broken.clear()
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == ["server#1"]
+
+
+def test_a_start_after_a_stop_with_a_failed_answer_still_unmutes(gh, monkeypatch):
+    gh.add(comment(4, "server", 1, "@Bot-MArley stop", minutes_ago=3))
+    gh.add(comment(5, "server", 1, "@Bot-MArley start", minutes_ago=2))
+    gh.fail_first.add("POST repos/music-assistant/server/issues/1/comments")
+    gh.run(monkeypatch)
+    gh.run(monkeypatch)
+    assert gh.state["muted"] == [] and gh.state["failed"] == {} and len(gh.posted) == 2
+
+
+def test_a_later_link_wins_when_the_earlier_one_fails_and_the_later_succeeds(gh, monkeypatch):
+    gh.add(comment(4, "server", 1, "@Bot-MArley link backlog#12", minutes_ago=3))
+    gh.add(comment(5, "server", 1, "@Bot-MArley link backlog#13", minutes_ago=2))
+    gh.fail_first.add("POST repos/music-assistant/server/issues/1/comments")
+    gh.run(monkeypatch)
+    gh.run(monkeypatch)
+    assert gh.state["link_requests"]["server#1"]["issue"] == 13 and gh.state["failed"] == {}
+
+
+def test_a_later_issue_comment_wins_over_a_failed_review_comment(gh, monkeypatch):
+    gh.add(review_comment(4, "@Bot-MArley link backlog#12", minutes_ago=3))
+    gh.add(comment(5, "server", 1, "@Bot-MArley link backlog#13", minutes_ago=2))
+    gh.fail_first.add("POST repos/music-assistant/server/pulls/1/comments/4/replies")
+    gh.run(monkeypatch)
+    gh.run(monkeypatch)
+    assert gh.state["link_requests"]["server#1"]["issue"] == 13 and gh.state["failed"] == {}
+
+
+def test_comments_of_both_kinds_are_applied_in_the_order_they_were_written(gh, monkeypatch):
+    gh.add(review_comment(4, "@Bot-MArley link backlog#12", minutes_ago=3))
+    gh.add(comment(5, "server", 1, "@Bot-MArley link backlog#13", minutes_ago=2))
+    gh.run(monkeypatch)
+    assert gh.state["link_requests"]["server#1"]["issue"] == 13
+
+
+def test_an_older_comment_that_fails_later_is_retried_first(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley link backlog#13", minutes_ago=0.5))
+    gh.broken.add("POST repos/music-assistant/server/issues/1/comments")
+    gh.run(monkeypatch)
+    gh.add(comment(4, "server", 1, "@Bot-MArley link backlog#12", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert list(gh.state["failed"]) == ["issue:5", "issue:4"]
+    gh.broken.clear()
+    gh.run(monkeypatch)
+    assert gh.state["link_requests"]["server#1"]["issue"] == 13 and gh.state["failed"] == {}
+
+
+def test_a_garbled_listing_counts_as_a_failed_listing(gh, monkeypatch):
+    gh.add(comment(6, "frontend", 2, "@Bot-MArley review", login="bob"))
+    gh.prs["frontend#2"] = dict(gh.prs["server#1"], number=2)
+    before = gh.state["last_seen"]
+    gh.garbled.add("repos/music-assistant/server/issues/comments?")
+    gh.run(monkeypatch)
+    assert gh.state["positions"]["server"] == before and [f["pr"] for f in gh.fired] == [2]
+
+
+def test_a_cut_off_response_is_a_runtime_error(monkeypatch):
+    def cut(req, timeout):
+        raise pr.http.client.IncompleteRead(b"")
+    monkeypatch.setattr(pr.urllib.request, "urlopen", cut)
+    with pytest.raises(RuntimeError):
+        pr.api("GET", "repos/x/y", "t")
+
+
+def test_the_giving_up_message_covers_old_comments_too(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley review"))
+    fail_once(gh, monkeypatch)
+    gh.later(25 * 60)
+    gh.run(monkeypatch)
+    assert "or 24 hours" in gh.discord[0]
