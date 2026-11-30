@@ -47,9 +47,9 @@ UNREADABLE = (f"Bot-MArley couldn't read the comments of some repos in {MAX_TRIE
 # Commands start a line. review/recheck may be followed by words ("review this"); the others must stand alone,
 # so "@Bot-MArley start by fixing X" is a reply, not a command.
 COMMAND = re.compile(
-    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|add[ \t]+to[ \t]+board|link[ \t]+(?:to[ \t]+)?backlog[ \t]*#\d+|stop|start|help|approve|merge)[ \t]*[.!]?[ \t]*$|(review|recheck)\b(?![-\w]))",
+    r"^[ \t]*@bot-marley[ \t]+(?:(review[ \t]+again|add[ \t]+to[ \t]+board|link[ \t]+(?:to[ \t]+)?backlog[ \t]*#\d+|stop|start|help|approve|merge)[ \t]*(?:[.!][ \t]*)?$|(review|recheck)\b(?![-\w]))",
     re.I | re.M)
-LINK = re.compile(r"^[ \t]*@bot-marley[ \t]+link[ \t]+(?:to[ \t]+)?backlog[ \t]*#(\d+)[ \t]*[.!]?[ \t]*$", re.I | re.M)
+LINK = re.compile(r"^[ \t]*@bot-marley[ \t]+link[ \t]+(?:to[ \t]+)?backlog[ \t]*#(\d+)[ \t]*(?:[.!][ \t]*)?$", re.I | re.M)
 MENTION = re.compile(r"@bot-marley\b", re.I)
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
 AUTHOR_COMMANDS = {"review", "recheck", "help"}
