@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "414aff54f26773908aa4db6b7e1b064d3f2dc14d",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/radio_playlist/__init__.py",
+      "line": 250,
+      "explanation": "`per_seed_limit` divides the target by every sampled base track, including those that returned no eligible similar tracks, and no other seed fills the unused shares. If only one of five seeds has similar tracks, the batch holds about 5 similar tracks instead of 25. The batch shrinks and the queue has to refill more often, which means more lookups.",
+      "principle": "Prefer the simplest solution that works, and don't let a change make the existing feature work worse (a batch should still reach its target when some seeds give nothing)",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/lastfm_recommendations/test_similar_items.py",
+      "line": 309,
+      "explanation": "The changed test raises the limit on music-provider title searches per radio batch from 50 to 125 (5 seeds × 25), because the multi-seed lookup no longer stops once it has enough tracks. Each batch now also returns half as many similar tracks, so the searches sent to services per queued track go up about fivefold.",
+      "principle": "Keep the load on music services low. Don't fan out extra per-item search requests for one user action, and a test edited to accept more requests is a warning sign of a regression.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/music/constants.py",
+      "line": 35,
+      "explanation": "Halving `DYNAMIC_RADIO_DYNAMIC_TARGET` also halves the similar-music pool Music Quiz requests for long games (`quiz_types/base.py:407` caps `target_size` with it). Multi-seed batches are also now capped at about 25 similar tracks whatever `target_size` the caller asks for. The music_quiz test was changed to the constant, which hides that this behaviour change is unrelated to the Endless Mix.",
+      "principle": "Keep pull requests single-purpose; a change must not silently change behaviour in unrelated features",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/radio_playlist/__init__.py",
+      "line": 309,
+      "explanation": "The private helper `_drop_least_popular` has a multi-line docstring with a `:param:` list. Private helpers should use a one-line docstring.",
+      "principle": "Private-method docstrings should be one line, without parameter lists; docstrings are for callers",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 67230860000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 34
+      },
+      "cache_read": {
+        "tokenCount": 958263
+      },
+      "cache_write": {
+        "tokenCount": 66072
+      },
+      "output": {
+        "tokenCount": 7508
+      }
+    },
+    "totalApiDurationMs": 72012,
+    "sessionStartTime": "2026-11-30T21:45:27.428Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1024369,
+          "outputTokens": 7508,
+          "cacheReadTokens": 958263,
+          "cacheWriteTokens": 66072,
+          "reasoningTokens": 3512
+        },
+        "cacheExpiresAt": "2026-11-30T21:51:31.727Z",
+        "totalNanoAiu": 67230860000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 34
+          },
+          "cache_read": {
+            "tokenCount": 958263
+          },
+          "cache_write": {
+            "tokenCount": 66072
+          },
+          "output": {
+            "tokenCount": 7508
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 72012,
+        "totalNanoAiu": 67230860000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1024369,
+              "outputTokens": 7508,
+              "cacheReadTokens": 958263,
+              "cacheWriteTokens": 66072,
+              "reasoningTokens": 3512
+            },
+            "totalNanoAiu": 67230860000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 34
+              },
+              "cache_read": {
+                "tokenCount": 958263
+              },
+              "cache_write": {
+                "tokenCount": 66072
+              },
+              "output": {
+                "tokenCount": 7508
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1024369,
+            "outputTokens": 7508,
+            "cacheReadTokens": 958263,
+            "cacheWriteTokens": 66072,
+            "reasoningTokens": 3512
+          },
+          "totalNanoAiu": 67230860000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 34
+            },
+            "cache_read": {
+              "tokenCount": 958263
+            },
+            "cache_write": {
+              "tokenCount": 66072
+            },
+            "output": {
+              "tokenCount": 7508
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 85577,
+    "lastCallOutputTokens": 1177
+  }
+}
