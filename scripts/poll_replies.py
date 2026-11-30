@@ -38,7 +38,6 @@ FRESH = timedelta(minutes=30)  # an approve or merge older than this is not boun
 MAX_TRIES = 3  # polls in a row that can't list a repo, or tries at a comment, before the maintainers are told
 RETRY_GAP = timedelta(minutes=5)  # between two counted tries at a comment
 NOTIFY_LIMIT = 1900  # characters in one alarm message
-CAUGHT = (RuntimeError, KeyError, ValueError, TypeError)
 GAVE_UP = f"Bot-MArley couldn't handle these comments (after {MAX_TRIES} tries or 24 hours):"
 TOO_OLD = "Bot-MArley dropped these requests, held for more than 24 hours:"
 UNANSWERED = "Bot-MArley couldn't tell these people their PR had closed before their request was handled:"
@@ -73,6 +72,7 @@ The PR's author can use `review`, `recheck` and `help`; maintainers can use all 
 
 DRY = os.environ.get("DRY_RUN") == "1"
 NOW = datetime.now(timezone.utc)
+CALLS_LEFT = {}  # per token, what GitHub last said is left of its hourly API calls
 
 
 def log(msg):
@@ -89,10 +89,15 @@ def api(method, path, token, body=None, accept="application/vnd.github+json", ra
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "pr-triage-poller",
     })
+    def note_calls_left(headers):
+        CALLS_LEFT[token] = headers.get("x-ratelimit-remaining") or CALLS_LEFT.get(token)
+
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
+            note_calls_left(resp.headers)
             payload = resp.read()
     except urllib.error.HTTPError as err:
+        note_calls_left(err.headers)
         if err.code == 404:
             return None
         raise RuntimeError(f"{method} {url}: {err.code} {err.read()[:300]!r}") from err
@@ -119,13 +124,13 @@ def notify(text):
     url = os.environ.get("ALARM_WEBHOOK_URL")
     if DRY or not url:
         return True
-    req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "pr-triage-poller"},
-                                 data=json.dumps({"content": text[:NOTIFY_LIMIT], "allowed_mentions": {"parse": []}}).encode())
     try:
+        req = urllib.request.Request(url, method="POST", headers={"Content-Type": "application/json", "User-Agent": "pr-triage-poller"},
+                                     data=json.dumps({"content": text[:NOTIFY_LIMIT], "allowed_mentions": {"parse": []}}).encode())
         urllib.request.urlopen(req, timeout=15).close()
         return True
     except (OSError, ValueError, http.client.HTTPException) as err:
-        log(f"warning: the alarm webhook failed: {err}")
+        log(f"warning: the alarm webhook failed: {type(err).__name__}")  # the message can hold the webhook's path
         return False
 
 
@@ -221,7 +226,17 @@ class StateStore:
                 "content": base64.b64encode(json.dumps(self.state, indent=1).encode()).decode()}
         if self.sha:
             body["sha"] = self.sha
-        self.sha = api("PUT", f"repos/{self.repo}/contents/{STATE_PATH}", self.token, body)["content"]["sha"]
+
+        def put():
+            self.sha = api("PUT", f"repos/{self.repo}/contents/{STATE_PATH}", self.token, body)["content"]["sha"]
+
+        try:
+            put()
+        except Exception as err:
+            if getattr(err.__cause__, "code", None) == 409:
+                raise  # the state on the branch isn't the one this poll started from
+            log(f"warning: saving the state failed, trying once more: {err}")
+            put()
 
 
 def names_in(text, heading):
@@ -656,7 +671,7 @@ def main():
         uid = f"{kind}:{comment['id']}"
         try:
             handle(repo, kind, comment, retry)
-        except CAUGHT as err:
+        except Exception as err:
             log(f"warning: couldn't handle {comment.get('html_url')}: {err}")
             failed.setdefault(uid, new_entry(repo, comment, key))
             return count_try(uid)
@@ -674,7 +689,7 @@ def main():
         route = "pulls" if kind == "review" else "issues"
         try:
             comment = api("GET", f"repos/{ORG}/{entry['repo']}/{route}/comments/{comment_id}", bot_token)
-        except CAUGHT as err:
+        except Exception as err:
             log(f"warning: couldn't fetch {entry['url']}: {err}")
             return count_try(uid)
         if not comment or is_bot(comment.get("user")):
@@ -684,6 +699,8 @@ def main():
 
     def retry_failed():
         """Retry each PR's failed comments in the order they were written; a PR waits at the first one that fails again."""
+        for uid in [u for u in failed if u in seen]:
+            del failed[uid]  # already handled, by a poller that doesn't know `failed`
         by_pr = {}
         for uid, entry in failed.items():
             by_pr.setdefault(entry["pr"], []).append(uid)
@@ -698,7 +715,7 @@ def main():
         since = position(state, repo)
         try:
             sources = list_comments(repo, since, bot_token)
-        except CAUGHT as err:
+        except Exception as err:
             log(f"warning: couldn't list comments in {repo}: {err}")
             positions[repo] = old_positions.get(repo) or old_last_seen  # read again from where it was
             failures[repo] = failures.get(repo, 0) + 1
@@ -732,11 +749,12 @@ def main():
     store.save()
     if unreadable:
         notify(f"Bot-MArley can't read the comments of {', '.join(unreadable)}: {MAX_TRIES} polls in a row failed. "
-               "It keeps trying, and catches up once it can.")
+               "It keeps trying, and catches up on the last 24 hours once it can.")
 
     # 2. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]
     recent = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=1)]
+    fire_failed = False
     for key in sorted(state["pending"], key=lambda k: -PRIORITY[state["pending"][k]["action"]]):
         event = state["pending"][key]
         is_muted = key in muted
@@ -746,6 +764,8 @@ def main():
             if not is_muted:
                 report(TOO_OLD, f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}")
             continue
+        if fire_failed:
+            continue  # the next poll tries the rest
         mine = [f for f in recent if f["key"] == key]
         replies = [f for f in recent if f["action"] == "reply"]
         if (len(recent) >= MAX_FIRES_PER_HOUR or len(mine) >= MAX_FIRES_PER_PR_PER_HOUR
@@ -757,7 +777,7 @@ def main():
             continue
         try:
             pr = pr_info(event["repo"], event["pr"], fresh=True)
-        except CAUGHT as err:
+        except Exception as err:
             log(f"warning: couldn't check {key}: {err}")
             continue
         if not pr:
@@ -777,7 +797,7 @@ def main():
                     answer(bot_token, event["repo"], event["pr"],
                            {"id": last["id"], "user": {"login": last["by"]}, "html_url": url, "in_reply_to_id": last["thread"]},
                            last["kind"], closed_line(pr, event["action"]), part="closed")
-                except CAUGHT as err:
+                except Exception as err:
                     log(f"warning: couldn't tell {last['by']} that {key} closed: {err}")
                     report(UNANSWERED, url)
             continue
@@ -786,7 +806,7 @@ def main():
         # The responder's session can't read repo permissions, so tell it whether the author is a server admin
         try:
             payload["author_is_admin"] = event["repo"] == "server" and is_server_admin(pr["user"]["login"], bot_token)
-        except CAUGHT as err:
+        except Exception as err:
             log(f"warning: couldn't check whether the author of {key} is an admin: {err}")
             payload["author_is_admin"] = None
         if fire(payload):
@@ -797,6 +817,8 @@ def main():
                 state["author_reviews"].append({"key": key, "head_sha": event["head_sha"], "time": NOW.isoformat()})
             del state["pending"][key]
             store.save()
+        else:
+            fire_failed = True
 
     state["author_reviews"] = [r for r in state["author_reviews"] if parse_time(r["time"]) > NOW - timedelta(days=30)]
     state["approve_requests"] = {k: r for k, r in approvals.items() if parse_time(r["time"]) > NOW - timedelta(days=30)}
@@ -810,6 +832,7 @@ def main():
             by_intro.setdefault(intro, []).append(item)
         reports[:] = [[intro, item] for intro, items in by_intro.items() if not notify_list(intro, items) for item in items]
         store.save()
+    log(f"API calls left this hour: {CALLS_LEFT.get(bot_token)}")
     if DRY:
         log(f"[dry run] state after this poll: {json.dumps(state)[:400]}")
 

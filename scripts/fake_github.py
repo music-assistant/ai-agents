@@ -3,6 +3,7 @@ import base64
 import copy
 import json
 import re
+import urllib.error
 from datetime import timedelta
 
 import poll_replies as pr
@@ -27,6 +28,10 @@ def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue
     return item
 
 
+class Garbled(Exception):
+    """An error the poller has no name for."""
+
+
 class FakeGitHub:
     def __init__(self, triage_repo="music-assistant/pr-triage"):
         self.triage_repo = triage_repo
@@ -39,16 +44,21 @@ class FakeGitHub:
         self.broken = set()
         self.fail_first = set()  # like broken, but each prefix fails only the first time it matches
         self.missing = set()  # "POST path" prefixes that answer 404
-        self.garbled = set()  # path prefixes that raise ValueError, like an unreadable response
+        self.garbled = set()  # path prefixes that raise Garbled, like a response nobody expected
         self.now = pr.NOW
         self.posted, self.discord, self.fired, self.reactions = [], [], [], []
         self.admins = set()
         self.lost_reply = set()  # "POST path" prefixes whose post lands but then raises, like a timeout
-        self.die_on_put = None  # the number of the state save that raises
-        self.puts = 0
+        self.failing_puts = set()  # the numbers of the state saves that raise
+        self.lost_puts = set()  # the numbers of the state saves that land but then raise, like a timeout
+        self.puts, self.sha = 0, "s0"
+        self.files = {}  # "repo#number": the paths of the PR's changed files
+        self.manifests = {}  # (provider, branch or commit): its manifest.json
+        self.calls = []  # every request, as "METHOD path"
         self.hooks = []  # (path prefix, function): the function runs once, the next time a request starts with the prefix
         self.discord_down = False
         self.fire_works = True
+        self.fire_tries = 0
         self._next_id = 900000
 
     def add(self, item):
@@ -76,8 +86,14 @@ class FakeGitHub:
         monkeypatch.setattr(pr, "NOW", self.now)
         monkeypatch.setattr(pr, "api", self.api)
         monkeypatch.setattr(pr, "notify", self.take)
-        monkeypatch.setattr(pr, "fire", lambda payload: self.fire_works and (self.fired.append(payload) or True))
+        monkeypatch.setattr(pr, "fire", self.wake)
         pr.main()
+
+    def wake(self, payload):
+        self.fire_tries += 1
+        if self.fire_works:
+            self.fired.append(payload)
+        return self.fire_works
 
     def take(self, text):
         """What the alarm webhook does: keeps the message, or refuses it while discord_down."""
@@ -88,13 +104,14 @@ class FakeGitHub:
 
     def api(self, method, path, token, body=None, accept=None, raw=False):
         path = re.sub(r"^https://api.github.com/", "", path)
+        self.calls.append(f"{method} {path}")
         for prefix in self.broken | self.fail_first:
             word = prefix.split(" ", 1)[0] + " "
             if (word in METHODS and f"{method} {path}".startswith(prefix)) or (word not in METHODS and path.startswith(prefix)):
                 self.fail_first.discard(prefix)
                 raise RuntimeError(f"{method} {path}: broken in the test")
         if any(path.startswith(prefix) for prefix in self.garbled):
-            raise ValueError(f"{method} {path}: garbled in the test")
+            raise Garbled(f"{method} {path}: garbled in the test")
         if any(f"{method} {path}".startswith(prefix) for prefix in self.missing):
             return None
         route, _, query = path.partition("?")
@@ -109,6 +126,9 @@ class FakeGitHub:
             return None
         repo, rest = match.groups()
         if method == "GET":
+            if match := re.fullmatch(r"contents/music_assistant/providers/(\w+)/manifest.json", rest):
+                manifest = self.manifests.get((match.group(1), query.removeprefix("ref=")))
+                return None if manifest is None else json.dumps(manifest)
             result = self._get(repo, rest)
             if rest in ("issues/comments", "pulls/comments") and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
                 cutoff = pr.parse_time(since.group(1))
@@ -126,11 +146,16 @@ class FakeGitHub:
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
         if method == "PUT":
             self.puts += 1
-            if self.puts == self.die_on_put:
+            if self.puts in self.failing_puts:
                 raise RuntimeError("the state save failed in the test")
+            if body.get("sha") != self.sha:
+                raise RuntimeError("sha conflict") from urllib.error.HTTPError(rest, 409, "Conflict", {}, None)
             self.state = json.loads(base64.b64decode(body["content"]))
-            return {"content": {"sha": "s"}}
-        return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": "s"}
+            self.sha = f"s{self.puts}"
+            if self.puts in self.lost_puts:
+                raise RuntimeError("timed out after the state was saved")
+            return {"content": {"sha": self.sha}}
+        return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": self.sha}
 
     def _on_pr(self, items, repo, number):
         return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
@@ -150,7 +175,9 @@ class FakeGitHub:
             return next((c for c in self.review_comments[repo] if c["id"] == int(match.group(1))), None)
         if match := re.fullmatch(r"pulls/(\d+)", rest):
             return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
-        if re.fullmatch(r"pulls/\d+/(reviews|files)", rest):
+        if match := re.fullmatch(r"pulls/(\d+)/files", rest):
+            return [{"filename": path} for path in self.files.get(f"{repo}#{match.group(1)}", [])]
+        if re.fullmatch(r"pulls/\d+/reviews", rest):
             return []
         if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
             return {"permission": "admin" if match.group(1) in self.admins else "read"}

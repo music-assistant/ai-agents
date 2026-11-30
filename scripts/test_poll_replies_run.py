@@ -61,6 +61,7 @@ def test_three_failed_listings_are_reported_once_for_all_repos(gh, monkeypatch):
         gh.run(monkeypatch)
     assert len(gh.discord) == 1
     assert "server" in gh.discord[0] and "models" in gh.discord[0]
+    assert "It keeps trying, and catches up on the last 24 hours once it can." in gh.discord[0]
 
 
 def test_notify_never_pings(monkeypatch):
@@ -902,7 +903,7 @@ def test_a_too_old_request_is_reported_even_when_a_later_prs_response_is_garbled
 
 def test_a_poll_that_dies_at_the_final_save_tells_discord_at_the_end_of_the_next(gh, monkeypatch):
     gh.hold("server#1", action="review", comment_id=5, by="alice", hours_ago=30)
-    gh.die_on_put = gh.puts + 2
+    gh.failing_puts = {gh.puts + 2, gh.puts + 3}  # the save and its retry
     with pytest.raises(RuntimeError):
         gh.run(monkeypatch)
     assert gh.discord == []
@@ -917,7 +918,7 @@ def test_a_given_up_comment_is_told_even_when_the_poll_dies_at_the_final_save(gh
         gh.run(monkeypatch)
         gh.later(6)
     assert gh.discord == []
-    gh.die_on_put = gh.puts + 2
+    gh.failing_puts = {gh.puts + 2, gh.puts + 3}  # the save and its retry
     with pytest.raises(RuntimeError):
         gh.run(monkeypatch)
     assert gh.discord == []
@@ -1283,3 +1284,141 @@ def test_an_approve_or_merge_drafted_long_before_it_was_submitted_is_not_recorde
     gh.add(drafted_inline(21, f"@Bot-MArley {command}", drafted=40))
     gh.run(monkeypatch)
     assert gh.state[key] == {} and "Please ask again" in gh.posted[0][1]["body"]
+
+
+# --- a poll that meets errors ------------------------------------------------------------------------
+
+def provider_pr(gh, number=1, owner="dave", head_manifest=None):
+    """A server PR by carol that changes one provider, owned by owner on the base branch."""
+    gh.prs[f"server#{number}"] = dict(gh.prs["server#1"], number=number)
+    gh.files[f"server#{number}"] = ["music_assistant/providers/demo/__init__.py"]
+    manifest = {"codeowners": [f"@{owner}"], "tier": "community"}
+    gh.manifests[("demo", "dev")] = manifest
+    gh.manifests[("demo", "a" * 40)] = head_manifest or manifest
+
+
+def test_a_merge_on_a_manifest_that_isnt_an_object_stops_nothing_else(gh, monkeypatch):
+    provider_pr(gh, 2, head_manifest=["x"])
+    gh.prs["server#3"] = dict(gh.prs["server#1"], number=3)
+    gh.add(comment(5, "server", 2, "@Bot-MArley merge", login="dave", minutes_ago=3))
+    gh.add(comment(6, "server", 1, "@Bot-MArley review", minutes_ago=2))
+    gh.add(comment(7, "server", 3, "@Bot-MArley stop", login="bob", minutes_ago=1))
+    gh.run(monkeypatch)
+    assert [f["pr"] for f in gh.fired] == [1] and gh.state["muted"] == ["server#3"]
+    assert gh.state["failed"]["issue:5"]["tries"] == 1
+    for _ in range(3):
+        gh.later(6)
+        gh.run(monkeypatch)
+    assert gh.state["failed"] == {} and "issue:5" in gh.state["seen"] and gh.state["merge_requests"] == {}
+    assert len(gh.discord) == 1 and "server/pull/2#issuecomment-5" in gh.discord[0]
+
+
+def test_a_closed_line_that_fails_in_an_unexpected_way_is_listed(gh, monkeypatch):
+    gh.hold("server#1", action="review", comment_id=5, by="alice")
+    gh.prs["server#1"].update(state="closed")
+    gh.garbled.add("repos/music-assistant/server/issues/1/comments")
+    gh.run(monkeypatch)
+    assert gh.state["pending"] == {} and "server/pull/1#issuecomment-5" in gh.discord[0]
+
+
+def test_a_failed_wake_up_isnt_followed_by_others_in_the_same_poll(gh, monkeypatch):
+    gh.fire_works = False
+    for number in range(1, 31):
+        gh.prs[f"server#{number}"] = dict(gh.prs["server#1"], number=number)
+        gh.hold(f"server#{number}", action="review", comment_id=number, by="alice", hours_ago=30 if number == 20 else 0)
+    gh.run(monkeypatch)
+    assert gh.fire_tries == 1 and len(gh.state["pending"]) == 29
+    reads = [c for c in gh.calls if c.startswith("GET repos/music-assistant/server/pulls/") and "comments" not in c]
+    assert reads == ["GET repos/music-assistant/server/pulls/1"]
+    assert "server/pull/20" in gh.discord[0]
+
+
+def test_a_muted_held_request_is_still_dropped_after_a_failed_wake_up(gh, monkeypatch):
+    gh.fire_works = False
+    gh.prs["server#2"] = dict(gh.prs["server#1"], number=2)
+    gh.hold("server#1", action="review", comment_id=5, by="alice")
+    gh.hold("server#2", action="review", comment_id=6, by="alice")
+    gh.state["muted"] = ["server#2"]
+    gh.run(monkeypatch)
+    assert list(gh.state["pending"]) == ["server#1"]
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_one_failed_save_after_a_wake_up_doesnt_wake_twice(gh, monkeypatch, landed):
+    gh.hold("server#1", action="review", comment_id=5, by="alice")
+    (gh.lost_puts if landed else gh.failing_puts).add(2)
+    try:
+        gh.run(monkeypatch)
+    except RuntimeError:
+        pass  # what counts is what the next poll does
+    gh.run(monkeypatch)
+    assert len(gh.fired) == 1 and gh.state["pending"] == {}
+
+
+def test_a_state_that_changed_meanwhile_is_not_overwritten(gh, monkeypatch):
+    gh.when("repos/music-assistant/server/issues/comments?", lambda: setattr(gh, "sha", "theirs"))
+    before = copy.deepcopy(gh.state)
+    with pytest.raises(RuntimeError):
+        gh.run(monkeypatch)
+    assert gh.puts == 1 and gh.state == before
+
+
+@pytest.mark.parametrize("code,tries", [(409, 1), (500, 2), (404, 2)])
+def test_a_save_is_retried_once_unless_github_answers_409(gh, monkeypatch, code, tries):
+    with monkeypatch.context() as fake:
+        fake.setattr(pr, "api", gh.api)
+        store = pr.StateStore("music-assistant/pr-triage", "state")
+    puts = []
+
+    def refuse(req, timeout):
+        puts.append(req.get_method())
+        raise pr.urllib.error.HTTPError(req.full_url, code, "no", {}, io.BytesIO())
+    monkeypatch.setattr(pr.urllib.request, "urlopen", refuse)
+    with pytest.raises(TypeError if code == 404 else RuntimeError):
+        store.save()
+    assert puts == ["PUT"] * tries
+
+
+@pytest.mark.parametrize("url", ["hook-secret", "https://discord.invalid/hook-secret /x"])
+def test_a_webhook_url_that_cant_be_used_is_not_an_error_and_never_logged(monkeypatch, capsys, url):
+    monkeypatch.setenv("ALARM_WEBHOOK_URL", url)
+    assert pr.notify("x") is False
+    out = capsys.readouterr().out
+    assert out.startswith("warning: the alarm webhook failed: ") and "hook-secret" not in out
+
+
+def test_a_failed_comment_that_is_also_seen_is_dropped_and_not_handled(gh, monkeypatch):
+    gh.add(comment(5, "server", 1, "@Bot-MArley help"))
+    fail_once(gh, monkeypatch)
+    gh.state["seen"].append("issue:5")  # as a poller that doesn't know `failed` leaves it
+    gh.reactions.clear()
+    gh.run(monkeypatch)
+    assert gh.state["failed"] == {} and gh.posted == [] and gh.reactions == []
+    assert gh.state["seen"].count("issue:5") == 1
+
+
+def respond_with(monkeypatch, headers):
+    response = type("Response", (io.BytesIO,), {"headers": headers})(b"{}")
+    monkeypatch.setattr(pr.urllib.request, "urlopen", lambda req, timeout: response)
+
+
+def test_what_is_left_of_a_tokens_calls_is_from_its_last_response(monkeypatch):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {}, raising=False)
+    for token, headers in [("bot", {"x-ratelimit-remaining": "42"}), ("bot", {"x-ratelimit-remaining": "41"}),
+                           ("state", {"x-ratelimit-remaining": "900"}), ("bot", {})]:
+        respond_with(monkeypatch, headers)
+        pr.api("GET", "repos/x/y", token)
+    assert pr.CALLS_LEFT == {"bot": "41", "state": "900"}
+
+    def refuse(req, timeout):
+        raise pr.urllib.error.HTTPError(req.full_url, 403, "no", {"x-ratelimit-remaining": "0"}, io.BytesIO())
+    monkeypatch.setattr(pr.urllib.request, "urlopen", refuse)
+    with pytest.raises(RuntimeError):
+        pr.api("GET", "repos/x/y", "bot")
+    assert pr.CALLS_LEFT == {"bot": "0", "state": "900"}
+
+
+def test_a_poll_logs_what_is_left_of_the_bots_calls_once(gh, monkeypatch, capsys):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {"bot": "4321", "state": "900"}, raising=False)
+    gh.run(monkeypatch)
+    assert capsys.readouterr().out == "API calls left this hour: 4321\n"
