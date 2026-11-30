@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "70d5f1671f8c8ced76fe2ec9920ffee4f604c704",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/stream.py",
+      "line": 2095,
+      "explanation": "The new `pairing_refused` branch depends on cliairplay v0.5.20, but the Dockerfile still pins `CLIAIRPLAY_VERSION=v0.5.19`, which never sends that code. A busy pairing attempt is therefore still reported as `auth_*`, and `set_password_invalid(True)` still runs, so the linked issue stays unfixed until a separate bump lands.",
+      "principle": "A change that leaves part of the linked issue unaddressed is critical. Fix the problem at its root and in the place that owns it, which here includes the binary pin, in the same change.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/airplay/constants.py",
+      "line": 65,
+      "explanation": "Renaming the marker key to `password_markers_reviewed_v2` runs the one-time cleanup again on the next load. The pinned v0.5.19 binary still marks busy refusals as wrong passwords, so new false markers appear right after the cleanup and the one-shot step is used up. Ship this rename together with the cliairplay bump, or no clean-up pass will be left to recover those players.",
+      "principle": "A migration must match exactly the legacy data it owns and cover every state earlier versions could leave behind. A one-shot step that runs before the cause is fixed leaves the data it was meant to clear.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5525#discussion_r3743632273"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/constants.py",
+      "line": 65,
+      "explanation": "Switching the provider config key to `password_markers_reviewed_v2` leaves the old `password_markers_reviewed` value in every existing install's provider config, and nothing reads or removes it any more.",
+      "principle": "When a change alters a config key that existing installs already hold, ship a migration instead of silently switching to a new key and orphaning the old one.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 56033360000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 28
+      },
+      "cache_read": {
+        "tokenCount": 589658
+      },
+      "cache_write": {
+        "tokenCount": 70586
+      },
+      "output": {
+        "tokenCount": 4468
+      }
+    },
+    "totalApiDurationMs": 45776,
+    "sessionStartTime": "2026-11-30T16:57:50.446Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 13,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 660272,
+          "outputTokens": 4468,
+          "cacheReadTokens": 589658,
+          "cacheWriteTokens": 70586,
+          "reasoningTokens": 1768
+        },
+        "cacheExpiresAt": "2026-11-30T17:03:20.916Z",
+        "totalNanoAiu": 56033360000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 28
+          },
+          "cache_read": {
+            "tokenCount": 589658
+          },
+          "cache_write": {
+            "tokenCount": 70586
+          },
+          "output": {
+            "tokenCount": 4468
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 45776,
+        "totalNanoAiu": 56033360000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 13,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 660272,
+              "outputTokens": 4468,
+              "cacheReadTokens": 589658,
+              "cacheWriteTokens": 70586,
+              "reasoningTokens": 1768
+            },
+            "totalNanoAiu": 56033360000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 28
+              },
+              "cache_read": {
+                "tokenCount": 589658
+              },
+              "cache_write": {
+                "tokenCount": 70586
+              },
+              "output": {
+                "tokenCount": 4468
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 13,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 660272,
+            "outputTokens": 4468,
+            "cacheReadTokens": 589658,
+            "cacheWriteTokens": 70586,
+            "reasoningTokens": 1768
+          },
+          "totalNanoAiu": 56033360000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 28
+            },
+            "cache_read": {
+              "tokenCount": 589658
+            },
+            "cache_write": {
+              "tokenCount": 70586
+            },
+            "output": {
+              "tokenCount": 4468
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 70588,
+    "lastCallOutputTokens": 1902
+  }
+}
