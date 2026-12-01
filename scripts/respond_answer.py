@@ -4,6 +4,7 @@ import json
 
 MAX_TEXT = 4000
 MAX_ALL = 30000
+MAX_WAIVERS = 10
 KEYS = {"answers", "recheck", "waivers", "still_open", "summary"}
 ERRORS = (
     "it must be one object with the keys answers, recheck, waivers, still_open and summary, and no others",
@@ -21,6 +22,7 @@ ERRORS = (
     f"a waiver's point must be a text of at most {MAX_TEXT} characters that isn't empty",
     f"still_open must be a list of texts of at most {MAX_TEXT} characters",
     f"summary must be a text of at most {MAX_TEXT} characters",
+    f"there may be at most {MAX_WAIVERS} waivers",
     f"the whole must have at most {MAX_ALL} characters",
 )
 
@@ -77,8 +79,10 @@ def answer_errors(answer, request):
         wrong.add(13)
     if not (isinstance(answer["summary"], str) and len(answer["summary"]) <= MAX_TEXT):
         wrong.add(14)
-    if not wrong and len(json.dumps(answer, ensure_ascii=False)) > MAX_ALL:
+    if len(answer["waivers"]) > MAX_WAIVERS:
         wrong.add(15)
+    if not wrong and len(json.dumps(answer, ensure_ascii=False)) > MAX_ALL:
+        wrong.add(16)
     return [ERRORS[number] for number in sorted(wrong)]
 
 

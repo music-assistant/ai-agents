@@ -26,18 +26,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import poll_replies as pr  # noqa: E402
 import responses  # noqa: E402
-from clean_text import Refused, _plain, clean, with_mentions  # noqa: E402
+from clean_text import Refused, clean, plain, with_mentions  # noqa: E402
 from requests_state import pr_of  # noqa: E402
 from respond_answer import answer_errors, comment_id  # noqa: E402
-from respond_gather import FINISHED, again, answered, api, by_bot, lists, load_request, load_talk, login_of, real_comments  # noqa: E402
+from respond_gather import FINISHED, again, answered, api, by_bot, load_request, load_talk, login_of, real_comments, root_of  # noqa: E402
 
 # The one of post-review.sh
 NOTE = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
 STATUSES = ("ok", "timeout", "exit", "no-json", "bad-shape")
-CRITICAL = "[CRITICAL]"
-REMOVED = "(removed)"
+CRITICAL = "[critical]"
+WAIVED = re.compile(r"Waived by @\S+ \(((?:issue|review)-\d+)\): ")
 MAX_LINE = 300  # characters of a summary, or of a point
 MAX_POINTS = 20
+MAX_QUOTE = 200  # characters of the bot's comment in a waiver's record
 MAX_FILE = 1_000_000
 WRITER_FAILED = "the writer failed twice"
 WAIVER_REFUSED = "a waiver was refused, and its answer not posted"
@@ -52,7 +53,7 @@ def act(request, gathered, result, dry_run, tokens):
     second run posts only what isn't there."""
     bot, state, triage = tokens["bot"], tokens["state"], os.environ["GITHUB_REPOSITORY"]
     repo, number, rid = request["repo"], request["pr"], request["request_id"]
-    told = set()
+    told = {}
 
     def save(entry):
         responses.save(api, triage, repo, number, entry, state, folder="drafts" if dry_run else "responses")
@@ -65,10 +66,10 @@ def act(request, gathered, result, dry_run, tokens):
         return outcome
 
     def tell(reason):
-        """Discord hears of a reason once a run, with the PR's address and nothing else."""
+        """Discord hears of a reason once a run, with the PR's address and nothing else. False if it didn't take it."""
         if reason not in told:
-            told.add(reason)
-            pr.notify(f"Bot-MArley: {reason}: https://github.com/{pr.ORG}/{repo}/pull/{number}")
+            told[reason] = pr.notify(f"Bot-MArley: {reason}: https://github.com/{pr.ORG}/{repo}/pull/{number}")
+        return told[reason]
 
     def post(write, *args):
         """Post something, once: whether it landed can't be told from here."""
@@ -91,16 +92,19 @@ def act(request, gathered, result, dry_run, tokens):
              "credits": number_of(result, "credits"), "outcome": "posting", "summary": "", "still_open": [], "posted": []}
     if dry_run:
         entry.update(seconds=number_of(result, "seconds"), draft=[], waivers=[])
+    talk = load_talk(request, bot)
+    # What an earlier run posted is answered, and what it recorded of that stays
+    own = {} if dry_run else responses.find(log, rid) or {}
+    there = {} if dry_run else pr.posts_of(rid, talk["issue"], talk["review"])
+    kept = entry["still_open"] = kept_waivers(own, comments, there)
     live = [c for c in comments if not c["gone"]]
     if not live:
-        own = responses.find(log, rid)
-        if own and own.get("outcome") in FINISHED and not dry_run:
+        if own.get("outcome") in FINISHED:
             save({**own, "attempt": request["attempt"], "writer": None})
             return own["outcome"]
         return end("done")
 
     # What stops it, whatever the writer said
-    talk = load_talk(request, bot)
     pull, author = talk["pull"], login_of(talk["pull"]["user"])
     head = gathered_head(gathered, request, pull, bot)
     entry["head_sha"] = head or request["head_sha"]
@@ -119,61 +123,75 @@ def act(request, gathered, result, dry_run, tokens):
         save(entry)
         if muted():
             return end("done", writer=None)
-        # An earlier run may have answered, and saying it couldn't below that would be wrong
-        there = all_posted(rid, talk)
+        # Saying it couldn't below an answer would be wrong
         if not there:
             last = last_comment(request, comments, talk) or live[-1]
             post(pr.answer, bot, repo, number, pr.asked_in(request, last), last["kind"], pr.LOST_LINE, "failed")
         tell(WRITER_FAILED)
-        return end("failed", posted=there)
+        return end("failed", posted=list(there.values()))
 
     # What may be posted
-    team, leads = lists(triage, state)
+    team, leads = again(pr.team_list, triage, state), again(pr.leads_list, triage, state)
     people = mentions(talk, live, team)
-    parts, waived = [], []
+    parts, waived, refused_waivers = [], [], []
 
     def add(part, thread, to, text, logins, waivers=()):
-        refused = None
-        if not all(may_waive(w, comments, talk, author, team, leads) for w in waivers):
-            refused = "waiver"
-        elif text is not None:
-            try:
-                text = with_mentions(clean(text, people), logins)
-            except Refused as err:
-                refused = str(err)
+        refused, lines = None, []
+        if part in there:
+            text = None
+        else:
+            lines = [waiver_line(w, comments, talk, author, team, leads) for w in waivers]
+            if None in lines:
+                refused = "waiver"
+            elif text is not None:
+                try:
+                    text = with_mentions(clean(text, people), logins)
+                except Refused as err:
+                    refused = str(err)
         parts.append({"part": part, "thread": thread, "to": to, "text": None if refused else text, "refused": refused})
-        for w in () if refused else waivers:
-            by = next(c["by"] for c in comments if comment_id(c) == w["comment"])
-            waived.append(f"Waived by @{by} ({w['comment']}): {short(w['point'])}")
+        if refused:
+            refused_waivers.extend(w["comment"] for w in waivers)
+        else:
+            waived.extend(lines)
 
     authors = [] if pr.is_bot(pull["user"]) else [author]
     for item in answer["answers"]:
         to = [c for c in live if comment_id(c) in item["to"]]
         if to:
-            add(f"thread-{to[0]['thread']}" if to[0]["thread"] else "conversation", to[0]["thread"], [comment_id(c) for c in to], item["text"],
+            add(part_of(to[0]), to[0]["thread"], [comment_id(c) for c in to], item["text"],
                 [c["by"] for c in to if not c["bot"]] + authors, [w for w in answer["waivers"] if w["comment"] in item["to"]])
     if request["action"] == "recheck":
         mine = [c for c in live if c["by"].lower() == request["requested_by"].lower()]
         add("recheck", None, [comment_id(c) for c in mine], answer["recheck"], [c["by"] for c in mine if not c["bot"]] + authors)
-    said = {"summary": short(answer["summary"]), "still_open": waived + [short(p) for p in answer["still_open"] if p.strip()][:MAX_POINTS]}
+    waived = list(dict.fromkeys(waived))
+    said = record(answer, parts, kept + waived, refused_waivers)
     if dry_run:
         return end("done", draft=parts, waivers=waived, **said)
 
+    # The waivers too: once an answer is on the PR, they must be in an entry whatever happens
+    entry["still_open"] = kept + waived
     save(entry)
+    taken = [tell(WAIVER_REFUSED if word == "waiver" else TEXT_REFUSED.format(word=word)) for word in (part["refused"] for part in parts) if word]
+    posted, error, off = [], None, False
     for part in parts:
-        if part["refused"]:
-            tell(WAIVER_REFUSED if part["refused"] == "waiver" else TEXT_REFUSED.format(word=part["refused"]))
-    posted = []
-    for part in parts:
-        if part["text"] is None:
-            continue
-        if link := posted_before(part, rid, talk):
-            posted.append(link)
-            continue
-        if muted():
-            return end("done", writer=None, posted=posted, **said)
-        body = f"{NOTE}\n\n{part['text']}\n\n{pr.marker(rid, head, part['part'])}"
-        posted.append(post(write, repo, number, part["thread"], body, bot))
+        if part["part"] in there:
+            posted.append(there[part["part"]])
+        elif part["text"] is not None:
+            body = f"{NOTE}\n\n{part['text']}\n\n{pr.marker(rid, head, part['part'])}"
+            try:
+                off = muted()
+                if not off:
+                    posted.append(post(write, repo, number, part["thread"], body, bot))
+            except Exception as err:
+                error = error or err  # the others can still be answered
+            if off:
+                return end("done", writer=None, posted=posted, **said)
+    if error:
+        entry["posted"] = posted
+        save(entry)
+        raise error
+    if not all(taken) and not posted:
+        raise RuntimeError("Discord didn't take what was refused, and nothing on the PR tells of it")
     return end("done", posted=posted, **said)
 
 
@@ -228,34 +246,66 @@ def mentions(talk, live, team):
     return {user["login"] for user in users if not pr.is_bot(user)} | {c["by"] for c in live if not c["bot"]} | team
 
 
-def may_waive(waiver, comments, talk, author, team, leads):
-    """Whether the comment is by someone who may waive a point, and the point isn't a critical."""
+def waiver_line(waiver, comments, talk, author, team, leads):
+    """What is recorded of a waiver, or None if it's by someone who may not waive, or may be of a critical. No word of it is the model's."""
     comment = next(c for c in comments if comment_id(c) == waiver["comment"])
-    if comment["gone"] or pr.role_of(comment["by"], author, team, leads) not in ("lead", "maintainer"):
-        return False
-    inline = {item["id"]: item for item in talk["review"] if by_bot(item)}
+    if comment["gone"] or comment["bot"] or pr.role_of(comment["by"], author, team, leads) not in ("lead", "maintainer"):
+        return None
+    name, inline = waiver["comment"], {item["id"]: item for item in talk["review"] if by_bot(item)}
     if waiver["point_comment"] is None:
         reviews = [r for r in talk["reviews"] if by_bot(r) and r.get("submitted_at")]
-        return not any(CRITICAL in (item.get("body") or "") for item in [*reviews, *inline.values()])
+        if any(is_critical(item) for item in [*reviews, *inline.values()]):
+            return None
+        return f"Waived by @{comment['by']} ({name}): a point without an inline comment; read {name}."
     point = inline.get(waiver["point_comment"])
-    first = point and inline.get(point.get("in_reply_to_id") or point["id"])
-    return bool(first) and not any(CRITICAL in (item.get("body") or "").strip().split("\n", 1)[0] for item in (point, first))
+    first = point and inline.get(root_of(point))
+    if not first or is_critical(point) or is_critical(first):
+        return None
+    lines = (point.get("body") or "").strip().splitlines() or [""]
+    quote = (short(lines[0], MAX_QUOTE) or "(removed)").replace('"', "'")
+    return f'Waived by @{comment["by"]} ({name}): comment {point["id"]}, "{quote}"'
 
 
-def short(text):
-    """A text of the model as one short clean line. What can't be cleaned, and what may read as a waiver, is removed."""
-    line = " ".join(text.split())
-    if not line:
-        return ""
+def is_critical(item):
+    return CRITICAL in plain(item.get("body") or "").casefold()
+
+
+def kept_waivers(own, comments, there):
+    """The waivers an earlier run recorded, of the answers it posted."""
+    lines = own["still_open"] if isinstance(own.get("still_open"), list) else []
+    found = {line: WAIVED.match(line) for line in lines if isinstance(line, str)}
+    by_name = {comment_id(c): c for c in comments}
+
+    def landed(name):
+        comment = by_name.get(name)
+        # The thread of a deleted inline comment can't be read
+        return comment and (part_of(comment) in there if comment["thread"] or comment["kind"] == "issue" else bool(there))
+
+    return [line for line, match in found.items() if match and landed(match[1])]
+
+
+def part_of(comment):
+    return f"thread-{comment['thread']}" if comment["thread"] else "conversation"
+
+
+def record(answer, parts, waived, refused_waivers):
+    """The entry's summary and points. Only act's own lines begin with "Waived by"; the model's are marked as its own."""
+    words = dict.fromkeys(part["refused"] for part in parts if part["refused"])
+    if words:
+        return {"summary": f"Part of the answer was refused: {', '.join(words)}.",
+                "still_open": waived + [f"Open: the waiver in {name} was refused." for name in dict.fromkeys(refused_waivers)]}
+    summary, points = short(answer["summary"]), [short(point) for point in answer["still_open"]]
+    return {"summary": f"Writer: {summary}" if summary else "", "still_open": waived + [f"Open: {point}" for point in points if point][:MAX_POINTS]}
+
+
+def short(text, limit=MAX_LINE):
+    """A text as one short clean line; empty if it can't be cleaned or says nothing."""
     try:
-        whole = clean(line, set())
-        line = clean(whole[:MAX_LINE], set()) if len(whole) > MAX_LINE else whole
+        line = clean(" ".join(text.split()), set())
+        line = clean(line[:limit], set()) if len(line) > limit else line
     except Refused:
-        return REMOVED
-    # Waivers are told by act alone, after its checks: the hourly run goes by what it reads here
-    if any("waiv" in re.sub(r"[\W_]", "", _plain(form)).lower() for form in (text, whole, line)):
-        return REMOVED
-    return line
+        return ""
+    return line if re.search(r"\w", line) else ""
 
 
 def last_comment(request, comments, talk):
@@ -264,25 +314,6 @@ def last_comment(request, comments, talk):
     firsts = [item["id"] for item in talk["review"] if not item.get("in_reply_to_id")]
     thread = last["thread"] or (asked["thread"] if asked["thread"] in firsts and type(asked["thread"]) is int else None)
     return {**last, "by": asked["by"], "thread": thread} if thread or last["kind"] == "issue" else None
-
-
-def all_posted(rid, talk):
-    """The links of the bot's posts for a request: of every part, in that part's place."""
-    threads = dict.fromkeys(item["in_reply_to_id"] for item in talk["review"] if item.get("in_reply_to_id"))
-    parts = [("conversation", None), ("recheck", None), *[(f"thread-{thread}", thread) for thread in threads]]
-    links = [posted_before({"part": part, "thread": thread}, rid, talk) for part, thread in parts]
-    return [link for link in links if link]
-
-
-def posted_before(part, rid, talk):
-    """The link of the bot's earlier post of this part, for whatever head. Only where it would go now, and only by its last line."""
-    last = re.compile(rf"<!-- marley {re.escape(rid)} (?:[0-9a-f]{{40}}|-) {re.escape(part['part'])} -->")
-    there = [item for item in talk["review"] if item.get("in_reply_to_id") == part["thread"]] if part["thread"] else talk["issue"]
-    for item in there:
-        text = (item.get("body") or "").replace("\r\n", "\n").strip()
-        if by_bot(item) and text.startswith(NOTE + "\n") and last.fullmatch(text.rsplit("\n", 1)[-1]):
-            return item["html_url"]
-    return None
 
 
 def write(repo, number, thread, body, token):

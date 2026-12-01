@@ -14,6 +14,7 @@ Environment:
   GITHUB_OUTPUT       gets write=true, or write=false when no comment is left to answer and the box stays empty
 """
 import base64
+import http.client
 import json
 import os
 import re
@@ -38,11 +39,14 @@ from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 FINISHED = ("done", "failed")
 WAITS = (2, 8)  # seconds before a read that failed is tried again
 MAX_TALK = 200_000  # bytes of conversation.md, and of bot-feedback.md
+MAX_COMMENT = 2000  # characters of one comment in conversation.md
 MAX_DIFF = 1_000_000
 STANDARDS = ("CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md")
 MEMORY = "https://music-assistant.github.io/pr-triage/"
 CONFLICTS = "The PR has conflicts with its base branch."
 LEFT_OUT = "(The older part was left out: it is too long.)\n"
+ATTRIBUTES = "* -text -ident !filter !working-tree-encoding\n"
+GIT_SECONDS = 90
 
 HOST = "https://github.com"
 GIT = ["git", "-c", f"core.hooksPath={os.devnull}", "-c", "core.symlinks=false", "-c", "submodule.recurse=false", "-c", "protocol.allow=never",
@@ -61,8 +65,8 @@ def gather(request, box, token):
     head, conflicts = pull["head"]["sha"], [CONFLICTS] if pull.get("mergeable") is False else []
     if not comments:
         return {"head": head, "merged": False, "conflicts": []}
-    team, leads = lists(triage, token)
-    write_talk(box, talk, team, leads)
+    team, leads = again(pr.team_list, triage, token), again(pr.leads_list, triage, token)
+    write_talk(box, talk, comments, team, leads)
     author = login_of(pull["user"])
     put(box, "request.json", json.dumps({
         "action": request["action"], "repo": repo, "pr": number, "head_sha": head, "requested_by": request["requested_by"],
@@ -173,14 +177,6 @@ def load_talk(request, token):
             "reviews": listed(f"pulls/{number}/reviews")}
 
 
-def lists(triage, token):
-    """The Team and the leads, as CLAUDE.md lists them."""
-    text = api("GET", f"repos/{triage}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
-    # names_in takes a line for names only if it has a comma
-    text = re.sub(r"^([A-Za-z0-9][A-Za-z0-9-]*)[ \t]*$", r"\1,", text, flags=re.M)
-    return pr.names_in(text, "Team"), pr.names_in(text, "Leads")
-
-
 def by_bot(item):
     return (item.get("user") or {}).get("id") == pr.BOT_ID
 
@@ -206,55 +202,87 @@ def quoted(text):
     return "\n".join(f"> {line}" for line in str(text or "").splitlines())
 
 
-def newest(blocks, oldest_first):
-    """The blocks as one text, cut at its old end, at a line's, when it's too long."""
-    data = "\n".join(blocks).encode(errors="replace")
-    if len(data) <= MAX_TALK:
-        return data.decode()
-    if oldest_first:
-        return LEFT_OUT + data[-MAX_TALK:].split(b"\n", 1)[1].decode()
-    return data[:MAX_TALK].rsplit(b"\n", 1)[0].decode() + "\n" + LEFT_OUT
-
-
-def write_talk(box, talk, team, leads):
-    """Write conversation.md, oldest first (a thread by its newest comment), and bot-feedback.md, newest first."""
+def write_talk(box, talk, comments, team, leads):
+    """Write asked.md (the request's comments and their threads, whole), conversation.md (the rest) and bot-feedback.md."""
     author = login_of(talk["pull"]["user"])
+    threads = {}
+    for item in talk["review"]:
+        threads.setdefault(root_of(item), []).append(item)
 
     def head(name, item, when):
         return f"## {name}, @{login_of(item.get('user'))} ({role(item.get('user'), author, team, leads)}), {when}"
 
-    def place(item):
-        return f"thread {item.get('in_reply_to_id') or item['id']}, file {json.dumps(item.get('path'))}, line {json.dumps(item.get('line'))}"
+    def block(kind, item):
+        return head(f"{kind}-{item['id']}", item, item["created_at"]) + (f", {place(item)}" if kind == "review" else "")
+
+    def asked():
+        wanted, shown, lines = {comment_id(c) for c in comments}, set(), []
+        for c in comments:
+            items = threads.get(c["thread"], []) if c["kind"] == "review" else [i for i in talk["issue"] if i["id"] == c["id"]]
+            if not any(item["id"] == c["id"] for item in items):
+                raise RuntimeError("a comment that is asked about can't be found in the PR's conversation")
+            for item in items:
+                name = f"{c['kind']}-{item['id']}"
+                if name not in shown:
+                    shown.add(name)
+                    lines += [block(c["kind"], item) + (", to answer" if name in wanted else ""), quoted(item.get("body")), ""]
+        return shown, lines
+
+    shown, lines = asked()
+    put(box, "asked.md", "\n".join(lines))
 
     submitted = [r for r in talk["reviews"] if r.get("submitted_at") and (r.get("body") or "").strip()]
-    threads = {}
-    for item in talk["review"]:
-        threads.setdefault(item.get("in_reply_to_id") or item["id"], []).append(item)
-    blocks = [(i["created_at"], [head(f"issue-{i['id']}", i, i["created_at"]), quoted(i.get("body")), ""]) for i in talk["issue"]]
-    blocks += [(r["submitted_at"], [head(f"pullreview-{r['id']}", r, r["submitted_at"]), quoted(r["body"]), ""]) for r in submitted]
-    blocks += [(max(i["created_at"] for i in items),
-                [line for i in items for line in (head(f"review-{i['id']}", i, i["created_at"]) + ", " + place(i), quoted(i.get("body")), "")])
-               for items in threads.values()]
-    blocks.sort(key=lambda block: pr.parse_time(block[0]))
-    put(box, "conversation.md", newest([line for _, lines in blocks for line in lines], oldest_first=True))
+    # A thread stands where its newest comment does: (where, when, head, text)
+    rest = [(i["created_at"], i["created_at"], block("issue", i), i.get("body")) for i in talk["issue"] if f"issue-{i['id']}" not in shown]
+    rest += [(r["submitted_at"], r["submitted_at"], head(f"pullreview-{r['id']}", r, r["submitted_at"]), r["body"]) for r in submitted]
+    for items in threads.values():
+        at = max((i["created_at"] for i in items), key=pr.parse_time)
+        rest += [(at, i["created_at"], block("review", i), i.get("body")) for i in items if f"review-{i['id']}" not in shown]
+    rest.sort(key=lambda item: pr.parse_time(item[0]))
+    put(box, "conversation.md", conversation(rest))
 
-    mine = [(r["submitted_at"], r["id"], [f"## pullreview-{r['id']}, a review, {r['submitted_at']}, on commit {r.get('commit_id')}", quoted(r["body"]), ""])
+    mine = [(r["submitted_at"], r["id"], f"pullreview-{r['id']}, a review ({r.get('state')}), {r['submitted_at']}, on commit {r.get('commit_id')}", r["body"])
             for r in submitted if by_bot(r)]
-    mine += [(i["created_at"], i["id"], [f"## point_comment {i['id']}, an inline comment, {i['created_at']}, {place(i)}", quoted(i.get("body")), ""])
+    mine += [(i["created_at"], i["id"], f"point_comment {i['id']}, an inline comment of pullreview-{i.get('pull_request_review_id')}, {i['created_at']}, {place(i)}", i.get("body"))
              for i in talk["review"] if by_bot(i)]
-    mine.sort(key=lambda block: (pr.parse_time(block[0]), block[1]), reverse=True)
-    put(box, "bot-feedback.md", newest([line for _, _, lines in mine for line in lines], oldest_first=False))
+    mine.sort(key=lambda item: (pr.parse_time(item[0]), item[1]), reverse=True)
+    data = "".join(f"## {name}\n{quoted(body)}\n\n" for _, _, name, body in mine).encode(errors="replace")
+    put(box, "bot-feedback.md", data.decode() if len(data) <= MAX_TALK else data[:MAX_TALK].rsplit(b"\n", 1)[0].decode() + "\n" + LEFT_OUT)
+
+
+def root_of(item):
+    return item.get("in_reply_to_id") or item["id"]
+
+
+def place(item):
+    return f"thread {root_of(item)}, file {json.dumps(item.get('path'))}, line {json.dumps(item.get('line'))}"
+
+
+def conversation(rest):
+    """As many of these (where, when, head, text) as fit, the newest of them, in their order; a long text is cut."""
+    texts, size, kept = [], 200, set()
+    for _, _, head, body in rest:
+        body = str(body or "")
+        texts.append(f"{head}\n{quoted(body[:MAX_COMMENT])}\n{'(cut)' if len(body) > MAX_COMMENT else ''}\n")
+    for index in sorted(range(len(rest)), key=lambda index: pr.parse_time(rest[index][1]), reverse=True):
+        size += len(texts[index].encode(errors="replace")) + 1
+        if size > MAX_TALK:
+            break
+        kept.add(index)
+    out = len(rest) - len(kept)
+    note = "(What is in asked.md isn't repeated here." + (f" {out} older ones were left out: there are too many." if out else "") + ")"
+    return "\n".join([note, "", *[text for index, text in enumerate(texts) if index in kept]])
 
 
 def earlier(log, rid):
-    """The entries of the PR's log that answered something, but for this request's."""
+    """The entries of the PR's log, but for this request's."""
     blocks = []
     for entry in log:
-        if not entry.get("posted") or entry.get("request_id") == rid:
+        if entry.get("request_id") == rid:
             continue
         points = entry["still_open"] if isinstance(entry.get("still_open"), list) else []
         lines = [f"{entry.get('action')}, {entry.get('time')}", f"Summary: {entry.get('summary') or '-'}", *[f"Still open: {point}" for point in points]]
-        blocks += ["## An earlier answer", quoted("\n".join(lines)), ""]
+        blocks += ["## An earlier request", quoted("\n".join(lines)), ""]
     return "\n".join(blocks)
 
 
@@ -282,7 +310,7 @@ def public(name):
     try:
         with urllib.request.urlopen(MEMORY + name, timeout=30) as answer:
             return answer.read().decode(errors="replace")
-    except OSError:
+    except (OSError, http.client.HTTPException, ValueError):
         return ""
 
 
@@ -308,22 +336,32 @@ def fetch_code(repo, number, head, folder):
 
     def git(*args):
         try:
-            done = subprocess.run([*GIT, *args], env=env, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=240)
+            done = subprocess.run([*GIT, *args], env=env, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=GIT_SECONDS)
         except (OSError, subprocess.SubprocessError):
             raise RuntimeError("git failed") from None  # its own words may hold text of the PR
         return done.stdout.decode(errors="replace")
 
+    def twice(*args):
+        try:
+            return git(*args)
+        except RuntimeError:
+            time.sleep(WAITS[0])
+            return git(*args)
+
     with tempfile.TemporaryDirectory() as store:  # beside the box, so nothing of git is ever in it
         at = ["--git-dir", store]
         git("init", "-q", "--bare", "--template=", store)
+        # Before any .gitattributes: the PR's own must not decide how its files look
+        Path(store, "info").mkdir(exist_ok=True)
+        Path(store, "info", "attributes").write_bytes(ATTRIBUTES.encode())
 
         def fetch(what):
-            again(git, *at, "fetch", "-q", "--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc", url, what)
+            twice(*at, "fetch", "-q", "--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc", url, what)
             return git(*at, "cat-file", "commit", "FETCH_HEAD")
 
         merge = f"refs/pull/{number}/merge"
         merged = False
-        if merge in again(git, *at, "ls-remote", url, merge).split():
+        if merge in twice(*at, "ls-remote", url, merge).split():
             parents = re.findall(r"^parent ([0-9a-f]{40})$", fetch(merge).split("\n\n", 1)[0], re.M)
             merged = len(parents) == 2 and parents[1] == head
         if not merged:

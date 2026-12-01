@@ -79,9 +79,9 @@ def clean(text, mentions):
             break
     else:
         raise Refused("code")
-    if any(DRAWN.match(_plain(part)) or BLOCKED.search(form) for part in code for form in (part, _seen(part), _plain(part))):
+    if any(DRAWN.match(plain(part)) or BLOCKED.search(form) for part in code for form in (part, _seen(part), plain(part))):
         raise Refused("code")
-    if DUPLICATE.search(re.sub("[*_~`]", "", _plain(text))):
+    if DUPLICATE.search(re.sub("[*_~`]", "", plain(text))):
         raise Refused("command")
     if not _seen(text).strip():
         raise Refused("empty")
@@ -115,14 +115,14 @@ def _seen(text):
     return re.sub(f"[{UNSEEN}]", "", CONTROLS.sub("", text))
 
 
-def _plain(text):
+def plain(text):
     """The text as it may read once rendered."""
     return unicodedata.normalize("NFKC", html.unescape(_seen(text).replace("\\", "")))
 
 
 def _refuse_tokens(text):
     """Raises Refused if the text holds a token, as it is or as it reads."""
-    if any(token_shapes(form.encode(errors="replace")) for form in (text, _seen(text), _plain(text))):
+    if any(token_shapes(form.encode(errors="replace")) for form in (text, _seen(text), plain(text))):
         raise Refused("token")
 
 
