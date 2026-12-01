@@ -154,6 +154,8 @@ Skips the saved-position restore in `show_app_window` when the window is maximiz
 
 _Entry written in the 18:43 UTC, Nov 23 run._
 
+**18:51 UTC, Dec 1 update:** head b9520b5 only merges main in (frontend#3160 is now on main, so its chunking files left the PR's diff). The PR's own remaining diff is unchanged, so the earlier findings and verdict carry over and nothing new is posted.
+
 **18:43 run:** Incremental review of a43aa32 (one commit: drops the unused `file_hint`/`image_type` arguments so the calls match server#5753). No new findings; the double-toast and test-mock minors are still open. GPT: nothing. OHF-Sage's two [PROBLEM]s about the WebRTC chunking/DSP files were **rejected**: frontend#3160 is merged, those files are no longer in the diff on the merged base. Sage's minor (failed upload shows an inline alert instead of a toast) and the MiB/MB wording are minor. Still behind main (111 commits). stvncode's point is still open (he has not come back). Nothing posted.
 
 Custom genre image upload and rendering. Earlier [PROBLEM] (stale copy of frontend#3160) resolved: the author merged #3160's head c0dc4a9 and the shared files now match it exactly; Sage's repeat of that point rejected. No critical/problem. Minors: double error toast on a failed remove (removeGenreImage lacks suppressGlobalError; Sage also), leftover schema_version in test mocks, MB vs MiB wording. stvncode's (Team) question answered by the author, waits on him. Merge order: #3160, server#5753, then this (it now contains all of #3160).
@@ -2031,9 +2033,11 @@ The PR branch is untrusted code from a contributor: read it before running anyth
 
 </details>
 
-<details><summary><b>server#8267</b> Let Refresh item fix an artist that got another artist's MusicBrainz details (L) — almost ready, needs maintainer attention</summary>
+<details><summary><b>server#8267</b> Let Refresh item fix an artist that got another artist's MusicBrainz details (L) — almost ready, waiting for author</summary>
 
 _Entry written in the 16:47 UTC, Dec 1 run (responder's incremental review of head a66602b reused)._
+
+**18:51 UTC, Dec 1 update (human reviews only, head unchanged):** [MarvinSchenkel's review on a66602b](https://github.com/music-assistant/server/pull/8267#pullrequestreview-6137396634) has a new open point, waiting on OzGav: `provider_mappings_from_urls` skips a service with two links, so the old artist's page on that service counts as explained ([`enrichment.py:1118`](https://github.com/music-assistant/server/pull/8267#discussion_r4758880295)). He suggests building `explained` per URL and asking for the two-links test back. Status moves to waiting for author; the verdict stays almost ready. Open badge: `open maintainer point`, `needs maintainer approval` (core music code).
 
 Head a66602b: the in-library guard fixes the earlier [PROBLEM]; the responder [posted a looks-good review](https://github.com/music-assistant/server/pull/8267#pullrequestreview-6135447453) (not approved: core files, so another maintainer approves). Verdict almost ready, needs maintainer attention: Marvin's points (mapping order, name-log move to #8400, disabled-provider guard minor) wait on him. Sage's flip-flop point with linking off was downgraded to minor, GPT's critical rejected as unrealistic (multi-link/ordering). Minor, not posted: flip-flop with linking off (`enrichment.py:1141-1147`), README bullet misses the in-library exception, no test for an in-library page the stored artist doesn't list.
 
