@@ -125,7 +125,7 @@ class FakeGitHub:
             hook[1]()
         page = int(m.group(1)) if (m := re.search(r"(?:^|&)page=(\d+)", query)) else 1
         if route.startswith(f"repos/{self.triage_repo}/"):
-            return self._triage(method, route[len(self.triage_repo) + 7:], body, raw)
+            return self._triage(method, route[len(self.triage_repo) + 7:], body, raw, query)
         match = re.match(rf"repos/{pr.ORG}/([\w-]+)/(.*)", route)
         if not match:
             return None
@@ -144,13 +144,13 @@ class FakeGitHub:
             raise RuntimeError(f"{method} {path}: timed out after the post landed")
         return result
 
-    def _triage(self, method, rest, body, raw):
+    def _triage(self, method, rest, body, raw, query=""):
         if rest.startswith("branches/"):
             return {"name": rest}
         if rest == "contents/CLAUDE.md":
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
         if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
-            return self._entries(method, match.group(1), match.group(2), body)
+            return self._entries(method, match.group(1), match.group(2), body, query)
         if method == "PUT":
             self.puts += 1
             if self.puts in self.failing_puts:
@@ -164,8 +164,10 @@ class FakeGitHub:
             return {"content": {"sha": self.sha}}
         return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": self.sha}
 
-    def _entries(self, method, folder, key, body):
-        """GET or PUT of responses/{repo}-{pr}.json (or drafts/): its own store, sha and counters."""
+    def _entries(self, method, folder, key, body, query):
+        """GET or PUT of responses/{repo}-{pr}.json (or drafts/): its own store, sha and counters; they live on the responses branch only."""
+        if (query if method == "GET" else "ref=" + body.get("branch", "")) != "ref=responses":
+            return None
         files, path = (self.responses if folder == "responses" else self.drafts), f"{folder}/{key}.json"
         sha = self.shas.get(path, "f0") if key in files else None
         if method == "GET":

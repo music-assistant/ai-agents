@@ -10,25 +10,32 @@ import time
 
 BRANCH = "responses"
 KEEP = 50  # entries kept per PR; record-response.yml keeps the same number
+MAX_CHARS = 80000  # the file as written; the oldest entries go first, never the one being saved
 TRIES = 5
 
 
 def upsert(log, entry):
-    """The log with the entry added, or replacing the one with the same request_id (in its place, its posted links kept first). Keeps the last 50."""
+    """The log with the entry added, or replacing the one with the same request_id (in its place, its posted links kept first).
+
+    Keeps the last 50 and under 80,000 characters, dropping the oldest; the entry itself always stays."""
     log = list(log)
     rid = entry.get("request_id")
     at = next((i for i, old in enumerate(log) if rid and old.get("request_id") == rid), None)
     if at is None:
         log.append(entry)
     else:
-        posted = list(dict.fromkeys(log[at].get("posted", []) + entry.get("posted", [])))
-        log[at] = {**entry, "posted": posted} if posted else entry
-    return log[-KEEP:]
+        posted = list(dict.fromkeys((log[at].get("posted") or []) + (entry.get("posted") or [])))
+        entry = {**entry, "posted": posted} if posted else entry
+        log[at] = entry
+    log = log[-KEEP:]
+    while len(log) > 1 and len(json.dumps(log, indent=1)) > MAX_CHARS:
+        del log[1 if log[0] is entry else 0]
+    return log
 
 
 def find(log, request_id):
-    """The entry of a request, or None."""
-    return next((e for e in log if e.get("request_id") == request_id), None)
+    """The entry of a request, or None (also when there is no ID)."""
+    return next((e for e in log if request_id and e.get("request_id") == request_id), None)
 
 
 def _load(api, triage_repo, repo, pr, token, folder):
@@ -61,7 +68,8 @@ def save(api, triage_repo, repo, pr, entry, token, folder="responses"):
         if sha:
             body["sha"] = sha
         try:
-            api("PUT", path, token, body)
+            if api("PUT", path, token, body) is None:  # a 404: no such branch
+                raise RuntimeError(f"saving {folder}/{repo}-{pr}.json: GitHub answered 404")
             return
         except RuntimeError as err:
             code = getattr(err.__cause__, "code", None)

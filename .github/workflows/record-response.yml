@@ -60,6 +60,17 @@ jobs:
           json.dump(entry, open("entry.json", "w"))
           PY
 
+          # Keep the last 50 entries and under 80000 characters (one PUT argument can't be big); the new entry is last and always stays
+          cat > trim.py <<'PY'
+import json
+log = json.load(open("current.json"))
+log.append(json.load(open("entry.json")))
+log = log[-50:]
+while len(log) > 1 and len(json.dumps(log, indent=1)) > 80000:
+    del log[0]
+json.dump(log, open("new.json", "w"), indent=1)
+PY
+
           path="responses/$REPO-$PR.json"
           if ! gh api "repos/$GITHUB_REPOSITORY/branches/responses" > /dev/null 2>&1; then
             main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
@@ -74,7 +85,7 @@ jobs:
               sha=""
               echo "[]" > current.json
             fi
-            python3 -c 'import json; log = json.load(open("current.json")); log.append(json.load(open("entry.json"))); json.dump(log[-50:], open("new.json", "w"), indent=1)'
+            python3 trim.py
             if gh api -X PUT "repos/$GITHUB_REPOSITORY/contents/$path" -f branch=responses -f message="Record response $REPO#$PR" \
                  -f content="$(base64 -w0 new.json)" ${sha:+-f sha="$sha"} > /dev/null; then
               exit 0

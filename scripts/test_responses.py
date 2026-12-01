@@ -1,6 +1,9 @@
 """Tests for responses.py. Run: python -m pytest scripts/test_responses.py"""
 
+import json
 import os
+import pathlib
+import subprocess
 import sys
 
 import pytest
@@ -144,3 +147,79 @@ def test_a_422_to_a_put_with_a_sha_raises_at_once(gh):
     with pytest.raises(RuntimeError):
         save(gh, {"request_id": "r1"})
     assert gh.response_puts == 1
+
+
+def test_a_put_answered_404_is_not_saved(gh):
+    gh.missing.add("PUT ")
+    with pytest.raises(RuntimeError):
+        save(gh, {"request_id": "r1"})
+    assert gh.responses == {} and gh.calls.count("PUT repos/music-assistant/pr-triage/contents/responses/server-1.json") == 1
+
+
+def test_the_files_live_on_the_responses_branch_only(gh):
+    save(gh, {"request_id": "r1"})
+    assert all(call.endswith("?ref=responses") for call in gh.calls if call.startswith("GET") and "/contents/" in call)
+    assert gh.api("GET", f"repos/{TRIAGE}/contents/responses/server-1.json", "t") is None
+    assert gh.api("GET", f"repos/{TRIAGE}/contents/responses/server-1.json?ref=main", "t") is None
+    assert gh.api("PUT", f"repos/{TRIAGE}/contents/responses/server-1.json", "t", {"branch": "main", "content": "W10=", "sha": "f0"}) is None
+    assert gh.response_puts == 1
+
+
+def test_posted_may_be_null():
+    old, new = {"request_id": "r1", "posted": None}, {"request_id": "r1", "posted": None}
+    assert rs.upsert([old], new)[0]["posted"] is None
+    assert rs.upsert([old], {"request_id": "r1", "posted": ["u"]})[0]["posted"] == ["u"]
+    assert rs.upsert([{"request_id": "r1", "posted": ["u"]}], new)[0]["posted"] == ["u"]
+    assert rs.upsert([{"request_id": "r1", "posted": ["u"]}], {"request_id": "r1"})[0]["posted"] == ["u"]
+
+
+def test_find_without_an_id_gives_none():
+    assert rs.find([{"action": "review"}, {"request_id": None}], None) is None
+
+
+def chars(log):
+    return len(json.dumps(log, indent=1))
+
+
+def test_the_log_is_bounded_by_size():
+    log = []
+    for i in range(60):
+        log = rs.upsert(log, {"request_id": f"r{i}", "summary": "x" * 3000})
+    assert chars(log) < 80000 and log[-1]["request_id"] == "r59" and 10 < len(log) < 50
+
+
+def test_one_huge_entry_is_kept_alone():
+    log = rs.upsert([{"request_id": "old"}], {"request_id": "big", "summary": "x" * 90000})
+    assert [e["request_id"] for e in log] == ["big"]
+
+
+def test_an_updated_oldest_entry_is_not_the_one_dropped():
+    log = [{"request_id": "r0", "summary": "x" * 3000}] + [{"request_id": f"r{i}", "summary": "x" * 3000} for i in range(1, 26)]
+    log = rs.upsert(log, {"request_id": "r0", "summary": "x" * 3000})
+    assert log[0]["request_id"] == "r0" and chars(log) < 80000
+
+
+def workflow_trim():
+    """The Python the workflow runs to append an entry, as written in record-response.yml."""
+    text = (pathlib.Path(__file__).parent.parent / ".github/workflows/record-response.yml").read_text()
+    start = text.index("<<'PY'\nimport json\nlog = json.load(open(\"current.json\"))") + len("<<'PY'\n")
+    return text[start:text.index("\nPY\n", start)]
+
+
+def run_workflow(tmp_path, log, entry):
+    (tmp_path / "current.json").write_text(json.dumps(log))
+    (tmp_path / "entry.json").write_text(json.dumps(entry))
+    subprocess.run([sys.executable, "-c", workflow_trim()], cwd=tmp_path, check=True)
+    return json.loads((tmp_path / "new.json").read_text())
+
+
+def test_the_workflow_keeps_fifty_and_under_the_size(tmp_path):
+    log = run_workflow(tmp_path, [{"request_id": f"r{i}"} for i in range(60)], {"request_id": "new"})
+    assert len(log) == 50 and log[-1]["request_id"] == "new" and log[0]["request_id"] == "r11"
+    log = run_workflow(tmp_path, [{"request_id": f"r{i}", "summary": "x" * 3000} for i in range(60)], {"request_id": "new", "summary": "x" * 3000})
+    assert chars(log) < 80000 and log[-1]["request_id"] == "new" and len(log) > 10
+
+
+def test_the_workflow_keeps_one_huge_entry(tmp_path):
+    log = run_workflow(tmp_path, [{"request_id": "old"}], {"request_id": "big", "summary": "x" * 90000})
+    assert [e["request_id"] for e in log] == ["big"]
