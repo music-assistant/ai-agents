@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "a6d7812108478259eca66a383831ecc959a15618",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/calibration_session.py",
+      "line": 784,
+      "explanation": "The Sendspin provider removes `ATTR_MUTE_LOCK` from `extra_data` itself. That key belongs to the players controller's volume logic, and the player can belong to another provider, such as AirPlay or Chromecast. Clearing the lock should be done by the players controller, through a method it exposes.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the owning controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/calibration_session.py",
+      "line": 513,
+      "explanation": "The restore and teardown steps catch `Exception` broadly and silence the lint rule with `# noqa: BLE001`. The same happens at lines 601, 768 and 841, and in calibration.py at line 673. The errors are only logged as warnings, so real bugs are hidden. These handlers should catch the expected MA player errors.",
+      "principle": "MUST catch specific, expected exception types; no broad except that hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 1554,
+      "explanation": "To force a config reload, the provider calls the controller's `on_protocol_config_change` hook (meant for the config manager) with an empty set of changed keys. This works around a config whose entries are fixed when it loads. That gap belongs in the config/players controller, not in a provider faking a config change.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/README.md",
+      "line": 277,
+      "explanation": "The provider already has a README.md, but the PR puts the design in a separate CALIBRATION.md. The README's Files table and its static-delay section don't mention calibration.py, calibration_session.py, calibration_chirp.py or the new static delay accessors, so the README is now incomplete.",
+      "principle": "The explanation of how a provider works lives in its README.md; a change that makes it wrong or incomplete updates it in the same PR.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/calibration.py",
+      "line": 427,
+      "explanation": "Many new docstrings explain how the code works instead of what a caller needs. Examples are the 35-line `apply_measurements` docstring here and the 'published so that…' text in `supports_player_static_delay` in provider.py at line 807. Many inline comments are also several sentences long.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 104876340000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 38
+      },
+      "cache_read": {
+        "tokenCount": 1574407
+      },
+      "cache_write": {
+        "tokenCount": 114202
+      },
+      "output": {
+        "tokenCount": 8136
+      }
+    },
+    "totalApiDurationMs": 83009,
+    "sessionStartTime": "2026-12-01T21:46:59.033Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 18,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1688647,
+          "outputTokens": 8136,
+          "cacheReadTokens": 1574407,
+          "cacheWriteTokens": 114202,
+          "reasoningTokens": 3977
+        },
+        "cacheExpiresAt": "2026-12-01T21:53:16.601Z",
+        "totalNanoAiu": 104876340000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 38
+          },
+          "cache_read": {
+            "tokenCount": 1574407
+          },
+          "cache_write": {
+            "tokenCount": 114202
+          },
+          "output": {
+            "tokenCount": 8136
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 83009,
+        "totalNanoAiu": 104876340000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 18,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1688647,
+              "outputTokens": 8136,
+              "cacheReadTokens": 1574407,
+              "cacheWriteTokens": 114202,
+              "reasoningTokens": 3977
+            },
+            "totalNanoAiu": 104876340000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 38
+              },
+              "cache_read": {
+                "tokenCount": 1574407
+              },
+              "cache_write": {
+                "tokenCount": 114202
+              },
+              "output": {
+                "tokenCount": 8136
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 18,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1688647,
+            "outputTokens": 8136,
+            "cacheReadTokens": 1574407,
+            "cacheWriteTokens": 114202,
+            "reasoningTokens": 3977
+          },
+          "totalNanoAiu": 104876340000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 38
+            },
+            "cache_read": {
+              "tokenCount": 1574407
+            },
+            "cache_write": {
+              "tokenCount": 114202
+            },
+            "output": {
+              "tokenCount": 8136
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 133707,
+    "lastCallOutputTokens": 1112
+  }
+}
