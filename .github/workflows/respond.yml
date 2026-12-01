@@ -1,0 +1,316 @@
+# Answer a reply to the bot, or a recheck. The reply poller dispatches this once per request and attempt.
+# `write` gathers what the writer reads and runs it in the sandbox, with nothing that can write to GitHub. `act` checks what
+# came out, posts it and saves the entry, and runs no model. It runs whatever became of `write`, and counts a missing answer
+# as a failed writer. No text of the PR, the request or the model gets into a log, a name or a shell.
+
+name: Respond
+run-name: Respond ${{ inputs.request_id }} attempt ${{ inputs.attempt }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repository in music-assistant"
+        required: true
+        type: choice
+        options: [server, frontend, models, client, home-assistant-addon, aioslimproto, aiosonos, support, mobile-app, desktop-app, local-audio-addon]
+      pr:
+        description: "PR number"
+        required: true
+        type: number
+      request_id:
+        description: "{repo}-{pr}-{issue or review}-{comment ID}"
+        required: true
+        type: string
+      attempt:
+        description: "1 for the request's first run, and one more for each that follows"
+        required: true
+        type: string
+      last:
+        description: "One more failure ends the request"
+        required: true
+        type: boolean
+      dry_run:
+        description: "Save a draft and post nothing"
+        required: true
+        type: boolean
+      request:
+        description: "Base64 of the request's JSON"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: respond-${{ inputs.repo }}-${{ inputs.pr }}
+  cancel-in-progress: false
+  queue: max
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The step that has the Copilot token starts nothing but awf: the shell becomes awf (exec). Its output goes to files, which
+  # the next step, without the token, searches before anything of them is read or handed over.
+  write:
+    name: Write
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    env:
+      BOT_BOX: /home/runner/bot-box
+      BOT_HOME: /home/runner/bot-home
+      BOT_OUT: /home/runner/bot-out
+      BOT_LOGS: /home/runner/bot-logs
+      GATHERED: /home/runner/bot-gathered.json
+      BOT_ANSWER: /home/runner/bot-answer
+    steps:
+      - name: Check the dispatch
+        id: check
+        timeout-minutes: 1
+        env:
+          REPO: ${{ inputs.repo }}
+          PR: ${{ inputs.pr }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          LAST: ${{ inputs.last }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          REQUEST: ${{ inputs.request }}
+        run: |
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+          refuse() { echo "::error::$1"; exit 1; }
+          for actor in "$GITHUB_ACTOR" "$GITHUB_TRIGGERING_ACTOR"; do
+            case "$actor" in 'github-actions[bot]'|Bot-MArley) ;; *) refuse "not an actor that may start this" ;; esac
+          done
+          [ "$GITHUB_REF" = refs/heads/main ] || refuse "not on main"
+          case "$REPO" in server|frontend|models|client|home-assistant-addon|aioslimproto|aiosonos|support|mobile-app|desktop-app|local-audio-addon) ;; *) refuse "unknown repo" ;; esac
+          [[ $PR =~ ^[1-9][0-9]*$ ]] || refuse "pr must be a number"
+          [[ $REQUEST_ID =~ ^"$REPO-$PR"-(issue|review)-[1-9][0-9]*$ ]] || refuse "request_id must be one of this PR"
+          [[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
+          [[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
+          [[ $DRY_RUN =~ ^(true|false)$ ]] || refuse "dry_run must be true or false"
+          [[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
+
+      - name: Check out the scripts
+        id: checkout
+        timeout-minutes: 2
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+            /.github/actions/
+            /.github/prompts/
+            /CLAUDE.md
+          sparse-checkout-cone-mode: false
+
+      - name: Install the sandbox
+        id: sandbox
+        timeout-minutes: 8
+        uses: ./.github/actions/sandbox
+
+      - name: Make the folders
+        id: folders
+        timeout-minutes: 1
+        run: |
+          mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS"
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+
+      - name: Gather what the writer reads
+        id: gather
+        timeout-minutes: 5
+        env:
+          REPO: ${{ inputs.repo }}
+          PR: ${{ inputs.pr }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          LAST: ${{ inputs.last }}
+          REQUEST: ${{ inputs.request }}
+          READ_TOKEN: ${{ github.token }}
+          WRITER_MODEL: ${{ vars.WRITER_MODEL }}
+        run: python3 -I scripts/respond_gather.py
+
+      - name: Remove token-shaped files
+        id: remove
+        if: steps.gather.outputs.write == 'true'
+        timeout-minutes: 1
+        run: |
+          python3 -I /opt/bot/sandbox_check.py remove "$BOT_BOX"
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+
+      - name: Write the answer
+        id: write
+        if: steps.gather.outputs.write == 'true'
+        continue-on-error: true
+        timeout-minutes: 12
+        env:
+          IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          [[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
+          export GITHUB_WORKSPACE=$BOT_BOX
+          exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_HOME" --container-workdir "$BOT_BOX" \
+            --agent-timeout 10 --max-ai-credits 150 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/proxy" --audit-dir "$BOT_LOGS/audit" \
+            --session-state-dir "$BOT_LOGS/session" --mount "$BOT_OUT:$BOT_OUT:rw" --env "BOT_OUT=$BOT_OUT" \
+            -- python3 -I /opt/bot/sandbox_run.py respond > "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"
+
+      # From here to the last search every step runs whatever failed before, unless there is no sandbox and so was no token
+      - name: Search what the writer left
+        id: after
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+          bash /opt/bot/sandbox_after.sh
+
+      # The token may be in containerd's storage until here. After this, nothing may need Docker.
+      - name: Wipe Docker's storage
+        id: wipe
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: sudo "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" bash /opt/bot/wipe.sh
+
+      - name: Nothing may be left in Docker's folders
+        id: deep
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 1
+        run: sudo python3 -I /opt/bot/sandbox_check.py deep-after
+
+      - name: Nothing may be left
+        id: search
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_BOX"
+
+      # Each check by name: one that was skipped is no check. With no result the writer never got that far, which act counts as "exit".
+      - name: Copy the two files
+        id: copy
+        if: >-
+          steps.gather.outcome == 'success' && steps.after.outcome == 'success' && steps.wipe.outcome == 'success'
+          && steps.deep.outcome == 'success' && steps.search.outcome == 'success'
+          && (steps.gather.outputs.write == 'false' || steps.gather.outputs.write == 'true' && steps.remove.outcome == 'success')
+        timeout-minutes: 1
+        env:
+          WRITE: ${{ steps.gather.outputs.write }}
+        run: |
+          copy() {
+            [ -f "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %s "$1")" -lt 1000000 ] || { echo "::error::not a plain file under 1 MB: $2"; exit 1; }
+            cp -P "$1" "$BOT_ANSWER/$2"
+          }
+          mkdir -m 700 "$BOT_ANSWER"
+          copy "$GATHERED" gathered.json
+          if [ "$WRITE" = true ] && { [ -e "$BOT_OUT/result.json" ] || [ -L "$BOT_OUT/result.json" ]; }; then
+            copy "$BOT_OUT/result.json" result.json
+          fi
+
+      - name: Hand over the answer
+        id: upload
+        if: steps.copy.outcome == 'success'
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: respond-${{ inputs.request_id }}-${{ inputs.attempt }}
+          path: /home/runner/bot-answer
+          retention-days: 1
+          if-no-files-found: error
+
+      # Fixed words and numbers only. The result is read only where the copy put it, after every check.
+      - name: Say what happened
+        if: always()
+        timeout-minutes: 1
+        env:
+          OUTCOMES: >-
+            check=${{ steps.check.outcome }} checkout=${{ steps.checkout.outcome }} sandbox=${{ steps.sandbox.outcome }}
+            folders=${{ steps.folders.outcome }} gather=${{ steps.gather.outcome }} remove=${{ steps.remove.outcome }}
+            write=${{ steps.write.outcome }} after=${{ steps.after.outcome }} wipe=${{ steps.wipe.outcome }}
+            deep=${{ steps.deep.outcome }} search=${{ steps.search.outcome }} copy=${{ steps.copy.outcome }}
+            upload=${{ steps.upload.outcome }}
+          STARTED: ${{ steps.check.outputs.at }}
+          FOLDERS: ${{ steps.folders.outputs.at }}
+          REMOVED: ${{ steps.remove.outputs.at }}
+          SEARCHED: ${{ steps.after.outputs.at }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          started, folders, removed, searched = (int(os.environ[name] or 0) for name in ("STARTED", "FOLDERS", "REMOVED", "SEARCHED"))
+          try:
+              result = json.loads((Path(os.environ["BOT_ANSWER"]) / "result.json").read_bytes())
+          except (OSError, ValueError, RecursionError):
+              result = None
+          result = result if isinstance(result, dict) else {}
+          status, model, credits = (result.get(key) for key in ("status", "seconds", "credits"))
+          model, credits = (n if type(n) in (int, float) and 0 <= n < 1e6 else None for n in (model, credits))
+          took = searched - removed if removed and searched else None
+          print("setup:", f"{folders - started} s" if started and folders else "-")
+          print("gather:", f"{(removed or searched) - folders} s" if folders and (removed or searched) else "-")
+          print("sandbox and model:", "-" if took is None else f"{took} s")
+          print("model:", "-" if model is None else f"{model:.1f} s")
+          print("sandbox start and end:", "-" if model is None or took is None else f"{took - model:.1f} s")
+          print("checks:", f"{int(time.time()) - searched} s" if searched else "-")
+          print("writer:", status if status in ("ok", "timeout", "exit", "no-json", "bad-shape") else "none")
+          print("credits:", "-" if credits is None else f"{credits:.1f}")
+          outcomes = [outcome.split("=") for outcome in os.environ["OUTCOMES"].split()]
+          print("failed:", " ".join(name for name, how in outcomes if how in ("failure", "cancelled")) or "none")
+          PY
+
+      - name: Remove what the sandbox wrote
+        if: always()
+        timeout-minutes: 2
+        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$GATHERED" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
+
+  # Looks at the actor and the ref itself, so that a refused dispatch posts nothing although write's end doesn't matter here
+  act:
+    name: Act
+    needs: write
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main'
+      && contains(fromJSON('["github-actions[bot]", "Bot-MArley"]'), github.actor)
+      && contains(fromJSON('["github-actions[bot]", "Bot-MArley"]'), github.triggering_actor) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: write  # to start the reply poller
+    # The group of post-review.yml, so the bot posts one thing at a time on a PR
+    concurrency:
+      group: post-review-${{ inputs.repo }}-${{ inputs.pr }}
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - name: Get what was written
+        continue-on-error: true  # there is none when write was lost or a check failed
+        timeout-minutes: 1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: respond-${{ inputs.request_id }}-${{ inputs.attempt }}
+          path: /home/runner/bot-answer
+
+      - name: Check out the scripts
+        timeout-minutes: 1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+            /CLAUDE.md
+          sparse-checkout-cone-mode: false
+
+      - name: Post and save
+        timeout-minutes: 3
+        env:
+          REPO: ${{ inputs.repo }}
+          PR: ${{ inputs.pr }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          LAST: ${{ inputs.last }}
+          REQUEST: ${{ inputs.request }}
+          ONLY_DRAFT: ${{ inputs.dry_run }}
+          GATHERED: /home/runner/bot-answer/gathered.json
+          RESULT: /home/runner/bot-answer/result.json
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}
+        run: python3 -I scripts/respond_act.py
