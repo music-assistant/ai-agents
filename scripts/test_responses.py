@@ -1,5 +1,6 @@
 """Tests for responses.py. Run: python -m pytest scripts/test_responses.py"""
 
+import base64
 import json
 import os
 import pathlib
@@ -7,6 +8,7 @@ import subprocess
 import sys
 
 import pytest
+import yaml
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import responses as rs  # noqa: E402
@@ -193,17 +195,35 @@ def test_one_huge_entry_is_kept_alone():
     assert [e["request_id"] for e in log] == ["big"]
 
 
+def sized(rid):
+    return {"request_id": rid, "summary": "x" * 3000}
+
+
 def test_an_updated_oldest_entry_is_not_the_one_dropped():
-    log = [{"request_id": "r0", "summary": "x" * 3000}] + [{"request_id": f"r{i}", "summary": "x" * 3000} for i in range(1, 26)]
-    log = rs.upsert(log, {"request_id": "r0", "summary": "x" * 3000})
-    assert log[0]["request_id"] == "r0" and chars(log) < 80000
+    log = rs.upsert([sized(f"r{i}") for i in range(30)], sized("r0"))
+    ids = [e["request_id"] for e in log]
+    assert ids[:2] == ["r0", "r5"] and ids[-1] == "r29" and len(ids) == 26 and chars(log) < 80000
+
+
+def test_an_updated_entry_in_the_middle_is_not_the_one_dropped():
+    log = rs.upsert([sized(f"r{i}") for i in range(30)], sized("r2"))
+    ids = [e["request_id"] for e in log]
+    assert ids[:2] == ["r2", "r5"] and not {"r0", "r1", "r3", "r4"} & set(ids) and len(ids) == 26 and chars(log) < 80000
+
+
+def record_step():
+    """The `run` of the workflow's append step, from the parsed document."""
+    document = yaml.safe_load((pathlib.Path(__file__).parent.parent / ".github/workflows/record-response.yml").read_text())
+    steps = document["jobs"]["record"]["steps"]
+    assert [step["name"] for step in steps] == ["Append the entry"]
+    return steps[0]["run"]
 
 
 def workflow_trim():
-    """The Python the workflow runs to append an entry, as written in record-response.yml."""
-    text = (pathlib.Path(__file__).parent.parent / ".github/workflows/record-response.yml").read_text()
-    start = text.index("<<'PY'\nimport json\nlog = json.load(open(\"current.json\"))") + len("<<'PY'\n")
-    return text[start:text.index("\nPY\n", start)]
+    """The Python the step writes to trim.py to append an entry."""
+    run = record_step()
+    start = run.index("cat > trim.py <<'PY'\n") + len("cat > trim.py <<'PY'\n")
+    return run[start:run.index("\nPY\n", start)]
 
 
 def run_workflow(tmp_path, log, entry):
@@ -211,6 +231,78 @@ def run_workflow(tmp_path, log, entry):
     (tmp_path / "entry.json").write_text(json.dumps(entry))
     subprocess.run([sys.executable, "-c", workflow_trim()], cwd=tmp_path, check=True)
     return json.loads((tmp_path / "new.json").read_text())
+
+
+def test_the_workflow_file_has_the_job_and_the_step():
+    run = record_step()
+    assert "trim.py" in run and "-X PUT" in run
+
+
+linux_only = pytest.mark.skipif(sys.platform != "linux", reason="runs the step as bash with a stand-in gh")
+
+
+@linux_only
+def test_the_step_is_valid_bash(tmp_path):
+    (tmp_path / "step.sh").write_text(record_step())
+    subprocess.run(["bash", "-n", str(tmp_path / "step.sh")], check=True)
+
+
+GH = """#!/bin/bash
+echo "$*" >> "$FAKE/calls"
+case "$*" in
+  *"-X PUT"*) for a in "$@"; do case "$a" in content=*) printf %s "${a#content=}" | base64 -d > "$FAKE/put.json";; esac; done; exit 0 ;;
+  *"-X POST"*|*branches/responses*) exit 0 ;;
+  *"--jq .sha"*) [ -f "$FAKE/current.json" ] && { echo abc; exit 0; } || exit 1 ;;
+  *) cat "$FAKE/current.json" ;;
+esac
+"""
+
+
+def run_step(tmp_path, monkeypatch, current=None):
+    """The whole step as bash in a folder, with a stand-in gh; (exit code, the file it PUT or None, the calls)."""
+    fake, work = tmp_path / "fake", tmp_path / "work"
+    fake.mkdir(), work.mkdir()
+    (fake / "gh").write_text(GH)
+    (fake / "gh").chmod(0o755)
+    if current is not None:
+        (fake / "current.json").write_text(current if isinstance(current, str) else json.dumps(current))
+    entry = base64.b64encode(json.dumps({"action": "review", "posted": []}).encode()).decode()
+    env = {**os.environ, "PATH": f"{fake}:{os.environ['PATH']}", "FAKE": str(fake), "REPO": "server", "PR": "1",
+           "ENTRY_B64": entry, "GH_TOKEN": "t", "GITHUB_REPOSITORY": TRIAGE}
+    (work / "step.sh").write_text(record_step())
+    done = subprocess.run(["bash", "step.sh"], cwd=work, env=env, capture_output=True, text=True)
+    put = json.loads((fake / "put.json").read_text()) if (fake / "put.json").exists() else None
+    return done.returncode, put, (fake / "calls").read_text()
+
+
+@linux_only
+def test_the_step_writes_a_first_entry(tmp_path, monkeypatch):
+    code, put, calls = run_step(tmp_path, monkeypatch)
+    assert code == 0 and [e["action"] for e in put] == ["review"] and "sha=" not in calls
+
+
+@linux_only
+def test_the_step_appends(tmp_path, monkeypatch):
+    code, put, calls = run_step(tmp_path, monkeypatch, [{"request_id": "r1"}])
+    assert code == 0 and [e.get("request_id") or e["action"] for e in put] == ["r1", "review"] and "sha=abc" in calls
+
+
+@linux_only
+def test_the_step_keeps_fifty(tmp_path, monkeypatch):
+    code, put, _ = run_step(tmp_path, monkeypatch, [{"request_id": f"r{i}"} for i in range(51)])
+    assert code == 0 and len(put) == 50 and put[-1]["action"] == "review" and put[0]["request_id"] == "r2"
+
+
+@linux_only
+def test_the_step_bounds_the_size(tmp_path, monkeypatch):
+    code, put, _ = run_step(tmp_path, monkeypatch, [{"request_id": f"r{i}", "summary": "x" * 3000} for i in range(40)])
+    assert code == 0 and chars(put) < 80000 and put[-1]["action"] == "review" and len(put) > 10
+
+
+@linux_only
+def test_the_step_stops_on_a_file_that_is_not_json(tmp_path, monkeypatch):
+    code, put, calls = run_step(tmp_path, monkeypatch, "not json")
+    assert code != 0 and put is None and "-X PUT" not in calls
 
 
 def test_the_workflow_keeps_fifty_and_under_the_size(tmp_path):
