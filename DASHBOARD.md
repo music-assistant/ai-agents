@@ -1,5 +1,6 @@
 ## Run summary
 
+- **Run 2026-12-01 04:45 UTC (gate-triggered, 3 PRs, comments and reviews only):** [server#8233](https://github.com/music-assistant/server/pull/8233) now has a merge conflict and OzGav asked the author to resolve it, so it moves from ready to merge to almost ready, waiting for author. [server#8382](https://github.com/music-assistant/server/pull/8382) got two new open points from OzGav (APEv2 mapping with a test, and a targeted checksum reset in the migration), still almost ready, waiting for author. [server#8389](https://github.com/music-assistant/server/pull/8389) (Lokalise sync) was approved by OzGav on the current head: maintainer approved, ready to merge. Nothing posted on GitHub (heads unchanged, points already made by the maintainer). Approved: none. Queued: none. Failures: none.
 - **Run 2026-12-01 03:52 UTC (gate-triggered, 11 PRs):** Approved by Bot-MArley: eight dependabot bumps in frontend, [#3377](https://github.com/music-assistant/frontend/pull/3377) marked, [#3378](https://github.com/music-assistant/frontend/pull/3378) @tanstack/vue-form, [#3379](https://github.com/music-assistant/frontend/pull/3379) typescript-eslint, [#3381](https://github.com/music-assistant/frontend/pull/3381) dompurify, [#3383](https://github.com/music-assistant/frontend/pull/3383) eslint, [#3384](https://github.com/music-assistant/frontend/pull/3384) vite, [#3385](https://github.com/music-assistant/frontend/pull/3385) lint-staged, [#3386](https://github.com/music-assistant/frontend/pull/3386) vue-i18n (patch/minor, CI green, lockfile hashes verified against the npm registry, GPT and Sage clean). Not approved: [frontend#3380](https://github.com/music-assistant/frontend/pull/3380) reka-ui (CI tests fail in 3 shards) and [frontend#3382](https://github.com/music-assistant/frontend/pull/3382) @vue/test-utils (release notes list a breaking change about prop reactivity). [server#8389](https://github.com/music-assistant/server/pull/8389) is a Lokalise sync by github-actions[bot], clean, a maintainer merges. All bumps also change the transitive `postcss` 8.5.33 → 8.5.34 in the lockfile (real release, hash verified), seen as harmless. Queued: none. Failures: none.
 - **Run 2026-12-01 02:52 UTC (gate-triggered, 2 PRs):** Reviews posted on [frontend#3376](https://github.com/music-assistant/frontend/pull/3376) (Lokalise sync, XL, no findings, ready to merge, a maintainer merges) and [server#8388](https://github.com/music-assistant/server/pull/8388) (frontend 2.17.386 bump, no findings, wheel hash verified; not approved because CI `test` failed, `pytest 1/3` cancelled, so it needs a re-run). Both new, needing maintainer attention. Approved: none. Queued: none. Failures: none.
 - **Run 2026-12-01 01:10 UTC (gate-triggered, 1 PR):** [server#8332](https://github.com/music-assistant/server/pull/8332) head only rebased onto `dev` (PR diff identical to the reviewed head, merges cleanly), so earlier verdict kept (ready to merge, needs another maintainer's approval), nothing posted. Approved: none. Queued: none. Failures: none.
@@ -1995,13 +1996,13 @@ Repo music-assistant/server, PR #8144 (branch pr-8144). Tidy the leftovers: rewo
 **Overlap:** server#8143 (same file, `spotify_connect/provider.py`).
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/8233">server#8233</a> Report WiiM device inputs and external streaming services as the active source (L, ready to merge, needs maintainer approval: first-time contributor, hardware tested)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/8233">server#8233</a> Report WiiM device inputs and external streaming services as the active source (L, almost ready, waiting for author: merge conflict, maintainer asked to resolve it)</summary>
 
-_Entry written in the 12:44 UTC, Nov 27 run._
+_Entry updated in the 04:45 UTC, Dec 1 run (comments only, head unchanged)._
 
-**Summary:** n-gras's WiiM change reports physical inputs and external sessions (Tidal Connect) as the active source from the device's own status. Incremental review of d168aaf (105 lines): the earlier [PROBLEM] (stale cached status after play_media/select_source/stop) is fixed, `_invalidate_device_status` is called in all three. No new critical or problem; clean merge, no schema change. Verdict **ready to merge**; not auto-approved because the author is a first-time contributor, so a maintainer approves. Status **needs maintainer attention**.
+**Summary:** n-gras's WiiM change reports physical inputs and external sessions (Tidal Connect) as the active source from the device's own status. Incremental review of d168aaf (105 lines): the earlier [PROBLEM] (stale cached status after play_media/select_source/stop) is fixed, `_invalidate_device_status` is called in all three. No new critical or problem; clean merge, no schema change. Since then the PR no longer merges cleanly onto `dev` (GitHub reports a conflict, 2 commits behind), so the verdict drops to **almost ready**, status **waiting for author**. Not auto-approved: first-time contributor, a maintainer approves.
 
-**Human reviews:** No human reviews, no open points. Hardware test confirmed in the PR body (WiiM Ultra, WiiM Amp Ultra); the d168aaf change itself is covered by unit tests only.
+**Human reviews:** [OzGav, 04:35 UTC Dec 1](https://github.com/music-assistant/server/pull/8233#issuecomment-7300887370): "There is a conflict to be resolved here". Open, waits on the author; nothing posted by the bot (the maintainer already said it). Hardware test confirmed in the PR body (WiiM Ultra, WiiM Amp Ultra); the d168aaf change itself is covered by unit tests only.
 
 **Feedback posted:** [incremental review on d168aaf](https://github.com/music-assistant/server/pull/8233#pullrequestreview-6088427820) (earlier: [review on 5475bbe](https://github.com/music-assistant/server/pull/8233#pullrequestreview-6087030383); responder reply [confirming the fix](https://github.com/music-assistant/server/pull/8233#issuecomment-7218043593)).
 
@@ -2449,11 +2450,11 @@ Private helpers keep a one-line docstring: `"""Add the MusicBrainz ids Emby hold
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8382">server#8382</a> Preserve album disc subtitles from local file tags (M, almost ready, waiting for author, schema API 129 / DB 75)</summary>
 
-_Entry written in the 22:44 UTC, Nov 30 run._
+_Entry updated in the 04:45 UTC, Dec 1 run (comments only, head unchanged)._
 
 Stores the disc subtitle from local file tags (ID3, Vorbis, MP4, CUE) per album track in a new `album_tracks.disc_subtitle` column (DB schema 75, idempotent migration; API schema 129), reads it into `Track`, and documents it in the music README. Needs models#502 released and the pin bumped.
 
-**Human reviews:** none. 0 open points.
+**Human reviews:** OzGav, 2 open points, both wait on the author: [documentation PR needed](https://github.com/music-assistant/server/pull/8382#issuecomment-7294345410); [APEv2 `DiscSubtitle` should be mapped explicitly in `_parse_apev2_tags` with a test case](https://github.com/music-assistant/server/pull/8382#issuecomment-7300679524); [the migration should reset the stored checksum of local tracks on multi-disc albums (disc_number > 1) so existing files get re-read, instead of waiting for a file change or a full rescan](https://github.com/music-assistant/server/pull/8382#issuecomment-7300736339). That makes 3 open points. Verdict stays almost ready, waiting for author; head unchanged, nothing new posted. The last point supersedes the "existing libraries only get subtitles when a file changes" minor above.
 
 **Feedback posted:** [review on `3f41fb4`](https://github.com/music-assistant/server/pull/8382) with one [PROBLEM] (pin).
 
@@ -2489,11 +2490,11 @@ A bot pin of `CLIAIRPLAY_VERSION` to v0.5.20 and its checksum in the Dockerfile.
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8389">server#8389</a> Lokalise translations update (S, ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 04:00 UTC, Dec 1 run._
+_Entry updated in the 04:45 UTC, Dec 1 run (comments only, head unchanged)._
 
 Lokalise translation sync (fr, hu_HU, ru_RU): 44 additions, 5 deletions, JSON strings only (new acoustid_lookup keys, a few reworded strings). No code. Not an auto-approvable bot PR (author is github-actions[bot], not dependabot/renovate/musicassistant-bot), so no review posted; a maintainer merges.
 
-**Human reviews:** none.
+**Human reviews:** OzGav [approved the current head](https://github.com/music-assistant/server/pull/8389) at 04:29 UTC Dec 1: maintainer approved, ready to merge. A maintainer merges.
 
 **Second opinions:** GPT and OHF-Sage both `ok`, no findings. Claude: nothing found.
 
