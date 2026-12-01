@@ -132,6 +132,29 @@ def test_what_isnt_a_plain_file_or_folder_is_refused(box, tmp_path_factory, make
 
 
 @linux
+@pytest.mark.parametrize("what", ["folder", "file", "link"])
+def test_gits_folder_is_refused(box, what):
+    if what == "folder":
+        (box / "repo/.git").mkdir()
+    elif what == "file":
+        (box / "repo/.git").write_text("gitdir: elsewhere")
+    else:
+        (box / "repo/.git").symlink_to(box / "repo/a.py")
+    (box / "repo/b.py").write_text(PAT)
+    with pytest.raises(sandbox_check.RemovalRefused, match="^not-plain$"):
+        sandbox_check.remove_token_shaped(box)
+    assert (box / "repo/b.py").exists()
+
+
+@linux
+def test_a_git_folder_deeper_in_the_repository_is_allowed(box):
+    (box / "repo/tests/.git").mkdir()
+    (box / "repo/tests/.git/config").write_text("clean")
+    (box / "repo/.github").mkdir()
+    assert sandbox_check.remove_token_shaped(box) == []
+
+
+@linux
 def test_a_repository_that_is_a_link_is_refused(tmp_path, tmp_path_factory):
     away = tmp_path_factory.mktemp("away")
     (away / "file").write_text(PAT)
@@ -232,6 +255,40 @@ def test_a_place_that_may_be_missing_may_not_be_a_link(places, tmp_path, target)
     places[0].rmdir()
     places[0].symlink_to(tmp_path / target)
     assert sandbox_check.search(places) == {"broken"}
+
+
+@pytest.fixture
+def locked(tmp_path):
+    """A folder that can't be looked at, as its parent is locked, with a token in it."""
+    if os.geteuid() == 0:
+        pytest.skip("root reads everything")
+    folder = tmp_path / "parent/folder"
+    folder.mkdir(parents=True)
+    (folder / "file").write_text(PAT)
+    (tmp_path / "parent").chmod(0)
+    yield folder
+    (tmp_path / "parent").chmod(0o700)
+
+
+@linux
+def test_an_optional_place_that_cant_be_looked_at_isnt_missing(locked, monkeypatch, capsys):
+    monkeypatch.setattr(sandbox_check, "OPTIONAL", (str(locked),))
+    assert sandbox_check.search([locked]) == {"broken"}
+    assert sandbox_check.main(["search", str(locked)]) == 1
+    assert capsys.readouterr().out == "token-shape: broken\n"
+
+
+@linux
+def test_a_place_after_the_wipe_that_cant_be_looked_at_isnt_missing(locked):
+    assert sandbox_check.deep_after([locked]) == {"broken"}
+
+
+@linux
+def test_an_optional_place_below_a_file_isnt_missing(tmp_path, monkeypatch):
+    (tmp_path / "file").write_text("x")
+    monkeypatch.setattr(sandbox_check, "OPTIONAL", (str(tmp_path / "file/folder"),))
+    assert sandbox_check.search([tmp_path / "file/folder"]) == {"broken"}
+    assert sandbox_check.deep_after([tmp_path / "file/folder"]) == {"broken"}
 
 
 @linux
@@ -673,12 +730,17 @@ def test_wipe_refuses_to_run_anywhere_else(tmp_path, given):
 
 
 # Stand-ins that say what they were asked. FAILS: the command that fails, with a word on stderr that mustn't be printed.
-# MOVES: only what has this in its name is really moved.
+# MOVES: only what has this in its name is really moved. A container is there until docker rm, or, with STAYS, for good;
+# with NONE, never. PS_FAILS: which of the calls of docker ps fails.
 STAND_IN = r"""#!/bin/bash
 name=${0##*/}
 printf '%s %s\n' "$name" "$*" >> "$SAID"
+if [ "$name $1" = "docker ps" ]; then
+  if [ -z "${NONE:-}" ] && [ ! -e "$SAID.gone" ]; then echo 0123abcd; fi
+  if [ "$(grep -c '^docker ps ' "$SAID")" = "${PS_FAILS:-}" ]; then echo EVIL >&2; exit 1; fi
+fi
+if [ "$name $1" = "docker rm" ] && [ -z "${STAYS:-}" ]; then touch "$SAID.gone"; fi
 if [ "$name $1" = "${FAILS:-}" ]; then echo "EVIL $*" >&2; exit 1; fi
-if [ "$name $1" = "docker ps" ]; then echo 0123abcd; fi
 if [ "$name $1" = "sudo mv" ] && [ -n "${MOVES:-}" ] && [[ $2 == *$MOVES* ]]; then exec /bin/mv "$2" "$3"; fi
 exit 0
 """
@@ -730,13 +792,16 @@ def after(tmp_path):
 
 
 CLEAN = "token-shape: not found\n"
-BROKEN = "sandbox-after: broken\n"
+
+
+def broken(*words):
+    return "".join(f"sandbox-after: broken ({word})\n" for word in words)
 
 
 @linux
 def test_after_the_token_step_awfs_containers_go_and_what_it_kept_is_searched(after):
     assert after.run() == (0, CLEAN, "")
-    assert after.said[:2] == ["docker ps -aq --filter name=awf-", "docker rm -f 0123abcd"]
+    assert after.said[:3] == ["docker ps -aq --filter name=awf-", "docker rm -f 0123abcd", "docker ps -aq --filter name=awf-"]
     for path in after.kept:
         assert f"sudo mv {path} {after.env['BOT_LOGS']}/" in after.said
     removed = [line for line in after.said if line.startswith("sudo rm -rf /tmp/awf-")]
@@ -760,17 +825,49 @@ def test_a_token_in_what_awf_kept_fails(after, at):
 
 
 @linux
-@pytest.mark.parametrize("command", ["docker ps", "docker rm", "sudo mv", "sudo rm", "sudo chown"])
+@pytest.mark.parametrize("command", ["sudo mv", "sudo rm", "sudo chown"])
 def test_a_command_that_fails_fails_the_step_and_the_rest_is_still_done(after, command):
-    assert after.run(FAILS=command) == (1, CLEAN + BROKEN, "")
-    for other in {"docker ps", "sudo mv", "sudo rm", "sudo chown"} - {command}:
+    assert after.run(FAILS=command) == (1, CLEAN + broken(command.split()[1]), "")
+    for other in ("docker ps", "docker rm", "sudo mv", "sudo rm", "sudo chown"):
         assert any(line.startswith(other + " ") for line in after.said)
+
+
+@linux
+def test_every_word_is_said_once(after):
+    (Path("/tmp") / f"squid-logs-x{after.mark}").write_text("x")
+    (after.folder / "tools/sudo").write_text("#!/bin/bash\nexit 1\n")
+    assert after.run(STAYS="1") == (1, CLEAN + broken("docker", "mv", "rm", "chown", "kept"), "")
+
+
+@linux
+def test_no_containers_is_fine(after):
+    assert after.run(NONE="1") == (0, CLEAN, "")
+    assert not any(line.startswith("docker rm") for line in after.said)
+
+
+@linux
+def test_only_whether_the_containers_are_gone_counts(after):
+    assert after.run(FAILS="docker rm") == (0, CLEAN, "")
+
+
+@linux
+@pytest.mark.parametrize("fails", ["", "docker rm"])
+def test_a_container_that_is_still_there_fails_the_step(after, fails):
+    assert after.run(STAYS="1", FAILS=fails) == (1, CLEAN + broken("docker"), "")
+
+
+@linux
+@pytest.mark.parametrize("which", ["1", "2"])
+@pytest.mark.parametrize("none", ["", "1"])
+def test_containers_that_cant_be_listed_fail_the_step(after, which, none):
+    assert after.run(PS_FAILS=which, NONE=none) == (1, CLEAN + broken("docker"), "")
+    assert any(line.startswith("sudo chown ") for line in after.said)
 
 
 @linux
 def test_a_kept_folder_that_cant_be_moved_fails_the_step(after):
     (after.kept[3] / "file").write_text(PAT)
-    assert after.run(FAILS="sudo mv") == (1, CLEAN + BROKEN, "")
+    assert after.run(FAILS="sudo mv") == (1, CLEAN + broken("mv"), "")
 
 
 @linux
@@ -781,7 +878,7 @@ def test_one_kept_folder_that_cant_be_moved_is_enough(after, at):
     taken.mkdir()
     (taken / "file").write_text("x")
     (after.kept[at] / "file").write_text(PAT)
-    assert after.run(MOVES=after.mark) == (1, CLEAN + BROKEN, "")
+    assert after.run(MOVES=after.mark) == (1, CLEAN + broken("mv"), "")
 
 
 @linux
@@ -795,14 +892,14 @@ def test_what_awf_kept_that_isnt_a_folder_fails_the_step(after, pattern, what):
         os.mkfifo(path)
     else:
         path.symlink_to(after.env["BOT_OUT"] if what == "link" else after.folder / "nowhere")
-    assert after.run() == (1, CLEAN + BROKEN, "")
+    assert after.run() == (1, CLEAN + broken("kept"), "")
     assert not any(line.startswith(f"sudo mv {path} ") for line in after.said)
 
 
 @linux
 def test_a_step_that_failed_still_says_what_the_search_found(after):
     (Path(after.env["BOT_OUT"]) / "file").write_text(PAT)
-    assert after.run(FAILS="sudo mv") == (1, "token-shape: found (pat)\n" + BROKEN, "")
+    assert after.run(FAILS="sudo mv") == (1, "token-shape: found (pat)\n" + broken("mv"), "")
 
 
 # ---- the action ----

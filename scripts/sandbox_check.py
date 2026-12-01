@@ -65,8 +65,8 @@ def token_shapes(data):
 
 def remove_token_shaped(root):
     """Delete the files below root/repo that hold a token, and return them. Raises RemovalRefused, with nothing deleted, when
-    anything there is neither a plain file nor a folder (a link, also for root itself), a file can't be read, one outside
-    repo/ holds a token, or more than three do."""
+    anything there is neither a plain file nor a folder (a link, also for root itself) or is git's folder in repo/, a file
+    can't be read, one outside repo/ holds a token, or more than three do."""
     root, hits = Path(root), []
     check_plain(root)
     for path, kinds in walk(root):
@@ -86,7 +86,7 @@ def search(paths):
     unless it's one of OPTIONAL."""
     found = set()
     for folder in paths:
-        if str(folder) in OPTIONAL and not os.path.lexists(folder):
+        if str(folder) in OPTIONAL and is_missing(folder):
             continue
         for _, kinds in walk(folder):
             found |= {"broken"} if kinds is None else kinds
@@ -98,7 +98,7 @@ def deep_after(folders=DEEP):
     "broken": the search proves nothing."""
     found = set()
     for folder in folders:
-        if not os.path.lexists(folder):
+        if is_missing(folder):
             continue
         plant_file = os.path.join(folder, ".deep-" + secrets.token_hex(8))
         samples, planted = token_samples(), set()
@@ -119,11 +119,22 @@ def deep_after(folders=DEEP):
     return found
 
 
+def is_missing(folder):
+    """Whether it surely isn't there. One that can't be looked at isn't missing."""
+    try:
+        os.lstat(folder)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        pass
+    return False
+
+
 def check_plain(root):
-    """Raises RemovalRefused if root, or anything below it, is neither a plain file nor a folder."""
+    """Raises RemovalRefused if root, or anything below it, is neither a plain file nor a folder, or for root/repo/.git."""
     try:
         paths = [os.path.join(top, name) for top, folders, files in os.walk(root) for name in folders + files]
-        if os.path.islink(root) or not all(stat.S_ISREG(mode) or stat.S_ISDIR(mode) for mode in (os.lstat(path).st_mode for path in paths)):
+        if os.path.islink(root) or os.path.join(root, "repo", ".git") in paths or not all(stat.S_ISREG(mode) or stat.S_ISDIR(mode) for mode in (os.lstat(path).st_mode for path in paths)):
             raise RemovalRefused("not-plain")
     except OSError:
         raise RemovalRefused("unreadable") from None
