@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9e5ac39e624627e5f80f2bc5976ac7865e178409",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/pandora/provider.py",
+      "line": 274,
+      "explanation": "`get_radio` is not only called when a user starts a station. Core background jobs also call it through `get_provider_item`: `_check_unavailable_mappings`/`_found_on_provider` (a registered background task using `force_refresh`), `remove_missing_provider_mappings`, `_refresh_from_provider_mapping` and radio `match_provider`. Opening a station's detail page calls it too. Any of these can now force `playbackResumed` and stop playback on another device without the user asking. Keep the takeover where the station actually starts (the first fragment already does this, as do the stream details), not in the item lookup.",
+      "principle": "Fix a problem at its root cause and in the place that owns it, not at a shared entry point that many other callers reach.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/pandora/README.md",
+      "line": 29,
+      "explanation": "The README now says looking a station up by id happens before it starts, and that only a station the user asked for stops another device. But core also looks stations up by id in background mapping checks and refreshes, so the README describes the design wrongly.",
+      "principle": "A change that makes a provider README wrong or incomplete must update it in the same PR, so it describes the design as it really is.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/pandora/provider.py",
+      "line": 803,
+      "explanation": "The private method `_get_stations` now has a multi-line docstring with a parameter list. Private-method docstrings should be one line.",
+      "principle": "Docstrings serve the caller and stay short; a private method gets a one-line docstring with no parameter list.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 38860960000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 375718
+      },
+      "cache_write": {
+        "tokenCount": 47926
+      },
+      "output": {
+        "tokenCount": 3687
+      }
+    },
+    "totalApiDurationMs": 37222,
+    "sessionStartTime": "2026-12-01T23:45:09.176Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 10,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 423668,
+          "outputTokens": 3687,
+          "cacheReadTokens": 375718,
+          "cacheWriteTokens": 47926,
+          "reasoningTokens": 1101
+        },
+        "cacheExpiresAt": "2026-12-01T23:50:39.214Z",
+        "totalNanoAiu": 38860960000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 375718
+          },
+          "cache_write": {
+            "tokenCount": 47926
+          },
+          "output": {
+            "tokenCount": 3687
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 37222,
+        "totalNanoAiu": 38860960000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 10,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 423668,
+              "outputTokens": 3687,
+              "cacheReadTokens": 375718,
+              "cacheWriteTokens": 47926,
+              "reasoningTokens": 1101
+            },
+            "totalNanoAiu": 38860960000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 375718
+              },
+              "cache_write": {
+                "tokenCount": 47926
+              },
+              "output": {
+                "tokenCount": 3687
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 10,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 423668,
+            "outputTokens": 3687,
+            "cacheReadTokens": 375718,
+            "cacheWriteTokens": 47926,
+            "reasoningTokens": 1101
+          },
+          "totalNanoAiu": 38860960000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 375718
+            },
+            "cache_write": {
+              "tokenCount": 47926
+            },
+            "output": {
+              "tokenCount": 3687
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 67431,
+    "lastCallOutputTokens": 954
+  }
+}
