@@ -5,66 +5,74 @@
   "findings": [
     {
       "severity": "problem",
-      "file": "music_assistant/providers/sendspin/CALIBRATION.md",
-      "line": 1,
-      "explanation": "The calibration design is in a new CALIBRATION.md, but the provider's README.md is not updated. Its Files table still leaves out calibration*.py, and it says nothing about the calibration track, the new static-delay accessors or the per-carrier delay writes.",
-      "principle": "The longer explanation of how a provider works lives in a README.md in its folder. A change that makes that README wrong or incomplete updates it in the same PR.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "file": "music_assistant/providers/sendspin/calibration_session.py",
+      "line": 784,
+      "explanation": "`_release_stale_mute_lock` pops `ATTR_MUTE_LOCK` from `player.extra_data`. That lock belongs to the players controller: `controllers/players/volume.py` sets and clears it inside `cmd_volume_mute`. Here the Sendspin provider changes controller state behind the controller's back. Clearing a stale lock on a player that went away belongs in the players controller.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; let the owning controller manage the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
     },
     {
       "severity": "problem",
-      "file": "music_assistant/providers/sendspin/calibration_session.py",
-      "line": 784,
-      "explanation": "The Sendspin provider pops the players controller's ATTR_MUTE_LOCK out of player.extra_data. It can do this to any player, including AirPlay, Chromecast or squeezelite speakers. The players controller (controllers/players/volume.py) sets and clears this lock, so clearing a stale lock should happen through the controller, not by changing its internal state from a provider.",
-      "principle": "A provider must not change state outside its own domain. Shared player logic belongs in its controller, and providers coordinate through the controller API.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+      "file": "music_assistant/providers/sendspin/README.md",
+      "line": 269,
+      "explanation": "The provider README is not updated. Its Files table and sections don't mention the calibration track, sessions, the new static-delay accessors or the `sendspin/calibration/*` commands. The design was put in a separate CALIBRATION.md, so the README is now incomplete.",
+      "principle": "A change that makes a provider's README wrong or incomplete updates it in the same PR; the README holds the provider's layout, lifecycle and design.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
     },
     {
       "severity": "problem",
       "file": "music_assistant/providers/sendspin/calibration.py",
       "line": 673,
-      "explanation": "put_static_delay_back already handles the expected PlayerUnavailableError and UnsupportedFeaturedException. A catch-all `except Exception` here only turns a real bug or an InvalidDataError from a bad stored value into a warning, and the owed record is still cleared afterwards. Catch the specific errors you expect instead.",
-      "principle": "Catch specific, expected exception types; no broad or bare except, which hides real bugs.",
+      "explanation": "`except Exception  # noqa: BLE001` is used to recover owed delays at load. The same pattern recurs in calibration_session.py (lines 513, 601, 768 and 841). The expected failures are MA errors such as `MusicAssistantError` or `PlayerUnavailableError`, so those should be caught instead of everything.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare except, which hides real bugs.",
       "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
     },
     {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/calibration_session.py",
+      "line": 1,
+      "explanation": "The PR adds a 1146-line session module and a 351-line design doc, plus persisted 'owed' delays, per-carrier hand-over handling and resumable partial stops. This is for an experimental feature that, by the PR's own account, has never run on real speakers. That much machinery is hard to maintain before the basic approach has been checked on real speakers.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
       "severity": "minor",
-      "file": "music_assistant/providers/sendspin/calibration.py",
-      "line": 174,
-      "explanation": "Many inline comments in the new files run to 5-8 lines of reasoning where one or two would do, for example this block about scopes, which repeats CALIBRATION.md.",
-      "principle": "Only comment complex blocks, and keep comments short. A long comment where one or two lines would do is a minor finding.",
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 939,
+      "explanation": "The new accessor docstrings explain internals and rationale rather than what a caller needs. `set_player_static_delay` has 'Mind the sign…', 'Published so that…' and hand-over mechanics, and `get_player_static_delay`, `supports_player_static_delay` and `SendspinCalibration.apply_measurements` (calibration.py:427) do the same. Many inline comments also run to five or more lines where one or two would do.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); comment only complex blocks, briefly.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     },
     {
       "severity": "minor",
-      "file": "music_assistant/providers/sendspin/calibration.py",
-      "line": 427,
-      "explanation": "The apply_measurements docstring, like those of start_session, CalibrationSession.solo and set_player_static_delay, explains the internal reasoning: how the normalisation works, the DAC timing behaviour and the restore bookkeeping. A caller only needs to know what the method does, its parameters and what it raises.",
-      "principle": "Docstrings should tell the caller what the method does, not how it works internally.",
-      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The checklist ticks 'The code change is tested and works locally', but the description says the feature has not been run on real speakers since it was ported. The checklist should match what has actually been verified.",
+      "principle": "Use the PR template as-is with an accurate, specific description in your own words.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 126461240000,
+    "totalNanoAiu": 127991160000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
         "tokenCount": 56
       },
       "cache_read": {
-        "tokenCount": 2148742
+        "tokenCount": 2171888
       },
       "cache_write": {
-        "tokenCount": 130308
+        "tokenCount": 130610
       },
       "output": {
-        "tokenCount": 9155
+        "tokenCount": 9613
       }
     },
-    "totalApiDurationMs": 99093,
-    "sessionStartTime": "2026-12-01T20:47:54.205Z",
+    "totalApiDurationMs": 103029,
+    "sessionStartTime": "2026-12-01T20:56:18.131Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -78,35 +86,35 @@
           "cost": 15
         },
         "usage": {
-          "inputTokens": 2279106,
-          "outputTokens": 9155,
-          "cacheReadTokens": 2148742,
-          "cacheWriteTokens": 130308,
-          "reasoningTokens": 4330
+          "inputTokens": 2302554,
+          "outputTokens": 9613,
+          "cacheReadTokens": 2171888,
+          "cacheWriteTokens": 130610,
+          "reasoningTokens": 4490
         },
-        "cacheExpiresAt": "2026-12-01T20:54:26.107Z",
-        "totalNanoAiu": 126461240000,
+        "cacheExpiresAt": "2026-12-01T21:02:43.536Z",
+        "totalNanoAiu": 127991160000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
             "tokenCount": 56
           },
           "cache_read": {
-            "tokenCount": 2148742
+            "tokenCount": 2171888
           },
           "cache_write": {
-            "tokenCount": 130308
+            "tokenCount": 130610
           },
           "output": {
-            "tokenCount": 9155
+            "tokenCount": 9613
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 99093,
-        "totalNanoAiu": 126461240000,
+        "totalApiDurationMs": 103029,
+        "totalNanoAiu": 127991160000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
@@ -114,25 +122,25 @@
               "cost": 15
             },
             "usage": {
-              "inputTokens": 2279106,
-              "outputTokens": 9155,
-              "cacheReadTokens": 2148742,
-              "cacheWriteTokens": 130308,
-              "reasoningTokens": 4330
+              "inputTokens": 2302554,
+              "outputTokens": 9613,
+              "cacheReadTokens": 2171888,
+              "cacheWriteTokens": 130610,
+              "reasoningTokens": 4490
             },
-            "totalNanoAiu": 126461240000,
+            "totalNanoAiu": 127991160000,
             "tokenDetails": {
               "input": {
                 "tokenCount": 56
               },
               "cache_read": {
-                "tokenCount": 2148742
+                "tokenCount": 2171888
               },
               "cache_write": {
-                "tokenCount": 130308
+                "tokenCount": 130610
               },
               "output": {
-                "tokenCount": 9155
+                "tokenCount": 9613
               }
             }
           }
@@ -153,26 +161,26 @@
             "cost": 15
           },
           "usage": {
-            "inputTokens": 2279106,
-            "outputTokens": 9155,
-            "cacheReadTokens": 2148742,
-            "cacheWriteTokens": 130308,
-            "reasoningTokens": 4330
+            "inputTokens": 2302554,
+            "outputTokens": 9613,
+            "cacheReadTokens": 2171888,
+            "cacheWriteTokens": 130610,
+            "reasoningTokens": 4490
           },
-          "totalNanoAiu": 126461240000,
+          "totalNanoAiu": 127991160000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
               "tokenCount": 56
             },
             "cache_read": {
-              "tokenCount": 2148742
+              "tokenCount": 2171888
             },
             "cache_write": {
-              "tokenCount": 130308
+              "tokenCount": 130610
             },
             "output": {
-              "tokenCount": 9155
+              "tokenCount": 9613
             }
           }
         },
@@ -180,7 +188,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 130310,
-    "lastCallOutputTokens": 1078
+    "lastCallInputTokens": 130612,
+    "lastCallOutputTokens": 2330
   }
 }
