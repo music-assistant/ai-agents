@@ -52,6 +52,11 @@ class FakeGitHub:
         self.failing_puts = set()  # the numbers of the state saves that raise
         self.lost_puts = set()  # the numbers of the state saves that land but then raise, like a timeout
         self.puts, self.sha = 0, "s0"
+        self.responses, self.drafts = {}, {}  # the files of the responses branch, by "server-1": a list, or raw text to serve as is
+        self.shas = {}  # "responses/server-1.json": its sha; a seeded file starts at "f0"
+        self.response_puts = 0  # the saves of those files, as puts is for the poller's state
+        self.invalid = False  # answer 422 to the next saves of those files
+        self.conflicts = 0  # how many of the next saves of those files answer 409
         self.files = {}  # "repo#number": the paths of the PR's changed files
         self.manifests = {}  # (provider, branch or commit): its manifest.json
         self.calls = []  # every request, as "METHOD path"
@@ -144,6 +149,8 @@ class FakeGitHub:
             return {"name": rest}
         if rest == "contents/CLAUDE.md":
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
+        if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
+            return self._entries(method, match.group(1), match.group(2), body)
         if method == "PUT":
             self.puts += 1
             if self.puts in self.failing_puts:
@@ -156,6 +163,25 @@ class FakeGitHub:
                 raise RuntimeError("timed out after the state was saved")
             return {"content": {"sha": self.sha}}
         return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": self.sha}
+
+    def _entries(self, method, folder, key, body):
+        """GET or PUT of responses/{repo}-{pr}.json (or drafts/): its own store, sha and counters."""
+        files, path = (self.responses if folder == "responses" else self.drafts), f"{folder}/{key}.json"
+        sha = self.shas.get(path, "f0") if key in files else None
+        if method == "GET":
+            if sha is None:
+                return None
+            text = files[key] if isinstance(files[key], str) else json.dumps(files[key])
+            return {"content": base64.b64encode(text.encode()).decode(), "sha": sha}
+        self.response_puts += 1
+        if self.invalid or (sha is not None and not body.get("sha")):  # as GitHub: a PUT without a sha for a file that exists
+            raise RuntimeError("422 invalid") from urllib.error.HTTPError(path, 422, "Unprocessable", {}, None)
+        if self.conflicts > 0 or body.get("sha") != sha:
+            self.conflicts = max(0, self.conflicts - 1)
+            raise RuntimeError("sha conflict") from urllib.error.HTTPError(path, 409, "Conflict", {}, None)
+        files[key] = json.loads(base64.b64decode(body["content"]))
+        self.shas[path] = f"{folder[0]}{self.response_puts}"
+        return {"content": {"sha": self.shas[path]}}
 
     def _on_pr(self, items, repo, number):
         return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
