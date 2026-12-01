@@ -3,7 +3,7 @@
 words and numbers only, and nothing out of a file or its name.
 
 Usage: sandbox_check.py remove <folder>       delete the files of <folder>/repo that hold a token
-       sandbox_check.py search <folder>...    is there a token anywhere in these folders
+       sandbox_check.py search <folder>...    is there a token anywhere in these folders; only OPTIONAL's may be missing
        sandbox_check.py deep-after            as root, after the wipe: is there one in Docker's and containerd's folders
 """
 
@@ -19,6 +19,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 DEEP = ("/var/lib/containerd", "/run/containerd", "/var/lib/docker", "/run/docker")
+# Where a search may find no folder: the wipe or the runner may have removed it
+OPTIONAL = ("/tmp", "/var/lib/docker/containers")
 MAX_REMOVED = 3
 
 
@@ -63,8 +65,10 @@ def token_shapes(data):
 
 def remove_token_shaped(root):
     """Delete the files below root/repo that hold a token, and return them. Raises RemovalRefused, with nothing deleted, when
-    a file can't be read, one outside repo/ holds a token, or more than three do."""
+    anything there is neither a plain file nor a folder (a link, also for root itself), a file can't be read, one outside
+    repo/ holds a token, or more than three do."""
     root, hits = Path(root), []
+    check_plain(root)
     for path, kinds in walk(root):
         if kinds is None:
             raise RemovalRefused("unreadable")
@@ -78,9 +82,12 @@ def remove_token_shaped(root):
 
 
 def search(paths):
-    """The kinds of token in these folders, and "broken" if something couldn't be read. A folder that isn't there is broken."""
+    """The kinds of token in these folders, and "broken" if something couldn't be read. A folder that isn't there is broken,
+    unless it's one of OPTIONAL."""
     found = set()
     for folder in paths:
+        if str(folder) in OPTIONAL and not os.path.lexists(folder):
+            continue
         for _, kinds in walk(folder):
             found |= {"broken"} if kinds is None else kinds
     return found
@@ -110,6 +117,16 @@ def deep_after(folders=DEEP):
         if planted != set(samples):
             found.add("broken")
     return found
+
+
+def check_plain(root):
+    """Raises RemovalRefused if root, or anything below it, is neither a plain file nor a folder."""
+    try:
+        paths = [os.path.join(top, name) for top, folders, files in os.walk(root) for name in folders + files]
+        if os.path.islink(root) or not all(stat.S_ISREG(mode) or stat.S_ISDIR(mode) for mode in (os.lstat(path).st_mode for path in paths)):
+            raise RemovalRefused("not-plain")
+    except OSError:
+        raise RemovalRefused("unreadable") from None
 
 
 def scan(path):

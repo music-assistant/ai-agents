@@ -7,6 +7,7 @@ import http.server
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import textwrap
@@ -110,10 +111,52 @@ def test_a_folder_that_isnt_there_is_refused(box):
 
 
 @linux
+@pytest.mark.parametrize("make", [
+    lambda box, away: (box / "repo/link").symlink_to(away / "file"),
+    lambda box, away: (box / "repo/link").symlink_to(box / "repo/a.py"),
+    lambda box, away: (box / "repo/tests/link").symlink_to(away),
+    lambda box, away: (box / "repo/link").symlink_to(away / "nowhere"),
+    lambda box, away: (box / "link").symlink_to(away),
+    lambda box, away: (box / "link.md").symlink_to(away / "file"),
+    lambda box, away: os.mkfifo(box / "repo/pipe"),
+    lambda box, away: os.mkfifo(box / "pipe")],
+    ids=["file", "file inside", "folder", "dangling", "folder beside repo", "file beside repo", "pipe", "pipe beside repo"])
+def test_what_isnt_a_plain_file_or_folder_is_refused(box, tmp_path_factory, make):
+    away = tmp_path_factory.mktemp("away")
+    (away / "file").write_text(PAT)
+    make(box, away)
+    (box / "repo/b.py").write_text(PAT)
+    with pytest.raises(sandbox_check.RemovalRefused, match="^not-plain$"):
+        sandbox_check.remove_token_shaped(box)
+    assert (box / "repo/b.py").exists()
+
+
+@linux
+def test_a_repository_that_is_a_link_is_refused(tmp_path, tmp_path_factory):
+    away = tmp_path_factory.mktemp("away")
+    (away / "file").write_text(PAT)
+    (tmp_path / "repo").symlink_to(away)
+    with pytest.raises(sandbox_check.RemovalRefused, match="^not-plain$"):
+        sandbox_check.remove_token_shaped(tmp_path)
+
+
+@linux
 def test_a_folder_that_is_a_link_is_refused(box):
     (box / "link").symlink_to(box / "repo")
-    with pytest.raises(sandbox_check.RemovalRefused, match="^unreadable$"):
+    with pytest.raises(sandbox_check.RemovalRefused, match="^not-plain$"):
         sandbox_check.remove_token_shaped(box / "link")
+
+
+@linux
+def test_a_folder_whose_files_cant_be_looked_at_is_refused(box):
+    if os.geteuid() == 0:
+        pytest.skip("root reads everything")
+    (box / "repo").chmod(0o444)
+    try:
+        with pytest.raises(sandbox_check.RemovalRefused, match="^unreadable$"):
+            sandbox_check.remove_token_shaped(box)
+    finally:
+        (box / "repo").chmod(0o755)
 
 
 # ---- searching what was left ----
@@ -144,6 +187,51 @@ def test_a_search_says_what_it_couldnt_search(tmp_path):
     assert sandbox_check.search([tmp_path / "link"]) == {"broken"}
     assert sandbox_check.search([tmp_path / "file"]) == {"broken"}
     assert sandbox_check.search([tmp_path, tmp_path / "nowhere"]) == {"broken", "pat"}
+
+
+def test_only_two_places_may_be_missing():
+    assert sandbox_check.OPTIONAL == ("/tmp", "/var/lib/docker/containers")
+
+
+PLACES = ("tmp", "containers", "home", "out", "logs", "box")
+
+
+@pytest.fixture
+def places(tmp_path, monkeypatch):
+    """The places of the last search, after the wipe, of which the first two may be missing."""
+    folders = [tmp_path / name for name in PLACES]
+    for folder in folders:
+        folder.mkdir()
+    monkeypatch.setattr(sandbox_check, "OPTIONAL", tuple(map(str, folders[:2])))
+    return folders
+
+
+@linux
+@pytest.mark.parametrize("name", PLACES)
+def test_the_last_search_finds_a_token_in_every_place(places, capsys, name):
+    assert sandbox_check.main(["search", *map(str, places)]) == 0
+    folder = places[PLACES.index(name)] / "deep"
+    folder.mkdir()
+    (folder / "file").write_text(PAT)
+    assert sandbox_check.main(["search", *map(str, places)]) == 1
+    assert capsys.readouterr().out == "token-shape: not found\ntoken-shape: found (pat)\n"
+
+
+@linux
+@pytest.mark.parametrize("name, code, said", [
+    ("tmp", 0, "not found"), ("containers", 0, "not found"), ("home", 1, "broken"), ("out", 1, "broken"), ("logs", 1, "broken"), ("box", 1, "broken")])
+def test_the_last_search_knows_which_place_may_be_missing(places, capsys, name, code, said):
+    places[PLACES.index(name)].rmdir()
+    assert sandbox_check.main(["search", *map(str, places)]) == code
+    assert capsys.readouterr().out == f"token-shape: {said}\n"
+
+
+@linux
+@pytest.mark.parametrize("target", ["home", "nowhere"])
+def test_a_place_that_may_be_missing_may_not_be_a_link(places, tmp_path, target):
+    places[0].rmdir()
+    places[0].symlink_to(tmp_path / target)
+    assert sandbox_check.search(places) == {"broken"}
 
 
 @linux
@@ -584,59 +672,137 @@ def test_wipe_refuses_to_run_anywhere_else(tmp_path, given):
     assert (done.returncode, done.stdout) == (2, "wipe: refused\n")
 
 
+# Stand-ins that say what they were asked. FAILS: the command that fails, with a word on stderr that mustn't be printed.
+# MOVES: only what has this in its name is really moved.
+STAND_IN = r"""#!/bin/bash
+name=${0##*/}
+printf '%s %s\n' "$name" "$*" >> "$SAID"
+if [ "$name $1" = "${FAILS:-}" ]; then echo "EVIL $*" >&2; exit 1; fi
+if [ "$name $1" = "docker ps" ]; then echo 0123abcd; fi
+if [ "$name $1" = "sudo mv" ] && [ -n "${MOVES:-}" ] && [[ $2 == *$MOVES* ]]; then exec /bin/mv "$2" "$3"; fi
+exit 0
+"""
+
+
+class After:
+    """sandbox_after.sh with a docker and a sudo that do nothing, and what AWF may have kept in /tmp."""
+
+    def __init__(self, folder):
+        self.folder, self.mark = folder, uuid.uuid4().hex
+        (folder / "tools").mkdir()
+        for name in ("docker", "sudo"):
+            (folder / "tools" / name).write_text(STAND_IN)
+            (folder / "tools" / name).chmod(0o755)
+        (folder / "bot").mkdir()
+        for name in ("sandbox_after.sh", "sandbox_check.py"):
+            (folder / "bot" / name).write_bytes(unix(HERE / name))
+        (folder / "said").write_text("")
+        self.env = {"PATH": f"{folder / 'tools'}:{os.environ['PATH']}", "SAID": str(folder / "said")}
+        for name in ("OUT", "LOGS", "HOME", "BOX"):
+            self.env[f"BOT_{name}"] = str(folder / name)
+            (folder / name).mkdir()
+        self.kept = [Path("/tmp") / pattern.replace("*", self.mark) for pattern in (
+            "awf-agent-*", "awf-audit-*", "awf-*-chroot-home", "squid-logs-*", "api-proxy-logs-*")]
+        for path in self.kept:
+            path.mkdir()
+
+    def run(self, **env):
+        done = subprocess.run(["bash", self.folder / "bot/sandbox_after.sh"], env={**self.env, **env}, capture_output=True, text=True)
+        return done.returncode, done.stdout, done.stderr
+
+    @property
+    def said(self):
+        return (self.folder / "said").read_text().splitlines()
+
+    def clean(self):
+        for path in Path("/tmp").glob(f"*{self.mark}*"):
+            if path.is_dir() and not path.is_symlink():
+                shutil.rmtree(path)
+            else:
+                path.unlink()
+
+
 @pytest.fixture
 def after(tmp_path):
-    """sandbox_after.sh with a docker and a sudo that only say what they were asked, and what AWF may have kept in /tmp."""
-    tools = tmp_path / "tools"
-    tools.mkdir()
-    for name in ("docker", "sudo"):
-        (tools / name).write_text(f'#!/bin/bash\nprintf "{name} %s\\n" "$*" >> "$SAID"\n[ "{name} $1" != "docker ps" ] || echo 0123abcd\n')
-        (tools / name).chmod(0o755)
-    (tmp_path / "bot").mkdir()
-    for name in ("sandbox_after.sh", "sandbox_check.py"):
-        (tmp_path / "bot" / name).write_bytes(unix(HERE / name))
-    env = {"PATH": f"{tools}:{os.environ['PATH']}", "SAID": str(tmp_path / "said")}
-    for name in ("OUT", "LOGS", "HOME", "BOX"):
-        env[f"BOT_{name}"] = str(tmp_path / name)
-        (tmp_path / name).mkdir()
-    mark = uuid.uuid4().hex
-    kept = [Path("/tmp") / name for name in (f"awf-agent-{mark}", f"awf-audit-{mark}", f"awf-{mark}-chroot-home", f"squid-logs-{mark}", f"api-proxy-logs-{mark}")]
-    link = Path("/tmp") / f"awf-agent-link-{mark}"
-    for path in kept:
-        path.mkdir()
-    link.symlink_to(tmp_path / "OUT")
-    (tmp_path / "said").write_text("")
-    yield {"kept": kept, "link": link, "env": env, "script": tmp_path / "bot/sandbox_after.sh", "said": tmp_path / "said"}
-    for path in kept:
-        path.rmdir()
-    link.unlink()
+    stand_in = After(tmp_path)
+    yield stand_in
+    stand_in.clean()
 
 
-def call_after(after):
-    return subprocess.run(["bash", after["script"]], env=after["env"], capture_output=True, text=True)
+CLEAN = "token-shape: not found\n"
+BROKEN = "sandbox-after: broken\n"
 
 
 @linux
 def test_after_the_token_step_awfs_containers_go_and_what_it_kept_is_searched(after):
-    done = call_after(after)
-    said = after["said"].read_text().splitlines()
-    assert (done.returncode, done.stdout, done.stderr) == (0, "token-shape: not found\n", "")
-    assert said[:2] == ["docker ps -aq --filter name=awf-", "docker rm -f 0123abcd"]
-    for path in after["kept"]:
-        assert f"sudo mv {path} {after['env']['BOT_LOGS']}/" in said
-    assert not any(line.startswith("sudo mv") and str(after["link"]) in line for line in said)
-    removed = [line for line in said if line.startswith("sudo rm -rf /tmp/awf-")]
-    assert len(removed) == 1 and said.index(removed[0]) > max(n for n, line in enumerate(said) if line.startswith("sudo mv"))
-    folders = " ".join(after["env"][f"BOT_{name}"] for name in ("OUT", "LOGS", "HOME", "BOX"))
-    assert said[-1] == f"sudo chown -hR {os.getuid()}:{os.getgid()} {folders}"
+    assert after.run() == (0, CLEAN, "")
+    assert after.said[:2] == ["docker ps -aq --filter name=awf-", "docker rm -f 0123abcd"]
+    for path in after.kept:
+        assert f"sudo mv {path} {after.env['BOT_LOGS']}/" in after.said
+    removed = [line for line in after.said if line.startswith("sudo rm -rf /tmp/awf-")]
+    assert len(removed) == 1 and after.said.index(removed[0]) > max(n for n, line in enumerate(after.said) if line.startswith("sudo mv"))
+    folders = " ".join(after.env[f"BOT_{name}"] for name in ("OUT", "LOGS", "HOME", "BOX"))
+    assert after.said[-1] == f"sudo chown -hR {os.getuid()}:{os.getgid()} {folders}"
 
 
 @linux
 @pytest.mark.parametrize("name", ["OUT", "LOGS", "HOME", "BOX"])
 def test_after_the_token_step_a_token_anywhere_fails(after, name):
-    (Path(after["env"][f"BOT_{name}"]) / "file").write_text(PAT)
-    done = call_after(after)
-    assert (done.returncode, done.stdout, done.stderr) == (1, "token-shape: found (pat)\n", "")
+    (Path(after.env[f"BOT_{name}"]) / "file").write_text(PAT)
+    assert after.run() == (1, "token-shape: found (pat)\n", "")
+
+
+@linux
+@pytest.mark.parametrize("at", range(5))
+def test_a_token_in_what_awf_kept_fails(after, at):
+    (after.kept[at] / "file").write_text(PAT)
+    assert after.run(MOVES=after.mark) == (1, "token-shape: found (pat)\n", "")
+
+
+@linux
+@pytest.mark.parametrize("command", ["docker ps", "docker rm", "sudo mv", "sudo rm", "sudo chown"])
+def test_a_command_that_fails_fails_the_step_and_the_rest_is_still_done(after, command):
+    assert after.run(FAILS=command) == (1, CLEAN + BROKEN, "")
+    for other in {"docker ps", "sudo mv", "sudo rm", "sudo chown"} - {command}:
+        assert any(line.startswith(other + " ") for line in after.said)
+
+
+@linux
+def test_a_kept_folder_that_cant_be_moved_fails_the_step(after):
+    (after.kept[3] / "file").write_text(PAT)
+    assert after.run(FAILS="sudo mv") == (1, CLEAN + BROKEN, "")
+
+
+@linux
+@pytest.mark.parametrize("at", range(5))
+def test_one_kept_folder_that_cant_be_moved_is_enough(after, at):
+    # The name is taken in the folder it's to be moved to
+    taken = Path(after.env["BOT_LOGS"]) / after.kept[at].name
+    taken.mkdir()
+    (taken / "file").write_text("x")
+    (after.kept[at] / "file").write_text(PAT)
+    assert after.run(MOVES=after.mark) == (1, CLEAN + BROKEN, "")
+
+
+@linux
+@pytest.mark.parametrize("pattern", ["awf-agent-*", "awf-audit-*", "awf-*-chroot-home", "squid-logs-*", "api-proxy-logs-*"])
+@pytest.mark.parametrize("what", ["file", "link", "dangling link", "pipe"])
+def test_what_awf_kept_that_isnt_a_folder_fails_the_step(after, pattern, what):
+    path = Path("/tmp") / pattern.replace("*", "x" + after.mark)
+    if what == "file":
+        path.write_text(PAT)
+    elif what == "pipe":
+        os.mkfifo(path)
+    else:
+        path.symlink_to(after.env["BOT_OUT"] if what == "link" else after.folder / "nowhere")
+    assert after.run() == (1, CLEAN + BROKEN, "")
+    assert not any(line.startswith(f"sudo mv {path} ") for line in after.said)
+
+
+@linux
+def test_a_step_that_failed_still_says_what_the_search_found(after):
+    (Path(after.env["BOT_OUT"]) / "file").write_text(PAT)
+    assert after.run(FAILS="sudo mv") == (1, "token-shape: found (pat)\n" + BROKEN, "")
 
 
 # ---- the action ----
@@ -753,13 +919,18 @@ def test_another_awf_that_comes_first_is_refused(tmp_path):
 
 DOCKER = r"""printf '%s\n' "$*" >> "$SAID"
 case "$1 $2" in
-  "image ls") if [ -n "${FOREIGN:-}" ] && [ ! -e "$SAID.gone" ]; then echo sha256:1; fi ;;
+  "image ls") if [ "$*" = "image ls -aq --no-trunc" ]; then echo sha256:2; [ -z "${LIST_FAILS:-}" ]; exit; fi
+    if [ -n "${FOREIGN:-}" ] && [ ! -e "$SAID.gone" ]; then echo sha256:1; fi ;;
   "image rm") [ -n "${STAYS:-}" ] || touch "$SAID.gone" ;;
   "pull -q") [ -z "${SLOW:-}" ] || /bin/sleep 0.5
     if [[ $3 == */${BAD:-nothing}@* ]] && [ "$(grep -cxF -- "$*" "$SAID")" -le "${FAILS:-9}" ]; then exit 1; fi ;;
-  "image inspect") if [[ $3 == *@* ]]; then [[ $3 != */${MISSING:-nothing}@* ]]; else [ -n "${REPAIR:-}" ]; fi ;;
+  "image inspect") if [ "$3" = --format ]; then if [[ $4 == *RepoTags* ]]; then printf '%s\n' "${TAGS:-}"; fi; if [[ $4 == *RepoDigests* ]]; then printf '%s\n' "$THERE"; fi; [ -z "${INSPECT_FAILS:-}" ]; exit; fi
+    if [[ $3 == *@* ]]; then [[ $3 != */${MISSING:-nothing}@* ]]; else [ -n "${REPAIR:-}" ]; fi ;;
 esac
 """
+
+
+OURS = [f"ghcr.io/github/gh-aw-firewall/{name}@{digest}" for name, digest in DIGESTS.items()]
 
 
 class Images:
@@ -771,7 +942,7 @@ class Images:
 
     def run(self, name, **env):
         # Short waits, so that a step's clock runs fast
-        return shell(self.folder, name, {"SAID": str(self.folder / "said"), **env}, {"docker": DOCKER, "sleep": "exec /bin/sleep 0.02\n"}).returncode == 0
+        return shell(self.folder, name, {"SAID": str(self.folder / "said"), "THERE": "\n".join(OURS), **env}, {"docker": DOCKER, "sleep": "exec /bin/sleep 0.02\n"}).returncode == 0
 
     def both(self, **env):
         return self.run(PULL_STEP, **env) and self.run(WAIT_STEP, **env)
@@ -839,6 +1010,35 @@ def test_an_image_that_isnt_there_fails_the_job(images, name):
 def test_the_repair_image_by_its_tag_fails_the_job(images):
     assert not images.both(REPAIR="1")
     assert "image inspect ghcr.io/github/gh-aw-firewall/agent:0.29.19" in images.said
+
+
+@linux
+@pytest.mark.parametrize("extra", [f"ghcr.io/github/gh-aw-firewall/agent@{NOUGHT}", f"ghcr.io/github/gh-aw-firewall/cli-proxy@{NOUGHT}"], ids=range(2))
+def test_an_awf_image_more_fails_the_job(images, extra):
+    assert not images.both(THERE="\n".join([*OURS, extra]))
+
+
+@linux
+@pytest.mark.parametrize("tag", ["agent:0.29.19", "agent-act:0.29.19", "squid:latest"])
+def test_an_awf_image_with_a_tag_fails_the_job(images, tag):
+    assert not images.both(TAGS=f"docker.io/library/alpine:3\nghcr.io/github/gh-aw-firewall/{tag}")
+
+
+@linux
+def test_images_of_others_dont_matter(images):
+    assert images.both(THERE="\n".join([*reversed(OURS), f"ubuntu@{NOUGHT}", ""]), TAGS="docker.io/library/alpine:3\nubuntu:24.04")
+
+
+@linux
+@pytest.mark.parametrize("there", ["", *("\n".join(OURS[:at] + OURS[at + 1:]) for at in range(3))], ids=range(4))
+def test_an_awf_image_less_fails_the_job(images, there):
+    assert not images.both(THERE=there)
+
+
+@linux
+@pytest.mark.parametrize("what", ["LIST_FAILS", "INSPECT_FAILS"])
+def test_images_that_cant_be_listed_fail_the_job(images, what):
+    assert not images.both(**{what: "1"})
 
 
 @linux

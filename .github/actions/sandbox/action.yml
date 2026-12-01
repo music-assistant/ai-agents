@@ -132,6 +132,11 @@ runs:
           [ -e "$RUNNER_TEMP/awf-pulls/${pin%%@*}.ok" ] || { echo "::error::not pulled: ${pin%%@*}"; exit 1; }
           docker image inspect "ghcr.io/github/gh-aw-firewall/$pin" > /dev/null || { echo "::error::not there: ${pin%%@*}"; exit 1; }
         done
+        # By every name and digest it has. An image with a tag is one that something else pulled.
+        there=$(docker image ls -aq --no-trunc | sort -u | xargs -r docker image inspect --format '{{range .RepoTags}}{{println .}}{{end}}{{range .RepoDigests}}{{println .}}{{end}}' \
+          | grep '^ghcr\.io/github/gh-aw-firewall/' | sort -u)
+        ours=$(printf 'ghcr.io/github/gh-aw-firewall/%s\n' "squid@$SQUID_DIGEST" "agent@$AGENT_DIGEST" "api-proxy@$API_PROXY_DIGEST" | sort -u)
+        [ "$there" = "$ours" ] || { echo '::error::an AWF image that is not one of ours'; exit 1; }
         if docker image inspect ghcr.io/github/gh-aw-firewall/agent:0.29.19 > /dev/null 2>&1; then
           echo '::error::the repair image is there by its tag'; exit 1
         fi
