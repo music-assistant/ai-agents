@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Run a model step's Copilot CLI. For use inside the sandbox, where there is no token: AWF's sidecar adds it to the requests."""
+"""Run a model step's Copilot CLI. For use inside the sandbox, where there is no token: AWF's sidecar adds it to the requests.
+
+Usage: sandbox_run.py respond    in the box, with BOT_OUT: answer a reply or recheck
+"""
 
 import contextlib
 import json
@@ -31,6 +34,18 @@ DENY = "--deny-tool=shell,write,url,memory,spike"
 READ_ONLY = "--available-tools=view,grep,glob"
 LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
 AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
+SECONDS = 480  # for both runs
+
+
+def respond():
+    """Ask the writer for its answer to a reply or recheck. Returns the exit code."""
+    from respond_answer import answer_errors
+    box = Path.cwd()
+    prompt = (Path(__file__).resolve().parent / "respond.md").read_text(encoding="utf-8")
+    request = json.loads((box / "request.json").read_text(encoding="utf-8"))
+    model = (box / "model.txt").read_text(encoding="utf-8")
+    result = run(prompt, box, Path(os.environ["BOT_OUT"]), model, SECONDS, lambda answer: answer_errors(answer, request))
+    return 0 if result["status"] == "ok" else 1
 
 
 def run(prompt, box, out, model, seconds, check):
@@ -158,3 +173,14 @@ def save(path, value):
     part = path.with_name(path.name + ".part")
     part.write_text(json.dumps(value))
     part.replace(path)
+
+
+def main(args):
+    if args == ["respond"]:
+        return respond()
+    print("usage: sandbox_run.py respond", file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

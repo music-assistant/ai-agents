@@ -1153,7 +1153,7 @@ def test_the_scripts_go_where_only_root_can_write(tmp_path):
     assert said[0] == "install -d -o root -g root -m 755 /opt/bot"
     words = said[1].split()
     assert words[:7] == ["install", "-o", "root", "-g", "root", "-m", "444"] and words[-1] == "/opt/bot/" and len(said) == 2
-    assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh")]
+    assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py")] + [str(HERE.parent / ".github/prompts/respond.md")]
 
 
 def install_cli(tmp_path, good=True, fails=0):

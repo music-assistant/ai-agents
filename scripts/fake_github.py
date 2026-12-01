@@ -8,7 +8,7 @@ from datetime import timedelta
 
 import poll_replies as pr
 
-CLAUDE = "# CLAUDE.md\n\n## Team\nThe maintainers.\n\nalice, bob\n\n## Leads\nThe leads.\n\nalice\n"
+CLAUDE = "# CLAUDE.md\n\n## Team\nThe maintainers.\n\nalice, bob\n\n## Leads\nThe leads.\n\nalice\n\n## How to review\n- Be realistic.\n\n## Posting to GitHub\nNo.\n"
 METHODS = ("GET ", "POST ", "PUT ", "PATCH ", "DELETE ")
 
 
@@ -62,6 +62,10 @@ class FakeGitHub:
         self.unlisted = False  # a new run isn't listed yet
         self.refused = {}  # "POST path" prefix: the error code GitHub answers with
         self.refused_late = {}  # the same, but the request landed, like a 502 from a gateway
+        self.reviews = {}  # "repo#number": the PR's reviews, oldest first
+        self.commits = {}  # "repo#number": the SHAs of the PR's commits
+        self.diffs = {}  # "repo#number": the PR's diff
+        self.contents = {}  # (repo, path, branch): a file's text
         self.files = {}  # "repo#number": the paths of the PR's changed files
         self.manifests = {}  # (provider, branch or commit): its manifest.json
         self.calls = []  # every request, as "METHOD path"
@@ -149,6 +153,10 @@ class FakeGitHub:
             if match := re.fullmatch(r"contents/music_assistant/providers/(\w+)/manifest.json", rest):
                 manifest = self.manifests.get((match.group(1), query.removeprefix("ref=")))
                 return None if manifest is None else json.dumps(manifest)
+            if match := re.fullmatch(r"contents/(.+)", rest):
+                return self.contents.get((repo, match.group(1), query.removeprefix("ref=")))
+            if accept == "application/vnd.github.diff":
+                return self.diffs.get(f"{repo}#{rest.removeprefix('pulls/')}", "")
             result = self._get(repo, rest)
             if rest in ("issues/comments", "pulls/comments") and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
                 cutoff = pr.parse_time(since.group(1))
@@ -247,8 +255,10 @@ class FakeGitHub:
             return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
         if match := re.fullmatch(r"pulls/(\d+)/files", rest):
             return [{"filename": path} for path in self.files.get(f"{repo}#{match.group(1)}", [])]
-        if re.fullmatch(r"pulls/\d+/reviews", rest):
-            return []
+        if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
+            return self.reviews.get(f"{repo}#{match.group(1)}", [])
+        if match := re.fullmatch(r"pulls/(\d+)/commits", rest):
+            return [{"sha": sha} for sha in self.commits.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
             return {"permission": "admin" if match.group(1) in self.admins else "read"}
         return None
@@ -263,6 +273,7 @@ class FakeGitHub:
             item["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
             self.add(item)
             self.posted.append((f"repos/{pr.ORG}/{repo}/{rest}", body))
+            return {"id": item["id"], "html_url": item["html_url"]}
         elif match := re.fullmatch(r"pulls/(\d+)/comments/(\d+)/replies", rest):
             target = next((c for c in self.review_comments[repo] if c["id"] == int(match.group(2))), None)
             if not target or target.get("in_reply_to_id"):
@@ -273,4 +284,5 @@ class FakeGitHub:
             item["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
             self.add(item)
             self.posted.append((f"repos/{pr.ORG}/{repo}/{rest}", body))
+            return {"id": item["id"], "html_url": item["html_url"]}
         return {}
