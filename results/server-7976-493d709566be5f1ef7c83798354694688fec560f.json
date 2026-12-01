@@ -5,29 +5,47 @@
   "findings": [
     {
       "severity": "problem",
-      "file": "music_assistant/providers/sendspin/calibration_session.py",
-      "line": 410,
-      "explanation": "solo() records _soloed_player_id before the other members are confirmed silent. If a later _silence fails and ActionUnavailable is raised, the session still reports that player as isolated while other speakers remain audible, so a following session poll can treat a contaminated reading as valid."
+      "file": "music_assistant/providers/sendspin/provider.py",
+      "line": 997,
+      "explanation": "set_player_static_delay never awaits load_static_delay_entry, so a client that only starts accepting a delay after registration still has no config entry: get_player_static_delay then returns the default, and a non-zero write is stored raw but fails the follow-up read and is never pushed. Await the reload before reading or writing, including the calibration zero/apply path."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/calibration.py",
+      "line": 505,
+      "explanation": "apply_measurements folds in the live delay and keeps each successful write, so a later apply of the same offsets (a retry after a mid-loop failure, or a second tap) stacks another correction on speakers already updated. Roll back writes that landed if a later one raises, or apply against the session's pre-zero baseline so a retry stays idempotent."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/calibration.py",
+      "line": 682,
+      "explanation": "After a crashed session, _put_owed_static_delays_back always clears calibration_owed_static_delays, including speakers whose put_static_delay_back raised. Those stay at 0 and the next startup will not try again; keep the entries that failed."
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/README.md",
+      "line": null,
+      "explanation": "This provider's README is the architecture doc and already explains line-ins, but the new calibration path is only in CALIBRATION.md and is not mentioned or linked, so the README is now incomplete."
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 1,
     "totalUserRequests": 1,
-    "totalNanoAiu": 420297200000,
+    "totalNanoAiu": 286414600000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 207300
+        "tokenCount": 131072
       },
       "cache_read": {
-        "tokenCount": 7209472
+        "tokenCount": 4867968
       },
       "output": {
-        "tokenCount": 30606
+        "tokenCount": 28003
       }
     },
-    "totalApiDurationMs": 363725,
-    "sessionStartTime": "2026-12-01T20:47:54.577Z",
+    "totalApiDurationMs": 359816,
+    "sessionStartTime": "2026-12-01T20:56:18.421Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -37,58 +55,58 @@
     "modelMetrics": {
       "grok-4.7": {
         "requests": {
-          "count": 68,
+          "count": 54,
           "cost": 1
         },
         "usage": {
-          "inputTokens": 7255170,
-          "outputTokens": 28901,
-          "cacheReadTokens": 7049088,
+          "inputTokens": 4999040,
+          "outputTokens": 28003,
+          "cacheReadTokens": 4867968,
           "cacheWriteTokens": 0,
-          "reasoningTokens": 23205
+          "reasoningTokens": 23565
         },
-        "totalNanoAiu": 420297200000,
+        "totalNanoAiu": 286414600000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 207300
+            "tokenCount": 131072
           },
           "cache_read": {
-            "tokenCount": 7209472
+            "tokenCount": 4867968
           },
           "output": {
-            "tokenCount": 30606
+            "tokenCount": 28003
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 363725,
-        "totalNanoAiu": 420297200000,
+        "totalApiDurationMs": 359816,
+        "totalNanoAiu": 286414600000,
         "modelMetrics": {
           "grok-4.7": {
             "requests": {
-              "count": 68,
+              "count": 54,
               "cost": 1
             },
             "usage": {
-              "inputTokens": 7255170,
-              "outputTokens": 28901,
-              "cacheReadTokens": 7049088,
+              "inputTokens": 4999040,
+              "outputTokens": 28003,
+              "cacheReadTokens": 4867968,
               "cacheWriteTokens": 0,
-              "reasoningTokens": 23205
+              "reasoningTokens": 23565
             },
-            "totalNanoAiu": 420297200000,
+            "totalNanoAiu": 286414600000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 207300
+                "tokenCount": 131072
               },
               "cache_read": {
-                "tokenCount": 7209472
+                "tokenCount": 4867968
               },
               "output": {
-                "tokenCount": 30606
+                "tokenCount": 28003
               }
             }
           }
@@ -105,27 +123,27 @@
         "modelId": "grok-4.7",
         "metrics": {
           "requests": {
-            "count": 68,
+            "count": 54,
             "cost": 1
           },
           "usage": {
-            "inputTokens": 7255170,
-            "outputTokens": 28901,
-            "cacheReadTokens": 7049088,
+            "inputTokens": 4999040,
+            "outputTokens": 28003,
+            "cacheReadTokens": 4867968,
             "cacheWriteTokens": 0,
-            "reasoningTokens": 23205
+            "reasoningTokens": 23565
           },
-          "totalNanoAiu": 420297200000,
+          "totalNanoAiu": 286414600000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 207300
+              "tokenCount": 131072
             },
             "cache_read": {
-              "tokenCount": 7209472
+              "tokenCount": 4867968
             },
             "output": {
-              "tokenCount": 30606
+              "tokenCount": 28003
             }
           }
         },
@@ -133,7 +151,7 @@
       }
     ],
     "currentModel": "grok-4.7",
-    "lastCallInputTokens": 23720,
-    "lastCallOutputTokens": 446
+    "lastCallInputTokens": 133795,
+    "lastCallOutputTokens": 810
   }
 }
