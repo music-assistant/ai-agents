@@ -507,16 +507,18 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
             del requests[rid]
             continue
         entry, step = None, "wait"
-        if runs is not None:
+        too_old = parse_time(request["started_at"]) < NOW - PENDING_TTL
+        if runs is not None or too_old:
             requests[rid] = requests.pop(rid)  # what was read longest ago comes first in the next poll
             try:
                 entry = responses.find(responses.read(api, store.repo, request["repo"], request["pr"], store.token), rid)
-                step = next_step(request, entry, run_of(rid, request["attempt"], runs), NOW)
+                run = "queued" if runs is None else run_of(rid, request["attempt"], runs)
+                step = next_step(request, entry, run, NOW)
             except Exception as err:
                 log(f"warning: couldn't look at {rid}: {err}")
                 runs = None  # the rest waits for the next poll
         if step == "wait":
-            if parse_time(request["started_at"]) >= NOW - PENDING_TTL:
+            if not too_old:
                 continue
             step = "give-up"
         if message := note_writer(store.state["health"], request, entry, NOW):
@@ -548,11 +550,12 @@ def give_up_request(token, request, outcome, pr_info, report):
 
 
 def start_requests(store, muted, pr_info, bot_token, deadline, report):
-    """Start the pending requests, oldest first, within the limits; each is saved as started before its dispatch."""
+    """Start the pending requests, oldest first and those GitHub refused last, within the limits; each is saved as started before its dispatch."""
     requests, starts = store.state["requests"], store.state["starts"]
     pending = [(i, r) for i, r in requests.items() if r["status"] == "pending"]
     refused = 0  # in a row
-    for rid, request in sorted(pending, key=lambda item: parse_time(item[1]["queued_at"])):
+    pending.sort(key=lambda item: (item[1]["attempt"] > 0 and not is_retry(item[1]), parse_time(item[1]["queued_at"])))
+    for rid, request in pending:
         key, url = pr_of(request), f"https://github.com/{ORG}/{request['repo']}/pull/{request['pr']}"
         is_muted = key in muted
         if is_muted or parse_time(request["queued_at"]) < NOW - PENDING_TTL:

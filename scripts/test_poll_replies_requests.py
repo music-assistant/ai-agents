@@ -664,6 +664,39 @@ def test_reading_stops_after_the_first_failed_read(gh, monkeypatch):
     assert [c[len(ENTRIES):].split(".")[0] for c in gh.calls if c.startswith(ENTRIES)] == ["server-100", "server-101"]
 
 
+@pytest.mark.parametrize("failing, times, false_lines", [(RUNS, 1, 0), (ENTRIES, 1, 1), (RUNS, 10 ** 6, 0)])
+def test_a_poller_that_was_off_for_a_day_reads_before_it_gives_up(gh, monkeypatch, failing, times, false_lines):
+    put(gh, 10, "started", minutes_ago=25 * 60)
+    for rid, request in gh.state["requests"].items():
+        gh.responses[f"server-{request['pr']}"] = [{"request_id": rid, "attempt": 1, "outcome": "done", "writer": "ok"}]
+    real, left = gh.api, iter(range(times))
+
+    def api(method, path, *rest, **more):
+        if f"{method} {path}".startswith(failing) and next(left, None) is not None:
+            raise RuntimeError("down")
+        return real(method, path, *rest, **more)
+    gh.api = api
+    poll(gh, monkeypatch)
+    assert gh.state["requests"] == {} and lines(gh) == [LOST] * false_lines and len(gh.discord) == false_lines
+
+
+def test_old_requests_whose_reads_hang_still_end(gh, monkeypatch):
+    put(gh, 30, "started", minutes_ago=25 * 60)
+    for polls in range(40):
+        real = slow(gh, ENTRIES, 30)
+        poll(gh, monkeypatch)
+        gh.api = real
+        gh.later(5)
+    assert gh.state["requests"] == {} and len(gh.posted) == 30
+
+
+def test_a_younger_request_isnt_read_after_a_failed_listing(gh, monkeypatch):
+    put(gh, 1, "started", minutes_ago=24 * 60)
+    gh.broken.add(RUNS)
+    poll(gh, monkeypatch)
+    assert not any(c.startswith(ENTRIES) for c in gh.calls) and len(gh.state["requests"]) == 1
+
+
 @pytest.mark.parametrize("broken", [RUNS, ENTRIES])
 def test_what_wasnt_looked_at_is_still_given_up_after_a_day(gh, monkeypatch, broken):
     for number in (1, 2):
@@ -859,6 +892,47 @@ def test_an_hour_of_refusals_is_bounded(gh, monkeypatch, how, prs):
     assert 10 <= len(asked) <= 60 and max(Counter(asked).values()) <= 10
     assert sum(c.startswith(("POST ", "PUT ")) for c in gh.calls) < 250
     assert len({(d["request_id"], d["attempt"]) for d in gh.dispatched}) == len(gh.dispatched)
+
+
+# What the 60 starts an hour and the stop after 3 refusals still cost: 15 minutes while 9 or more are refused for the first time,
+# and 20 when polls every 2 minutes let 6 or more use up the hour's starts
+@pytest.mark.parametrize("bad, every, refused_before, first_at, longest", [
+    *((bad, every, True, 0, 10) for bad in range(1, 11) for every in (5, 2)),
+    *((bad, 5, False, 0, 10 if bad < 9 else 15) for bad in (3, 8, 9, 10)), (6, 2, True, 10, 20), (10, 2, True, 10, 20)])
+def test_requests_github_refuses_for_good_hold_back_no_other(gh, monkeypatch, bad, every, refused_before, first_at, longest):
+    monkeypatch.setattr(pr, "REPOS", ["server"])
+    put(gh, bad, "pending", minutes_ago=0)
+    for request in gh.state["requests"].values():
+        request["attempt"] = int(refused_before)
+    bad_prs = {str(100 + n) for n in range(bad)}
+    real, begin, asked, waits = gh.api, gh.now, {}, {}
+
+    def api(method, path, token, body=None, **more):
+        if path.endswith("dispatches"):
+            gh.refused = {DISPATCH: 422} if body["inputs"]["pr"] in bad_prs else {}
+        return real(method, path, token, body, **more)
+    gh.api = api
+    for minute in range(0, 8 * 60 + 60, every):
+        if minute % 30 == first_at and minute < 8 * 60:
+            number = 1 + len(asked) % 7
+            asked[f"server-{number}-issue-{500 + len(asked)}"] = gh.now
+            ask(gh, 499 + len(asked), number)
+        poll(gh, monkeypatch)
+        for d in gh.dispatched:
+            waits.setdefault(d["request_id"], gh.now - asked[d["request_id"]])
+        gh.end_run(gh.dispatched[-1]["request_id"], "done") if gh.dispatched else None
+        gh.now = begin + timedelta(minutes=minute + every)
+    assert len(asked) == 16 and set(waits) == set(asked) and max(waits.values()) <= timedelta(minutes=longest)
+
+
+def test_a_retry_keeps_its_place_before_new_requests(gh, monkeypatch):
+    put(gh, 3, "pending")
+    first, second, third = gh.state["requests"].values()
+    first.update(attempt=1)  # refused
+    second.update(attempt=1, tries=1)
+    third.update(queued_at=gh.now.isoformat())
+    poll(gh, monkeypatch)
+    assert [d["pr"] for d in gh.dispatched] == [101, 102, 100]
 
 
 # --- the time a poll may take ----------------------------------------------------------------------
