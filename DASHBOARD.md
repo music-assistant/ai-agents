@@ -1,5 +1,6 @@
 ## Run summary
 
+- **Run 2026-12-01 15:48 UTC (gate-triggered, 3 PRs, nothing posted):** [server#8267](https://github.com/music-assistant/server/pull/8267): the author reworked it and the responder fully reviewed 5cf1534 (reused): Marvin's mapping-order point is fixed, one new confirmed [PROBLEM] is posted (`enrichment.py:1129`, a single page filed under another artist moves the artist); verdict not ready yet, waiting for author. [server#8382](https://github.com/music-assistant/server/pull/8382): head fd9a7da, the migration now follows step 73, the models pin is fixed and CI is green; no new findings, OzGav's three points are still open, almost ready, waiting for author; **no GPT review** for this head (not back after ~10 min, retried next run), Sage ok. [server#8400](https://github.com/music-assistant/server/pull/8400) merged at 15:48Z, pruned (no backlog link). Approved: none. Queued: none. Failures: GPT result for server#8382 missing.
 - **Run 2026-12-01 14:46 UTC (gate-triggered, 5 PRs, 2 approvals):** Approved: [client#372](https://github.com/music-assistant/client/pull/372) (bump of our own models package to 1.1.256, lint green, GPT and Sage ok) and [server#8400](https://github.com/music-assistant/server/pull/8400) (OzGav's MusicBrainz name log, split out of #8267; no confirmed findings, one Copilot thread settled by the author, CI green; it is only inside the musicbrainz provider). Question for a maintainer on #8400: its log advice says to refresh the artist, which does nothing until #8267 or the redesign Marvin proposed lands. [server#8267](https://github.com/music-assistant/server/pull/8267): the log was moved to #8400 as Marvin asked, but his main point (check in `_link_artist_to_musicbrainz`, Apple Music tie case) and the silent guard are still open; moves from ready to merge to almost ready, waiting for author, nothing posted. [server#8274](https://github.com/music-assistant/server/pull/8274): OzGav's `@Bot-MArley approve` has no poller record (he has write, not admin), so it does not count; unchanged, ready to merge, needs another maintainer. [server#8382](https://github.com/music-assistant/server/pull/8382): Marvin's new commit makes the migration like step 73; the models pin problem and OzGav's three points (docs PR, APEv2 mapping, checksum reset) are still open and CI is red (models 1.1.256 is out now, the pin bump should fix it); nothing new to post, waiting for author. Queued: none. Failures: none.
 - **Run 2026-12-01 13:48 UTC (gate-triggered, 4 PRs, 1 review and 2 hardware questions posted):** [server#8396](https://github.com/music-assistant/server/pull/8396): the head changed to silently clearing the password; posted one review with a [PROBLEM] (the `password_invalid` marker stays set, so the required password form still appears in the reported case), and asked once for a real-device test (Team author, not drafted); verdict almost ready, waiting for author, GPT and Sage ok. [server#8397](https://github.com/music-assistant/server/pull/8397): reused the responder's review (no confirmed findings, GPT's critical rejected); MarvinSchenkel approved the head, so it is ready to merge and needs a maintainer to merge it; asked once for a real-device test. [server#8288](https://github.com/music-assistant/server/pull/8288): maximmaxim345 left two inline points on the current head, so it drops from ready to merge to almost ready, waiting for author; nothing posted. [server#8233](https://github.com/music-assistant/server/pull/8233): only a review request, which the 13:02 review already answered; no change. Merged server#8332 links backlog#313 ("Providers (several PRs)"), whose spec check marks no single requirement met, so no tick was sent: a maintainer decides. Approved: none. Queued: none. Failures: none.
 - **Run 2026-12-01 12:55 UTC (gate-triggered, 4 PRs, 1 review posted):** [server#8233](https://github.com/music-assistant/server/pull/8233): the author rebased onto `dev` (888d21b) and resolved the conflict with the position guard; the merged code reads right, GPT and Sage ok with no confirmed findings (one GPT critical on the one-shot source override rejected as unproven and hardware tested, the rest minor or decided before). Posted a short follow-up review on the new head; verdict almost ready, needs maintainer attention until OzGav confirms the conflict point, and it still needs another maintainer's approval. [server#8332](https://github.com/music-assistant/server/pull/8332): OzGav only resolved a conflict, the PR's own diff is identical to the reviewed head, no new post, still ready to merge. [frontend#3373](https://github.com/music-assistant/frontend/pull/3373): the `Backend changes merged` label shows server#8305 is in; head unchanged, clean but behind main, ready to merge. [aioslimproto#637](https://github.com/music-assistant/aioslimproto/pull/637): Marvin is waiting for the reporter of support#7284 before merging, no change. Approved: none. Queued: none. Failures: none. The review of server#8233 was read by the main agent without a review subagent, because the delta is a rebase only.
@@ -108,13 +109,6 @@ Head unchanged, review already posted. MarvinSchenkel [replied](https://github.c
 - Posted: [review](https://github.com/music-assistant/client/pull/334#pullrequestreview-5816952482) on the current head.
 - **Team only:** Claude: no code findings (one earlier minor). GPT: ok, none. Sage: ok, none. Question for a maintainer: whether making `statistics/*` public client API is acceptable.
 
-</details>
-
-<details><summary><b>client#372</b> ⬆️ Update music-assistant-models to 1.1.256 (S) — ready to merge, auto approved</summary>
-
-_Entry written in the 14:46 UTC, Dec 1 run._
-
-Bot bump of our own models package (`pyproject.toml` only, no lockfile): features only in the release notes, lint green, GPT and Sage ok with no findings. Approved by the bot ([review](https://github.com/music-assistant/client/pull/372#pullrequestreview-6133745978)); a maintainer merges.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/desktop-app/pull/263">desktop-app#263</a> feat: securely remember server login credentials (XL, almost ready, waiting for author)</summary>
@@ -2056,21 +2050,21 @@ The PR branch is untrusted code from a contributor: read it before running anyth
 
 </details>
 
-<details><summary><b>server#8267</b> Let Refresh item fix an artist that got another artist's MusicBrainz details (L) — almost ready, waiting for author</summary>
+<details><summary><b>server#8267</b> Let Refresh item fix an artist that got another artist's MusicBrainz details (L) — not ready yet, waiting for author</summary>
 
-_Entry written in the 14:46 UTC, Dec 1 run._
+_Entry written in the 15:48 UTC, Dec 1 run (responder's review of this head reused)._
 
-Refresh item on an artist asks MusicBrainz which artist the refreshed service's link belongs to; if different, the artist moves to that MBID, the old Discogs ID and old-artist links are dropped, and an existing library artist with the same MBID is merged. Head b75240c only removes the name-mismatch log (moved to [#8400](https://github.com/music-assistant/server/pull/8400), as Marvin asked). Incremental review: no new critical or problem findings, CI green. Not auto-approved: core music controller code and a maintainer's open points.
+Reworked after Marvin's comment: the check now runs in metadata enrichment before Refresh reads a page (`_follow_musicbrainz_relink`). Every mapping that the stored artist's MusicBrainz URL relations don't explain is used to identify the artist. If it leads to another MusicBrainz artist, the artist moves to that one. The old Discogs id, biography, links, online images and linked pages are dropped, and it merges with a library artist that already has the new id. Head 5cf1534, 106 changed lines since the last full review, which is why the responder did a full review. L, merges cleanly, no schema change. Not auto-approved: core music code, an open [PROBLEM] and maintainer points.
 
-**Human reviews:** MarvinSchenkel ([comment, Dec 1 14:20Z](https://github.com/music-assistant/server/pull/8267#issuecomment-7314099693)) has open points, all waiting on the author: (1) do the check in `_link_artist_to_musicbrainz` (enrichment.py) instead, because `refresh_item` sorts equal-priority streaming mappings by set order, so when the Apple Music page of the other artist is picked nothing is fixed (`controller.py:2024`, `artists.py:1629`; verified by reading); (2) the streaming-only guard uses `get_provider`, which returns None for a disabled provider, so it skips silently (`artists.py:1624`); (3) the name log move is done in b75240c, Marvin to accept. Copilot threads: three fixed, one declined by OzGav. Nothing posted by the bot: the points are already raised.
+**Human reviews:** MarvinSchenkel ([comment, Dec 1 14:20Z](https://github.com/music-assistant/server/pull/8267#issuecomment-7314099693)): his mapping-order point is now resolved by the rework (checked by the responder, [thread](https://github.com/music-assistant/server/pull/8267#discussion_r4756373855)); he asked for another review at 15:00Z and has not replied since. Still waiting on the author or Marvin: the disabled-provider guard (minor), and Marvin accepting the name log move to #8400 (merged 15:48Z). OzGav (author) replied at 15:10Z and 15:18Z.
 
-**Feedback posted:** [earlier review](https://github.com/music-assistant/server/pull/8267#pullrequestreview-6096156680) on the previous head, no requested changes.
+**Feedback posted:** [responder's full review on 5cf1534](https://github.com/music-assistant/server/pull/8267#pullrequestreview-6134666920) with one [PROBLEM] at `enrichment.py:1129-1135`: one page that MusicBrainz files under another artist moves the artist even when the stored artist's other pages (including an in-library one) back it. It asks to skip the move when a listed page is in the library and to adjust `test_old_artists_page_in_the_library_is_kept`.
 
-**Review per model**
-- Claude: no critical or problem. Minor: the in-library mapping of the old artist is kept by design (`artists.py:1651`). The earlier minor about the name log is gone.
-- GPT: one minor, rejected as a standard point (comment wording at `controller.py:2106` describes the old bug; reword or drop, optional).
-- Sage: one [PROBLEM] at `artists.py:1634` (the decision rests on one fetched mapping): same point as Marvin's (1), so already raised by @MarvinSchenkel, not reposted.
-- Schema: API 128, music DB 74, unchanged.
+**Review per model (team only)**
+- Claude (responder's review): one [PROBLEM], confirmed by the self-check at `enrichment.py:1129`. Minor, not posted: duplicate MusicBrainz details fetch per refresh (`enrichment.py:158`); metadata stays dropped if Refresh fails after a move; the disabled-provider guard uses the loaded-providers cache.
+- GPT: one critical at `enrichment.py:1131` (same point), counted as the [PROBLEM] after the self-check: confirmed, once.
+- Sage: one problem at `enrichment.py:1129`, same point, confirmed, counted once.
+- Schema: no constant changed.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8273">server#8273</a> Play a browsed album from your other services when its own service cannot play it (L, ready to merge, needs maintainer attention)</summary>
@@ -2230,24 +2224,6 @@ The PR branch is untrusted code from a contributor: read it before running anyth
 ```
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/8294">server#8294</a> Give each self-titled album its own folder in Local files (M, needs maintainer approval: shared helper, ready to merge, needs maintainer attention)</summary>
-
-_Entry written in the 00:54 UTC, Nov 29 run; label note added in the 06:46 UTC, Nov 29 run; description edit checked in the 08:43 UTC, Nov 29 run._
-
-**Description edit (08:40 UTC):** the body now links support#6383 and #7267. No change to scope or verdict. Copilot's third [CRITICAL] ([util.py thread](https://github.com/music-assistant/server/pull/8294#discussion_r4729449386)) was answered by OzGav as reviewed before the fix, and the PR is out of draft.
-
-By @OzGav (maintainer), head `4076490`, full review. `get_album_dir` takes `album_artists` and skips a parent folder named after the artist when the track folder already matches the album, so `Weezer/Weezer` and `Weezer/Pinkerton`-style self-titled albums stop merging; `has_disc_marker` makes `(CD)`/`[CD]` not count as discs. Only the exact-tier call passes it; the relaxed tier lands on the track folder. Album `item_id` is the album folder, so affected albums get new ids only when re-parsed; the PR body says this. No schema change, no migration needed. 13 parametrized cases plus an end-to-end `_parse_album` test.
-
-**Hardware:** not needed. **Human reviews:** no open points. Copilot's [CRITICAL] on `Weezer/Weezer/Weezer (Remaster)` ([thread](https://github.com/music-assistant/server/pull/8294#discussion_r4729419559)) was declined by OzGav ("not seen in a real library"): waived by @OzGav. The CD-label thread is fixed in `4076490`. **Maintainer action:** touches shared `helpers/util.py`; the author can comment `@Bot-MArley approve` if they are a server admin, otherwise another maintainer approves. **Feedback posted:** [review on this head](https://github.com/music-assistant/server/pull/8294#pullrequestreview-6100829020).
-
-**Labels:** OzGav added `backport-to-stable` at 05:56 UTC. Backport recommended: not confirmed. `helpers.py`, `__init__.py` and `util.py` differ a lot between `dev` and `stable` (190, 1389 and 474 changed lines) and `test_dir_helpers.py` is not on `stable`, so a clean cherry-pick is unproven; whoever merges should check the backport PR.
-
-**Review per model**
-- Claude: no critical or problem. [minor] helpers.py:491-496 sends any loosely matching non-disc subfolder of a self-titled album folder to the subfolder (e.g. `Weezer/Weezer/Weezer [FLAC]`), splitting the album if tracks also sit in the album folder; uncommon layout. [minor] an old merged album re-parses only partly until removed and rescanned; accepted in the PR body.
-- GPT (ok): [problem] helpers.py:494 album folder named like `Weezer CD1`: **rejected**, unrealistic layout and the disc-marker rule is the stated intent.
-- OHF-Sage (ok): [problem] helpers.py:491 `Weezer/Weezer/Weezer (Remaster)` regresses: **rejected as already waived** by @OzGav (same as Copilot's thread); possible fix idea, only treat the parent as the artist folder when the grandparent is not also named after the artist, with a test.
-</details>
-
 <details><summary><a href="https://github.com/music-assistant/server/pull/8296">server#8296</a> [Backport to stable] 2.10.15 (M, ready to merge, needs maintainer attention, needs maintainer approval: core code in a bot-opened stable backport, <code>test</code> still running)</summary>
 
 _Entry written in the 18:44 UTC, Nov 30 run._
@@ -2328,7 +2304,7 @@ Both earlier problems are fixed on 262faef (Ogg reader checks the server's answe
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8382">server#8382</a> Preserve album disc subtitles from local file tags (M, almost ready, waiting for author, schema API 129 / DB 75)</summary>
 
-_Entry updated in the 04:45 UTC, Dec 1 run (comments only, head unchanged)._
+_Entry updated in the 15:48 UTC, Dec 1 run (head fd9a7da)._
 
 Stores the disc subtitle from local file tags (ID3, Vorbis, MP4, CUE) per album track in a new `album_tracks.disc_subtitle` column (DB schema 75, idempotent migration; API schema 129), reads it into `Track`, and documents it in the music README. Needs models#502 released and the pin bumped.
 
@@ -2354,20 +2330,7 @@ Minor, not posted:
 **Update, 14:46 UTC Dec 1 run (head 5434019, rebased, plus one commit by Marvin):** the migration now uses a plain `ALTER TABLE` like step 73 (idempotent, test runs it twice). Delta 63 lines, no new findings. Still open: the models pin 1.1.255 in `pyproject.toml:30` and `requirements_all.txt:56` (models 1.1.256 with `disc_subtitle` is released, CI lint/test red likely because of it, already posted), and OzGav's three points (docs PR, APEv2 `DiscSubtitle` mapping plus test, checksum reset for multi-disc tracks). GPT problem at `albums.py:1838` (backfill clears the subtitle): rejected again, same decision, the backfill only touches rows with track number 0. Sage minor at `tracks.py:1959`: overwrite from a streaming mapping wipes the file-tag subtitle while disc_number is kept (not posted). Verdict almost ready, waiting for author.
 </details>
 
-<details><summary><b>server#8400</b> Log when an artist found through a streaming link has another name on MusicBrainz (M) — ready to merge, auto approved</summary>
-
-_Entry written in the 14:46 UTC, Dec 1 run._
-
-Split out of #8267. When the MusicBrainz id is found through a streaming link, `identify_artist` logs an INFO line if the MusicBrainz name and aliases differ from the MA name; the id is still used. Full review: no critical or problem, no extra requests (aliases already fetched), no schema or DB change (API 128), tests cover the log and the no-log cases, CI green. Approved by the bot: single provider, Team author, no manifest change.
-
-**Human reviews:** OzGav (author) only replied to Copilot. Copilot's thread on the "refresh the artist" wording was kept on purpose by OzGav (settled by @OzGav). No open points.
-
-**Feedback posted:** [approval](https://github.com/music-assistant/server/pull/8400#pullrequestreview-6133746438).
-
-**Review per model**
-- Claude: no critical or problem. Minor: the INFO line is not deduplicated and can repeat for one artist (`provider.py:195`, the hints in `artists.py:2196` use `log_once`). Minor: the "refresh the artist" advice does nothing while the artist has a stored mbid (`enrichment.py:195`) until #8267 or Marvin's redesign lands; a maintainer may prefer to merge #8400 after it.
-- GPT: no findings. Sage: minor, same dedup point as above.
-</details>
+**Update, 15:48 UTC Dec 1 run (head fd9a7da):** the new commit replaces the `_add_disc_subtitle_columns` helper with a plain `ALTER TABLE` that ignores "duplicate column", like the neighbouring steps (`migrations.py:1448`), and the test runs `migrate_database` twice. It also fixes the models pin (1.1.256), and `test`, `pytest` and `lint` are green; the responder's [recheck](https://github.com/music-assistant/server/pull/8382#issuecomment-7315959017) marks the pin fixed. The earlier minor about the helper is gone; no new findings. Sage ok with no findings; GPT's result for this head had not arrived after ~10 minutes (**no GPT review**, retried next run). Still open, waiting on the author: OzGav's three points (docs PR, APEv2 `DiscSubtitle` mapping plus test, checksum reset for multi-disc tracks). Verdict almost ready, waiting for author; nothing new to post.
 
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
 
