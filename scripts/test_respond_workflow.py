@@ -178,7 +178,7 @@ def test_the_jobs_have_nothing_unknown():
     assert set(write) == {"name", "runs-on", "timeout-minutes", "permissions", "env", "steps"}
     assert set(act) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}
     assert write["runs-on"] == act["runs-on"] == "ubuntu-latest"
-    assert (write["timeout-minutes"], act["timeout-minutes"], act["needs"]) == (45, 5, "write")
+    assert (write["timeout-minutes"], act["timeout-minutes"], act["needs"]) == (50, 5, "write")
     # Each of its own, beside the others
     assert write["env"] == {**DIRS, "GATHERED": "/home/runner/bot-gathered.json", "BOT_ANSWER": "/home/runner/bot-answer"}
 
@@ -216,11 +216,9 @@ def test_every_step_has_a_limit(job):
     assert all(type(s["timeout-minutes"]) is int and 0 < s["timeout-minutes"] <= 12 for s in steps(job))
 
 
-def test_the_jobs_limit_cuts_off_neither_the_model_nor_the_cleaning():
-    limits = [s["timeout-minutes"] for s in steps("write")]
-    # With five minutes to spare for what the runner does itself
-    assert sum(limits[:[key(s) for s in steps("write")].index("search") + 1]) + 5 <= flow()["jobs"]["write"]["timeout-minutes"]
-    assert sum(s["timeout-minutes"] for s in steps("act")) <= 5
+@pytest.mark.parametrize("job", ORDER)
+def test_the_jobs_limit_cuts_no_step_off(job):
+    assert sum(s["timeout-minutes"] for s in steps(job)) <= flow()["jobs"][job]["timeout-minutes"]
 
 
 def test_only_the_token_step_and_the_download_may_fail():
@@ -411,11 +409,17 @@ def equal(a, b):
     return a.lower() == b.lower() if isinstance(a, str) and isinstance(b, str) else number(a) == number(b)
 
 
+def contains(where, what):
+    if not isinstance(where, list):
+        raise ValueError("only lists are understood")  # in a text GitHub looks for a part of it
+    return any(equal(w, what) for w in where)
+
+
 def value_of(text, values, ok=True, cancelled=False):
     """The value of an expression of GitHub's: || && == != ! in the order they bind, brackets, strings, whole numbers, dotted
     names (one that isn't there is ''), the four status functions, contains and fromJSON. Anything else is an error."""
     functions = {"always": lambda: True, "success": lambda: ok and not cancelled, "failure": lambda: not ok and not cancelled,
-                 "cancelled": lambda: cancelled, "contains": lambda where, what: any(equal(w, what) for w in where), "fromJSON": json.loads}
+                 "cancelled": lambda: cancelled, "contains": contains, "fromJSON": json.loads}
     tokens = tokens_of(text)
 
     def take(*wanted):
@@ -493,7 +497,8 @@ def test_the_evaluator(text, ok, cancelled, right):
     assert evaluate(text, {"a.b": "x", "a.n": "1"}, ok, cancelled) is right
 
 
-@pytest.mark.parametrize("text", ["a.b ~ 'x'", "a", "a.b == 'x' 'y'", "(a.b == 'x'", "hashFiles('x')", "a.b[0]", "a.b && ", "'x"])
+@pytest.mark.parametrize("text", ["a.b ~ 'x'", "a", "a.b == 'x' 'y'", "(a.b == 'x'", "hashFiles('x')", "a.b[0]", "a.b && ", "'x",
+                                  "contains('xyz', 'y')", "contains(a.b, 'x')", "contains(fromJSON('{\"x\": 1}'), 'x')"])
 def test_the_evaluator_refuses_what_it_doesnt_know(text):
     with pytest.raises((ValueError, AssertionError, IndexError)):
         evaluate(text, {}, True, False)
@@ -850,7 +855,10 @@ def said(tmp_path, home, result=None, **env):
         (Path(home["BOT_ANSWER"]) / "result.json").write_text(result)
     done = bash(step("write", "Say what happened")["run"], tmp_path, **{**home, **TIMES, "OUTCOMES": "check=success answer=success", **env})
     assert done.returncode == 0 and done.stderr == ""
-    return dict(line.split(": ", 1) for line in done.stdout.splitlines())
+    lines = done.stdout.splitlines()
+    found = dict(line.split(": ", 1) for line in lines)
+    assert len(found) == len(lines)
+    return found
 
 
 def test_the_log_is_told_of_every_step():
@@ -897,7 +905,10 @@ def test_the_log_has_nothing_of_the_model(tmp_path, home, result):
 @linux
 @pytest.mark.parametrize("status", ["ok", "timeout", "exit", "no-json", "bad-shape"])
 def test_the_log_says_the_writers_status(tmp_path, home, status):
-    assert said(tmp_path, home, json.dumps({"status": status, "seconds": 1, "credits": None}))["writer"] == status
+    lines = said(tmp_path, home, json.dumps({"status": status, "seconds": 1, "credits": None, "answer": {"text": "words"}}))
+    del lines["checks"]
+    assert lines == {"setup": "60 s", "gather": "20 s", "sandbox and model": "100 s", "model": "1.0 s", "sandbox start and end": "99.0 s",
+                     "writer": status, "credits": "-", "failed": "none"}
 
 
 @linux
