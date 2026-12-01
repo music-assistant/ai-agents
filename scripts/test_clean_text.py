@@ -6,6 +6,7 @@ import sys
 import time
 from contextlib import nullcontext
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -26,6 +27,66 @@ def refused(text, mentions=frozenset()):
     except Refused as error:
         return str(error)
     return None
+
+
+ENDS = ".,;:!?'\")*_~"  # what GitHub leaves out at the end of an address
+
+
+def prose(result):
+    """A result without its code. It's written so that code is as easily found as this, and nothing else may look like it."""
+    def span(found):
+        assert found[1] or not re.match(r"(?:\\.|[^\\\[\]])*\]:", found[3]), result
+        return found[1] or "\0"
+
+    out, shut = [], None
+    table = any("-" in line and not line.strip("> \t|:-*+.)0123456789") for line in result.split("\n"))
+    for line in result.split("\n"):
+        fence = re.fullmatch(r"((?:> )?)(`{3,}(?=[^`]*$)|~{3,})[^|]*", line)
+        if shut:
+            assert line.startswith(shut[0].strip()), result
+            shut = None if re.fullmatch(re.escape(shut[0] + shut[1]) + re.escape(shut[1][0]) + "*", line) else shut
+        elif fence:
+            shut = fence.groups()
+            out.append("\0")
+        else:
+            cells = line.split("|") if table else [line]
+            out.append("|".join(re.sub(r"(\\.)|(`{1,80})(?!`)(.*?)(?<!`)\2(?!`)", span, cell) for cell in cells))
+    assert not shut, result
+    rest = "\n".join(out)
+    assert not re.search(r"[`$]|\[\^|~{3}", re.sub(r"\\.", "\0", rest)), result
+    return rest
+
+
+def ours(address):
+    """Whether a browser goes to one of our hosts for an address in a text, with nothing but the host before its path."""
+    address = re.sub(r"\A(?=//)", "https:", re.sub(r"(?i)\A(?=www\.)", "http://", address.replace("\\", "/")))
+    try:
+        parts = urlsplit(address)
+        host = parts.hostname or ""
+    except ValueError:
+        return False
+    plain = parts.scheme in ("http", "https") and parts.netloc.lower() == host
+    return plain and (host == "github.com" or any(("." + host).endswith("." + name) for name in ("music-assistant.io", "music-assistant.github.io")))
+
+
+def foreign(rest):
+    """The addresses in a text without its code that may lead somewhere else, whatever GitHub takes for their end."""
+    found = []
+    for word in re.split("[ \t\n<]", rest):
+        bare = re.search(r"(?ia)[a-z][a-z0-9+.-]*://.*|(?<![a-z0-9])(?://(?=[^/]+\.\w)|www\.|(?:xmpp|mailto|javascript):.).*", word)
+        if bare:
+            found += [end for end in (bare[0], re.split(r"[\])]", bare[0])[0]) if not ours(end.rstrip(ENDS))]
+        found += [link[0] for link in re.finditer(r"(?<!\\)\]\(([^)]*)", word) if not ours(link[1]) or not any(urlsplit(link[1])[2:])]
+    return found
+
+
+def unsafe(result):
+    """What a result holds that it must not hold, as GitHub may read it."""
+    rest, people = prose(result), "|".join(PEOPLE)
+    found = re.findall(r"(?i)<!--|<(?a:[a-z/!?])|&(?!amp;|lt;)#?\w+;|(?:(?<![A-Za-z0-9])@|[\uff20\ufe6b])[\u200b\u00ad]*(?!(?:%s)(?![a-z0-9_\u017f\u212a/\\-]|\[bot))\w\S*" % people, rest)
+    found += re.findall(r"<[^\s<>]*[@\0]", rest)
+    found += re.findall(r"(?i)[@\uff20\ufe6b][\u200b\u00ad]*(?:copilot|dependabot|music-assistant\\?/|[\w-]+\[bot)\S*|<!--", result)
+    return found + re.findall(r"\]:.?", rest) + foreign(rest)
 
 
 # ---- what is refused as a whole ----
@@ -87,7 +148,7 @@ def test_comments_go(text, result):
     assert clean(text, set()) == result
 
 
-@pytest.mark.parametrize("text", ["`<!-- x -->`", "```\n<!-- backlog-link -->\n```", "    <!-- x -->", "> ```\n> <!-- x -->\n> ```", "~~~\n<!--"])
+@pytest.mark.parametrize("text", ["`<!-- x -->`", "```\n<!-- backlog-link -->\n```", "> ```\n> <!-- x -->\n> ```", "~~~\n<!--", "- ```\n  <!-- x -->"])
 def test_a_comment_in_code_is_refused(text):
     assert refused(text) == "code"
 
@@ -111,7 +172,8 @@ def test_handles_that_do_things_lose_their_at(text):
     "# @mallory", "> @mallory", "- @mallory", "1. @mallory", "a|b\n-|-\n@mallory|x", "\\@mallory", "\\\\@mallory", "a\\@mallory", "@@mallory",
     "a@@mallory", "\uff20mallory", "\ufe6bmallory", "@\u200bmallory", "a\u200b@mallory", "\u200d@mallory", "@\ufe0fmallory", "@\uff4dallory", "é@mallory",
     "日@mallory", "@car**ol**", "@carol-x", "@carol_x", "@car\\_ol", "@caroline", "@carol\u017f", "`a`@mallory", "#12@mallory", "org/repo#12@mallory", "GH-12@mallory",
-    "0123abc@mallory", "_0123abc@mallory_", "[@mallory](https://github.com/x)", "![@mallory](https://github.com/x)", "[x](https://github.com/x \"@mallory\")",
+    "0123abc@mallory", "_0123abc@mallory_", "GHSA-jfh8-c2jp-5v3q@mallory", "CVE-2020-1234@mallory", "a 0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef@mallory",
+    "a@music-assistant\\/core", "a@renovate\\[bot]", "a@renovate[bot]", "a@copilot", "a@Dependabot", "[@mallory](https://github.com/x)", "![@mallory](https://github.com/x)", "[x](https://github.com/x \"@mallory\")",
     "@[mallory](//x.example)", "@<!-- x -->mallory", "<b>@mallory</b>", "x<b>@mallory", "\r@mallory", "\x0b@mallory", "@\0mallory", "@\x1fmallory"])
 def test_everyone_else_loses_the_at(text):
     assert not re.search("[@\uff20\ufe6b]", clean(text, PEOPLE))
@@ -134,8 +196,8 @@ def test_an_at_written_as_an_entity_is_shown_as_written(entity):
 
 
 @pytest.mark.parametrize("entity", ["&amp;", "&lt;", "&gt;", "&#60;", "&nbsp;"])
-def test_every_entity_is_escaped_once(entity):
-    assert clean(f"a {entity} b", set()) == f"a &amp;{entity[1:]} b"
+def test_an_entity_is_shown_as_written_unless_it_is_harmless(entity):
+    assert clean(f"a {entity} b", set()) == (f"a {entity} b" if entity in ("&amp;", "&lt;") else f"a &amp;{entity[1:]} b")
 
 
 # ---- links ----
@@ -157,9 +219,9 @@ def test_other_hosts_become_text(url):
     ("<https://evil.example/a>", "`evil.example`"), ("ftp://evil.example/a", "`evil.example`"), ("https://user:pw@evil.example:8/a", "`evil.example`"),
     ("xhttps://github.com/a", "`github.com`"), ("https://mu\u017fic-assistant.io/a", "`mu\u017fic-assistant.io`"), ("www.github.com/a", "`github.com`"), ("https://raw.githubusercontent.com/a", "`raw.githubusercontent.com`"),
     ("https://gist.github.com/a", "`gist.github.com`"), ("https://github.com:8443/a", "`github.com`"), ("ssh://git@github.com/a", "`github.com`"),
-    ("https://github.com\\@evil.example", "`evil.example`"), ("https://xmusic-assistant.io/a", "`xmusic-assistant.io`"), ("https:// x", "`https` x"),
+    ("https://github.com\\@evil.example", "`github.com`evil.example"), ("https://xmusic-assistant.io/a", "`xmusic-assistant.io`"), ("https:// x", "`https` x"),
     ("https://github.com/?a=https://evil.example", "`github.com`"), ("a@b.example@mallory", "a@b.examplemallory"), ("\u017fmailto:a@evil.example", "\u017f`evil.example`"), ("xmpp:a@evil.example/b", "`evil.example`"), ("javascript:alert", "`javascript`"), ("`x`https://evil.example", "`x` `evil.example`"),
-    ("[1]: https://evil.example/a", "[1]\\: `evil.example`"), ("[a\nb]: //evil.example", "[a\nb]\\: `evil.example`"), ("[^1]: text", "[^1]\\: text"),
+    ("[1]: https://evil.example/a", "[1]\\: `evil.example`"), ("[a\nb]: //evil.example", "[a\nb]\\: `evil.example`"), ("[^1]: text", "\\[^1]\\: text"),
     ("- [1]: /a", "- [1]\\: /a"), ("|https://github.com/a|https://evil.example|", "|`github.com`|`evil.example`|"),
     ("https://github.com>x", "`github.com`>x")])
 def test_a_link_to_another_host_becomes_its_text(text, result):
@@ -167,13 +229,54 @@ def test_a_link_to_another_host_becomes_its_text(text, result):
 
 
 @pytest.mark.parametrize("text", [
-    "[here](https://github.com/music-assistant/server/pull/1#issuecomment-2)", '[here](https://github.com/a "title")', "<https://github.com/a>`x`",
-    "https://github.com/a/b/blob/main/x.py#L1-L2", "(https://github.com/a).", "See https://github.com.", "[x][1]\n\n[1]: https://github.com/a", "http://github.com/a",
+    "[here](https://github.com/music-assistant/server/pull/1#issuecomment-2)", 
+    "https://github.com/a/b/blob/main/x.py#L1-L2", "(https://github.com/a).", "See https://github.com.", "http://github.com/a",
     "https://music-assistant.io/a/", "https://beta.music-assistant.io/a", "www.music-assistant.io/a", "https://music-assistant.github.io/", "**https://github.com/a**",
     "https://github.com/a?b=c&d=e", "https://GitHub.com/a", "![pic](https://github.com/user-attachments/assets/1)", "https://github.com/a/compare/v1...v2",
-    "[`x`](https://github.com/a) and `y`", "[https://github.com/a](https://github.com/a)", "[a [b] c](https://github.com/a)", "https://github.com/a\u00a0! (https://github.com/b\u202f?)"])
+    "[`x`](https://github.com/a) and `y`", "[https://github.com/a](https://github.com/a)", "https://github.com/a\u00a0! (https://github.com/b\u202f?)"])
 def test_links_to_our_hosts_stay(text):
     assert clean(text, set()) == text
+
+
+@pytest.mark.parametrize("text, result", [
+    ('[here](https://github.com/a "https://evil.example")', "[here](https://github.com/a)"), ("<https://github.com/a>.", "https://github.com/a."), ("[here](https://github.com)", "here"),
+    ("<https://github.com/a>`x`", "&lt;`github.com`>`x`"), ("[a [b] c](https://github.com/a)", "[a [b] c]\\(https://github.com/a)"), ("[here](https://github.com/a)`x`", "here`x`"),
+    ("[a]: https://github.com/a", "[a]\\: https://github.com/a"), ("[here]( https://github.com/a)", "[here]\\( https://github.com/a)"), ("\\[here](https://github.com/a)", "\\[here]\\(https://github.com/a)"),
+    ("[here](https://github.com/a_(b))", "[here](https://github.com/a_(b))"), ("[here](<https://github.com/a>)", "here"), ("\\<https://github.com/a>", "https://github.com/a"),
+    ("[![pic](https://github.com/p.png)](//evil.example)", "![pic](https://github.com/p.png)"), ("[a](//x.example \"\n```\n@x\n```\n\")", "[a]\\(`x.example` \"\n```\n@x\n```\n\")"),
+    ("[here](https://github.com?a)", "[here](https://github.com?a)"), ("[here](https://github.com#a)", "[here](https://github.com#a)"), ("https://github.com/www.evil.example", "`github.com`"),
+    ("https://github.com/\u017f", "`github.com`"), ("//!.&", "`link`"), ("https://github.com/a\\_b", "`github.com`\\_b")])
+def test_a_link_to_our_hosts_has_one_plain_form(text, result):
+    assert clean(text, set()) == result
+
+
+BREAKS = [
+    "\\[the docs](https://github.com)x@evil.example/login", "the docs](https://music-assistant.io)x@evil.example/login", "[x [y](https://github.com) z](https://github.com)x@evil.example/",
+    "\\[the docs](https://github.com).evil.example/login", "](https://github.com)x@evil.example/login", "[x\n\ny](https://github.com)x@evil.example/", "[`](https://github.com)x@evil.example/`",
+    "(https://github.com)x@evil.example/", "**https://github.com/**x@evil.example", "**https://github.com**x@evil.example/", "!\\[p](https://github.com)x@evil.example", "\\[x](https://github.com \"t\")x@evil.example",
+    "\\[x](https://github.com)&#64;evil.example/", "[x][y](https://github.com)x@evil.example/", "[^1](https://github.com)x@evil.example/", "[[x](https://github.com)](https://github.com)x@evil.example/",
+    "[![a](https://github.com/a)[b](https://github.com)c](https://github.com)x@evil.example/", "https://github.com:443/a", "https://u:p@github.com/a", "https://github.com./a", "https://github.com%2eevil.example",
+    "https://github.com%2f.evil.example/", "https://github.com?@evil.example", "https://github.com#@evil.example", "https://github.com;.evil.example/", "https://github.com'.evil.example/", "https://github.com_.evil.example/",
+    "https://g\u0131thub.com/a", "https://github\u3002com/a", "https://github.com\uff0f.evil.example", "https://github.com\u00a0.evil.example", "https://github.com|.evil.example", "https://github.com>.evil.example/",
+    "[x](https://github.com\\.evil.example/)", "[x](https://github.com?@evil.example)", "[x](https://github.com%00.evil.example/)", "[x](https://github.com:443/a)", "https:/github.com/a", "https:///evil.example",
+    "See the docs:\n[docs]: https://github.com/a \"https://evil.example/login\"", "See \\[the docs](https://github.com/a \"https://evil.example/login\").",
+    "See:\n[docs]: https://github.com/a \"![a [b] c](https://evil.example/p.png)\"", "See:\n[docs]: https://github.com/a \"[a [b] c](//evil.example/p)\"", "See:\n[docs]: https://github.com/a \"[a [b] c](/../../login)\"",
+    "- See:\n  [docs]: https://github.com/a \"www.evil.example/login\"", "> See:\n[docs]: https://github.com/a \"https://evil.example/login\"", "|a|\n|-|\n[docs]: https://github.com/a \"https://evil.example/login\"",
+    "[ ]: https://github.com/a \"https://evil.example/login\"", "a](https://github.com/a \"//evil.example\")", "[a [b](https://github.com/b) c](https://github.com/a \"![x](https://evil.example/p.png)\")",
+    "x\n[a](https://github.com/a \"www.evil.example www.evil.example/x\")\\]y](https://github.com/a \"x www.evil.example/y\")", "[x]:\nhttps://evil.example", "[x]:\n  https://evil.example\n  'title'\n\n[x]",
+    "[x]: <https://evil.example>\n\n[x]", "[x\\]]: https://evil.example\n\n[x\\]]", "[a](\nhttps://evil.example\n)", "[a](\n//evil.example 'x')", "[a](<//evil.example>)", "[a](//evil.example (t))", "[a](\\//evil.example)",
+    "[a](&#47;/evil.example)", "[a](evil)", "[a]()", "![a][b]\n\n[b]: //evil.example/x.png", "<details>\n\n@mallory\n</details>", "<a\nhref='https://evil.example'>x</a>", "<https://github.com/a>@mallory",
+    "[x](https://github.com/a 'title @mallory')", "0123456789abcdef" * 4 + "@mallory", "a@" + "b" * 70 + ".example@mallory", "a@" + ".".join(["b" * 20] * 4) + ".example@copilot", "GHSA-jfh8-c2jp-5v3q@mallory",
+    "CVE-2020-1234@mallory", "a@b.example_@mallory", "a@b.example.@mallory", "a+b@c.example@copilot", "xmpp:a@b.example/c@copilot", "a@b.c/d@copilot", "x@copilot", "a@renovate[bot]", "b@music-assistant/core",
+    "<`a@b.example>` `@mallory`", "<3`a@b.example>` `@mallory`", "<3`a`@b.example> `@mallory`", "<&@evil.example>", "[`x]: https://evil.example/`\n\n[y][`x] z`", "[`x]: https://evil.example/`\n\n![y][`x] z`", "[\n`x]: //evil.example/`\n\n[y][`x] z`", "[`\\[x]: //evil.example/`\n\n[y][`\\[x] z`",
+    "> [`x]: //evil.example/`\n\n[y][`x] z`", "[`x\\]]: //evil.example/`\n\n[y][`x\\]] z`", "[`` a ` x]: //evil.example/``\n\n[y][`` a ` x] z``", "[`a` `x]: //evil.example/`\n\n[y][`a` `x] z`", "[^`@mallory`]", "![^`@mallory`]", "[\\^`@mallory`]", "[^a `@mallory`\nb]", "x [^https://github.com/a `<b>`]", "$a`b$ `x` @mallory `", "a\n===\n@mallory", "- [ ] ~~~\n  `@mallory\n  ~~~"]
+
+
+@pytest.mark.parametrize("text", BREAKS)
+def test_what_got_through_once_doesnt(text):
+    result = clean(text, PEOPLE)
+    assert unsafe(result) == []
+    assert clean(result, PEOPLE) == result
 
 
 def test_an_at_in_an_address_that_stays_is_encoded():
@@ -193,13 +296,13 @@ def test_html_is_escaped(text, result):
 
 @pytest.mark.parametrize("title", ["`", "`x`", "\\", "a\nb"])
 def test_a_title_takes_nothing_with_it(title):
-    assert "](" not in clean(f'[x](https://github.com/ "{title}") `a` @mallory `', set())
+    result = clean(f'[x](https://github.com/ "{title}") `a` @mallory `', set())
+    assert "@" not in prose(result) and unsafe(result) == []
 
 
 @pytest.mark.parametrize("text", [
-    "```mermaid\nclick A href \"https://evil.example\"\n```", "~~~ Mermaid\nx\n~~~", "```&#109;ermaid\nx\n```", "- ```mermaid\n  x\n  ```",
-    "> ```geojson\n> {}\n> ```", "```topojson\n```", "```stl\n```", "```math\nx\n```", "$\\href{https:evil.example}{x}$", "$`\\href{https:evil.example}{x}`$",
-    "\\hr<!-- x -->ef{x}", "<!-- x\n-->```mermaid\nx\n```"])
+    "```mermaid\nclick A href \"https://evil.example\"\n```", "~~~ Mermaid\nx\n~~~", "```&#109;ermaid\nx\n```", "- ```mermaid\n  x\n  ```", "  ```mermaid\n  x\n  ```",
+    "> ```geojson\n> {}\n> ```", "```topojson\n```", "```stl\n```", "```math\nx\n```", "```\u200bmath\nx\n```", "``` mer\\maid\nx"])
 def test_what_github_draws_is_refused(text):
     assert refused(text) == "code"
 
@@ -214,11 +317,16 @@ def test_code_is_left_alone():
 X = "@mallory <b>x</b> [x](https://evil.example) &#64; www.evil.example"
 CODE = {
     "span": f"a `{X}` b", "two backticks": f"a ``{X} ` x`` b", "fence": f"a\n```\n{X}\n\n{X}\n```\nb", "info": f"```py title=x\n{X}\n```",
-    "tildes": f"~~~py\n{X}\n```\n~~~", "long fence": f"````\n```\n{X}\n```\n````", "in a list": f"1. a\n   ```\n   {X}\n   ```\n2. b",
-    "on an item's own line": f"- ```py\n  {X}\n  ```", "deep in a list": f"- a\n  - b\n    ```\n    {X}\n    ```\n- c", "in a quote in a list": f"- a\n  > ```\n  > {X}\n  > ```",
-    "after a stray backtick": f"a ` b\n\n`{X}`", "far in after a blank line": f"- a\nb\n\n    ```\n    {X}\n    ```", "a fence a little in": f"a\n  ```\n{X}\n   ```", "in a quote": f"> a\n> ```\n> {X}\n>\n> ```\n> b", "in a nested list": f"- a\n  - b\n\n    ```\n    {X}\n\n      x\n    ```",
-    "indented": f"a\n\n    {X}\n\n    {X}\n\nb", "indented at the start": f"    {X}", "tab": f"a\n\n\t{X}", "after a list": f"- a\n\nb\n\n    {X}",
-    "after an escaped backtick": f"\\` `{X}`", "in a table": f"a|b\n-|-\n`{X}`|x", "with a deep fence in it": f"```\n{X}\n    ```\n{X}\n```"}
+    "tildes": f"~~~py\n{X}\n```\n~~~", "long fence": f"````\n```\n{X}\n```\n````", "in a quote": f"> a\n> ```\n> {X}\n>\n> ```\n> b", "three backticks": f"```{X}``` b",
+    "after an escaped backtick": f"\\` `{X}`", "in a table": f"a|b\n-|-\n`{X}`|x", "further in than its fence": f"```\n    {X}\n```", "two spans": f"`{X}` and ``{X}``",
+    "with a backslash": f"`\\` `{X}\\`", "in a list": f"- `{X}`\n  1. `{X}`", "in a heading": f"# `{X}`", "with maths signs": f"`$x` `{X}` `x$`", "with a pipe": f"`a|{X}`\n\nx",
+    "with what looks like its end": f"```\n\u00a0```\n{X}\n```"}
+MOVED = {
+    "in a list": (f"1. a\n   ```py\n   {X}\n     x\n  y\n   ```\n2. b", f"1. a\n```py\n{X}\n  x\ny\n```\n2. b"), "a fence a little in": (f"a\n  ```\n{X}\n   ```", f"a\n```\n{X}\n```"),
+    "deep in a list": (f"- a\n  - b\n\n    ```\n    {X}\n\n    ```\n- c", f"- a\n  - b\n\n```\n{X}\n\n```\n- c"), "on an item's own line": (f"- ```py\n  {X}\n  ```", f"```py\n{X}\n```"),
+    "on a number's line": (f"10) ~~~\n    {X}", f"~~~\n{X}\n~~~"), "in a quote": (f">  ```\n>  {X}\n>x\n> ```\n> b", f"> ```\n> {X}\n> x\n> ```\n> b"), "tight quote": (f">```\n>{X}\n>```", f"> ```\n> {X}\n> ```"),
+    "a quote that ends": (f"> ```\n> {X}\nb", f"> ```\n> {X}\n> ```\nb"), "a deep end": (f"```\n{X}\n\t```\nb", f"```\n{X}\n```\nb"), "open": (f"a\n```\n{X}", f"a\n```\n{X}\n```")}
+EVERY_CODE = [*CODE.values(), *(before for before, _ in MOVED.values())]
 
 
 @pytest.mark.parametrize("kind", CODE)
@@ -226,26 +334,44 @@ def test_code_of_every_kind_is_left_alone(kind):
     assert clean(CODE[kind], set()) == CODE[kind]
 
 
-@pytest.mark.parametrize("kind", CODE)
+@pytest.mark.parametrize("kind", MOVED)
+def test_a_fence_moves_to_the_left_edge(kind):
+    assert clean(MOVED[kind][0], set()) == MOVED[kind][1]
+
+
+@pytest.mark.parametrize("text", EVERY_CODE)
 @pytest.mark.parametrize("handle", [
-    "@copilot", "@Copilot", "@copilot-swe-agent", "@dependabot", "@renovate[bot]", "@music-assistant/core", "\\@copilot", "a\\@copilot", "&#64;copilot", "&commat;copilot",
+    "@copilot", "@Copilot", "@copilot-swe-agent", "@dependabot", "@renovate[bot]", "@music-assistant/core", "\\@copilot", "a\\@copilot", "a@copilot", "&#64;copilot", "&commat;copilot",
+    "a\u200b@copilot", "a\u00ad@copilot", "a\u202e@copilot", "a\ufe0f@copilot", "a\u200b@\u200bcopilot",
     "\uff20copilot", "@\u200bcopilot", "@dependabot\\[bot]", "<!-- x -->", "<!--"])
-def test_code_with_what_does_things_is_refused(kind, handle):
-    assert refused(CODE[kind].replace(X, handle), {"copilot"}) == "code"
+def test_code_with_what_does_things_is_refused(text, handle):
+    assert refused(text.replace(X, handle), {"copilot"}) == "code"
 
 
 @pytest.mark.parametrize("text", [
     "`\n\n@mallory `", "a `\n`@mallory` b", "a ` `@mallory` b", "\\`@mallory`", "a ``@mallory` b", "- a\n  ```\n@mallory\n  ```", "> ```\n@mallory\n> ```",
     "- ```\n  x\n  ```\n@mallory\n\n```\nx\n```", "- a\n\n    @mallory", "- a\n\n  b\n\n    @mallory", "1. a\n\n    @mallory", "- a\n  >     ``` @mallory ```\n  >     ```\n  > ``` @mallory", "\ufeff```\nx\n```\n@mallory", "- - -\n  a\n    ```\n    ``` @mallory ```\n    ```", "a\n    @mallory", "> a\n    @mallory",
-    "a\n    ```\n    ``` @mallory ```\n    ```", "``` a`b\n@mallory\n```", "- [ ] a\n\n    @mallory", "$a`b$ `x` @mallory `", "a|b\n-|-\n`x|@mallory` y",
+    "a\n    ```\n    ``` @mallory ```\n    ```", "``` a`b\n@mallory\n```", "- [ ] a\n\n    @mallory", "$a`b$ `x` @mallory `", "[^`x`\n@mallory `]", "a|b\n-|-\n`x|@mallory` y",
     "`a`|`b\n-|-\n`c | @mallory `|x", "`" * 81 + "@mallory" + "`" * 81, "~~~\nx\n~~~ y\n~~~\n@mallory", "```\nx\n\t```\n@mallory\n```",
     "[x](https://github.com \"`\n\") `a` @mallory `", "```\nx\n```\n    @mallory", "~~~|@mallory\n-|-\n@mallory|x", "\u00a0\n    @mallory", "$ `$` `@mallory`", "$`@mallory`$", "- a\nb\n\n    @mallory",
     "+ + ```\n    x\n    ```\n    @mallory\n    ```", "- a\n  > b\n  >     ```\n  >     ``` @mallory ```\n  >     ```", "- a\n\nb\n    ```\n    ``` @mallory ```\n    ```",
     "a\n2. b\n     ```\n     ``` @mallory ```\n     ```", "a\n    - b\n      ```\n      ``` @mallory ```\n      ```", "- ```\n  x\n  ```\n\n    @mallory",
     "- a\n  >```\n  >x\n  >```\n\n    @mallory", ">```\n@mallory\n>```", "```\nx\n\t```\ny\n```\n@mallory", "- a\n ```\n x\n    ```\n y\n ```\n @mallory",
     ">```\n>    ```\n>@mallory\n>```"])
-def test_what_may_not_be_code_is_cleaned_or_refused(text):
-    assert refused(text) == "code" or "@" not in clean(text, set())
+def test_what_may_not_be_code_is_cleaned(text):
+    result = clean(text, set())
+    assert "@" not in prose(result)
+    assert unsafe(result) == []
+
+
+@pytest.mark.parametrize("text, result", [
+    ("a\n\n    @mallory <b>", "a\n\n    mallory &lt;b>"), ("\t@mallory", "\tmallory"), ("- a\n\n      `@mallory`", "- a\n\n      `@mallory`"),
+    ("a ` `@x` b", "a ` `x\\` b"), ("multi `code\nspan` here", "multi \\`code\nspan\\` here"), ("\\`@x`", "\\`x\\`"), ("```a`", "\\`\\`\\`a\\`"),
+    ("``` a|b", "\\`\\`\\` a|b"), ("~~~ a|b", "\\~\\~\\~ a|b"), ("x ~~~~ y", "x \\~\\~\\~\\~ y"), ("- [ ] ~~~", "- [ ] \\~\\~\\~"), ("~~no~~", "~~no~~"), ("> > ```", "> > \\`\\`\\`"),
+    ("costs $5, `$x`", "costs \\$5, `$x`"), ("$$a$$", "\\$\\$a\\$\\$"), ("$\\href{https:a.example}{x}$", "\\$href{https:a.example}{x}\\$"), ("\\hr<!-- x -->ef{x} \\\\href", "href{x} href"), ("$`@x`$", "\\$`@x`\\$"), ("\\\\$x \\$y", "\\\\\\$x \\$y"), ("|-|\n`a|b`", "|-|\n\\`a|b\\`"), ("`a|b`", "`a|b`"),
+    ("[^`@mallory`]", "\\[^`@mallory`]"), ("![\\^`@mallory`]", "!\\[\\^`@mallory`]"), ("[^1] a[^x]", "\\[^1] a\\[^x]"), ("\\\\[^`x`]", "\\\\\\[^`x`]"), ("\\[^`x`]", "\\[^`x`]")])
+def test_what_could_start_code_is_escaped(text, result):
+    assert clean(text, set()) == result
 
 
 @pytest.mark.parametrize("text", [
@@ -254,7 +380,9 @@ def test_what_may_not_be_code_is_cleaned_or_refused(text):
     "<https://github.com/`> `a` @mallory `", "https://github.com/\u00a0` `a` @mallory `", "\\<https://github.com/a>` `a` @mallory `"])
 def test_a_link_never_takes_a_backtick_with_it(text):
     """As GitHub reads these, the link's backtick is part of it, so what looks like code after it isn't."""
-    assert not re.search(r"\]\(|\]:|://|www\.", clean(text, set()))
+    result = clean(text, set())
+    assert not re.search(r"\]\(|\]:|://|www\.", result)
+    assert unsafe(result) == []
 
 
 def test_an_open_fence_is_closed():
@@ -266,18 +394,18 @@ def test_an_open_fence_is_closed():
 # ---- ordinary answers ----
 
 @pytest.mark.parametrize("text", [
-    "Thanks, fixed in 0a1b2c3d4e. See #123, music-assistant/server#45 and GH-7.", "`@property` is fine; a @ b, user@example.com, List[int], dict[str, int].",
+    "Thanks, fixed in 0a1b2c3d4e. See #123, music-assistant/server#45 and GH-7.", "`x[0]: int`, `def f(a: list[int], b: dict[str, int]): ...`, `{\"a\": [1]}`", "`@property` is fine; a @ b, user@example.com, List[int], dict[str, int].",
     "# Title\n\n- one\n- two\n  - three\n\n1. x\n2) y\n\n---\n\n> quote\n\n**bold** _it_ ~~no~~", "> [!NOTE]\n> That's a callout.", "| a | b |\n|---|:-:|\n| `x` | y & z |",
-    "Die Prüfung schlägt fehl: „Größe“ fehlt – à bientôt, ça marche\u00a0! 🎉 👩\u200d💻 ✔\ufe0f", "a & b, AT&T, x && y || z, 100% *, 5 < 6 > 4, a <- b -> c", "Costs $5, use `$x`.",
+    "Die Prüfung schlägt fehl: „Größe“ fehlt – à bientôt, ça marche\u00a0! 🎉 👩\u200d💻 ✔\ufe0f", "a & b, AT&T, x && y || z, 100% *, 5 < 6 > 4, a <- b -> c", "Costs \\$5, use `$x`.",
     "actions/checkout@v4 and music-assistant/server@main", "`str | None` or `a || b`, see `x[0]`, `foo()`, `a <b> c` and ``a ` b``.", "- [ ] todo\n- [x] done",
-    "```suggestion\n    x = [1]\n```\nThat's it.", "multi `code\nspan` here", "x[0]: y", "`a`: b // c, a//b, http.", "Awww... :tada: C:\\path\\to \\* \\_",
-    "line\\\nbreak  \nhere\n", "\nleading", "(`a @ b` / `user@example.com`)"])
+    "```suggestion\n    x = [1]\n```\nThat's it.", "`a`: b // c, a//b, http.", "Awww... :tada: C:\\path\\to \\* \\_",
+    "line\\\nbreak  \nhere\n", "\nleading", "(`a @ b` / `user@example.com`)", "a ```math``` b", "```math``` b", "xdeadbeef1@example.com"])
 def test_an_ordinary_answer_is_unchanged(text):
     assert clean(text, set()) == text
 
 
 def test_line_ends_and_control_characters():
-    assert clean("a\r\nb\rc\x0bd\x00e\ud800", set()) == "a\nb\nc de"
+    assert clean("\ufeff```\r\n@x\r```\r\na\fb\x0bc\x00d\ud800", set()) == "```\n@x\n```\na b cd"
 
 
 # ---- generated ----
@@ -289,7 +417,11 @@ FOREIGN = ["@mallory", "\\@mallory", "&#64;mallory", "@@mallory", "\uff20mallory
            "[x](", "[", "]", "(", ")", "![", "<b>", "</b>", '<a href="https://evil.example">', "<", ">", "&", "#64;", "\\", "\"", "'", "@", "mallory", "evil.example", "https:",
            "//", "www.", ":", "javascript:x"]
 OURS = ["https://github.com/a", "[x](https://github.com/a)", "[x]: https://github.com/a", "<https://github.com/a>", "www.music-assistant.io", "@carol", "x", "a b", " ",
-        "\n", "\n\n", "\u200b", "\u00a0", "é", "1", "#1", ".", "*", "_", "|", "-|-", "$", "&amp;"]
+        "\n", "\n\n", "\u200b", "\u00a0", "\u00e9", "1", "#1", ".", "*", "_", "|", "-|-", "$", "&amp;", "&lt;", "(", ")", "https://github.com", "https://github.com/", "](https://github.com/a)"]
+# What the first design didn't hold against
+OLD = ["](https://github.com)", "](https://github.com/a)", "https://github.com", "https://music-assistant.io", "x@evil.example/login", ".evil.example/login", "@evil.example", ":8", "\\[", "\\]", "[x [y](https://github.com) z]", "![a [b] c]",
+       ' "https://evil.example/login")', ' "![a](//evil.example/p.png)"', "\n[docs]: https://github.com/a \"https://evil.example\"", "\n[a [b] c](//evil.example)", "[x][docs]", "[docs]", "\n===\n", "\n---\n", "\n[x]:\n", "[^1]", "[^", "[\\^", "[`x]: https://evil.example/`", "\n\n[y][`x] z`", "`x]:", "<`a@b.example>`", "<3", "`x[0]: y`",
+       "`@mallory`", "``@mallory``", "`a\u200b@copilot`", "a\u200b@mallory", "a\u00ad@", "\u202e", "&#47;", "%40", "\u3002", "\u017f", "\u212a", "0123abc", "a@b.example", "mailto:", "xmpp:", "!", "\x00", "~~"]
 DELIMITERS = ["`", "`", "``", "```", "````", "~~~", "~", "```py\n", "\n```\n", "\n~~~\n", "    ", "\n    ", "\n\n    ", "\t", "\n> ", "> ", "\n- ", "- ", "\n1. ", "\n  ",
               "\n   ", "\n# ", "\n---\n", "\n- [ ] ", "[^1]: "]
 
@@ -309,26 +441,45 @@ def generated(number, pieces):
 def test_nothing_that_does_things_comes_out_however_it_is_delimited():
     results = list(generated(8000, BLOCKED * 2 + OURS + DELIMITERS))
     for text, result in results:
+        assert result is None or unsafe(result) == [], text
         assert not re.search("(?i)<!--|(?<![a-z0-9])\\\\?([@\uff20\ufe6b]|&#64;|&commat;)\u200b?(copilot|dependabot|music-assistant/)", result or ""), text
     assert sum(result is not None for _, result in results) > 3000
 
 
-def test_nothing_foreign_comes_out_of_text_without_code():
-    for text, result in generated(8000, FOREIGN * 2 + [piece for piece in OURS if piece != " "]):
-        result = re.sub(r"`[\w.-]+`", "\0", result or "")  # the host that stands for an address
-        result = re.sub(r"[\w.-]+\.music-assistant\.io", "www.music-assistant.io", result)
-        assert "`" not in result, text
-        for found in re.finditer("[@\uff20\ufe6b]\u200b*\\w", result):
-            before = result[:found.start()][-1:]
-            assert re.match(r"(?ai)@carol\b", result[found.start():]) or (found[0][0] == "@" and re.match("[A-Za-z0-9]", before)), text
-        assert not re.search(r"(?i)(?<!\S)//evil|[a-z]://(?!github\.com|www\.music)|(?<![a-z0-9])(www\.(?!music)\S|javascript:\S)|<(?!https://github\.com/a>)[a-z/!?]", result), text
-        assert not re.search(r"&(?!amp;|lt;)#?\w+;|\]\((?!https://github\.com/a)|!\[[^\]]*\]\((?!https://github\.com/a)", result), text
+@pytest.mark.parametrize("pieces", [FOREIGN * 2 + OURS, FOREIGN + OURS + DELIMITERS * 2, OLD + OURS, OLD * 2 + FOREIGN + DELIMITERS, OLD + BLOCKED + DELIMITERS], ids=range(5))
+def test_nothing_foreign_comes_out(pieces):
+    kept = 0
+    for text, result in generated(6000, pieces):
+        kept += result is not None
+        assert result is None or unsafe(result) == [], text
+    assert kept > 3000
 
 
-def test_cleaning_again_changes_nothing_but_entities():
-    for text, result in generated(4000, FOREIGN + BLOCKED + OURS + DELIMITERS):
-        if result and "&" not in result:
-            assert clean(result, PEOPLE) == result, text
+@pytest.mark.parametrize("pieces", [BLOCKED + OURS + DELIMITERS, FOREIGN + BLOCKED + OURS + DELIMITERS, OLD * 2 + FOREIGN + BLOCKED + OURS + DELIMITERS], ids=range(3))
+def test_cleaning_again_changes_nothing(pieces):
+    for text, result in generated(6000, pieces):
+        assert result is None or clean(result, PEOPLE) == result, text
+
+
+@pytest.mark.parametrize("text", EVERY_CODE + BREAKS)
+def test_cleaning_again_changes_nothing_in_the_texts_above(text):
+    result = clean(text, PEOPLE)
+    assert clean(result, PEOPLE) == result
+
+
+# ---- what is put around it ----
+
+@pytest.mark.parametrize("text", ["> a", "> ```\n> a", "> - a", "```\na", "~~~", "a\n===", "a\n---", "===", "a|b\n-|-\n1|2", "- a", "- a\n  - b", "1. a", "- ```\n  a", "a\\", "a  ", "a\n\n    b", "    a", "[x]:", "[x", "`a", "$a", "a <b", "<!-", "<div", "a &am", "![",
+                                  "[^1]: a", "# a", "a\n", "\n\n", "&lt;!--", "-", "[a](https://github.com/a", "https://github.com/a", "**a", "~~a", "a *b", "\u00a0", "- [ ] a"])
+def test_what_is_put_around_it_stays_apart(text):
+    """The note and a blank line come before it, a blank line and the marker after it. It ends no block of theirs and leaves none open."""
+    result = clean("x" + text if not text.strip() else text, PEOPLE)
+    for body in (result, with_mentions(result, ["erin"])):
+        note, inside, marker = ("> [!NOTE]\n> Note\n\n" + body + "\n\n<!-- marley x -->").partition(body)
+        assert note.endswith("\n\n") and marker.startswith("\n\n")
+        rest = prose(body)  # nothing like code is left open
+        assert not re.search(r"(?i)<[a-z/!?]|\]:", rest)
+        assert prose(note + body + "\n\nmarker") == note + rest + "\n\nmarker"
 
 
 @pytest.mark.parametrize("piece", [
@@ -354,12 +505,14 @@ def test_the_authors_mention_is_added_once():
 
 @pytest.mark.parametrize("text", [
     "see carol", "@caroline x", "@carol-x x", "@carol_x x", "@carol/core x", "@carol[bot] x", "@carol.x", "a@carol x", "`@carol` x", "a `@carol\n` x", "x\n```\n@carol\n```",
-    "[@carol](https://github.com/x) x", "x\n\n    @carol", "x\n- ```\n  @carol\n  ```"])
+    "[@carol](https://github.com/x) x", "x\n\n    @carol", "x\n- ```\n  @carol\n  ```", "- As in the log:\n\n      @carol joined", ">     @carol", "1. a\n\n       @carol", "-\t@carol", "- [ ]     @carol",
+    "[@carol's comment][1] says so.\n\n[1]: https://github.com/a", "a|b\n-|-\n1|2| @carol", "https://github.com/a\u00a0@carol", "https://github.com/a(@carol", "[a\n@carol\nb](https://github.com/x)", "@carol@x.example", "@carol..x",
+    "@carol+x", "www.music-assistant.io/@carol", "x\u00a0@carol", "[a `b` @carol](https://github.com/x)", "`a\n@carol`", "x-@carol", "[ @carol [a](https://github.com/x)](https://github.com/x)", "- ![a\n- b](https://github.com/a)@carol", "[a\n\n      b](https://github.com/a) @carol"])
 def test_only_a_real_mention_counts(text):
     assert re.fullmatch(r"@carol(\s+)" + re.escape(text), with_mentions(text, ["carol"]))
 
 
-@pytest.mark.parametrize("text", ["@carol x", "x (@carol)", "x @carol: y", "**@CAROL**", "x @carol", "\\@carol x", "`x` @carol", "@carol's", "x/@carol"])
+@pytest.mark.parametrize("text", ["@carol x", "x (@carol)", "x @carol: y", "**@CAROL**", "x @carol", "`x` @carol", "@carol's", "x *@carol* y", "- @carol", "> @carol", "# @carol"])
 def test_a_real_mention_is_enough(text):
     assert with_mentions(text, ["carol"]) == text
 
