@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Run a model step's Copilot CLI. For use inside the sandbox, where there is no token: AWF's sidecar adds it to the requests."""
+
+import contextlib
+import json
+import os
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+# With -I a script doesn't find the modules beside it
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+
+BIN = Path(__file__).resolve().parent / "cli/copilot"
+# The CLI's homes, in the container's own memory
+HOMES = Path("/tmp")
+COMMON = [
+    "--disable-builtin-mcps", "--no-ask-user", "--no-auto-update", "--no-color", "--disallow-temp-dir",
+    "--disable-client-telemetry", "--no-experimental",
+    "--secret-env-vars=COPILOT_GITHUB_TOKEN,COPILOT_PROVIDER_API_KEY,COPILOT_TOKEN",
+    "--output-format=json", "--stream=off", "--log-level=info",
+]
+# There is no rule kind for sub-agents: "task" would be read as the name of an MCP server. Only --available-tools holds them.
+DENY = "--deny-tool=shell,write,url,memory,spike"
+READ_ONLY = "--available-tools=view,grep,glob"
+LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
+AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
+
+
+def run(prompt, box, out, model, seconds, check):
+    """Ask the model, which reads box, for a JSON object, and once more if there is none or check finds errors in it.
+
+    check gets the object and returns a list of errors in fixed words, which go into the second prompt. seconds covers both
+    runs. Returns, and writes to out/result.json: status (ok, timeout, exit, no-json or bad-shape), answer (only when ok),
+    seconds, and credits (None when a run didn't say).
+    """
+    began, asked, credits, answer = time.monotonic(), prompt, [], None
+    wires = wire_apis((os.environ.get("COPILOT_API_URL") or os.environ["COPILOT_PROVIDER_BASE_URL"]).rstrip("/"))
+    for turn in ("run1", "run2"):
+        code, text, used = run_cli(asked, box, out / turn, HOMES / f"bot-{turn}", model, wires, began + seconds - time.monotonic())
+        credits.append(used)
+        if code != 0:
+            status = "timeout" if code is None else "exit"
+            break
+        answer = object_of(text)
+        errors = ["there was no JSON object in it"] if answer is None else check(answer)
+        status = "no-json" if answer is None else "bad-shape" if errors else "ok"
+        if status == "ok":
+            break
+        asked = prompt + AGAIN.format(errors="; ".join(errors))
+    result = {"status": status, "answer": answer if status == "ok" else None, "seconds": time.monotonic() - began,
+              "credits": None if None in credits else sum(credits)}
+    save(out / "result.json", result)
+    return result
+
+
+def run_cli(prompt, box, folder, temp, model, wires, seconds):
+    """Returns the CLI's exit code (None if it ran out of time), what it answered, and the credits it says it used."""
+    folder.mkdir()
+    temp.mkdir(mode=0o700)
+    home = temp / "copilot"
+    home.mkdir()
+    (home / "settings.json").write_text('{"builtInAgents":{"rubberDuck":false},"enabledFeatureFlags":{"EXTENSIONS":false}}')
+    upstream = os.environ.get("COPILOT_PROVIDER_BASE_URL") or os.environ["COPILOT_API_URL"]
+    env = dict(os.environ, HOME=str(temp), COPILOT_HOME=str(home), COPILOT_CACHE_HOME=f"{temp}/cache", COPILOT_AUTO_UPDATE="false", COPILOT_MODEL=model,
+               COPILOT_PROVIDER_WIRE_API=wires.get(model, "completions"), COPILOT_TASK_WAIT_TIMEOUT_SECONDS="60",
+               COPILOT_PROVIDER_BASE_URL=upstream, COPILOT_API_URL=upstream)
+    args = [str(BIN), "-p", prompt, "--model", model, *COMMON, *LIMITS, f"--usage-output-file={folder}/usage.json", f"--log-dir={folder}/log"]
+    with open(folder / "stdout.jsonl", "wb") as stdout, open(folder / "stderr", "wb") as stderr:
+        process = subprocess.Popen(args, cwd=box, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, start_new_session=True)
+        try:
+            code = process.wait(max(seconds, 0))
+        except subprocess.TimeoutExpired:
+            code = None
+        # Also ends what the CLI may have left running
+        with contextlib.suppress(ProcessLookupError):
+            os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+    for events in home.glob("session-state/*/events.jsonl"):
+        shutil.copy(events, folder / f"events-{events.parent.name}.jsonl")
+    shutil.rmtree(temp, ignore_errors=True)
+    nano = (json_of(read(folder / "usage.json")) or {}).get("totalNanoAiu")
+    known = isinstance(nano, (int, float)) and not isinstance(nano, bool) and 0 < nano < 1e15
+    return code, answer_of(folder), nano / 1e9 if known else None
+
+
+def wire_apis(base):
+    """Which API each model takes, from the sidecar's /models; the CLI's default is completions."""
+    found = {}
+    try:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(base + "/models", timeout=30) as answer:
+            for model in json.load(answer).get("data", []):
+                ends = model.get("supported_endpoints") or []
+                found[model.get("id")] = "responses" if ends and "/chat/completions" not in ends and "/responses" in ends else "completions"
+    except Exception:
+        pass
+    return found
+
+
+def answer_of(folder):
+    """Everything the model said, from the CLI's JSON output and its own session log."""
+    messages = []
+    for path in [folder / "stdout.jsonl", *sorted(folder.glob("events-*.jsonl"))]:
+        # Not splitlines(), which also splits at characters that JSON allows in a string
+        for event in map(json_of, (read(path) or "").split("\n")):
+            if event and event.get("type") == "assistant.message" and isinstance(event.get("data"), dict):
+                messages.append(str(event["data"].get("content", "")))
+    return "\n".join(dict.fromkeys(messages))
+
+
+def object_of(text):
+    """The largest JSON object in a text, or None. Models wrap theirs in words."""
+    found, longest = None, -1
+    text, decoder, at, tries = text[-300_000:], json.JSONDecoder(), 0, 0
+    while tries < 3000 and (at := text.find("{", at)) >= 0:
+        try:
+            value, end = decoder.raw_decode(text, at)
+            if end - at >= longest:
+                found, longest = value, end - at
+            at = end
+        except (ValueError, RecursionError):
+            at += 1
+            tries += 1
+    return found
+
+
+def read(path):
+    """A plain file's text, or None. No link is followed."""
+    try:
+        handle = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError:
+        return None
+    with os.fdopen(handle, "rb") as file:
+        info = os.fstat(handle)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > 50 << 20:
+            return None
+        return file.read().decode(errors="replace")
+
+
+def json_of(text):
+    """The JSON object a text is, or None."""
+    try:
+        value = json.loads(text or "")
+    except (ValueError, RecursionError):
+        return None
+    return value if isinstance(value, dict) else None
+
+
+def save(path, value):
+    """Whole or not at all: the sandbox may be killed at any moment."""
+    part = path.with_name(path.name + ".part")
+    part.write_text(json.dumps(value))
+    part.replace(path)
