@@ -49,9 +49,10 @@ def percentile(values, pct):
 
 def when(value):
     try:
-        return parse_time(value)
+        parsed = parse_time(value)
     except BAD:
         return None
+    return parsed if parsed.tzinfo else None  # a time without Z or offset can't be compared
 
 
 def seconds(value):

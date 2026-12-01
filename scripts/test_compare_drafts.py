@@ -135,7 +135,7 @@ def test_timing_from_eyes_to_draft_and_missing_eyes_is_blank():
     out = run(setup([draft()], [resp("2026-12-01T10:03:00Z")]))
     assert "seconds from 👀 to draft: 100\n" in out  # 10:00:20 to 10:02:00
     out = run(setup([draft()], [resp("2026-12-01T10:03:00Z")], eyes=None))
-    assert "seconds from 👀 to draft: - (no 👀 found)" in out and "median" in out.split("seconds from 👀 to draft:")[-1].splitlines()[0] or "none" in out
+    assert "seconds from 👀 to draft: - (no 👀 found)" in out and "- seconds from 👀 to draft: none" in out
 
 
 def test_other_users_eyes_do_not_count():
@@ -172,3 +172,11 @@ def test_main_needs_a_token(monkeypatch, capsys):
     monkeypatch.delenv("BOT_TOKEN", raising=False)
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     assert cd.main() == 2
+
+
+
+def test_a_time_without_a_zone_is_no_time_and_stops_nothing():
+    out = run(setup([draft(), draft(request_id="r2", time="2026-12-01T10:02:00")], [resp("2026-12-01T10:03:00")]))  # responder's time: no zone
+    assert "no responder entry yet" in out and "matched with a responder entry: 0" in out and "- drafts: 2 " in out
+    out = run(setup([draft(time="2026-12-01T10:02:00")], [resp("2026-12-01T10:03:00Z")]))  # draft's time: no zone
+    assert "seconds from 👀 to draft: -" + chr(10) in out and "matched with a responder entry: 1" in out
