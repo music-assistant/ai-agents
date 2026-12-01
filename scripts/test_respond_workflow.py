@@ -23,7 +23,7 @@ CHECKOUT = "actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0"
 UPLOAD = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"
 DOWNLOAD = "actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333"
 ARTIFACT = "respond-${{ inputs.request_id }}-${{ inputs.attempt }}"
-DIRS = {"BOT_BOX": "/home/runner/bot-box", "BOT_HOME": "/home/runner/bot-home", "BOT_OUT": "/home/runner/bot-out",
+DIRS = {"BOT_BOX": "${{ github.workspace }}/box", "BOT_HOME": "/home/runner/bot-home", "BOT_OUT": "/home/runner/bot-out",
         "BOT_LOGS": "/home/runner/bot-logs"}
 INPUTS = {"REPO": "repo", "PR": "pr", "REQUEST_ID": "request_id", "ATTEMPT": "attempt", "LAST": "last", "REQUEST": "request"}
 GIVEN = {name: "${{ inputs.%s }}" % value for name, value in INPUTS.items()}
@@ -145,7 +145,7 @@ def test_the_jobs_have_nothing_unknown():
 ORDER = {
     "write": [("check", None), ("checkout", CHECKOUT), ("sandbox", "./.github/actions/sandbox"), ("folders", None), ("gather", None),
               ("remove", None), ("write", None), ("after", None), ("wipe", None), ("deep", None), ("search", None), ("copy", None),
-              ("upload", UPLOAD), ("Say what happened", None), ("Remove what the sandbox wrote", None)],
+              ("answer", None), ("upload", UPLOAD), ("Say what happened", None), ("Remove what the sandbox wrote", None)],
     "act": [("Get what was written", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Post and save", None)],
 }
 
@@ -268,7 +268,26 @@ def test_the_artifact():
     assert s["with"] == {"name": ARTIFACT, "path": "/home/runner/bot-answer", "retention-days": 1, "if-no-files-found": "error"}
     assert s["with"]["path"] == flow()["jobs"]["write"]["env"]["BOT_ANSWER"] and "env" not in s
     users = {s["name"] for s in steps("write") if "BOT_ANSWER" in s.get("run", "")}
-    assert users == {"Copy the two files", "Say what happened", "Remove what the sandbox wrote"}
+    assert users == {"Copy the two files", "Search what is handed over", "Say what happened", "Remove what the sandbox wrote"}
+
+
+def test_what_is_handed_over_is_searched_right_before():
+    s = step("write", "Search what is handed over")
+    assert s["run"].strip() == 'python3 -I /opt/bot/sandbox_check.py search "$BOT_ANSWER"' and "env" not in s
+    assert s["if"] == "steps.copy.outcome == 'success'"
+    names = [key(s) for s in steps("write")]
+    assert names[names.index("copy"):][:3] == ["copy", "answer", "upload"]
+
+
+def test_nothing_of_the_checkout_is_in_the_box():
+    """It's awf's whole workspace. The folder is made after the checkout, and fails if it's there, so it starts empty."""
+    names = [key(s) for s in steps("write")]
+    assert names.index("checkout") < names.index("sandbox") < names.index("folders") < names.index("gather")
+    where = step("write", "Check out the scripts")["with"]
+    assert "path" not in where and not any(line.startswith("/box") for line in where["sparse-checkout"].split())
+    # What is handed over is neither in the workspace, which holds the box, nor in /tmp
+    env = flow()["jobs"]["write"]["env"]
+    assert env["GATHERED"].startswith("/home/runner/bot-") and env["BOT_ANSWER"].startswith("/home/runner/bot-")
 
 
 def test_the_act_job():
@@ -372,14 +391,14 @@ def test_nothing_left_to_write():
 @pytest.mark.parametrize("name", BEFORE)
 def test_a_step_before_the_token_that_fails_keeps_it_away(name, how):
     ended, green = play("write", **{how: name if how == "cancelled" else [name]})
-    assert not green and not ran(ended, "write") and not ran(ended, "copy") and not ran(ended, "upload")
+    assert not green and not ran(ended, "write") and not any(ran(ended, n) for n in ("copy", "answer", "upload"))
     assert all(ran(ended, n) == (NAMES.index(name) > NAMES.index("sandbox")) for n in CLEAN)
 
 
 @pytest.mark.parametrize("write", ["", "yes", "true "])
 def test_without_gathers_word_there_is_no_token_and_no_upload(write):
     ended, _ = play("write", write=write)
-    assert not any(ran(ended, n) for n in ("remove", "write", "copy", "upload"))
+    assert not any(ran(ended, n) for n in ("remove", "write", "copy", "answer", "upload"))
 
 
 def test_the_token_steps_failure_decides_nothing():
@@ -394,7 +413,7 @@ def test_a_cancelled_token_step_is_cleaned_and_hands_nothing_over():
 
 @pytest.mark.parametrize("write", ["true", "false"])
 @pytest.mark.parametrize("how", ["broken", "cancelled"])
-@pytest.mark.parametrize("name", [*CLEAN, "copy"])
+@pytest.mark.parametrize("name", [*CLEAN, "copy", "answer"])
 def test_a_check_that_fails_makes_the_job_red_and_keeps_the_files(name, how, write):
     ended, green = play("write", write=write, **{how: name if how == "cancelled" else [name]})
     assert not green and not ran(ended, "upload") and all(ran(ended, n) for n in CLEAN)
@@ -403,7 +422,7 @@ def test_a_check_that_fails_makes_the_job_red_and_keeps_the_files(name, how, wri
 @pytest.mark.parametrize("pair", [(a, b) for i, a in enumerate(NAMES) for b in NAMES[i + 1:]], ids="-".join)
 def test_two_that_fail(pair):
     ended, green = play("write", broken=pair)
-    checks = [*BEFORE, *CLEAN, "copy"]
+    checks = [*BEFORE, *CLEAN, "copy", "answer"]
     if any(name in checks for name in pair):
         assert not green and not ran(ended, "upload")
     assert all(ran(ended, n) == (ended["sandbox"] == "success") for n in CLEAN)
@@ -426,6 +445,14 @@ def test_the_copy_wants_each_check_by_name(name):
     assert evaluate(condition, good, True, False)
     for outcome in ("skipped", "failure", "cancelled", ""):
         assert not evaluate(condition, {**good, f"steps.{name}.outcome": outcome}, True, False)
+
+
+@pytest.mark.parametrize("outcome", ["skipped", "failure", "cancelled", ""])
+def test_the_upload_wants_the_last_search_by_name(outcome):
+    condition = step("write", "Hand over the answer")["if"]
+    good = {f"steps.{n}.outcome": "success" for n in NAMES}
+    assert evaluate(condition, good, True, False)
+    assert not evaluate(condition, {**good, "steps.answer.outcome": outcome}, True, False)
 
 
 # act sees a refused dispatch by itself: of a write job that was lost there may be no word at all
@@ -451,7 +478,7 @@ RUNS = [(job, s["name"]) for job in ORDER for s in steps(job) if "run" in s] if 
 
 
 def test_there_are_scripts():
-    assert len(RUNS) == 13
+    assert len(RUNS) == 14
 
 
 def bash(text, tmp_path, **env):
@@ -544,6 +571,13 @@ def test_the_folders_are_private_and_new(tmp_path, home):
     assert bash(run, tmp_path, **home).returncode != 0
 
 
+@linux
+@pytest.mark.parametrize("name", sorted(DIRS))
+def test_a_folder_that_is_there_before_is_refused(tmp_path, home, name):
+    Path(home[name]).mkdir()
+    assert bash(step("write", "Make the folders")["run"], tmp_path, **home).returncode != 0
+
+
 class Copying:
     def __init__(self, tmp_path, home):
         self.tmp, self.home, self.out = tmp_path, home, Path(home["BOT_OUT"])
@@ -628,7 +662,7 @@ def said(tmp_path, home, result=None, **env):
     if result is not None:
         Path(home["BOT_ANSWER"]).mkdir()
         (Path(home["BOT_ANSWER"]) / "result.json").write_text(result)
-    done = bash(step("write", "Say what happened")["run"], tmp_path, **{**home, **TIMES, "OUTCOMES": "check=success wipe=success", **env})
+    done = bash(step("write", "Say what happened")["run"], tmp_path, **{**home, **TIMES, "OUTCOMES": "check=success answer=success", **env})
     assert done.returncode == 0 and done.stderr == ""
     return dict(line.split(": ", 1) for line in done.stdout.splitlines())
 
@@ -683,6 +717,13 @@ def test_the_log_has_nothing_of_the_model(tmp_path, home, result):
 @pytest.mark.parametrize("status", ["ok", "timeout", "exit", "no-json", "bad-shape"])
 def test_the_log_says_the_writers_status(tmp_path, home, status):
     assert said(tmp_path, home, json.dumps({"status": status, "seconds": 1, "credits": None}))["writer"] == status
+
+
+@linux
+@pytest.mark.parametrize("outcome", ["failure", "cancelled", "skipped", ""])
+def test_the_result_is_read_only_after_the_last_search(tmp_path, home, outcome):
+    lines = said(tmp_path, home, '{"status": "ok", "seconds": 5, "credits": 5}', OUTCOMES=f"copy=success answer={outcome}")
+    assert (lines["writer"], lines["credits"], lines["model"]) == ("none", "-", "-")
 
 
 @linux
