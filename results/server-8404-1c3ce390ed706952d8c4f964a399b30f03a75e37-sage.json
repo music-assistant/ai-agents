@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1c3ce390ed706952d8c4f964a399b30f03a75e37",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1572,
+      "explanation": "`_blend_into_tail` spreads the new tracks at random places through the upcoming items and never runs `order_tracks`, unlike `fill`, which orders its batch when Smart Fades ordering is on. Tracks added to an Endless Mix therefore land inside the batch already ordered behind `fade_ordered_until` and break its planned transitions. `order_next_batch` will not reorder that batch.",
+      "principle": "Review for correctness and consistency with the surrounding code: the new blend path must keep the Smart Fades ordering that the rebuild path it replaces applied.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1182,
+      "explanation": "`plays_next` is now true for any finite item on a dynamic queue, so a play-next finite radio (such as an AI Radio show) is no longer recorded in the queue's sources. On a linear queue it still is recorded. The AI Radio DJ finds its show through `queue.sources`, so it no longer arms for that show, and the nearby comment that says a finite radio 'is still recorded' is now wrong.",
+      "principle": "Fix a problem at its root cause without breaking behaviour that other parts of the code rely on; comments must describe the current behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1133,
+      "explanation": "The comment 'An artist added to a dynamic queue is only kept as a source, so it isn't resolved here' is now wrong. A play-next artist on a dynamic queue is inserted literally and resolved further down.",
+      "principle": "Comments describe the current behaviour of the code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1594,
+      "explanation": "The name `_play_next_picks` reads like a plain getter, but the method also prunes `play_next_item_ids`. At line 260 it is called only for that side effect. Its docstring also runs past one line and lists parameters, which private methods should not do.",
+      "principle": "Names must say what a function does; private-method docstrings stay to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 111296660000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 46
+      },
+      "cache_read": {
+        "tokenCount": 1579313
+      },
+      "cache_write": {
+        "tokenCount": 113444
+      },
+      "output": {
+        "tokenCount": 11485
+      }
+    },
+    "totalApiDurationMs": 112621,
+    "sessionStartTime": "2026-12-01T19:44:04.797Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 22,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1692803,
+          "outputTokens": 11485,
+          "cacheReadTokens": 1579313,
+          "cacheWriteTokens": 113444,
+          "reasoningTokens": 7382
+        },
+        "cacheExpiresAt": "2026-12-01T19:50:49.857Z",
+        "totalNanoAiu": 111296660000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 46
+          },
+          "cache_read": {
+            "tokenCount": 1579313
+          },
+          "cache_write": {
+            "tokenCount": 113444
+          },
+          "output": {
+            "tokenCount": 11485
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 112621,
+        "totalNanoAiu": 111296660000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 22,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1692803,
+              "outputTokens": 11485,
+              "cacheReadTokens": 1579313,
+              "cacheWriteTokens": 113444,
+              "reasoningTokens": 7382
+            },
+            "totalNanoAiu": 111296660000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 46
+              },
+              "cache_read": {
+                "tokenCount": 1579313
+              },
+              "cache_write": {
+                "tokenCount": 113444
+              },
+              "output": {
+                "tokenCount": 11485
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 22,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1692803,
+            "outputTokens": 11485,
+            "cacheReadTokens": 1579313,
+            "cacheWriteTokens": 113444,
+            "reasoningTokens": 7382
+          },
+          "totalNanoAiu": 111296660000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 46
+            },
+            "cache_read": {
+              "tokenCount": 1579313
+            },
+            "cache_write": {
+              "tokenCount": 113444
+            },
+            "output": {
+              "tokenCount": 11485
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 113446,
+    "lastCallOutputTokens": 1173
+  }
+}
