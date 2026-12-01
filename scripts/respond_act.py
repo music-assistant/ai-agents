@@ -29,7 +29,7 @@ import responses  # noqa: E402
 from clean_text import Refused, _plain, clean, with_mentions  # noqa: E402
 from requests_state import pr_of  # noqa: E402
 from respond_answer import answer_errors, comment_id  # noqa: E402
-from respond_gather import FINISHED, again, answered, api, by_bot, load_request, load_talk, login_of, real_comments  # noqa: E402
+from respond_gather import FINISHED, again, answered, api, by_bot, lists, load_request, load_talk, login_of, real_comments  # noqa: E402
 
 # The one of post-review.sh
 NOTE = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
@@ -39,7 +39,7 @@ REMOVED = "(removed)"
 MAX_LINE = 300  # characters of a summary, or of a point
 MAX_POINTS = 20
 MAX_FILE = 1_000_000
-WRITER_FAILED = "the writer failed twice, so a request got no answer"
+WRITER_FAILED = "the writer failed twice"
 WAIVER_REFUSED = "a waiver was refused, and its answer not posted"
 TEXT_REFUSED = "an answer was refused and not posted ({word})"
 NOT_POSTED = "an answer couldn't be posted"
@@ -119,13 +119,16 @@ def act(request, gathered, result, dry_run, tokens):
         save(entry)
         if muted():
             return end("done", writer=None)
-        last = live[-1]
-        post(pr.answer, bot, repo, number, pr.asked_in(request, last), last["kind"], pr.LOST_LINE, "failed")
+        # An earlier run may have answered, and saying it couldn't below that would be wrong
+        there = all_posted(rid, talk)
+        if not there:
+            last = last_comment(request, comments, talk) or live[-1]
+            post(pr.answer, bot, repo, number, pr.asked_in(request, last), last["kind"], pr.LOST_LINE, "failed")
         tell(WRITER_FAILED)
-        return end("failed")
+        return end("failed", posted=there)
 
     # What may be posted
-    team, leads = again(pr.team_list, triage, state), again(pr.leads_list, triage, state)
+    team, leads = lists(triage, state)
     people = mentions(talk, live, team)
     parts, waived = [], []
 
@@ -253,6 +256,22 @@ def short(text):
     if any("waiv" in re.sub(r"[\W_]", "", _plain(form)).lower() for form in (text, whole, line)):
         return REMOVED
     return line
+
+
+def last_comment(request, comments, talk):
+    """The request's last comment, also when it's gone: the router looks for the fixed line there. None if it's in a thread that can't be found."""
+    asked, last = request["comments"][-1], comments[-1]
+    firsts = [item["id"] for item in talk["review"] if not item.get("in_reply_to_id")]
+    thread = last["thread"] or (asked["thread"] if asked["thread"] in firsts and type(asked["thread"]) is int else None)
+    return {**last, "by": asked["by"], "thread": thread} if thread or last["kind"] == "issue" else None
+
+
+def all_posted(rid, talk):
+    """The links of the bot's posts for a request: of every part, in that part's place."""
+    threads = dict.fromkeys(item["in_reply_to_id"] for item in talk["review"] if item.get("in_reply_to_id"))
+    parts = [("conversation", None), ("recheck", None), *[(f"thread-{thread}", thread) for thread in threads]]
+    links = [posted_before({"part": part, "thread": thread}, rid, talk) for part, thread in parts]
+    return [link for link in links if link]
 
 
 def posted_before(part, rid, talk):

@@ -52,8 +52,6 @@ def gh(monkeypatch):
     """server#1 by carol, with one question of hers in the conversation (issue-5)."""
     monkeypatch.setenv("GITHUB_REPOSITORY", TRIAGE)
     monkeypatch.setattr(respond_gather, "WAITS", (0, 0))
-    # A list is a line with commas, so the leads need a second name
-    monkeypatch.setattr(fake_github, "CLAUDE", fake_github.CLAUDE.replace("\n\nalice\n", "\n\nalice, zoe\n"))
     gh = FakeGitHub()
     gh.prs[KEY].update(title="A title", body="A description")
     gh.add(comment(5, "server", 1, "@Bot-MArley why?", login="carol"))
@@ -135,6 +133,13 @@ def in_thread(*more, text="Because."):
 def nothing_done(gh):
     """Nothing was written anywhere on GitHub."""
     return not gh.posted and not gh.reactions and not gh.dispatched and not any(call.startswith(("POST", "PUT", "PATCH", "DELETE")) for call in gh.calls)
+
+
+def router_gives_up(gh, request):
+    """What the router does about a request whose last run was lost."""
+    told = []
+    pr.give_up_request("bot", request, None, lambda repo, number, fresh: gh.prs[f"{repo}#{number}"], lambda *what: told.append(what))
+    assert len(told) == 1
 
 
 def wake(gh):
@@ -537,14 +542,14 @@ def test_a_missing_or_broken_result_counts_as_exit(gh, result):
 def test_the_fixed_line_is_the_one_the_router_looks_for(gh):
     act(gh, result={"status": "exit"}, last=True)
     request = asked()
-    pr.give_up_request("bot", request, None, lambda *told: None)
+    router_gives_up(gh, request)
     assert len(gh.posted) == 1
 
 
 @pytest.mark.parametrize("before", ["router", "act"])
 def test_the_fixed_line_is_posted_once(gh, before):
     if before == "router":
-        pr.give_up_request("bot", asked(), None, lambda *told: None)
+        router_gives_up(gh, asked())
     else:
         act(gh, result={"status": "exit"}, last=True, attempt=2)
         gh.responses.clear()
@@ -553,16 +558,132 @@ def test_the_fixed_line_is_posted_once(gh, before):
 
 def test_the_fixed_line_answers_the_last_comment_in_its_thread(gh):
     thread(gh)
-    request = asked("issue-5", ("review-60", "carol", 99))  # the thread the request names isn't believed
+    inline(gh, 51, "[PROBLEM] y")
+    request = asked("issue-5", ("review-60", "carol", 51))  # the thread the request names isn't believed
     act(gh, request=request, result={"status": "exit"}, last=True)
     assert gh.posted[0][0] == "repos/music-assistant/server/pulls/1/comments/50/replies"
     assert gh.posted[0][1]["body"].endswith("<!-- marley review-60 - failed -->")
 
 
-def test_the_fixed_line_skips_a_deleted_comment(gh):
-    request = asked("issue-5", ("issue-6", "carol"))
-    act(gh, request=request, result={"status": "exit"}, last=True)
-    assert bodies(gh)[0].endswith("<!-- marley issue-5 - failed -->")
+def last_comment_gone(gh, case):
+    """A request whose last comment (but one) needs no answer any more, or is named differently."""
+    inline(gh, 50, "[PROBLEM] x")
+    if case == "deleted":
+        return asked("issue-5", "issue-6")
+    if case == "answered":
+        gh.add(comment(6, "server", 1, "x", login="carol"))
+        gh.responses["server-1"] = [finished(comments=["issue-6"])]
+        return asked("issue-5", "issue-6")
+    if case == "deleted in a thread":
+        return asked("issue-5", ("review-60", "carol", 50))
+    if case == "answered in a thread":
+        inline(gh, 60, "Why?", login="carol", reply_to=50)
+        gh.responses["server-1"] = [finished(comments=["review-60"])]
+        return asked("issue-5", ("review-60", "carol", 50))
+    return asked(("issue-5", "Carol"))
+
+
+@pytest.mark.parametrize("case, place, names", [
+    ("deleted", CONVERSATION, "issue-6"), ("answered", CONVERSATION, "issue-6"), ("deleted in a thread", "repos/music-assistant/server/pulls/1/comments/50/replies", "review-60"),
+    ("answered in a thread", "repos/music-assistant/server/pulls/1/comments/50/replies", "review-60"), ("another case", CONVERSATION, "issue-5")])
+def test_the_router_finds_the_fixed_line_also_when_the_last_comment_is_gone(gh, case, place, names):
+    request = last_comment_gone(gh, case)
+    assert act(gh, request=request, result={"status": "exit"}, last=True) == "failed"
+    assert gh.posted[0][0] == place and bodies(gh)[0].endswith(f"<!-- marley {names} - failed -->")
+    router_gives_up(gh, request)
+    assert len(gh.posted) == 1
+
+
+@pytest.mark.parametrize("thread_of_it", [49, 60, None, 51, [50], True])
+def test_a_deleted_comments_thread_must_be_one_of_the_pr(gh, thread_of_it):
+    inline(gh, 50, "[PROBLEM] x")
+    inline(gh, 60, "x", login="dave", reply_to=50)
+    inline(gh, 51, "x", number=2)
+    request = asked("issue-5", ("review-61", "carol", thread_of_it))
+    assert act(gh, request=request, result={"status": "exit"}, last=True) == "failed"
+    assert gh.posted[0][0] == CONVERSATION and bodies(gh)[0].endswith("<!-- marley issue-5 - failed -->")
+
+
+def test_no_fixed_line_below_an_answer_that_landed(gh):
+    gh.lost_reply.add(POST)
+    with pytest.raises(RuntimeError):
+        act(gh)
+    gh.lost_reply.clear()
+    gh.discord.clear()
+    assert act(gh, result={"status": "timeout"}, attempt=2, last=True) == "failed"
+    assert texts(gh) == ["@carol Because."] and gh.discord == [f"Bot-MArley: the writer failed twice: {URL}"]
+    assert (entry(gh)["outcome"], entry(gh)["writer"], entry(gh)["attempt"], entry(gh)["posted"]) == ("failed", "timeout", 2, [gh.comments["server"][-1]["html_url"]])
+
+
+def test_no_fixed_line_when_one_of_two_answers_landed(gh):
+    thread(gh)
+    request = asked("issue-5", ("review-60", "carol", 50))
+    gh.broken.add("POST repos/music-assistant/server/pulls/")
+    with pytest.raises(RuntimeError):
+        act(gh, says(("One.", None, "issue-5"), ("Two.", 50, "review-60")), request)
+    gh.broken.clear()
+    assert act(gh, request=request, result={"status": "exit"}, attempt=2, last=True) == "failed" and texts(gh) == ["@carol One."]
+
+
+RID = "server-1-issue-5"
+
+
+@pytest.mark.parametrize("where, part, line", [
+    ("conversation", "conversation", False), ("conversation", "recheck", False), ("thread", "thread-50", False), ("other thread", "thread-51", False),
+    ("conversation", "thread-50", True), ("thread", "conversation", True), ("thread", "recheck", True), ("other thread", "thread-50", True), ("conversation", "thread-None", True),
+    ("another PR", "conversation", True), ("someone else", "conversation", True), ("first comment", "thread-50", True), ("not last", "conversation", True), ("not ours", "conversation", True)])
+@pytest.mark.parametrize("head", [HEAD, NEW, "-"])
+def test_the_fixed_line_gives_way_to_any_marker_of_the_request_in_its_place(gh, where, part, line, head):
+    rid = "server-1-issue-55" if where == "not ours" else RID
+    body = f"{NOTE}\n\nx\n\n{mark(part, rid, head)}" + ("\n\nmore" if where == "not last" else "")
+    inline(gh, 50, "[PROBLEM] x")
+    inline(gh, 51, "[PROBLEM] y")
+    if where in ("thread", "other thread"):
+        inline(gh, 60, body, reply_to=50 if where == "thread" else 51)
+    elif where == "first comment":
+        inline(gh, 60, body)
+    else:
+        gh.add({**comment(60, "server", 2 if where == "another PR" else 1, body), "user": {**BOT, "id": 7} if where == "someone else" else dict(BOT)})
+    assert act(gh, result={"status": "exit"}, last=True) == "failed"
+    assert len(gh.posted) == line and len(gh.discord) == 1
+    assert len(entry(gh)["posted"]) == (not line) and entry(gh)["outcome"] == "failed"
+
+
+@pytest.mark.parametrize("landed", [False, True])
+def test_a_last_run_that_dies_below_an_answer_posts_no_line_itself(gh, landed):
+    act(gh)
+    at, start, real = 0, copy.deepcopy(gh.__dict__), gh.api
+    start["responses"]["server-1"][0].update(outcome="posting", posted=[])
+    while True:
+        at += 1
+        gh.__dict__.clear()
+        gh.__dict__.update(copy.deepcopy(start))
+        calls = []
+        def api(method, path, *args, **more):
+            calls.append(f"{method} {path}")
+            if len(calls) == at and not landed:
+                raise Died
+            result = real(method, path, *args, **more)
+            if len(calls) == at:
+                raise Died
+            return result
+        pr.api = api
+        try:
+            act(gh, result={"status": "exit"}, last=True, attempt=2)
+        except Died:
+            pass
+        pr.api = real
+        assert len(gh.posted) == 1 and not any(FAILED in body for body in bodies(gh)), calls[-1]
+        if len(calls) < at:
+            break
+    assert entry(gh)["outcome"] == "failed" and at > 8
+
+
+def test_a_mute_before_the_last_run_ends_it_also_below_an_answer(gh):
+    act(gh)
+    gh.responses.clear()
+    gh.state["muted"] = [KEY]
+    assert act(gh, result={"status": "exit"}, last=True, attempt=2) == "done" and len(gh.posted) == 1
 
 
 def test_a_fixed_line_that_cant_be_posted_fails_the_run(gh):
@@ -597,7 +718,7 @@ def test_a_last_run_that_dies_at_any_call_says_its_line_once(gh, landed):
         if len(calls) < at:
             break
         # The router gives a lost run up with the same line
-        pr.give_up_request("bot", asked(), None, lambda *told: None)
+        router_gives_up(gh, asked())
         assert len(gh.posted) == 1, calls[at - 1]
     assert at > 8
 
@@ -884,8 +1005,25 @@ def test_the_role_is_read_from_github_not_from_the_request(gh):
 
 
 def test_without_a_team_nobody_may_waive(gh, monkeypatch):
-    monkeypatch.setattr(pr, "team_list", lambda *args: set())
-    monkeypatch.setattr(pr, "leads_list", lambda *args: set())
+    monkeypatch.setattr(fake_github, "CLAUDE", "# CLAUDE.md\n")
+    assert not waive(gh, None)
+
+
+@pytest.mark.parametrize("team, leads, who, role", [
+    ("bob", "", "bob", "maintainer"), ("bob  ", "", "bob", "maintainer"), ("bob, alice", "alice", "alice", "lead"), ("", "alice", "alice", "lead"), ("Bob-X", "", "bob-x", "maintainer"),
+    ("alice, bob", "alice, zoe", "zoe", "lead"), ("alice, bob", "alice", "bob", "maintainer"), ("alice", "zoe", "dave", "other"), ("- dave", "* dave", "dave", "other"),
+    ("The dave.", "dave is one", "dave", "other"), ("## dave", "# dave", "dave", "other"), ("dave.", "(dave)", "dave", "other"), (" dave", "", "dave", "other")])
+def test_a_list_of_one_counts(gh, box, monkeypatch, team, leads, who, role):
+    monkeypatch.setattr(fake_github, "CLAUDE", f"# X\n\n## Team\nThe maintainers.\n\n{team}\n\n## Leads\nThe leads.\n\n{leads}\n\n## How to review\n- dave\n")
+    gh.add(comment(6, "server", 1, "Never mind that.", login=who, minutes_ago=2))
+    gather(box)
+    assert f"@{who} ({role})" in read(box, "conversation.md")
+    act(gh, says(("Got it.", None, "issue-6"), waivers=[("issue-6", None, "x")]), asked(("issue-6", who)))
+    assert bool(gh.responses["server-1"][-1]["still_open"]) == (role != "other")
+
+
+def test_a_name_in_another_part_of_the_file_is_in_no_list(gh, monkeypatch):
+    monkeypatch.setattr(fake_github, "CLAUDE", "## Other\n\nalice\n\n## Team\nThe maintainers.\n\nbob\n\n## Leads\n\n## More\n\nalice\n")
     assert not waive(gh, None)
 
 

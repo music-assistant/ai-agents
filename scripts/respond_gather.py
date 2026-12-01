@@ -61,7 +61,7 @@ def gather(request, box, token):
     head, conflicts = pull["head"]["sha"], [CONFLICTS] if pull.get("mergeable") is False else []
     if not comments:
         return {"head": head, "merged": False, "conflicts": []}
-    team, leads = again(pr.team_list, triage, token), again(pr.leads_list, triage, token)
+    team, leads = lists(triage, token)
     write_talk(box, talk, team, leads)
     author = login_of(pull["user"])
     put(box, "request.json", json.dumps({
@@ -171,6 +171,14 @@ def load_talk(request, token):
 
     return {"pull": pull, "issue": listed(f"issues/{number}/comments"), "review": listed(f"pulls/{number}/comments"),
             "reviews": listed(f"pulls/{number}/reviews")}
+
+
+def lists(triage, token):
+    """The Team and the leads, as CLAUDE.md lists them."""
+    text = api("GET", f"repos/{triage}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
+    # names_in takes a line for names only if it has a comma
+    text = re.sub(r"^([A-Za-z0-9][A-Za-z0-9-]*)[ \t]*$", r"\1,", text, flags=re.M)
+    return pr.names_in(text, "Team"), pr.names_in(text, "Leads")
 
 
 def by_bot(item):
