@@ -4,59 +4,51 @@
   "head_sha": "1c3ce390ed706952d8c4f964a399b30f03a75e37",
   "findings": [
     {
-      "severity": "problem",
-      "file": "music_assistant/controllers/player_queues/queue_loader.py",
-      "line": 1572,
-      "explanation": "`_blend_into_tail` spreads the new tracks at random places through the upcoming items and never runs `order_tracks`, unlike `fill`, which orders its batch when Smart Fades ordering is on. Tracks added to an Endless Mix therefore land inside the batch already ordered behind `fade_ordered_until` and break its planned transitions. `order_next_batch` will not reorder that batch.",
-      "principle": "Review for correctness and consistency with the surrounding code: the new blend path must keep the Smart Fades ordering that the rebuild path it replaces applied.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
-    },
-    {
-      "severity": "problem",
-      "file": "music_assistant/controllers/player_queues/queue_loader.py",
-      "line": 1182,
-      "explanation": "`plays_next` is now true for any finite item on a dynamic queue, so a play-next finite radio (such as an AI Radio show) is no longer recorded in the queue's sources. On a linear queue it still is recorded. The AI Radio DJ finds its show through `queue.sources`, so it no longer arms for that show, and the nearby comment that says a finite radio 'is still recorded' is now wrong.",
-      "principle": "Fix a problem at its root cause without breaking behaviour that other parts of the code rely on; comments must describe the current behaviour.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
-    },
-    {
       "severity": "minor",
       "file": "music_assistant/controllers/player_queues/queue_loader.py",
-      "line": 1133,
-      "explanation": "The comment 'An artist added to a dynamic queue is only kept as a source, so it isn't resolved here' is now wrong. A play-next artist on a dynamic queue is inserted literally and resolved further down.",
-      "principle": "Comments describe the current behaviour of the code.",
+      "line": 1594,
+      "explanation": "`_play_next_picks` sounds like a read-only getter, but it also rewrites `play_next_item_ids` and drops any pick it no longer finds. Callers such as the NEXT path call it only for that pruning and ignore the return value, so the name hides what the call is for.",
+      "principle": "Give functions, methods, variables and classes names that say what they do or hold, so a reader does not have to guess.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     },
     {
       "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/managed_pool.py",
+      "line": 193,
+      "explanation": "The docstring of the public `blend` method describes how it works: only the added sources are fetched, how their share is weighted, and that the tracks are gated and deduped. It should say what the caller gets back, and those details belong in inline comments.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
       "file": "music_assistant/controllers/player_queues/queue_loader.py",
-      "line": 1594,
-      "explanation": "The name `_play_next_picks` reads like a plain getter, but the method also prunes `play_next_item_ids`. At line 260 it is called only for that side effect. Its docstring also runs past one line and lists parameters, which private methods should not do.",
-      "principle": "Names must say what a function does; private-method docstrings stay to one line without parameter lists.",
+      "line": 1544,
+      "explanation": "The new private methods `_blend_into_tail`, `_play_next_picks` and `_gather` have multi-paragraph docstrings with parameter lists. `_blend_into_tail` also explains its placement internals, such as the random positions and going behind the picks.",
+      "principle": "Docstrings give the caller clarity and do not explain internal workings; a simple method needs only a one-line docstring.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 111296660000,
+    "totalNanoAiu": 95051080000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 46
+        "tokenCount": 34
       },
       "cache_read": {
-        "tokenCount": 1579313
+        "tokenCount": 1013424
       },
       "cache_write": {
-        "tokenCount": 113444
+        "tokenCount": 106742
       },
       "output": {
-        "tokenCount": 11485
+        "tokenCount": 10699
       }
     },
-    "totalApiDurationMs": 112621,
-    "sessionStartTime": "2026-12-01T19:44:04.797Z",
+    "totalApiDurationMs": 105615,
+    "sessionStartTime": "2026-12-01T20:47:57.554Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -66,65 +58,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 22,
+          "count": 15,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1692803,
-          "outputTokens": 11485,
-          "cacheReadTokens": 1579313,
-          "cacheWriteTokens": 113444,
-          "reasoningTokens": 7382
+          "inputTokens": 1120200,
+          "outputTokens": 10699,
+          "cacheReadTokens": 1013424,
+          "cacheWriteTokens": 106742,
+          "reasoningTokens": 7795
         },
-        "cacheExpiresAt": "2026-12-01T19:50:49.857Z",
-        "totalNanoAiu": 111296660000,
+        "cacheExpiresAt": "2026-12-01T20:54:30.447Z",
+        "totalNanoAiu": 95051080000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 46
+            "tokenCount": 34
           },
           "cache_read": {
-            "tokenCount": 1579313
+            "tokenCount": 1013424
           },
           "cache_write": {
-            "tokenCount": 113444
+            "tokenCount": 106742
           },
           "output": {
-            "tokenCount": 11485
+            "tokenCount": 10699
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 112621,
-        "totalNanoAiu": 111296660000,
+        "totalApiDurationMs": 105615,
+        "totalNanoAiu": 95051080000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 22,
+              "count": 15,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1692803,
-              "outputTokens": 11485,
-              "cacheReadTokens": 1579313,
-              "cacheWriteTokens": 113444,
-              "reasoningTokens": 7382
+              "inputTokens": 1120200,
+              "outputTokens": 10699,
+              "cacheReadTokens": 1013424,
+              "cacheWriteTokens": 106742,
+              "reasoningTokens": 7795
             },
-            "totalNanoAiu": 111296660000,
+            "totalNanoAiu": 95051080000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 46
+                "tokenCount": 34
               },
               "cache_read": {
-                "tokenCount": 1579313
+                "tokenCount": 1013424
               },
               "cache_write": {
-                "tokenCount": 113444
+                "tokenCount": 106742
               },
               "output": {
-                "tokenCount": 11485
+                "tokenCount": 10699
               }
             }
           }
@@ -141,30 +133,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 22,
+            "count": 15,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1692803,
-            "outputTokens": 11485,
-            "cacheReadTokens": 1579313,
-            "cacheWriteTokens": 113444,
-            "reasoningTokens": 7382
+            "inputTokens": 1120200,
+            "outputTokens": 10699,
+            "cacheReadTokens": 1013424,
+            "cacheWriteTokens": 106742,
+            "reasoningTokens": 7795
           },
-          "totalNanoAiu": 111296660000,
+          "totalNanoAiu": 95051080000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 46
+              "tokenCount": 34
             },
             "cache_read": {
-              "tokenCount": 1579313
+              "tokenCount": 1013424
             },
             "cache_write": {
-              "tokenCount": 113444
+              "tokenCount": 106742
             },
             "output": {
-              "tokenCount": 11485
+              "tokenCount": 10699
             }
           }
         },
@@ -172,7 +164,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 113446,
-    "lastCallOutputTokens": 1173
+    "lastCallInputTokens": 126247,
+    "lastCallOutputTokens": 1585
   }
 }
