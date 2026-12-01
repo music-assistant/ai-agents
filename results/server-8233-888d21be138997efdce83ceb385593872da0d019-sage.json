@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "888d21be138997efdce83ceb385593872da0d019",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 1028,
+      "explanation": "`_read_device_status` sends its own `getPlayerStatus` request to `https://<ip>/httpapi.asp` through `http_session_no_ssl`. The provider already has a pywiim `WiiMClient` for this: `make_command_client()`, and `get_player_status()` is used in linkplay_player.py:331. Use that client so protocol detection and parsing stay in one place.",
+      "principle": "Check for existing helpers and reuse them before writing new ones; don't reimplement what shared code already does.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/sources.py",
+      "line": 167,
+      "explanation": "The cached raw `mode` always beats the SDK's event-driven play_mode and URI. That mode is only re-read on the poll, at most every 15 s, a failed read keeps the old value, and only MA's own commands clear it. So when another app switches the device from Bluetooth or Optical to AirPlay or Spotify, the old input stays reported until a later successful poll.",
+      "principle": "Stay event-driven: when state looks stale, fix the missing event instead of letting polled state override it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 1039,
+      "explanation": "Mirroring an external session's track from the device status is a main point of this PR, but nothing tests it. That covers the hex decoding in `_device_status_text`, the 'unknown' filter and the fallback when the SDK has no metadata, and `_read_device_status` is untested too.",
+      "principle": "Missing tests for new behaviour should be fixed before merge.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/sources.py",
+      "line": 29,
+      "explanation": "`input_source_for_mode` only returns ids in DEVICE_INPUT_SOURCE_IDS, so most MODE_TO_SOURCE_ID entries (airplay, dlna, network, usb, spotify, lyrion, qobuz) are never used. `DEFAULT_OWN_HOSTS` (line 80) is never referenced either.",
+      "principle": "Prefer the simplest solution that works; keep the code simple and easy to maintain.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/wiim/player.py",
+      "line": 1009,
+      "explanation": "The private `_invalidate_device_status` has a multi-line docstring that explains internal behaviour. A private method's docstring should be one line.",
+      "principle": "Docstrings say what the method does for the caller, not how it works; private-method docstrings stay to one line.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 115498920000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 52
+      },
+      "cache_read": {
+        "tokenCount": 1674231
+      },
+      "cache_write": {
+        "tokenCount": 114855
+      },
+      "output": {
+        "tokenCount": 12283
+      }
+    },
+    "totalApiDurationMs": 123102,
+    "sessionStartTime": "2026-12-01T12:56:59.797Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 24,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1789138,
+          "outputTokens": 12283,
+          "cacheReadTokens": 1674231,
+          "cacheWriteTokens": 114855,
+          "reasoningTokens": 7101
+        },
+        "cacheExpiresAt": "2026-12-01T13:03:56.155Z",
+        "totalNanoAiu": 115498920000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 52
+          },
+          "cache_read": {
+            "tokenCount": 1674231
+          },
+          "cache_write": {
+            "tokenCount": 114855
+          },
+          "output": {
+            "tokenCount": 12283
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 123102,
+        "totalNanoAiu": 115498920000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 24,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1789138,
+              "outputTokens": 12283,
+              "cacheReadTokens": 1674231,
+              "cacheWriteTokens": 114855,
+              "reasoningTokens": 7101
+            },
+            "totalNanoAiu": 115498920000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 52
+              },
+              "cache_read": {
+                "tokenCount": 1674231
+              },
+              "cache_write": {
+                "tokenCount": 114855
+              },
+              "output": {
+                "tokenCount": 12283
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 24,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1789138,
+            "outputTokens": 12283,
+            "cacheReadTokens": 1674231,
+            "cacheWriteTokens": 114855,
+            "reasoningTokens": 7101
+          },
+          "totalNanoAiu": 115498920000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 52
+            },
+            "cache_read": {
+              "tokenCount": 1674231
+            },
+            "cache_write": {
+              "tokenCount": 114855
+            },
+            "output": {
+              "tokenCount": 12283
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 114857,
+    "lastCallOutputTokens": 1168
+  }
+}
