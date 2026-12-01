@@ -1731,3 +1731,83 @@ def test_the_workflow_passes_the_mode_and_may_start_workflows():
     assert step["env"]["STATE_TOKEN"] == "${{ github.token }}"
     checkout, = [s for s in job["steps"] if "uses" in s]
     assert checkout["with"] == {"sparse-checkout": "scripts", "persist-credentials": False}
+
+
+# --- what is on the PR already ---------------------------------------------------------------------
+
+BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+REAL_API = pr.api
+
+
+def give_up(gh, monkeypatch, outcome=None, kind="issue"):
+    """What the router does about a request whose run was lost, or that moved too often. Returns what Discord has to be told."""
+    monkeypatch.setattr(pr, "api", gh.api)
+    told = []
+    request = {"repo": "server", "pr": 1, "action": "recheck", "comments": [{"kind": kind, "id": 5, "thread": 50 if kind == "review" else None, "by": "carol"}]}
+    pr.give_up_request("bot", request, outcome, lambda *args, **more: gh.prs["server#1"], lambda intro, item: told.append((intro, item)))
+    return told
+
+
+def bot_post(gh, part, kind="issue", rid="server-1-issue-5", head="b" * 40, start="> [!NOTE]\n> x", end="", reply_to=50, number=1, user=BOT):
+    body = f"{start}\n\nBecause.\n\n{pr.marker(rid, head, part)}{end}"
+    gh.add({**comment(70, "server", number, body, kind=kind, reply_to=reply_to if kind == "review" else None), "user": dict(user)})
+
+
+@pytest.mark.parametrize("outcome", [None, "moved", "posting"])
+@pytest.mark.parametrize("head", ["a" * 40, "b" * 40, None])
+@pytest.mark.parametrize("part, kind", [("conversation", "issue"), ("recheck", "issue"), ("thread-50", "review")])
+def test_no_line_when_an_answer_to_the_request_is_there(gh, monkeypatch, part, kind, head, outcome):
+    bot_post(gh, part, kind, head=head)
+    assert give_up(gh, monkeypatch, outcome) == [(UNFINISHED, "https://github.com/music-assistant/server/pull/1#issuecomment-5")]
+    assert not gh.posted
+
+
+@pytest.mark.parametrize("more", [
+    {"rid": "server-1-issue-55"}, {"rid": "server-11-issue-5"}, {"number": 2}, {"user": {**BOT, "id": 7}}, {"end": "\n\nmore"}, {"start": "Hi"}, {"part": "thread-50"},
+    {"part": "conversation", "kind": "review"}, {"part": "thread-51", "kind": "review"}, {"part": "thread-None", "kind": "review", "reply_to": None}, {"part": "conversation x"}],
+    ids=range(11))
+def test_any_other_comment_takes_no_line_away(gh, monkeypatch, more):
+    bot_post(gh, **{"part": "conversation", **more})
+    assert len(give_up(gh, monkeypatch)) == 1 and lines(gh) == [LOST]
+
+
+def test_the_line_of_a_request_in_a_thread_looks_at_its_own_id(gh, monkeypatch):
+    gh.add({**comment(50, "server", 1, "[PROBLEM] x", kind="review"), "user": dict(BOT)})
+    bot_post(gh, "thread-50", "review", rid="server-1-issue-5")
+    give_up(gh, monkeypatch, kind="review")
+    assert lines(gh) == [LOST]
+
+
+@pytest.mark.parametrize("path", ["issues", "pulls"])
+def test_without_knowing_what_is_there_no_line_is_posted(gh, monkeypatch, path):
+    gh.broken.add(f"GET repos/music-assistant/server/{path}/1/comments")
+    assert len(give_up(gh, monkeypatch)) == 1 and not gh.posted
+
+
+def test_a_request_whose_answer_landed_gets_no_line_from_the_poll(gh, monkeypatch):
+    rid = started(gh, monkeypatch)
+    bot_post(gh, "conversation")
+    for _ in range(2):
+        gh.end_run(rid)
+        poll(gh, monkeypatch, minutes=5)
+    assert gh.state["requests"] == {} and not gh.posted and any(UNFINISHED in text for text in gh.discord)
+
+
+class Body:
+    def __init__(self, data):
+        self.data, self.headers = data, {}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        pass
+
+    def read(self):
+        return self.data
+
+
+@pytest.mark.parametrize("data, text", [(b"+caf\xe9\n", "+caf�\n"), ("+café\n".encode(), "+café\n"), (b"\xff\xfe\x00", "��\0"), (b"", "")])
+def test_a_raw_answer_may_hold_any_bytes(monkeypatch, data, text):
+    monkeypatch.setattr(pr.urllib.request, "urlopen", lambda req, timeout: Body(data))
+    assert REAL_API("GET", "x", "token", raw=True) == text

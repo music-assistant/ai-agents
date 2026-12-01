@@ -62,6 +62,7 @@ COMMAND = re.compile(
     re.I | re.M)
 LINK = re.compile(r"^[ \t]*@bot-marley[ \t]+link[ \t]+(?:to[ \t]+)?backlog[ \t]*#(\d+)[ \t]*(?:[.!][ \t]*)?$", re.I | re.M)
 MENTION = re.compile(r"@bot-marley\b", re.I)
+LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*[ \t]*")
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
 AUTHOR_COMMANDS = {"review", "recheck", "help"}
 PRIORITY = {"review_again": 5, "review": 4, "approve": 3, "recheck": 2, "reply": 1}
@@ -119,7 +120,7 @@ def api(method, path, token, body=None, accept="application/vnd.github+json", ra
     except (OSError, http.client.HTTPException) as err:  # URLError, TimeoutError, a reset or cut-off connection
         raise RuntimeError(f"{method} {url}: {err}") from err
     if raw:
-        return payload.decode()
+        return payload.decode(errors="replace")
     return json.loads(payload) if payload else {}
 
 
@@ -261,10 +262,10 @@ class StateStore:
 
 
 def names_in(text, heading):
-    """The logins listed (comma-separated) under a "## {heading}" section of CLAUDE.md."""
+    """The logins listed (comma-separated, or one alone on its line) under a "## {heading}" section of CLAUDE.md."""
     marker = f"## {heading}\n"
     section = text.split(marker, 1)[1].split("\n## ", 1)[0] if marker in text else ""
-    lines = [line for line in section.splitlines() if "," in line and not line.lstrip().startswith(("The ", "-"))]
+    lines = [line for line in section.splitlines() if ("," in line or LOGIN.fullmatch(line)) and not line.lstrip().startswith(("The ", "-"))]
     return {name.strip().lower() for line in lines for name in line.split(",") if name.strip()}
 
 
@@ -376,6 +377,22 @@ def answered_head(token, repo, pr, kind, comment, part):
         if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(start) and (found := last.fullmatch(text.rsplit("\n", 1)[-1])):
             return found.group(1)
     return None
+
+
+def posts_of(rid, issue_comments, review_comments):
+    """The bot's answers to a request among a PR's comments, as {part: link}, whatever head their markers name."""
+    last = re.compile(rf"<!-- marley {re.escape(rid)} (?:[0-9a-f]{{40}}|-) (\S+) -->")
+    found = {}
+    for c in [*issue_comments, *review_comments]:
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
+        match = last.fullmatch(text.rsplit("\n", 1)[-1])
+        if not match or (c.get("user") or {}).get("id") != BOT_ID or not text.startswith("> [!NOTE]\n"):
+            continue
+        # A part counts only in its own place
+        root = c.get("in_reply_to_id")
+        if match[1] in ((f"thread-{root}",) if root else () if c.get("pull_request_url") else ("conversation", "recheck")):
+            found.setdefault(match[1], c["html_url"])
+    return found
 
 
 def answer(token, repo, pr, comment, kind, text, part="answer", head=None, once=True):
@@ -535,14 +552,15 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
 
 
 def give_up_request(token, request, outcome, pr_info, report):
-    """Tell the PR, unless act has or it's a reply on a PR that closed, and the maintainers that a request won't be answered."""
+    """Tell the PR, unless act has answered there or it's a reply on a PR that closed, and the maintainers that a request won't be answered."""
     last = request["comments"][-1]
     comment = asked_in(request, last)
     if outcome != "incomplete":
         text, part = (MOVED_LINE, "moved") if outcome == "moved" else (LOST_LINE, "failed")
         try:
             pr = pr_info(request["repo"], request["pr"], fresh=True) if request["action"] == "reply" else None
-            if not pr or pr["state"] == "open":
+            talk = [paged(f"repos/{ORG}/{request['repo']}/{route}/{request['pr']}/comments", token) for route in ("issues", "pulls")]
+            if (not pr or pr["state"] == "open") and not posts_of(request_id(request), *talk):
                 answer(token, request["repo"], request["pr"], comment, last["kind"], text, part=part)
         except Exception as err:
             log(f"warning: couldn't tell {last['by']} that their request failed: {err}")
