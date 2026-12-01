@@ -52,10 +52,10 @@ def held(request, starts, now):
 
 def hand_over(requests, wake_ups):
     """Move the pending requests into the responder's wake-ups, as if their comments had been queued there."""
-    for rid, request in reversed(list(requests.items())):  # each goes before what's there, so the oldest comes first
-        if request["status"] != "pending":
-            continue
-        del requests[rid]
+    pending = [r for r in requests.values() if r["status"] == "pending"]
+    # Each goes before what's there, so the oldest comes first
+    for request in sorted(pending, key=lambda r: datetime.fromisoformat(r["queued_at"]), reverse=True):
+        del requests[request_id(request)]
         event = {k: request[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
         event.update(author_review=False, queued_at=request["queued_at"])
         current = wake_ups.setdefault(pr_of(request), event)
@@ -90,7 +90,7 @@ def next_step(request, entry, run, now):
 def note_writer(health, request, entry, now):
     """Count what a request's first run says about the writer. Returns what Discord has to be told, as (intro, item), or None."""
     outcome, key = current_outcome(request, entry), pr_of(request)
-    if request["attempt"] != 1 or outcome is None:
+    if is_retry(request) or outcome is None:
         return None
     ok = entry.get("writer") == "ok"
     writer = health.setdefault("writer", {"failed": [], "out_since": None, "ok": []})

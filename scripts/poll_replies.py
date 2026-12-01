@@ -43,6 +43,8 @@ PENDING_TTL = timedelta(hours=24)
 FRESH = timedelta(minutes=30)  # an approve or merge older than this is not bound to the PR's head as it is now
 MAX_TRIES = 3  # polls in a row that can't list a repo, or tries at a comment, before the maintainers are told
 RETRY_GAP = timedelta(minutes=5)  # between two counted tries at a comment
+REQUESTS_TIME = timedelta(seconds=90)  # what following and starting requests may take of a poll, which has four minutes
+MAX_REFUSALS = 3  # dispatches in a row GitHub may refuse before a poll stops starting requests
 NOTIFY_LIMIT = 1900  # characters in one alarm message
 GAVE_UP = f"Bot-MArley couldn't handle these comments (after {MAX_TRIES} tries or 24 hours):"
 DROPPED = "Bot-MArley dropped these requests (held for more than 24 hours, or their PR can't be found):"
@@ -471,35 +473,50 @@ def start(request, dry_run, token):
     return found
 
 
-def run_of(rid, attempt, token):
+def list_runs(token):
+    """The newest runs of respond.yml, newest first; raises when they can't be listed."""
+    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/respond.yml/runs?event=workflow_dispatch&per_page=100&page="
+    runs = api("GET", f"{path}1", token)["workflow_runs"]
+    return runs if len(runs) < 100 else runs + api("GET", f"{path}2", token)["workflow_runs"]
+
+
+def run_of(rid, attempt, runs):
     """The status of an attempt's run: queued, in_progress, completed, or None when it isn't listed."""
-    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/respond.yml/runs?event=workflow_dispatch&per_page=100"
-    for run in (api("GET", path, token) or {}).get("workflow_runs", []):  # newest first
+    for run in runs:
         if run["display_title"] == f"Respond {rid} attempt {attempt}":
             # A run held by its concurrency group is pending, one held by GitHub waiting or requested
             return run["status"] if run["status"] in ("in_progress", "completed") else "queued"
     return None
 
 
-def follow_requests(store, muted, bot_token, report):
+def follow_requests(store, muted, pr_info, bot_token, deadline, report):
     """End the started requests that are finished, and make pending again those to start once more."""
     requests = store.state["requests"]
-    for rid, request in [(i, r) for i, r in requests.items() if r["status"] == "started"]:
+    started, runs = [(i, r) for i, r in requests.items() if r["status"] == "started"], None
+    try:
+        # Before any entry is read, so the entry of a run listed as ended is final
+        runs = list_runs(store.token) if started else []
+    except Exception as err:
+        log(f"warning: couldn't list respond.yml's runs: {err}")
+    for rid, request in started:
+        if clock() >= deadline:
+            log("no time left for requests; the next poll looks at the rest")
+            return
         if pr_of(request) in muted:
             log(f"dropping {rid} (muted)")
             del requests[rid]
             continue
-        entry = None
-        try:
-            entry = responses.find(responses.read(api, store.repo, request["repo"], request["pr"], store.token), rid)
-            step = next_step(request, entry, "queued", NOW)  # what the entry says on its own
-            if step == "wait":
-                step = next_step(request, entry, run_of(rid, request["attempt"], store.token), NOW)
-        except Exception as err:
-            log(f"warning: couldn't look at {rid}: {err}")
-            step = "wait"
+        entry, step = None, "wait"
+        if runs is not None:
+            requests[rid] = requests.pop(rid)  # what was read longest ago comes first in the next poll
+            try:
+                entry = responses.find(responses.read(api, store.repo, request["repo"], request["pr"], store.token), rid)
+                step = next_step(request, entry, run_of(rid, request["attempt"], runs), NOW)
+            except Exception as err:
+                log(f"warning: couldn't look at {rid}: {err}")
+                runs = None  # the rest waits for the next poll
         if step == "wait":
-            if parse_time(request["queued_at"]) >= NOW - PENDING_TTL:
+            if parse_time(request["started_at"]) >= NOW - PENDING_TTL:
                 continue
             step = "give-up"
         if message := note_writer(store.state["health"], request, entry, NOW):
@@ -510,28 +527,31 @@ def follow_requests(store, muted, bot_token, report):
             request["status"] = "pending"
             continue
         if step == "give-up":
-            give_up_request(bot_token, request, outcome, report)
+            give_up_request(bot_token, request, outcome, pr_info, report)
         log(f"{rid} ended: {outcome or 'no answer'}")
         del requests[rid]
 
 
-def give_up_request(token, request, outcome, report):
-    """Tell the PR, unless act has, and the maintainers that a request won't be answered."""
+def give_up_request(token, request, outcome, pr_info, report):
+    """Tell the PR, unless act has or it's a reply on a PR that closed, and the maintainers that a request won't be answered."""
     last = request["comments"][-1]
     comment = asked_in(request, last)
     if outcome != "incomplete":
         text, part = (MOVED_LINE, "moved") if outcome == "moved" else (LOST_LINE, "failed")
         try:
-            answer(token, request["repo"], request["pr"], comment, last["kind"], text, part=part)
+            pr = pr_info(request["repo"], request["pr"], fresh=True) if request["action"] == "reply" else None
+            if not pr or pr["state"] == "open":
+                answer(token, request["repo"], request["pr"], comment, last["kind"], text, part=part)
         except Exception as err:
             log(f"warning: couldn't tell {last['by']} that their request failed: {err}")
     report(UNFINISHED, comment["html_url"])
 
 
-def start_requests(store, muted, pr_info, bot_token, report):
+def start_requests(store, muted, pr_info, bot_token, deadline, report):
     """Start the pending requests, oldest first, within the limits; each is saved as started before its dispatch."""
     requests, starts = store.state["requests"], store.state["starts"]
     pending = [(i, r) for i, r in requests.items() if r["status"] == "pending"]
+    refused = 0  # in a row
     for rid, request in sorted(pending, key=lambda item: parse_time(item[1]["queued_at"])):
         key, url = pr_of(request), f"https://github.com/{ORG}/{request['repo']}/pull/{request['pr']}"
         is_muted = key in muted
@@ -541,6 +561,8 @@ def start_requests(store, muted, pr_info, bot_token, report):
             if not is_muted:
                 report(DROPPED, url)
             continue
+        if refused == MAX_REFUSALS or clock() >= deadline:
+            continue  # the next poll tries the rest
         if held(request, starts, NOW):
             log(f"rate limit: keeping {rid} pending")
             continue
@@ -561,9 +583,11 @@ def start_requests(store, muted, pr_info, bot_token, report):
         request.update(status="started", attempt=request["attempt"] + 1, head_sha=pr["head"]["sha"], started_at=clock().isoformat())
         starts.append({"key": key, "time": NOW.isoformat(), "retry": is_retry(request)})
         store.save()
-        if not start(request, False, store.token):
+        if start(request, False, store.token):
+            refused = 0
+        else:
+            refused += 1
             request["status"] = "pending"
-            starts.pop()
             store.save()
 
 
@@ -904,11 +928,14 @@ def main():
 
     # 2. Follow and start requests; what GitHub doesn't answer (any more) goes to the responder
     state["starts"] = [s for s in state["starts"] if parse_time(s["time"]) > NOW - timedelta(hours=2)]
-    follow_requests(store, muted, bot_token, report)
+    had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
+    follow_requests(store, muted, pr_info, bot_token, deadline, report)
     if mode == "github":
-        start_requests(store, muted, pr_info, bot_token, report)
+        start_requests(store, muted, pr_info, bot_token, deadline, report)
     else:
         hand_over(requests, state["pending"])
+    if had_requests:
+        store.save()
 
     # 3. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]

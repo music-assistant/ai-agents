@@ -60,6 +60,7 @@ class FakeGitHub:
         self.dispatched = []  # the dispatches of respond.yml that landed, with their inputs read
         self.runs = []  # respond.yml's runs, newest first; a dispatch adds one
         self.unlisted = False  # a new run isn't listed yet
+        self.seconds = 0  # what each request takes
         self.refused = {}  # "POST path" prefix: the error code GitHub answers with
         self.refused_late = {}  # the same, but the request landed, like a 502 from a gateway
         self.reviews = {}  # "repo#number": the PR's reviews, oldest first
@@ -120,6 +121,7 @@ class FakeGitHub:
     def api(self, method, path, token, body=None, accept=None, raw=False):
         path = re.sub(r"^https://api.github.com/", "", path)
         self.calls.append(f"{method} {path}")
+        self.now += timedelta(seconds=self.seconds)
         for prefix in self.broken | self.fail_first:
             word = prefix.split(" ", 1)[0] + " "
             if (word in METHODS and f"{method} {path}".startswith(prefix)) or (word not in METHODS and path.startswith(prefix)):
@@ -192,7 +194,8 @@ class FakeGitHub:
     def _respond(self, what, body, query):
         """POST a dispatch of respond.yml, or GET its runs."""
         if what == "runs":
-            return {"workflow_runs": [] if self.unlisted else copy.deepcopy(self.runs[:int(re.search(r"per_page=(\d+)", query).group(1))])}
+            size, page = (int(n) for n in re.search(r"per_page=(\d+)&page=(\d+)", query).groups())
+            return {"workflow_runs": [] if self.unlisted else copy.deepcopy(self.runs[(page - 1) * size:page * size])}
         inputs = body["inputs"]
         assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())
         request = json.loads(base64.b64decode(inputs["request"]))

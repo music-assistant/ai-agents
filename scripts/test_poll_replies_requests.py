@@ -123,26 +123,28 @@ def test_commands_by(monkeypatch, value, mode):
 @pytest.mark.parametrize("status, run", [
     ("completed", "completed"), ("in_progress", "in_progress"), ("queued", "queued"), ("pending", "queued"), ("waiting", "queued"),
     ("requested", "queued")])
-def test_run_of_reads_githubs_states(gh, monkeypatch, status, run):
-    gh.runs = [{"display_title": "Respond server-1-issue-5 attempt 2", "status": status}]
-    monkeypatch.setattr(pr, "api", gh.api)
-    assert pr.run_of("server-1-issue-5", 2, "state") == run
+def test_run_of_reads_githubs_states(status, run):
+    assert pr.run_of("server-1-issue-5", 2, [{"display_title": "Respond server-1-issue-5 attempt 2", "status": status}]) == run
 
 
 @pytest.mark.parametrize("title", ["Respond server-1-issue-5 attempt 1", "Respond server-1-issue-5 attempt 22",
                                    "Respond server-1-issue-55 attempt 2", "respond server-1-issue-5 attempt 2", None])
-def test_run_of_takes_only_the_attempts_own_title(gh, monkeypatch, title):
-    gh.runs = [{"display_title": title, "status": "completed"}]
-    monkeypatch.setattr(pr, "api", gh.api)
-    assert pr.run_of("server-1-issue-5", 2, "state") is None
+def test_run_of_takes_only_the_attempts_own_title(title):
+    assert pr.run_of("server-1-issue-5", 2, [{"display_title": title, "status": "completed"}]) is None
 
 
-def test_run_of_takes_the_newest_run_and_lists_once(gh, monkeypatch):
+def test_run_of_takes_the_newest_run():
     title = "Respond server-1-issue-5 attempt 2"
-    gh.runs = [{"display_title": title, "status": "in_progress"}, {"display_title": title, "status": "completed"}]
+    runs = [{"display_title": title, "status": "in_progress"}, {"display_title": title, "status": "completed"}]
+    assert pr.run_of("server-1-issue-5", 2, runs) == "in_progress"
+
+
+@pytest.mark.parametrize("count, pages", [(0, 1), (99, 1), (100, 2), (150, 2), (250, 2)])
+def test_a_second_page_of_runs_is_listed_only_when_the_first_is_full(gh, monkeypatch, count, pages):
+    gh.runs = [{"display_title": str(n), "status": "completed"} for n in range(count)]
     monkeypatch.setattr(pr, "api", gh.api)
-    assert pr.run_of("server-1-issue-5", 2, "state") == "in_progress"
-    assert gh.calls == [f"{RUNS}?event=workflow_dispatch&per_page=100"]
+    assert [r["display_title"] for r in pr.list_runs("state")] == [str(n) for n in range(min(count, 200))]
+    assert gh.calls == [f"{RUNS}?event=workflow_dispatch&per_page=100&page={n + 1}" for n in range(pages)]
 
 
 # --- making and starting requests ------------------------------------------------------------------
@@ -312,9 +314,11 @@ def test_the_request_is_saved_as_started_before_the_dispatch(gh, monkeypatch):
     assert (request["status"], request["attempt"], len(saved[0]["starts"])) == ("started", 1, 1)
 
 
-# The saves of a poll that starts one request: 1 after reading, 2 before the dispatch, 3 at the end. Each is tried twice.
+# The saves of a poll that starts one request: 1 after reading, 2 before the dispatch, 3 before the wake-ups, 4 at the end.
+# Each is tried twice.
 @pytest.mark.parametrize("puts, landed, dispatched_by_then", [
-    ({1, 2}, False, 0), ({1}, True, 0), ({2, 3}, False, 0), ({2}, True, 0), ({3, 4}, False, 1), ({3}, True, 1)])
+    ({1, 2}, False, 0), ({1}, True, 0), ({2, 3}, False, 0), ({2}, True, 0), ({3, 4}, False, 1), ({3}, True, 1), ({4, 5}, False, 1),
+    ({4}, True, 1)])
 def test_a_poll_that_dies_at_any_save_loses_nothing_and_repeats_nothing(gh, monkeypatch, puts, landed, dispatched_by_then):
     ask(gh, 5)
     if landed:
@@ -336,9 +340,10 @@ def test_a_poll_that_dies_after_the_dispatch_doesnt_dispatch_again(gh, monkeypat
     assert sent(gh) == [("server-1-issue-5", 1)] and gh.state["requests"]["server-1-issue-5"]["status"] == "started"
 
 
-# The saves of a poll that retries a request are the same three
+# The saves of a poll that retries a request are the same four
 @pytest.mark.parametrize("puts, landed, attempts", [
-    ({1, 2}, False, [1, 2]), ({1}, True, [1, 2]), ({2, 3}, False, [1, 2]), ({2}, True, [1]), ({3, 4}, False, [1, 2]), ({3}, True, [1, 2])])
+    ({1, 2}, False, [1, 2]), ({1}, True, [1, 2]), ({2, 3}, False, [1, 2]), ({2}, True, [1]), ({3, 4}, False, [1, 2]), ({3}, True, [1, 2]),
+    ({4, 5}, False, [1, 2]), ({4}, True, [1, 2])])
 def test_a_poll_that_dies_while_retrying_repeats_nothing(gh, monkeypatch, puts, landed, attempts):
     rid = started(gh, monkeypatch)
     gh.end_run(rid, "incomplete", "timeout")
@@ -363,7 +368,7 @@ def test_one_failed_save_before_the_dispatch_changes_nothing(gh, monkeypatch):
 def test_a_dispatch_that_fails_leaves_the_request_to_the_next_poll(gh, monkeypatch):
     gh.refused[DISPATCH] = 500
     rid = started(gh, monkeypatch)
-    assert gh.state["requests"][rid]["status"] == "pending" and gh.state["starts"] == [] and gh.dispatched == []
+    assert gh.state["requests"][rid]["status"] == "pending" and len(gh.state["starts"]) == 1 and gh.dispatched == []
     assert gh.discord == []
     gh.refused.clear()
     poll(gh, monkeypatch, minutes=1)
@@ -436,8 +441,8 @@ def test_one_refused_dispatch_doesnt_hold_back_the_next_request(gh, monkeypatch)
     assert sent(gh) == [("server-2-issue-6", 1)]
 
 
-# The saves of the poll that gives a request up: 1 after reading, 2 at the end, 3 after the reports
-@pytest.mark.parametrize("puts", [{1, 2}, {2, 3}, {3, 4}])
+# The saves of the poll that gives a request up: 1 after reading, 2 before the wake-ups, 3 at the end, 4 after the reports
+@pytest.mark.parametrize("puts", [{1, 2}, {2, 3}, {3, 4}, {4, 5}])
 @pytest.mark.parametrize("landed", [False, True])
 def test_a_poll_that_dies_while_giving_up_posts_and_tells_once(gh, monkeypatch, puts, landed):
     rid = started(gh, monkeypatch)
@@ -454,7 +459,7 @@ def test_a_poll_that_dies_while_giving_up_posts_and_tells_once(gh, monkeypatch, 
     poll(gh, monkeypatch, minutes=5)
     assert lines(gh) == [LOST] and gh.state["requests"] == {} and len(gh.dispatched) == 2
     # As today, a message whose sending couldn't be saved is sent again
-    assert len(gh.discord) == (2 if puts == {3, 4} and not landed else 1) and len(set(gh.discord)) == 1
+    assert len(gh.discord) == (2 if puts == {4, 5} and not landed else 1) and len(set(gh.discord)) == 1
 
 
 def test_a_fixed_line_whose_post_landed_and_raised_is_there_once(gh, monkeypatch):
@@ -600,20 +605,72 @@ def test_a_fixed_line_that_cant_be_posted_still_ends_the_request_and_tells_disco
     assert gh.state["requests"] == {} and len(gh.discord) == 1 and gh.posted == []
 
 
-def test_an_entry_that_decides_lists_no_runs(gh, monkeypatch):
-    rid = started(gh, monkeypatch)
-    for outcome in ("moved", "incomplete", "done"):
-        gh.end_run(rid, outcome, "timeout")
-        gh.calls.clear()
-        poll(gh, monkeypatch, minutes=1)
-        assert sum(c.startswith(ENTRIES) for c in gh.calls) == 1 and not any(c.startswith(RUNS) for c in gh.calls)
-
-
-def test_a_waiting_request_costs_one_read_and_one_listing(gh, monkeypatch):
-    started(gh, monkeypatch)
+def test_the_runs_are_listed_once_before_any_entry_is_read(gh, monkeypatch):
+    for number in (1, 2, 3):
+        started(gh, monkeypatch, number, number)
+    gh.end_run("server-2-issue-2", "done")
     gh.calls.clear()
     poll(gh, monkeypatch, minutes=1)
-    assert sum(c.startswith(ENTRIES) for c in gh.calls) == 1 and sum(c.startswith(RUNS) for c in gh.calls) == 1
+    calls = ["list" if c.startswith(RUNS) else "read" for c in gh.calls if c.startswith((RUNS, ENTRIES))]
+    assert calls == ["list", "read", "read", "read"]
+
+
+@pytest.mark.parametrize("status", [None, "pending"])
+def test_without_a_started_request_nothing_is_listed_or_read(gh, monkeypatch, status):
+    if status:
+        hold_back(gh)
+        started(gh, monkeypatch)
+    gh.calls.clear()
+    poll(gh, monkeypatch)
+    assert not any(c.startswith((RUNS, ENTRIES)) for c in gh.calls)
+
+
+@pytest.mark.parametrize("when", [RUNS, ENTRIES])
+@pytest.mark.parametrize("outcome, left", [("done", "ended"), ("posting", "waits")])
+def test_a_run_that_ends_between_the_listing_and_the_read_isnt_lost(gh, monkeypatch, when, outcome, left):
+    rid = started(gh, monkeypatch)
+    gh.end_run(rid)
+    poll(gh, monkeypatch, minutes=1)  # the second try: a lost run would be given up with a line
+    if when == RUNS and outcome == "posting":
+        left = "given up"  # it ended before the listing, so its entry is final
+    gh.when(when.removeprefix("GET "), lambda: gh.end_run(rid, outcome))
+    poll(gh, monkeypatch, minutes=1)
+    assert (rid in gh.state["requests"]) == (left == "waits") and lines(gh) == ([LOST] if left == "given up" else [])
+    assert len(gh.dispatched) == 2
+
+
+def test_runs_that_get_a_404_are_not_lost_runs(gh, monkeypatch):
+    rid = started(gh, monkeypatch)
+    gh.missing.add(RUNS)
+    poll(gh, monkeypatch, minutes=30)
+    assert gh.state["requests"][rid]["status"] == "started" and len(gh.dispatched) == 1
+
+
+def test_an_entry_that_cant_be_read_doesnt_hold_back_the_next_polls(gh, monkeypatch):
+    for number in (1, 2, 3):
+        started(gh, monkeypatch, number, number)
+    gh.responses["server-1"] = "no JSON"
+    gh.end_run("server-2-issue-2", "done")
+    gh.end_run("server-3-issue-3", "done")
+    poll(gh, monkeypatch, minutes=1)
+    poll(gh, monkeypatch, minutes=1)
+    assert list(gh.state["requests"]) == ["server-1-issue-1"]
+
+
+def test_reading_stops_after_the_first_failed_read(gh, monkeypatch):
+    put(gh, 4, "started")
+    gh.broken.add(ENTRIES + "server-101.json")
+    poll(gh, monkeypatch, "github")
+    assert [c[len(ENTRIES):].split(".")[0] for c in gh.calls if c.startswith(ENTRIES)] == ["server-100", "server-101"]
+
+
+@pytest.mark.parametrize("broken", [RUNS, ENTRIES])
+def test_what_wasnt_looked_at_is_still_given_up_after_a_day(gh, monkeypatch, broken):
+    for number in (1, 2):
+        started(gh, monkeypatch, number, number)
+    gh.broken.add(broken)
+    poll(gh, monkeypatch, minutes=24 * 60 + 1)
+    assert gh.state["requests"] == {} and lines(gh) == [LOST, LOST]
 
 
 @pytest.mark.parametrize("broken", [ENTRIES, RUNS, "garbled", "no-list", "no-objects"])
@@ -649,6 +706,50 @@ def test_a_run_that_hangs_for_a_day_gives_the_request_up(gh, monkeypatch):
     started(gh, monkeypatch)
     poll(gh, monkeypatch, minutes=24 * 60 + 1)
     assert gh.state["requests"] == {} and lines(gh) == [LOST] and len(gh.discord) == 1 and len(gh.dispatched) == 1
+
+
+def test_the_day_of_a_started_request_counts_from_its_start(gh, monkeypatch):
+    gh.state["starts"] = [{"key": "x#1", "time": (gh.now + timedelta(hours=22)).isoformat(), "retry": False}] * 60
+    rid = started(gh, monkeypatch)
+    poll(gh, monkeypatch, minutes=23 * 60 + 30)
+    assert gh.state["requests"][rid]["status"] == "started"
+    poll(gh, monkeypatch, minutes=24 * 60)
+    assert rid in gh.state["requests"] and lines(gh) == []
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and lines(gh) == [LOST]
+
+
+def test_the_day_of_a_pending_request_counts_from_its_comment(gh, monkeypatch):
+    rid = started(gh, monkeypatch)
+    poll(gh, monkeypatch, minutes=23 * 60 + 59)
+    hold_back(gh)
+    gh.end_run(rid)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"][rid]["status"] == "pending"
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and gh.discord == [f"{pr.DROPPED} https://github.com/music-assistant/server/pull/1"]
+
+
+@pytest.mark.parametrize("body, told", [("@Bot-MArley why?", []), ("@Bot-MArley recheck", [LOST])])
+def test_a_reply_given_up_on_a_closed_pr_gets_no_line(gh, monkeypatch, body, told):
+    rid = started(gh, monkeypatch, body=body)
+    gh.end_run(rid)
+    poll(gh, monkeypatch, minutes=1)
+    gh.end_run(rid)
+    gh.prs["server#1"].update(state="closed")
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and lines(gh) == told and len(gh.discord) == 1
+
+
+def test_whether_the_pr_closed_is_read_fresh_when_giving_up(gh, monkeypatch):
+    rid = started(gh, monkeypatch)
+    gh.end_run(rid)
+    poll(gh, monkeypatch, minutes=1)
+    gh.end_run(rid)
+    ask(gh, 6, body="@Bot-MArley stop")  # not allowed, but the PR is read for it
+    gh.when(RUNS.removeprefix("GET "), lambda: gh.prs["server#1"].update(state="closed"))
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and lines(gh) == []
 
 
 def test_an_answer_found_after_a_day_still_counts(gh, monkeypatch):
@@ -700,14 +801,233 @@ def test_a_start_after_one_github_refused_is_no_retry(gh, monkeypatch):
     started(gh, monkeypatch)
     gh.refused.clear()
     poll(gh, monkeypatch, minutes=1)
-    assert [s["retry"] for s in gh.state["starts"]] == [False]
+    assert [s["retry"] for s in gh.state["starts"]] == [False, False]
 
 
-def test_a_refused_start_takes_back_its_own_count_only(gh, monkeypatch):
-    gh.state["starts"] = [{"key": "server#1", "time": gh.now.isoformat(), "retry": False}] * 3
-    gh.refused[DISPATCH] = 500
-    started(gh, monkeypatch)
-    assert len(gh.state["starts"]) == 3
+@pytest.mark.parametrize("refused, tried", [("rrrrr", 3), ("rrgrrgrr", 8), ("rrgrrrg", 6), ("ggrrrg", 5), ("rrcrrcrrr", 9)])
+def test_three_refusals_in_a_row_end_the_starts_of_a_poll(gh, monkeypatch, refused, tried):
+    # g: GitHub takes it, r: refuses it, c: the call is cut off
+    put(gh, len(refused), "pending")
+    real, seen = gh.api, []
+
+    def api(method, path, token, body=None, **more):
+        if path.endswith("dispatches"):
+            how = refused[len(seen)]
+            seen.append(how)
+            gh.refused = {DISPATCH: 422} if how == "r" else {}
+            gh.broken = {DISPATCH} if how == "c" else set()
+        return real(method, path, token, body, **more)
+    gh.api = api
+    poll(gh, monkeypatch)
+    assert len(seen) == tried and len(gh.state["requests"]) == len(refused)
+
+
+def test_after_three_refusals_what_needs_no_call_is_still_dropped(gh, monkeypatch):
+    put(gh, 5, "pending")
+    gh.state["muted"] = ["server#104"]
+    gh.refused[DISPATCH] = 422
+    poll(gh, monkeypatch)
+    assert "server-104-issue-1004" not in gh.state["requests"] and len(gh.state["requests"]) == 4
+
+
+def test_refusals_are_counted_anew_in_each_poll(gh, monkeypatch):
+    put(gh, 5, "pending")
+    gh.refused[DISPATCH] = 422
+    for _ in range(2):
+        poll(gh, monkeypatch)
+    assert gh.calls.count(DISPATCH) == 6
+
+
+@pytest.mark.parametrize("prs", [1, 3, 30])
+@pytest.mark.parametrize("how", ["422", "500", "404", "502 that landed", "every second one 422"])
+def test_an_hour_of_refusals_is_bounded(gh, monkeypatch, how, prs):
+    put(gh, 30, "pending", prs)
+    real, asked = gh.api, []
+
+    def api(method, path, token, body=None, **more):
+        if path.endswith("dispatches"):
+            asked.append(body["inputs"]["pr"])
+            gh.refused = {"422": {DISPATCH: 422}, "500": {DISPATCH: 500}}.get(how, {})
+            gh.refused_late = {DISPATCH: 502} if "landed" in how else {}
+            gh.missing = {DISPATCH} if how == "404" else set()
+            if "second" in how and len(asked) % 2:
+                gh.refused = {DISPATCH: 422}
+        return real(method, path, token, body, **more)
+    gh.api = api
+    for _ in range(12):
+        poll(gh, monkeypatch, minutes=5)
+    assert 10 <= len(asked) <= 60 and max(Counter(asked).values()) <= 10
+    assert sum(c.startswith(("POST ", "PUT ")) for c in gh.calls) < 250
+    assert len({(d["request_id"], d["attempt"]) for d in gh.dispatched}) == len(gh.dispatched)
+
+
+# --- the time a poll may take ----------------------------------------------------------------------
+
+class Cut(BaseException):
+    """What the end of the job does to a poll."""
+
+
+def put(gh, count, status, prs=30, minutes_ago=10):
+    """Requests of as many PRs, as if earlier polls had left them."""
+    when = (gh.now - timedelta(minutes=minutes_ago)).isoformat()
+    gh.state["requests"] = gh.state.get("requests", {})
+    for n in range(count):
+        number = 100 + n % prs
+        gh.prs.setdefault(f"server#{number}", dict(gh.prs["server#1"], number=number))
+        gh.state["requests"][f"server-{number}-issue-{1000 + n}"] = {
+            "repo": "server", "pr": number, "action": "reply", "head_sha": "a" * 40, "requested_by": "carol",
+            "comments": [{"kind": "issue", "id": 1000 + n, "thread": None, "by": "carol", "role": "author"}], "status": status,
+            "attempt": 1 if status == "started" else 0, "queued_at": when, "started_at": when if status == "started" else None,
+            "moved": 0, "tries": 0}
+
+
+def slow(gh, prefix, seconds, fails=True):
+    """The calls that start so take so long, and fail if they hang; after four minutes the poll is cut off."""
+    real, begin = gh.api, gh.now
+
+    def api(method, path, *rest, **more):
+        if f"{method} {path}".startswith(prefix):
+            gh.calls.append(f"{method} {path}")
+            gh.now += timedelta(seconds=seconds)
+            if gh.now - begin > timedelta(minutes=4):
+                raise Cut()
+            if fails:
+                raise RuntimeError(f"{method} {path}: timed out")
+        return real(method, path, *rest, **more)
+    gh.api = api
+    return real
+
+
+HANGS = [("started", RUNS), ("started", ENTRIES), ("started", (RUNS, ENTRIES)), ("pending", DISPATCH),
+         ("pending", tuple(f"GET repos/music-assistant/server/pulls/{n}" for n in range(100, 130)))]
+
+
+@pytest.mark.parametrize("mode", ["github", "claude", "shadow"])
+@pytest.mark.parametrize("status, prefix", HANGS)
+def test_a_hanging_call_doesnt_keep_the_review_from_being_woken(gh, monkeypatch, status, prefix, mode):
+    put(gh, 30, status)
+    gh.state["fires"] = [{"key": f"x#{n}", "time": gh.now.isoformat(), "action": "reply", "head_sha": ""} for n in range(10)]
+    ask(gh, 5, body="@Bot-MArley review", login="alice")
+    begin = gh.now
+    slow(gh, prefix, 30)
+    poll(gh, monkeypatch, mode)
+    assert [f["action"] for f in gh.fired] == ["review"] and gh.now - begin <= timedelta(seconds=120)
+    assert gh.state["fires"][-1]["action"] == "review" and "issue:5" in gh.state["seen"]
+
+
+@pytest.mark.parametrize("prefix", ["POST repos/music-assistant/server/issues/1", "GET repos/music-assistant/server/issues/1",
+                                    "GET repos/music-assistant/server/pulls/1"])
+def test_fixed_lines_that_hang_dont_keep_the_review_from_being_woken(gh, monkeypatch, prefix):
+    put(gh, 30, "started", minutes_ago=25 * 60)
+    for request in gh.state["requests"].values():
+        request["tries"] = 1
+    ask(gh, 5, 2, body="@Bot-MArley review", login="alice")
+    slow(gh, prefix, 30)
+    poll(gh, monkeypatch)
+    assert [f["action"] for f in gh.fired] == ["review"] and 0 < len(gh.state["requests"]) < 30
+
+
+def test_what_is_left_when_the_time_is_up_comes_first_in_the_next_poll(gh, monkeypatch):
+    put(gh, 30, "started")
+    for n in range(30):
+        gh.runs.append({"display_title": f"Respond server-{100 + n}-issue-{1000 + n} attempt 1", "status": "in_progress"})
+    for polls in range(1, 5):
+        real = slow(gh, ENTRIES, 10, fails=False)
+        poll(gh, monkeypatch)
+        gh.api = real
+        assert len({c for c in gh.calls if c.startswith(ENTRIES)}) == min(30, 9 * polls)
+
+
+@pytest.mark.parametrize("seconds, read", [(0, 30), (44, 3), (45, 2), (46, 2), (89, 2), (90, 1), (91, 1)])
+def test_the_time_for_requests_is_ninety_seconds(gh, monkeypatch, seconds, read):
+    put(gh, 30, "started")
+    for n in range(30):
+        gh.runs.append({"display_title": f"Respond server-{100 + n}-issue-{1000 + n} attempt 1", "status": "in_progress"})
+    slow(gh, ENTRIES, seconds, fails=False)
+    gh.calls.clear()
+    poll(gh, monkeypatch)
+    assert len({c for c in gh.calls if c.startswith(ENTRIES)}) == read
+
+
+def test_the_time_is_shared_by_following_and_starting(gh, monkeypatch):
+    put(gh, 1, "started")
+    gh.runs.append({"display_title": "Respond server-100-issue-1000 attempt 1", "status": "in_progress"})
+    ask(gh, 5)
+    slow(gh, ENTRIES, 90, fails=False)
+    poll(gh, monkeypatch)
+    assert gh.dispatched == [] and gh.state["requests"]["server-1-issue-5"]["status"] == "pending"
+
+
+def test_the_time_before_the_requests_doesnt_count(gh, monkeypatch):
+    ask(gh, 5)
+    slow(gh, "POST repos/music-assistant/server/issues/comments/5/reactions", 100, fails=False)
+    poll(gh, monkeypatch)
+    assert len(gh.dispatched) == 1
+
+
+def test_when_the_time_is_up_what_needs_no_call_is_still_dropped(gh, monkeypatch):
+    put(gh, 1, "started")
+    gh.runs.append({"display_title": "Respond server-100-issue-1000 attempt 1", "status": "in_progress"})
+    put(gh, 3, "pending", minutes_ago=25 * 60)
+    gh.state["requests"]["server-100-issue-1000"].update(status="started", attempt=1, started_at=gh.now.isoformat())
+    slow(gh, ENTRIES, 90, fails=False)
+    poll(gh, monkeypatch)
+    assert list(gh.state["requests"]) == ["server-100-issue-1000"] and len(gh.discord) == 1
+
+
+def test_the_state_is_saved_before_the_wake_ups(gh, monkeypatch):
+    for number in (1, 2):
+        ended(gh, monkeypatch, number, number, "moved", "ok")
+    gh.end_run("server-1-issue-1", "done")
+    ask(gh, 5, 3, body="@Bot-MArley review", login="alice")
+    seen = []
+    real = gh.wake
+    monkeypatch.setattr(gh, "wake", lambda payload: seen.append(sorted(gh.state["requests"])) or real(payload))
+    poll(gh, monkeypatch, minutes=1)
+    assert seen == [["server-2-issue-2"]]
+
+
+def test_a_poll_cut_off_at_any_call_loses_nothing_and_repeats_nothing(gh, monkeypatch):
+    def scene():
+        """A run that was lost, one to give up, one that answered, a new reply and a review."""
+        gh = FakeGitHub()
+        gh.prs.update({f"server#{n}": dict(gh.prs["server#1"], number=n) for n in range(2, 8)})
+        gh.state["positions"] = {}
+        put(gh, 3, "started", 3)
+        for n, entry in enumerate(({}, {"tries": 1, "attempt": 2}, {})):
+            request = gh.state["requests"][f"server-{100 + n}-issue-{1000 + n}"]
+            request.update(entry)
+            gh.runs.append({"display_title": f"Respond server-{100 + n}-issue-{1000 + n} attempt {request['attempt']}", "status": "completed"})
+        gh.responses["server-102"] = [{"request_id": "server-102-issue-1002", "attempt": 1, "outcome": "done", "writer": "ok"}]
+        ask(gh, 5)
+        ask(gh, 6, 2, body="@Bot-MArley review", login="alice")
+        return gh
+
+    whole = scene()
+    poll(whole, monkeypatch)
+    for number in range(len(whole.calls)):
+        for landed in (False, True):
+            gh, count = scene(), iter(range(10 ** 6))
+            real = gh.api
+
+            def api(*args, **more):
+                at_the_end = next(count) == number
+                if at_the_end and not landed:
+                    raise Cut()
+                result = real(*args, **more)
+                if at_the_end:
+                    raise Cut()
+                return result
+            gh.api = api
+            with pytest.raises(Cut):
+                poll(gh, monkeypatch)
+            gh.api = real
+            settle(gh, monkeypatch)
+            assert len(set(sent(gh))) == len(sent(gh)), (number, landed)
+            assert {r for r, _ in sent(gh)} >= {"server-1-issue-5"} and lines(gh).count(LOST) in (1, 2), (number, landed)
+            # As today, a message is sent again when the save after it, the last call, is cut off
+            assert len(set(gh.discord)) == len(gh.discord) or number == len(whole.calls) - 1 and not landed, (number, landed)
+            assert not any(r.startswith("server-102") for r, _ in sent(gh)) and gh.fired, (number, landed)
 
 
 def test_starts_are_kept_for_two_hours(gh, monkeypatch):
@@ -740,7 +1060,8 @@ def test_stop_drops_the_prs_requests(gh, monkeypatch):
     hold_back(gh, 1)
     ask(gh, 7, 1)
     poll(gh, monkeypatch, minutes=1)
-    assert [r["status"] for r in gh.state["requests"].values()] == ["started", "started", "pending"]
+    assert {i: r["status"] for i, r in gh.state["requests"].items()} == {
+        "server-1-issue-5": "started", "server-2-issue-6": "started", "server-1-issue-7": "pending"}
     ask(gh, 8, 1, "@Bot-MArley stop", login="alice")
     poll(gh, monkeypatch, minutes=1)
     assert list(gh.state["requests"]) == ["server-2-issue-6"] and gh.discord == []
@@ -1139,6 +1460,17 @@ def test_what_says_nothing_about_the_writer_doesnt_come_between_two_failures(gh,
     assert OUT in gh.discord
 
 
+def test_a_first_run_that_github_refused_once_still_counts(gh, monkeypatch):
+    for number in (1, 2):
+        gh.refused[DISPATCH] = 500
+        started(gh, monkeypatch, number, number)
+        gh.refused.clear()
+        poll(gh, monkeypatch, minutes=1)
+        gh.end_run(f"server-{number}-issue-{number}", "incomplete", "exit")
+        poll(gh, monkeypatch, minutes=5)
+    assert gh.discord == [OUT]
+
+
 def test_only_first_runs_say_something_about_the_writer(gh, monkeypatch):
     ended(gh, monkeypatch, 1, 1, "incomplete", "exit")
     ended(gh, monkeypatch, 2, 2, "moved", "ok")
@@ -1221,7 +1553,7 @@ def random_story(gh, monkeypatch, seed, modes):
     for turn in range(60):
         for broken in (gh.refused, gh.refused_late, gh.broken, gh.lost_reply, gh.missing):
             broken.clear()
-        gh.unlisted, gh.failing_puts, gh.lost_puts = False, set(), set()
+        gh.unlisted, gh.failing_puts, gh.lost_puts, gh.seconds = False, set(), set(), 0
         if turn < 30:  # then the comments and the failures stop, and everything has to end
             mode = rng.choice(modes) if rng.random() < 0.15 else mode
             for _ in range(rng.randrange(3)):
@@ -1236,11 +1568,14 @@ def random_story(gh, monkeypatch, seed, modes):
             if rng.random() < 0.05:
                 gh.prs[f"server#{rng.randrange(1, 4)}"]["head"] = {"sha": f"{rng.randrange(16):x}" * 40}
             if rng.random() < 0.5:
-                kind = rng.choice(["refused", "refused_late", "broken", "lost_reply", "missing", "entries", "runs", "unlisted", "lines", "pr"])
+                kind = rng.choice(["refused", "refused_late", "broken", "lost_reply", "missing", "entries", "runs", "unlisted", "lines", "pr",
+                                   "slow"])
                 if kind.startswith("refused"):
                     getattr(gh, kind)[DISPATCH] = rng.choice([422, 500, 502])
                 elif kind in ("broken", "lost_reply", "missing"):
                     getattr(gh, kind).add(DISPATCH)
+                elif kind == "slow":
+                    gh.seconds = rng.choice([5, 20])
                 elif kind == "unlisted":
                     gh.unlisted = True
                 else:
@@ -1265,13 +1600,12 @@ def random_story(gh, monkeypatch, seed, modes):
         assert mode != "claude" or not new
         assert all(d["dry_run"] == (mode == "shadow") for d in new)
         assert all(r["tries"] <= 1 and r["moved"] <= 2 for r in after.values())
-        assert died or all(pr.parse_time(r["queued_at"]) >= gh.now - timedelta(hours=24) for r in after.values())
+        assert died or gh.seconds or all(
+            pr.parse_time(r["queued_at" if r["status"] == "pending" else "started_at"]) >= pr.NOW - timedelta(hours=24) for r in after.values())
         real = [d for d in gh.dispatched if not d["dry_run"]]
         assert len({(d["request_id"], d["attempt"]) for d in real}) == len(real), "dispatched twice with one attempt"
-        # What GitHub refused isn't counted, also when it landed
-        times += [(gh.now, d["pr"], after[d["request_id"]]["tries"] + after[d["request_id"]]["moved"] > 0)
-                  for d in new if not d["dry_run"] and not gh.refused_late]
-        hour = [t for t in times if t[0] > gh.now - timedelta(hours=1)]
+        times += [(pr.NOW, d["pr"], after[d["request_id"]]["tries"] + after[d["request_id"]]["moved"] > 0) for d in new if not d["dry_run"]]
+        hour = [t for t in times if t[0] > pr.NOW - timedelta(hours=1)]
         assert len(hour) <= rules.MAX_STARTS_PER_HOUR and sum(t[2] for t in hour) <= rules.MAX_RETRIES_PER_HOUR
         assert max(Counter(t[1] for t in hour).values(), default=0) <= rules.MAX_STARTS_PER_PR_PER_HOUR
         act.step()
@@ -1321,3 +1655,5 @@ def test_the_workflow_passes_the_mode_and_may_start_workflows():
     step, = [s for s in job["steps"] if "run" in s]
     assert step["run"].strip() == "python3 scripts/poll_replies.py" and step["env"]["COMMANDS_BY"] == "${{ vars.COMMANDS_BY }}"
     assert step["env"]["STATE_TOKEN"] == "${{ github.token }}"
+    checkout, = [s for s in job["steps"] if "uses" in s]
+    assert checkout["with"] == {"sparse-checkout": "scripts", "persist-credentials": False}
