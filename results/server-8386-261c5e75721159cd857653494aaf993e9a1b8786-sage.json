@@ -4,43 +4,35 @@
   "head_sha": "261c5e75721159cd857653494aaf993e9a1b8786",
   "findings": [
     {
-      "severity": "critical",
+      "severity": "problem",
       "file": "music_assistant/controllers/config/players.py",
       "line": 1413,
-      "explanation": "The strategy entry's default now comes from announce_output_supports_volume(). That result changes at runtime: it depends on playback_state, the active linked output, and an HA relay that can briefly drop after a restart. A user who picks the strategy that equals the current default, such as \"percentual\" on a capable player, has nothing stored because to_raw drops values equal to the default. When the capability flips, that choice silently becomes \"none\". The settings screen also shows a different default depending on whether the player is playing.",
-      "principle": "A config entry's default must stay stable so to_raw never silently drops an explicit choice. A capability-dependent default is applied only at runtime, and only when nothing is stored, as get_announcement_volume already did before this PR.",
+      "explanation": "This PR makes the announcement-strategy default depend on the player's current announce route, which can change at runtime: whether a linked output is active, or HA briefly losing the relay while it restarts. A strategy saved while it matches the current default is not stored, so the user's choice can silently change to the other default later. The announcements code had a comment explaining why the default stays fixed, and this PR removes it.",
+      "principle": "Prior project decision: keep the config entry default fixed so saving never drops an explicit strategy choice. Apply the no-adjustment default only at runtime, and only when no strategy is stored.",
       "citation_url": "https://github.com/music-assistant/server/pull/6412#discussion_r4056558061"
-    },
-    {
-      "severity": "problem",
-      "file": "tests/controllers/config/test_announcement_entries.py",
-      "line": 48,
-      "explanation": "The new test only covers picking \"percentual\" on a player that defaults to \"none\". Nothing covers a choice made while it equals the dynamic default and then kept after the capability changes, which is the case this PR breaks.",
-      "principle": "Add or update tests under tests/ for new functionality and the behaviour it affects.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 64014380000,
+    "totalNanoAiu": 56416140000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 44
+        "tokenCount": 38
       },
       "cache_read": {
-        "tokenCount": 941389
+        "tokenCount": 752947
       },
       "cache_write": {
-        "tokenCount": 65954
+        "tokenCount": 62204
       },
       "output": {
-        "tokenCount": 6096
+        "tokenCount": 5120
       }
     },
-    "totalApiDurationMs": 67145,
-    "sessionStartTime": "2026-12-01T07:18:08.400Z",
+    "totalApiDurationMs": 55696,
+    "sessionStartTime": "2026-12-01T07:52:17.163Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -50,65 +42,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 21,
+          "count": 18,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1007387,
-          "outputTokens": 6096,
-          "cacheReadTokens": 941389,
-          "cacheWriteTokens": 65954,
-          "reasoningTokens": 2409
+          "inputTokens": 815189,
+          "outputTokens": 5120,
+          "cacheReadTokens": 752947,
+          "cacheWriteTokens": 62204,
+          "reasoningTokens": 1936
         },
-        "cacheExpiresAt": "2026-12-01T07:24:12.714Z",
-        "totalNanoAiu": 64014380000,
+        "cacheExpiresAt": "2026-12-01T07:58:09.987Z",
+        "totalNanoAiu": 56416140000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 44
+            "tokenCount": 38
           },
           "cache_read": {
-            "tokenCount": 941389
+            "tokenCount": 752947
           },
           "cache_write": {
-            "tokenCount": 65954
+            "tokenCount": 62204
           },
           "output": {
-            "tokenCount": 6096
+            "tokenCount": 5120
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 67145,
-        "totalNanoAiu": 64014380000,
+        "totalApiDurationMs": 55696,
+        "totalNanoAiu": 56416140000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 21,
+              "count": 18,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1007387,
-              "outputTokens": 6096,
-              "cacheReadTokens": 941389,
-              "cacheWriteTokens": 65954,
-              "reasoningTokens": 2409
+              "inputTokens": 815189,
+              "outputTokens": 5120,
+              "cacheReadTokens": 752947,
+              "cacheWriteTokens": 62204,
+              "reasoningTokens": 1936
             },
-            "totalNanoAiu": 64014380000,
+            "totalNanoAiu": 56416140000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 44
+                "tokenCount": 38
               },
               "cache_read": {
-                "tokenCount": 941389
+                "tokenCount": 752947
               },
               "cache_write": {
-                "tokenCount": 65954
+                "tokenCount": 62204
               },
               "output": {
-                "tokenCount": 6096
+                "tokenCount": 5120
               }
             }
           }
@@ -125,30 +117,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 21,
+            "count": 18,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1007387,
-            "outputTokens": 6096,
-            "cacheReadTokens": 941389,
-            "cacheWriteTokens": 65954,
-            "reasoningTokens": 2409
+            "inputTokens": 815189,
+            "outputTokens": 5120,
+            "cacheReadTokens": 752947,
+            "cacheWriteTokens": 62204,
+            "reasoningTokens": 1936
           },
-          "totalNanoAiu": 64014380000,
+          "totalNanoAiu": 56416140000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 44
+              "tokenCount": 38
             },
             "cache_read": {
-              "tokenCount": 941389
+              "tokenCount": 752947
             },
             "cache_write": {
-              "tokenCount": 65954
+              "tokenCount": 62204
             },
             "output": {
-              "tokenCount": 6096
+              "tokenCount": 5120
             }
           }
         },
@@ -156,7 +148,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 65956,
-    "lastCallOutputTokens": 560
+    "lastCallInputTokens": 62206,
+    "lastCallOutputTokens": 486
   }
 }
