@@ -25,6 +25,8 @@ ACTS = r"(?:copilot|dependabot|music-assistant\\?/|[\w-]+\\?\[bot)"
 BLOCKED = re.compile(rf"<!--|@{ACTS}", re.I)
 # A block that GitHub draws instead of showing its code
 DRAWN = re.compile(r"(?:> )?(?:`{3}|~{3})[^\w\n]*(?:mermaid|geojson|topojson|stl|math)\b[^\n]*\n", re.I)
+# From an account with write access it closes the PR or issue as a duplicate
+DUPLICATE = re.compile(r"^(?:[^\w\n]|\d|x(?=\]))*duplicate\s+of\W{0,20}?(?:[\w./-]*#\d|gh-\d|https?:|github\.com)", re.I | re.M)
 
 FENCE = re.compile(r"(?P<quote>(?:> ?)?)(?P<indent> *(?:(?:[-+*]|\d{1,9}[.)]) +)?)(?P<fence>`{3,}(?=[^`]*$)|~{3,})[^|]*")
 TABLE_RULE = re.compile(r"[ \t>|:*+.)0-9-]*")  # with a "-" in it
@@ -42,11 +44,12 @@ BARE = re.compile(
     r"(?P<end>\]\()|(?P<bare>(?:[a-z][a-z0-9+.-]{0,30}://|(?<![a-z0-9])(?://(?=[^\s/]+\.[^\s.])|www\.|(?:xmpp|mailto|javascript|vbscript):(?=\S)))"
     r"[^\s\u00a0\u202f<>\[\]|`\0\1\\]*)", re.I | re.A)
 HOST = re.compile(r"(?:www\.)*(\w+(?:[.-]+\w+)*)", re.I)
+ENTITY = re.compile(r"&(?!amp;|lt;)(?=#?[A-Za-z0-9]+;)")
 COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.S)
-LINK = re.compile(r'(?<!\\)(!?)\[([^\[\]]*)\]\((<[^<>\n]*>|[^\s()<>]*(?:\([^\s()<>]*\)[^\s()<>]*)*)(?:\s+"[^"\n\0]*")?\)')
+LINK = re.compile(r'(?<!\\)(!?)\[((?:\\.|[^\\\[\]])*)\]\((<[^<>\n]*>|[^\s()<>]*(?:\([^\s()<>]*\)[^\s()<>]*)*)(?:\s+"[^"\n\0]*")?\)', re.S)
 AUTOLINK = re.compile(r"\\?<(https?://[^\s<>\\]*)>(?=[\s.,;:!?)]|\Z)", re.I)
 AT = re.compile(rf"\\?[{SIGNS}{UNSEEN}]+")
-NAME = re.compile(r"[a-z0-9_-]+", re.I)
+NAME = re.compile(r"[a-z0-9_-]+", re.I | re.A)
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 # Read backwards from an "@": GitHub may make these a link of their own, so that the "@" starts a word
 REFERENCE = re.compile(r"\d+#|\d+-HG|[a-z0-9-]{1,30}-(?:ASHG|EVC)|[0-9a-f]{7,}(?![a-z0-9])|[\w.+/:~%-]*@", re.I | re.A)
@@ -55,16 +58,16 @@ LINE_OF_TEXT = re.compile(r"(?!\d{1,9}[.)])(?:[(\"']|`{1,2}(?!`)|\*\*?(?=\w)|_?[
 
 
 class Refused(Exception):
-    """The text can't be posted. Says why in a fixed word: token, long, marker, empty or code."""
+    """The text can't be posted. Says why in a fixed word: token, long, marker, command, empty or code."""
 
 
 def clean(text, mentions):
     """The text, with no mention of anyone but these logins, no link to another host, no HTML and no comment outside code.
 
     Raises Refused for a text that can't be cleaned or shouldn't be."""
-    _refuse_tokens(text)
     if len(text) > MAX_CHARS:
         raise Refused("long")
+    _refuse_tokens(text)
     if MARKER.search(_seen(text)):
         raise Refused("marker")
     text = CONTROLS.sub("", re.sub(r"\r\n?", "\n", text).replace("\x0b", " ").replace("\f", " "))
@@ -78,6 +81,8 @@ def clean(text, mentions):
         raise Refused("code")
     if any(DRAWN.match(_plain(part)) or BLOCKED.search(form) for part in code for form in (part, _seen(part), _plain(part))):
         raise Refused("code")
+    if DUPLICATE.search(re.sub("[*_~`]", "", _plain(text))):
+        raise Refused("command")
     if not _seen(text).strip():
         raise Refused("empty")
     _refuse_tokens(text)
@@ -93,7 +98,7 @@ def with_mentions(text, logins):
     prose = "\n".join(line for line in prose.split("\n") if "|" not in line and not FAR_IN.match(line))
     missing = {}
     for login in logins:
-        if _is_person(login) and not re.search(rf"(?:^|[ \t])[(*]{{0,3}}@{login}(?![\w/\[\\@+-]|\.+\w)", prose, re.I | re.M):
+        if _is_person(login) and not re.search(rf"(?:^|[ \t])[(*]{{0,3}}@(?a:{login})(?![\w/\[\\@+-]|\.+\w)", prose, re.I | re.M):
             missing.setdefault(login.lower(), f"@{login}")
     if not missing:
         return text
@@ -186,8 +191,7 @@ def _edit(text, people):
     text = re.sub("~{3,}", lambda fence: "\\~" * len(fence[0]), text)
     text = AT.sub(lambda at: _at(at, people), text)
     text = re.sub(r"\\?<(?=[A-Za-z/!?]|[^\s<>]*[@\0])", "&lt;", text)  # a tag or an email address, which may have a backtick in it
-    text = re.sub(r"&(?!amp;|lt;)(?=#?[A-Za-z0-9]+;)", "&amp;", text)
-    return _show(text, links, "\1").replace("\2", "[")
+    return _show(ENTITY.sub("&amp;", text), links, "\1").replace("\2", "[")
 
 
 def _link(link, links):
@@ -195,7 +199,10 @@ def _link(link, links):
     bang, text, address = link.groups()
     if not _is_ours(address, link.string, link.start(3)):
         return text
-    return f"{bang}\2{text}" + _hide(f"]({address.replace('@', '%40')})", links, "\1")
+    if re.search("(?<!!)\2", text):  # one that holds a link isn't one
+        return link[0]
+    # GitHub may see no link here after all: then the address is text, and read as such
+    return f"{bang}\2{text}" + _hide(f"]({ENTITY.sub('&amp;', address).replace('@', '%40')})", links, "\1")
 
 
 def _bare(found):
@@ -204,7 +211,7 @@ def _bare(found):
         return "]\\("
     address = found["bare"]
     core = address.rstrip(ENDS)
-    if _is_ours(core, found.string, found.start(), address):
+    if _is_ours(re.sub(r"\Awww\.", r"http://\g<0>", core, flags=re.I), found.string, found.start(), address):
         return address.replace("@", "%40")
     host = HOST.search(re.split("[/?#]", re.sub(r"\A(?:[^/]*:)?//", "", core))[0].rpartition("@")[2]) or HOST.search(core)
     before, after, tail = found.string[:found.start()][-1:], found.string[found.end():][:1], address[len(core):]
@@ -213,7 +220,6 @@ def _bare(found):
 
 def _is_ours(address, text, start, shown=None):
     """Whether this address, and what GitHub would make of the word that starts there, leads to one of our hosts."""
-    address = re.sub(r"\Awww\.", r"http://\g<0>", address, flags=re.I)
     word = WORD.match(text, start)[0]
     if not ADDRESS.fullmatch(address) or re.search(r"[`\0\\]", word):
         return False
@@ -231,6 +237,6 @@ def _at(at, people):
     if not re.match(ACTS, after, re.I):
         if at[0] == "@" and re.search(r"[A-Za-z0-9]\Z", before[-1:]) and not REFERENCE.match(before[::-1]):
             return at[0]
-        if sign == "@" and name and name[0].lower() in people and after[name.end():][:1] not in ("\\", "/", "["):
+        if sign == "@" and name and name[0].lower() in people and after[name.end():][:1] not in ("\\", "/", "[", "\u017f", "\u212a"):
             return at[0]
     return re.sub(f"[{SIGNS}]", "", sign)
