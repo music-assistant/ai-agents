@@ -1,8 +1,10 @@
 """Tests for respond.yml: the parsed document, the conditions of its steps, and its scripts as bash.
 What only Linux can do is skipped elsewhere. Run: python -m pytest scripts/test_respond_workflow.py"""
 
+import ast
 import functools
 import json
+import math
 import os
 import re
 import subprocess
@@ -15,6 +17,7 @@ import yaml
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import poll_replies as pr  # noqa: E402
+import respond_act  # noqa: E402
 
 linux = pytest.mark.skipif(sys.platform != "linux", reason="runs a step as bash")
 WORKFLOWS = HERE.parent / ".github/workflows"
@@ -28,6 +31,34 @@ DIRS = {"BOT_BOX": "${{ github.workspace }}/box", "BOT_HOME": "/home/runner/bot-
 INPUTS = {"REPO": "repo", "PR": "pr", "REQUEST_ID": "request_id", "ATTEMPT": "attempt", "LAST": "last", "REQUEST": "request"}
 GIVEN = {name: "${{ inputs.%s }}" % value for name, value in INPUTS.items()}
 CLEANING = "${{ always() && steps.sandbox.outcome == 'success' }}"
+CHECK_RUN = r"""echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+refuse() { echo "::error::$1"; exit 1; }
+for actor in "$GITHUB_ACTOR" "$GITHUB_TRIGGERING_ACTOR"; do
+  case "$actor" in 'github-actions[bot]'|Bot-MArley) ;; *) refuse "not an actor that may start this" ;; esac
+done
+[ "$GITHUB_REF" = refs/heads/main ] || refuse "not on main"
+[ "$GITHUB_RUN_ATTEMPT" = 1 ] || refuse "runs of this are never run again"
+case "$REPO" in REPOS) ;; *) refuse "unknown repo" ;; esac
+[[ $PR =~ ^[1-9][0-9]*$ ]] || refuse "pr must be a number"
+[[ $REQUEST_ID =~ ^"$REPO-$PR"-(issue|review)-[1-9][0-9]*$ ]] || refuse "request_id must be one of this PR"
+[[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
+[[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
+[[ $DRY_RUN =~ ^(true|false)$ ]] || refuse "dry_run must be true or false"
+[[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
+""".replace("REPOS)", "|".join(pr.REPOS) + ")")
+FOLDERS_RUN = """mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS"
+echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+"""
+COPY_RUN = """copy() {
+  [ -f "$1" ] && [ ! -L "$1" ] && [ "$(stat -c %s "$1")" -lt 1000000 ] || { echo "::error::not a plain file under 1 MB: $2"; exit 1; }
+  cp -P "$1" "$BOT_ANSWER/$2"
+}
+mkdir -m 700 "$BOT_ANSWER"
+copy "$GATHERED" gathered.json
+if [ "$WRITE" = true ] && { [ -e "$BOT_OUT/result.json" ] || [ -L "$BOT_OUT/result.json" ]; }; then
+  copy "$BOT_OUT/result.json" result.json
+fi
+"""
 TOKEN_RUN = r"""[[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
 export GITHUB_WORKSPACE=$BOT_BOX
 exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_HOME" --container-workdir "$BOT_BOX" \
@@ -37,9 +68,19 @@ exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "
 """
 
 
+class Loader(yaml.SafeLoader):
+    """Refuses a key that is there twice, of which PyYAML would keep the last."""
+
+    def construct_mapping(self, node, deep=False):
+        keys = [self.construct_object(k, deep=True) for k, _ in node.value]
+        if len(set(keys)) != len(keys):
+            raise ValueError(f"a key is there twice: {sorted(map(str, keys))}")
+        return super().construct_mapping(node, deep)
+
+
 @functools.cache
 def parsed(name):
-    return yaml.safe_load((WORKFLOWS / name).read_text(encoding="utf-8"))
+    return yaml.load((WORKFLOWS / name).read_text(encoding="utf-8"), Loader)
 
 
 def flow():
@@ -137,7 +178,7 @@ def test_the_jobs_have_nothing_unknown():
     assert set(write) == {"name", "runs-on", "timeout-minutes", "permissions", "env", "steps"}
     assert set(act) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}
     assert write["runs-on"] == act["runs-on"] == "ubuntu-latest"
-    assert (write["timeout-minutes"], act["timeout-minutes"], act["needs"]) == (30, 5, "write")
+    assert (write["timeout-minutes"], act["timeout-minutes"], act["needs"]) == (45, 5, "write")
     # Each of its own, beside the others
     assert write["env"] == {**DIRS, "GATHERED": "/home/runner/bot-gathered.json", "BOT_ANSWER": "/home/runner/bot-answer"}
 
@@ -146,7 +187,7 @@ ORDER = {
     "write": [("check", None), ("checkout", CHECKOUT), ("sandbox", "./.github/actions/sandbox"), ("folders", None), ("gather", None),
               ("remove", None), ("write", None), ("after", None), ("wipe", None), ("deep", None), ("search", None), ("copy", None),
               ("answer", None), ("upload", UPLOAD), ("Say what happened", None), ("Remove what the sandbox wrote", None)],
-    "act": [("Get what was written", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Post and save", None)],
+    "act": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Post and save", None)],
 }
 
 
@@ -156,6 +197,12 @@ def test_the_steps_and_their_order(job):
     for s in steps(job):
         assert set(s) <= {"name", "id", "if", "uses", "with", "env", "run", "timeout-minutes", "continue-on-error"}
         assert ("run" in s) != ("uses" in s)
+
+
+@pytest.mark.parametrize("text", ["a: 1\na: 2", "a:\n  - b: 1\n    c: 2\n    b: 1", "{on: 1, true: 2}", "a: {b: 1, 'b': 2}"])
+def test_a_key_that_is_there_twice_is_refused(text):
+    with pytest.raises(ValueError, match="twice"):
+        yaml.load(text, Loader)
 
 
 @pytest.mark.parametrize("name", ["respond.yml", "post-review.yml"])
@@ -169,14 +216,16 @@ def test_every_step_has_a_limit(job):
     assert all(type(s["timeout-minutes"]) is int and 0 < s["timeout-minutes"] <= 12 for s in steps(job))
 
 
-def test_the_jobs_limit_never_cuts_the_model_off():
+def test_the_jobs_limit_cuts_off_neither_the_model_nor_the_cleaning():
     limits = [s["timeout-minutes"] for s in steps("write")]
-    assert sum(limits[:[key(s) for s in steps("write")].index("write") + 1]) <= 30
+    # With five minutes to spare for what the runner does itself
+    assert sum(limits[:[key(s) for s in steps("write")].index("search") + 1]) + 5 <= flow()["jobs"]["write"]["timeout-minutes"]
     assert sum(s["timeout-minutes"] for s in steps("act")) <= 5
 
 
 def test_only_the_token_step_and_the_download_may_fail():
-    assert [key(s) for job in ORDER for s in steps(job) if "continue-on-error" in s] == ["write", "Get what was written"]
+    assert {key(s): s["continue-on-error"] for job in ORDER for s in steps(job) if "continue-on-error" in s} == {
+        "write": True, "download": "${{ needs.write.result != 'success' }}"}
 
 
 # ---- secrets, tokens, inputs ----
@@ -191,6 +240,31 @@ def test_the_secrets_are_where_they_belong_and_nowhere_else():
 
 def test_the_jobs_own_token_is_where_it_belongs_and_nowhere_else():
     assert places(r"(?i)github\s*\.\s*token|github\s*\[|toJSON") == {"write/Gather what the writer reads/env/READ_TOKEN", "act/Post and save/env/STATE_TOKEN"}
+
+
+def test_every_steps_env_is_the_one_listed():
+    outcomes = " ".join(f"{s['id']}=${{{{ steps.{s['id']}.outcome }}}}" for s in steps("write") if "id" in s)
+    there = "${{ steps.download.outcome == 'success' && '/home/runner/bot-answer/%s' || '' }}"
+    envs = {
+        "check": {**GIVEN, "DRY_RUN": "${{ inputs.dry_run }}"},
+        "gather": {**GIVEN, "READ_TOKEN": "${{ github.token }}", "WRITER_MODEL": "${{ vars.WRITER_MODEL }}"},
+        "write": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"},
+        "copy": {"WRITE": "${{ steps.gather.outputs.write }}"},
+        "Say what happened": {"OUTCOMES": outcomes, "STARTED": "${{ steps.check.outputs.at }}", "FOLDERS": "${{ steps.folders.outputs.at }}",
+                              "REMOVED": "${{ steps.remove.outputs.at }}", "SEARCHED": "${{ steps.after.outputs.at }}"},
+        # Without DRY_RUN, which is the poller's own
+        "Post and save": {**GIVEN, "ONLY_DRAFT": "${{ inputs.dry_run }}", "GATHERED": there % "gathered.json", "RESULT": there % "result.json",
+                          "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}",
+                          "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}"},
+    }
+    assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}
+
+
+def test_no_run_changes_what_later_steps_get_or_tells_the_summary():
+    for path, text in strings(flow()):
+        if path and path[-1] == "run":
+            assert not re.search(r"(?i)GITHUB_(ENV|PATH|STATE|STEP_SUMMARY)|BASH_ENV", text)
+            assert set(re.findall(r"::([\w-]+)(?: [^:]*)?::|(##\[)", text)) <= {("error", "")}
 
 
 def test_no_run_has_an_expression():
@@ -212,16 +286,30 @@ def test_inputs_are_only_where_these_say():
 
 # ---- the steps ----
 
-def test_the_check_reads_every_input():
-    assert step("write", "Check the dispatch")["env"] == {**GIVEN, "DRY_RUN": "${{ inputs.dry_run }}"}
-
-
 @pytest.mark.parametrize("job, paths", [("write", ["/scripts/", "/.github/actions/", "/.github/prompts/", "/CLAUDE.md"]), ("act", ["/scripts/", "/CLAUDE.md"])])
 def test_the_checkouts(job, paths):
     given, = [s["with"] for s in steps(job) if s.get("uses") == CHECKOUT]
     # No ref and no repository: the commit of the dispatch, which is on main
     assert {**given, "sparse-checkout": given["sparse-checkout"].split()} == {
         "persist-credentials": False, "sparse-checkout-cone-mode": False, "sparse-checkout": paths}
+
+
+@pytest.mark.parametrize("name, run", [("check", CHECK_RUN), ("folders", FOLDERS_RUN), ("copy", COPY_RUN)])
+def test_the_scripts_are_these(name, run):
+    found, = [s for s in steps("write") if key(s) == name]
+    assert found["run"] == run
+
+
+def test_the_summary_can_only_read_one_file_and_print():
+    first, *program, last = step("write", "Say what happened")["run"].rstrip("\n").split("\n")
+    assert (first, last) == ("python3 -I - <<'PY'", "PY")
+    tree = ast.parse("\n".join(program))
+    calls = {ast.unparse(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call)}
+    assert calls == {
+        "int", "outcome.split", "os.environ['OUTCOMES'].split", "json.loads", "Path", "isinstance", "result.get", "type", "print", "time.time",
+        "' '.join", "(Path(os.environ['BOT_ANSWER']) / 'result.json').read_bytes"}
+    assert {ast.unparse(node) for node in ast.walk(tree) if isinstance(node, (ast.Import, ast.ImportFrom))} == {"import json, os, time", "from pathlib import Path"}
+    assert not [node for node in ast.walk(tree) if isinstance(node, ast.Call) and ast.unparse(node.func) == "print" and node.keywords]
 
 
 def test_the_sandbox_gets_nothing():
@@ -231,7 +319,6 @@ def test_the_sandbox_gets_nothing():
 def test_gathering():
     s = step("write", "Gather what the writer reads")
     assert s["run"].strip() == "python3 -I scripts/respond_gather.py"
-    assert s["env"] == {**GIVEN, "READ_TOKEN": "${{ github.token }}", "WRITER_MODEL": "${{ vars.WRITER_MODEL }}"}
 
 
 def test_the_token_step_is_the_reviewed_one():
@@ -291,14 +378,9 @@ def test_nothing_of_the_checkout_is_in_the_box():
 
 
 def test_the_act_job():
-    download, checkout, act = steps("act")
-    assert download["with"] == {"name": ARTIFACT, "path": "/home/runner/bot-answer"} and download["continue-on-error"] is True
-    assert "env" not in download and "env" not in checkout
-    assert act["run"].strip() == "python3 -I scripts/respond_act.py"
-    # Without DRY_RUN, which is the poller's own
-    assert act["env"] == {**GIVEN, "ONLY_DRAFT": "${{ inputs.dry_run }}", "GATHERED": "/home/runner/bot-answer/gathered.json",
-                          "RESULT": "/home/runner/bot-answer/result.json", "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}", "STATE_TOKEN": "${{ github.token }}",
-                          "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}"}
+    download, _, act = steps("act")
+    assert download["with"] == {"name": ARTIFACT, "path": "/home/runner/bot-answer"}
+    assert act["run"].strip() == "python3 -I scripts/respond_act.py" and "if" not in act
 
 
 def test_only_this_is_removed_at_the_end():
@@ -309,48 +391,117 @@ def test_only_this_is_removed_at_the_end():
 
 # ---- the conditions ----
 
-STATUS = r"\b(always|success|failure|cancelled)\(\)"
-
-
-def evaluate(text, values, ok, cancelled):
-    """An `if:` of GitHub's: &&, ||, !, ==, !=, strings, dotted names, the four status functions, contains and fromJSON. Anything
-    else is an error, so eval gets only these, from our own file. Names that aren't there are ''. Without a status function
-    success() comes first, as on GitHub."""
+def tokens_of(text):
     text = str(text).strip()
     if text.startswith("${{"):
         assert text.endswith("}}") and text.count("${{") == 1
-        text = text[3:-2].strip()
-    text = text or "success()"
-    if not re.search(STATUS, text):
-        text = f"success() && ({text})"
-    known = {"always": lambda: True, "success": lambda: ok and not cancelled, "failure": lambda: not ok and not cancelled,
-             "cancelled": lambda: cancelled, "contains": lambda where, what: str(what).lower() in [str(w).lower() for w in where], "fromJSON": json.loads}
-    tokens = re.findall(r"'[^']*'|&&|\|\||==|!=|[!(),]|[\w.-]+|\S", text)
-    python = []
-    for i, token in enumerate(tokens):
-        if token in ("&&", "||", "!"):
-            python.append({"&&": "and", "||": "or", "!": "not"}[token])
-        elif token[0] == "'" or token in ("==", "!=", "(", ")", ",") or token in known and tokens[i + 1:i + 2] == ["("]:
-            python.append(token)
-        elif re.fullmatch(r"[a-z][\w-]*(\.[\w-]+)+", token):
-            python.append(repr(values.get(token, "")))
-        else:
-            raise ValueError(f"not understood: {token}")
-    return bool(eval(" ".join(python), {"__builtins__": {}}, known))
+        text = text[3:-2]
+    return re.findall(r"'(?:[^']|'')*'|[0-9]+|&&|\|\||==|!=|[!(),]|[A-Za-z_][\w.-]*|\S", text)
+
+
+def number(value):
+    """What GitHub makes of a value that is compared with one of another kind."""
+    try:
+        return float(value or 0)
+    except ValueError:
+        return math.nan
+
+
+def equal(a, b):
+    return a.lower() == b.lower() if isinstance(a, str) and isinstance(b, str) else number(a) == number(b)
+
+
+def value_of(text, values, ok=True, cancelled=False):
+    """The value of an expression of GitHub's: || && == != ! in the order they bind, brackets, strings, whole numbers, dotted
+    names (one that isn't there is ''), the four status functions, contains and fromJSON. Anything else is an error."""
+    functions = {"always": lambda: True, "success": lambda: ok and not cancelled, "failure": lambda: not ok and not cancelled,
+                 "cancelled": lambda: cancelled, "contains": lambda where, what: any(equal(w, what) for w in where), "fromJSON": json.loads}
+    tokens = tokens_of(text)
+
+    def take(*wanted):
+        return tokens.pop(0) if tokens and tokens[0] in wanted else None
+
+    def either():
+        left = both()
+        while take("||"):
+            right = both()
+            left = left or right
+        return left
+
+    def both():
+        left = same()
+        while take("&&"):
+            right = same()
+            left = left and right
+        return left
+
+    def same():
+        left = single()
+        while sign := take("==", "!="):
+            left = equal(left, single()) == (sign == "==")
+        return left
+
+    def single():
+        if take("!"):
+            return not single()
+        if take("("):
+            inner = either()
+            assert take(")")
+            return inner
+        token = tokens.pop(0)
+        if token[0] == "'":
+            return token[1:-1].replace("''", "'")
+        if token.isdigit():
+            return int(token)
+        if token in functions and take("("):
+            found = []
+            while not take(")"):
+                found.append(either())
+                take(",")
+            return functions[token](*found)
+        if re.fullmatch(r"[a-z][\w-]*(\.[\w-]+)+", token):
+            return values.get(token, "")
+        raise ValueError(f"not understood: {token}")
+
+    found = either()
+    if tokens:
+        raise ValueError(f"not understood: {tokens}")
+    return found
+
+
+def evaluate(text, values, ok, cancelled):
+    """Whether a step or job with this `if:` runs. Without a call of a status function success() comes first, as on GitHub."""
+    tokens = tokens_of(text)
+    asks = any(a in ("always", "success", "failure", "cancelled") and b == "(" for a, b in zip(tokens, tokens[1:]))
+    runs = bool(value_of(text, values, ok, cancelled)) if tokens else True
+    return runs and (asks or ok and not cancelled)
 
 
 @pytest.mark.parametrize("text, ok, cancelled, right", [
     ("", True, False, True), ("", False, False, False), ("", True, True, False), ("always()", False, True, True), ("a.b == 'x'", True, False, True),
     ("a.b == 'x'", False, False, False), ("${{ always() && a.b != 'x' }}", True, False, False), ("!cancelled()", False, False, True),
     ("failure()", False, False, True), ("always() && contains(fromJSON('[\"X\",\"y\"]'), a.b)", False, False, True),
-    ("always() && (a.c == '' || a.b == 'z')", False, False, True)])
+    ("always() && (a.c == '' || a.b == 'z')", False, False, True),
+    # ! binds before ==, which binds before &&, which binds before ||
+    ("always() && !a.b == 'x'", True, False, False), ("always() && !(a.b == 'x')", True, False, False), ("always() && !(a.b == 'y')", True, False, True),
+    ("always() && a.b == 'x' || a.b == 'y' && a.c == 'z'", True, False, True), ("always() && !a.c", True, False, True),
+    ("always() && a.b == 'X'", True, False, True), ("always() && a.b != 'X'", True, False, False),
+    ("a.b != 'always()'", False, False, False), ("a.b != 'always()'", True, False, True), ("a.always == ''", False, False, False),
+    ("always() && a.n == 1", True, False, True), ("always() && a.n == 2", True, False, False), ("always() && a.c == 1", True, False, False),
+    ("always() && a.b == 0", True, False, False), ("always() && a.b == 'x''y'", True, False, False)])
 def test_the_evaluator(text, ok, cancelled, right):
-    assert evaluate(text, {"a.b": "x"}, ok, cancelled) is right
+    assert evaluate(text, {"a.b": "x", "a.n": "1"}, ok, cancelled) is right
 
 
-def play(job, broken=(), write="true", cancelled=None):
+@pytest.mark.parametrize("text", ["a.b ~ 'x'", "a", "a.b == 'x' 'y'", "(a.b == 'x'", "hashFiles('x')", "a.b[0]", "a.b && ", "'x"])
+def test_the_evaluator_refuses_what_it_doesnt_know(text):
+    with pytest.raises((ValueError, AssertionError, IndexError)):
+        evaluate(text, {}, True, False)
+
+
+def play(job, broken=(), write="true", cancelled=None, result="success"):
     """Run a job's conditions: which step ended how, and whether the job is green. A step that's cancelled cancels the job."""
-    values, ended, ok, stopped = {}, {}, True, False
+    values, ended, ok, stopped = {"needs.write.result": result}, {}, True, False
     for s in steps(job):
         name = key(s)
         if not evaluate(s.get("if", ""), values, ok, stopped):
@@ -359,7 +510,8 @@ def play(job, broken=(), write="true", cancelled=None):
             outcome, stopped = "cancelled", True
         elif name in broken:
             outcome = "failure"
-            ok = ok and s.get("continue-on-error") is True
+            may = s.get("continue-on-error", False)
+            ok = ok and bool(value_of(may, values) if isinstance(may, str) else may)
         else:
             outcome = "success"
             if name == "gather":
@@ -462,14 +614,44 @@ def test_the_upload_wants_the_last_search_by_name(outcome):
 @pytest.mark.parametrize("again", [*ACTORS, "alice", ""])
 def test_act_runs_whatever_write_did_and_only_for_the_two(result, ref, actor, again):
     values = {"github.ref": ref, "github.actor": actor, "github.triggering_actor": again, "needs.write.result": result}
-    runs = evaluate(flow()["jobs"]["act"]["if"], values, result == "success", result == "cancelled")
-    assert runs == (ref == "refs/heads/main" and actor in ACTORS and again in ACTORS)
+    for attempt in ("1", "2", "10", "11", "0", "", "x"):
+        runs = evaluate(flow()["jobs"]["act"]["if"], {**values, "github.run_attempt": attempt}, result == "success", result == "cancelled")
+        assert runs == (ref == "refs/heads/main" and actor in ACTORS and again in ACTORS and attempt == "1")
 
 
-def test_act_goes_on_without_the_artifact():
-    ended, green = play("act", broken=["Get what was written"])
-    assert green and ended["Post and save"] == "success"
-    assert not ran(play("act", broken=["Check out the scripts"])[0], "Post and save")
+RESULTS = ["success", "failure", "cancelled", "skipped"]
+
+
+@pytest.mark.parametrize("result", RESULTS)
+def test_act_goes_on_without_the_files_only_when_write_wasnt_green(result):
+    ended, green = play("act", broken=["download"], result=result)
+    assert green == ran(ended, "Post and save") == (result != "success")
+
+
+@pytest.mark.parametrize("result", RESULTS)
+def test_act_goes_on_with_the_files(result):
+    ended, green = play("act", result=result)
+    assert green and set(ended.values()) == {"success"}
+
+
+@pytest.mark.parametrize("result", RESULTS)
+@pytest.mark.parametrize("how", [{"cancelled": "download"}, {"broken": ["Check out the scripts"]}, {"cancelled": "Check out the scripts"}], ids=str)
+def test_nothing_else_lets_act_go_on(result, how):
+    ended, green = play("act", result=result, **how)
+    assert not green and not ran(ended, "Post and save")
+
+
+@pytest.mark.parametrize("outcome", ["success", "failure", "cancelled", "skipped", ""])
+def test_act_gets_the_files_only_from_a_download_that_ended_well(outcome):
+    """One that failed may have left some. An empty path is a file that isn't there, which counts as `exit`."""
+    env = step("act", "Post and save")["env"]
+    found = {name: value_of(env[name], {"steps.download.outcome": outcome}) for name in ("GATHERED", "RESULT")}
+    right = {"GATHERED": "/home/runner/bot-answer/gathered.json", "RESULT": "/home/runner/bot-answer/result.json"}
+    assert found == (right if outcome == "success" else {"GATHERED": "", "RESULT": ""})
+
+
+def test_an_empty_path_is_no_file():
+    assert respond_act.load("") is None
 
 
 # ---- the scripts as bash ----
@@ -495,7 +677,7 @@ def test_every_script_is_valid_bash(tmp_path, job, name):
     subprocess.run(["bash", "-n", tmp_path / "step.sh"], check=True, timeout=30)
 
 
-GOOD = {"GITHUB_ACTOR": "github-actions[bot]", "GITHUB_TRIGGERING_ACTOR": "github-actions[bot]", "GITHUB_REF": "refs/heads/main", "REPO": "server", "PR": "1234",
+GOOD = {"GITHUB_ACTOR": "github-actions[bot]", "GITHUB_TRIGGERING_ACTOR": "github-actions[bot]", "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1", "REPO": "server", "PR": "1234",
         "REQUEST_ID": "server-1234-issue-99", "ATTEMPT": "1", "LAST": "false", "DRY_RUN": "true", "REQUEST": "eyJhIjogMX0="}
 
 
@@ -525,6 +707,7 @@ BAD = [
     ("GITHUB_ACTOR", ["alice", "", "github-actions", "github-actionsb", "bot-marley", "Bot-MArley2", "Bot-MArley\n", "github-actions[bot]x"]),
     ("GITHUB_TRIGGERING_ACTOR", ["alice", "", "Bot-MArley "]),
     ("GITHUB_REF", ["refs/heads/other", "refs/tags/main", "main", "", "refs/heads/main2"]),
+    ("GITHUB_RUN_ATTEMPT", ["2", "10", "11", "0", "01", "", "1\n", "x"]),
     ("REPO", ["Server", "pr-triage", "", "server ", "server|frontend", "*", "server\nfrontend"]),
     ("PR", ["0", "01234", "-1", "1.5", "1e3", "", "1234 ", "12345", "1234\n", "$(id)"]),
     ("REQUEST_ID", ["server-1234-issue-0", "server-1234-issue-", "server-1234-pullreview-9", "server-1235-issue-99", "frontend-1234-issue-99",
@@ -549,7 +732,7 @@ def test_a_bad_dispatch_is_refused_in_fixed_words(tmp_path, change):
 
 
 @linux
-@pytest.mark.parametrize("name", [*INPUTS, "DRY_RUN", "GITHUB_ACTOR", "GITHUB_TRIGGERING_ACTOR", "GITHUB_REF"])
+@pytest.mark.parametrize("name", [*INPUTS, "DRY_RUN", "GITHUB_ACTOR", "GITHUB_TRIGGERING_ACTOR", "GITHUB_REF", "GITHUB_RUN_ATTEMPT"])
 def test_a_missing_value_is_refused(tmp_path, name):
     assert check(tmp_path, {k: v for k, v in GOOD.items() if k != name}).returncode != 0
 
@@ -596,16 +779,19 @@ def copying(tmp_path, home):
     return Copying(tmp_path, home)
 
 
-def test_the_copy_knows_what_gather_said():
-    assert step("write", "Copy the two files")["env"] == {"WRITE": "${{ steps.gather.outputs.write }}"}
-
-
 @linux
 def test_the_two_files_are_copied_and_nothing_else(copying):
-    (copying.out / "run1").mkdir()
-    (copying.out / "other.json").write_text("x")
+    for folder in (copying.out / "run1", copying.out / "run2", Path(copying.home["BOT_LOGS"]) / "proxy", Path(copying.home["BOT_BOX"]), Path(copying.home["BOT_HOME"])):
+        folder.mkdir(parents=True)
+        (folder / "stdout.jsonl").write_text("words")
+    for path in (copying.out / "other.json", copying.out / "gathered.json", Path(copying.home["BOT_LOGS"]) / "stdout", Path(copying.home["BOT_LOGS"]) / "stderr"):
+        path.write_text("words")
+    before = {p for p in copying.tmp.rglob("*")}
     done, files = copying.run()
-    assert done.returncode == 0 and files == {"gathered.json": '{"head": "x"}', "result.json": '{"status": "ok"}'}
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+    assert files == {"gathered.json": '{"head": "x"}', "result.json": '{"status": "ok"}'}
+    answer = Path(copying.home["BOT_ANSWER"])
+    assert {p for p in copying.tmp.rglob("*")} - before == {answer, answer / "gathered.json", answer / "result.json", copying.tmp / "step.sh"}
     assert Path(copying.home["BOT_ANSWER"]).stat().st_mode & 0o777 == 0o700
 
 
@@ -668,12 +854,7 @@ def said(tmp_path, home, result=None, **env):
 
 
 def test_the_log_is_told_of_every_step():
-    s = step("write", "Say what happened")
-    ids = [s["id"] for s in steps("write") if "id" in s]
-    assert s["if"] == "always()"
-    assert s["env"] == {
-        "OUTCOMES": " ".join(f"{i}=${{{{ steps.{i}.outcome }}}}" for i in ids), "STARTED": "${{ steps.check.outputs.at }}",
-        "FOLDERS": "${{ steps.folders.outputs.at }}", "REMOVED": "${{ steps.remove.outputs.at }}", "SEARCHED": "${{ steps.after.outputs.at }}"}
+    assert step("write", "Say what happened")["if"] == "always()"
 
 
 @linux
