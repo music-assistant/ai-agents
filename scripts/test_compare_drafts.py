@@ -94,12 +94,8 @@ def test_quoting_cannot_break_structure():
     fake = setup([draft()], [resp("2026-12-01T10:03:00Z")])
     fake.comment(1, "2026-12-01T10:00:00Z", body=body, eyes="2026-12-01T10:00:20Z", login="a`b\n## x")
     out = run(fake)
-    assert "<script>" not in out and "&lt;/details&gt;" not in out.replace("&gt;", "&gt;") or "&lt;/details>" in out
-    for line in out.splitlines():
-        if line.startswith("> "):
-            continue
-        assert "heading" not in line and "```" not in line.replace("`` ", "")  or line.startswith("- ")
-    assert "\n# heading" not in out and "\n---" not in out and "\n- item" not in out
+    assert "<script>" not in out and "&lt;script>" in out
+    assert "> # heading" in out and "> ---" in out
     assert cd.inline("a`b``c").startswith("```")
 
 
