@@ -57,6 +57,11 @@ class FakeGitHub:
         self.response_puts = 0  # the saves of those files, as puts is for the poller's state
         self.invalid = False  # answer 422 to the next saves of those files
         self.conflicts = 0  # how many of the next saves of those files answer 409
+        self.dispatched = []  # the dispatches of respond.yml that landed, with their inputs read
+        self.runs = []  # respond.yml's runs, newest first; a dispatch adds one
+        self.unlisted = False  # a new run isn't listed yet
+        self.refused = {}  # "POST path" prefix: the error code GitHub answers with
+        self.refused_late = {}  # the same, but the request landed, like a 502 from a gateway
         self.files = {}  # "repo#number": the paths of the PR's changed files
         self.manifests = {}  # (provider, branch or commit): its manifest.json
         self.calls = []  # every request, as "METHOD path"
@@ -89,6 +94,7 @@ class FakeGitHub:
 
     def run(self, monkeypatch):
         monkeypatch.setattr(pr, "NOW", self.now)
+        monkeypatch.setattr(pr, "clock", lambda: self.now)
         monkeypatch.setattr(pr, "api", self.api)
         monkeypatch.setattr(pr, "notify", self.take)
         monkeypatch.setattr(pr, "fire", self.wake)
@@ -117,6 +123,9 @@ class FakeGitHub:
                 raise RuntimeError(f"{method} {path}: broken in the test")
         if any(path.startswith(prefix) for prefix in self.garbled):
             raise Garbled(f"{method} {path}: garbled in the test")
+        for prefix, code in self.refused.items():
+            if f"{method} {path}".startswith(prefix):
+                raise RuntimeError(f"{method} {path}: {code}") from urllib.error.HTTPError(path, code, "refused", {}, None)
         if any(f"{method} {path}".startswith(prefix) for prefix in self.missing):
             return None
         route, _, query = path.partition("?")
@@ -125,7 +134,13 @@ class FakeGitHub:
             hook[1]()
         page = int(m.group(1)) if (m := re.search(r"(?:^|&)page=(\d+)", query)) else 1
         if route.startswith(f"repos/{self.triage_repo}/"):
-            return self._triage(method, route[len(self.triage_repo) + 7:], body, raw, query)
+            result = self._triage(method, route[len(self.triage_repo) + 7:], body, raw, query)
+            if any(f"{method} {path}".startswith(prefix) for prefix in self.lost_reply):
+                raise RuntimeError(f"{method} {path}: timed out after the request landed")
+            for prefix, code in self.refused_late.items():
+                if f"{method} {path}".startswith(prefix):
+                    raise RuntimeError(f"{method} {path}: {code}") from urllib.error.HTTPError(path, code, "refused", {}, None)
+            return result
         match = re.match(rf"repos/{pr.ORG}/([\w-]+)/(.*)", route)
         if not match:
             return None
@@ -151,6 +166,8 @@ class FakeGitHub:
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
         if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
             return self._entries(method, match.group(1), match.group(2), body, query)
+        if rest.startswith("actions/workflows/respond.yml/"):
+            return self._respond(rest.rsplit("/", 1)[-1], body, query)
         if method == "PUT":
             self.puts += 1
             if self.puts in self.failing_puts:
@@ -163,6 +180,21 @@ class FakeGitHub:
                 raise RuntimeError("timed out after the state was saved")
             return {"content": {"sha": self.sha}}
         return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": self.sha}
+
+    def _respond(self, what, body, query):
+        """POST a dispatch of respond.yml, or GET its runs."""
+        if what == "runs":
+            return {"workflow_runs": [] if self.unlisted else copy.deepcopy(self.runs[:int(re.search(r"per_page=(\d+)", query).group(1))])}
+        inputs = body["inputs"]
+        assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())
+        request = json.loads(base64.b64decode(inputs["request"]))
+        self.dispatched.append({"repo": inputs["repo"], "pr": int(inputs["pr"]), "request_id": inputs["request_id"],
+                                "attempt": int(inputs["attempt"]), "last": inputs["last"] == "true", "dry_run": inputs["dry_run"] == "true",
+                                "action": request["action"], "comments": [f"{c['kind']}-{c['id']}" for c in request["comments"]],
+                                "request": request})
+        if inputs["dry_run"] != "true":
+            self.runs.insert(0, {"display_title": f"Respond {inputs['request_id']} attempt {inputs['attempt']}", "status": "queued"})
+        return {}
 
     def _entries(self, method, folder, key, body, query):
         """GET or PUT of responses/{repo}-{pr}.json (or drafts/): its own store, sha and counters; they live on the responses branch only."""
@@ -184,6 +216,16 @@ class FakeGitHub:
         files[key] = json.loads(base64.b64decode(body["content"]))
         self.shas[path] = f"{folder[0]}{self.response_puts}"
         return {"content": {"sha": self.shas[path]}}
+
+    def end_run(self, request_id, outcome=None, writer="ok", attempt=None):
+        """End a request's latest run, or the given attempt's, with this outcome in its entry, or without one, as when it died."""
+        sent = [d for d in self.dispatched if d["request_id"] == request_id and attempt in (None, d["attempt"])][-1]
+        title = f"Respond {request_id} attempt {sent['attempt']}"
+        next(r for r in self.runs if r["display_title"] == title)["status"] = "completed"
+        if outcome:
+            entry = {"request_id": request_id, "attempt": sent["attempt"], "outcome": outcome, "writer": writer}
+            log = self.responses.setdefault(f"{sent['repo']}-{sent['pr']}", [])
+            log[:] = [e for e in log if e["request_id"] != request_id] + [entry]
 
     def _on_pr(self, items, repo, number):
         return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
