@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "2cfe737ae6ccb78e4e25c05751c700caa1fb53e5",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/pandora/provider.py",
+      "line": 801,
+      "explanation": "`_get_stations` is also used by `get_library_radios` during library sync, and by `search` and `browse`. Without `NO_STREAM_TAKEOVER`, a periodic sync or a search now runs `playbackResumed` and stops playback on the user's other Pandora device, even though nobody pressed play in Music Assistant. The PR description also says it is not known whether Pandora refuses this request at all.",
+      "principle": "Fix a problem at its root cause and in the code that owns it: only the station-start path (`_fetch_fragment` with `isStationStart`, or `get_radio` right before playback) should take the stream over. Listing calls shared by sync, search and browse should not.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/pandora/provider.py",
+      "line": 477,
+      "explanation": "Rating a track, and clearing a rating in `_clear_feedback` (which Music Assistant runs as a background task), now forces a takeover when Pandora reports a stream violation. A thumb given in Music Assistant would then stop music the user is playing on another device. Nothing about a rating requires a stream.",
+      "principle": "Fix a problem at its root cause and in the code that owns it; don't widen a shared behaviour (forced takeover) to requests that don't need it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "tests/providers/pandora/test_throttle.py",
+      "line": 188,
+      "explanation": "The test that guarded 'listing stations and rating a track must not stop playback on another device' was rewritten to assert the opposite. That hides the regression above, and no test checks that a library sync leaves another device's stream alone.",
+      "principle": "Changed tests are a warning sign: an existing test edited so it passes against new behaviour may hide a regression.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/pandora/README.md",
+      "line": 28,
+      "explanation": "The README justifies the listing takeover by saying a station is looked up before it starts. It does not say that the same listing runs during library sync, search and browse, where a takeover interrupts another device. A reader would wrongly conclude the takeover only happens when the user starts a station.",
+      "principle": "A provider README explains the design as it is now; a change that makes it wrong or incomplete must update it accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/pandora/README.md",
+      "line": 49,
+      "explanation": "The new note on which tracks the quality setting applies to has nothing to do with restoring the stream takeover.",
+      "principle": "Keep pull requests small and single-purpose; move unrelated changes into their own PR.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 55544620000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 24
+      },
+      "cache_read": {
+        "tokenCount": 437351
+      },
+      "cache_write": {
+        "tokenCount": 78304
+      },
+      "output": {
+        "tokenCount": 3818
+      }
+    },
+    "totalApiDurationMs": 37302,
+    "sessionStartTime": "2026-12-01T22:11:19.420Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 10,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 515679,
+          "outputTokens": 3818,
+          "cacheReadTokens": 437351,
+          "cacheWriteTokens": 78304,
+          "reasoningTokens": 892
+        },
+        "cacheExpiresAt": "2026-12-01T22:16:43.703Z",
+        "totalNanoAiu": 55544620000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 24
+          },
+          "cache_read": {
+            "tokenCount": 437351
+          },
+          "cache_write": {
+            "tokenCount": 78304
+          },
+          "output": {
+            "tokenCount": 3818
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 37302,
+        "totalNanoAiu": 55544620000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 10,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 515679,
+              "outputTokens": 3818,
+              "cacheReadTokens": 437351,
+              "cacheWriteTokens": 78304,
+              "reasoningTokens": 892
+            },
+            "totalNanoAiu": 55544620000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 24
+              },
+              "cache_read": {
+                "tokenCount": 437351
+              },
+              "cache_write": {
+                "tokenCount": 78304
+              },
+              "output": {
+                "tokenCount": 3818
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 10,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 515679,
+            "outputTokens": 3818,
+            "cacheReadTokens": 437351,
+            "cacheWriteTokens": 78304,
+            "reasoningTokens": 892
+          },
+          "totalNanoAiu": 55544620000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 24
+            },
+            "cache_read": {
+              "tokenCount": 437351
+            },
+            "cache_write": {
+              "tokenCount": 78304
+            },
+            "output": {
+              "tokenCount": 3818
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 78306,
+    "lastCallOutputTokens": 1623
+  }
+}
