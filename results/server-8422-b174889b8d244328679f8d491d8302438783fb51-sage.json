@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b174889b8d244328679f8d491d8302438783fb51",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/webdav/provider.py",
+      "line": 221,
+      "explanation": "The PR says artwork the provider stores is always a share-relative path, but that is not true. The inherited podcast parser stores the metadata `imageURL` as an absolute http(s) image under this provider's instance (filesystem_local `__init__.py` line 3824), and the image proxy calls `resolve_image` for it. Rejecting every absolute URL turns these podcast covers into MediaNotFoundError, so they stop showing when proxied or resized. Fix the root cause instead: don't attach the share credentials to foreign hosts. For example, hand a remote URL back to the image layer to fetch without auth, as the base `Provider.resolve_image` does.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that has a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/providers/webdav/test_images.py",
+      "line": 74,
+      "explanation": "The parametrized 'outside the share' test treats every absolute URL as one that must never resolve. It has no case for a remote podcast `imageURL` that the provider itself stores, so the podcast-cover regression above goes undetected.",
+      "principle": "MUST add or update tests under `tests/` for new functionality and keep `pytest` green.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 75341060000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 50
+      },
+      "cache_read": {
+        "tokenCount": 1196253
+      },
+      "cache_write": {
+        "tokenCount": 72832
+      },
+      "output": {
+        "tokenCount": 7490
+      }
+    },
+    "totalApiDurationMs": 83410,
+    "sessionStartTime": "2026-12-02T10:00:13.330Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 24,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1269135,
+          "outputTokens": 7490,
+          "cacheReadTokens": 1196253,
+          "cacheWriteTokens": 72832,
+          "reasoningTokens": 3155
+        },
+        "cacheExpiresAt": "2026-12-02T10:06:33.649Z",
+        "totalNanoAiu": 75341060000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 50
+          },
+          "cache_read": {
+            "tokenCount": 1196253
+          },
+          "cache_write": {
+            "tokenCount": 72832
+          },
+          "output": {
+            "tokenCount": 7490
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 83410,
+        "totalNanoAiu": 75341060000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 24,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1269135,
+              "outputTokens": 7490,
+              "cacheReadTokens": 1196253,
+              "cacheWriteTokens": 72832,
+              "reasoningTokens": 3155
+            },
+            "totalNanoAiu": 75341060000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 50
+              },
+              "cache_read": {
+                "tokenCount": 1196253
+              },
+              "cache_write": {
+                "tokenCount": 72832
+              },
+              "output": {
+                "tokenCount": 7490
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 24,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1269135,
+            "outputTokens": 7490,
+            "cacheReadTokens": 1196253,
+            "cacheWriteTokens": 72832,
+            "reasoningTokens": 3155
+          },
+          "totalNanoAiu": 75341060000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 50
+            },
+            "cache_read": {
+              "tokenCount": 1196253
+            },
+            "cache_write": {
+              "tokenCount": 72832
+            },
+            "output": {
+              "tokenCount": 7490
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 72834,
+    "lastCallOutputTokens": 723
+  }
+}
