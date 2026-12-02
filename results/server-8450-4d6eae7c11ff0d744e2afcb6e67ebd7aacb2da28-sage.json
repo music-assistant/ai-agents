@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "4d6eae7c11ff0d744e2afcb6e67ebd7aacb2da28",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 427,
+      "explanation": "When some members of a group raise NativeAnnouncementUnavailable and the others play the clip, the members that raised are only logged and skipped. This can happen when a group spans Sendspin sessions and one of them can't replace the audio it already sent, so those speakers never hear the announcement. The default implementation only takes over when every member fails, so a failing member should get a fallback too.",
+      "principle": "MUST never silently swallow errors or anomalous data — don't collapse failures into a silent default.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 2761,
+      "explanation": "_take_dsp_feed_lock polls every 5 ms, draining the DSP processes until the lock is free. The lock is also taken in one task and released in another (_feed_queued_chunks). Both make the hand-off fragile; an explicit signal or one owner for the feed would be simpler.",
+      "principle": "Prefer the built-in scheduler/wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses; prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 539,
+      "explanation": "Sendspin was the only consumer of announce_entity_id, and this PR removes its use. get_media_player_device_infos still asks Home Assistant for entity states on every enrichment only to compute this field, which is now dead code and extra calls.",
+      "principle": "Prior project decision: remove code paths that can no longer be used.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3401#discussion_r2964128512"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a '## Changes' section with a long bullet list that isn't part of the PR template. The template asks for a short description under 'What does this implement/fix?'.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 124645380000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 52
+      },
+      "cache_read": {
+        "tokenCount": 1964429
+      },
+      "cache_write": {
+        "tokenCount": 119572
+      },
+      "output": {
+        "tokenCount": 12775
+      }
+    },
+    "totalApiDurationMs": 131731,
+    "sessionStartTime": "2026-12-02T23:21:22.443Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 25,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2084053,
+          "outputTokens": 12775,
+          "cacheReadTokens": 1964429,
+          "cacheWriteTokens": 119572,
+          "reasoningTokens": 7911
+        },
+        "cacheExpiresAt": "2026-12-02T23:28:26.953Z",
+        "totalNanoAiu": 124645380000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 52
+          },
+          "cache_read": {
+            "tokenCount": 1964429
+          },
+          "cache_write": {
+            "tokenCount": 119572
+          },
+          "output": {
+            "tokenCount": 12775
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 131731,
+        "totalNanoAiu": 124645380000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 25,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2084053,
+              "outputTokens": 12775,
+              "cacheReadTokens": 1964429,
+              "cacheWriteTokens": 119572,
+              "reasoningTokens": 7911
+            },
+            "totalNanoAiu": 124645380000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 52
+              },
+              "cache_read": {
+                "tokenCount": 1964429
+              },
+              "cache_write": {
+                "tokenCount": 119572
+              },
+              "output": {
+                "tokenCount": 12775
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 25,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2084053,
+            "outputTokens": 12775,
+            "cacheReadTokens": 1964429,
+            "cacheWriteTokens": 119572,
+            "reasoningTokens": 7911
+          },
+          "totalNanoAiu": 124645380000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 52
+            },
+            "cache_read": {
+              "tokenCount": 1964429
+            },
+            "cache_write": {
+              "tokenCount": 119572
+            },
+            "output": {
+              "tokenCount": 12775
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 119574,
+    "lastCallOutputTokens": 1113
+  }
+}
