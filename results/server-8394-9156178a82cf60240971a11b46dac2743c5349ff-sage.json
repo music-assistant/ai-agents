@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "9156178a82cf60240971a11b46dac2743c5349ff",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dejavu_fingerprint_recognize/manifest.json",
+      "line": 8,
+      "explanation": "The provider's only dependency is a git URL to a personal repository, not a package published on PyPI. The project has asked for such dependencies to be published as PyPI packages before release, and the provider-requirement loader does not handle git pins for installs outside the Docker image.",
+      "principle": "Provider dependencies should be published, pinned PyPI packages rather than git URLs (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/1497#discussion_r1677129646"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dejavu_fingerprint_recognize/__init__.py",
+      "line": 456,
+      "explanation": "The demo provider and base class say a recogniser should take one sample every 30 to 60 seconds. This one retries every 5 seconds after an inconclusive result, rechecks as often as every 5 seconds near a track's end (line 113), and allows a 20-second interval after a match.",
+      "principle": "Use the matching demo provider as ground truth for a new provider. A recogniser takes a sample about every 30 to 60 seconds, in a task of its own.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dejavu_fingerprint_recognize/__init__.py",
+      "line": 144,
+      "explanation": "The docstring says `handle_async_init` validates the server and credentials, but it never contacts the server. A wrong key shows up only during playback (line 436), where it just logs a warning and leaves recognition off until the provider reloads. The key should be checked at setup and rejected with `LoginFailed`.",
+      "principle": "Do auth and setup in `handle_async_init`, and raise MA's typed exceptions such as `LoginFailed`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3836#discussion_r3575682032"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/dejavu_fingerprint_recognize/__init__.py",
+      "line": 458,
+      "explanation": "`_parse_metadata` raises the built-in `TypeError` and `ValueError` for a bad server response, and `_recognize` catches `TypeError` broadly. Real programming errors anywhere in the recognition path are then hidden as a 'recognition failed' warning. `_parse_metadata` should raise MA's `InvalidDataError` and the handler should catch that instead.",
+      "principle": "Catch specific, expected exceptions, and raise MA's own typed exceptions rather than Python built-ins.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dejavu_fingerprint_recognize/__init__.py",
+      "line": 210,
+      "explanation": "The configurable recognition interval needs its own `update_config` override to skip the normal provider reload. A fixed sane interval would remove both the option and the override.",
+      "principle": "Prefer sane defaults over user-facing config options. Prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/dejavu_fingerprint_recognize/__init__.py",
+      "line": 75,
+      "explanation": "The private helpers `_parse_metadata`, `_configured_match_interval` and `_read_response` sit above the public `FingerprintRecognizer` class instead of at the bottom of the file.",
+      "principle": "Private methods go at the bottom of the file, public ones at the top.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 108679460000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 36
+      },
+      "cache_read": {
+        "tokenCount": 1408653
+      },
+      "cache_write": {
+        "tokenCount": 131408
+      },
+      "output": {
+        "tokenCount": 7394
+      }
+    },
+    "totalApiDurationMs": 76301,
+    "sessionStartTime": "2026-12-02T03:47:59.020Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 16,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1540097,
+          "outputTokens": 7394,
+          "cacheReadTokens": 1408653,
+          "cacheWriteTokens": 131408,
+          "reasoningTokens": 3107
+        },
+        "cacheExpiresAt": "2026-12-02T03:54:04.867Z",
+        "totalNanoAiu": 108679460000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 36
+          },
+          "cache_read": {
+            "tokenCount": 1408653
+          },
+          "cache_write": {
+            "tokenCount": 131408
+          },
+          "output": {
+            "tokenCount": 7394
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 76301,
+        "totalNanoAiu": 108679460000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 16,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1540097,
+              "outputTokens": 7394,
+              "cacheReadTokens": 1408653,
+              "cacheWriteTokens": 131408,
+              "reasoningTokens": 3107
+            },
+            "totalNanoAiu": 108679460000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 36
+              },
+              "cache_read": {
+                "tokenCount": 1408653
+              },
+              "cache_write": {
+                "tokenCount": 131408
+              },
+              "output": {
+                "tokenCount": 7394
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 16,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1540097,
+            "outputTokens": 7394,
+            "cacheReadTokens": 1408653,
+            "cacheWriteTokens": 131408,
+            "reasoningTokens": 3107
+          },
+          "totalNanoAiu": 108679460000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 36
+            },
+            "cache_read": {
+              "tokenCount": 1408653
+            },
+            "cache_write": {
+              "tokenCount": 131408
+            },
+            "output": {
+              "tokenCount": 7394
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 131410,
+    "lastCallOutputTokens": 1463
+  }
+}
