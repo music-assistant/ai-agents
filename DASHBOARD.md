@@ -712,6 +712,30 @@ Nothing changes on screen, but the runtime behaviour changes (no more full episo
 ```
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/frontend/pull/3392">frontend#3392</a> Fix several cramped layouts on phones (L, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 19:46 UTC, Dec 2 run._
+
+**Summary:** stvncode's phone layout fixes (playlist columns, Marketplace dialog links and tags, provider label pills, Players filter row, protocol tags, Advanced tag). Merges cleanly, CI green, no critical or problem findings, all of backlog#592 to #598 met. Waits for a maintainer's review and merge.
+
+**Human reviews:** none from people. Copilot's one earlier point (count badge widening the filter row without a remeasure) is fixed at this head (`useScrollFade.ts:28-38`, test `useScrollFade.test.ts:35-48`).
+
+**Spec check:** backlog#592 to #598, all met (592 `trackTableColumns.ts:37`; 593 `CatalogEntryDialog.vue:94-160`; 594 `CatalogStageTag.vue:5`; 595 `ProviderLabelFilter.vue:7-13`; 596 `PlayerFilters.vue:20-22`; 597 `ProtocolChip.vue:5,17`; 598 `AdvancedTag.vue:5`, `ConfigEntryRow.vue:24-28`). Beyond spec, harmless: `leading-none` on the Installed badges, search beside the view switch, help-button alignment rework.
+
+**Feedback posted:** a COMMENT review with no requested changes (see the PR's reviews).
+
+**Review per model (team only)**
+- Claude: no critical or problem. Minor: (1) between 768 and 960px the Players search box is capped at 400px, the body says wider screens don't change ([PlayerFilters.vue:14](https://github.com/music-assistant/frontend/blob/da099f67071ba839f8b44bbc854a62cf126aa3c5/src/components/PlayerFilters.vue#L14)); (2) magic margins `mb-[0.25rem]` / `mb-[2rem]` ([ConfigEntryRow.vue:159](https://github.com/music-assistant/frontend/blob/da099f67071ba839f8b44bbc854a62cf126aa3c5/src/views/settings/ConfigEntryRow.vue#L159)); (3) the Advanced tag inside the label becomes part of the accessible name ([LabeledField.vue:9](https://github.com/music-assistant/frontend/blob/da099f67071ba839f8b44bbc854a62cf126aa3c5/src/views/settings/fields/LabeledField.vue#L9)); (4) label-kind set duplicated in `config_field.ts:96`; (5) long comments in PlayerFilters.vue:2-7 and ConfigEntryRow.vue:155-158.
+- GPT: problem "self-end puts the help button at the bottom of a tall text area or string list" ([ConfigEntryRow.vue:151](https://github.com/music-assistant/frontend/blob/da099f67071ba839f8b44bbc854a62cf126aa3c5/src/views/settings/ConfigEntryRow.vue#L151)): downgraded to minor, a cosmetic placement choice, the button stays visible and works. Problem "scrollIntoView leaves the tapped filter under the edge fade" ([PlayerFilters.vue:61](https://github.com/music-assistant/frontend/blob/da099f67071ba839f8b44bbc854a62cf126aa3c5/src/components/PlayerFilters.vue#L61)): downgraded to minor, the filter is on screen and tappable, only its edge is faded.
+- Sage: three minors (accessible name, magic margins, long comment), same as Claude's 3, 2 and 5.
+
+Ready-to-post comment for minor 1:
+```
+Between 768 and 960px the search box is now capped at 400px, where the old CSS let it fill the row. If that is not intended, lift the cap there too.
+```
+
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/frontend/pull/3396">frontend#3396</a> Improve agent instructions and oxlint worktree ignores (S, ready to merge, needs maintainer attention, behind main)</summary>
 
 _Entry written in the 13:47 UTC, Dec 2 run._
