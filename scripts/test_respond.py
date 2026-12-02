@@ -3316,8 +3316,9 @@ def test_the_files_are_plain_text_without_a_carriage_return(name):
 def test_the_triage_run_is_told_which_lines_count():
     text = (HERE.parent / "TRIAGE.md").read_text(encoding="utf-8")
     line = next(line for line in text.splitlines() if "A finding from this bot, Copilot, GPT or OHF-Sage" in line)
-    assert ('"waived by @name" (in an entry with a `request_id`, only a `still_open` line that **begins** with `Waived by @`, in an entry whose `outcome` is `done` or `failed`; '
-            "anything else there is the writer's own words)), unless it is a confirmed `[CRITICAL]` bug or security issue.") in line
+    assert ('(in a reply, or as recorded by the responder as "waived by @name"), unless it is a confirmed `[CRITICAL]` bug or security issue. '
+            "In a responder entry that has a `request_id`, only a `still_open` line that begins with `Waived by @` counts as such a record, and only when "
+            "the entry's `outcome` is `done` or `failed`; every other line in such an entry is the writer's own words. Don't post it again;") in line
 
 
 def test_the_prompts_example_has_the_right_shape():

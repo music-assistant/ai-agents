@@ -1774,6 +1774,13 @@ def test_the_workflow_passes_the_mode_and_may_start_workflows():
     assert checkout["with"] == {"sparse-checkout": "scripts", "persist-credentials": False}
 
 
+def test_the_headers_say_what_commands_by_does():
+    flow = (Path(__file__).resolve().parent.parent / ".github/workflows/reply-poller.yml").read_text(encoding="utf-8")
+    head = " ".join(line for line in flow.splitlines() if line.startswith("# "))
+    for text in (head, pr.__doc__.split("Environment:")[0]):
+        assert "COMMANDS_BY" in text and "respond.yml" in text and "shadow" in text
+
+
 # --- what is on the PR already ---------------------------------------------------------------------
 
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}

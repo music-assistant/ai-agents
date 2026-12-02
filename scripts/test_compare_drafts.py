@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import re
 import sys
 
 import pytest
@@ -97,6 +98,19 @@ def test_quoting_cannot_break_structure():
     assert "<script>" not in out and "&lt;script>" in out
     assert "> # heading" in out and "> ---" in out
     assert cd.inline("a`b``c").startswith("```")
+
+
+def test_control_characters_are_never_printed():
+    text = "a\x1b[31mb\x07c\x9bd\x85e\tf\x00g\r\nh"
+    assert cd.quote(text) == "> a[31mbcde\tfg\n> h" and cd.inline(text) == "`a[31mbcde fg h`"
+    fake = setup([draft(draft=[{"part": "x\x1b]0;t\x07", "thread": None, "text": "\x9b2J", "refused": None}])], [resp("2026-12-01T10:03:00Z")])
+    fake.comment(1, "2026-12-01T10:00:00Z", body="\x1b]8;;x\x1b\\y", eyes="2026-12-01T10:00:20Z", login="a\x1bb")
+    out = run(fake)
+    assert not re.search("[\x00-\x08\x0b-\x1f\x80-\x9f]", out) and "]8;;x" in out
+
+
+def test_the_time_to_a_draft_in_shadow_includes_the_wait_for_the_responder():
+    assert "seconds from 👀 to draft: none (in shadow mode with the time the responder's wake-up was held)" in run(Fake())
 
 
 def test_matching_window_is_60_minutes_after_the_comment_inclusive():

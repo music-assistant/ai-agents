@@ -289,7 +289,7 @@ def test_inputs_are_only_where_these_say():
 
 # ---- the steps ----
 
-@pytest.mark.parametrize("job, paths", [("write", ["/scripts/", "/.github/actions/", "/.github/prompts/", "/CLAUDE.md"]), ("act", ["/scripts/", "/CLAUDE.md"])])
+@pytest.mark.parametrize("job, paths", [("write", ["/scripts/", "/.github/actions/", "/.github/prompts/"]), ("act", ["/scripts/"])])
 def test_the_checkouts(job, paths):
     given, = [s["with"] for s in steps(job) if s.get("uses") == CHECKOUT]
     # No ref and no repository: the commit of the dispatch, which is on main

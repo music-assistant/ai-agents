@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Find new PR comments aimed at Bot-MArley, handle the simple commands, and wake the responder routine.
+"""Find new PR comments aimed at Bot-MArley, handle the simple commands, and start what answers the rest.
 
 Runs every few minutes, and on the event sent when someone writes to the bot, from the reply-poller workflow.
-No AI here: commands are matched exactly, and everything else is passed to the responder as comment IDs, never as text.
+No AI here: commands are matched exactly, and everything else is passed on as comment IDs, never as text. Reviews wake
+the responder routine. Replies and rechecks go where COMMANDS_BY says: to the responder (claude), to respond.yml as
+requests (github), or to the responder with a dry run of respond.yml beside it (shadow).
 
 Environment:
   BOT_TOKEN              Bot-MArley's token: reads comments and repo permissions, adds reactions, posts command replies

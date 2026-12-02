@@ -4,7 +4,8 @@
 Run by a maintainer on their own machine: python3 scripts/compare_drafts.py > compare.md
 Read-only (GET only), standard library. BOT_TOKEN or GITHUB_TOKEN: any token that can read pr-triage and the
 public repos. GITHUB_REPOSITORY defaults to music-assistant/pr-triage.
-Text that comes from GitHub is only ever printed in quoted blocks or code spans, so it can't break the structure.
+Text that comes from GitHub is only ever printed in quoted blocks or code spans, without control characters, so it can't
+break the structure or the terminal.
 """
 import math
 import os
@@ -21,17 +22,18 @@ COMMENT = re.compile(r"(issue|review)-(\d+)")
 POSTED = re.compile(rf"https://github\.com/{ORG}/([A-Za-z0-9._-]+)/(?:pull|issues)/\d+#(issuecomment-|discussion_r)(\d+)")
 MATCH_WINDOW = 3600  # seconds: a responder entry is recorded within an hour of the comment it answers
 BAD = (RuntimeError, ValueError, KeyError, TypeError, AttributeError)
+CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x80-\x9f]")  # C0 and C1, but for tab and newline
 
 
 def quote(text):
     """A quoted block: every line starts with '> ', and < and & are escaped so no HTML can open or close anything."""
     text = str(text).replace("&", "&amp;").replace("<", "&lt;")
-    return "\n".join(f"> {line}" if line else ">" for line in text.replace("\r\n", "\n").replace("\r", "\n").splitlines() or [""])
+    return "\n".join(f"> {line}" if line else ">" for line in CONTROL.sub("", text.replace("\r\n", "\n").replace("\r", "\n")).splitlines() or [""])
 
 
 def inline(text, limit=200):
     """A one-line code span that no content can end early."""
-    text = " ".join(str(text).split())[:limit]
+    text = " ".join(CONTROL.sub("", str(text)).split())[:limit]
     fence = "`" * (max((len(run) for run in re.findall(r"`+", text)), default=0) + 1)
     pad = " " if text.startswith("`") or text.endswith("`") else ""
     return f"{fence}{pad}{text}{pad}{fence}"
@@ -274,7 +276,7 @@ def summary(stats):
         f"- agree on answering at all: {stats['agree']} of {stats['matched']} matched",
         f"- refused: {stats['refused_drafts']} drafts; why: {refused}",
         f"- nothing to answer: {stats['nothing']}; with a waiver: {stats['waivers']}; rechecks: {stats['rechecks']}",
-        f"- seconds from 👀 to draft: {spread(stats['eyes'])}",
+        f"- seconds from 👀 to draft: {spread(stats['eyes'])} (in shadow mode with the time the responder's wake-up was held)",
         f"- the writer's seconds: {spread(stats['writer'])}",
         f"- credits: {sum(credits):g} in all, " + (f"{sum(credits) / len(credits):.1f} per draft (of {len(credits)})" if credits else "none recorded"),
         "",
