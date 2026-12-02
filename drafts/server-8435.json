@@ -1,0 +1,32 @@
+[
+ {
+  "request_id": "server-8435-issue-7350235493",
+  "attempt": 1,
+  "time": "2026-12-02T15:26:36Z",
+  "action": "reply",
+  "requested_by": "chrisuthe",
+  "head_sha": "d56293273982427091afd6c75e7096f4ea7c2be1",
+  "comments": [
+   "issue-7350235493"
+  ],
+  "writer": "ok",
+  "credits": 23.50038,
+  "outcome": "done",
+  "summary": "Writer: Maintainer asked whether dropping the mute lock on unavailability unmutes a muted speaker; explained it only affects fake-mute players on their next volume change once regrouped, and suggested an alternative",
+  "still_open": [],
+  "posted": [],
+  "seconds": 48.557854879999994,
+  "draft": [
+   {
+    "part": "conversation",
+    "thread": null,
+    "to": [
+     "issue-7350235493"
+    ],
+    "text": "@chrisuthe Dropping the lock doesn't unmute anything by itself, and the speaker stays silent when it comes back. The lock is only checked in `_stays_silent_on_volume_change`, and only for players with fake mute control. Native and external mutes stay on the device, and the fake-mute flag isn't touched. The case you describe is real but narrow: a speaker with fake mute drops off for a moment and comes back in a group, either rejoined automatically or by the user. Without the lock, the next volume change to it (also a group volume change) clears the fake mute, so it plays again. Before this change the lock would keep it at 0. Note that the controller already detaches a player from its group when it becomes unavailable, and the lock only applies while the player is grouped. So this only changes things once the speaker is grouped again. If you'd rather keep a mute through a short drop, one option is to drop the lock when the player rejoins a different group instead of when it goes away.",
+    "refused": null
+   }
+  ],
+  "waivers": []
+ }
+]
