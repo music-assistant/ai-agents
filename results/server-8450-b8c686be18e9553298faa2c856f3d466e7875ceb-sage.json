@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "b8c686be18e9553298faa2c856f3d466e7875ceb",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 539,
+      "explanation": "Sendspin no longer uses `announce_entity_id`, and nothing else reads it. `get_media_player_device_infos` still fetches the states of every candidate entity and checks MEDIA_ANNOUNCE support on each enrichment, so it sends Home Assistant a request whose result is thrown away. Remove the field and the `get_states` / `_supports_announce` lookup along with the relay.",
+      "principle": "Remove code that a change leaves unused instead of keeping dead branches around (prior project decision).",
+      "citation_url": "https://github.com/music-assistant/server/pull/3401#discussion_r2964128512"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 2761,
+      "explanation": "`_take_dsp_feed_lock` tries to take the lock in a loop. Every 5 ms it snapshots the pipelines and drains their output. This works around a lock-ordering deadlock between the producer and the DSP processes instead of removing it.",
+      "principle": "Prefer the built-in scheduler/wait helpers over hand-rolled timers, sleep loops, or arbitrary sleep guesses; fix a problem at its root cause rather than with a workaround.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 312,
+      "explanation": "`_PendingQueue` overrides the private `asyncio.Queue._put` and writes to `_queue` directly (behind a `type: ignore`) to push chunks back in front past `maxsize`. That depends on CPython internals that can change. A plain deque with its own wake-up would be simpler to maintain.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 125619860000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 52
+      },
+      "cache_read": {
+        "tokenCount": 1940628
+      },
+      "cache_write": {
+        "tokenCount": 121669
+      },
+      "output": {
+        "tokenCount": 12976
+      }
+    },
+    "totalApiDurationMs": 132826,
+    "sessionStartTime": "2026-12-02T23:42:11.071Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 25,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2062349,
+          "outputTokens": 12976,
+          "cacheReadTokens": 1940628,
+          "cacheWriteTokens": 121669,
+          "reasoningTokens": 8300
+        },
+        "cacheExpiresAt": "2026-12-02T23:49:18.875Z",
+        "totalNanoAiu": 125619860000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 52
+          },
+          "cache_read": {
+            "tokenCount": 1940628
+          },
+          "cache_write": {
+            "tokenCount": 121669
+          },
+          "output": {
+            "tokenCount": 12976
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 132826,
+        "totalNanoAiu": 125619860000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 25,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2062349,
+              "outputTokens": 12976,
+              "cacheReadTokens": 1940628,
+              "cacheWriteTokens": 121669,
+              "reasoningTokens": 8300
+            },
+            "totalNanoAiu": 125619860000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 52
+              },
+              "cache_read": {
+                "tokenCount": 1940628
+              },
+              "cache_write": {
+                "tokenCount": 121669
+              },
+              "output": {
+                "tokenCount": 12976
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 25,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2062349,
+            "outputTokens": 12976,
+            "cacheReadTokens": 1940628,
+            "cacheWriteTokens": 121669,
+            "reasoningTokens": 8300
+          },
+          "totalNanoAiu": 125619860000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 52
+            },
+            "cache_read": {
+              "tokenCount": 1940628
+            },
+            "cache_write": {
+              "tokenCount": 121669
+            },
+            "output": {
+              "tokenCount": 12976
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 121671,
+    "lastCallOutputTokens": 874
+  }
+}
