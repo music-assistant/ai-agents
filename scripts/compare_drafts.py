@@ -116,14 +116,25 @@ def match(draft, comment_time, candidates, used):
     """The responder entry of this draft: same action (reply or recheck), no request_id, recorded after the comment
     and at most 60 minutes later, the nearest; each is used once."""
     best = None
-    for index, entry in enumerate(candidates):
-        if index in used or not isinstance(entry, dict) or entry.get("request_id") or entry.get("action") != draft.get("action"):
+    for index in fitting(draft, comment_time, candidates):
+        if index in used:
             continue
-        at = when(entry.get("time"))
-        gap = (at - comment_time).total_seconds() if at else None
-        if gap is not None and 0 < gap <= MATCH_WINDOW and (best is None or gap < best[0]):
+        gap = (when(candidates[index].get("time")) - comment_time).total_seconds()
+        if best is None or gap < best[0]:
             best = (gap, index)
     return best[1] if best else None
+
+
+def fitting(draft, comment_time, candidates):
+    """The indexes of the responder entries in a draft's window, whether used or not: more than one makes a match ambiguous."""
+    found = []
+    for index, entry in enumerate(candidates):
+        if not isinstance(entry, dict) or entry.get("request_id") or entry.get("action") != draft.get("action"):
+            continue
+        at = when(entry.get("time"))
+        if at and 0 < (at - comment_time).total_seconds() <= MATCH_WINDOW:
+            found.append(index)
+    return found
 
 
 def posted_text(get, urls):
@@ -177,7 +188,7 @@ def report(api_fn, triage_repo, token):
     files = get(f"repos/{triage_repo}/contents/drafts?ref={responses.BRANCH}") or []
     if not isinstance(files, list):
         raise RuntimeError("the drafts folder isn't a folder")
-    sections, stats = [], {"drafts": 0, "other": 0, "unreadable": 0, "matched": 0, "agree": 0, "rechecks": 0, "nothing": 0, "waivers": 0,
+    sections, stats = [], {"drafts": 0, "other": 0, "unreadable": 0, "matched": 0, "agree": 0, "ambiguous": 0, "rechecks": 0, "nothing": 0, "waivers": 0,
                            "eyes": [], "writer": [], "credits": [], "refused": {}, "refused_drafts": 0}
     for item in sorted((f for f in files if isinstance(f, dict) and f.get("type") == "file"), key=lambda f: str(f.get("name"))):
         name = item.get("name")
@@ -197,23 +208,25 @@ def report(api_fn, triage_repo, token):
         except RuntimeError as err:
             theirs = None
             theirs_why = f"The responder's log of this PR can't be read: {inline(err, 300)}"
-        comments = []  # per draft: (comment, why, first comment's time, eyes, why not)
+        comments = []  # per draft: ([(name, comment, why)], the first readable comment's time, its eyes)
         for entry in drafts:
-            comment = why = eyes = None
-            if well_formed(entry):
-                kind, cid = COMMENT.fullmatch(entry["comments"][0]).groups()
+            shown, first, eyes = [], None, None
+            for name in entry["comments"] if well_formed(entry) else []:
+                kind, cid = COMMENT.fullmatch(name).groups()
                 comment, why = fetch(get, comment_path(repo, kind, cid))
-                if comment:
+                shown.append((name, comment, why))
+                if comment and first is None:
+                    first = comment
                     try:
                         eyes = eyes_time(get, repo, kind, cid)
                     except BAD:
                         eyes = "unreadable"
-            comments.append((comment, why, when(comment.get("created_at")) if comment else None, eyes))
-        order = sorted((i for i, e in enumerate(drafts) if comments[i][2]), key=lambda i: comments[i][2])
+            comments.append((shown, when(first.get("created_at")) if first else None, eyes))
+        order = sorted((i for i, e in enumerate(drafts) if comments[i][1]), key=lambda i: comments[i][1])
         used, matched = set(), {}
         for i in order:
             if theirs is not None:
-                at = match(drafts[i], comments[i][2], theirs, used)
+                at = match(drafts[i], comments[i][1], theirs, used)
                 if at is not None:
                     used.add(at)
                     matched[i] = theirs[at]
@@ -223,14 +236,16 @@ def report(api_fn, triage_repo, token):
                 stats["other"] += 1
                 sections.append(f"## {heading}\n\nA draft entry of another form: {inline(entry.get('request_id') if isinstance(entry, dict) else type(entry).__name__)}\n")
                 continue
-            comment, why, created, eyes = comments[i]
+            shown, created, eyes = comments[i]
             lines = [f"## {heading}: draft {inline(entry.get('request_id'))} ({inline(entry.get('action'))})\n"]
-            if comment:
-                lines.append(f"- comment: {inline(comment.get('html_url'))}\n- asked by: {inline((comment.get('user') or {}).get('login'))}\n\nThey wrote:\n\n{quote(comment.get('body') or '')}\n")
-            else:
-                stats["unreadable"] += 1
-                lines.append(f"- comment {inline(entry['comments'][0])}: {why}\n")
+            for name, comment, why in shown:
+                if comment:
+                    lines.append(f"- comment: {inline(comment.get('html_url'))}\n- asked by: {inline((comment.get('user') or {}).get('login'))}\n\nThey wrote:\n\n{quote(comment.get('body') or '')}\n")
+                else:
+                    lines.append(f"- comment {inline(name)}: {why}\n")
+            stats["unreadable"] += not any(comment for _, comment, _ in shown)
             responder = matched.get(i)
+            fits = len(fitting(entry, created, theirs)) if responder is not None else 0
             if responder is None:
                 lines.append("The responder's answer: " + (f"not matched, the comment isn't readable.\n" if not created else
                              "no responder entry yet.\n" if theirs is not None else f"{theirs_why}\n"))
@@ -240,10 +255,13 @@ def report(api_fn, triage_repo, token):
                 posted = responder.get("posted") if isinstance(responder.get("posted"), list) else []
                 text, _ = posted_text(get, posted)
                 lines.append(f"The responder's answer (recorded {inline(responder.get('time'))}):\n\n{text}\n")
+                if fits > 1:
+                    stats["ambiguous"] += 1
+                    lines.append(f"This match is ambiguous: {fits} responder entries fit its window, and the nearest was taken.\n")
             lines.append(f"The draft:\n\n{draft_text(entry)}\n")
             if responder is not None:
                 diff = differences(entry, posted, responder)
-                stats["agree"] += draft_answers(entry) == bool(posted)
+                stats["agree"] += fits == 1 and draft_answers(entry) == bool(posted)
                 lines.append("Differences: " + ("none" if not diff else "\n\n- " + "\n- ".join(diff)) + "\n")
             took = (when(entry.get("time")) - eyes).total_seconds() if isinstance(eyes, datetime) and when(entry.get("time")) else None
             writer, credits = number(entry.get("seconds")), number(entry.get("credits"))
@@ -273,7 +291,7 @@ def summary(stats):
         "# Summary\n",
         f"- drafts: {stats['drafts']} (of another form: {stats['other']}, comment not readable: {stats['unreadable']})",
         f"- matched with a responder entry: {stats['matched']}",
-        f"- agree on answering at all: {stats['agree']} of {stats['matched']} matched",
+        f"- agree on answering at all: {stats['agree']} of {stats['matched'] - stats['ambiguous']} matched without ambiguity; ambiguous: {stats['ambiguous']}",
         f"- refused: {stats['refused_drafts']} drafts; why: {refused}",
         f"- nothing to answer: {stats['nothing']}; with a waiver: {stats['waivers']}; rechecks: {stats['rechecks']}",
         f"- seconds from 👀 to draft: {spread(stats['eyes'])} (in shadow mode with the time the responder's wake-up was held)",

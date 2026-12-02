@@ -130,6 +130,22 @@ def test_matching_uses_same_action_no_request_id_and_nearest_once():
     assert "matched with a responder entry: 0" in run(setup([draft(action="recheck")], [resp("2026-12-01T10:03:00Z")]))
 
 
+def test_every_comment_is_shown_and_the_first_readable_one_is_matched():
+    fake = setup([draft(comments=["issue-9", "issue-1", "issue-2"])], [resp("2026-12-01T10:03:00Z")])
+    fake.comment(2, "2026-12-01T10:01:00Z", body="second")
+    out = run(fake)
+    assert "- comment `issue-9`: not found (404)" in out and "> hello" in out and "> second" in out
+    assert "matched with a responder entry: 1" in out and "seconds from 👀 to draft: 100\n" in out and "comment not readable: 0" in out
+
+
+def test_a_draft_with_two_responder_entries_in_its_window_is_ambiguous():
+    out = run(setup([draft()], [resp("2026-12-01T10:03:00Z", posted=["https://github.com/music-assistant/server/pull/5#issuecomment-1"]), resp("2026-12-01T10:40:00Z")]))
+    assert "ambiguous: 2 responder entries fit" in out
+    assert "agree on answering at all: 0 of 0 matched without ambiguity; ambiguous: 1" in out
+    out = run(setup([draft()], [resp("2026-12-01T10:03:00Z"), resp("2026-12-01T11:40:00Z")]))
+    assert "ambiguous" not in out.split("# Summary")[0] and "agree on answering at all: 0 of 1 matched without ambiguity; ambiguous: 0" in out
+
+
 def test_differences_and_agreement():
     out = run(setup([draft(waivers=[{"comment": "issue-1"}], outcome="failed")], [resp("2026-12-01T10:03:00Z", still_open=["x"])]))
     assert "answered: draft yes, responder no" in out and "waiver: draft yes, responder no" in out and "the writer failed" in out
