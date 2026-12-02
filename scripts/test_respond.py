@@ -1398,6 +1398,22 @@ def test_there_are_at_most_ten_waivers(gh, number):
     assert len(waived(gh)) == (10 if number == 10 else 0) and len(gh.posted) == (number == 10)
 
 
+def test_an_answer_says_what_it_records_as_waived(gh):
+    inline(gh, 50, "[PROBLEM] Add screenshots\n\nmore")
+    gh.add(comment(6, "server", 1, "Never mind those.", login="alice"))
+    act(gh, says(("Thanks!", None, "issue-6"), waivers=[("issue-6", 50, "x"), ("issue-6", None, "y"), ("issue-6", 50, "z")]), asked(("issue-6", "alice")))
+    assert texts(gh) == ['@alice @carol Thanks!\n\nRecorded as waived by @alice: comment 50 ("[PROBLEM] Add screenshots")\n'
+                         "Recorded as waived by @alice: a point without an inline comment."]
+    assert waived(gh) == ['Waived by @alice (issue-6): comment 50, "[PROBLEM] Add screenshots"', no_point()]
+
+
+def test_a_draft_shows_what_it_would_record_as_waived(gh):
+    gh.add(comment(6, "server", 1, "Never mind those.", login="alice"))
+    act(gh, says(("Thanks!", None, "issue-6"), waivers=[("issue-6", None, "y")]), asked(("issue-6", "alice")), dry_run=True)
+    assert gh.drafts["server-1"][0]["draft"][0]["text"] == "@alice @carol Thanks!\n\nRecorded as waived by @alice: a point without an inline comment."
+    assert gh.drafts["server-1"][0]["waivers"] == [no_point()] and not gh.posted
+
+
 def test_a_waiver_without_a_text_isnt_recorded(gh):
     assert not waive(gh, None, text=None) and not gh.posted and log_of(gh)["still_open"] == []
 
@@ -1625,7 +1641,8 @@ def test_a_refused_part_leaves_the_waivers_of_the_others(gh):
     request = asked(("issue-6", "alice"), ("review-60", "carol", 50))
     answer = says(("Got it.", None, "issue-6"), ("Waived.", 50, "review-60"), waivers=[("issue-6", None, "a"), ("review-60", 50, "b")])
     act(gh, answer, request)
-    assert log_of(gh)["still_open"] == [no_point(), "Open: the waiver in review-60 was refused."] and texts(gh) == ["@alice @carol Got it."]
+    assert log_of(gh)["still_open"] == [no_point(), "Open: the waiver in review-60 was refused."]
+    assert texts(gh) == ["@alice @carol Got it.\n\nRecorded as waived by @alice: a point without an inline comment."]
 
 
 # ---- summary and still_open --------------------------------------------------------------------------

@@ -152,14 +152,16 @@ def act(request, gathered, result, dry_run, tokens):
                 refused = "waiver"
             elif text is not None:
                 try:
-                    text = with_mentions(clean(text, people), logins)
+                    # The answer says what is recorded, so a waiver is never recorded silently
+                    told = [clean(line, people) for line in dict.fromkeys(said for _, said in lines)]
+                    text = "\n".join([with_mentions(clean(text, people), logins) + ("\n" if told else ""), *told])
                 except Refused as err:
                     refused = str(err)
         parts.append({"part": part, "thread": thread, "to": to, "text": None if refused else text, "refused": refused})
         if refused:
             refused_waivers.extend(w["comment"] for w in waivers)
         else:
-            waived[part] = lines
+            waived[part] = [record for record, _ in lines]
 
     authors = [] if pr.is_bot(pull["user"]) else [author]
     for item in answer["answers"]:
@@ -260,7 +262,8 @@ def mentions(talk, live, requester):
 
 
 def waiver_line(waiver, comments, talk, author, team, leads):
-    """What is recorded of a waiver, or None if it's by someone who may not waive, or may be of a critical. No word of it is the model's."""
+    """What is recorded of a waiver and what its answer says of it, or None if it's by someone who may not waive, or may be of
+    a critical. No word of it is the model's."""
     comment = next(c for c in comments if comment_id(c) == waiver["comment"])
     if comment["gone"] or comment["bot"] or pr.role_of(comment["by"], author, team, leads) not in ("lead", "maintainer") or only_command(comment, talk):
         return None
@@ -269,7 +272,8 @@ def waiver_line(waiver, comments, talk, author, team, leads):
         reviews = [r for r in talk["reviews"] if by_bot(r) and r.get("submitted_at")]
         if any(is_critical(item) for item in [*reviews, *inline.values()]):
             return None
-        return f"Waived by @{comment['by']} ({name}): a point without an inline comment; read {name}."
+        return (f"Waived by @{comment['by']} ({name}): a point without an inline comment; read {name}.",
+                f"Recorded as waived by @{comment['by']}: a point without an inline comment.")
     point = inline.get(waiver["point_comment"])
     first = point and inline.get(root_of(point))
     if not first or is_critical(point) or is_critical(first):
@@ -277,7 +281,8 @@ def waiver_line(waiver, comments, talk, author, team, leads):
     # The bot's own point, and not what someone made it say in a reply
     lines = (first.get("body") or "").strip().splitlines() or [""]
     quote = (short(lines[0], MAX_QUOTE) or "(removed)").replace('"', "'")
-    return f'Waived by @{comment["by"]} ({name}): comment {first["id"]}, "{quote}"'
+    return (f'Waived by @{comment["by"]} ({name}): comment {first["id"]}, "{quote}"',
+            f'Recorded as waived by @{comment["by"]}: comment {first["id"]} ("{quote}")')
 
 
 def only_command(comment, talk):
