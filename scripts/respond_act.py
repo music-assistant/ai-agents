@@ -114,7 +114,8 @@ def act(request, gathered, result, dry_run, tokens):
     if request["action"] == "recheck" and entry["head_sha"] != pull["head"]["sha"]:
         return end("moved")
 
-    writer, answer = read_result(result, {**request, "comments": comments}) if head else ("exit", None)
+    # Without a result the writer never ran: gather or a check failed, which says nothing of the writer
+    writer, answer = (None, None) if result is None else read_result(result, {**request, "comments": comments}) if head else ("exit", None)
     entry["writer"] = writer
     if writer != "ok":
         if dry_run:
@@ -361,7 +362,10 @@ def main():
         request = load_request(env)
         if env["ONLY_DRAFT"] not in ("true", "false"):
             raise RuntimeError("ONLY_DRAFT is neither true nor false")
-        print(act(request, load(env["GATHERED"]), load(env["RESULT"]), env["ONLY_DRAFT"] == "true",
+        result = load(env["RESULT"])
+        if result is None and env["RESULT"] and Path(env["RESULT"]).is_file():
+            result = {}  # there but unreadable: the writer's
+        print(act(request, load(env["GATHERED"]), result, env["ONLY_DRAFT"] == "true",
                   {"bot": env["BOT_TOKEN"], "state": env["STATE_TOKEN"]}))
     except Exception as err:
         # Its own words may hold what the model wrote

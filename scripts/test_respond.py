@@ -863,11 +863,18 @@ def test_attempt_one_incomplete_posts_nothing_and_attempt_two_posts_one_fixed_li
     assert len(gh.discord) == 1 and URL in gh.discord[0] and not wake(gh)
 
 
-@pytest.mark.parametrize("result", BROKEN, ids=range(len(BROKEN)))
-def test_a_missing_or_broken_result_counts_as_exit(gh, result):
+@pytest.mark.parametrize("result", BROKEN[1:], ids=range(1, len(BROKEN)))
+def test_a_broken_result_counts_as_exit(gh, result):
     request = asked()
     assert respond_act.act(request, {"head": HEAD}, result, False, TOKENS) == "incomplete"
     assert entry(gh)["writer"] == "exit" and not gh.posted
+
+
+@pytest.mark.parametrize("gathered", [{"head": HEAD}, None])
+@pytest.mark.parametrize("last", [False, True])
+def test_without_a_result_the_writer_never_ran(gh, gathered, last):
+    assert respond_act.act(asked(last=last), gathered, None, False, TOKENS) == ("failed" if last else "incomplete")
+    assert entry(gh)["writer"] is None and len(gh.posted) == last
 
 
 def test_the_fixed_line_is_the_one_the_router_looks_for(gh):
@@ -2116,7 +2123,8 @@ def test_a_missing_or_broken_file_is_a_failed_writer(gh, files, name, text):
     else:
         (files / name).write_bytes(text)
     assert respond_act.main() == 0
-    assert entry(gh)["outcome"] == "failed" and entry(gh)["writer"] in ("exit", "bad-shape") and len(gh.posted) == 1 and bodies(gh)[0].count(FAILED) == 1
+    assert entry(gh)["writer"] in ((None,) if (name, text) == ("result.json", None) else ("exit", "bad-shape"))
+    assert entry(gh)["outcome"] == "failed" and len(gh.posted) == 1 and bodies(gh)[0].count(FAILED) == 1
 
 
 def test_a_result_that_is_too_large_is_a_failed_writer(gh, files):
@@ -3160,6 +3168,24 @@ def test_gather_shows_no_text_when_it_fails(gh, box, gather_env, capsys):
 
 def test_the_box_passes_the_search_for_tokens(box):
     gather(box)
+    if hasattr(os, "O_NOFOLLOW"):
+        assert sandbox_check.remove_token_shaped(box) == []
+
+
+def test_token_shapes_in_what_people_wrote_are_removed_before_the_search(gh, box, monkeypatch):
+    tokens = " ".join(SAMPLES.values())
+    monkeypatch.setattr(fake_github, "CLAUDE", fake_github.CLAUDE.replace("- Be realistic.", f"- Be realistic. {tokens}"))
+    monkeypatch.setattr(respond_gather, "public", lambda name: f"memory {tokens}\n")
+    gh.comments["server"][0]["body"] += f" {tokens}"
+    gh.add(comment(7, "server", 1, f"Look: {tokens}", login="dave", minutes_ago=3))
+    gh.prs[KEY].update(title=f"A title {tokens}", body=f"A description {tokens}")
+    gh.contents[("server", "AGENTS.md", "dev")] = f"THE BASE'S RULES {tokens}\n"
+    review(gh, 40, f"[PROBLEM] {tokens}")
+    gh.responses["server-1"] = [{**finished("done", ["issue-4"]), "action": "reply", "summary": tokens, "still_open": [tokens]}]
+    gather(box)
+    for name in ("pr.md", "asked.md", "conversation.md", "bot-feedback.md", "earlier.md", "repo-standards.md", "guidelines.md", "memory-index.md", "memory.md"):
+        data = (box / name).read_bytes()
+        assert not sandbox_check.token_shapes(data) and b"[removed]" in data, name
     if hasattr(os, "O_NOFOLLOW"):
         assert sandbox_check.remove_token_shaped(box) == []
 

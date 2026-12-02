@@ -1,7 +1,7 @@
 # Answer a reply to the bot, or a recheck. The reply poller dispatches this once per request and attempt.
 # `write` gathers what the writer reads and runs it in the sandbox, with nothing that can write to GitHub. `act` checks what
 # came out, posts it and saves the entry, and runs no model. It runs whatever became of `write`, and counts a missing answer
-# as a failed writer. No text of people and none of the model gets into a log, a name or a shell. The request, which is IDs,
+# as a failed run, not as the writer's. No text of people and none of the model gets into a log, a name or a shell. The request, which is IDs,
 # logins and a SHA, does get into the log, as an input. A run is never run again: the poller starts another attempt.
 
 name: Respond
@@ -154,6 +154,7 @@ jobs:
         run: |
           [[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
           export GITHUB_WORKSPACE=$BOT_BOX
+          export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
           exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_HOME" --container-workdir "$BOT_BOX" \
             --agent-timeout 10 --max-ai-credits 150 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/proxy" --audit-dir "$BOT_LOGS/audit" \
             --session-state-dir "$BOT_LOGS/session" --mount "$BOT_OUT:$BOT_OUT:rw" --env "BOT_OUT=$BOT_OUT" \
@@ -187,7 +188,7 @@ jobs:
         timeout-minutes: 3
         run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_BOX"
 
-      # Each check by name: one that was skipped is no check. With no result the writer never got that far, which act counts as "exit".
+      # Each check by name: one that was skipped is no check. With no result the writer never got that far, which act doesn't count against it.
       - name: Copy the two files
         id: copy
         if: >-

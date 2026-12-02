@@ -59,8 +59,11 @@ if [ "$WRITE" = true ] && { [ -e "$BOT_OUT/result.json" ] || [ -L "$BOT_OUT/resu
   copy "$BOT_OUT/result.json" result.json
 fi
 """
+CHANNELS = ("GITHUB_ENV", "GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_PATH", "GITHUB_STATE")
+CLOSED = "export " + " ".join(f"{name}=/dev/null" for name in CHANNELS) + "\n"
 TOKEN_RUN = r"""[[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
 export GITHUB_WORKSPACE=$BOT_BOX
+export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
 exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_HOME" --container-workdir "$BOT_BOX" \
   --agent-timeout 10 --max-ai-credits 150 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/proxy" --audit-dir "$BOT_LOGS/audit" \
   --session-state-dir "$BOT_LOGS/session" --mount "$BOT_OUT:$BOT_OUT:rw" --env "BOT_OUT=$BOT_OUT" \
@@ -261,7 +264,8 @@ def test_every_steps_env_is_the_one_listed():
 def test_no_run_changes_what_later_steps_get_or_tells_the_summary():
     for path, text in strings(flow()):
         if path and path[-1] == "run":
-            assert not re.search(r"(?i)GITHUB_(ENV|PATH|STATE|STEP_SUMMARY)|BASH_ENV", text)
+            # Only the token step names them, to close them
+            assert not re.search(r"(?i)GITHUB_(ENV|PATH|STATE|STEP_SUMMARY)|BASH_ENV", text.replace(CLOSED, "") if path[-2] == "Write the answer" else text)
             assert set(re.findall(r"::([\w-]+)(?: [^:]*)?::|(##\[)", text)) <= {("error", "")}
 
 
@@ -328,8 +332,21 @@ def test_the_token_step_is_the_reviewed_one():
 
 def test_the_token_step_runs_nothing_but_awf():
     run = step("write", "Write the answer")["run"].replace("\\\n", " ").strip().split("\n")
-    assert len(run) == 3 and run[0].startswith("[[ ") and run[1].startswith("export ") and run[2].startswith("exec awf ")
-    assert not re.search(r"[;&|`]|\$\(|<", run[2][:run[2].index(" > ")]) and run[2].endswith('> "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"')
+    assert len(run) == 4 and run[0].startswith("[[ ") and run[1].startswith("export ") and run[2] == CLOSED.strip() and run[3].startswith("exec awf ")
+    assert not re.search(r"[;&|`]|\$\(|<", run[3][:run[3].index(" > ")]) and run[3].endswith('> "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"')
+
+
+@linux
+def test_awf_has_no_way_to_what_later_steps_get(tmp_path):
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "bin/awf").write_text("#!/bin/bash\nenv\n")
+    (tmp_path / "bin/awf").chmod(0o755)
+    channels = {name: str(tmp_path / name) for name in CHANNELS}
+    done = bash(step("write", "Write the answer")["run"], tmp_path, **channels, PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}",
+                COPILOT_GITHUB_TOKEN="github_pat_" + "a" * 40, BOT_BOX=str(tmp_path), BOT_HOME="h", BOT_OUT="o", BOT_LOGS=str(tmp_path / "logs"), IMAGE_TAG="t")
+    seen = dict(line.split("=", 1) for line in (tmp_path / "logs/stdout").read_text().splitlines() if "=" in line)
+    assert done.returncode == 0 and {name: seen[name] for name in CHANNELS} == dict.fromkeys(CHANNELS, "/dev/null")
 
 
 @pytest.mark.parametrize("name, run", [

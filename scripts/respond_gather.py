@@ -34,7 +34,7 @@ import poll_replies as pr  # noqa: E402
 import responses  # noqa: E402
 from requests_state import ACTIONS, pr_of, request_id  # noqa: E402
 from respond_answer import comment_id  # noqa: E402
-from sandbox_check import RemovalRefused, check_plain  # noqa: E402
+from sandbox_check import TOKENS, RemovalRefused, check_plain, token_shapes  # noqa: E402
 
 FINISHED = ("done", "failed")
 WAITS = (2, 8)  # seconds before a read that failed is tried again
@@ -43,6 +43,8 @@ MAX_THREADS = 300_000  # bytes of asked.md without what is whole in it
 MAX_COMMENT = 2000  # characters of one comment that isn't whole
 MAX_DIFF = 1_000_000
 STANDARDS = ("CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md")
+# The files of text gather writes; the code and its diff are left to `sandbox_check.py remove`
+TEXTS = ("pr.md", "asked.md", "conversation.md", "bot-feedback.md", "earlier.md", "repo-standards.md", "guidelines.md", "memory-index.md", "memory.md")
 MEMORY = "https://music-assistant.github.io/pr-triage/"
 CONFLICTS = "The PR has conflicts with its base branch."
 LEFT_OUT = "(The older part was left out: it is too long.)\n"
@@ -195,7 +197,16 @@ def role(user, author, team, leads):
 # --- the files ------------------------------------------------------------------------------------
 
 def put(box, name, text):
-    (box / name).write_bytes(text.encode(errors="replace"))
+    data = text.encode(errors="replace")
+    (box / name).write_bytes(without_tokens(data) if name in TEXTS else data)
+
+
+def without_tokens(data):
+    """The bytes with each token shape in them as [removed]: one in a comment mustn't stop every answer on the PR."""
+    while kinds := token_shapes(data):
+        for kind in kinds:
+            data = TOKENS[kind][1].sub(b"[removed]", data)
+    return data
 
 
 def quoted(text):
