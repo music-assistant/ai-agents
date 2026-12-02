@@ -327,9 +327,9 @@ THREAD_LINK = "https://github.com/music-assistant/server/pull/1#discussion_r7"
 
 @pytest.mark.parametrize("outcome, posted, line, counts", [
     ("done", [], LINE, True), ("failed", [], LINE, True), ("done", None, THREAD_LINE, True), ("moved", [ISSUE_LINK], LINE, False), ("incomplete", [ISSUE_LINK], LINE, False), (None, [ISSUE_LINK], LINE, False),
-    ("posting", [], LINE, False), ("posting", None, LINE, False), ("posting", [ISSUE_LINK], LINE, True), ("posting", [THREAD_LINK], LINE, False), ("posting", [THREAD_LINK], THREAD_LINE, True),
+    ("posting", [], LINE, False), ("posting", None, LINE, False), ("posting", [ISSUE_LINK], LINE, False), ("posting", [THREAD_LINK], LINE, False), ("posting", [THREAD_LINK], THREAD_LINE, False),
     ("posting", [ISSUE_LINK], THREAD_LINE, False), ("posting", "x#issuecomment-", LINE, False), ("posting", [5, None], LINE, False)])
-def test_a_waiver_counts_once_its_answer_is_there(outcome, posted, line, counts):
+def test_a_waiver_counts_only_in_a_finished_entry(outcome, posted, line, counts):
     assert rs.waivers({"outcome": outcome, "posted": posted, "still_open": [line]}) == ([line] if counts else [])
 
 

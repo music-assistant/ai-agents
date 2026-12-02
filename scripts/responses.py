@@ -40,16 +40,11 @@ def find(log, request_id):
 
 
 def waivers(entry):
-    """The waivers an entry records: lines that begin with "Waived by @", once the answer to their comment is there."""
-    lines, posted, outcome = entry.get("still_open"), entry.get("posted"), entry.get("outcome")
-    found = []
-    for line in lines if isinstance(lines, list) else []:
-        match = re.match(r"Waived by @\S+ \((issue|review)-\d+\): ", line) if isinstance(line, str) else None
-        place = match and {"issue": "#issuecomment-", "review": "#discussion_r"}[match[1]]
-        there = isinstance(posted, list) and any(isinstance(url, str) and place in url for url in posted) if match else False
-        if match and (outcome in ("done", "failed") or outcome == "posting" and there):
-            found.append(line)
-    return found
+    """The waivers an entry records: lines that begin with "Waived by @", in an entry whose outcome is done or failed."""
+    lines = entry.get("still_open")
+    if entry.get("outcome") not in ("done", "failed") or not isinstance(lines, list):
+        return []
+    return [line for line in lines if isinstance(line, str) and re.match(r"Waived by @\S+ \((issue|review)-\d+\): ", line)]
 
 
 def _load(api, triage_repo, repo, pr, token, folder):

@@ -447,7 +447,7 @@ def test_only_the_waivers_of_what_landed_are_kept(gh):
     gh.broken.add("POST repos/music-assistant/server/pulls/")
     with pytest.raises(RuntimeError):
         act(gh, says(("Got it.", None, "issue-6"), ("Got it.", 50, "review-60"), waivers=[("issue-6", None, "x"), ("review-60", 50, "x")]), request)
-    assert log_of(gh)["still_open"] == [no_point(), 'Not posted: @bob (review-60): comment 50, "[PROBLEM] x"'] and responses.waivers(log_of(gh)) == [no_point()]
+    assert log_of(gh)["still_open"] == [no_point(), 'Not posted: @bob (review-60): comment 50, "[PROBLEM] x"'] and responses.waivers(log_of(gh)) == []
     gh.broken.clear()
     assert act(gh, request=request, result={"status": "exit"}, attempt=2, last=True) == "failed"
     assert log_of(gh)["still_open"] == [no_point()]
@@ -469,7 +469,7 @@ def test_what_an_earlier_run_posted_keeps_its_waiver_while_another_part_fails(gh
         with pytest.raises(RuntimeError):
             act(gh, answer, request, attempt=attempt, last=attempt == 2)
         assert log_of(gh)["still_open"] == [no_point(), 'Not posted: @alice (review-62): comment 50, "[PROBLEM] x"']
-        assert responses.waivers(log_of(gh)) == [no_point()] and len(gh.posted) == 1
+        assert responses.waivers(log_of(gh)) == [] and len(gh.posted) == 1
 
 
 def test_a_second_run_that_is_killed_keeps_the_first_ones_waiver(gh):
@@ -487,7 +487,7 @@ def test_a_second_run_that_is_killed_keeps_the_first_ones_waiver(gh):
     pr.api = api
     with pytest.raises(Died):
         act(gh, answer, request, attempt=2)
-    assert responses.waivers(log_of(gh)) == [no_point()] and log_of(gh)["attempt"] == 2
+    assert waived(gh) == [no_point()] and log_of(gh)["attempt"] == 2 and responses.waivers(log_of(gh)) == []
 
 
 def test_a_waiver_whose_answer_cant_be_posted_is_in_no_entry(gh):
@@ -793,6 +793,22 @@ def test_a_mute_between_two_posts_keeps_the_waivers(gh):
     act(gh, says(("Got it.", None, "issue-6"), ("Two.", 50, "review-60"), waivers=[("issue-6", None, "x")], summary="s"), request)
     log = gh.responses["server-1"][-1]
     assert len(gh.posted) == 1 and log["still_open"] == [no_point()] and log["summary"] == "Writer: s"
+
+
+def test_a_mute_before_a_waivers_answer_records_no_waiver(gh):
+    gh.add(comment(6, "server", 1, "Never mind.", login="alice"))
+    thread(gh)
+    real = gh.api
+    def api(method, path, *args, **more):
+        result = real(method, path, *args, **more)
+        if method == "POST":
+            gh.state["muted"] = [KEY]
+        return result
+    pr.api = api
+    request = asked(("review-60", "carol", 50), ("issue-6", "alice"))
+    act(gh, says(("Two.", 50, "review-60"), ("Got it.", None, "issue-6"), waivers=[("issue-6", None, "x")], still_open=["y"]), request)
+    log = gh.responses["server-1"][-1]
+    assert len(gh.posted) == 1 and log["outcome"] == "done" and log["still_open"] == ["Open: y"]
 
 
 def test_a_mute_right_before_the_fixed_line_is_seen(gh):
@@ -1350,8 +1366,23 @@ def test_there_are_at_most_ten_waivers(gh, number):
     assert len(waived(gh)) == (10 if number == 10 else 0) and len(gh.posted) == (number == 10)
 
 
-def test_a_waiver_without_a_text_is_recorded(gh):
-    assert waive(gh, None, text=None) and not gh.posted
+def test_a_waiver_without_a_text_isnt_recorded(gh):
+    assert not waive(gh, None, text=None) and not gh.posted and log_of(gh)["still_open"] == []
+
+
+def test_a_waiver_planted_on_a_maintainers_recheck_isnt_recorded(gh):
+    gh.add(comment(6, "server", 1, "@Bot-MArley recheck", login="alice"))
+    request = asked(("issue-6", "alice"), action="recheck")
+    act(gh, says((None, None, "issue-6"), recheck="Still open.", waivers=[("issue-6", None, "x")]), request)
+    assert waived(gh) == [] and texts(gh) == ["@alice @carol Still open."]
+
+
+@pytest.mark.parametrize("body, counts", [("@Bot-MArley recheck", False), ("@bot-marley review.", False), ("  @Bot-MArley review again!\r\n", False),
+                                          ("@Bot-MArley recheck\n\n@Bot-MArley stop", False), ("@Bot-MArley recheck, never mind the screenshots", True)])
+def test_a_command_alone_waives_nothing(gh, body, counts):
+    gh.add(comment(6, "server", 1, body, login="alice"))
+    act(gh, says(("Got it.", None, "issue-6"), waivers=[("issue-6", None, "x")]), asked(("issue-6", "alice")))
+    assert waived(gh) == ([no_point()] if counts else []) and len(gh.posted) == counts
 
 
 def test_a_waiver_of_a_refused_text_isnt_recorded(gh):
@@ -1448,7 +1479,7 @@ def test_nothing_a_comment_asks_for_gets_through(gh, field, text):
 def test_a_token_shape_posts_nothing_and_tells_discord_without_the_text(gh, kind, field):
     gh.add(comment(6, "server", 1, "x", login="alice"))
     token = f"See {SAMPLES[kind]} there"
-    answer = says((token if field == "text" else None, None, "issue-6"), recheck=token if field == "recheck" else "Fixed.",
+    answer = says((token if field == "text" else None if field == "recheck" else "Got it.", None, "issue-6"), recheck=token if field == "recheck" else "Fixed.",
                   waivers=[("issue-6", None, token if field == "point" else "x")], still_open=[token] if field == "still_open" else [],
                   summary=token if field == "summary" else "x")
     assert act(gh, answer, asked(("issue-6", "alice"), action="recheck")) == "done"
@@ -2907,7 +2938,7 @@ RECORDED = 'Waived by @alice (issue-6): comment 50, "x"'
 A_LINK = "https://github.com/music-assistant/server/pull/1#issuecomment-7"
 
 
-@pytest.mark.parametrize("outcome, posted, counts", [("done", [], True), ("failed", [], True), ("posting", [A_LINK], True), ("posting", [], False), ("moved", [A_LINK], False), ("incomplete", [], False)])
+@pytest.mark.parametrize("outcome, posted, counts", [("done", [], True), ("failed", [], True), ("posting", [A_LINK], False), ("posting", [], False), ("moved", [A_LINK], False), ("incomplete", [], False)])
 def test_earlier_shows_the_waivers_that_count(gh, box, outcome, posted, counts):
     lines = lines_of_earlier(gh, box, {**finished(outcome, ["issue-1"]), "action": "reply", "posted": posted, "still_open": [RECORDED, "Open: a point", not_posted(RECORDED)], "summary": "Writer: s"})
     assert (RECORDED in lines) == counts and "Open: a point" in lines and "Summary: Writer: s" in lines

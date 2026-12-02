@@ -141,7 +141,8 @@ def act(request, gathered, result, dry_run, tokens):
         if part in there:
             text = None
         else:
-            lines = [waiver_line(w, comments, talk, author, team, leads) for w in waivers]
+            # A waiver stands only with the answer that tells of it
+            lines = [waiver_line(w, comments, talk, author, team, leads) for w in waivers] if text is not None else []
             if None in lines:
                 refused = "waiver"
             elif text is not None:
@@ -191,7 +192,8 @@ def act(request, gathered, result, dry_run, tokens):
             except Exception as err:
                 error = error or err  # the others can still be answered
             if off:
-                return end("done", writer=None, posted=posted, **said)
+                landed = so_far(done)
+                return end("done", writer=None, posted=posted, **{**said, "still_open": [line for line in said["still_open"] if not line.startswith(WAIVED) or line in landed]})
     if error:
         entry.update(posted=posted, still_open=so_far(done))
         save(entry)
@@ -255,7 +257,7 @@ def mentions(talk, live, team):
 def waiver_line(waiver, comments, talk, author, team, leads):
     """What is recorded of a waiver, or None if it's by someone who may not waive, or may be of a critical. No word of it is the model's."""
     comment = next(c for c in comments if comment_id(c) == waiver["comment"])
-    if comment["gone"] or comment["bot"] or pr.role_of(comment["by"], author, team, leads) not in ("lead", "maintainer"):
+    if comment["gone"] or comment["bot"] or pr.role_of(comment["by"], author, team, leads) not in ("lead", "maintainer") or only_command(comment, talk):
         return None
     name, inline = waiver["comment"], {item["id"]: item for item in talk["review"] if by_bot(item)}
     if waiver["point_comment"] is None:
@@ -271,6 +273,12 @@ def waiver_line(waiver, comments, talk, author, team, leads):
     lines = (first.get("body") or "").strip().splitlines() or [""]
     quote = (short(lines[0], MAX_QUOTE) or "(removed)").replace('"', "'")
     return f'Waived by @{comment["by"]} ({name}): comment {first["id"]}, "{quote}"'
+
+
+def only_command(comment, talk):
+    """Whether a comment says nothing but commands to the bot, which waive nothing."""
+    item = next((i for i in talk["review" if comment["kind"] == "review" else "issue"] if i["id"] == comment["id"]), None)
+    return not re.search(r"\w", pr.COMMAND.sub("", ((item or {}).get("body") or "").replace("\r\n", "\n")))
 
 
 def is_critical(item):
