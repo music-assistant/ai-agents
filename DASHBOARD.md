@@ -103,6 +103,20 @@ Head unchanged, review already posted. MarvinSchenkel [replied](https://github.c
 
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/client/pull/373">client#373</a> ⬆️ Update music-assistant-models to 1.1.257 (S, ready to merge, auto approved)</summary>
+
+_Entry written in the 22:05 UTC, Dec 2 run._
+
+**Summary:** bot bump of the `music_assistant_models` pin in `pyproject.toml` from 1.1.256 to 1.1.257 (only that line changes). The release adds a crossfade capability flag and config-entry options, no breaking changes; 1.1.257 exists on PyPI. Lint checks are green. Approved by the bot as a patch bump of a package we own.
+
+**Human reviews:** none.
+
+**Feedback posted:** [approval](https://github.com/music-assistant/client/pull/373#pullrequestreview-6159642929).
+
+**Review per model (team only):** Claude: no findings. GPT: ok, no findings. OHF-Sage: ok, no findings.
+
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/desktop-app/pull/263">desktop-app#263</a> feat: securely remember server login credentials (XL, almost ready, waiting for author)</summary>
 
 _Entry written in the 14:43 UTC, Nov 23 run (head d25514e; both second opinions in).; updated in the 15:43 UTC, Nov 23 run._
@@ -143,7 +157,9 @@ Skips the saved-position restore in `show_app_window` when the window is maximiz
 
 **Update (16:43 UTC, Nov 24 run):** only the labels changed (new-feature, Backend changes merged). No new human activity; head a43aa32 unchanged, earlier findings and verdict stand.
 
-_Entry written in the 18:43 UTC, Nov 23 run._
+_Entry written in the 22:00 UTC, Dec 2 run._
+
+**22:00 UTC, Dec 2 update:** head e0d5eaf only merges main in. The PR's own diff is identical to the one at 3f05110 (same 13 files, 659/8), so the earlier findings and verdict carry over and nothing new is posted.
 
 **12:55 UTC, Dec 2 update:** head 3f05110 only merges main in. The PR's own diff is identical to the one at b9520b5 (same patch id), so the earlier findings and verdict carry over and nothing new is posted.
 
@@ -731,11 +747,11 @@ _Entry written in the 13:47 UTC, Dec 2 run._
 
 <details><summary><a href="https://github.com/music-assistant/local-audio-addon/pull/66">local-audio-addon#66</a> Add configurable player port option (SENDSPIN_PORT / port) (M, almost ready, waiting for author, hardware test asked)</summary>
 
-_Entry written in the 18:53 UTC, Dec 2 run._
+_Entry written in the 22:00 UTC, Dec 2 run._
 
 **Summary:** `SENDSPIN_PORT` / `port` option validated to 1024-65535, left out of the config when unset, refused when equal to the local pairing port. Clean split of #61. No critical or problem findings. Not approved: only dependency bumps by bots are auto-approved here, and a real-hardware test is not confirmed (asked once).
 
-**Human reviews:** florian-asche reviewed the code and says it looks good (not a test report). No open points.
+**Human reviews:** [florian-asche](https://github.com/music-assistant/local-audio-addon/pull/66#pullrequestreview-6159483094) approved aac3f9f (21:39 UTC). He is not in the Team list, so it is not a maintainer approval. He also says he [tested #66 to #69 together in the docker standalone setup](https://github.com/music-assistant/local-audio-addon/pull/66#issuecomment-7359606685): that is not Home Assistant OS hardware, and not the author or a Team member, so the hardware check stays unconfirmed. Question for a maintainer: does a docker standalone test count? If yes, the verdict is ready to merge. No open points; waiting for the author's reply on the hardware question.
 
 **Feedback posted:** [review](https://github.com/music-assistant/local-audio-addon/pull/66#pullrequestreview-6156981302) and a hardware-test question. Minor items not posted: `apparmor.txt:201` comment still says 8928; the port comment in `config.yaml:42-45` is long; the new collision check repeats the test in `local_pairing_endpoint` (Sage, `common.sh:330`). Likely conflict with #67 (version 0.3.1, README variable count).
 
@@ -745,11 +761,11 @@ _Entry written in the 18:53 UTC, Dec 2 run._
 
 <details><summary><a href="https://github.com/music-assistant/local-audio-addon/pull/67">local-audio-addon#67</a> Isolate control socket in /run/sendspin-cli/socket and share via app_config (M, almost ready, waiting for author, hardware test asked)</summary>
 
-_Entry written in the 18:53 UTC, Dec 2 run._
+_Entry written in the 22:00 UTC, Dec 2 run._
 
 **Summary:** moves `control.sock` to `/run/sendspin-cli/socket` and maps the app's `app_config` folder over it so companion apps can reach it. No critical or problem findings. Open: real-hardware test (HAOS mapping untested; asked once), merge order with #66 (same version 0.3.1 and README count), florian-asche's docs request.
 
-**Human reviews:** florian-asche: looks good but could not test the `app_config` mapping; asks for the version/variable-count clash and the permissions docs to be fixed. All three open, waiting on the author.
+**Human reviews:** florian-asche (not in Team) commented on 999ff34. Open, waiting on the author: [bump the version to 0.3.2](https://github.com/music-assistant/local-audio-addon/pull/67#issuecomment-7359511030) so it follows #66's 0.3.1 (#68 and #69 are 0.3.3 and 0.3.4; he offers commit 4668077 on #68's branch), and the [root-owned 0600 socket](https://github.com/music-assistant/local-audio-addon/pull/67#discussion_r4776485569), where he says it needs testing and may need a chown in the pre-start script. He also [replied](https://github.com/music-assistant/local-audio-addon/pull/67#discussion_r4776472607) to Copilot's changelog thread. His docker standalone test does not confirm the hardware check.
 
 **Feedback posted:** [review](https://github.com/music-assistant/local-audio-addon/pull/67#pullrequestreview-6156981873) and a hardware-test question. Minor, not posted: socket is root 0600 so a non-root companion (uid 1000 under Compose) cannot connect, document it; name the path other apps see (`/addon_configs/<hash>_local_audio/control.sock`); CHANGELOG should say anyone who mounted `/run/sendspin-cli` must move to the subdirectory.
 
@@ -843,6 +859,29 @@ _Entry written in the 17:46 UTC, Dec 2 run._
 
 Optional: `album_disc_header_with_subtitle` is only `%1$s - %2$s`, so translators see no context. A single key like `Disc %1$d - %2$s` would be easier to translate.
 ```
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/mobile-app/pull/1468">mobile-app#1468</a> Restore a local toggle that the server refuses (M, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 22:05 UTC, Dec 2 run._
+
+**Summary:** since server 2.11 the server refuses a crossfade toggle when the playback method cannot crossfade and sends no queue update, so the local player's optimistic toggle stayed on. The PR adds `Answer.isError`; `LocalCommandQueue` now reports an error answer (direct send or replay) through `onRejected`, and `LocalPlayerAdapter.revertOptimisticToggle` restores the value from before the tap for shuffle, repeat, don't stop the music and crossfade. It also adds a docs warning about the Local Player in a stereo pair. No critical or problem findings, CI green (detekt, compile, build). Safe because `RpcEngine.kt:98-109` already delivers server error answers as success with `error_code`, so the new branch adds only the revert and never changes queueing or replay. Merge is the team's; the verdict is ready to merge. App code only, no hardware test needed.
+
+**Human reviews:** none (the REST API shows no reviews or comments). Nothing open.
+
+**Feedback posted:** [review](https://github.com/music-assistant/mobile-app/pull/1468#pullrequestreview-6159657441): looks good, waiting for a maintainer.
+
+**Review per model (team only):**
+- Claude: no critical or problem. Minors (not posted): docs stereo-pair warning is unrelated ([local-sendspin-player-settings.md:36](https://github.com/music-assistant/mobile-app/blob/02ca79de48b2c0c08eb1037c62bf590dd0af09cc/docs/app-documentation/local-sendspin-player-settings.md#L36)); two refused taps of one toggle before the first answer revert to the intermediate value ([LocalPlayerAdapter.kt:501](https://github.com/music-assistant/mobile-app/blob/02ca79de48b2c0c08eb1037c62bf590dd0af09cc/composeApp/src/commonMain/kotlin/io/music_assistant/client/data/LocalPlayerAdapter.kt#L501)).
+- GPT: problem on that same two-tap case: **downgraded to minor**, it needs a second tap before the first answer on a toggle the server keeps refusing, and only enabling crossfade is refused. Minor: the private `revertOptimisticToggle` KDoc is four lines.
+- OHF-Sage: minor, unrelated docs change (same as above).
+- Existing tests were edited only mechanically (`Result<Unit>` to `Result<Answer>`); nothing weakened.
+
+Ready-to-post comment for the minors, if a maintainer wants it:
+```
+Small things, optional: the stereo-pair docs warning could be its own PR, and the KDoc on `revertOptimisticToggle` could be one line.
+```
+
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/4050">server#4050</a> Add web broadcast provider (XL, almost ready, open maintainer point, 🔴 10d)</summary>
@@ -2128,13 +2167,13 @@ _Entry written in the 18:53 UTC, Dec 2 run; human reviews and verdict updated in
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/8447">server#8447</a> Bump `aiosendspin` to 12.1.0 so a speaker can return to its stereo pair by itself (S, almost ready, waiting for author, spec 1/1, hardware test asked)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/8447">server#8447</a> Bump `aiosendspin` to 12.1.0 so a speaker can return to its stereo pair by itself (S, ready to merge, needs maintainer attention, spec 1/1, maintainer approved)</summary>
 
-_Entry written in the 20:46 UTC, Dec 2 run._
+_Entry written in the 22:00 UTC, Dec 2 run._
 
-**Summary:** bumps `aiosendspin` to 12.1.0 in the Sendspin manifest and `requirements_all.txt`, adds a test for a speaker that returns to a set whose other speakers are away, and updates the Sendspin README. The responder's full review of this head, GPT and Sage found nothing; CI is green and marcelveldt approved the dependencies. Almost ready only because real-hardware testing isn't confirmed: marcelveldt's lab gate (`--providers sendspin`, green) is an emulated run, so I asked once. Question for a maintainer: if the lab gate counts for a pure library bump, the verdict is ready to merge. Not auto-approved: the manifest requirements change, and the author is a maintainer, so another maintainer approves it.
+**Summary:** bumps `aiosendspin` to 12.1.0 in the Sendspin manifest and `requirements_all.txt`, adds a test for a speaker that returns to a set whose other speakers are away, and updates the Sendspin README. The responder's full review of this head, GPT and Sage found nothing; CI is green and marcelveldt approved the dependencies. Ready to merge: marcelveldt [confirmed testing on real Sendspin speakers](https://github.com/music-assistant/server/pull/8447#issuecomment-7359143539) (single speaker and a stereo pair, through the DEV app) and maximmaxim345 approved 7c605c2. Maintainer approved, ready to merge; the bot doesn't merge.
 
-**Human reviews:** none besides the author. Nothing open.
+**Human reviews:** [maximmaxim345](https://github.com/music-assistant/server/pull/8447#pullrequestreview-6159157871) approved 7c605c2 (21:15 UTC). Nothing open. Hardware: confirmed by the author at 21:20 UTC.
 
 **Spec check:** [backlog#492](https://github.com/music-assistant/backlog/issues/492) (Combine Sendspin speakers into a stereo pair); the PR says "part of".
 
