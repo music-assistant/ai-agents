@@ -180,3 +180,11 @@ def test_a_time_without_a_zone_is_no_time_and_stops_nothing():
     assert "no responder entry yet" in out and "matched with a responder entry: 0" in out and "- drafts: 2 " in out
     out = run(setup([draft(time="2026-12-01T10:02:00")], [resp("2026-12-01T10:03:00Z")]))  # draft's time: no zone
     assert "seconds from 👀 to draft: -" + chr(10) in out and "matched with a responder entry: 1" in out
+
+
+@pytest.mark.parametrize("entry, counts", [
+    ({"still_open": ["resolved, waived by @x"]}, True), ({"still_open": ["x"]}, False), ({"request_id": "r", "still_open": ["Open: waived by @x"], "outcome": "done"}, False),
+    ({"request_id": "r", "still_open": ["Waived by @x (issue-6): y"], "outcome": "done"}, True), ({"request_id": "r", "still_open": ["Waived by @x (issue-6): y"], "outcome": "posting", "posted": []}, False),
+    ({"request_id": "r", "still_open": ["Not posted: @x (issue-6): y"], "outcome": "done"}, False)])
+def test_which_lines_are_a_waiver(entry, counts):
+    assert cd.responder_waiver(entry) == counts

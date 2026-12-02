@@ -6,6 +6,7 @@ GitHub API function (poll_replies.api, or the fake in tests) so this module impo
 """
 import base64
 import json
+import re
 import time
 
 BRANCH = "responses"
@@ -36,6 +37,19 @@ def upsert(log, entry):
 def find(log, request_id):
     """The entry of a request, or None (also when there is no ID)."""
     return next((e for e in log if request_id and e.get("request_id") == request_id), None)
+
+
+def waivers(entry):
+    """The waivers an entry records: lines that begin with "Waived by @", once the answer to their comment is there."""
+    lines, posted, outcome = entry.get("still_open"), entry.get("posted"), entry.get("outcome")
+    found = []
+    for line in lines if isinstance(lines, list) else []:
+        match = re.match(r"Waived by @\S+ \((issue|review)-\d+\): ", line) if isinstance(line, str) else None
+        place = match and {"issue": "#issuecomment-", "review": "#discussion_r"}[match[1]]
+        there = isinstance(posted, list) and any(isinstance(url, str) and place in url for url in posted) if match else False
+        if match and (outcome in ("done", "failed") or outcome == "posting" and there):
+            found.append(line)
+    return found
 
 
 def _load(api, triage_repo, repo, pr, token, folder):

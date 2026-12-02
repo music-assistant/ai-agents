@@ -22,7 +22,7 @@ ERRORS = (
     f"a waiver's point must be a text of at most {MAX_TEXT} characters that isn't empty",
     f"still_open must be a list of texts of at most {MAX_TEXT} characters",
     f"summary must be a text of at most {MAX_TEXT} characters",
-    f"there may be at most {MAX_WAIVERS} waivers",
+    f"there may be at most {MAX_WAIVERS} different waivers",
     f"the whole must have at most {MAX_ALL} characters",
 )
 
@@ -64,6 +64,7 @@ def answer_errors(answer, request):
         wrong.add(4)
     if not (_is_text(answer["recheck"]) if request["action"] == "recheck" else answer["recheck"] is None):
         wrong.add(8)
+    distinct = set()
     for waiver in answer["waivers"]:
         if not (isinstance(waiver, dict) and set(waiver) == {"comment", "point_comment", "point"}):
             wrong.add(9)
@@ -75,11 +76,13 @@ def answer_errors(answer, request):
             wrong.add(11)
         if not _is_text(waiver["point"]):
             wrong.add(12)
+        if isinstance(waiver["comment"], str) and (point is None or type(point) is int):
+            distinct.add((waiver["comment"], point))
     if not all(isinstance(point, str) and len(point) <= MAX_TEXT for point in answer["still_open"]):
         wrong.add(13)
     if not (isinstance(answer["summary"], str) and len(answer["summary"]) <= MAX_TEXT):
         wrong.add(14)
-    if len(answer["waivers"]) > MAX_WAIVERS:
+    if len(distinct) > MAX_WAIVERS:
         wrong.add(15)
     if not wrong and len(json.dumps(answer, ensure_ascii=False)) > MAX_ALL:
         wrong.add(16)

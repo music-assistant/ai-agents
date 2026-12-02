@@ -117,7 +117,7 @@ def _seen(text):
 
 def plain(text):
     """The text as it may read once rendered."""
-    return unicodedata.normalize("NFKC", html.unescape(_seen(text).replace("\\", "")))
+    return unicodedata.normalize("NFKC", _seen(html.unescape(_seen(text).replace("\\", ""))))
 
 
 def _refuse_tokens(text):

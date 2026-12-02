@@ -315,3 +315,29 @@ def test_the_workflow_keeps_fifty_and_under_the_size(tmp_path):
 def test_the_workflow_keeps_one_huge_entry(tmp_path):
     log = run_workflow(tmp_path, [{"request_id": "old"}], {"request_id": "big", "summary": "x" * 90000})
     assert [e["request_id"] for e in log] == ["big"]
+
+
+# ---- the waivers an entry records ----
+
+LINE = 'Waived by @alice (issue-6): comment 50, "x"'
+THREAD_LINE = 'Waived by @alice (review-60): comment 50, "x"'
+ISSUE_LINK = "https://github.com/music-assistant/server/pull/1#issuecomment-7"
+THREAD_LINK = "https://github.com/music-assistant/server/pull/1#discussion_r7"
+
+
+@pytest.mark.parametrize("outcome, posted, line, counts", [
+    ("done", [], LINE, True), ("failed", [], LINE, True), ("done", None, THREAD_LINE, True), ("moved", [ISSUE_LINK], LINE, False), ("incomplete", [ISSUE_LINK], LINE, False), (None, [ISSUE_LINK], LINE, False),
+    ("posting", [], LINE, False), ("posting", None, LINE, False), ("posting", [ISSUE_LINK], LINE, True), ("posting", [THREAD_LINK], LINE, False), ("posting", [THREAD_LINK], THREAD_LINE, True),
+    ("posting", [ISSUE_LINK], THREAD_LINE, False), ("posting", "x#issuecomment-", LINE, False), ("posting", [5, None], LINE, False)])
+def test_a_waiver_counts_once_its_answer_is_there(outcome, posted, line, counts):
+    assert rs.waivers({"outcome": outcome, "posted": posted, "still_open": [line]}) == ([line] if counts else [])
+
+
+@pytest.mark.parametrize("line", ["Open: Waived by @alice (issue-6): x", " " + LINE, "waived by @alice (issue-6): x", "Waived by alice (issue-6): x", "`" + LINE + "`", "Not posted: @alice (issue-6): x", None, 5, ["x"]])
+def test_only_a_line_that_begins_so_is_a_waiver(line):
+    assert rs.waivers({"outcome": "done", "still_open": [line, LINE]}) == [LINE]
+
+
+@pytest.mark.parametrize("lines", [None, "Waived by @alice (issue-6): x", {}, 5])
+def test_an_entry_without_lines_records_no_waiver(lines):
+    assert rs.waivers({"outcome": "done", "still_open": lines}) == [] == rs.waivers({})

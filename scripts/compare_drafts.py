@@ -104,6 +104,8 @@ def draft_answers(entry):
 
 
 def responder_waiver(entry):
+    if entry.get("request_id"):
+        return bool(responses.waivers(entry))
     still = entry.get("still_open")
     return isinstance(still, list) and any(isinstance(s, str) and "waived by" in s.lower() for s in still)
 

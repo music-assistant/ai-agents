@@ -108,6 +108,16 @@ def test_a_token_is_refused_as_it_is_and_as_it_reads(before):
     assert refused(text) == "token"
 
 
+@pytest.mark.parametrize("between", ["&#8203;", "&#x200b;", "&ZeroWidthSpace;", "&shy;", "&#173;", "&zwj;", "&#xfeff;"])
+def test_a_token_with_an_unseen_entity_in_it_is_refused(between):
+    assert refused(PAT[:20] + between + PAT[20:]) == "token"
+    assert clean_text.plain(f"[CRI{between}TICAL]") == "[CRITICAL]"
+
+
+def test_what_a_text_reads_as_has_nothing_unseen_in_it():
+    assert clean_text.plain("&#6​4;copi​lot") == "@copilot" and clean_text.plain("[CRI\\&shy;TICAL]") == "[CRITICAL]"
+
+
 def test_an_escaped_token_is_refused():
     assert refused(PAT.replace("_", "\\_")) == refused(PAT.replace("_", "&#95;")) == "token"
 

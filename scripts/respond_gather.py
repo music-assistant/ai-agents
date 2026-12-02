@@ -39,7 +39,8 @@ from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 FINISHED = ("done", "failed")
 WAITS = (2, 8)  # seconds before a read that failed is tried again
 MAX_TALK = 200_000  # bytes of conversation.md, and of bot-feedback.md
-MAX_COMMENT = 2000  # characters of one comment in conversation.md
+MAX_THREADS = 300_000  # bytes of asked.md without what is whole in it
+MAX_COMMENT = 2000  # characters of one comment that isn't whole
 MAX_DIFF = 1_000_000
 STANDARDS = ("CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md")
 MEMORY = "https://music-assistant.github.io/pr-triage/"
@@ -203,7 +204,7 @@ def quoted(text):
 
 
 def write_talk(box, talk, comments, team, leads):
-    """Write asked.md (the request's comments and their threads, whole), conversation.md (the rest) and bot-feedback.md."""
+    """Write asked.md (the request's comments, whole, and their threads), conversation.md (the rest) and bot-feedback.md."""
     author = login_of(talk["pull"]["user"])
     threads = {}
     for item in talk["review"]:
@@ -212,34 +213,43 @@ def write_talk(box, talk, comments, team, leads):
     def head(name, item, when):
         return f"## {name}, @{login_of(item.get('user'))} ({role(item.get('user'), author, team, leads)}), {when}"
 
-    def block(kind, item):
-        return head(f"{kind}-{item['id']}", item, item["created_at"]) + (f", {place(item)}" if kind == "review" else "")
+    def block(kind, item, mark=""):
+        return head(f"{kind}-{item['id']}", item, item["created_at"]) + mark + (f", {place(item)}" if kind == "review" else "")
+
+    def ours(item):
+        return role(item.get("user"), author, team, leads) in ("lead", "maintainer")
 
     def asked():
-        wanted, shown, lines = {comment_id(c) for c in comments}, set(), []
+        texts, others, wanted = [], [], {comment_id(c) for c in comments}
         for c in comments:
-            items = threads.get(c["thread"], []) if c["kind"] == "review" else [i for i in talk["issue"] if i["id"] == c["id"]]
-            if not any(item["id"] == c["id"] for item in items):
+            item = next((i for i in talk["review" if c["kind"] == "review" else "issue"] if i["id"] == c["id"]), None)
+            if item is None:
                 raise RuntimeError("a comment that is asked about can't be found in the PR's conversation")
-            for item in items:
-                name = f"{c['kind']}-{item['id']}"
-                if name not in shown:
-                    shown.add(name)
-                    lines += [block(c["kind"], item) + (", to answer" if name in wanted else ""), quoted(item.get("body")), ""]
-        return shown, lines
+            texts.append(whole(block(c["kind"], item, ", to answer"), item.get("body")))
+        roots = dict.fromkeys(c["thread"] for c in comments if c["kind"] == "review")
+        for item in [item for root in roots for item in threads[root] if f"review-{item['id']}" not in wanted]:
+            first = by_bot(item) and root_of(item) == item["id"]
+            others.append((None if first else item["created_at"], False, (whole if first else cut)(block("review", item), item.get("body"))))
+        kept = newest(others, MAX_THREADS)
+        out = len(others) - len(kept)
+        note = [f"({out} older comments of these threads were left out: there are too many.)\n"] if out else []
+        return wanted | {f"review-{item['id']}" for root in roots for item in threads[root]}, note + texts + kept
 
-    shown, lines = asked()
-    put(box, "asked.md", "\n".join(lines))
+    shown, texts = asked()
+    put(box, "asked.md", "\n".join(texts))
 
     submitted = [r for r in talk["reviews"] if r.get("submitted_at") and (r.get("body") or "").strip()]
-    # A thread stands where its newest comment does: (where, when, head, text)
-    rest = [(i["created_at"], i["created_at"], block("issue", i), i.get("body")) for i in talk["issue"] if f"issue-{i['id']}" not in shown]
-    rest += [(r["submitted_at"], r["submitted_at"], head(f"pullreview-{r['id']}", r, r["submitted_at"]), r["body"]) for r in submitted]
+    # A thread stands where its newest comment does: (where, when, whether it's the team's, text)
+    rest = [(i["created_at"], i["created_at"], ours(i), cut(block("issue", i), i.get("body"))) for i in talk["issue"] if f"issue-{i['id']}" not in shown]
+    rest += [(r["submitted_at"], r["submitted_at"], ours(r), cut(head(f"pullreview-{r['id']}", r, r["submitted_at"]), r["body"])) for r in submitted]
     for items in threads.values():
         at = max((i["created_at"] for i in items), key=pr.parse_time)
-        rest += [(at, i["created_at"], block("review", i), i.get("body")) for i in items if f"review-{i['id']}" not in shown]
+        rest += [(at, i["created_at"], ours(i), cut(block("review", i), i.get("body"))) for i in items if f"review-{i['id']}" not in shown]
     rest.sort(key=lambda item: pr.parse_time(item[0]))
-    put(box, "conversation.md", conversation(rest))
+    kept = newest([item[1:] for item in rest], MAX_TALK - 200)  # less the first line
+    out = len(rest) - len(kept)
+    note = f" {out} others were left out, people outside the team and older ones first: there are too many." if out else ""
+    put(box, "conversation.md", "\n".join([f"(What is in asked.md isn't repeated here.{note})", "", *kept]))
 
     mine = [(r["submitted_at"], r["id"], f"pullreview-{r['id']}, a review ({r.get('state')}), {r['submitted_at']}, on commit {r.get('commit_id')}", r["body"])
             for r in submitted if by_bot(r)]
@@ -258,20 +268,26 @@ def place(item):
     return f"thread {root_of(item)}, file {json.dumps(item.get('path'))}, line {json.dumps(item.get('line'))}"
 
 
-def conversation(rest):
-    """As many of these (where, when, head, text) as fit, the newest of them, in their order; a long text is cut."""
-    texts, size, kept = [], 200, set()
-    for _, _, head, body in rest:
-        body = str(body or "")
-        texts.append(f"{head}\n{quoted(body[:MAX_COMMENT])}\n{'(cut)' if len(body) > MAX_COMMENT else ''}\n")
-    for index in sorted(range(len(rest)), key=lambda index: pr.parse_time(rest[index][1]), reverse=True):
-        size += len(texts[index].encode(errors="replace")) + 1
-        if size > MAX_TALK:
+def whole(head, body):
+    return f"{head}\n{quoted(body)}\n"
+
+
+def cut(head, body):
+    body = str(body or "")
+    return f"{head}\n{quoted(body[:MAX_COMMENT])}\n{'(cut)' if len(body) > MAX_COMMENT else ''}\n"
+
+
+def newest(items, limit):
+    """The texts of these (when, whether it's the team's, text) that fit, in their order: the team's first, and the newest of
+    them. None is taken in the place of a newer one that is too long. One without a time is always taken, and doesn't count."""
+    size, kept = 0, {index for index, (when, _, _) in enumerate(items) if when is None}
+    ranked = [index for index in range(len(items)) if index not in kept]
+    for index in sorted(ranked, key=lambda index: (items[index][1], pr.parse_time(items[index][0])), reverse=True):
+        size += len(items[index][2].encode(errors="replace")) + 1
+        if size > limit:
             break
         kept.add(index)
-    out = len(rest) - len(kept)
-    note = "(What is in asked.md isn't repeated here." + (f" {out} older ones were left out: there are too many." if out else "") + ")"
-    return "\n".join([note, "", *[text for index, text in enumerate(texts) if index in kept]])
+    return [text for index, (_, _, text) in enumerate(items) if index in kept]
 
 
 def earlier(log, rid):
@@ -280,17 +296,26 @@ def earlier(log, rid):
     for entry in log:
         if entry.get("request_id") == rid:
             continue
-        points = entry["still_open"] if isinstance(entry.get("still_open"), list) else []
-        lines = [f"{entry.get('action')}, {entry.get('time')}", f"Summary: {entry.get('summary') or '-'}", *[f"Still open: {point}" for point in points]]
+        points = [line_of(p) for p in entry["still_open"] if p] if isinstance(entry.get("still_open"), list) else []
+        if entry.get("request_id"):
+            # Act's own lines. One of a waiver that doesn't count isn't shown
+            points = responses.waivers(entry) + [point for point in points if point.startswith("Open: ")]
+        else:
+            points = [f"Still open: {point}" for point in points]
+        lines = [f"Request: {line_of(entry.get('action'))}, {line_of(entry.get('time'))}", f"Summary: {line_of(entry.get('summary') or '-')}", *points]
         blocks += ["## An earlier request", quoted("\n".join(lines)), ""]
     return "\n".join(blocks)
+
+
+def line_of(value):
+    return " ".join(str(value).split())
 
 
 def standards(repo, ref, token):
     """The repository's own instructions, from the base branch: the PR can't change what it's judged by."""
     found = {}
     for name in STANDARDS:
-        text = api("GET", f"repos/{pr.ORG}/{repo}/contents/{name}?ref={url_quote(ref, safe='')}", token, accept="application/vnd.github.raw", raw=True)
+        text = api("GET", f"repos/{pr.ORG}/{repo}/contents/{name}?ref={url_quote(ref, safe='')}", token, accept="application/vnd.github.raw", raw=True, errors="replace")
         # One that is a link to another may come as that one's name, and a copy says nothing new
         if text and text.strip() not in STANDARDS and text not in found.values():
             found[name] = text
@@ -298,7 +323,7 @@ def standards(repo, ref, token):
 
 
 def guidelines(triage, token):
-    text = api("GET", f"repos/{triage}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True) or ""
+    text = api("GET", f"repos/{triage}/contents/CLAUDE.md", token, accept="application/vnd.github.raw", raw=True, errors="replace") or ""
     part = re.search(r"^## How to review\n.*?(?=^## |\Z)", text, re.M | re.S)
     if not part:
         raise RuntimeError("CLAUDE.md has no review rules")
@@ -317,7 +342,7 @@ def public(name):
 def fetch_diff(repo, number, token):
     """The PR's diff, and what pr.md has to say about it."""
     try:
-        diff = api("GET", f"repos/{pr.ORG}/{repo}/pulls/{number}", token, accept="application/vnd.github.diff", raw=True) or ""
+        diff = api("GET", f"repos/{pr.ORG}/{repo}/pulls/{number}", token, accept="application/vnd.github.diff", raw=True, errors="replace") or ""
     except RuntimeError as err:
         if getattr(err.__cause__, "code", None) != 406:
             raise
