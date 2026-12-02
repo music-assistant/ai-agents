@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ab53ed6b955888176eba311201de31a0b89a5893",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/timed_clear.py",
+      "line": 90,
+      "explanation": "The check fails open for ESPHome devices that run a project of their own, such as Voice PE. Their hello carries no ESPHome version, so the only signal is hass_sw_version, and that is cleared whenever Home Assistant is unavailable (provider.py:1829/1837) or not yet enriched. In that case a speaker on pre-2026.12 firmware, which drops its audio at the cut, gets the mix and loses a moment of music. The test even asserts that Voice PE 25.11.0 (ESPHome 2026.11.2) keeps its audio without HA, which contradicts the PR's claim that older ESPHome firmware keeps announcing as before.",
+      "principle": "Review for correctness and bugs: a change must not break the behaviour it claims to keep (older ESPHome firmware should not be mixed into).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/announce.py",
+      "line": 152,
+      "explanation": "Many new private helpers have multi-line docstrings with full :param: lists: _announce_over_session, _place_overlay, _shared_instant_us, _announcing_group_id, _volume_gain and _volume_around_clip here, plus _feed_member_pipelines_again and _feed_processors in playback.py and _esphome_version in timed_clear.py. Private methods should keep a short, one-line docstring.",
+      "principle": "Private methods keep short (single-line) docstrings.",
+      "citation_url": "https://github.com/music-assistant/server/pull/6232#discussion_r3965642186"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/announce_overlay.py",
+      "line": 55,
+      "explanation": "AnnouncementOverlay.users is set to 0 and never read or updated; the user count lives on SessionAnnouncement.users. It is dead state that suggests a second reference count.",
+      "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 290,
+      "explanation": "_PendingQueue overrides asyncio.Queue's private _put and pokes at its private _queue deque (silenced with a type: ignore). This ties the playback pipeline to CPython internals, where a plain deque plus an event, or the existing pending_backlog, would do.",
+      "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 2577,
+      "explanation": "_take_dsp_feed_lock busy-polls every 5 ms, draining every DSP process on each pass, until the lock is free. This hand-rolled sleep loop works around a lock-ordering deadlock between the producer and the commit loop instead of removing it.",
+      "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled timers, sleep loops or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 109142680000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 44
+      },
+      "cache_read": {
+        "tokenCount": 1340129
+      },
+      "cache_write": {
+        "tokenCount": 123529
+      },
+      "output": {
+        "tokenCount": 10279
+      }
+    },
+    "totalApiDurationMs": 99099,
+    "sessionStartTime": "2026-12-02T21:01:46.357Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 20,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1463702,
+          "outputTokens": 10279,
+          "cacheReadTokens": 1340129,
+          "cacheWriteTokens": 123529,
+          "reasoningTokens": 5979
+        },
+        "cacheExpiresAt": "2026-12-02T21:08:15.191Z",
+        "totalNanoAiu": 109142680000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 44
+          },
+          "cache_read": {
+            "tokenCount": 1340129
+          },
+          "cache_write": {
+            "tokenCount": 123529
+          },
+          "output": {
+            "tokenCount": 10279
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 99099,
+        "totalNanoAiu": 109142680000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 20,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1463702,
+              "outputTokens": 10279,
+              "cacheReadTokens": 1340129,
+              "cacheWriteTokens": 123529,
+              "reasoningTokens": 5979
+            },
+            "totalNanoAiu": 109142680000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 44
+              },
+              "cache_read": {
+                "tokenCount": 1340129
+              },
+              "cache_write": {
+                "tokenCount": 123529
+              },
+              "output": {
+                "tokenCount": 10279
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 20,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1463702,
+            "outputTokens": 10279,
+            "cacheReadTokens": 1340129,
+            "cacheWriteTokens": 123529,
+            "reasoningTokens": 5979
+          },
+          "totalNanoAiu": 109142680000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 44
+            },
+            "cache_read": {
+              "tokenCount": 1340129
+            },
+            "cache_write": {
+              "tokenCount": 123529
+            },
+            "output": {
+              "tokenCount": 10279
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 123531,
+    "lastCallOutputTokens": 1530
+  }
+}
