@@ -569,7 +569,7 @@ def give_up_request(token, request, outcome, pr_info, report):
     report(UNFINISHED, comment["html_url"])
 
 
-def start_requests(store, muted, pr_info, bot_token, deadline, report):
+def start_requests(store, muted, pr_info, bot_token, deadline, report, team):
     """Start the pending requests, oldest first and those GitHub refused last, within the limits; each is saved as started before its dispatch."""
     requests, starts = store.state["requests"], store.state["starts"]
     pending = [(i, r) for i, r in requests.items() if r["status"] == "pending"]
@@ -586,7 +586,7 @@ def start_requests(store, muted, pr_info, bot_token, deadline, report):
             continue
         if refused == MAX_REFUSALS or clock() >= deadline:
             continue  # the next poll tries the rest
-        if held(request, starts, NOW):
+        if held(request, starts, NOW, team):
             log(f"rate limit: keeping {rid} pending")
             continue
         try:
@@ -604,7 +604,7 @@ def start_requests(store, muted, pr_info, bot_token, deadline, report):
             continue
         # A poll that dies from here on leaves a started request without a run, which the next polls see
         request.update(status="started", attempt=request["attempt"] + 1, head_sha=pr["head"]["sha"], started_at=clock().isoformat())
-        starts.append({"key": key, "time": NOW.isoformat(), "retry": is_retry(request)})
+        starts.append({"key": key, "time": NOW.isoformat(), "retry": is_retry(request), "by": request["requested_by"].lower()})
         store.save()
         if start(request, False, store.token):
             refused = 0
@@ -954,7 +954,7 @@ def main():
     had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
     follow_requests(store, muted, pr_info, bot_token, deadline, report)
     if mode == "github":
-        start_requests(store, muted, pr_info, bot_token, deadline, report)
+        start_requests(store, muted, pr_info, bot_token, deadline, report, team)
     else:
         hand_over(requests, state["pending"])
     if had_requests:

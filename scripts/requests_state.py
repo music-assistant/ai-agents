@@ -8,6 +8,8 @@ ACTIONS = ("reply", "recheck")  # what becomes a request; the stronger one last
 MAX_STARTS_PER_HOUR = 60
 MAX_STARTS_PER_PR_PER_HOUR = 10
 MAX_RETRIES_PER_HOUR = 10  # so an outage can't use up what new requests need
+MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
+MAX_ANSWERS = 10  # threads and the conversation that one request answers
 MAX_MOVES = 3
 LISTED_WITHIN = timedelta(minutes=2)  # GitHub lists a new run late
 OUT = ("Bot-MArley's answers are failing:", "the last two requests on different PRs got no usable answer. I keep trying.")
@@ -24,9 +26,11 @@ def pr_of(request):
 
 
 def add_comment(requests, repo, pr, action, comment, login, head, now):
-    """Add a comment to the PR's request that waits for its first start, with the stronger action, else make a new request."""
+    """Add a comment to a request of the PR that waits for its first start and has room for its answer, with the stronger
+    action, else make a new request."""
     # An earlier run of a request that was dispatched before may have posted, and it doesn't know the new comment
-    current = next((r for r in requests.values() if pr_of(r) == f"{repo}#{pr}" and not r["attempt"]), None)
+    current = next((r for r in requests.values() if pr_of(r) == f"{repo}#{pr}" and not r["attempt"]
+                    and len(answers_of(r["comments"] + [comment])) <= MAX_ANSWERS), None)
     if current:
         current["comments"].append(comment)
         current["head_sha"] = head
@@ -38,16 +42,23 @@ def add_comment(requests, repo, pr, action, comment, login, head, now):
     requests[request_id(request)] = request
 
 
+def answers_of(comments):
+    """The answers comments get: one per thread, and one for the conversation."""
+    return {c["thread"] or c["id"] if c["kind"] == "review" else None for c in comments}
+
+
 def is_retry(request):
     return request["tries"] + request["moved"] > 0
 
 
-def held(request, starts, now):
-    """Whether a limit keeps a request from starting now."""
+def held(request, starts, now, team):
+    """Whether a limit keeps a request from starting now. team: the Team's logins, in lower case."""
     recent = [s for s in starts if datetime.fromisoformat(s["time"]) > now - timedelta(hours=1)]
+    by = request["requested_by"].lower()
     return (len(recent) >= MAX_STARTS_PER_HOUR
             or sum(s["key"] == pr_of(request) for s in recent) >= MAX_STARTS_PER_PR_PER_HOUR
-            or is_retry(request) and sum(s["retry"] for s in recent) >= MAX_RETRIES_PER_HOUR)
+            or is_retry(request) and sum(s["retry"] for s in recent) >= MAX_RETRIES_PER_HOUR
+            or by not in team and sum(s.get("by") == by for s in recent) >= MAX_STARTS_PER_REQUESTER_PER_HOUR)
 
 
 def hand_over(requests, wake_ups):

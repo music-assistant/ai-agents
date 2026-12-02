@@ -243,15 +243,22 @@ def test_a_bot_is_never_mentioned(gh, author):
     assert texts(gh) == [f"@alice Because {name}."]
 
 
-def test_only_those_who_wrote_the_author_and_the_team_keep_their_mention(gh):
+def test_only_those_who_wrote_the_author_and_the_requester_keep_their_mention(gh):
     inline(gh, 50, "x", login="dave")
     review(gh, 70, "x", user={"login": "erin", "id": 7, "type": "User"})
     gh.add(comment(6, "server", 1, "x", login="frank"))
     gh.add(comment(7, "server", 1, "x", login="some-app"))
     gh.comments["server"][-1]["user"]["type"] = "Bot"
     gh.add(comment(8, "server", 2, "x", login="other-pr"))
-    act(gh, says(("@carol @dave @erin @frank @alice @Bob, @mallory @some-app @other-pr @Bot-MArley", None)))
-    assert texts(gh) == ["@carol @dave @erin @frank @alice @Bob, mallory some-app other-pr Bot-MArley"]
+    request = asked(("issue-9", "gina"), "issue-5")  # gina's comment is gone
+    act(gh, says(("@carol @dave @erin @frank @gina @alice @Bob, @mallory @some-app @other-pr @Bot-MArley", None, "issue-5")), request)
+    assert texts(gh) == ["@carol @dave @erin @frank @gina alice Bob, mallory some-app other-pr Bot-MArley"]
+
+
+def test_a_team_member_who_wrote_in_the_pr_keeps_their_mention(gh):
+    gh.add(comment(6, "server", 1, "x", login="bob"))
+    act(gh, says(("Thanks @bob and @alice.", None)))
+    assert texts(gh) == ["@carol Thanks @bob and alice."]
 
 
 # ---- the entry --------------------------------------------------------------------------------------

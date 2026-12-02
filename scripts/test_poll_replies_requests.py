@@ -35,6 +35,8 @@ def gh(monkeypatch):
     monkeypatch.setenv("STATE_TOKEN", "state")
     monkeypatch.delenv("POLL_SINCE", raising=False)
     monkeypatch.delenv("COMMANDS_BY", raising=False)
+    # carol, the author, asks most of the time here; her own limit has a test of its own
+    monkeypatch.setattr(rules, "MAX_STARTS_PER_REQUESTER_PER_HOUR", 100)
     gh = FakeGitHub()
     for number in range(2, 8):
         gh.prs[f"server#{number}"] = dict(gh.prs["server#1"], number=number, head={"sha": HEADS[number]})
@@ -102,6 +104,23 @@ def test_next_step_follows_the_table(outcome, run, tries, moved, age, step):
     assert pr.next_step(request, entry, run, pr.NOW) == step
 
 
+def test_a_request_answers_at_most_ten_threads_and_the_conversation():
+    requests = {}
+
+    def add(kind, id, thread=None):
+        rules.add_comment(requests, "server", 1, "reply", {"kind": kind, "id": id, "thread": thread, "by": "carol", "role": "author"}, "carol", HEADS[1], pr.NOW)
+
+    for id in range(1, 10):
+        add("review", id)
+    add("issue", 10)
+    add("review", 11, thread=3)
+    add("review", 12)
+    add("issue", 13)
+    add("review", 14, thread=12)
+    assert {rid: [c["id"] for c in r["comments"]] for rid, r in requests.items()} == {
+        "server-1-review-1": [*range(1, 12), 13], "server-1-review-12": [12, 14]}
+
+
 @pytest.mark.parametrize("outcome", ["done", "failed", "incomplete", "moved"])
 @pytest.mark.parametrize("attempt", [1, 3, None])
 def test_the_entry_of_another_attempt_is_ignored(outcome, attempt):
@@ -158,7 +177,7 @@ def test_a_reply_becomes_a_request_and_starts_respond(gh, monkeypatch):
         "repo": "server", "pr": 1, "action": "reply", "head_sha": "a" * 40, "requested_by": "carol",
         "comments": [{"kind": "issue", "id": 5, "thread": None, "by": "carol", "role": "author"}],
         "status": "started", "attempt": 1, "queued_at": gh.now.isoformat(), "started_at": gh.now.isoformat(), "moved": 0, "tries": 0}}
-    assert gh.state["starts"] == [{"key": "server#1", "time": gh.now.isoformat(), "retry": False}]
+    assert gh.state["starts"] == [{"key": "server#1", "time": gh.now.isoformat(), "retry": False, "by": "carol"}]
     assert gh.state["pending"] == {} and gh.state["fires"] == []
 
 
@@ -806,6 +825,28 @@ def test_the_limits(gh, monkeypatch, starts, minutes_ago, key, retries, goes):
     assert len(gh.dispatched) == goes and len(gh.state["requests"]) == 1 and gh.discord == []
     poll(gh, monkeypatch, minutes=61)
     assert sent(gh)[0] == ("server-1-issue-5", 1)
+
+
+@pytest.mark.parametrize("login, goes", [("carol", 3), ("Dave", 3), ("alice", 4), ("Bob", 4)])
+def test_one_requester_outside_the_team_starts_three_an_hour(gh, monkeypatch, login, goes):
+    monkeypatch.setattr(rules, "MAX_STARTS_PER_REQUESTER_PER_HOUR", 3)
+    other = "alice" if login in ("carol", "Dave") else "carol"  # carol and Dave are the authors, outside the Team
+    if login == "Dave":
+        for number in (1, 2, 3, 4):
+            gh.prs[f"server#{number}"] = {**gh.prs[f"server#{number}"], "user": {**gh.prs["server#1"]["user"], "login": "Dave"}}
+    for number in (1, 2, 3, 4):
+        ask(gh, 10 + number, number, login=login)
+    ask(gh, 20, 5, login=other)
+    want = [(f"server-{n}-issue-{10 + n}", 1) for n in (1, 2, 3, 4)]
+    poll(gh, monkeypatch)
+    assert sorted(sent(gh)) == want[:goes] + [("server-5-issue-20", 1)]
+    for rid, _ in sent(gh):
+        gh.end_run(rid, "done")
+    poll(gh, monkeypatch, minutes=59)
+    assert len(gh.dispatched) == goes + 1
+    poll(gh, monkeypatch, minutes=2)
+    assert sorted(sent(gh)) == want + [("server-5-issue-20", 1)]
+    assert sorted(s["by"] for s in gh.state["starts"]) == sorted([login.lower()] * 4 + [other])
 
 
 @pytest.mark.parametrize("retries, outcome, goes", [(9, "incomplete", True), (10, "incomplete", False), (10, "moved", False), (10, None, False)])

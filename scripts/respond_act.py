@@ -134,7 +134,7 @@ def act(request, gathered, result, dry_run, tokens):
 
     # What may be posted
     team, leads = again(pr.team_list, triage, state), again(pr.leads_list, triage, state)
-    people = mentions(talk, live, team)
+    people = mentions(talk, live, request["requested_by"])
     parts, waived, refused_waivers = [], {}, []
 
     def add(part, thread, to, text, logins, waivers=()):
@@ -249,10 +249,10 @@ def read_result(result, request):
     return ("bad-shape", None) if answer_errors(answer, request) else ("ok", answer)
 
 
-def mentions(talk, live, team):
-    """The logins a text may mention: the author, who wrote on the PR, and the Team; never a bot."""
+def mentions(talk, live, requester):
+    """The logins a text may mention: the author, the requester and who wrote on the PR; never a bot."""
     users = [talk["pull"]["user"], *[item.get("user") for kind in ("issue", "review", "reviews") for item in talk[kind]]]
-    return {user["login"] for user in users if not pr.is_bot(user)} | {c["by"] for c in live if not c["bot"]} | team
+    return {user["login"] for user in users if not pr.is_bot(user)} | {c["by"] for c in live if not c["bot"]} | {requester}
 
 
 def waiver_line(waiver, comments, talk, author, team, leads):
