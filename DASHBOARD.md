@@ -1915,11 +1915,11 @@ By @OzGav (member), head `aee010a`. Keeps playlist entries their own service can
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8284">server#8284</a> Use the saved streaming mode of an AirPlay speaker whose AirPlay record arrives late (M, almost ready, needs maintainer attention, open maintainer point, spec n/a)</summary>
 
-_Entry written in the 07:52 UTC, Dec 2 run; hardware note updated in the 13:47 UTC, Dec 2 run._
+_Entry written in the 07:52 UTC, Dec 2 run; hardware note updated in the 13:47 UTC, Dec 2 run; author comment noted in the 17:46 UTC, Dec 2 run._
 
 **Summary:** the author force-pushed a new version (f5e6f12) that does what marcelveldt asked: the `streaming_mode` entry is always appended and hidden when there is nothing to choose, like `CONF_ENABLE_HIRES`. Hook, config reload and README change are gone, no /info probe. No critical or problem findings; GPT and Sage ok with no findings. Almost ready only because marcelveldt's change request (on eb0e3d6) has not been re-checked. Not approved by the bot: touches airplay, another maintainer approves.
 
-**Human reviews:** marcelveldt requested changes on eb0e3d6 ([inline](https://github.com/music-assistant/server/pull/8284#discussion_r4744990447)); the author replied that it is implemented. Open, waiting on the maintainer. Hardware: confirmed on this head. The edited description says the author tested this version on a JBL Bar 300 with the `_airplay` record held back.
+**Human reviews:** marcelveldt requested changes on eb0e3d6 ([inline](https://github.com/music-assistant/server/pull/8284#discussion_r4744990447)); the author replied that it is implemented. Open, waiting on the maintainer. Hardware: confirmed on this head. The edited description says the author tested this version on a JBL Bar 300 with the `_airplay` record held back. At 17:02 the author added that the retest on this head went native with NTP and the speaker was not set up again; nothing else changed.
 
 **Feedback posted:** [review on f5e6f12](https://github.com/music-assistant/server/pull/8284#pullrequestreview-6146726559) (earlier request fixed, nothing new).
 
