@@ -2743,6 +2743,33 @@ def test_no_older_one_is_taken_because_it_fits(gh, box):
     assert "issue-6" not in names_of(read(box, "conversation.md"))
 
 
+@pytest.mark.parametrize("login, stays", [("alice", True), ("bob", True), ("BOB", True), ("dave", False), ("carol", False)])
+def test_the_teams_replies_stay_in_the_asked_thread(gh, box, login, stays):
+    inline(gh, 50, "[PROBLEM] the point")
+    inline(gh, 55, "A MAINTAINER'S WORD", login=login, reply_to=50)
+    gh.review_comments["server"][-1]["created_at"] = (gh.now - timedelta(hours=9)).isoformat()
+    for n in range(150):
+        inline(gh, 100 + n, "\U0001d11e" * 2000, login="mallory", reply_to=50)
+    inline(gh, 300, "Why?", login="carol", reply_to=50)
+    gather(box, asked(("review-300", "carol", 50)))
+    text = read(box, "asked.md")
+    assert ("review-55" in names_of(text)) == stays and len(text.encode()) <= 301_000 + 100
+    assert names_of(text)[:2] == ["review-300", "review-50"] and "older comments of these threads were left out" in text.splitlines()[0]
+    if stays:
+        assert unquoted(text, "review-55") == "A MAINTAINER'S WORD" and names_of(text).index("review-55") == 2
+
+
+def test_a_bot_of_a_maintainers_name_doesnt_stay_in_the_asked_thread(gh, box):
+    inline(gh, 50, "[PROBLEM] the point")
+    inline(gh, 55, "x", user={"login": "alice", "id": 9, "type": "Bot"}, reply_to=50)
+    gh.review_comments["server"][-1]["created_at"] = (gh.now - timedelta(hours=9)).isoformat()
+    for n in range(150):
+        inline(gh, 100 + n, "\U0001d11e" * 2000, login="mallory", reply_to=50)
+    inline(gh, 300, "Why?", login="carol", reply_to=50)
+    gather(box, asked(("review-300", "carol", 50)))
+    assert "review-55" not in names_of(read(box, "asked.md"))
+
+
 def test_no_older_reply_is_taken_because_it_fits(gh, box):
     inline(gh, 50, "[PROBLEM] x")
     inline(gh, 55, "OLD AND SHORT", login="dave", reply_to=50)

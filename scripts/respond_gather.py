@@ -229,7 +229,7 @@ def write_talk(box, talk, comments, team, leads):
         roots = dict.fromkeys(c["thread"] for c in comments if c["kind"] == "review")
         for item in [item for root in roots for item in threads[root] if f"review-{item['id']}" not in wanted]:
             first = by_bot(item) and root_of(item) == item["id"]
-            others.append((None if first else item["created_at"], False, (whole if first else cut)(block("review", item), item.get("body"))))
+            others.append((None if first else item["created_at"], ours(item), (whole if first else cut)(block("review", item), item.get("body"))))
         kept = newest(others, MAX_THREADS)
         out = len(others) - len(kept)
         note = [f"({out} older comments of these threads were left out: there are too many.)\n"] if out else []
