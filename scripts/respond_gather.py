@@ -6,6 +6,7 @@ touches the PR's code, and it gets no token.
 
 Environment:
   REPO, PR, REQUEST_ID, ATTEMPT, LAST, REQUEST   the dispatch's inputs
+  ONLY_DRAFT          "true" for a dry run, which sees the PR as it was when asked; or "false"
   READ_TOKEN          a token that can read the public repos and this one
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   WRITER_MODEL        the model, for the box's model.txt
@@ -57,7 +58,7 @@ GIT = ["git", "-c", f"core.hooksPath={os.devnull}", "-c", "core.symlinks=false",
 GIT_KEEPS = ("PATH", "SYSTEMROOT", "TMPDIR", "TEMP", "TMP")
 
 
-def gather(request, box, token):
+def gather(request, box, token, dry_run=False):
     """Fill the box. Returns what act needs; with no comment left to answer, the box stays empty."""
     repo, number = request["repo"], request["pr"]
     triage = os.environ["GITHUB_REPOSITORY"]
@@ -68,6 +69,8 @@ def gather(request, box, token):
     head, conflicts = pull["head"]["sha"], [CONFLICTS] if pull.get("mergeable") is False else []
     if not comments:
         return {"head": head, "merged": False, "conflicts": []}
+    if dry_run:
+        talk, log = as_asked(talk, comments, log)
     team, leads = again(pr.team_list, triage, token), again(pr.leads_list, triage, token)
     write_talk(box, talk, comments, team, leads)
     author = login_of(pull["user"])
@@ -139,6 +142,23 @@ def real_comments(request, token):
         thread = (item.get("in_reply_to_id") or item["id"]) if c["kind"] == "review" else None
         found.append({"kind": c["kind"], "id": c["id"], "by": by, "thread": thread, "gone": False, "bot": pr.is_bot(item.get("user"))})
     return found
+
+
+def as_asked(talk, comments, log):
+    """The conversation and the log without what the bot wrote after the newest asked comment: beside a dry run the
+    responder may have answered already, and the writer must see what it would see alone."""
+    names = {comment_id(c) for c in comments}
+    until = max(pr.parse_time(i["created_at"]) for kind in ("issue", "review") for i in talk[kind] if f"{kind}-{i['id']}" in names)
+
+    def later(value):
+        try:
+            return pr.parse_time(value) > until
+        except (AttributeError, TypeError, ValueError):
+            return False
+
+    talk = {**talk, **{kind: [i for i in talk[kind] if not (by_bot(i) and later(i.get(at)))]
+                       for kind, at in (("issue", "created_at"), ("review", "created_at"), ("reviews", "submitted_at"))}}
+    return talk, [entry for entry in log if not later(entry.get("time"))]
 
 
 def answered(log):
@@ -413,7 +433,9 @@ def main():
         request = load_request(env)
         if not re.fullmatch(r"[A-Za-z0-9][\w.-]*", env["WRITER_MODEL"], re.A):
             raise RuntimeError("WRITER_MODEL isn't a model's name")
-        gathered = gather(request, box, env["READ_TOKEN"])
+        if env["ONLY_DRAFT"] not in ("true", "false"):
+            raise RuntimeError("ONLY_DRAFT is neither true nor false")
+        gathered = gather(request, box, env["READ_TOKEN"], env["ONLY_DRAFT"] == "true")
         left = (box / "request.json").exists()
         if left:
             put(box, "model.txt", env["WRITER_MODEL"])

@@ -744,8 +744,26 @@ def test_a_muted_or_closed_pr_gets_nothing(gh, how, status, last, action):
     gh.prs[KEY]["head"]["sha"] = NEW
     answer = says(recheck="Fixed." if action == "recheck" else None)
     assert act(gh, request=asked(action=action, last=last), result={**ok(answer), "status": status}) == "done"
-    assert not gh.posted and not gh.discord and not wake(gh)
+    # A recheck gets the router's line, as when the PR closed before its start
+    told = [f"{pr.NOTE}\n\n@carol {pr.closed_line(gh.prs[KEY], 'recheck')}\n\n<!-- marley issue-5 - closed -->"] if how != "muted" and action == "recheck" else []
+    assert bodies(gh) == told and not gh.discord and not wake(gh)
     assert (entry(gh)["outcome"], entry(gh)["writer"], entry(gh)["comments"]) == ("done", None, ["issue-5"])
+
+
+def test_a_recheck_whose_pr_closed_gets_one_closed_line_whoever_says_it(gh):
+    gh.prs[KEY].update(state="closed", merged_at=None)
+    request = asked(action="recheck")
+    act(gh, says(recheck="Fixed."), request)
+    act(gh, says(recheck="Fixed."), request, attempt=2)
+    pr.tell_closed("bot", request, gh.prs[KEY], lambda *what: None)
+    assert len(gh.posted) == 1 and "was closed before I got to your `recheck`" in bodies(gh)[0]
+
+
+@pytest.mark.parametrize("how", ["muted", "dry run"])
+def test_a_closed_pr_that_is_muted_or_a_dry_run_gets_no_line(gh, how):
+    gh.prs[KEY].update(state="closed", merged_at=None)
+    gh.state["muted"] = [KEY] if how == "muted" else []
+    assert act(gh, says(recheck="Fixed."), asked(action="recheck"), dry_run=how == "dry run") == "done" and not gh.posted
 
 
 def test_another_prs_mute_doesnt_count(gh):
@@ -3140,7 +3158,7 @@ def test_gathering_retries_its_reads(gh, box):
 
 @pytest.fixture
 def gather_env(box, tmp_path, monkeypatch):
-    for name, value in {**dispatched(), "READ_TOKEN": "read", "WRITER_MODEL": "claude-opus-5.5", "BOT_BOX": str(box), "GATHERED": str(tmp_path / "gathered.json"),
+    for name, value in {**dispatched(), "ONLY_DRAFT": "false", "READ_TOKEN": "read", "WRITER_MODEL": "claude-opus-5.5", "BOT_BOX": str(box), "GATHERED": str(tmp_path / "gathered.json"),
                         "GITHUB_OUTPUT": str(tmp_path / "output")}.items():
         monkeypatch.setenv(name, value)
     return tmp_path
@@ -3151,6 +3169,20 @@ def test_gather_as_a_command(gh, box, origin, gather_env):
     assert read(box, "model.txt") == "claude-opus-5.5" and {path.name for path in box.iterdir()} == FILES | {"model.txt"}
     assert json.loads((gather_env / "gathered.json").read_text()) == {"head": origin.head, "merged": True, "conflicts": []}
     assert (gather_env / "output").read_text() == "write=true\n"
+
+
+@pytest.mark.parametrize("value, late", [("true", False), ("false", True)])
+def test_gather_as_a_command_takes_the_dry_run(gh, box, gather_env, monkeypatch, value, late):
+    later_answers(gh)
+    monkeypatch.setenv("ONLY_DRAFT", value)
+    assert respond_gather.main() == 0
+    assert ("".join(read(box, name) for name in ("conversation.md", "bot-feedback.md", "earlier.md")) .count("LATE") > 0) == late
+
+
+@pytest.mark.parametrize("value", ["", "True", "1", "no"])
+def test_gather_does_nothing_without_a_clear_word(gh, box, gather_env, monkeypatch, value):
+    monkeypatch.setenv("ONLY_DRAFT", value)
+    assert respond_gather.main() == 1 and not list(box.iterdir())
 
 
 def test_gather_says_when_there_is_nothing_to_write(gh, box, origin, gather_env):
@@ -3171,6 +3203,26 @@ def test_gather_shows_no_text_when_it_fails(gh, box, gather_env, capsys):
     assert respond_gather.main() == 1
     captured = capsys.readouterr()
     assert "SECRET" not in captured.out + captured.err and "RuntimeError" in captured.out and not (gather_env / "gathered.json").exists()
+
+
+def later_answers(gh):
+    """Comments, a review and an entry of the bot before the asked comment (EARLY) and after it (LATE), as a hosted responder leaves them."""
+    for id, minutes, word in ((8, 3, "EARLY"), (9, 0, "LATE")):
+        gh.add({**comment(id, "server", 1, f"{word} in the conversation", minutes_ago=minutes), "user": dict(BOT)})
+        gh.add({**comment(40 + id, "server", 1, f"{word} inline", kind="review", minutes_ago=minutes), "user": dict(BOT), "path": "a.py", "line": 3})
+        gh.reviews.setdefault(KEY, []).append({"id": 70 + id, "body": f"{word} review", "user": dict(BOT), "state": "COMMENTED", "commit_id": HEAD,
+                                               "submitted_at": (gh.now - timedelta(minutes=minutes)).isoformat()})
+    gh.responses["server-1"] = [{"action": "reply", "time": (gh.now - timedelta(minutes=minutes)).strftime("%Y-%m-%dT%H:%M:%SZ"), "summary": f"{word} entry",
+                                 "still_open": [], "posted": []} for minutes, word in ((3, "EARLY"), (0, "LATE"))]
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_a_dry_run_sees_the_pr_as_it_was_when_asked(gh, box, dry_run):
+    later_answers(gh)
+    respond_gather.gather(asked(), box, "read", dry_run=dry_run)
+    text = "".join(read(box, name) for name in ("conversation.md", "bot-feedback.md", "earlier.md"))
+    whats = ["in the conversation", "inline", "review", "entry"]
+    assert [what for what in whats if f"EARLY {what}" in text] == whats and [what for what in whats if f"LATE {what}" in text] == ([] if dry_run else whats)
 
 
 def test_the_box_passes_the_search_for_tokens(box):

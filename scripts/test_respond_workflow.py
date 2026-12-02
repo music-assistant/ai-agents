@@ -248,7 +248,7 @@ def test_every_steps_env_is_the_one_listed():
     there = "${{ steps.download.outcome == 'success' && '/home/runner/bot-answer/%s' || '' }}"
     envs = {
         "check": {**GIVEN, "DRY_RUN": "${{ inputs.dry_run }}"},
-        "gather": {**GIVEN, "READ_TOKEN": "${{ github.token }}", "WRITER_MODEL": "${{ vars.WRITER_MODEL }}"},
+        "gather": {**GIVEN, "ONLY_DRAFT": "${{ inputs.dry_run }}", "READ_TOKEN": "${{ github.token }}", "WRITER_MODEL": "${{ vars.WRITER_MODEL }}"},
         "write": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}"},
         "copy": {"WRITE": "${{ steps.gather.outputs.write }}"},
         "Say what happened": {"OUTCOMES": outcomes, "STARTED": "${{ steps.check.outputs.at }}", "FOLDERS": "${{ steps.folders.outputs.at }}",
@@ -282,7 +282,8 @@ def test_inputs_are_only_where_these_say():
              ("act/concurrency/group", "repo"), ("act/concurrency/group", "pr"),
              ("write/Hand over the answer/with/name", "request_id"), ("write/Hand over the answer/with/name", "attempt"),
              ("act/Get what was written/with/name", "request_id"), ("act/Get what was written/with/name", "attempt")}
-    assert found == env | names | {("write/Check the dispatch/env/DRY_RUN", "dry_run"), ("act/Post and save/env/ONLY_DRAFT", "dry_run")}
+    assert found == env | names | {("write/Check the dispatch/env/DRY_RUN", "dry_run"), ("write/Gather what the writer reads/env/ONLY_DRAFT", "dry_run"),
+                                   ("act/Post and save/env/ONLY_DRAFT", "dry_run")}
     assert not places(r"github\s*\.\s*event")
 
 

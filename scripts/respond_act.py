@@ -109,7 +109,11 @@ def act(request, gathered, result, dry_run, tokens):
     pull, author = talk["pull"], login_of(talk["pull"]["user"])
     head = gathered_head(gathered, request, pull, bot)
     entry["head_sha"] = head or request["head_sha"]
-    if pull["state"] != "open" or muted():
+    if pull["state"] != "open":
+        if not dry_run and not muted():
+            pr.tell_closed(bot, request, pull, lambda intro, url: pr.notify_list(intro, [url]))
+        return end("done")
+    if muted():
         return end("done")
     if request["action"] == "recheck" and entry["head_sha"] != pull["head"]["sha"]:
         return end("moved")
