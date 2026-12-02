@@ -18,6 +18,7 @@ The matrix is built from state.json whenever the top is set or the file is prune
 KEY is "repo#N". The file is DASHBOARD.md in the current directory, or $DASHBOARD_FILE.
 """
 
+import html
 import json
 import os
 import re
@@ -27,6 +28,7 @@ from datetime import datetime, timezone
 PATH = os.environ.get("DASHBOARD_FILE", "DASHBOARD.md")
 STATE = os.environ.get("STATE_FILE", "state.json")
 MARKER = "### Per PR"
+MARKER_LINE = re.compile(r"^### Per PR", re.M)
 ENTRY_START = re.compile(r"^<details><summary>", re.M)
 KEY_IN_SUMMARY = re.compile(r"([a-z][a-z0-9-]*)#(\d+)")
 LIMIT = 450 * 1024
@@ -39,9 +41,10 @@ AUTO_DAYS = 7
 
 def parse(text):
     """Split into (top, per_pr_heading_block, [(key, block)]), keeping every byte."""
-    at = text.find(MARKER)
-    if at < 0:
+    found = MARKER_LINE.search(text)
+    if not found:
         return text, "", []
+    at = found.start()
     top = text[:at]
     rest = text[at:]
     # A PR's entry starts at a <details> whose summary names a PR; a nested <details> doesn't.
@@ -83,8 +86,8 @@ def when(value):
 
 
 def cell_text(text):
-    """One line that can't end a table cell early."""
-    return " ".join(str(text).split()).replace("|", "\\|")
+    """One line that can't end a table cell early or open HTML, such as a comment that hides the rest."""
+    return html.escape(" ".join(str(text).split()), quote=False).replace("|", "\\|")
 
 
 def badges(key, pr, collisions, now):

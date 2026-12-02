@@ -169,6 +169,21 @@ def test_a_cell_lists_prs_in_order_and_a_title_cant_break_the_table():
     assert "a \\| b c" in rows[2][1] and len(rows[2]) == 5
 
 
+def test_a_title_or_badge_cant_open_html():
+    rows, _ = table(pr(title="x <!-- hide & <details>", badges=["<b>"]))
+    assert "x &lt;!-- hide &amp; &lt;details&gt;" in rows[2][1] and "(S, &lt;b&gt;)" in rows[2][1] and "<" not in rows[2][1]
+
+
+def test_a_title_naming_the_per_pr_heading_cant_split_the_file(work):
+    data = json.loads((work / "state.json").read_text(encoding="utf-8"))
+    data["prs"]["server#7"].update(status="waiting for author", title="see ### Per PR here")
+    (work / "state.json").write_text(json.dumps(data), encoding="utf-8")
+    run("dashboard.py", "prune", cwd=work)
+    text = (work / "DASHBOARD.md").read_text(encoding="utf-8")
+    assert run("dashboard.py", "prune", cwd=work).returncode == 0
+    assert (work / "DASHBOARD.md").read_text(encoding="utf-8") == text and text.count("\n### Per PR") == 1
+
+
 def test_auto_approved_prs_stay_seven_days_open_or_closed():
     prs = {**pr(number=1, auto_approved_at="2026-11-26T12:00:00Z"), **pr(number=2, status="waiting for author", auto_approved_at="2026-11-30T00:00:00Z"),
            **pr(number=3, closed=True, status=None, verdict=None, auto_approved_at="2026-12-01T00:00:00Z"),
