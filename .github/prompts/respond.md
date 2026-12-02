@@ -37,7 +37,7 @@ Answer the comments in `comments`. For each one, read its thread or the surround
 
 Check only the changes you requested before. Find your latest review with requested changes, then check each one against the code in `repo/`, which is the PR's head commit, merged onto its base branch where that works. Put into `recheck` a short list: **fixed**, **still open** (and why) or **partly fixed**, each linking the file and line. Don't add new findings, apart from one line if something is clearly broken now.
 
-A comment that only asks for the recheck gets the text null in `answers`. Other comments in the request are answered as under `reply`.
+A comment that only asks for the recheck gets the text null in `answers`. So does one that says one of the changes you requested is fixed or done, however it describes the fix: the `recheck` list already says whether it is, and saying it again in its thread is noise. If such a comment also asks something, answer only that. Other comments in the request are answered as under `reply`.
 
 ## How to write
 
