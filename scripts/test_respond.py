@@ -902,6 +902,12 @@ def test_without_a_result_the_writer_never_ran(gh, gathered, last):
     assert entry(gh)["writer"] is None and len(gh.posted) == last
 
 
+@pytest.mark.parametrize("result, said", [(None, "the request couldn't be answered"), ({"status": "exit"}, "the writer failed twice")])
+def test_discord_hears_whether_the_writer_ran(gh, result, said):
+    assert respond_act.act(asked(attempt=2, last=True), {"head": HEAD}, result, False, TOKENS) == "failed"
+    assert gh.discord == [f"Bot-MArley: {said}: {URL}"]
+
+
 def test_the_fixed_line_is_the_one_the_router_looks_for(gh):
     act(gh, result={"status": "exit"}, last=True)
     request = asked()
@@ -3246,6 +3252,23 @@ def test_the_box_passes_the_search_for_tokens(box):
     gather(box)
     if hasattr(os, "O_NOFOLLOW"):
         assert sandbox_check.remove_token_shaped(box) == []
+
+
+def test_token_shapes_in_the_diff_are_removed(gh, box):
+    gh.diffs[KEY] = "diff --git a/a.py b/a.py\n+" + " ".join(SAMPLES.values()) + "\n"
+    gather(box)
+    data = (box / "pr.diff").read_bytes()
+    assert not sandbox_check.token_shapes(data) and data.count(b"[removed]") == len(SAMPLES) and data.startswith(b"diff --git a/a.py")
+
+
+def test_shapes_that_appear_only_once_others_are_removed_are_removed_too():
+    # A copilot token whose value is too long until the PAT in it is gone, and a gh*_ token that a reversed PAT hides
+    data = (b"tid=abcdefgh;x=" + b"a" * 150 + SAMPLES["pat"].encode() + b";exp=1900000000 " + b"c" * 36 + b"_tap_buhtig" + b"ghp_" + b"b" * 36)
+    once = data
+    for kind in sandbox_check.token_shapes(data):
+        once = sandbox_check.TOKENS[kind][1].sub(b"[removed]", once)
+    assert sandbox_check.token_shapes(data) == {"pat", "reversed"} and sandbox_check.token_shapes(once) == {"copilot", "other"}
+    assert not sandbox_check.token_shapes(respond_gather.without_tokens(data))
 
 
 def test_token_shapes_in_what_people_wrote_are_removed_before_the_search(gh, box, monkeypatch):

@@ -827,6 +827,10 @@ def test_the_limits(gh, monkeypatch, starts, minutes_ago, key, retries, goes):
     assert sent(gh)[0] == ("server-1-issue-5", 1)
 
 
+def test_the_limits_of_a_requester_and_a_request():
+    assert (rules.MAX_STARTS_PER_REQUESTER_PER_HOUR, rules.MAX_ANSWERS) == (3, 10)
+
+
 @pytest.mark.parametrize("login, goes", [("carol", 3), ("Dave", 3), ("alice", 4), ("Bob", 4)])
 def test_one_requester_outside_the_team_starts_three_an_hour(gh, monkeypatch, login, goes):
     monkeypatch.setattr(rules, "MAX_STARTS_PER_REQUESTER_PER_HOUR", 3)

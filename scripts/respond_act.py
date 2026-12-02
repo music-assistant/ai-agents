@@ -42,6 +42,7 @@ MAX_POINTS = 20
 MAX_QUOTE = 200  # characters of the bot's comment in a waiver's record
 MAX_FILE = 1_000_000
 WRITER_FAILED = "the writer failed twice"
+NOT_ANSWERED = "the request couldn't be answered"  # the writer never ran
 WAIVER_REFUSED = "a waiver was refused, and its answer not posted"
 TEXT_REFUSED = "an answer was refused and not posted ({word})"
 NOT_POSTED = "an answer couldn't be posted"
@@ -133,7 +134,7 @@ def act(request, gathered, result, dry_run, tokens):
         if not there:
             last = last_comment(request, comments, talk) or live[-1]
             post(pr.answer, bot, repo, number, pr.asked_in(request, last), last["kind"], pr.LOST_LINE, "failed")
-        tell(WRITER_FAILED)
+        tell(WRITER_FAILED if writer else NOT_ANSWERED)
         return end("failed", posted=list(there.values()))
 
     # What may be posted

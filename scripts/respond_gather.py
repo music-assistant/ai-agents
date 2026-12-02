@@ -44,8 +44,9 @@ MAX_THREADS = 300_000  # bytes of asked.md without what is whole in it
 MAX_COMMENT = 2000  # characters of one comment that isn't whole
 MAX_DIFF = 1_000_000
 STANDARDS = ("CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md")
-# The files of text gather writes; the code and its diff are left to `sandbox_check.py remove`
-TEXTS = ("pr.md", "asked.md", "conversation.md", "bot-feedback.md", "earlier.md", "repo-standards.md", "guidelines.md", "memory-index.md", "memory.md")
+# The files of text gather writes; the code is left to `sandbox_check.py remove`
+TEXTS = ("pr.md", "asked.md", "conversation.md", "bot-feedback.md", "earlier.md", "repo-standards.md", "guidelines.md", "memory-index.md", "memory.md",
+         "pr.diff")
 MEMORY = "https://music-assistant.github.io/pr-triage/"
 CONFLICTS = "The PR has conflicts with its base branch."
 LEFT_OUT = "(The older part was left out: it is too long.)\n"
