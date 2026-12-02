@@ -702,6 +702,33 @@ Nothing changes on screen, but the runtime behaviour changes (no more full episo
 ```
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/frontend/pull/3394">frontend#3394</a> Troubleshoot players, music sources and plugins from the settings (L, ready to merge, needs maintainer attention, depends on server#8420)</summary>
+
+_Entry written in the 11:47 UTC, Dec 2 run, from the responder's review of this head._
+
+Adds a Troubleshoot card in the settings overview, a button on the Players page and the player settings header, and a provider menu entry and error banner link. It hands a provider that needs a new sign-in to its reconfigure flow and sends a report about no particular provider to the support repository. Matches the server side in server#8420, which has to merge first. CI is green, no merge conflict, not a draft any more.
+
+**Human reviews:** none beyond the author's `@Bot-MArley review` request. No open points.
+
+**Posted:** [review at 14854fd](https://github.com/music-assistant/frontend/pull/3394#pullrequestreview-6149991352): looks good, no requested changes. Frontend PRs are not auto-approved; a maintainer merges once server#8420 is in.
+
+**Review per model (team only):**
+- Claude (responder, full, no critical or problem): minor, `EditProvider.vue:81-89` shows Troubleshoot for an INCOMPATIBLE provider; minor, `SetupFlowDialog.vue` is over the size guideline; minor, the PR has no before screenshots (the frontend CLAUDE.md asks for before and after).
+- GPT (ok): `SettingsSectionLink.vue:124` raw `<button>` without a reset, and `settings_sections.ts:165` scope gate leaves out `config.providers.write`. Both were rejected or counted as minor in the responder's review, not rechecked line by line here.
+- Sage (ok): three minors (EditProvider banner, Players.vue header button, SetupFlowDialog size) and a `pr.md` point about screenshots, treated as minor.
+
+Ready-to-post comment for the screenshots point:
+
+```
+> [!NOTE]
+> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.
+
+Thanks @marcelveldt! Could you add before and after screenshots of the new Troubleshoot card and dialog to the description? The frontend PR template asks for them on UI changes.
+```
+
+Board: the PR changes both server and frontend and links no backlog item. Not offered on the PR, since the author is a lead and the team already knows the work; a maintainer can decide.
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/local-audio-addon/pull/61">local-audio-addon#61</a> Run Local Audio standalone and control it through its socket: Compose project, port option, shared socket (L, not ready yet, waiting for author)</summary>
 
 _Entry written in the 14:30 UTC, Nov 23 run (head 08ab7a8)._
@@ -2123,6 +2150,19 @@ When a sync group forms with another group's leader, the other group is now rele
 **Update, head 69edce1 (dynamic group takes part of another group):** full review, 0 critical, 0 problem, 5 minor. [Approved again](https://github.com/music-assistant/server/pull/8417#pullrequestreview-6149601945). Lab run on the new head is in the description. Blast radius: callers of `_form_syncgroup` are only power/play/play_media and the reform runner (player.py:441, 501, 533); lock is re-entrant (locks.py:33-60); `handed_over` is empty for every other form.
 - GPT critical ([player.py:1247](https://github.com/music-assistant/server/blob/69edce1377c01c1056692810ce65a4ce9d163946/music_assistant/providers/sync_group/player.py#L1247)) and Sage problem ([player.py:1271](https://github.com/music-assistant/server/blob/69edce1377c01c1056692810ce65a4ce9d163946/music_assistant/providers/sync_group/player.py#L1271)): players of a released group that the new group did not take stay synced to the leader: **downgraded to minor**: same on dev, not worse, and they are in the leader's live member list so stopping the new group ungroups them.
 - Minor, not posted: the new `- handed_over` subtraction and the failed-`set_members` fallback have no test (test_sync_group.py:2831-2874); a static member makes `set_members` raise and logs a WARNING for a normal setup (player.py:1246-1259); a failed hand-over after partial work can release a group that still plays (needs a lock timeout, unlikely); the README step list under `_form_syncgroup()` misses the new step; the fixed-group leftover-player behaviour is not in the README.
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8420">server#8420</a> Troubleshooter for music sources, plugins and more player problems (XL, almost ready, waiting for author, approve requested, hardware test asked, needs maintainer approval: XL and several areas)</summary>
+
+_Entry written in the 11:47 UTC, Dec 2 run, from the responder's review of this head._
+
+Turns the player troubleshooter into `config/troubleshoot` for a player, a music source or plugin, or something else, with problems that providers and protocols declare (AirPlay, Sendspin, Squeezelite, YouTube Music, local files). Frontend side is frontend#3394. No critical or problem findings, both second opinions ok, no schema bump needed, CI not rechecked here.
+
+**Approve request:** @marcelveldt asked for the approval of this head at 11:35 UTC. The review is clean, but the PR changes player code of AirPlay, Sendspin and Squeezelite, so the hardware rule applies: the author's lab run (17 passed on 4505d02) used virtual players and does not cover HomePod or YouTube Music. Not approved. The [review](https://github.com/music-assistant/server/pull/8420#pullrequestreview-6150084753) asks him to name a real speaker he ran it on, or to decide it is covered. A named device in a comment is enough for the next run to approve this head. It is not moved to draft, because the author is a Team member.
+
+**Human reviews:** none besides the author's own comments. No open points.
+
+**Review per model (team only):** Claude (responder, full): no critical or problem. Minors: a member can rerun a failed sync of an own source without `LIBRARY_MANAGE`; a custom role without `CONFIG_PROVIDERS_OWN` that owns a source can use the provider part; reload clears the automatic retry; private docstrings too long; duplicate constants `PROBLEM_NOT_LISTED`/`NOT_LISTED`. GPT (ok): no findings. Sage (ok): one minor at `flows.py:998` (`_setup_flow_error` helper), rejected.
+</details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8423">server#8423</a> Fix Sendspin controls while Spotify Connect or a line-in plays (M, ready to merge, auto approved, needs maintainer attention: maintainer merges)</summary>
 
