@@ -37,5 +37,44 @@
    }
   ],
   "waivers": []
+ },
+ {
+  "request_id": "server-8417-issue-7342054031",
+  "attempt": 1,
+  "time": "2026-12-02T10:13:20Z",
+  "action": "recheck",
+  "requested_by": "MarvinSchenkel",
+  "head_sha": "69edce1377c01c1056692810ce65a4ce9d163946",
+  "comments": [
+   "issue-7342054031"
+  ],
+  "writer": "ok",
+  "credits": 32.21254,
+  "outcome": "done",
+  "summary": "Writer: Recheck after the head changed: no requested changes were open. The new partial-takeover path (a dynamic group keeps playing on the players it has left) checks out, and nothing is broken; the approval was on the older commit.",
+  "still_open": [],
+  "posted": [],
+  "seconds": 58.41495453200001,
+  "draft": [
+   {
+    "part": "conversation",
+    "thread": null,
+    "to": [
+     "issue-7342054031"
+    ],
+    "text": null,
+    "refused": null
+   },
+   {
+    "part": "recheck",
+    "thread": null,
+    "to": [
+     "issue-7342054031"
+    ],
+    "text": "@MarvinSchenkel No requested changes to check: the last review asked for none, and the only open point was the real-hardware test. That point was settled by the lab results.\n\nThe partial-takeover path that is new on this head looks right to me:\n\n- **Fine:** [`_take_over_from_other_groups`](https://github.com/music-assistant/server/blob/69edce1377c01c1056692810ce65a4ce9d163946/music_assistant/providers/sync_group/player.py#L1234) removes the taken players from a dynamic group that still has players left. It does this through `set_members`, so the other group either hands its session over or dissolves and re-forms on the players it keeps. It still releases a fixed group, or one that loses all its players. It also falls back to releasing the group when the removal fails, for example on a static member.\n- **Fine:** `set_members` takes the old leader's lock while the form already holds it. Both run in the same task and the lock is re-entrant, so this can't deadlock.\n- **Fine:** [The form](https://github.com/music-assistant/server/blob/69edce1377c01c1056692810ce65a4ce9d163946/music_assistant/providers/sync_group/player.py#L1065) stops if it was re-led during the handover. It also no longer counts the handed-over players as already synced, so they get grouped to the new leader again.\n- **Fine:** The new parametrized test covers a dynamic group whose live session still holds the taken player, one where it no longer does, and a fixed group.\n\nI found nothing broken. The approval was given on `cd22b74`, so this head (`69edce1`) needs a fresh review before it can be approved. The lab results for it, the `players` gate plus the full and partial takeover runs on 3 squeezelite players, are in the description.",
+    "refused": null
+   }
+  ],
+  "waivers": []
  }
 ]
