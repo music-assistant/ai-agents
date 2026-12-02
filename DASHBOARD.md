@@ -137,6 +137,8 @@ Skips the saved-position restore in `show_app_window` when the window is maximiz
 
 _Entry written in the 18:43 UTC, Nov 23 run._
 
+**12:55 UTC, Dec 2 update:** head 3f05110 only merges main in. The PR's own diff is identical to the one at b9520b5 (same patch id), so the earlier findings and verdict carry over and nothing new is posted.
+
 **18:51 UTC, Dec 1 update:** head b9520b5 only merges main in (frontend#3160 is now on main, so its chunking files left the PR's diff). The PR's own remaining diff is unchanged, so the earlier findings and verdict carry over and nothing new is posted.
 
 **18:43 run:** Incremental review of a43aa32 (one commit: drops the unused `file_hint`/`image_type` arguments so the calls match server#5753). No new findings; the double-toast and test-mock minors are still open. GPT: nothing. OHF-Sage's two [PROBLEM]s about the WebRTC chunking/DSP files were **rejected**: frontend#3160 is merged, those files are no longer in the diff on the merged base. Sage's minor (failed upload shows an inline alert instead of a toast) and the MiB/MB wording are minor. Still behind main (111 commits). stvncode's point is still open (he has not come back). Nothing posted.
