@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-"""Find new PR comments aimed at Bot-MArley, handle the simple commands, and wake the responder routine.
+"""Find new PR comments aimed at Bot-MArley, handle the simple commands, and start what answers the rest.
 
 Runs every few minutes, and on the event sent when someone writes to the bot, from the reply-poller workflow.
-No AI here: commands are matched exactly, and everything else is passed to the responder as comment IDs, never as text.
+No AI here: commands are matched exactly, and everything else is passed on as comment IDs, never as text. Reviews wake
+the responder routine. Replies and rechecks go where COMMANDS_BY says: to the responder (claude), to respond.yml as
+requests (github), or to the responder with a dry run of respond.yml beside it (shadow).
 
 Environment:
   BOT_TOKEN              Bot-MArley's token: reads comments and repo permissions, adds reactions, posts command replies
-  STATE_TOKEN            token with contents:write on this repo, for the poller-state branch
+  STATE_TOKEN            token with contents:write and actions:write on this repo, for the poller-state branch and respond.yml
   GITHUB_REPOSITORY      this repo (music-assistant/pr-triage)
   RESPONDER_FIRE_URL     the responder routine's API trigger URL (optional: without it nothing is fired)
   RESPONDER_FIRE_TOKEN   its token
   ALARM_WEBHOOK_URL      Discord webhook for alarms (optional: without it nothing is sent)
+  COMMANDS_BY            who answers replies and rechecks: claude (the responder; also when unset or anything else), shadow
+                         (the responder, and a dry run of respond.yml beside it) or github (respond.yml)
   DRY_RUN=1              print what would happen, change nothing
   POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
 """
@@ -22,6 +26,10 @@ import re
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
+
+import responses
+from requests_state import (ACTIONS, add_comment, current_outcome, hand_over, held, is_retry, next_step, note_writer, pr_of,
+                            request_id)
 
 ORG = "music-assistant"
 REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support", "mobile-app", "desktop-app", "local-audio-addon"]
@@ -37,10 +45,15 @@ PENDING_TTL = timedelta(hours=24)
 FRESH = timedelta(minutes=30)  # an approve or merge older than this is not bound to the PR's head as it is now
 MAX_TRIES = 3  # polls in a row that can't list a repo, or tries at a comment, before the maintainers are told
 RETRY_GAP = timedelta(minutes=5)  # between two counted tries at a comment
+REQUESTS_TIME = timedelta(seconds=90)  # what following and starting requests may take of a poll, which has four minutes
+MAX_REFUSALS = 3  # dispatches in a row GitHub may refuse before a poll stops starting requests
 NOTIFY_LIMIT = 1900  # characters in one alarm message
 GAVE_UP = f"Bot-MArley couldn't handle these comments (after {MAX_TRIES} tries or 24 hours):"
 DROPPED = "Bot-MArley dropped these requests (held for more than 24 hours, or their PR can't be found):"
 UNANSWERED = "Bot-MArley couldn't tell these people their PR had closed before their request was handled:"
+UNFINISHED = "Bot-MArley couldn't finish answering these comments:"
+LOST_LINE = "I couldn't finish answering this. A maintainer has been told."
+MOVED_LINE = "The PR kept changing while I was checking it. Please ask again when it has settled."
 UNREADABLE = (f"Bot-MArley couldn't read the comments of some repos in {MAX_TRIES} polls in a row. "
               "It keeps trying, and catches up on the last 24 hours once it can. The repos:")
 
@@ -51,11 +64,14 @@ COMMAND = re.compile(
     re.I | re.M)
 LINK = re.compile(r"^[ \t]*@bot-marley[ \t]+link[ \t]+(?:to[ \t]+)?backlog[ \t]*#(\d+)[ \t]*(?:[.!][ \t]*)?$", re.I | re.M)
 MENTION = re.compile(r"@bot-marley\b", re.I)
+LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*[ \t]*")
 FENCED = re.compile(r"^[ \t]*(```|~~~).*?^[ \t]*\1[ \t]*$", re.M | re.S)
 AUTHOR_COMMANDS = {"review", "recheck", "help"}
 PRIORITY = {"review_again": 5, "review": 4, "approve": 3, "recheck": 2, "reply": 1}
 
 NOTE = "> [!NOTE]\n> This comment was posted by Bot-MArley on behalf of the Music Assistant maintainers."
+# The one of post-review.sh, above what the writer answers
+WRITER_NOTE = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
 HELP = """Commands (on a line of their own):
 
 - `@Bot-MArley review` runs a full review of this PR now.
@@ -75,12 +91,16 @@ NOW = datetime.now(timezone.utc)
 CALLS_LEFT = {}  # per token, what GitHub last said is left of its hourly API calls
 
 
+def clock():
+    return datetime.now(timezone.utc)
+
+
 def log(msg):
     print(msg, flush=True)
 
 
-def api(method, path, token, body=None, accept="application/vnd.github+json", raw=False):
-    """Call the GitHub REST API. Returns None on 404; raises RuntimeError on other errors."""
+def api(method, path, token, body=None, accept="application/vnd.github+json", raw=False, errors="strict"):
+    """Call the GitHub REST API. Returns None on 404; raises RuntimeError on other errors. errors is for the bytes of a raw answer."""
     url = path if path.startswith("http") else f"https://api.github.com/{path}"
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
@@ -104,7 +124,7 @@ def api(method, path, token, body=None, accept="application/vnd.github+json", ra
     except (OSError, http.client.HTTPException) as err:  # URLError, TimeoutError, a reset or cut-off connection
         raise RuntimeError(f"{method} {url}: {err}") from err
     if raw:
-        return payload.decode()
+        return payload.decode(errors=errors)
     return json.loads(payload) if payload else {}
 
 
@@ -246,10 +266,10 @@ class StateStore:
 
 
 def names_in(text, heading):
-    """The logins listed (comma-separated) under a "## {heading}" section of CLAUDE.md."""
+    """The logins listed (comma-separated, or one alone on its line) under a "## {heading}" section of CLAUDE.md."""
     marker = f"## {heading}\n"
     section = text.split(marker, 1)[1].split("\n## ", 1)[0] if marker in text else ""
-    lines = [line for line in section.splitlines() if "," in line and not line.lstrip().startswith(("The ", "-"))]
+    lines = [line for line in section.splitlines() if ("," in line or LOGIN.fullmatch(line)) and not line.lstrip().startswith(("The ", "-"))]
     return {name.strip().lower() for line in lines for name in line.split(",") if name.strip()}
 
 
@@ -363,6 +383,22 @@ def answered_head(token, repo, pr, kind, comment, part):
     return None
 
 
+def posts_of(rid, issue_comments, review_comments):
+    """The bot's answers to a request among a PR's comments, as {part: link}, whatever head their markers name."""
+    last = re.compile(rf"<!-- marley {re.escape(rid)} (?:[0-9a-f]{{40}}|-) (\S+) -->")
+    found = {}
+    for c in [*issue_comments, *review_comments]:
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
+        match = last.fullmatch(text.rsplit("\n", 1)[-1])
+        if not match or (c.get("user") or {}).get("id") != BOT_ID or not text.startswith(f"{WRITER_NOTE}\n\n"):
+            continue
+        # A part counts only in its own place
+        root = c.get("in_reply_to_id")
+        if match[1] in ((f"thread-{root}",) if root else () if c.get("pull_request_url") else ("conversation", "recheck")):
+            found.setdefault(match[1], c["html_url"])
+    return found
+
+
 def answer(token, repo, pr, comment, kind, text, part="answer", head=None, once=True):
     """Reply to a comment, once unless once is False; raises RuntimeError when the reply can't be posted."""
     mark = marker(f"{kind}-{comment['id']}", head, part)
@@ -409,6 +445,184 @@ def fire(payload):
     return False
 
 
+def asked_in(event, entry):
+    """A comment of a wake-up or request, as answer() takes it."""
+    anchor = f"discussion_r{entry['id']}" if entry["kind"] == "review" else f"issuecomment-{entry['id']}"
+    return {"id": entry["id"], "user": {"login": entry["by"]}, "in_reply_to_id": entry["thread"],
+            "html_url": f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}#{anchor}"}
+
+
+def tell_closed(token, event, pr, report):
+    """Tell whoever asked that the PR closed before their command was handled; a reply gets nothing."""
+    asked = [c for c in event["comments"] if c["by"] == event["requested_by"]]
+    if event["action"] == "reply" or not asked:
+        return
+    last = asked[-1]
+    comment = asked_in(event, last)
+    try:
+        answer(token, event["repo"], event["pr"], comment, last["kind"], closed_line(pr, event["action"]), part="closed")
+    except Exception as err:
+        log(f"warning: couldn't tell {last['by']} that {event['repo']}#{event['pr']} closed: {err}")
+        report(UNANSWERED, comment["html_url"])
+
+
+# --- requests: replies and rechecks answered by respond.yml ---------------------------------------
+
+def commands_by():
+    value = os.environ.get("COMMANDS_BY")
+    return value if value in ("shadow", "github") else "claude"
+
+
+def start(request, dry_run, token):
+    """Dispatch respond.yml. False when GitHub answered with an error; True also when the call was cut off and may have landed."""
+    rid = request_id(request)
+    if DRY:
+        log(f"[dry run] would start {rid}")
+        return True
+    told = {k: request[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
+    inputs = {"repo": request["repo"], "pr": str(request["pr"]), "request_id": rid, "attempt": str(request["attempt"]),
+              "last": "true" if request["tries"] else "false", "dry_run": "true" if dry_run else "false",
+              "request": base64.b64encode(json.dumps(told).encode()).decode()}
+    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/respond.yml/dispatches"
+    try:
+        found = api("POST", path, token, {"ref": "main", "inputs": inputs}) is not None
+    except Exception as err:
+        log(f"warning: starting {rid} failed: {err}")
+        return not isinstance(err.__cause__, urllib.error.HTTPError)
+    log(f"started {rid} attempt {request['attempt']}{' (dry run)' if dry_run else ''}" if found
+        else f"warning: starting {rid} failed: {path} not found")
+    return found
+
+
+def beyond_listing(request, runs):
+    """Whether a started request's run can't be in a full listing of runs: it started before the oldest one listed."""
+    return len(runs) >= 200 and parse_time(request["started_at"]) < min(parse_time(r["created_at"]) for r in runs)
+
+
+def list_runs(token):
+    """The newest runs of respond.yml, newest first; raises when they can't be listed."""
+    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/respond.yml/runs?event=workflow_dispatch&per_page=100&page="
+    runs = api("GET", f"{path}1", token)["workflow_runs"]
+    return runs if len(runs) < 100 else runs + api("GET", f"{path}2", token)["workflow_runs"]
+
+
+def run_of(rid, attempt, runs):
+    """The status of an attempt's run: queued, in_progress, completed, or None when it isn't listed."""
+    for run in runs:
+        if run["display_title"] == f"Respond {rid} attempt {attempt}":
+            # A run held by its concurrency group is pending, one held by GitHub waiting or requested
+            return run["status"] if run["status"] in ("in_progress", "completed") else "queued"
+    return None
+
+
+def follow_requests(store, muted, pr_info, bot_token, deadline, report):
+    """End the started requests that are finished, and make pending again those to start once more."""
+    requests = store.state["requests"]
+    started, runs = [(i, r) for i, r in requests.items() if r["status"] == "started"], None
+    try:
+        # Before any entry is read, so the entry of a run listed as ended is final
+        runs = list_runs(store.token) if started else []
+    except Exception as err:
+        log(f"warning: couldn't list respond.yml's runs: {err}")
+    for rid, request in started:
+        if clock() >= deadline:
+            log("no time left for requests; the next poll looks at the rest")
+            return
+        if pr_of(request) in muted:
+            log(f"dropping {rid} (muted)")
+            del requests[rid]
+            continue
+        entry, step = None, "wait"
+        too_old = parse_time(request["started_at"]) < NOW - PENDING_TTL
+        if runs is not None or too_old:
+            requests[rid] = requests.pop(rid)  # what was read longest ago comes first in the next poll
+            try:
+                entry = responses.find(responses.read(api, store.repo, request["repo"], request["pr"], store.token), rid)
+                run = "queued" if runs is None else run_of(rid, request["attempt"], runs)
+                if run is None and beyond_listing(request, runs):
+                    run = "queued"  # not known to be gone; the 24-hour rule ends it
+                step = next_step(request, entry, run, NOW)
+            except Exception as err:
+                log(f"warning: couldn't look at {rid}: {err}")
+                runs = None  # the rest waits for the next poll
+        if step == "wait":
+            if not too_old:
+                continue
+            step = "give-up"
+        if message := note_writer(store.state["health"], request, entry, NOW):
+            report(*message)
+        outcome = current_outcome(request, entry)
+        if step == "again":
+            request["moved" if outcome == "moved" else "tries"] += 1
+            request["status"] = "pending"
+            continue
+        if step == "give-up":
+            give_up_request(bot_token, request, outcome, pr_info, report)
+        log(f"{rid} ended: {outcome or 'no answer'}")
+        del requests[rid]
+
+
+def give_up_request(token, request, outcome, pr_info, report):
+    """Tell the PR, unless act has answered there or it's a reply on a PR that closed, and the maintainers that a request won't be answered."""
+    last = request["comments"][-1]
+    comment = asked_in(request, last)
+    if outcome != "incomplete":
+        text, part = (MOVED_LINE, "moved") if outcome == "moved" else (LOST_LINE, "failed")
+        try:
+            pr = pr_info(request["repo"], request["pr"], fresh=True) if request["action"] == "reply" else None
+            talk = [paged(f"repos/{ORG}/{request['repo']}/{route}/{request['pr']}/comments", token) for route in ("issues", "pulls")]
+            if (not pr or pr["state"] == "open") and not posts_of(request_id(request), *talk):
+                answer(token, request["repo"], request["pr"], comment, last["kind"], text, part=part)
+        except Exception as err:
+            log(f"warning: couldn't tell {last['by']} that their request failed: {err}")
+    report(UNFINISHED, comment["html_url"])
+
+
+def start_requests(store, muted, pr_info, bot_token, deadline, report, team):
+    """Start the pending requests, oldest first and those GitHub refused last, within the limits; each is saved as started before its dispatch."""
+    requests, starts = store.state["requests"], store.state["starts"]
+    pending = [(i, r) for i, r in requests.items() if r["status"] == "pending"]
+    refused = 0  # in a row
+    pending.sort(key=lambda item: (item[1]["attempt"] > 0 and not is_retry(item[1]), parse_time(item[1]["queued_at"])))
+    for rid, request in pending:
+        key, url = pr_of(request), f"https://github.com/{ORG}/{request['repo']}/pull/{request['pr']}"
+        is_muted = key in muted
+        if is_muted or parse_time(request["queued_at"]) < NOW - PENDING_TTL:
+            log(f"dropping {rid} ({'muted' if is_muted else 'too old'})")
+            del requests[rid]
+            if not is_muted:
+                report(DROPPED, url)
+            continue
+        if refused == MAX_REFUSALS or clock() >= deadline:
+            continue  # the next poll tries the rest
+        if held(request, starts, NOW, team):
+            log(f"rate limit: keeping {rid} pending")
+            continue
+        try:
+            pr = pr_info(request["repo"], request["pr"], fresh=True)
+        except Exception as err:
+            log(f"warning: couldn't check {key}: {err}")
+            continue
+        if not pr or pr["state"] != "open":
+            log(f"dropping {rid} (PR {'closed' if pr else 'not found'})")
+            del requests[rid]
+            if pr:
+                tell_closed(bot_token, request, pr, report)
+            else:
+                report(DROPPED, url)
+            continue
+        # A poll that dies from here on leaves a started request without a run, which the next polls see
+        request.update(status="started", attempt=request["attempt"] + 1, head_sha=pr["head"]["sha"], started_at=clock().isoformat())
+        starts.append({"key": key, "time": NOW.isoformat(), "retry": is_retry(request), "by": request["requested_by"].lower()})
+        store.save()
+        if start(request, False, store.token):
+            refused = 0
+        else:
+            refused += 1
+            request["status"] = "pending"
+            store.save()
+
+
 # --- main ----------------------------------------------------------------------------------------
 
 def main():
@@ -426,6 +640,10 @@ def main():
     boards = state.setdefault("board_requests", {})
     links = state.setdefault("link_requests", {})
     reports = state.setdefault("reports", {})
+    requests = state.setdefault("requests", {})
+    state.setdefault("starts", [])
+    state.setdefault("health", {})
+    mode = commands_by()
     team = team_list(triage_repo, state_token)
     leads = leads_list(triage_repo, state_token)
     if not team:
@@ -463,6 +681,9 @@ def main():
         key = f"{repo}#{number}"
         entry = {"kind": kind, "id": comment["id"], "thread": thread, "by": login,
                  "role": role_of(login, pr_info(repo, number)["user"]["login"], team, leads)}
+        if mode == "github" and action in ACTIONS:
+            add_comment(requests, repo, number, action, entry, login, head, NOW)
+            return
         current = state["pending"].get(key)
         if current:
             current["comments"].append(entry)
@@ -623,8 +844,10 @@ def main():
     def stop_pr(key, stop):
         """What a maintainer's `stop` does at once: mute the PR, drop its requests and its comments in `failed` from before the stop."""
         muted.add(key)
-        for requests in (state["pending"], approvals, merges, boards, links):
-            requests.pop(key, None)
+        for records in (state["pending"], approvals, merges, boards, links):
+            records.pop(key, None)
+        for rid in [i for i, r in requests.items() if pr_of(r) == key]:
+            del requests[rid]
         for uid in [u for u, e in failed.items() if e["pr"] == key and parse_time(e["created_at"]) < parse_time(stop["created_at"])]:
             log(f"dropping {failed[uid]['url']}: stopped on {key}")
             del failed[uid]
@@ -735,7 +958,18 @@ def main():
     state["muted"] = sorted(muted)
     store.save()
 
-    # 2. Wake the responder, within the limits; record each wake-up straight away
+    # 2. Follow and start requests; what GitHub doesn't answer (any more) goes to the responder
+    state["starts"] = [s for s in state["starts"] if parse_time(s["time"]) > NOW - timedelta(hours=2)]
+    had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
+    follow_requests(store, muted, pr_info, bot_token, deadline, report)
+    if mode == "github":
+        start_requests(store, muted, pr_info, bot_token, deadline, report, team)
+    else:
+        hand_over(requests, state["pending"])
+    if had_requests:
+        store.save()
+
+    # 3. Wake the responder, within the limits; record each wake-up straight away
     state["fires"] = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=2)]
     recent = [f for f in state["fires"] if parse_time(f["time"]) > NOW - timedelta(hours=1)]
     fire_failed = False
@@ -772,18 +1006,7 @@ def main():
         if pr["state"] != "open":
             log(f"dropping {key} (PR closed)")
             del state["pending"][key]
-            asked = [c for c in event["comments"] if c["by"] == event["requested_by"]]
-            if event["action"] != "reply" and asked:
-                last = asked[-1]
-                anchor = f"discussion_r{last['id']}" if last["kind"] == "review" else f"issuecomment-{last['id']}"
-                url = f"https://github.com/{ORG}/{event['repo']}/pull/{event['pr']}#{anchor}"
-                try:
-                    answer(bot_token, event["repo"], event["pr"],
-                           {"id": last["id"], "user": {"login": last["by"]}, "html_url": url, "in_reply_to_id": last["thread"]},
-                           last["kind"], closed_line(pr, event["action"]), part="closed")
-                except Exception as err:
-                    log(f"warning: couldn't tell {last['by']} that {key} closed: {err}")
-                    report(UNANSWERED, url)
+            tell_closed(bot_token, event, pr, report)
             continue
         event["head_sha"] = pr["head"]["sha"]
         payload = {k: event[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
@@ -801,6 +1024,8 @@ def main():
                 state["author_reviews"].append({"key": key, "head_sha": event["head_sha"], "time": NOW.isoformat()})
             del state["pending"][key]
             store.save()
+            if mode == "shadow" and event["action"] in ACTIONS:
+                start({**payload, "attempt": 1, "tries": 0}, True, state_token)
         else:
             fire_failed = True
 

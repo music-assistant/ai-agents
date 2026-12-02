@@ -3,6 +3,8 @@
 import os
 import sys
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from poll_replies import names_in, role_of  # noqa: E402
 
@@ -45,3 +47,11 @@ def test_roles():
     assert role_of("alice", "alice", team, leads) == "maintainer"
     assert role_of("Carol", "carol", team, leads) == "author"
     assert role_of("dave", "carol", team, leads) == "other"
+
+
+@pytest.mark.parametrize("line, names", [
+    ("alice", {"alice"}), ("Bob-X  ", {"bob-x"}), ("alice, bob", {"alice", "bob"}), ("- alice", set()), ("The alice", set()), ("alice is one", set()),
+    ("alice.", set()), ("(alice)", set()), (" alice", set()), ("", set()), ("-alice", set())])
+def test_a_list_of_one_counts(line, names):
+    text = f"# X\n\n## Team\nThe maintainers.\n\n{line}\n\n## Leads\nThe leads.\n\nzoe\n"
+    assert names_in(text, "Team") == names and names_in(text, "Leads") == {"zoe"}

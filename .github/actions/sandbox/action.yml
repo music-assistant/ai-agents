@@ -1,0 +1,142 @@
+# Installs what a model step needs: the scripts in /opt/bot, AWF with its images, and the Copilot CLI. It gets no token of ours.
+# Everything is checked against the reviewed versions and done before the action ends, so nothing of it runs beside a step
+# with a token. Before it, nothing but the scripts of main may have been checked out.
+name: Sandbox
+description: Installs the sandbox for model steps
+
+outputs:
+  image-tag:
+    description: AWF's version and the digests of its images, for --image-tag
+    value: ${{ steps.check.outputs.image-tag }}
+
+runs:
+  using: composite
+  steps:
+    # AWF v0.29.19 as reviewed, from its containers.txt
+    - name: The reviewed versions
+      id: pins
+      shell: bash
+      run: |
+        cat >> "$GITHUB_OUTPUT" <<'PINS'
+        squid=sha256:3732a96808bb4060940e60116375f0ac1e73abfb4dbb406721f7686295a7fee1
+        agent=sha256:3eaf880ea9153e69b9aa6adb18a0dfd797c0bcaa3c98d7e2b4a344eeb4841c36
+        api-proxy=sha256:7747f24af54266e724af4efb6bef5bf76ca9fbb4eeae845c9099dbf6e22b0e68
+        PINS
+
+    - name: Install the scripts where only root can write
+      shell: bash
+      run: |
+        set -euo pipefail
+        scripts=$GITHUB_ACTION_PATH/../../../scripts
+        sudo install -d -o root -g root -m 755 /opt/bot
+        sudo install -o root -g root -m 444 "$scripts/sandbox_run.py" "$scripts/sandbox_check.py" "$scripts/sandbox_after.sh" "$scripts/wipe.sh" "$scripts/respond_answer.py" "$GITHUB_ACTION_PATH/../../prompts/respond.md" /opt/bot/
+
+    # The runner comes with images of another version. AWF's repair container takes its image by tag, never pulls it, and
+    # so can't start when there is none.
+    - name: Remove the AWF images that aren't ours and start pulling ours
+      shell: bash
+      env:
+        SQUID_DIGEST: ${{ steps.pins.outputs.squid }}
+        AGENT_DIGEST: ${{ steps.pins.outputs.agent }}
+        API_PROXY_DIGEST: ${{ steps.pins.outputs.api-proxy }}
+      run: |
+        set -euo pipefail
+        docker image ls -q --no-trunc 'ghcr.io/github/gh-aw-firewall/*' | sort -u | xargs -r docker image rm -f > /dev/null
+        [ -z "$(docker image ls -q 'ghcr.io/github/gh-aw-firewall/*')" ] || { echo '::error::AWF images are still there'; exit 1; }
+        mkdir "$RUNNER_TEMP/awf-pulls"
+        pull() {
+          for try in 1 2 3; do
+            if docker pull -q "ghcr.io/github/gh-aw-firewall/$1@$2"; then touch "$RUNNER_TEMP/awf-pulls/$1.ok"; return; fi
+            if [ "$try" -lt 3 ]; then sleep 10; fi
+          done
+          touch "$RUNNER_TEMP/awf-pulls/$1.failed"
+        }
+        pull squid "$SQUID_DIGEST" < /dev/null > /dev/null 2>&1 &
+        pull agent "$AGENT_DIGEST" < /dev/null > /dev/null 2>&1 &
+        pull api-proxy "$API_PROXY_DIGEST" < /dev/null > /dev/null 2>&1 &
+
+    - name: Install AWF
+      id: awf1
+      continue-on-error: true
+      uses: github/gh-aw-firewall@07ed7602c638560001bed1aa78ca8604554a1cec # v0.29.19
+      with:
+        version: v0.29.19
+
+    - name: Install AWF, second try
+      id: awf2
+      if: steps.awf1.outcome == 'failure'
+      continue-on-error: true
+      uses: github/gh-aw-firewall@07ed7602c638560001bed1aa78ca8604554a1cec # v0.29.19
+      with:
+        version: v0.29.19
+
+    - name: Install AWF, third try
+      id: awf3
+      if: steps.awf2.outcome == 'failure'
+      uses: github/gh-aw-firewall@07ed7602c638560001bed1aa78ca8604554a1cec # v0.29.19
+      with:
+        version: v0.29.19
+
+    - name: Check that AWF and its images are the reviewed ones
+      id: check
+      shell: bash
+      env:
+        IMAGE_TAG: ${{ steps.awf1.outcome == 'success' && steps.awf1.outputs.image-tag || steps.awf2.outcome == 'success' && steps.awf2.outputs.image-tag || steps.awf3.outputs.image-tag }}
+        AWF_SHA256: 9c2bc3fc1f4a74b675bd085332d1aa1221406b216091f727bb382e4a1b723d91
+        SQUID_DIGEST: ${{ steps.pins.outputs.squid }}
+        AGENT_DIGEST: ${{ steps.pins.outputs.agent }}
+        API_PROXY_DIGEST: ${{ steps.pins.outputs.api-proxy }}
+      run: |
+        set -euo pipefail
+        [ "$(command -v awf)" = "$RUNNER_TEMP/awf-bin/awf" ] || { echo '::error::another awf comes first'; exit 1; }
+        echo "$AWF_SHA256  $RUNNER_TEMP/awf-bin/awf" | sha256sum --check --strict -
+        [ "${IMAGE_TAG%%,*}" = 0.29.19 ] || { echo '::error::another version'; exit 1; }
+        for pin in "squid=$SQUID_DIGEST" "agent=$AGENT_DIGEST" "api-proxy=$API_PROXY_DIGEST"; do
+          [ "$(tr ',' '\n' <<< "$IMAGE_TAG" | grep -c "^${pin%%=*}=")" = 1 ] && [[ ,$IMAGE_TAG, == *",$pin,"* ]] \
+            || { echo "::error::not the reviewed image: ${pin%%=*}"; exit 1; }
+        done
+        echo "image-tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
+
+    - name: Install the Copilot CLI
+      shell: bash
+      env:
+        # @github/copilot-linux-x64 1.0.116 and the registry's own hash of it. It has no install script, so npm isn't needed.
+        COPILOT_URL: https://registry.npmjs.org/@github/copilot-linux-x64/-/copilot-linux-x64-1.0.116.tgz
+        COPILOT_SHA512: 879760f25fb5f27b6887f0faedbd92e381b3692b7a8738547749938ab7b4e614e65c1a92f10b6c8cc7b08012f4d414dd4875e21b3361524493f4ab11f7030312
+      run: |
+        set -euo pipefail
+        for try in 1 2 3; do
+          if curl -fsSL --max-time 240 "$COPILOT_URL" -o "$RUNNER_TEMP/copilot.tgz"; then break; fi
+          [ "$try" -lt 3 ] || { echo "::error::the CLI couldn't be downloaded"; exit 1; }
+          sleep 10
+        done
+        echo "$COPILOT_SHA512  $RUNNER_TEMP/copilot.tgz" | sha512sum --check --strict -
+        sudo install -d -o root -g root -m 755 /opt/bot/cli
+        sudo tar -xzf "$RUNNER_TEMP/copilot.tgz" -C /opt/bot/cli --strip-components=1 --no-same-owner
+        sudo chmod -R a+rX,go-w /opt/bot/cli
+        sudo chmod 555 /opt/bot/cli/copilot
+
+    - name: Wait for the images and check that they are ours
+      shell: bash
+      env:
+        SQUID_DIGEST: ${{ steps.pins.outputs.squid }}
+        AGENT_DIGEST: ${{ steps.pins.outputs.agent }}
+        API_PROXY_DIGEST: ${{ steps.pins.outputs.api-proxy }}
+      run: |
+        set -euo pipefail
+        for try in {1..150}; do
+          if [ "$(find "$RUNNER_TEMP/awf-pulls" -type f | wc -l)" -eq 3 ]; then break; fi
+          sleep 2
+        done
+        for pin in "squid@$SQUID_DIGEST" "agent@$AGENT_DIGEST" "api-proxy@$API_PROXY_DIGEST"; do
+          [ -e "$RUNNER_TEMP/awf-pulls/${pin%%@*}.ok" ] || { echo "::error::not pulled: ${pin%%@*}"; exit 1; }
+          docker image inspect "ghcr.io/github/gh-aw-firewall/$pin" > /dev/null || { echo "::error::not there: ${pin%%@*}"; exit 1; }
+        done
+        # By every name and digest it has. An image with a tag is one that something else pulled.
+        there=$(docker image ls -aq --no-trunc | sort -u | xargs -r docker image inspect --format '{{range .RepoTags}}{{println .}}{{end}}{{range .RepoDigests}}{{println .}}{{end}}' \
+          | grep '^ghcr\.io/github/gh-aw-firewall/' | sort -u)
+        ours=$(printf 'ghcr.io/github/gh-aw-firewall/%s\n' "squid@$SQUID_DIGEST" "agent@$AGENT_DIGEST" "api-proxy@$API_PROXY_DIGEST" | sort -u)
+        [ "$there" = "$ours" ] || { echo '::error::an AWF image that is not one of ours'; exit 1; }
+        if docker image inspect ghcr.io/github/gh-aw-firewall/agent:0.29.19 > /dev/null 2>&1; then
+          echo '::error::the repair image is there by its tag'; exit 1
+        fi

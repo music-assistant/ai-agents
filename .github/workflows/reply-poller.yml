@@ -1,5 +1,7 @@
 # Every 5 minutes, look for new PR comments aimed at Bot-MArley: handle stop/start/help/approve/merge directly,
-# and wake the responder routine for reviews, rechecks and replies. See scripts/poll_replies.py.
+# and wake the responder routine for reviews. Replies and rechecks go where the COMMANDS_BY variable says: to the
+# responder (claude, the default), to respond.yml (github), or to both with respond.yml only drafting (shadow).
+# See scripts/poll_replies.py.
 # Also runs at once on the bot-wake event that bot-relay.yml in the monitored repos sends when someone writes to the bot.
 
 name: Reply poller
@@ -31,11 +33,13 @@ jobs:
     timeout-minutes: 4
     permissions:
       contents: write
+      actions: write  # to start respond.yml and see its runs
     steps:
       - name: Check out the poller
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           sparse-checkout: scripts
+          persist-credentials: false
 
       - name: Poll for replies and commands
         env:
@@ -44,5 +48,6 @@ jobs:
           RESPONDER_FIRE_URL: ${{ secrets.RESPONDER_FIRE_URL }}
           RESPONDER_FIRE_TOKEN: ${{ secrets.RESPONDER_FIRE_TOKEN }}
           ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}
+          COMMANDS_BY: ${{ vars.COMMANDS_BY }}
           DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
         run: python3 scripts/poll_replies.py
