@@ -130,11 +130,15 @@ def act(request, gathered, result, dry_run, tokens):
         save(entry)
         if muted():
             return end("done", writer=None)
-        # Saying it couldn't below an answer would be wrong
-        if not there:
-            last = last_comment(request, comments, talk) or live[-1]
+        # Saying it couldn't below the last comment's own answer would be wrong
+        last = last_comment(request, comments, talk) or live[-1]
+        if not {part_of(last), *(("recheck",) if last["kind"] == "issue" else ())} & set(there):
             post(pr.answer, bot, repo, number, pr.asked_in(request, last), last["kind"], pr.LOST_LINE, "failed")
-        tell(WRITER_FAILED if writer else NOT_ANSWERED)
+        if not tell(WRITER_FAILED if writer else NOT_ANSWERED):
+            # The line says a maintainer was told: the router's give-up tells them, and finds the line by its marker
+            entry.update(posted=list(there.values()))
+            save(entry)
+            raise RuntimeError("Discord didn't take that the request failed")
         return end("failed", posted=list(there.values()))
 
     # What may be posted
@@ -202,12 +206,11 @@ def act(request, gathered, result, dry_run, tokens):
             if off:
                 landed = so_far(done)
                 return end("done", writer=None, posted=posted, **{**said, "still_open": [line for line in said["still_open"] if not line.startswith(WAIVED) or line in landed]})
-    if error:
+    if error or not all(taken):
+        # Left `posting`: another run, or the router's give-up, tells what Discord didn't take
         entry.update(posted=posted, still_open=so_far(done))
         save(entry)
-        raise error
-    if not all(taken) and not posted:
-        raise RuntimeError("Discord didn't take what was refused, and nothing on the PR tells of it")
+        raise error or RuntimeError("Discord didn't take what was refused")
     return end("done", posted=posted, **said)
 
 
@@ -270,6 +273,9 @@ def waiver_line(waiver, comments, talk, author, team, leads):
         return None
     name, inline = waiver["comment"], {item["id"]: item for item in talk["review"] if by_bot(item)}
     if waiver["point_comment"] is None:
+        # Only from the conversation: a reply in a thread speaks of that thread's point
+        if comment["kind"] != "issue":
+            return None
         reviews = [r for r in talk["reviews"] if by_bot(r) and r.get("submitted_at")]
         if any(is_critical(item) for item in [*reviews, *inline.values()]):
             return None
@@ -277,7 +283,8 @@ def waiver_line(waiver, comments, talk, author, team, leads):
                 f"Recorded as waived by @{comment['by']}: a point without an inline comment.")
     point = inline.get(waiver["point_comment"])
     first = point and inline.get(root_of(point))
-    if not first or is_critical(point) or is_critical(first):
+    # Only from a reply in the point's own thread
+    if not first or comment["thread"] != first["id"] or is_critical(point) or is_critical(first):
         return None
     # The bot's own point, and not what someone made it say in a reply
     lines = (first.get("body") or "").strip().splitlines() or [""]

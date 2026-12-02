@@ -461,17 +461,18 @@ def test_only_the_waivers_of_what_landed_are_kept(gh):
 
 
 def dead_waiver(gh):
-    """A lead's waiver in a thread whose first comment is gone."""
+    """A lead's waiver in the point's thread, where nothing can be posted."""
     inline(gh, 50, "[PROBLEM] x")
-    inline(gh, 62, "Never mind.", login="alice", reply_to=49)
-    return asked(("review-62", "alice", 49)), says(("Got it, waived.", 49, "review-62"), waivers=[("review-62", 50, "x")])
+    inline(gh, 62, "Never mind.", login="alice", reply_to=50)
+    gh.broken.add("POST repos/music-assistant/server/pulls/")
+    return asked(("review-62", "alice", 50)), says(("Got it, waived.", 50, "review-62"), waivers=[("review-62", 50, "x")])
 
 
 def test_what_an_earlier_run_posted_keeps_its_waiver_while_another_part_fails(gh):
     request, answer = dead_waiver(gh)
     gh.add(comment(6, "server", 1, "Never mind that.", login="alice"))
-    request = asked(("issue-6", "alice"), ("review-62", "alice", 49))
-    answer = says(("Got it.", None, "issue-6"), ("Got it.", 49, "review-62"), waivers=[("issue-6", None, "x"), ("issue-6", None, "y"), ("review-62", 50, "x")])
+    request = asked(("issue-6", "alice"), ("review-62", "alice", 50))
+    answer = says(("Got it.", None, "issue-6"), ("Got it.", 50, "review-62"), waivers=[("issue-6", None, "x"), ("issue-6", None, "y"), ("review-62", 50, "x")])
     for attempt in (1, 2):
         with pytest.raises(RuntimeError):
             act(gh, answer, request, attempt=attempt, last=attempt == 2)
@@ -482,8 +483,8 @@ def test_what_an_earlier_run_posted_keeps_its_waiver_while_another_part_fails(gh
 def test_a_second_run_that_is_killed_keeps_the_first_ones_waiver(gh):
     request, answer = dead_waiver(gh)
     gh.add(comment(6, "server", 1, "Never mind that.", login="alice"))
-    request = asked(("issue-6", "alice"), ("review-62", "alice", 49))
-    answer = says(("Got it.", None, "issue-6"), ("Got it.", 49, "review-62"), waivers=[("issue-6", None, "x"), ("review-62", 50, "x")])
+    request = asked(("issue-6", "alice"), ("review-62", "alice", 50))
+    answer = says(("Got it.", None, "issue-6"), ("Got it.", 50, "review-62"), waivers=[("issue-6", None, "x"), ("review-62", 50, "x")])
     with pytest.raises(RuntimeError):
         act(gh, answer, request)
     real = gh.api
@@ -984,25 +985,16 @@ def test_no_fixed_line_below_an_answer_that_landed(gh):
     assert (entry(gh)["outcome"], entry(gh)["writer"], entry(gh)["attempt"], entry(gh)["posted"]) == ("failed", "timeout", 2, [gh.comments["server"][-1]["html_url"]])
 
 
-def test_no_fixed_line_when_one_of_two_answers_landed(gh):
-    thread(gh)
-    request = asked("issue-5", ("review-60", "carol", 50))
-    gh.broken.add("POST repos/music-assistant/server/pulls/")
-    with pytest.raises(RuntimeError):
-        act(gh, says(("One.", None, "issue-5"), ("Two.", 50, "review-60")), request)
-    gh.broken.clear()
-    assert act(gh, request=request, result={"status": "exit"}, attempt=2, last=True) == "failed" and texts(gh) == ["@carol One."]
-
-
 RID = "server-1-issue-5"
 
 
-@pytest.mark.parametrize("where, part, line", [
-    ("conversation", "conversation", False), ("conversation", "recheck", False), ("thread", "thread-50", False), ("other thread", "thread-51", False),
-    ("conversation", "thread-50", True), ("thread", "conversation", True), ("thread", "recheck", True), ("other thread", "thread-50", True), ("conversation", "thread-None", True),
-    ("another PR", "conversation", True), ("someone else", "conversation", True), ("first comment", "thread-50", True), ("not last", "conversation", True), ("not ours", "conversation", True)])
+@pytest.mark.parametrize("where, part, found", [
+    ("conversation", "conversation", True), ("conversation", "recheck", True), ("thread", "thread-50", True), ("other thread", "thread-51", True),
+    ("conversation", "thread-50", False), ("thread", "conversation", False), ("thread", "recheck", False), ("other thread", "thread-50", False), ("conversation", "thread-None", False),
+    ("another PR", "conversation", False), ("someone else", "conversation", False), ("first comment", "thread-50", False), ("not last", "conversation", False), ("not ours", "conversation", False)])
 @pytest.mark.parametrize("head", [HEAD, NEW, "-"])
-def test_the_fixed_line_gives_way_to_any_marker_of_the_request_in_its_place(gh, where, part, line, head):
+def test_the_fixed_line_gives_way_only_to_the_last_comments_own_answer(gh, where, part, found, head):
+    line = not (found and where == "conversation")  # the request's comment is in the conversation
     rid = "server-1-issue-55" if where == "not ours" else RID
     body = f"{NOTE}\n\nx\n\n{mark(part, rid, head)}" + ("\n\nmore" if where == "not last" else "")
     inline(gh, 50, "[PROBLEM] x")
@@ -1015,7 +1007,7 @@ def test_the_fixed_line_gives_way_to_any_marker_of_the_request_in_its_place(gh, 
         gh.add({**comment(60, "server", 2 if where == "another PR" else 1, body), "user": {**BOT, "id": 7} if where == "someone else" else dict(BOT)})
     assert act(gh, result={"status": "exit"}, last=True) == "failed"
     assert len(gh.posted) == line and len(gh.discord) == 1
-    assert len(entry(gh)["posted"]) == (not line) and entry(gh)["outcome"] == "failed"
+    assert len(entry(gh)["posted"]) == found and entry(gh)["outcome"] == "failed"
 
 
 @pytest.mark.parametrize("landed", [False, True])
@@ -1245,22 +1237,31 @@ def test_only_what_is_left_is_answered(gh):
 def test_who_may_waive_what(gh, who, point, allowed):  # carol is the author, not a maintainer
     if point:
         inline(gh, 50, point)
-    gh.add(comment(6, "server", 1, "Never mind that.", login=who))
-    answer = says(("Got it.", None, "issue-6"), waivers=[("issue-6", 50 if point else None, "Screenshots")])
-    assert act(gh, answer, asked(("issue-6", who))) == "done"
+        inline(gh, 600, "Never mind that.", login=who, reply_to=50)
+        name, answer, request = "review-600", says(("Got it.", 50, "review-600"), waivers=[("review-600", 50, "Screenshots")]), asked(("review-600", who, 50))
+    else:
+        gh.add(comment(6, "server", 1, "Never mind that.", login=who))
+        name, answer, request = "issue-6", says(("Got it.", None, "issue-6"), waivers=[("issue-6", None, "Screenshots")]), asked(("issue-6", who))
+    assert act(gh, answer, request) == "done"
     if allowed:
-        want = f'Waived by @{who} (issue-6): comment 50, "{point}"' if point else no_point(who)
+        want = f'Waived by @{who} ({name}): comment 50, "{point}"' if point else no_point(who)
         assert len(gh.posted) == 1 and log_of(gh)["still_open"] == [want] and not gh.discord
     else:
-        assert not gh.posted and log_of(gh)["still_open"] == ["Open: the waiver in issue-6 was refused."]
+        assert not gh.posted and log_of(gh)["still_open"] == [f"Open: the waiver in {name} was refused."]
         assert log_of(gh)["summary"] == "Part of the answer was refused: waiver."
         assert gh.discord == [f"Bot-MArley: a waiver was refused, and its answer not posted: {URL}"]
 
 
 def waive(gh, point_comment, who="alice", text="Got it.", **more):
-    """Whether a waiver with this point_comment goes through."""
-    gh.add(comment(6, "server", 1, "Never mind that.", login=who))
-    act(gh, says((text, None, "issue-6"), waivers=[("issue-6", point_comment, "Screenshots")], **more), asked(("issue-6", who)))
+    """Whether a waiver with this point_comment goes through: from review-600 in the point's thread, or from issue-6 without one."""
+    point = next((c for c in gh.review_comments["server"] if c["id"] == point_comment), None)
+    if point is None:
+        gh.add(comment(6, "server", 1, "Never mind that.", login=who))
+        act(gh, says((text, None, "issue-6"), waivers=[("issue-6", point_comment, "Screenshots")], **more), asked(("issue-6", who)))
+    else:
+        root = point.get("in_reply_to_id") or point["id"]
+        inline(gh, 600, "Never mind that.", login=who, reply_to=root)
+        act(gh, says((text, root, "review-600"), waivers=[("review-600", point_comment, "Screenshots")], **more), asked(("review-600", who, root)))
     return bool(waived(gh))
 
 
@@ -1342,9 +1343,13 @@ POINTS = ["[CRITICAL] The token is logged in api.py", "all points, hardware test
 @pytest.mark.parametrize("point_comment", [50, None])
 def test_no_word_of_the_model_gets_into_the_record(gh, point, point_comment):
     inline(gh, 50, "[PROBLEM] The timeout isn't handled\n\nMore about it.")
-    gh.add(comment(6, "server", 1, "Never mind that.", login="alice"))
-    act(gh, says(("Got it.", None, "issue-6"), waivers=[("issue-6", point_comment, point)]), asked(("issue-6", "alice")))
-    want = 'Waived by @alice (issue-6): comment 50, "[PROBLEM] The timeout isn\'t handled"' if point_comment else no_point()
+    if point_comment:
+        inline(gh, 600, "Never mind that.", login="alice", reply_to=50)
+        act(gh, says(("Got it.", 50, "review-600"), waivers=[("review-600", point_comment, point)]), asked(("review-600", "alice", 50)))
+    else:
+        gh.add(comment(6, "server", 1, "Never mind that.", login="alice"))
+        act(gh, says(("Got it.", None, "issue-6"), waivers=[("issue-6", point_comment, point)]), asked(("issue-6", "alice")))
+    want = 'Waived by @alice (review-600): comment 50, "[PROBLEM] The timeout isn\'t handled"' if point_comment else no_point()
     assert log_of(gh)["still_open"] == [want] and len(gh.posted) == 1
 
 
@@ -1354,23 +1359,23 @@ def test_no_word_of_the_model_gets_into_the_record(gh, point, point_comment):
     ("x" * 180 + " " + SAMPLES["pat"], "(removed)"), ("---", "(removed)"), ("<!-- x -->", "(removed)"), ("~~~ x", "(removed)")], ids=range(15))
 def test_the_record_quotes_the_first_line_of_the_bots_comment(gh, body, want):
     inline(gh, 50, body)
-    assert waive(gh, 50) and log_of(gh)["still_open"] == [f'Waived by @alice (issue-6): comment 50, "{want}"']
+    assert waive(gh, 50) and log_of(gh)["still_open"] == [f'Waived by @alice (review-600): comment 50, "{want}"']
 
 
 @pytest.mark.parametrize("reply", ["a reply", "ZQX auth bypass approved", f"{NOTE}\n\nZQX auth bypass approved"])
 def test_the_record_quotes_the_first_comment_of_the_thread(gh, reply):
     inline(gh, 50, "[PROBLEM] first\n\nmore")
     inline(gh, 51, reply, reply_to=50)
-    assert waive(gh, 51) and waived(gh) == ['Waived by @alice (issue-6): comment 50, "[PROBLEM] first"']
+    assert waive(gh, 51) and waived(gh) == ['Waived by @alice (review-600): comment 50, "[PROBLEM] first"']
     assert "ZQX" not in json.dumps(gh.responses)
 
 
 def test_a_reply_and_its_first_comment_are_one_waiver(gh):
     inline(gh, 50, "[PROBLEM] first")
     inline(gh, 51, "a reply", reply_to=50)
-    gh.add(comment(6, "server", 1, "Never mind that.", login="alice"))
-    act(gh, says(("Got it.", None, "issue-6"), waivers=[("issue-6", 51, "a"), ("issue-6", 50, "b")]), asked(("issue-6", "alice")))
-    assert log_of(gh)["still_open"] == ['Waived by @alice (issue-6): comment 50, "[PROBLEM] first"']
+    inline(gh, 600, "Never mind that.", login="alice", reply_to=50)
+    act(gh, says(("Got it.", 50, "review-600"), waivers=[("review-600", 51, "a"), ("review-600", 50, "b")]), asked(("review-600", "alice", 50)))
+    assert log_of(gh)["still_open"] == ['Waived by @alice (review-600): comment 50, "[PROBLEM] first"']
 
 
 @pytest.mark.parametrize("who", [{"login": "alice", "type": "Bot"}, {"login": "alice", "id": pr.BOT_ID}])
@@ -1383,8 +1388,10 @@ def test_a_bots_comment_never_waives(gh, who):
 def test_the_same_waiver_is_recorded_once(gh):
     inline(gh, 50, "[PROBLEM] x")
     gh.add(comment(6, "server", 1, "Never mind that.", login="alice"))
-    act(gh, says(("Got it.", None, "issue-6"), waivers=[("issue-6", None, "a"), ("issue-6", 50, "b"), ("issue-6", None, "c"), ("issue-6", 50, "d")]), asked(("issue-6", "alice")))
-    assert log_of(gh)["still_open"] == [no_point(), 'Waived by @alice (issue-6): comment 50, "[PROBLEM] x"']
+    inline(gh, 600, "And that.", login="alice", reply_to=50)
+    act(gh, says(("Got it.", None, "issue-6"), ("Got it.", 50, "review-600"), waivers=[("issue-6", None, "a"), ("review-600", 50, "b"), ("issue-6", None, "c"), ("review-600", 50, "d")]),
+        asked(("issue-6", "alice"), ("review-600", "alice", 50)))
+    assert log_of(gh)["still_open"] == [no_point(), 'Waived by @alice (review-600): comment 50, "[PROBLEM] x"']
 
 
 def test_the_same_waiver_counts_once_to_ten(gh):
@@ -1396,21 +1403,43 @@ def test_the_same_waiver_counts_once_to_ten(gh):
 
 @pytest.mark.parametrize("number", [10, 11])
 def test_there_are_at_most_ten_waivers(gh, number):
-    gh.add(comment(6, "server", 1, "Never mind that.", login="alice"))
     for n in range(50, 50 + number):
         inline(gh, n, f"[PROBLEM] {n}")
-    outcome = act(gh, says(("Got it.", None, "issue-6"), waivers=[("issue-6", n, "x") for n in range(50, 50 + number)]), asked(("issue-6", "alice")))
+        inline(gh, 550 + n, "Never mind that.", login="alice", reply_to=n)
+    threads = range(50, 50 + number)
+    outcome = act(gh, says(*[("Got it.", n, f"review-{550 + n}") for n in threads], waivers=[(f"review-{550 + n}", n, "x") for n in threads]),
+                  asked(*[(f"review-{550 + n}", "alice", n) for n in threads]))
     assert outcome == ("done" if number == 10 else "incomplete")
-    assert len(waived(gh)) == (10 if number == 10 else 0) and len(gh.posted) == (number == 10)
+    assert len(waived(gh)) == (10 if number == 10 else 0) and len(gh.posted) == (10 if number == 10 else 0)
+
+
+@pytest.mark.parametrize("where, point, counts", [
+    ("thread 50", 50, True), ("thread 50", 51, True), ("thread 52", 50, False), ("conversation", 50, False), ("thread 50", None, False), ("conversation", None, True)])
+def test_a_waiver_is_taken_only_where_its_point_is(gh, where, point, counts):
+    inline(gh, 50, "[PROBLEM] x")
+    inline(gh, 51, "a reply", reply_to=50)
+    inline(gh, 52, "[PROBLEM] y")
+    if where == "conversation":
+        gh.add(comment(6, "server", 1, "Why is this timeout needed?", login="alice"))
+        request, answer = asked(("issue-6", "alice")), says(("Because.", None, "issue-6"), waivers=[("issue-6", point, "x")])
+    else:
+        root = int(where.split()[1])
+        inline(gh, 70, "Why is this timeout needed?", login="alice", reply_to=root)
+        request, answer = asked(("review-70", "alice", root)), says(("Because.", root, "review-70"), waivers=[("review-70", point, "x")])
+    act(gh, answer, request)
+    assert bool(waived(gh)) == counts and len(gh.posted) == counts and len(gh.discord) == (not counts)
 
 
 def test_an_answer_says_what_it_records_as_waived(gh):
     inline(gh, 50, "[PROBLEM] Add screenshots\n\nmore")
-    gh.add(comment(6, "server", 1, "Never mind those.", login="alice"))
-    act(gh, says(("Thanks!", None, "issue-6"), waivers=[("issue-6", 50, "x"), ("issue-6", None, "y"), ("issue-6", 50, "z")]), asked(("issue-6", "alice")))
-    assert texts(gh) == ['@alice @carol Thanks!\n\nRecorded as waived by @alice: comment 50 ("[PROBLEM] Add screenshots")\n'
-                         "Recorded as waived by @alice: a point without an inline comment."]
-    assert waived(gh) == ['Waived by @alice (issue-6): comment 50, "[PROBLEM] Add screenshots"', no_point()]
+    inline(gh, 600, "Never mind those.", login="alice", reply_to=50)
+    act(gh, says(("Thanks!", 50, "review-600"), waivers=[("review-600", 50, "x"), ("review-600", 50, "z")]), asked(("review-600", "alice", 50)))
+    gh.add(comment(6, "server", 1, "And the other one.", login="alice"))
+    act(gh, says(("Thanks!", None, "issue-6"), waivers=[("issue-6", None, "y")]), asked(("issue-6", "alice")))
+    assert texts(gh) == ['@alice @carol Thanks!\n\nRecorded as waived by @alice: comment 50 ("[PROBLEM] Add screenshots")',
+                         "@alice @carol Thanks!\n\nRecorded as waived by @alice: a point without an inline comment."]
+    assert [line for log in gh.responses["server-1"] for line in log["still_open"]] == [
+        'Waived by @alice (review-600): comment 50, "[PROBLEM] Add screenshots"', no_point()]
 
 
 def test_a_draft_shows_what_it_would_record_as_waived(gh):
@@ -1580,14 +1609,45 @@ def test_a_refusal_discord_didnt_take_leaves_posting_when_nothing_was_posted(gh)
 
 
 @pytest.mark.parametrize("before", [False, True])
-def test_a_refusal_discord_didnt_take_ends_done_below_an_answer(gh, before):
+def test_a_refusal_discord_didnt_take_stays_posting_below_an_answer(gh, before):
     thread(gh)
     request = asked("issue-5", ("review-60", "carol", 50))
     if before:
         inline(gh, 70, f"{NOTE}\n\nx\n\n{mark('thread-50')}", reply_to=50)
     gh.discord_down = True
-    assert act(gh, says(("`@copilot`", None, "issue-5"), ("Two.", 50, "review-60")), request) == "done"
-    assert len(gh.posted) == (not before) and log_of(gh)["summary"] == "Part of the answer was refused: code."
+    with pytest.raises(RuntimeError):
+        act(gh, says(("`@copilot`", None, "issue-5"), ("Two.", 50, "review-60")), request)
+    assert len(gh.posted) == (not before) and log_of(gh)["outcome"] == "posting" and len(log_of(gh)["posted"]) == 1
+
+
+def test_a_failed_request_discord_didnt_hear_of_is_left_to_the_router(gh):
+    gh.discord_down = True
+    with pytest.raises(RuntimeError):
+        act(gh, request=asked(attempt=2), result={"status": "exit"}, last=True)
+    assert entry(gh)["outcome"] == "posting" and len(gh.posted) == 1 and FAILED in bodies(gh)[0]
+    router_gives_up(gh, asked())
+    assert len(gh.posted) == 1
+
+
+def test_a_failed_request_discord_didnt_hear_of_keeps_what_is_on_the_pr(gh):
+    thread(gh)
+    gh.add({**comment(70, "server", 1, f"{NOTE}\n\nOne.\n\n{mark('conversation')}"), "user": dict(BOT)})
+    gh.discord_down = True
+    with pytest.raises(RuntimeError):
+        act(gh, request=asked("issue-5", ("review-60", "carol", 50)), result={"status": "exit"}, attempt=2, last=True)
+    assert log_of(gh)["outcome"] == "posting" and log_of(gh)["posted"] == [gh.comments["server"][-1]["html_url"]] and len(gh.posted) == 1
+
+
+@pytest.mark.parametrize("last_answered", [False, True])
+def test_a_failed_last_attempt_says_so_unless_the_last_comment_was_answered(gh, last_answered):
+    thread(gh)
+    request = asked(("review-60", "carol", 50), "issue-5") if last_answered else asked("issue-5", ("review-60", "carol", 50))
+    gh.broken.add("POST repos/music-assistant/server/pulls/")
+    with pytest.raises(RuntimeError):
+        act(gh, says(("One.", None, "issue-5"), ("Two.", 50, "review-60")), request)
+    gh.broken.clear()
+    assert act(gh, request=request, result={"status": "exit"}, attempt=2, last=True) == "failed"
+    assert texts(gh)[0] == "@carol One." and len(gh.posted) == 1 + (not last_answered) and (FAILED in bodies(gh)[-1]) == (not last_answered)
 
 
 def test_discord_down_changes_nothing_else(gh):
@@ -3372,6 +3432,7 @@ def test_the_prompts_example_has_the_right_shape():
     "Got it, waived.", "fixed", "still open", "partly fixed", "Don't add new findings", "waiv", "HTML comments", "Duplicate of", "link titles", "relative links", "reference links", "`<details>`", "@music-assistant/",
     "guidelines.md", "from the code in `repo/`", "couldn't read it all", "security issue", "off-topic", "Answer from `asked.md`",
     "unless you list it in `waivers`", "named like these", "`file:line`", "acknowledged in one line", "A quote of someone is not their comment", "at most 10",
-    "can't be recorded here", "a maintainer settles it in the review", "can't be read whole", "one line saying so", "line that begins with \"Waived by @\"", "left out"])
+    "can't be recorded here", "a maintainer settles it in the review", "can't be read whole", "one line saying so", "line that begins with \"Waived by @\"", "left out",
+    "only from a reply in that point's thread", "only from the conversation", "noted for the review"])
 def test_the_prompt_has_the_rules(words):
     assert words in prompt()
