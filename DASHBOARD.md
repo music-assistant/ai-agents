@@ -731,11 +731,11 @@ _Entry written in the 13:47 UTC, Dec 2 run._
 
 <details><summary><a href="https://github.com/music-assistant/frontend/pull/3400">frontend#3400</a> Open Sendspin Sync from the troubleshooter's out of sync step (M, almost ready, waiting for author, merge conflict, behind main by 2)</summary>
 
-_Entry written in the 18:53 UTC, Dec 2 run._
+_Entry written in the 19:46 UTC, Dec 2 run._
 
-**Summary:** hands the troubleshooter over to the Sendspin Sync page on the FINISH step `sendspin_sync` (companion of server#8443). No critical or problem findings. Blocked only by a merge conflict with main (#3398 added `continueWithDependent` etc. next to `handOverToReconfigure`; keep both) and the AI-policy box marcelveldt asked the author to tick.
+**Summary:** hands the troubleshooter over to the Sendspin Sync page on the FINISH step `sendspin_sync` (companion of server#8443). No critical or problem findings. Blocked only by a merge conflict with main (#3398 added `continueWithDependent` etc. next to `handOverToReconfigure`; keep both). The AI-policy box marcelveldt asked for is now ticked in the description.
 
-**Human reviews:** chrisuthe asked for a review (done). marcelveldt added the before/after screenshots (the one earlier problem, now fixed) and asked for the AI-policy box: open, waiting on the author.
+**Human reviews:** chrisuthe asked for a review (done). marcelveldt added the before/after screenshots (the one earlier problem, now fixed) and asked for the AI-policy box: the description now has it ticked (edit at 19:00 UTC); marcelveldt has not confirmed, so a maintainer may want to look. The merge conflict keeps the PR waiting on the author.
 
 **Feedback posted:** responder's review on this head (earlier screenshots point now fixed); nothing new posted this run.
 
