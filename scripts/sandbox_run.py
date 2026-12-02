@@ -177,7 +177,14 @@ def save(path, value):
 
 def main(args):
     if args == ["respond"]:
-        return respond()
+        # Until the end replaces it: a writer that ends without a result crashed, and only the error's name is kept
+        result = Path(os.environ["BOT_OUT"]) / "result.json"
+        save(result, {"status": "crash", "error": None})
+        try:
+            return respond()
+        except Exception as err:
+            save(result, {"status": "crash", "error": type(err).__name__})
+            return 1
     print("usage: sandbox_run.py respond", file=sys.stderr)
     return 2
 

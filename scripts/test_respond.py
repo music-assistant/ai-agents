@@ -876,7 +876,7 @@ def test_a_pr_that_isnt_there_is_no_done(gh):
 BROKEN = [None, [], "x", {}, {"status": "exit"}, {"status": ["ok"]}, {"status": "great", "answer": says()}, {"status": None}]
 
 
-@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape", "crash"])
 def test_attempt_one_incomplete_posts_nothing_and_attempt_two_posts_one_fixed_line(gh, status):
     failed = {"status": status, "answer": None, "seconds": 1, "credits": None}
     assert act(gh, result=failed) == "incomplete"
@@ -3374,13 +3374,41 @@ def test_the_command_reads_the_prompt_from_where_only_root_writes(sandbox):
     prompt, box, out, model, seconds, check = calls[0]
     assert (prompt, box.resolve(), out, model, seconds) == ("THE PROMPT é", (folder / "box").resolve(), folder / "out", "claude-opus-5.5", 480)
     assert check(says()) == [] and check({}) and check(says(("x", None, "issue-9")))
-    assert not list((folder / "out").iterdir())
+    # Only what stands until run writes the result
+    assert [path.name for path in (folder / "out").iterdir()] == ["result.json"]
 
 
 @pytest.mark.parametrize("status, code", [("ok", 0), ("timeout", 1), ("exit", 1), ("no-json", 1), ("bad-shape", 1)])
 def test_the_command_fails_when_there_is_no_answer(sandbox, monkeypatch, status, code):
     monkeypatch.setattr(sandbox_run, "run", lambda *args: {"status": status})
     assert sandbox_run.main(["respond"]) == code
+
+
+def test_a_writer_that_never_ends_says_it_crashed(sandbox, monkeypatch):
+    folder, _ = sandbox
+    seen = []
+    monkeypatch.setattr(sandbox_run, "run", lambda *args: seen.append(json.loads((folder / "out/result.json").read_text())) or {"status": "ok"})
+    assert sandbox_run.main(["respond"]) == 0
+    assert seen == [{"status": "crash", "error": None}]
+
+
+@pytest.mark.parametrize("error", [KeyError("secret words"), OSError("secret words"), json.JSONDecodeError("secret words", "", 0)])
+def test_a_crash_keeps_only_the_errors_name(sandbox, monkeypatch, error):
+    folder, _ = sandbox
+
+    def crash(*args):
+        raise error
+
+    monkeypatch.setattr(sandbox_run, "run", crash)
+    assert sandbox_run.main(["respond"]) == 1
+    assert json.loads((folder / "out/result.json").read_text()) == {"status": "crash", "error": type(error).__name__}
+
+
+def test_a_crash_before_the_run_is_kept_too(sandbox):
+    folder, calls = sandbox
+    (folder / "box/request.json").write_text("not json")
+    assert sandbox_run.main(["respond"]) == 1 and not calls
+    assert json.loads((folder / "out/result.json").read_text()) == {"status": "crash", "error": "JSONDecodeError"}
 
 
 @pytest.mark.parametrize("args", [[], ["other"], ["respond", "x"]])

@@ -310,7 +310,7 @@ def test_the_summary_can_only_read_one_file_and_print():
     calls = {ast.unparse(node.func) for node in ast.walk(tree) if isinstance(node, ast.Call)}
     assert calls == {
         "int", "outcome.split", "os.environ['OUTCOMES'].split", "json.loads", "Path", "isinstance", "result.get", "type", "print", "time.time",
-        "' '.join", "(Path(os.environ['BOT_ANSWER']) / 'result.json').read_bytes"}
+        "' '.join", "(Path(os.environ['BOT_ANSWER']) / 'result.json').read_bytes", "error.isascii", "error.isidentifier", "len"}
     assert {ast.unparse(node) for node in ast.walk(tree) if isinstance(node, (ast.Import, ast.ImportFrom))} == {"import json, os, time", "from pathlib import Path"}
     assert not [node for node in ast.walk(tree) if isinstance(node, ast.Call) and ast.unparse(node.func) == "print" and node.keywords]
 
@@ -921,12 +921,31 @@ def test_the_log_has_nothing_of_the_model(tmp_path, home, result):
 
 
 @linux
-@pytest.mark.parametrize("status", ["ok", "timeout", "exit", "no-json", "bad-shape"])
+@pytest.mark.parametrize("status", ["ok", "timeout", "exit", "no-json", "bad-shape", "crash"])
 def test_the_log_says_the_writers_status(tmp_path, home, status):
     lines = said(tmp_path, home, json.dumps({"status": status, "seconds": 1, "credits": None, "answer": {"text": "words"}}))
     del lines["checks"]
     assert lines == {"setup": "60 s", "gather": "20 s", "sandbox and model": "100 s", "model": "1.0 s", "sandbox start and end": "99.0 s",
                      "writer": status, "credits": "-", "failed": "none"}
+
+
+@linux
+@pytest.mark.parametrize("error, says", [("JSONDecodeError", "crash (JSONDecodeError)"), (None, "crash"), ("words words", "crash"), ("ghs_" + "a" * 36, "crash"),
+                                         ("wörds", "crash"), (["KeyError"], "crash"), ("::error::", "crash")], ids=range(7))
+def test_a_crash_is_told_with_the_errors_name_only(tmp_path, home, error, says):
+    assert said(tmp_path, home, json.dumps({"status": "crash", "error": error}))["writer"] == says
+
+
+@linux
+def test_an_error_name_goes_only_with_a_crash(tmp_path, home):
+    assert said(tmp_path, home, json.dumps({"status": "exit", "error": "KeyError"}))["writer"] == "exit"
+
+
+@linux
+@pytest.mark.parametrize("outcomes, says", [("write=failure answer=success", "no result"), ("write=failure answer=failure", "none"),
+                                            ("write=success answer=success", "none"), ("write=skipped answer=success", "none")])
+def test_a_writer_without_a_result_is_told_apart(tmp_path, home, outcomes, says):
+    assert said(tmp_path, home, OUTCOMES=outcomes)["writer"] == says
 
 
 @linux

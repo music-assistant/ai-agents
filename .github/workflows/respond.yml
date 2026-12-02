@@ -261,7 +261,11 @@ jobs:
           print("model:", "-" if model is None else f"{model:.1f} s")
           print("sandbox start and end:", "-" if model is None or took is None else f"{took - model:.1f} s")
           print("checks:", f"{int(time.time()) - searched} s" if searched else "-")
-          print("writer:", status if status in ("ok", "timeout", "exit", "no-json", "bad-shape") else "none")
+          error = result.get("error")
+          error = f" ({error})" if status == "crash" and isinstance(error, str) and error.isascii() and error.isidentifier() and len(error) <= 30 else ""
+          # Every check passed and the writer failed without a result: the sandbox never started it
+          ended = "no result" if not result and ["write", "failure"] in outcomes and ["answer", "success"] in outcomes else "none"
+          print("writer:", status + error if status in ("ok", "timeout", "exit", "no-json", "bad-shape", "crash") else ended)
           print("credits:", "-" if credits is None else f"{credits:.1f}")
           print("failed:", " ".join(name for name, how in outcomes if how in ("failure", "cancelled")) or "none")
           PY

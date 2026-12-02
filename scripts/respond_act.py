@@ -32,7 +32,7 @@ from respond_answer import answer_errors, comment_id  # noqa: E402
 from respond_gather import FINISHED, again, answered, api, by_bot, load_request, load_talk, login_of, real_comments, root_of  # noqa: E402
 
 NOTE = pr.WRITER_NOTE
-STATUSES = ("ok", "timeout", "exit", "no-json", "bad-shape")
+STATUSES = ("ok", "timeout", "exit", "no-json", "bad-shape", "crash")
 CRITICAL = "[critical]"
 # A waiver, and one whose answer isn't known to be on the PR, which is no waiver to any reader
 WAIVED, NOT_POSTED_YET = "Waived by ", "Not posted: "
