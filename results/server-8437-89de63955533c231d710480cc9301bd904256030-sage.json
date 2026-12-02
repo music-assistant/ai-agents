@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "89de63955533c231d710480cc9301bd904256030",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/fastmcp_server/command_policy.py",
+      "line": 400,
+      "explanation": "This PR changes the required scope of `party/add_to_queue`, `party/boost_queue_item` and `party/skip` to `queues.read`. The comment above their MCP policy entries still says they are \"Declared as queues.control\", so it is now wrong.",
+      "principle": "Comments describe the current code. A change that makes an existing comment wrong updates it in the same PR.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/party/__init__.py",
+      "line": 445,
+      "explanation": "The new comment says the guest handlers check rate limits, but `add_to_queue`, `boost_queue_item` and `skip_current` only check guest access, feature toggles and skip votes. The add, boost and skip limits are only sent to the guest client by `get_party_config`, so the comment overstates what the server enforces now that guests reach these commands with a read scope.",
+      "principle": "Comments must describe the current behaviour accurately, especially when they are the reason a security check was relaxed.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/core/test_provider_menu_actions.py",
+      "line": 82,
+      "explanation": "The test's playback menu action was changed from `queues.control` to `queues.read` so the guest-token tests still pass. Playback actions are documented with `queues.control` (DEVELOPMENT.md), so the test now models a read scope gating a playback action. Using a user-role token for the invoke tests would keep the realistic scope.",
+      "principle": "Changed tests are a warning sign: editing an existing test so it passes against new behaviour can hide a regression or model a wrong pattern.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 97041620000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 56
+      },
+      "cache_read": {
+        "tokenCount": 1817511
+      },
+      "cache_write": {
+        "tokenCount": 80738
+      },
+      "output": {
+        "tokenCount": 10150
+      }
+    },
+    "totalApiDurationMs": 102003,
+    "sessionStartTime": "2026-12-02T16:50:08.090Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 27,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1898305,
+          "outputTokens": 10150,
+          "cacheReadTokens": 1817511,
+          "cacheWriteTokens": 80738,
+          "reasoningTokens": 4714
+        },
+        "cacheExpiresAt": "2026-12-02T16:56:43.555Z",
+        "totalNanoAiu": 97041620000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 56
+          },
+          "cache_read": {
+            "tokenCount": 1817511
+          },
+          "cache_write": {
+            "tokenCount": 80738
+          },
+          "output": {
+            "tokenCount": 10150
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 102003,
+        "totalNanoAiu": 97041620000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 27,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1898305,
+              "outputTokens": 10150,
+              "cacheReadTokens": 1817511,
+              "cacheWriteTokens": 80738,
+              "reasoningTokens": 4714
+            },
+            "totalNanoAiu": 97041620000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 56
+              },
+              "cache_read": {
+                "tokenCount": 1817511
+              },
+              "cache_write": {
+                "tokenCount": 80738
+              },
+              "output": {
+                "tokenCount": 10150
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 27,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1898305,
+            "outputTokens": 10150,
+            "cacheReadTokens": 1817511,
+            "cacheWriteTokens": 80738,
+            "reasoningTokens": 4714
+          },
+          "totalNanoAiu": 97041620000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 56
+            },
+            "cache_read": {
+              "tokenCount": 1817511
+            },
+            "cache_write": {
+              "tokenCount": 80738
+            },
+            "output": {
+              "tokenCount": 10150
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 100243,
+    "lastCallOutputTokens": 1086
+  }
+}
