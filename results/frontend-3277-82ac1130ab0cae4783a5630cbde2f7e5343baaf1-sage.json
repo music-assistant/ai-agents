@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "82ac1130ab0cae4783a5630cbde2f7e5343baaf1",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useLiveEligiblePlayers.ts",
+      "line": 17,
+      "explanation": "The speaker list is reloaded through a plain trailing debounce with no maxWait. This file's own comment says player_updated fires many times a second while something plays, and each event restarts the 500 ms timer. So while any player is playing the reload may never run, and the picker does not keep up with speakers as they come and go, which the PR says it does.",
+      "principle": "Stay event-driven, and make sure state actually refreshes when the events arrive instead of letting it go stale",
+      "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    },
+    {
+      "severity": "minor",
+      "file": "src/views/SendspinSyncView.vue",
+      "line": 121,
+      "explanation": "SendspinSyncWalk only renders under v-if=\"!applyResult\" (line 111), so `:closed=\"applyResult !== null\"` is always false. Every `closed` branch in SendspinSyncWalk.vue never runs, and so does the `walk.closed` string.",
+      "principle": "Prefer the simplest solution that works and keep code maintainable, with no dead branches",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/sendspin-sync/latencyFit.ts",
+      "line": 1,
+      "explanation": "Comments across the new files run to long paragraphs, often restating what the code does: module headers, docstrings on constants and props, and template comments in the Vue files. Examples are latencyFit.ts, useCalibrationRun.ts, chirpCaptureProcessor.js and SendspinSyncResults.vue. They should be cut to one or two lines of rationale where it isn't obvious.",
+      "principle": "Comments explain rationale or non-obvious decisions; verbose comments restating what the code does are noise",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/composables/sendspin-sync/chirpCaptureProcessor.js",
+      "line": 48,
+      "explanation": "The renderFrame docstring describes the change history (\"the same blindness this file had before and no worse\") rather than how the code behaves now.",
+      "principle": "Comments describe current behavior, never change history",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/sendspin-sync/SendspinSyncWalk.vue",
+      "line": 1,
+      "explanation": "SendspinSyncWalk.vue (405 lines) and SendspinSyncResults.vue (404 lines) go past the component size limit. Parts such as the speaker target button or the technical-details panel could be split into their own components.",
+      "principle": "Keep components under 300 to 400 lines; split them into focused sub-components when they grow",
+      "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/composables/sendspin-sync/useCalibrationRun.test.ts",
+      "line": 769,
+      "explanation": "The `navigator` stub is undone only by `vi.unstubAllGlobals()` at the end of the test body. If an assertion fails, the stub leaks into later tests. The undo belongs in the file's afterEach.",
+      "principle": "Restore any stubbed or overridden global after each test to avoid cross-test pollution",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2059#discussion_r3560611542"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 102276020000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 38
+      },
+      "cache_read": {
+        "tokenCount": 1386491
+      },
+      "cache_write": {
+        "tokenCount": 111894
+      },
+      "output": {
+        "tokenCount": 9292
+      }
+    },
+    "totalApiDurationMs": 95720,
+    "sessionStartTime": "2026-12-02T15:45:49.421Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 18,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1498423,
+          "outputTokens": 9292,
+          "cacheReadTokens": 1386491,
+          "cacheWriteTokens": 111894,
+          "reasoningTokens": 5430
+        },
+        "cacheExpiresAt": "2026-12-02T15:52:08.991Z",
+        "totalNanoAiu": 102276020000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 38
+          },
+          "cache_read": {
+            "tokenCount": 1386491
+          },
+          "cache_write": {
+            "tokenCount": 111894
+          },
+          "output": {
+            "tokenCount": 9292
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 95720,
+        "totalNanoAiu": 102276020000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 18,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1498423,
+              "outputTokens": 9292,
+              "cacheReadTokens": 1386491,
+              "cacheWriteTokens": 111894,
+              "reasoningTokens": 5430
+            },
+            "totalNanoAiu": 102276020000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 38
+              },
+              "cache_read": {
+                "tokenCount": 1386491
+              },
+              "cache_write": {
+                "tokenCount": 111894
+              },
+              "output": {
+                "tokenCount": 9292
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 18,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1498423,
+            "outputTokens": 9292,
+            "cacheReadTokens": 1386491,
+            "cacheWriteTokens": 111894,
+            "reasoningTokens": 5430
+          },
+          "totalNanoAiu": 102276020000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 38
+            },
+            "cache_read": {
+              "tokenCount": 1386491
+            },
+            "cache_write": {
+              "tokenCount": 111894
+            },
+            "output": {
+              "tokenCount": 9292
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 131399,
+    "lastCallOutputTokens": 2060
+  }
+}
