@@ -1,5 +1,6 @@
 ## Run summary
 
+- **Run 2026-12-02 03:50 UTC (gate-triggered, 1 PR, nothing posted):** [server#8411](https://github.com/music-assistant/server/pull/8411): the new comments are `@Bot-MArley review again` and `recheck` from chrisuthe, which the responder already answered (its review of 9af2845 requested no changes). No open points, head unchanged, so verdict stays ready to merge and status needs maintainer attention (core code, so the author can comment `@Bot-MArley approve`). Nothing approved or queued. Failures: none. Copilot reviews are off.
 - **Run 2026-12-01 23:44 UTC (gate-triggered, 6 PRs):** **Approved this run:** [server#8409](https://github.com/music-assistant/server/pull/8409) (Pandora takeover now only from `get_radio`, earlier requested change fixed, ready to merge, single provider) and [server#8410](https://github.com/music-assistant/server/pull/8410) (troubleshooter, full review found no critical or problem, approved at marcelveldt's request; merge together with [frontend#3389](https://github.com/music-assistant/frontend/pull/3389), which looks good too but frontend PRs are not auto-approved). **Needs maintainer attention:** [server#8408](https://github.com/music-assistant/server/pull/8408) ready to merge (tests added, requested change fixed, first-time contributor so a maintainer must approve); [server#8411](https://github.com/music-assistant/server/pull/8411) ready to merge, core code so the author can comment `@Bot-MArley approve`; [server#8267](https://github.com/music-assistant/server/pull/8267) almost ready, Marvin's two-links point is fixed at 97de8f2 per the author but Marvin hasn't confirmed. Nothing queued. Schema collisions: none (no schema constants touched). No failures. Copilot reviews are off. Dashboard size below 450 KB check: see `dashboard.py size`.
 - **Run 2026-12-01 21:45 UTC (gate-triggered, 6 PRs):** [server#7976](https://github.com/music-assistant/server/pull/7976): chrisuthe merged dev, so it merges cleanly again; full review of a6d7812 found one problem (a calibrated player that leads its own group loses its followers after `stop`), posted as a review; hardware test still open, not approved; almost ready, waiting for author. [server#8407](https://github.com/music-assistant/server/pull/8407): head b493de6 only merges dev (conflict resolved); no findings, GPT and Sage ok; ready to merge, not approved because it touches `translations/en.json` (the earlier review already pointed chrisuthe to `@Bot-MArley approve`); waiting for author. [server#8408](https://github.com/music-assistant/server/pull/8408): new first-time contributor bugfix; one problem (no test for the changed password-login path), posted; almost ready, waiting for author. frontend dependabot bumps: [frontend#3377](https://github.com/music-assistant/frontend/pull/3377) rebased, bot approval already on head af9ca96; [frontend#3380](https://github.com/music-assistant/frontend/pull/3380) rebased again (5946198), earlier CI test failures, not approved; [frontend#3381](https://github.com/music-assistant/frontend/pull/3381) already approved on 4d46b41, but DOMPurify 3.5.0's release notes list behavioral changes (SVG/MathML custom elements, nested sanitize, IN_PLACE) and CI was still running, so a maintainer should check this one before merging. The bot's own approval workflow for 3377 on 8bd7715 was refused because dependabot moved the head. Failures: none.
 - **Run 2026-12-01 20:47 UTC (gate-triggered, 3 PRs):** [server#8404](https://github.com/music-assistant/server/pull/8404): the responder reviewed and approved 1c3ce39 at marcelveldt's request (clean, CI green, GPT and Sage ok); ready to merge, needs a maintainer to merge, nothing posted. [server#8406](https://github.com/music-assistant/server/pull/8406): the responder's full review of b9846f4 is reused (no critical or problem; GPT's critical on `_hydrate` rejected, `RateLimited` is a `ResourceTemporarilyUnavailable` which it catches) and marcelveldt approved the head; ready to merge, needs maintainer attention. [server#7976](https://github.com/music-assistant/server/pull/7976): now out of draft; head 493d709 only adds `noqa: BLE001` and merges dev, but it **conflicts with dev** (sendspin `provider.py`, `player.py`, `constants.py`, `strings.json`) and the PR body says it was not run on real speakers, so a hardware-test question was posted (Team PR, no draft); almost ready, waiting for author. chrisuthe's `review again` is pending with the responder. Approved this run: none (8404 was approved by the responder). Queued: none. Failures: none.
@@ -736,25 +737,6 @@ Regular Lokalise sync by github-actions[bot]: 28 files under `src/translations/`
 **Review per model (team only):** Claude: 0 critical, 0 problem, 1 minor. GPT: ok, no findings. OHF-Sage: ok, no findings.
 
 Minor (not posted): sk_SK has 5 strings with plural pipes that en.json lacks (`all_genres`, `onboarding.show_all`, `background_tasks.schedule.every_days`, `every_days_at`, `every_hours`). Two-form strings give wrong Slovak grammar for counts 2–4 (e.g. "Všetkých 3 žánrov"). Nothing regresses; fix in Lokalise with three forms (one | few | other).
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3389">frontend#3389</a> Add a troubleshooter for playback problems to a player's settings (L, ready to merge)</summary>
-
-_Entry written in the 23:44 UTC, Dec 1 run (responder's full review of 2a74e25 reused)._
-
-**Summary:** "Troubleshoot playback" in the player settings menu runs the server's troubleshooter ([server#8410](https://github.com/music-assistant/server/pull/8410)) in the setup dialog; the last step offers "Download diagnostics" and "Report on GitHub". The diagnostics download moved into a shared composable and `saveFile` helper, with tests. No critical or problem findings, GPT and Sage ok, CI green. Verdict **ready to merge**, status needs maintainer attention: merge together with server#8410 (the menu calls `config/players/troubleshoot`). Not approved by the bot: frontend approvals are for bot dependency bumps only (marcelveldt's `@Bot-MArley approve` here was answered: it only works on own server PRs).
-
-**Human reviews:** marcelveldt (author) only; no open points.
-
-**Feedback posted:** [responder review on 2a74e25](https://github.com/music-assistant/frontend/pull/3389#pullrequestreview-6142068244) (looks good).
-
-**Review per model (team only)**
-- Claude (responder): no critical or problem.
-- GPT: ok, no findings.
-- Sage: ok. Minor: the description has screenshots of the new state only, no before screenshot (frontend CLAUDE.md asks for before and after); not posted.
-```
-Minor: frontend's guidelines ask for before and after screenshots; this description only shows the new state. A screenshot of the settings menu without the new entry would complete it.
-```
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/local-audio-addon/pull/61">local-audio-addon#61</a> Run Local Audio standalone and control it through its socket: Compose project, port option, shared socket (L, not ready yet, waiting for author)</summary>
@@ -2130,87 +2112,6 @@ Both earlier problems are fixed on 262faef (Ogg reader checks the server's answe
 
 **Note, 07:02 UTC run:** another [recheck](https://github.com/music-assistant/server/pull/8344#issuecomment-7302432525) asked by @MarvinSchenkel at the unchanged head `3af9a73`: both earlier changes fixed, nothing open. No new post.
 
-</details>
-
-<details><summary><b>server#8402</b> Name a Sendspin group after the group player that holds it (M) — almost ready, waiting for author</summary>
-
-_Entry written in the 18:51 UTC, Dec 1 run._
-
-Sendspin groups now take the name of the group player holding their leader (sync and universal groups), and the name follows renames and membership changes. Full review: no critical or problem findings; callbacks are cleaned up on unload, subscriber errors are contained, tests cover forming, dissolving, renaming and leader changes, no existing assertion was weakened, no schema change. Verdict almost ready only because the body says "not yet on a real device" (hardware test needed for a player provider). Not auto-approved: `sendspin` is an excluded provider, so another maintainer approves. Badges: M, `needs maintainer approval` (sendspin), hardware test asked.
-
-**Human reviews:** none yet.
-
-**Feedback posted:** [review](https://github.com/music-assistant/server/pull/8402#pullrequestreview-6137951696) (no requested changes) and a [hardware-test question](https://github.com/music-assistant/server/pull/8402#issuecomment-7321908497) (Team member's PR, so only asked, not drafted).
-
-**Review per model:** Claude: no critical/problem; 3 minors. GPT (grok-4.7): no findings. OHF-Sage: 1 minor (README), confirmed.
-
-Minor, not posted:
-- `providers/sendspin/README.md` (Player grouping, ~line 265) doesn't mention the group naming. Ready-to-post:
-```
-The Sendspin README's "Player grouping" section doesn't cover the new group naming (sync or universal group takes the group player's name, otherwise the default). One line there would keep it complete.
-```
-- `provider.py:2402` uses the literals `("active_group", "name")`; nearby code names such field sets as constants.
-- `provider.py:2398-2406` re-checks every protocol on any player's group or name change; cheap and rare, fine as is.
-
-Blast radius: safe because `refresh_group_name` only uses clients that resolve to an attached protocol with a player (`player.py:427-433`), everything else falls back to `set_group_name(None)`, and state-update subscribers are wrapped in try/except (`controllers/players/state_updates.py:492-497`). `aiosendspin==12.0.0` has `set_group_name`.
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/server/pull/8408">server#8408</a> (bugfix) retry if jellyfin is unavailable (S, ready to merge)</summary>
-
-_Entry updated in the 23:44 UTC, Dec 1 run (incremental review of b29aca0)._
-
-**Head b29aca0 (test-only delta):** the author added [password sign-in tests](https://github.com/music-assistant/server/pull/8408/files): 401/403 give `LoginFailed`, 503, connection error and timeout give `ProviderUnavailableError`, plus a happy path. The earlier [PROBLEM] (no test) is fixed and production code is unchanged. GPT ok (0 findings), Sage ok (2 minor: the new `except` block and `_password_provider` duplicate the token versions, not posted). Verdict **ready to merge**, status needs maintainer attention. Not auto-approved: first-time contributor. [Review posted](https://github.com/music-assistant/server/pull/8408#pullrequestreview-6142302722) on b29aca0 (looks good, no requested changes). CI green. Human reviews: none.
-
-**Summary:** dmitryikh (first-time contributor) narrows the Jellyfin password-login `except Exception` to `(ClientError, TimeoutError)`: 401/403 stay `LoginFailed`, other errors raise `ProviderUnavailableError`, which the core retries (mass.py:1361-1377), instead of leaving the provider down after an outage. It copies the saved-token branch on dev (imports already present). Nothing suspicious in the diff. Verdict **almost ready** (missing test), status **waiting for author**. Not auto-approved: first-time contributor, and a confirmed problem.
-
-**Human reviews:** none.
-
-**Feedback posted:** a review on 00348a2 asking for a test of the password branch.
-
-**Team only:**
-- [PROBLEM, confirmed by Claude, GPT and Sage; checked: tests/providers/jellyfin has no error-case test for the password path] no regression test for the changed branch; copy `test_saved_token_check_failure` (test_init.py:~141-162) and patch `music_assistant.providers.jellyfin.authenticate_by_name`.
-- Minor: a 200 reply with a different JSON shape (KeyError/ValueError) used to become `LoginFailed` and now surfaces as an unhandled error; permanent setup mistakes (invalid URL, bad certificate, 404) now retry every ~120 s with "unreachable" (same as the token branch); "Related issue" in the PR body is still the placeholder.
-- No schema constants touched. CI green.
-
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/server/pull/8409">server#8409</a> Take the Pandora stream over when a station is looked up by id (S, ready to merge, approved)</summary>
-
-_Entry written in the 23:44 UTC, Dec 1 run (full review of 9e5ac39)._
-
-**Summary:** chrisuthe reworked the PR as asked in the [earlier review](https://github.com/music-assistant/server/pull/8409#pullrequestreview-6141105906): only `get_radio` takes the stream over (`take_stream_over=True`); library sync, browse, search and the rating calls stay on `NO_STREAM_TAKEOVER`. Retry is bounded (one takeover, one retry, through the throttler). The test was rewritten per caller and still asserts every old case. Verdict **ready to merge**, status needs maintainer attention (a maintainer merges). Auto-approved: single provider (pandora), S, Team author, no manifest change, no open points.
-
-**Human reviews:** none besides the author's `@Bot-MArley review` request.
-
-**Feedback posted:** [approval on 9e5ac39](https://github.com/music-assistant/server/pull/8409#pullrequestreview-6142290011). CI green.
-
-**Review per model (team only)**
-- Claude: no critical or problem. Blast radius is safe because `take_stream_over` defaults to False and `get_radio` ([provider.py:275](https://github.com/music-assistant/server/blob/9e5ac39e624627e5f80f2bc5976ac7865e178409/music_assistant/providers/pandora/provider.py#L275)) is the only True caller. Minor, not posted: README says only a station the user asked for takes over, but Refresh, "Add to library" and opening a non-library station page also call `get_radio` (suggest "when it is played, opened, refreshed or added to the library"); `_get_stations` has a multi-line docstring with `:param:` (private-method rule).
-- GPT: ok. README problem (same wording point) downgraded to **minor**, wording only. Docstring minor.
-- Sage: ok. Problem "background jobs call `get_radio`" **rejected**: of the background callers only the daily `_check_unavailable_mappings` (controller.py:3917-3950) could reach it and only for radio mappings with available=0; no path marks a Pandora station mapping unavailable (audio.py:5442 marks the streamed track). Unproven in theory, not a plausible way to go wrong. Its README problem is the same minor.
-- Schema: no constant changed.
-
-Ready-to-post comment for the README wording (minor, not posted):
-```
-Minor: the README says only a station the user asked for takes the stream over, but Refresh, "Add to library" and opening a station's page from browse also look it up through `get_radio`. Maybe "looking a station up by id (when it is played, opened, refreshed or added to the library)".
-```
-</details>
-
-<details><summary><a href="https://github.com/music-assistant/server/pull/8410">server#8410</a> Add a troubleshooter for playback problems to a player's settings (L, ready to merge, approved)</summary>
-
-_Entry written in the 23:44 UTC, Dec 1 run (full review of b6ba7f0, "review again" requested)._
-
-**Summary:** new setup-flow troubleshooter per player (`controllers/config/troubleshoot.py`, wired in `flows.py`): symptom picker, suggests compressed quality (radio and live sources too where they stay lossless), flow mode for pauses between tracks, saves on the group leader as well, otherwise a report step with make/model/settings and no player name. Writes only existing config keys, needs `config.players.write`, no migration, no schema bump (only the bundled frontend uses it, [frontend#3389](https://github.com/music-assistant/frontend/pull/3389)). The earlier [PROBLEM] (live sources skipped when quality already compressed) is fixed with a test. Verdict **ready to merge**; approved at marcelveldt's request (`@Bot-MArley approve`, current head). Status needs maintainer attention: merge together with frontend#3389. Hardware test: not needed (config-only; lab gate 17/17 on ac02158 per the author). CI green.
-
-**Human reviews:** marcelveldt (author) commented, marked the earlier thread fixed; no open points.
-
-**Feedback posted:** [responder review on bc651ef](https://github.com/music-assistant/server/pull/8410#pullrequestreview-6141635892), [recheck](https://github.com/music-assistant/server/pull/8410#issuecomment-7328516697), and the [approval on b6ba7f0](https://github.com/music-assistant/server/pull/8410#pullrequestreview-6142316165).
-
-**Review per model (team only)**
-- Claude (2 parts: production, tests): no critical or problem. Blast radius safe: `SetupSession(translation_owner=None)` and `_start_flow(translation_owner=None)` default to the old behaviour, only the new flow passes it; the new `FlowKind` value is only read inside providers' own flows. Part 2 raised a **problem (production)** at [troubleshoot.py:248-276](https://github.com/music-assistant/server/blob/b6ba7f06424faafd01973703cf1e0507d0c82ab3/music_assistant/controllers/config/troubleshoot.py#L248-L276): a group member already compressed with a leader still lossless ends on the report step and the leader is never offered the change. **Downgraded to minor**: the earlier self-check already decided this exact case is minor (needs the user to troubleshoot ungrouped, then group, then troubleshoot again). Minor: multi-line `:param:` docstrings on private helpers (troubleshoot.py:137-371, flows.py:663-701); no test for the `active_output_protocol` branch or a leader that does not offer the value; fixture `mass` shadows the conftest `mass`.
-- GPT: ok, no findings.
-- Sage: ok. Problem "calls the private `_select_best_output_protocol` of the players controller" **rejected**: `player_queues/controller.py:877-1533` already does the same. Docstring minor.
-- Schema: no constant changed (API 129).
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8411">server#8411</a> Remember the exact length of every track once it has played (M, ready to merge)</summary>
