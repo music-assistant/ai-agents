@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "71c5b82f3cd1ea58579c1960d99a55f2c5c4601e",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/soundcloud/__init__.py",
+      "line": 398,
+      "explanation": "`get_artist_playlists` calls `get_playlists_from_user(user_id, USER_SETS_LIMIT)` again, even though `_get_user_sets` already makes that request for the same user. The two results are cached under different keys and TTLs (15 minutes here, 3 hours there), so an artist already fetched for the followed-users folder is fetched from SoundCloud a second time. Build the artist playlists from `_get_user_sets` (or a shared cached fetch) and filter the result there.",
+      "principle": "Reuse existing code and don't call a service's API again for data the cache already holds; repeated lookups go through `@use_cache` rather than a second request.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 475,
+      "explanation": "The controller caps the artist listing with a hard-coded `[:100]`, and the base-class docstring repeats the 100. Providers already cap artist catalogue listings with the shared `ARTIST_ALBUMS_LIMIT` constant in `music_provider.py`, so this limit should be a named shared constant too.",
+      "principle": "Prefer reusing existing shared helpers and constants over reimplementing them.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/music/media/artists.py",
+      "line": 134,
+      "explanation": "The new command is registered with a hard-coded `\"music/artists/artist_playlists\"` and placed above the `api_base` line. Every other artist command in this block is registered as `f\"music/{api_base}/...\"`.",
+      "principle": "Keep new code consistent with the surrounding code.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds sections the PR template doesn't have (\"Validation\", \"Release dependency\"), plus long narratives about backports, test counts and CI runs. This needs to more clearly describe the issue you're having and what it's fixing. Remove the extra sections and keep a few sentences on what changed.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without adding sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 77173120000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 36
+      },
+      "cache_read": {
+        "tokenCount": 978036
+      },
+      "cache_write": {
+        "tokenCount": 90176
+      },
+      "output": {
+        "tokenCount": 6255
+      }
+    },
+    "totalApiDurationMs": 62780,
+    "sessionStartTime": "2026-12-02T20:46:56.464Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 16,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1068248,
+          "outputTokens": 6255,
+          "cacheReadTokens": 978036,
+          "cacheWriteTokens": 90176,
+          "reasoningTokens": 2329
+        },
+        "cacheExpiresAt": "2026-12-02T20:52:51.438Z",
+        "totalNanoAiu": 77173120000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 36
+          },
+          "cache_read": {
+            "tokenCount": 978036
+          },
+          "cache_write": {
+            "tokenCount": 90176
+          },
+          "output": {
+            "tokenCount": 6255
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 62780,
+        "totalNanoAiu": 77173120000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 16,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1068248,
+              "outputTokens": 6255,
+              "cacheReadTokens": 978036,
+              "cacheWriteTokens": 90176,
+              "reasoningTokens": 2329
+            },
+            "totalNanoAiu": 77173120000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 36
+              },
+              "cache_read": {
+                "tokenCount": 978036
+              },
+              "cache_write": {
+                "tokenCount": 90176
+              },
+              "output": {
+                "tokenCount": 6255
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 16,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1068248,
+            "outputTokens": 6255,
+            "cacheReadTokens": 978036,
+            "cacheWriteTokens": 90176,
+            "reasoningTokens": 2329
+          },
+          "totalNanoAiu": 77173120000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 36
+            },
+            "cache_read": {
+              "tokenCount": 978036
+            },
+            "cache_write": {
+              "tokenCount": 90176
+            },
+            "output": {
+              "tokenCount": 6255
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 109681,
+    "lastCallOutputTokens": 1350
+  }
+}
