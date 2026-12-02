@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "69edce1377c01c1056692810ce65a4ce9d163946",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1271,
+      "explanation": "When the new group takes only some of a fixed group's players, or a dynamic group's hand-over fails, the old group is released with `_release_session()` but its remaining players (e.g. `rear`) stay grouped to the leader. `already_synced` (line 1070) counts them as synced, so they keep playing the new group's stream without being members. Stopping that group then ungroups them as well. The leftover players should be removed from the leader. The fixed-group test case should also check that they were removed.",
+      "principle": "Fix a problem at its root cause: a sync group's live session must hold only its own members, and the takeover must not leave non-members streaming the new group's audio.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 1223,
+      "explanation": "`_release_session` repeats the last steps of `_dissolve_syncgroup` line for line: cancelling the timers, resetting `_playback_start_at`, clearing `sync_leader`, updating state and triggering member updates. `_dissolve_syncgroup` could call it so the two copies don't drift apart.",
+      "principle": "Prefer the simplest solution that works and reuse existing logic rather than duplicating it.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 72250260000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 34
+      },
+      "cache_read": {
+        "tokenCount": 696958
+      },
+      "cache_write": {
+        "tokenCount": 91151
+      },
+      "output": {
+        "tokenCount": 6361
+      }
+    },
+    "totalApiDurationMs": 69282,
+    "sessionStartTime": "2026-12-02T10:48:06.824Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 788143,
+          "outputTokens": 6361,
+          "cacheReadTokens": 696958,
+          "cacheWriteTokens": 91151,
+          "reasoningTokens": 3893
+        },
+        "cacheExpiresAt": "2026-12-02T10:54:13.278Z",
+        "totalNanoAiu": 72250260000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 34
+          },
+          "cache_read": {
+            "tokenCount": 696958
+          },
+          "cache_write": {
+            "tokenCount": 91151
+          },
+          "output": {
+            "tokenCount": 6361
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 69282,
+        "totalNanoAiu": 72250260000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 788143,
+              "outputTokens": 6361,
+              "cacheReadTokens": 696958,
+              "cacheWriteTokens": 91151,
+              "reasoningTokens": 3893
+            },
+            "totalNanoAiu": 72250260000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 34
+              },
+              "cache_read": {
+                "tokenCount": 696958
+              },
+              "cache_write": {
+                "tokenCount": 91151
+              },
+              "output": {
+                "tokenCount": 6361
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 788143,
+            "outputTokens": 6361,
+            "cacheReadTokens": 696958,
+            "cacheWriteTokens": 91151,
+            "reasoningTokens": 3893
+          },
+          "totalNanoAiu": 72250260000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 34
+            },
+            "cache_read": {
+              "tokenCount": 696958
+            },
+            "cache_write": {
+              "tokenCount": 91151
+            },
+            "output": {
+              "tokenCount": 6361
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 91153,
+    "lastCallOutputTokens": 629
+  }
+}
