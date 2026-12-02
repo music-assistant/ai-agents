@@ -1737,6 +1737,7 @@ def test_the_workflow_passes_the_mode_and_may_start_workflows():
 
 BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
 REAL_API = pr.api
+WRITTEN = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
 
 
 def give_up(gh, monkeypatch, outcome=None, kind="issue"):
@@ -1748,7 +1749,7 @@ def give_up(gh, monkeypatch, outcome=None, kind="issue"):
     return told
 
 
-def bot_post(gh, part, kind="issue", rid="server-1-issue-5", head="b" * 40, start="> [!NOTE]\n> x", end="", reply_to=50, number=1, user=BOT):
+def bot_post(gh, part, kind="issue", rid="server-1-issue-5", head="b" * 40, start=WRITTEN, end="", reply_to=50, number=1, user=BOT):
     body = f"{start}\n\nBecause.\n\n{pr.marker(rid, head, part)}{end}"
     gh.add({**comment(70, "server", number, body, kind=kind, reply_to=reply_to if kind == "review" else None), "user": dict(user)})
 
@@ -1764,8 +1765,10 @@ def test_no_line_when_an_answer_to_the_request_is_there(gh, monkeypatch, part, k
 
 @pytest.mark.parametrize("more", [
     {"rid": "server-1-issue-55"}, {"rid": "server-11-issue-5"}, {"number": 2}, {"user": {**BOT, "id": 7}}, {"end": "\n\nmore"}, {"start": "Hi"}, {"part": "thread-50"},
-    {"part": "conversation", "kind": "review"}, {"part": "thread-51", "kind": "review"}, {"part": "thread-None", "kind": "review", "reply_to": None}, {"part": "conversation x"}],
-    ids=range(11))
+    {"part": "conversation", "kind": "review"}, {"part": "thread-51", "kind": "review"}, {"part": "thread-None", "kind": "review", "reply_to": None}, {"part": "conversation x"},
+    {"part": "conversation", "kind": "review", "reply_to": None}, {"part": "recheck", "kind": "review", "reply_to": None}, {"start": "> [!NOTE]\n> x"}, {"start": "> [!NOTE]"},
+    {"start": WRITTEN + " Really."}, {"start": WRITTEN[:-1]}, {"start": "x\n" + WRITTEN}, {"start": pr.NOTE}],
+    ids=range(19))
 def test_any_other_comment_takes_no_line_away(gh, monkeypatch, more):
     bot_post(gh, **{"part": "conversation", **more})
     assert len(give_up(gh, monkeypatch)) == 1 and lines(gh) == [LOST]
@@ -1808,6 +1811,14 @@ class Body:
 
 
 @pytest.mark.parametrize("data, text", [(b"+caf\xe9\n", "+caf�\n"), ("+café\n".encode(), "+café\n"), (b"\xff\xfe\x00", "��\0"), (b"", "")])
-def test_a_raw_answer_may_hold_any_bytes(monkeypatch, data, text):
+def test_a_raw_answer_may_hold_any_bytes_where_that_is_asked_for(monkeypatch, data, text):
     monkeypatch.setattr(pr.urllib.request, "urlopen", lambda req, timeout: Body(data))
-    assert REAL_API("GET", "x", "token", raw=True) == text
+    assert REAL_API("GET", "x", "token", raw=True, errors="replace") == text
+
+
+def test_a_raw_answer_of_odd_bytes_is_an_error_everywhere_else(monkeypatch):
+    monkeypatch.setattr(pr.urllib.request, "urlopen", lambda req, timeout: Body(b"caf\xe9"))
+    with pytest.raises(UnicodeDecodeError):
+        REAL_API("GET", "x", "token", raw=True)
+    with pytest.raises(UnicodeDecodeError):
+        pr.team_list("music-assistant/pr-triage", "token")

@@ -118,7 +118,7 @@ class FakeGitHub:
         self.discord.append(text)
         return True
 
-    def api(self, method, path, token, body=None, accept=None, raw=False):
+    def api(self, method, path, token, body=None, accept=None, raw=False, errors="strict"):
         path = re.sub(r"^https://api.github.com/", "", path)
         self.calls.append(f"{method} {path}")
         self.now += timedelta(seconds=self.seconds)

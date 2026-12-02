@@ -68,6 +68,8 @@ AUTHOR_COMMANDS = {"review", "recheck", "help"}
 PRIORITY = {"review_again": 5, "review": 4, "approve": 3, "recheck": 2, "reply": 1}
 
 NOTE = "> [!NOTE]\n> This comment was posted by Bot-MArley on behalf of the Music Assistant maintainers."
+# The one of post-review.sh, above what the writer answers
+WRITER_NOTE = "> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers."
 HELP = """Commands (on a line of their own):
 
 - `@Bot-MArley review` runs a full review of this PR now.
@@ -95,8 +97,8 @@ def log(msg):
     print(msg, flush=True)
 
 
-def api(method, path, token, body=None, accept="application/vnd.github+json", raw=False):
-    """Call the GitHub REST API. Returns None on 404; raises RuntimeError on other errors."""
+def api(method, path, token, body=None, accept="application/vnd.github+json", raw=False, errors="strict"):
+    """Call the GitHub REST API. Returns None on 404; raises RuntimeError on other errors. errors is for the bytes of a raw answer."""
     url = path if path.startswith("http") else f"https://api.github.com/{path}"
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
@@ -120,7 +122,7 @@ def api(method, path, token, body=None, accept="application/vnd.github+json", ra
     except (OSError, http.client.HTTPException) as err:  # URLError, TimeoutError, a reset or cut-off connection
         raise RuntimeError(f"{method} {url}: {err}") from err
     if raw:
-        return payload.decode(errors="replace")
+        return payload.decode(errors=errors)
     return json.loads(payload) if payload else {}
 
 
@@ -386,7 +388,7 @@ def posts_of(rid, issue_comments, review_comments):
     for c in [*issue_comments, *review_comments]:
         text = (c.get("body") or "").replace("\r\n", "\n").strip()
         match = last.fullmatch(text.rsplit("\n", 1)[-1])
-        if not match or (c.get("user") or {}).get("id") != BOT_ID or not text.startswith("> [!NOTE]\n"):
+        if not match or (c.get("user") or {}).get("id") != BOT_ID or not text.startswith(f"{WRITER_NOTE}\n\n"):
             continue
         # A part counts only in its own place
         root = c.get("in_reply_to_id")
