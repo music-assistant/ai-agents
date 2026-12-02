@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "236c85b9e2de68a73a1c4abd7c385a593c784b75",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "src/composables/sendspin-sync/useLiveEligiblePlayers.ts",
+      "line": 17,
+      "explanation": "The picker reloads `eligible_players` from the server after every PLAYER_UPDATED event for every player, not only Sendspin speakers. The reload uses a trailing 500 ms `useDebounceFn` with no `maxWait`. The code's own comment says these events arrive many times a second during playback, so each one resets the timer and the list may never refresh while anything plays. Speakers that play a lot are the ones this live list is supposed to keep current. Filter the events to the fields or players that matter (as `useLiveSources` does), or set a `maxWait`.",
+      "principle": "MUST avoid needless background work, such as a fetch for every update; debounce player changes so that a burst of events reloads the list once.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2141#discussion_r3634158277"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/sendspin-sync/latencyFit.ts",
+      "line": 1,
+      "explanation": "Comments and docstrings across the PR are very long. Some are essays: a 49-line module header here, a 35-line header in `chirpCaptureProcessor.js`, and multi-paragraph docstrings on private helpers. Many template comments, such as those in `SendspinSyncResults.vue` and `SendspinSyncPlayerPicker.vue`, restate obvious markup. Cut them to one or two lines that give the reason or the decision that isn't obvious.",
+      "principle": "Prefer comments that explain rationale or non-obvious decisions; verbose comments that restate what the code does are noise, and private-method docstrings should be one line.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/1937#issuecomment-4939530801"
+    },
+    {
+      "severity": "minor",
+      "file": "src/helpers/sendspin-sync/latencyFit.ts",
+      "line": 588,
+      "explanation": "`median` is implemented twice, here and in `chirpArrivals.ts` line 111. `groupByVisit` (line 349) and `groupRows` (line 524) are the same grouping loop. `isThisDevice` and `nameOf` are copied between `SendspinSyncPlayerPicker.vue` and `SendspinSyncWalk.vue`. Extract each into one shared helper.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "src/components/sendspin-sync/SendspinSyncResults.vue",
+      "line": 262,
+      "explanation": "The component is 403 lines, over the 300–400 line limit. Its script holds substantial derived logic: the planned-delay calculation that mirrors the server, the per-row action and detail selection, and the verdict values. Move that logic into a composable or helper with its own tests so the component only renders.",
+      "principle": "Keep components under 300 to 400 lines, put shared or heavy logic in `src/composables/`, and keep `<script setup>` lean.",
+      "citation_url": "https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR changes the existing Sendspin provider settings page by adding a header button and a menu entry. The description shows only the page after the change, with no before screenshot for comparison.",
+      "principle": "Always include before and after screenshots in a PR to the frontend repository.",
+      "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 156186300000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 74
+      },
+      "cache_read": {
+        "tokenCount": 3257635
+      },
+      "cache_write": {
+        "tokenCount": 127064
+      },
+      "output": {
+        "tokenCount": 13736
+      }
+    },
+    "totalApiDurationMs": 140415,
+    "sessionStartTime": "2026-12-02T16:23:49.394Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 36,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 3384773,
+          "outputTokens": 13736,
+          "cacheReadTokens": 3257635,
+          "cacheWriteTokens": 127064,
+          "reasoningTokens": 6963
+        },
+        "cacheExpiresAt": "2026-12-02T16:30:59.571Z",
+        "totalNanoAiu": 156186300000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 74
+          },
+          "cache_read": {
+            "tokenCount": 3257635
+          },
+          "cache_write": {
+            "tokenCount": 127064
+          },
+          "output": {
+            "tokenCount": 13736
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 140415,
+        "totalNanoAiu": 156186300000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 36,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 3384773,
+              "outputTokens": 13736,
+              "cacheReadTokens": 3257635,
+              "cacheWriteTokens": 127064,
+              "reasoningTokens": 6963
+            },
+            "totalNanoAiu": 156186300000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 74
+              },
+              "cache_read": {
+                "tokenCount": 3257635
+              },
+              "cache_write": {
+                "tokenCount": 127064
+              },
+              "output": {
+                "tokenCount": 13736
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 36,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 3384773,
+            "outputTokens": 13736,
+            "cacheReadTokens": 3257635,
+            "cacheWriteTokens": 127064,
+            "reasoningTokens": 6963
+          },
+          "totalNanoAiu": 156186300000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 74
+            },
+            "cache_read": {
+              "tokenCount": 3257635
+            },
+            "cache_write": {
+              "tokenCount": 127064
+            },
+            "output": {
+              "tokenCount": 13736
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 146569,
+    "lastCallOutputTokens": 1611
+  }
+}
