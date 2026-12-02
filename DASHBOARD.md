@@ -2132,13 +2132,13 @@ Both earlier problems are fixed on 262faef (Ogg reader checks the server's answe
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8411">server#8411</a> Remember the exact length of every track once it has played (M, ready to merge)</summary>
 
-_Entry written in the 23:44 UTC, Dec 1 run (responder's full review of 9af2845 reused; the PR left draft)._
+_Entry written in the 07:52 UTC, Dec 2 run (approval on request recorded)._
 
-**Summary:** the measured length of every track that plays start to end is remembered and preferred over a rounded header; a header more than 1 s away means other audio, so it is measured again; a provider-reported stream length still wins. No critical or problem findings, GPT and Sage ok, CI green, streams lab gate green on this head (per the author). Verdict **ready to merge**, status needs maintainer attention. Not approved by the bot: core code outside a single provider; the author can comment `@Bot-MArley approve` (no request on record yet). Hardware test: not needed (lab gate covers it).
+**Summary:** the measured length of every track that plays start to end is remembered and preferred over a rounded header; a header more than 1 s away means other audio, so it is measured again; a provider-reported stream length still wins. No critical or problem findings, GPT and Sage ok, CI green, streams lab gate green on this head (per the author). Verdict **ready to merge**, status needs maintainer attention. **Approved by Bot-MArley at @marcelveldt's request** ([review](https://github.com/music-assistant/server/pull/8411#pullrequestreview-6146603387), current head 9af2845); ready for a maintainer to merge. Hardware test: not needed (lab gate covers it).
 
 **Human reviews:** marcelveldt (author) only, FYI comments; no open points.
 
-**Feedback posted:** [responder review on 9af2845](https://github.com/music-assistant/server/pull/8411#pullrequestreview-6141845984) (looks good).
+**Feedback posted:** [approval at request](https://github.com/music-assistant/server/pull/8411#pullrequestreview-6146603387), earlier [responder review on 9af2845](https://github.com/music-assistant/server/pull/8411#pullrequestreview-6141845984) (looks good).
 
 **Review per model (team only)**
 - Claude (responder): no critical or problem. Minor, not posted: private helper docstring too long; a cleanly early-ended stream could store a slightly short length (unproven).
