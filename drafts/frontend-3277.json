@@ -1,0 +1,38 @@
+[
+ {
+  "request_id": "frontend-3277-issue-7351184157",
+  "attempt": 1,
+  "time": "2026-12-02T16:02:19Z",
+  "action": "reply",
+  "requested_by": "chrisuthe",
+  "head_sha": "82ac1130ab0cae4783a5630cbde2f7e5343baaf1",
+  "comments": [
+   "issue-7351184157"
+  ],
+  "writer": "ok",
+  "credits": 30.15238,
+  "outcome": "done",
+  "summary": "Writer: chrisuthe asked for the optional cleanups in detail; listed the unused closed prop, the two components over 400 lines, the long comments and the event-rate comment, plus the run check still missing in measure()",
+  "still_open": [
+   "Open: Unused closed prop on SendspinSyncWalk",
+   "Open: Walk and Results components just over 400 lines",
+   "Open: Over-long comments in the sync components",
+   "Open: Event-rate comment in useLiveEligiblePlayers",
+   "Open: measure() has no run check after capture.record()"
+  ],
+  "posted": [],
+  "seconds": 60.359148781,
+  "draft": [
+   {
+    "part": "conversation",
+    "thread": null,
+    "to": [
+     "issue-7351184157"
+    ],
+    "text": "@chrisuthe Sure, here they are. None of them blocks merge.\n\n1. **The `closed` prop never does anything.** In [`SendspinSyncView.vue`](https://github.com/music-assistant/frontend/blob/82ac1130ab0cae4783a5630cbde2f7e5343baaf1/src/views/SendspinSyncView.vue) the walk gets `:closed=\"applyResult !== null\"`, but it only renders under `v-if=\"!applyResult\"`, so `closed` is always false. You can remove the prop, its `!closed` checks and the `walk.closed` step in [`SendspinSyncWalk.vue`](https://github.com/music-assistant/frontend/blob/82ac1130ab0cae4783a5630cbde2f7e5343baaf1/src/components/sendspin-sync/SendspinSyncWalk.vue), and the `walk.closed` string if nothing else uses it.\n2. **Two components are just over the limit.** The repo standards say to keep components under 300 to 400 lines. `SendspinSyncWalk.vue` has 405 lines and [`SendspinSyncResults.vue`](https://github.com/music-assistant/frontend/blob/82ac1130ab0cae4783a5630cbde2f7e5343baaf1/src/components/sendspin-sync/SendspinSyncResults.vue) has 404. The easiest split is to move the Technical details section out of Results, and the per-speaker button row out of Walk.\n3. **Some comments are longer than they need to be.** Several explain the reasoning in 4 or 5 lines where 1 or 2 would do. Examples are the `manual` comment and the `rows` docstring in Results, the HTML comments about the template in Results and Walk, the `asked` docstring in Walk, and the HTML comment above the Results panel in the view.\n4. **One comment overstates the event rate.** In [`useLiveEligiblePlayers.ts`](https://github.com/music-assistant/frontend/blob/82ac1130ab0cae4783a5630cbde2f7e5343baaf1/src/composables/sendspin-sync/useLiveEligiblePlayers.ts) it says player_updated \"fires many times a second\", but those events come in bursts. Something like \"player events come in bursts\" would be more accurate.\n\nWhile you're in there, one point from earlier is still in the code. In [`useCalibrationRun.ts`](https://github.com/music-assistant/frontend/blob/82ac1130ab0cae4783a5630cbde2f7e5343baaf1/src/composables/sendspin-sync/useCalibrationRun.ts), `measure()` doesn't check that the run is still the same one after `await capture.record(...)`. If the run is voided during a reading and the user taps \"Start over\" within about 10 seconds, that reading lands in the new run. A small fix is to return early when the phase is no longer `measuring`.",
+    "refused": null
+   }
+  ],
+  "waivers": []
+ }
+]
