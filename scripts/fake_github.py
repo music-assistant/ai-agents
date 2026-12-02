@@ -204,7 +204,8 @@ class FakeGitHub:
                                 "action": request["action"], "comments": [f"{c['kind']}-{c['id']}" for c in request["comments"]],
                                 "request": request})
         if inputs["dry_run"] != "true":
-            self.runs.insert(0, {"display_title": f"Respond {inputs['request_id']} attempt {inputs['attempt']}", "status": "queued"})
+            self.runs.insert(0, {"display_title": f"Respond {inputs['request_id']} attempt {inputs['attempt']}", "status": "queued",
+                                 "created_at": self.now.isoformat()})
         return {}
 
     def _entries(self, method, folder, key, body, query):

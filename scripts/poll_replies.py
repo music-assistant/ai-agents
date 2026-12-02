@@ -494,6 +494,11 @@ def start(request, dry_run, token):
     return found
 
 
+def beyond_listing(request, runs):
+    """Whether a started request's run can't be in a full listing of runs: it started before the oldest one listed."""
+    return len(runs) >= 200 and parse_time(request["started_at"]) < min(parse_time(r["created_at"]) for r in runs)
+
+
 def list_runs(token):
     """The newest runs of respond.yml, newest first; raises when they can't be listed."""
     path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/respond.yml/runs?event=workflow_dispatch&per_page=100&page="
@@ -534,6 +539,8 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
             try:
                 entry = responses.find(responses.read(api, store.repo, request["repo"], request["pr"], store.token), rid)
                 run = "queued" if runs is None else run_of(rid, request["attempt"], runs)
+                if run is None and beyond_listing(request, runs):
+                    run = "queued"  # not known to be gone; the 24-hour rule ends it
                 step = next_step(request, entry, run, NOW)
             except Exception as err:
                 log(f"warning: couldn't look at {rid}: {err}")

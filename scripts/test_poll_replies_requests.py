@@ -827,6 +827,29 @@ def test_the_limits(gh, monkeypatch, starts, minutes_ago, key, retries, goes):
     assert sent(gh)[0] == ("server-1-issue-5", 1)
 
 
+@pytest.mark.parametrize("before", [True, False])
+def test_a_run_older_than_a_full_listing_is_waited_for(gh, monkeypatch, before):
+    rid = started(gh, monkeypatch)
+    gh.later(1 if before else -1)
+    gh.runs[:0] = [{"display_title": f"Respond other-{n} attempt 1", "status": "completed", "created_at": gh.now.isoformat()} for n in range(200)]
+    poll(gh, monkeypatch, minutes=5)
+    # Started before every run the listing shows, its own can't be in it; otherwise it would be
+    assert sent(gh) == [(rid, 1)] + ([] if before else [(rid, 2)])
+    if before:
+        poll(gh, monkeypatch, minutes=24 * 60)
+        assert rid not in gh.state["requests"] and sent(gh) == [(rid, 1)]
+
+
+def test_a_run_a_full_listing_shows_is_followed(gh, monkeypatch):
+    rid = started(gh, monkeypatch)
+    gh.end_run(rid)
+    gh.runs[0]["created_at"] = (gh.now + timedelta(seconds=10)).isoformat()  # a run is made a little after its start is saved
+    gh.later(1)
+    gh.runs[:0] = [{"display_title": f"Respond other-{n} attempt 1", "status": "completed", "created_at": gh.now.isoformat()} for n in range(199)]
+    poll(gh, monkeypatch, minutes=5)
+    assert sent(gh) == [(rid, 1), (rid, 2)]  # it ended without an entry
+
+
 def test_the_limits_of_a_requester_and_a_request():
     assert (rules.MAX_STARTS_PER_REQUESTER_PER_HOUR, rules.MAX_ANSWERS) == (3, 10)
 
