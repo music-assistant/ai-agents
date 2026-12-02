@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "0471dde26e4b4cc292b9bc6922bb172711dd6a09",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/helpers/images.py",
+      "line": 90,
+      "explanation": "The new `_SVG_ROOT_RE` backtracks exponentially, because `\\[.*?\\]` in the doctype branch and `<!--.*?-->` / `<\\?xml.*?\\?>` in the repeated outer group can each end at any later `]`, `-->` or `?>`. A source that starts with `<!doctype svg` followed by many `[]` pairs, or with many comments and no `<svg`, makes `is_svg_data` (called on the event loop for every image proxy and thumbnail request, including radio favicons that outside parties control) hang the server. Use a linear scan (for example non-nested `[^\\]]*` / `[^-]*` style bodies) or parse step by step without nested lazy quantifiers.",
+      "principle": "Never block the event loop; untrusted image data must not be able to stall the server.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1137#discussion_r1523626114"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/images.py",
+      "line": 106,
+      "explanation": "The new shared `REMOTE_IMAGE_PREFIXES` duplicates the identical constant that already exists in `providers/builtin/__init__.py:146`, and the same tuple is still written out by hand in `_fetch_source_image`. The PR moves this rule into a shared helper, so those copies should use the shared constant too.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 67762940000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 44
+      },
+      "cache_read": {
+        "tokenCount": 1044642
+      },
+      "cache_write": {
+        "tokenCount": 50413
+      },
+      "output": {
+        "tokenCount": 10823
+      }
+    },
+    "totalApiDurationMs": 105665,
+    "sessionStartTime": "2026-12-02T09:20:56.937Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 21,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1095099,
+          "outputTokens": 10823,
+          "cacheReadTokens": 1044642,
+          "cacheWriteTokens": 50413,
+          "reasoningTokens": 6516
+        },
+        "cacheExpiresAt": "2026-12-02T09:27:39.793Z",
+        "totalNanoAiu": 67762940000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 44
+          },
+          "cache_read": {
+            "tokenCount": 1044642
+          },
+          "cache_write": {
+            "tokenCount": 50413
+          },
+          "output": {
+            "tokenCount": 10823
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 105665,
+        "totalNanoAiu": 67762940000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 21,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1095099,
+              "outputTokens": 10823,
+              "cacheReadTokens": 1044642,
+              "cacheWriteTokens": 50413,
+              "reasoningTokens": 6516
+            },
+            "totalNanoAiu": 67762940000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 44
+              },
+              "cache_read": {
+                "tokenCount": 1044642
+              },
+              "cache_write": {
+                "tokenCount": 50413
+              },
+              "output": {
+                "tokenCount": 10823
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 21,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1095099,
+            "outputTokens": 10823,
+            "cacheReadTokens": 1044642,
+            "cacheWriteTokens": 50413,
+            "reasoningTokens": 6516
+          },
+          "totalNanoAiu": 67762940000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 44
+            },
+            "cache_read": {
+              "tokenCount": 1044642
+            },
+            "cache_write": {
+              "tokenCount": 50413
+            },
+            "output": {
+              "tokenCount": 10823
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 69918,
+    "lastCallOutputTokens": 707
+  }
+}
