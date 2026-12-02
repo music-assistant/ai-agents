@@ -138,19 +138,41 @@ def fitting(draft, comment_time, candidates):
 
 
 def posted_text(get, urls):
-    """The responder's posted answers, as Markdown; (text, how many answers were posted)."""
+    """The responder's posted answers, as Markdown; (text, where they were posted, or None when that isn't known for all).
+
+    A place is "conversation" or a thread's id, the id of its first comment, as the drafts name them.
+    """
     if not urls:
-        return "nothing posted", 0
-    out = []
+        return "nothing posted", set()
+    out, places = [], set()
     for url in urls:
         found = POSTED.fullmatch(url) if isinstance(url, str) else None
         if not found:
             out.append(f"- {inline(url)}: not fetched, not a comment link\n")
+            places = None
             continue
         repo, form, cid = found.groups()
         body, why = fetch(get, comment_path(repo, "review" if form == "discussion_r" else "issue", cid))
         out.append(f"- {inline(url)}\n\n{quote(body.get('body') or '') if body else why}\n")
-    return "\n".join(out), len(urls)
+        if form != "discussion_r":
+            places = places if places is None else places | {"conversation"}
+            continue
+        root = body.get("in_reply_to_id") if body else None
+        root = int(cid) if body and root is None else root
+        known = isinstance(root, int) and not isinstance(root, bool)
+        places = places | {root} if places is not None and known else None
+    return "\n".join(out), places
+
+
+def draft_places(entry):
+    """Where the draft answers: "conversation" or a thread's id."""
+    return {p["thread"] if isinstance(p.get("thread"), int) and not isinstance(p.get("thread"), bool) else "conversation"
+            for p in entry["draft"] if isinstance(p.get("text"), str) and not p.get("refused")}
+
+
+def place_names(places):
+    return ", ".join(f"thread {p}" if p != "conversation" else "the conversation"
+                     for p in sorted(places, key=lambda p: (p != "conversation", p if p != "conversation" else 0))) or "nowhere"
 
 
 def draft_text(entry):
@@ -167,11 +189,13 @@ def draft_text(entry):
     return "\n".join(lines) or "no parts"
 
 
-def differences(entry, posted, responder):
+def differences(entry, posted, responder, places):
     out = []
     mine, theirs = draft_answers(entry), bool(posted)
     if mine != theirs:
         out.append(f"answered: draft {'yes' if mine else 'no'}, responder {'yes' if theirs else 'no'}")
+    elif mine and places is not None and draft_places(entry) != places:
+        out.append(f"answered in: draft {place_names(draft_places(entry))}; responder {place_names(places)}")
     mine, theirs = bool(entry.get("waivers")), responder_waiver(responder)
     if mine != theirs:
         out.append(f"waiver: draft {'yes' if mine else 'no'}, responder {'yes' if theirs else 'no'}")
@@ -188,7 +212,7 @@ def report(api_fn, triage_repo, token):
     files = get(f"repos/{triage_repo}/contents/drafts?ref={responses.BRANCH}") or []
     if not isinstance(files, list):
         raise RuntimeError("the drafts folder isn't a folder")
-    sections, stats = [], {"drafts": 0, "other": 0, "unreadable": 0, "matched": 0, "agree": 0, "ambiguous": 0, "rechecks": 0, "nothing": 0, "waivers": 0,
+    sections, stats = [], {"drafts": 0, "other": 0, "unreadable": 0, "matched": 0, "agree": 0, "ambiguous": 0, "placed": 0, "same_places": 0, "rechecks": 0, "nothing": 0, "waivers": 0,
                            "eyes": [], "writer": [], "credits": [], "refused": {}, "refused_drafts": 0}
     for item in sorted((f for f in files if isinstance(f, dict) and f.get("type") == "file"), key=lambda f: str(f.get("name"))):
         name = item.get("name")
@@ -249,19 +273,22 @@ def report(api_fn, triage_repo, token):
             if responder is None:
                 lines.append("The responder's answer: " + (f"not matched, the comment isn't readable.\n" if not created else
                              "no responder entry yet.\n" if theirs is not None else f"{theirs_why}\n"))
-                posted = []
+                posted, places = [], set()
             else:
                 stats["matched"] += 1
                 posted = responder.get("posted") if isinstance(responder.get("posted"), list) else []
-                text, _ = posted_text(get, posted)
+                text, places = posted_text(get, posted)
                 lines.append(f"The responder's answer (recorded {inline(responder.get('time'))}):\n\n{text}\n")
                 if fits > 1:
                     stats["ambiguous"] += 1
                     lines.append(f"This match is ambiguous: {fits} responder entries fit its window, and the nearest was taken.\n")
             lines.append(f"The draft:\n\n{draft_text(entry)}\n")
             if responder is not None:
-                diff = differences(entry, posted, responder)
+                diff = differences(entry, posted, responder, places)
                 stats["agree"] += fits == 1 and draft_answers(entry) == bool(posted)
+                if fits == 1 and places is not None:
+                    stats["placed"] += 1
+                    stats["same_places"] += draft_places(entry) == places
                 lines.append("Differences: " + ("none" if not diff else "\n\n- " + "\n- ".join(diff)) + "\n")
             took = (when(entry.get("time")) - eyes).total_seconds() if isinstance(eyes, datetime) and when(entry.get("time")) else None
             writer, credits = number(entry.get("seconds")), number(entry.get("credits"))
@@ -292,6 +319,8 @@ def summary(stats):
         f"- drafts: {stats['drafts']} (of another form: {stats['other']}, comment not readable: {stats['unreadable']})",
         f"- matched with a responder entry: {stats['matched']}",
         f"- agree on answering at all: {stats['agree']} of {stats['matched'] - stats['ambiguous']} matched without ambiguity; ambiguous: {stats['ambiguous']}",
+        f"- agree on where they answered (the conversation and each thread): {stats['same_places']} of {stats['placed']} matched without ambiguity"
+        " whose posts could all be placed",
         f"- refused: {stats['refused_drafts']} drafts; why: {refused}",
         f"- nothing to answer: {stats['nothing']}; with a waiver: {stats['waivers']}; rechecks: {stats['rechecks']}",
         f"- seconds from 👀 to draft: {spread(stats['eyes'])} (in shadow mode with the time the responder's wake-up was held)",

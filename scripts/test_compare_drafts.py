@@ -218,3 +218,52 @@ def test_a_time_without_a_zone_is_no_time_and_stops_nothing():
     ({"request_id": "r", "still_open": ["Not posted: @x (issue-6): y"], "outcome": "done"}, False)])
 def test_which_lines_are_a_waiver(entry, counts):
     assert cd.responder_waiver(entry) == counts
+
+
+ISSUE = "https://github.com/music-assistant/server/pull/5#issuecomment-{}"
+THREAD = "https://github.com/music-assistant/server/pull/5#discussion_r{}"
+
+
+def part(thread, text="Hi"):
+    return {"part": "conversation" if thread is None else f"thread-{thread}", "thread": thread, "text": text, "refused": None}
+
+
+def placed(drafts_parts, posted, replies=None):
+    """The report for one draft with these parts against a responder entry with these posts; replies: posted id -> in_reply_to_id."""
+    fake = setup([draft(draft=drafts_parts)], [resp("2026-12-01T10:03:00Z", posted=posted)])
+    for cid, root in (replies or {}).items():
+        fake.data[f"repos/music-assistant/server/pulls/comments/{cid}"] = {"body": "R", **({"in_reply_to_id": root} if root else {})}
+    for url in posted:
+        if "issuecomment" in url:
+            fake.data[f"repos/music-assistant/server/issues/comments/{url.rsplit('-', 1)[1]}"] = {"body": "I"}
+    return run(fake)
+
+
+def test_an_answer_in_another_place_is_a_difference():
+    out = placed([part(40), part(None, None)], [THREAD.format(41), ISSUE.format(42)], {41: 40})
+    assert "answered in: draft thread 40; responder the conversation, thread 40" in out
+    assert "agree on answering at all: 1 of 1" in out and "agree on where they answered (the conversation and each thread): 0 of 1" in out
+
+
+def test_the_same_places_are_no_difference_and_a_recheck_is_the_conversation():
+    out = placed([part(40), part(None, None), {**part(None), "part": "recheck"}], [THREAD.format(41), ISSUE.format(42)], {41: 40})
+    assert "Differences: none" in out and "where they answered (the conversation and each thread): 1 of 1" in out
+
+
+def test_a_thread_is_named_by_its_first_comment():
+    out = placed([part(41)], [THREAD.format(41)], {41: None})  # the responder's comment starts the thread
+    assert "Differences: none" in out
+    out = placed([part(40), part(50)], [THREAD.format(41)], {41: 40})
+    assert "answered in: draft thread 40, thread 50; responder thread 40" in out
+
+
+@pytest.mark.parametrize("posted, replies", [([THREAD.format(41)], {}), ([THREAD.format(41)], {41: "40"}), (["https://example.com/x"], {})], ids=range(3))
+def test_a_post_that_cant_be_placed_stops_only_that_comparison(posted, replies):
+    out = placed([part(None)], posted, replies)
+    assert "answered in" not in out and "where they answered (the conversation and each thread): 0 of 0" in out
+    assert "agree on answering at all: 1 of 1" in out
+
+
+def test_who_didnt_answer_is_said_once():
+    out = placed([part(None, None)], [ISSUE.format(42)])
+    assert "answered: draft no, responder yes" in out and "answered in" not in out
