@@ -1,0 +1,151 @@
+{
+ "repo": "server",
+ "pr": 8504,
+ "head": "57566d6a5c873bfbcd10080cd48ac2398aae7b9d",
+ "request_id": "server-8504-issue-7393043310",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47208531562,
+ "mode": "full",
+ "mode_reason": "review again",
+ "lines": 4901,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796334161,
+ "seconds": {
+  "setup": 42,
+  "gather": 16,
+  "legs": 908,
+  "judge": 318,
+  "checks": 37
+ },
+ "letters": {
+  "A": "sage",
+  "B": "claude",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 311.476014043,
+   "credits": 222.69884,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1338,
+      "explanation": "HLS segment requests are short, so between segments no open GET keeps a playing item in `_requested_item_ids`. A GET for the next item can then pass it to `_release_abandoned_item_sources`, which may abort a source that is still filling for a provider with a stream cap. A file keeps one long range request open, but the HLS run and the live HLS encode register none. Reading alone can't show whether the playing item's source is still buffering when Sonos prefetches the next one.",
+      "fix": "Count an HLS run or live HLS stream that is in use as a request for its item in `_requested_item_ids`, or skip such items in the release."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "A codec whose playable formats declare no deliveries still gets FILE then STREAM for a player that fetches files, and STREAM otherwise. So every provider other than Sonos keeps its old file and stream choice.",
+      "file": "music_assistant/models/player_protocol.py",
+      "line": 472
+     },
+     {
+      "fact": "The only caller of the renamed `sent_as_file` is the queue's file seek check. It now uses `sent_in_parts`, which is still true for an item that went out as a file.",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 3463
+     },
+     {
+      "fact": "`serves_as_file` keeps its signature and returns true only for `Delivery.FILE`. The DLNA, WiiM, MusicCast, Sonos S1, Raumfeld and Bluesound callers of `stream_url_serves_as_file` see no change, because those players declare no deliveries.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1196
+     },
+     {
+      "fact": "A universal group falls back to the uncompressed codec only when the member does not take its codec as a stream. Members without declared deliveries keep their own codec.",
+      "file": "music_assistant/providers/universal_group/player.py",
+      "line": 422
+     },
+     {
+      "fact": "No schema number changes, and the PR adds no API command or database migration. The new Sonos default needs no config migration because only values that differ from the default are stored.",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 380
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Too large to read whole. I read every hunk plus the full item-stream route, the URL helpers and the request-tracking helpers."
+     },
+     {
+      "file": "music_assistant/providers/sonos/player.py",
+      "why": "Too large to read whole. I read every hunk plus the routing, pause and resume, and queue-position code around them."
+     },
+     {
+      "file": "music_assistant/models/player_protocol.py",
+      "why": "I read only the hunks and the new delivery methods, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/file_stream.py",
+      "why": "I read only the hunks, not the whole file."
+     },
+     {
+      "file": "music_assistant/providers/sonos/cloud_queue.py",
+      "why": "I read only the hunks and the queue item builder, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "I read only the hunks, not the whole file."
+     },
+     {
+      "file": "tests/",
+      "why": "I read the changed test files through their hunks in pr.diff only. The new test files are fully in the diff."
+     }
+    ],
+    "summary": "The earlier README point is fixed in both sync group sentences. One minor, unconfirmed risk remains: between HLS segment requests, a playing item's still-filling source may be released when the next item is fetched."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 371.62527203,
+   "credits": 326.1852,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 883.237599465,
+   "credits": 394.67728,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3343,
+     "explanation": "`_serve_hls` works out the mix mode again from `crossfade_mode` and `fade_in_pending`. `serve_queue_item_stream` has already computed the same value as `mix_mode` just before the call (line 1457). Passing `mix_mode` in would remove the duplicated condition and the extra parameter.",
+     "principle": "Prefer the simplest solution that works, and reuse logic that already exists instead of repeating it.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3666,
+     "explanation": "The new live-source HLS path catches every `Exception` from `_open_audio_source_stream` and returns it as a 404, so a programming error would look like a missing stream. The errors this helper is expected to raise are `AudioError` and `AudioSourceRefusedError`. Catching those, or keeping the broad catch only around the provider's `get_stream_details` with a noqa explaining why, would make the intent clear.",
+     "principle": "MUST catch specific, expected exception types. No broad or bare `except`, which hides real bugs.",
+     "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+     "severity": "minor",
+     "file": "pr.md",
+     "line": null,
+     "explanation": "The description adds a `## Changes` section that is not in the pull request template, which asks only for a quick description under \"What does this implement/fix?\".",
+     "principle": "MUST keep the PR description short, specific and in your own words, and use the PR template as-is without adding extra sections.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "timeout",
+  "seconds": 300.04563545100007,
+  "credits": null
+ },
+ "memory_candidates": []
+}
