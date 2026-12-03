@@ -27,8 +27,8 @@ HEAD = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[A-Za-z0-9._-]+")
 TAG = re.compile(r"\[(CRITICAL|PROBLEM)\]")
 # Where a body line points: the link the routine writes, [name#L12-L15](https://github.com/org/repo/blob/<sha>/path#L12-L15), or `path:12`
-LINK = re.compile(r"\]\(https://github\.com/[^/\s)]+/[^/\s)]+/blob/[^/\s)]+/([^\s)#]+)#L(\d+)")
-PLACE = re.compile(r"`([^`\s]+?):(\d+)(?:-\d+)?`")
+LINK = re.compile(r"\]\(https://github\.com/[^/\s)]+/[^/\s)]+/blob/[^/\s)]+/([^\s)#]+)#L(\d+)(?:-L(\d+))?")
+PLACE = re.compile(r"`([^`\s]+?):(\d+)(?:-(\d+))?`")
 CITATION = re.compile(r"^citation: (\S+)$", re.M)
 NEAR = 5  # lines: findings this close in one file are put side by side
 
@@ -69,16 +69,18 @@ def routine_points(reviews):
     """The routine's criticals and problems: [(severity, file, line)].
 
     Each requested change that points at diff lines is both a body line and an inline comment, so the inline comments give the
-    located points and a body line only counts when no inline comment of its file is within NEAR lines. A body line with no
-    place it can be read from is kept as a point without one."""
-    points = []
+    located points and a body line only counts when no inline comment of its file comes within NEAR lines of its lines. A body
+    line with no place it can be read from is kept as a point without one."""
+    points, spans = [], []
     for _, comments in reviews:
         for comment in comments:
             tag = TAG.match(str(comment.get("body") or "").lstrip())
             line = comment.get("line") or comment.get("original_line")
+            line = line if isinstance(line, int) else None
             if tag:
-                points.append((tag.group(1).lower(), comment.get("path"), line if isinstance(line, int) else None))
-    inline_points = list(points)
+                points.append((tag.group(1).lower(), comment.get("path"), line))
+                start = comment.get("start_line") or comment.get("original_start_line")
+                spans.append((comment.get("path"), start if isinstance(start, int) and line is not None else line, line))
     for review, _ in reviews:
         for text in str(review.get("body") or "").splitlines():
             tag = TAG.search(text)
@@ -86,7 +88,8 @@ def routine_points(reviews):
                 continue
             found = LINK.search(text) or PLACE.search(text)
             file, line = (found.group(1), int(found.group(2))) if found else (None, None)
-            if file is not None and any(f == file and (l is None or abs(l - line) <= NEAR) for _, f, l in inline_points):
+            end = int(found.group(3)) if found and found.group(3) else line
+            if file is not None and any(f == file and (b is None or (a <= end + NEAR and b >= line - NEAR)) for f, a, b in spans):
                 continue
             points.append((tag.group(1).lower(), file, line))
     return points

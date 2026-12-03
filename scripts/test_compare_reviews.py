@@ -214,6 +214,25 @@ def test_a_body_line_linked_as_the_routine_writes_it_is_paired_when_no_inline_co
     assert "paired: 1, only in the routine: 1, only in the shadow: 0" in out  # the inline point has no shadow match
 
 
+LONG = f"1. [PROBLEM] The loop is unbounded ([`a.py:3-10`](https://github.com/music-assistant/server/blob/{SHA}/a.py#L3-L10))."
+
+
+@pytest.mark.parametrize("line", [10, 15])
+def test_a_body_range_counts_once_when_an_inline_comment_is_within_five_lines_of_any_of_it(line):
+    out = run(world(review=[bot_review(("a.py", line, "[PROBLEM] The loop is unbounded."), body=INTRO + LONG)]))
+    assert "only in the routine: 1" in out
+
+
+def test_a_body_range_counts_apart_when_the_inline_comment_is_six_lines_past_it():
+    out = run(world(review=[bot_review(("a.py", 16, "[PROBLEM] Elsewhere."), body=INTRO + LONG)]))
+    assert "only in the routine: 2" in out
+
+
+def test_an_inline_comments_own_range_covers_the_body_line():
+    out = run(world(review=[bot_review(("a.py", 30, "[PROBLEM] The default applies to every caller.", 8), body=INTRO + FIRST)]))
+    assert "only in the routine: 1" in out
+
+
 def test_a_tagged_body_line_far_from_the_inline_comment_still_counts():
     out = run(world(review=[bot_review(("a.py", 100, "[PROBLEM] Elsewhere."), body=INTRO + FIRST)]))
     assert "only in the routine: 2" in out
