@@ -15,6 +15,8 @@ Environment:
   ALARM_WEBHOOK_URL      Discord webhook for alarms (optional: without it nothing is sent)
   COMMANDS_BY            who answers replies and rechecks: claude (the responder; also when unset or anything else), shadow
                          (the responder, and a dry run of respond.yml beside it) or github (respond.yml)
+  REVIEWS_BY             shadow: a review is also dispatched to review.yml, which saves its review and posts nothing; anything else:
+                         only the responder reviews
   DRY_RUN=1              print what would happen, change nothing
   POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
 """
@@ -473,24 +475,48 @@ def commands_by():
     return value if value in ("shadow", "github") else "claude"
 
 
+def reviews_by():
+    return "shadow" if os.environ.get("REVIEWS_BY") == "shadow" else "claude"
+
+
+def dispatch(workflow, request, rid, inputs, token):
+    """Dispatch a workflow of this repo for a request. False when GitHub answered with an error; True also when the call was cut off and may have landed."""
+    told = {k: request[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
+    inputs = {"repo": request["repo"], "pr": str(request["pr"]), "request_id": rid, **inputs,
+              "request": base64.b64encode(json.dumps(told).encode()).decode()}
+    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/dispatches"
+    try:
+        found = api("POST", path, token, {"ref": "main", "inputs": inputs}) is not None
+    except Exception as err:
+        log(f"warning: starting {rid} failed: {err}")
+        return not isinstance(err.__cause__, urllib.error.HTTPError)
+    if not found:
+        log(f"warning: starting {rid} failed: {path} not found")
+    return found
+
+
 def start(request, dry_run, token):
     """Dispatch respond.yml. False when GitHub answered with an error; True also when the call was cut off and may have landed."""
     rid = request_id(request)
     if DRY:
         log(f"[dry run] would start {rid}")
         return True
-    told = {k: request[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
-    inputs = {"repo": request["repo"], "pr": str(request["pr"]), "request_id": rid, "attempt": str(request["attempt"]),
-              "last": "true" if request["tries"] else "false", "dry_run": "true" if dry_run else "false",
-              "request": base64.b64encode(json.dumps(told).encode()).decode()}
-    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/respond.yml/dispatches"
-    try:
-        found = api("POST", path, token, {"ref": "main", "inputs": inputs}) is not None
-    except Exception as err:
-        log(f"warning: starting {rid} failed: {err}")
-        return not isinstance(err.__cause__, urllib.error.HTTPError)
-    log(f"started {rid} attempt {request['attempt']}{' (dry run)' if dry_run else ''}" if found
-        else f"warning: starting {rid} failed: {path} not found")
+    found = dispatch("respond.yml", request, rid, {"attempt": str(request["attempt"]), "last": "true" if request["tries"] else "false",
+                                                    "dry_run": "true" if dry_run else "false"}, token)
+    if found:
+        log(f"started {rid} attempt {request['attempt']}{' (dry run)' if dry_run else ''}")
+    return found
+
+
+def start_review(payload, token):
+    """Dispatch review.yml in shadow beside a wake-up. A failure is logged and dropped."""
+    rid = request_id(payload)
+    if DRY:
+        log(f"[dry run] would start {rid}")
+        return True
+    found = dispatch("review.yml", payload, rid, {"action": payload["action"], "attempt": "1", "shadow": "true"}, token)
+    if found:
+        log(f"started the shadow review {rid}")
     return found
 
 
@@ -1026,6 +1052,8 @@ def main():
             store.save()
             if mode == "shadow" and event["action"] in ACTIONS:
                 start({**payload, "attempt": 1, "tries": 0}, True, state_token)
+            if event["action"] in ("review", "review_again") and reviews_by() == "shadow":
+                start_review(payload, state_token)
         else:
             fire_failed = True
 

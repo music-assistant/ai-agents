@@ -58,6 +58,7 @@ class FakeGitHub:
         self.invalid = False  # answer 422 to the next saves of those files
         self.conflicts = 0  # how many of the next saves of those files answer 409
         self.dispatched = []  # the dispatches of respond.yml that landed, with their inputs read
+        self.review_dispatched = []  # the dispatches of review.yml that landed: their inputs, with the request read
         self.runs = []  # respond.yml's runs, newest first; a dispatch adds one
         self.unlisted = False  # a new run isn't listed yet
         self.seconds = 0  # what each request takes
@@ -184,6 +185,11 @@ class FakeGitHub:
             return self.state_json.get(query.removeprefix("ref="))
         if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
             return self._entries(method, match.group(1), match.group(2), body, query)
+        if rest == "actions/workflows/review.yml/dispatches":
+            inputs = body["inputs"]
+            assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())
+            self.review_dispatched.append(dict(inputs, request=json.loads(base64.b64decode(inputs["request"]))))
+            return {}
         if rest.startswith("actions/workflows/respond.yml/"):
             return self._respond(rest.rsplit("/", 1)[-1], body, query)
         if method == "PUT":
