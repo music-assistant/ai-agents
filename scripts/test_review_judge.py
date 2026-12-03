@@ -99,6 +99,27 @@ def test_the_box_holds_no_leg_name(box):
         assert not LEG_NAME.search(path.read_text(encoding="utf-8")), path.name
 
 
+def test_a_legs_name_in_its_prose_becomes_a_neutral_word(box):
+    """Never a finding dropped or a leg failed over it; paths and links stay as they are."""
+    said = "Grok and Sage agree; claude saw it too. See CLAUDE.md."
+    sage = {**SAGE, "explanation": said, "principle": "As sage says.", "citation_url": "https://github.com/chrisuthe/ohf-sage/a.md", "file": "providers/sage/a.py"}
+    claude = {**ANSWER, "findings": [{**FINDING, "fix": "Ask Grok."}], "earlier": [{**EARLIER, "point": "Sage said so."}],
+              "blast_radius": [{**FACT, "fact": "GROK calls it."}], "unread": [{**UNREAD, "why": "sage's lockfile"}]}
+    results = {**RESULTS, "sage": {"status": "ok", "answer": [sage]}, "claude": {"status": "ok", "answer": claude}}
+    letters = review_judge.judge_input(results, box, "request-8")
+    by_leg = {leg: letter for letter, leg in letters.items()}
+    found, = entry(box, by_leg["sage"])["findings"]
+    assert found == {**sage, "id": f"{by_leg['sage']}1", "explanation": "a reviewer and a reviewer agree; a reviewer saw it too. See CLAUDE.md.",
+                     "principle": "As a reviewer says."}
+    review = entry(box, by_leg["claude"])
+    assert review["status"] == "ok" and review["findings"][0]["fix"] == "Ask a reviewer." and review["earlier"][0]["point"] == "a reviewer said so."
+    assert review["blast_radius"][0]["fact"] == "a reviewer calls it." and review["unread"][0]["why"] == "a reviewer's lockfile"
+    prose = [value for item in legs_of(box)["findings"] for key in ("findings", "earlier", "blast_radius", "unread") for each in item.get(key, [])
+             for name, value in each.items() if name in review_judge.PROSE]
+    assert prose and not any(review_answer.LEG_NAMES.search(text) for text in prose)
+    assert review_judge.finding_ids(results, letters) == [f["id"] for item in legs_of(box)["findings"] for f in item.get("findings", [])]
+
+
 FAILED = [({"status": "timeout", "answer": None, "seconds": 600.0, "credits": None}, "timeout"),
           ({"status": "crash", "error": "KeyError"}, "crash"), ({"status": "no-json", "answer": None}, "no-json"),
           ({"status": "bad-shape", "answer": None}, "bad-shape"), ({"status": "exit", "answer": None}, "exit"),
@@ -172,6 +193,27 @@ def test_main_judges_when_one_leg_is_ok(box, tmp_path, monkeypatch, ok):
         monkeypatch.setenv(name, str(value))
     assert review_judge.main() == 0
     assert (tmp_path / "output").read_text() == "judge=true\n"
+
+
+@linux
+@pytest.mark.parametrize("planted", ["legs.json", "conversation.md", "repo"])
+def test_main_writes_nothing_into_a_box_with_a_link(box, tmp_path, monkeypatch, capsys, planted):
+    """The legs had the box: a link there could send legs.json anywhere."""
+    target = tmp_path / "elsewhere"
+    target.write_text("untouched")
+    if (box / planted).exists():
+        (box / planted).unlink()
+    (box / planted).symlink_to(target)
+    out = tmp_path / "out"
+    for leg, result in RESULTS.items():
+        (out / leg).mkdir(parents=True)
+        (out / leg / "result.json").write_text(json.dumps(result))
+    for name, value in (("BOT_BOX", box), ("BOT_OUT", out), ("LETTERS", tmp_path / "letters.json"), ("REQUEST_ID", "r"),
+                        ("GITHUB_OUTPUT", tmp_path / "output")):
+        monkeypatch.setenv(name, str(value))
+    assert review_judge.main() == 1
+    assert capsys.readouterr().out == "judge input failed: RemovalRefused\n"
+    assert target.read_text() == "untouched" and not (tmp_path / "letters.json").exists() and not (tmp_path / "output").exists()
 
 
 def test_main_fails_without_its_names(monkeypatch, capsys):
@@ -290,6 +332,8 @@ REFUSED = [
     (judged(("decisions", 0, "reason"), "As sage says."), "no text may name"),
     (judged(("inline", 0, "body"), "From the CLAUDE review."), "no text may name"),
     (judged(("summary",), "OHF-Sage agrees."), "no text may name"),
+    (judged(("review",), "As grok.md asks."), "no text may name"),
+    (judged(("summary",), "Per SAGE.md."), "no text may name"),
     # memory candidates
     (judged(("memory_candidates", 0, "comment"), "pullreview-7"), "lead's or maintainer's comment"),
     (judged(("memory_candidates", 0, "comment"), "issue-8"), "lead's or maintainer's comment"),

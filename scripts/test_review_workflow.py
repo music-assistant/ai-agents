@@ -79,8 +79,6 @@ COPY_RUN = """copy() {
 there() { [ -e "$1" ] || [ -L "$1" ]; }
 mkdir -m 700 "$BOT_ANSWER"
 copy "$GATHERED" gathered.json
-copy "$BOT_BOX/comments.json" comments.json
-copy "$BOT_BOX/memory-index.md" memory-index.md
 if there "$LETTERS"; then copy "$LETTERS" letters.json; fi
 for leg in claude grok sage; do
   if there "$BOT_OUT/$leg/result.json"; then copy "$BOT_OUT/$leg/result.json" "$leg.json"; fi
@@ -754,7 +752,8 @@ def test_the_files_are_copied_and_nothing_else(copying):
     before = set(copying.tmp.rglob("*"))
     done, files = copying.run()
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
-    assert files == {"gathered.json": '{"head": "x"}', "letters.json": '{"A": "grok"}', "comments.json": "[]", "memory-index.md": "- a-rule",
+    # Nothing of the box: both sandboxes could change it
+    assert files == {"gathered.json": '{"head": "x"}', "letters.json": '{"A": "grok"}',
                      **{f"{leg}.json": f'{{"status": "{leg}"}}' for leg in review_judge.LEGS}, "judge.json": '{"status": "judge"}'}
     answer = Path(copying.home["BOT_ANSWER"])
     assert set(copying.tmp.rglob("*")) - before == {answer, copying.tmp / "step.sh", *(answer / name for name in files)}
@@ -766,15 +765,15 @@ def test_what_never_ran_left_nothing_to_copy(copying):
     for path in (Path(copying.home["LETTERS"]), copying.judged / "judge" / "result.json", copying.out / "grok" / "result.json"):
         path.unlink()
     done, files = copying.run()
-    assert done.returncode == 0 and set(files) == {"gathered.json", "comments.json", "memory-index.md", "claude.json", "sage.json"}
+    assert done.returncode == 0 and set(files) == {"gathered.json", "claude.json", "sage.json"}
 
 
 @linux
-@pytest.mark.parametrize("which", ["GATHERED", "comments", "LETTERS", "grok", "judge"])
+@pytest.mark.parametrize("which", ["GATHERED", "claude", "LETTERS", "grok", "judge"])
 @pytest.mark.parametrize("make", [lambda p: p.symlink_to("/etc/hostname"), lambda p: p.symlink_to("/nowhere"), lambda p: p.mkdir(), os.mkfifo if hasattr(os, "mkfifo") else None,
                                   lambda p: p.write_bytes(b"x" * 1_000_000)], ids=["link", "dangling", "folder", "pipe", "large"])
 def test_only_plain_files_under_a_megabyte_are_copied(copying, which, make):
-    path = {"GATHERED": Path(copying.home["GATHERED"]), "comments": copying.box / "comments.json", "LETTERS": Path(copying.home["LETTERS"]),
+    path = {"GATHERED": Path(copying.home["GATHERED"]), "claude": copying.out / "claude" / "result.json", "LETTERS": Path(copying.home["LETTERS"]),
             "grok": copying.out / "grok" / "result.json", "judge": copying.judged / "judge" / "result.json"}[which]
     path.unlink()
     make(path)
@@ -797,10 +796,13 @@ def test_a_result_in_a_linked_folder_isnt_copied(copying, tmp_path, leg):
 
 
 @linux
-@pytest.mark.parametrize("name", ["GATHERED", "comments.json", "memory-index.md"])
-def test_what_gather_wrote_must_be_there(copying, name):
-    (Path(copying.home["GATHERED"]) if name == "GATHERED" else copying.box / name).unlink()
+def test_what_gather_wrote_must_be_there(copying):
+    Path(copying.home["GATHERED"]).unlink()
     assert copying.run()[0].returncode == 1
+
+
+def test_nothing_is_copied_from_the_box():
+    assert "$BOT_BOX" not in step("review", "copy")["run"]
 
 
 @linux

@@ -11,6 +11,7 @@ sys.path.insert(0, str(HERE))
 import poll_replies as pr  # noqa: E402
 import requests_state  # noqa: E402
 import respond_gather  # noqa: E402
+import review_answer  # noqa: E402
 import review_gather  # noqa: E402
 import sandbox_check  # noqa: E402
 import sandbox_run  # noqa: E402
@@ -226,10 +227,19 @@ FILES = {"pr.md", "pr.diff", "conversation.md", "comments.json", "bot-feedback.m
          "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "schema.json", "repo"}
 
 
+def test_what_the_judge_is_checked_against_is_kept_outside_the_box_too(box, origin, gh, monkeypatch):
+    """The save job checks the judge again with these, from gathered.json, which no sandbox can change."""
+    index = "# Rules\n- b-rule · [server] · must · B.\n- a-rule · [all] · prefer · A.\n"
+    monkeypatch.setattr(respond_gather, "public", lambda name: index if name == "index.md" else "memory\n")
+    gathered = gather(box)
+    assert gathered["comments"] == json.loads(read(box, "comments.json")) and gathered["comments"]
+    assert gathered["rule_names"] == ["a-rule", "b-rule"] == sorted(review_answer.memory_names(read(box, "memory-index.md")))
+
+
 def test_the_box_holds_these_files_and_no_git(box, origin, gh):
     gathered = gather(box)
     assert gathered == {"head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
-                        "limits": review_gather.limits_of(300, 1), "sage_standards": True}
+                        "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "lead"}], "rule_names": []}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
     sandbox_check.check_plain(box)

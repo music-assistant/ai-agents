@@ -26,7 +26,8 @@ REQUEST = {"repo": "server", "pr": 1234, "action": "review", "head_sha": HEAD, "
            "comments": [{"kind": "issue", "id": 99, "by": "alice", "thread": None}], "request_id": RID, "attempt": 1}
 LETTERS = review_judge.letters_of(RID)
 GATHERED = {"head": NEWER, "merged": True, "conflicts": [], "mode": "full", "reason": "there is no earlier full review", "lines": 300,
-            "limits": {"leg_seconds": 600, "judge_seconds": 300, "leg_credits": 600, "judge_credits": 150}, "sage_standards": True}
+            "limits": {"leg_seconds": 600, "judge_seconds": 300, "leg_credits": 600, "judge_credits": 150}, "sage_standards": True,
+            "comments": [{"id": name, "role": role} for name, role in COMMENTS.items()], "rule_names": ["no-schema-bump-for-frontend-only-commands"]}
 TIMES = {"STARTED": "1000000000", "FOLDERS": "1000000060", "REMOVED": "1000000080", "LEGS_DONE": "1000000680", "JUDGE_START": "1000000690",
          "JUDGE_DONE": "1000000990"}
 NOW = 1000001000
@@ -35,13 +36,7 @@ TODAY = "2026-12-03"
 
 def ids_of(results):
     """The findings' IDs the judge gets, as judge_input numbers them."""
-    found = []
-    for letter, leg in LETTERS.items():
-        result = results.get(leg)
-        if review_judge.status_of(leg, result) == "ok":
-            findings = result["answer"]["findings"] if leg == "claude" else result["answer"]
-            found += [f"{letter}{number}" for number in range(1, len(findings) + 1)]
-    return found
+    return review_judge.finding_ids(results, LETTERS)
 
 
 def judged(results=RESULTS, **more):
@@ -53,9 +48,7 @@ def judged(results=RESULTS, **more):
 
 def artifact(judge=None, results=RESULTS, **more):
     """The artifact's files as the review job hands them over."""
-    files = {"gathered.json": GATHERED, "letters.json": LETTERS, "comments.json": [{"id": name, "role": role} for name, role in COMMENTS.items()],
-             "memory-index.md": "- no-schema-bump-for-frontend-only-commands · [server] · must · Never ask for a bump.\n",
-             **{f"{leg}.json": result for leg, result in results.items()},
+    files = {"gathered.json": GATHERED, "letters.json": LETTERS, **{f"{leg}.json": result for leg, result in results.items()},
              "judge.json": {"status": "ok", "answer": judged(results) if judge is None else judge, "seconds": 61.5, "credits": 30.0}}
     files.update(more)
     return {name: value for name, value in files.items() if value is not None}
@@ -177,8 +170,11 @@ def test_a_judge_that_isnt_right_is_a_bad_shape_without_its_answer_or_candidates
     assert found["judge"] == {"status": "bad-shape", "seconds": 61.5, "credits": 30.0} and found["memory_candidates"] == []
 
 
-@pytest.mark.parametrize("change", [{"letters.json": dict(zip("ABC", reversed(list(LETTERS.values()))))}, {"letters.json": {}}, {"comments.json": {}}, {"comments.json": [{"id": "issue-5"}]}, {"memory-index.md": None},
-                                    {"memory-index.md": {}}], ids=range(6))
+@pytest.mark.parametrize("change", [{"letters.json": dict(zip("ABC", reversed(list(LETTERS.values()))))}, {"letters.json": {}}, {"letters.json": None},
+                                    {"gathered.json": {**GATHERED, "comments": {}}}, {"gathered.json": {**GATHERED, "comments": [{"id": "issue-5"}]}},
+                                    {"gathered.json": {**GATHERED, "comments": None}}, {"gathered.json": {**GATHERED, "rule_names": None}},
+                                    {"gathered.json": {**GATHERED, "rule_names": "no-schema-bump-for-frontend-only-commands"}},
+                                    {"gathered.json": {**GATHERED, "rule_names": [1]}}, {"gathered.json": None}], ids=range(10))
 def test_without_what_the_judge_was_checked_with_it_is_a_bad_shape(change):
     files = artifact()
     for name, value in change.items():
@@ -189,10 +185,28 @@ def test_without_what_the_judge_was_checked_with_it_is_a_bad_shape(change):
     assert saved(files)["judge"]["status"] == "bad-shape"
 
 
+def test_the_rule_names_are_gathers():
+    """A candidate named as a rule gather saw is refused."""
+    files = artifact(judge=judged(memory_candidates=[{**CANDIDATE, "name": "a-rule-of-gathers"}]))
+    assert saved(files)["judge"]["status"] == "ok"
+    files["gathered.json"] = {**GATHERED, "rule_names": ["a-rule-of-gathers"]}
+    assert saved(files)["judge"]["status"] == "bad-shape"
+
+
+def test_the_findings_ids_are_those_judge_input_gave(tmp_path):
+    """review_save takes the IDs from the same helper as judge_input, so the judge is checked against legs.json's IDs."""
+    results = {**RESULTS, "sage": {"status": "exit", "answer": None, "seconds": 1, "credits": 1}}
+    assert review_judge.judge_input(results, tmp_path, RID) == LETTERS
+    given = [finding["id"] for entry in json.loads((tmp_path / "legs.json").read_text(encoding="utf-8"))["findings"] for finding in entry.get("findings", [])]
+    assert given == review_judge.finding_ids(results, LETTERS) and len(given) == 3
+    decisions = [{"ids": [name], "decision": "rejected", "severity": None, "reason": "No.", "file": "a.py", "line": None} for name in given]
+    assert saved(artifact(judge={**judged(results), "decisions": decisions}, results=results))["judge"]["status"] == "ok"
+
+
 @pytest.mark.parametrize("name", ["issue-٣", "issue-05", "note-5", "issue-5 "])
 def test_a_candidate_citing_a_comment_no_link_can_be_built_for_is_a_bad_shape(name):
     files = artifact(judge=judged(memory_candidates=[{**CANDIDATE, "comment": name}]),
-                     **{"comments.json": [{"id": n, "role": role} for n, role in {**COMMENTS, name: "lead"}.items()]})
+                     **{"gathered.json": {**GATHERED, "comments": [{"id": n, "role": role} for n, role in {**COMMENTS, name: "lead"}.items()]}})
     assert saved(files)["judge"]["status"] == "bad-shape"
 
 

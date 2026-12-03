@@ -32,6 +32,7 @@ import poll_replies as pr  # noqa: E402
 import respond_gather as rg  # noqa: E402
 import responses  # noqa: E402
 from board_update import backlog_refs, linking_texts  # noqa: E402
+from review_answer import memory_names  # noqa: E402
 from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 ACTIONS = ("review", "review_again")
@@ -62,10 +63,12 @@ def gather(request, box, token):
     head, base = pull["head"]["sha"], pull["base"]["ref"]
     team, leads = rg.again(pr.team_list, triage, token), rg.again(pr.leads_list, triage, token)
     rg.write_talk(box, talk, [], team, leads, with_asked=False)
-    put(box, "comments.json", json.dumps([{"id": name, "role": role} for name, role in TALK.findall(read(box, "conversation.md"))], indent=1))
+    comments = [{"id": name, "role": role} for name, role in TALK.findall(read(box, "conversation.md"))]
+    put(box, "comments.json", json.dumps(comments, indent=1))
     put(box, "repo-standards.md", rg.standards(repo, base, token))
     put(box, "guidelines.md", rg.guidelines(triage, token))
     put(box, "memory-index.md", rg.public("index.md"))
+    rule_names = sorted(memory_names(read(box, "memory-index.md")))
     put(box, "memory.md", rg.public("memory.md"))
     commits = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/commits", token)))
     put(box, "spec.md", spec(backlog_links(pull, talk["issue"] + talk["review"] + talk["reviews"], commits), team, token))
@@ -96,7 +99,9 @@ def gather(request, box, token):
         put(box, "delta.diff", change["diff"])
     lines = pull["additions"] + pull["deletions"]
     return {"head": head, "merged": merged, "conflicts": conflicts, "mode": mode, "reason": reason, "lines": lines,
-            "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip())}
+            "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
+            # What the judge's answer is checked against, kept where no sandbox can change it
+            "comments": comments, "rule_names": rule_names}
 
 
 def put(box, name, text):

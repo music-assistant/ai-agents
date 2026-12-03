@@ -28,14 +28,14 @@ sys.dont_write_bytecode = True
 import respond_gather as rg  # noqa: E402
 import review_judge  # noqa: E402
 from poll_replies import ORG, api  # noqa: E402
-from review_answer import judge_errors, memory_names  # noqa: E402
+from review_answer import judge_errors  # noqa: E402
 from review_gather import ACTIONS  # noqa: E402
 from sandbox_run import roles_of  # noqa: E402
 
 BRANCH = "gpt-results"
 TRIES = 5
 MAX_FILE = 1_000_000  # bytes; the review job copies nothing larger
-JSON_FILES = ("gathered.json", "letters.json", "comments.json", "claude.json", "grok.json", "sage.json", "judge.json")
+FILES = ("gathered.json", "letters.json", "claude.json", "grok.json", "sage.json", "judge.json")
 TIMES = ("STARTED", "FOLDERS", "REMOVED", "LEGS_DONE", "JUDGE_START", "JUDGE_DONE")
 HEAD = re.compile(r"[0-9a-f]{40}")
 AT = re.compile(r"[1-9][0-9]{0,11}")
@@ -55,7 +55,7 @@ def shadow(request, files, times, run_id, today, now):
     if gathered.get("sage_standards") is False and legs["sage"]["status"] != "no-run":
         legs["sage"] = {"status": "failed", "error": "no standards", "seconds": legs["sage"]["seconds"], "credits": legs["sage"]["credits"]}
     letters = review_judge.letters_of(request["request_id"])
-    judge = judge_result(files, raw, letters)
+    judge = judge_result(files, gathered, raw, letters)
     candidates = [{"entry": memory_entry(candidate, request["repo"], request["pr"], today), "reason": candidate["reason"]}
                   for candidate in judge["answer"]["memory_candidates"]] if judge["status"] == "ok" else []
     return {"repo": request["repo"], "pr": request["pr"], "head": head if isinstance(head, str) and HEAD.fullmatch(head) else request["head_sha"],
@@ -73,35 +73,30 @@ def leg_result(leg, raw):
     return kept(raw, review_judge.status_of(leg, raw))
 
 
-def judge_result(files, raw_legs, letters):
-    """The judge's result as the shadow keeps it, with an ok answer checked again against what the judge was checked with."""
+def judge_result(files, gathered, raw_legs, letters):
+    """The judge's result as the shadow keeps it, with an ok answer checked again against what gather kept of the conversation
+    and the shared memory."""
     raw = files.get("judge.json")
     if raw is None:
         return {"status": "no-run"}
     raw = raw if isinstance(raw, dict) else {}
     status = raw.get("status") if raw.get("status") in review_judge.STATUSES else "crash"
-    if status == "ok" and judge_wrong(raw.get("answer"), files, raw_legs, letters):
+    if status == "ok" and judge_wrong(raw.get("answer"), files.get("letters.json"), gathered, raw_legs, letters):
         status = "bad-shape"
     return kept(raw, status)
 
 
-def judge_wrong(answer, files, raw_legs, letters):
+def judge_wrong(answer, handed, gathered, raw_legs, letters):
     """Whether the judge's answer has errors; also when what it was checked with isn't all there."""
-    index = files.get("memory-index.md")
-    if files.get("letters.json") != letters or not isinstance(index, str):
+    names = gathered.get("rule_names")
+    if handed != letters or not (isinstance(names, list) and all(isinstance(name, str) for name in names)):
         return True
     try:
         # Only IDs a link can be built from
-        comments = {name: role for name, role in roles_of(files.get("comments.json")).items() if COMMENT.fullmatch(name)}
+        comments = {name: role for name, role in roles_of(gathered.get("comments")).items() if COMMENT.fullmatch(name)}
     except ValueError:
         return True
-    ids = []
-    for letter, leg in letters.items():
-        if review_judge.status_of(leg, raw_legs[leg]) == "ok":
-            answer_of_leg = raw_legs[leg]["answer"]
-            findings = answer_of_leg["findings"] if leg == "claude" else answer_of_leg
-            ids += [f"{letter}{number}" for number in range(1, len(findings) + 1)]
-    return bool(judge_errors(answer, ids, comments, memory_names(index)))
+    return bool(judge_errors(answer, review_judge.finding_ids(raw_legs, letters), comments, set(names)))
 
 
 def kept(raw, status):
@@ -139,17 +134,16 @@ def memory_entry(candidate, repo, pr, today):
 
 
 def files_of(folder):
-    """The artifact's files: each JSON file's value ({} when it can't be read) and memory-index.md's text (None when it can't be)."""
+    """The artifact's files, each as its JSON value; {} for one that can't be read."""
     found = {}
-    for name in (*JSON_FILES, "memory-index.md") if folder else ():
+    for name in FILES if folder else ():
         path = Path(folder) / name
         if not path.is_file():
             continue
         try:
-            data = path.read_bytes() if path.stat().st_size <= MAX_FILE else None
-            found[name] = data.decode() if name.endswith(".md") else json.loads(data)
-        except (OSError, ValueError, TypeError, AttributeError, RecursionError):
-            found[name] = None if name.endswith(".md") else {}
+            found[name] = json.loads(path.read_bytes() if path.stat().st_size <= MAX_FILE else b"")
+        except (OSError, ValueError, RecursionError):
+            found[name] = {}
     return found
 
 

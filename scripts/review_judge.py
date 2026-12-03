@@ -21,11 +21,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import review_gather  # noqa: E402
-from review_answer import claude_errors, leg_errors  # noqa: E402
+from review_answer import LEG_NAMES, claude_errors, leg_errors  # noqa: E402
+from sandbox_check import check_plain  # noqa: E402
 from sandbox_run import json_of, read  # noqa: E402
 
 LEGS = ("claude", "grok", "sage")
 STATUSES = ("ok", "timeout", "exit", "no-json", "bad-shape", "crash")
+NEUTRAL = "a reviewer"
+# What the legs wrote as prose, where a leg's name gives away which leg wrote it; never a file's path or a link
+PROSE = ("explanation", "fix", "principle", "point", "fact", "why")
 
 
 def letters_of(seed):
@@ -38,19 +42,34 @@ def letters_of(seed):
 def judge_input(results, box, seed):
     """Write legs.json's findings part from the legs' results ({leg: result.json's object or None}). Returns {letter: leg}."""
     letters, entries = letters_of(seed), []
+    ids = iter(finding_ids(results, letters))
     for letter, leg in letters.items():
         status = status_of(leg, results.get(leg))
         if status != "ok":
             entries.append({"letter": letter, "status": status})
             continue
         answer = results[leg]["answer"]
-        findings = answer["findings"] if leg == "claude" else answer
-        entry = {"letter": letter, "status": status, "findings": [{"id": f"{letter}{number}", **finding} for number, finding in enumerate(findings, 1)]}
+        entry = {"letter": letter, "status": status, "findings": [{"id": next(ids), **unnamed(finding)} for finding in findings_of(leg, answer)]}
         if leg == "claude":
-            entry |= {key: answer[key] for key in ("earlier", "blast_radius", "unread")}
+            entry |= {key: [unnamed(item) for item in answer[key]] for key in ("earlier", "blast_radius", "unread")}
         entries.append(entry)
     review_gather.put(box, "legs.json", json.dumps({"findings": entries}, ensure_ascii=False, indent=1))
     return letters
+
+
+def finding_ids(results, letters):
+    """The findings' IDs the judge gets, in legs.json's order: each ok leg's findings numbered after its letter, as A1, A2."""
+    return [f"{letter}{number}" for letter, leg in letters.items() if status_of(leg, results.get(leg)) == "ok"
+            for number in range(1, len(findings_of(leg, results[leg]["answer"])) + 1)]
+
+
+def findings_of(leg, answer):
+    return answer["findings"] if leg == "claude" else answer
+
+
+def unnamed(item):
+    """A finding or fact of a leg with each leg's name in its prose replaced by a neutral word."""
+    return {key: LEG_NAMES.sub(NEUTRAL, value) if key in PROSE and isinstance(value, str) else value for key, value in item.items()}
 
 
 def status_of(leg, result):
@@ -69,6 +88,8 @@ def main():
     try:
         env = os.environ
         box, out = Path(env["BOT_BOX"]), Path(env["BOT_OUT"])
+        # The legs had the box: before anything is written into it, nothing in it may be a link
+        check_plain(box)
         results = {leg: json_of(read(out / leg / "result.json")) for leg in LEGS}
         letters = judge_input(results, box, env["REQUEST_ID"])
         Path(env["LETTERS"]).write_text(json.dumps(letters))
