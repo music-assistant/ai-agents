@@ -4,35 +4,43 @@
   "head_sha": "a335ba3e5b9d0151cf997ccc00a0a63c86f5e068",
   "findings": [
     {
-      "severity": "minor",
+      "severity": "problem",
       "file": "music_assistant/controllers/streams/controller.py",
-      "line": 1483,
-      "explanation": "For a player that needs a content length, a single item's connection is now closed as soon as its last bytes are written, with no play-out wait. The README this PR updates says these players drop any audio they still hold when the stream closes, so the end of every track would be cut off. The flow stream avoids this by waiting until the player has played out what it received (`_finish_flow_stream`); a track-by-track player with this trait, like the one the new tests model, gets no such wait.",
-      "principle": "Closing a stream right away makes the player drop audio it already received. A stream that ends where it should lets the player play out its buffer before the connection closes.",
-      "citation_url": "https://github.com/music-assistant/server/pull/5725#discussion_r3790650176"
+      "line": 1480,
+      "explanation": "When a single item's audio ends, the response calls `force_close()` right away. The README this PR edits says such a player drops the audio it still holds when its stream closes, which is why the flow stream waits in `_finish_flow_stream` before closing. A track-by-track player would therefore lose the end of every track, the same cut-off this PR says it fixes. Let the player play out its buffer before closing, as the flow path does, or document why a single item doesn't need that.",
+      "principle": "Fix a problem at its root cause and in the place that owns it, and stay consistent with the surrounding code (the flow stream's lead-out before close).",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_fixed_content_length.py",
+      "line": 163,
+      "explanation": "`test_the_trait_protocol_plays_single_items` only checks that the test's own mock protocol isn't in flow mode. It tests the fixture, not any server behaviour.",
+      "principle": "Add or update tests under tests/ for new functionality; tests should cover real behaviour, not restate the setup.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 65232280000,
+    "totalNanoAiu": 69160120000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 34
+        "tokenCount": 30
       },
       "cache_read": {
-        "tokenCount": 961559
+        "tokenCount": 903631
       },
       "cache_write": {
-        "tokenCount": 74183
+        "tokenCount": 86727
       },
       "output": {
-        "tokenCount": 4448
+        "tokenCount": 3856
       }
     },
-    "totalApiDurationMs": 48036,
-    "sessionStartTime": "2026-12-02T23:25:42.816Z",
+    "totalApiDurationMs": 39738,
+    "sessionStartTime": "2026-12-03T01:10:30.734Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -42,65 +50,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 15,
+          "count": 13,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1035776,
-          "outputTokens": 4448,
-          "cacheReadTokens": 961559,
-          "cacheWriteTokens": 74183,
-          "reasoningTokens": 1748
+          "inputTokens": 990388,
+          "outputTokens": 3856,
+          "cacheReadTokens": 903631,
+          "cacheWriteTokens": 86727,
+          "reasoningTokens": 1387
         },
-        "cacheExpiresAt": "2026-12-02T23:31:30.293Z",
-        "totalNanoAiu": 65232280000,
+        "cacheExpiresAt": "2026-12-03T01:16:08.214Z",
+        "totalNanoAiu": 69160120000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 34
+            "tokenCount": 30
           },
           "cache_read": {
-            "tokenCount": 961559
+            "tokenCount": 903631
           },
           "cache_write": {
-            "tokenCount": 74183
+            "tokenCount": 86727
           },
           "output": {
-            "tokenCount": 4448
+            "tokenCount": 3856
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 48036,
-        "totalNanoAiu": 65232280000,
+        "totalApiDurationMs": 39738,
+        "totalNanoAiu": 69160120000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 15,
+              "count": 13,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1035776,
-              "outputTokens": 4448,
-              "cacheReadTokens": 961559,
-              "cacheWriteTokens": 74183,
-              "reasoningTokens": 1748
+              "inputTokens": 990388,
+              "outputTokens": 3856,
+              "cacheReadTokens": 903631,
+              "cacheWriteTokens": 86727,
+              "reasoningTokens": 1387
             },
-            "totalNanoAiu": 65232280000,
+            "totalNanoAiu": 69160120000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 34
+                "tokenCount": 30
               },
               "cache_read": {
-                "tokenCount": 961559
+                "tokenCount": 903631
               },
               "cache_write": {
-                "tokenCount": 74183
+                "tokenCount": 86727
               },
               "output": {
-                "tokenCount": 4448
+                "tokenCount": 3856
               }
             }
           }
@@ -117,30 +125,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 15,
+            "count": 13,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1035776,
-            "outputTokens": 4448,
-            "cacheReadTokens": 961559,
-            "cacheWriteTokens": 74183,
-            "reasoningTokens": 1748
+            "inputTokens": 990388,
+            "outputTokens": 3856,
+            "cacheReadTokens": 903631,
+            "cacheWriteTokens": 86727,
+            "reasoningTokens": 1387
           },
-          "totalNanoAiu": 65232280000,
+          "totalNanoAiu": 69160120000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 34
+              "tokenCount": 30
             },
             "cache_read": {
-              "tokenCount": 961559
+              "tokenCount": 903631
             },
             "cache_write": {
-              "tokenCount": 74183
+              "tokenCount": 86727
             },
             "output": {
-              "tokenCount": 4448
+              "tokenCount": 3856
             }
           }
         },
@@ -148,7 +156,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 93688,
-    "lastCallOutputTokens": 275
+    "lastCallInputTokens": 106232,
+    "lastCallOutputTokens": 477
   }
 }
