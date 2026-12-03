@@ -64,7 +64,11 @@ class FakeGitHub:
         self.refused = {}  # "POST path" prefix: the error code GitHub answers with
         self.refused_late = {}  # the same, but the request landed, like a 502 from a gateway
         self.reviews = {}  # "repo#number": the PR's reviews, oldest first
-        self.commits = {}  # "repo#number": the SHAs of the PR's commits
+        self.commits = {}  # "repo#number": the PR's commits, each a SHA or {"sha", "message"}
+        self.compares = {}  # (repo, "base...head"): the files of that comparison; one not there answers 404
+        self.backlog = {}  # number: {"issue": the backlog issue, "comments": its comments}
+        self.state_json = {}  # the branch: the text of state.json on it
+        self.elsewhere = {}  # a path outside the org, such as chrisuthe/ohf-sage's: its answer
         self.diffs = {}  # "repo#number": the PR's diff
         self.contents = {}  # (repo, path, branch): a file's text
         self.files = {}  # "repo#number": the paths of the PR's changed files
@@ -147,6 +151,8 @@ class FakeGitHub:
                 if f"{method} {path}".startswith(prefix):
                     raise RuntimeError(f"{method} {path}: {code}") from urllib.error.HTTPError(path, code, "refused", {}, None)
             return result
+        if path in self.elsewhere:
+            return copy.deepcopy(self.elsewhere[path])
         match = re.match(rf"repos/{pr.ORG}/([\w-]+)/(.*)", route)
         if not match:
             return None
@@ -174,6 +180,8 @@ class FakeGitHub:
             return {"name": rest}
         if rest == "contents/CLAUDE.md":
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
+        if rest == "contents/state.json" and method == "GET":
+            return self.state_json.get(query.removeprefix("ref="))
         if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
             return self._entries(method, match.group(1), match.group(2), body, query)
         if rest.startswith("actions/workflows/respond.yml/"):
@@ -243,6 +251,13 @@ class FakeGitHub:
         return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
 
     def _get(self, repo, rest):
+        if match := re.fullmatch(r"compare/(.+)", rest):
+            files = self.compares.get((repo, match.group(1)))
+            return None if files is None else {"files": copy.deepcopy(files)}
+        if repo == "backlog":
+            match = re.fullmatch(r"issues/(\d+)(/comments)?", rest)
+            item = self.backlog.get(int(match.group(1))) if match else None
+            return None if item is None else copy.deepcopy(item["comments"] if match.group(2) else item["issue"])
         if rest == "issues/comments":
             return self.comments[repo]
         if rest == "pulls/comments":
@@ -262,7 +277,8 @@ class FakeGitHub:
         if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
             return self.reviews.get(f"{repo}#{match.group(1)}", [])
         if match := re.fullmatch(r"pulls/(\d+)/commits", rest):
-            return [{"sha": sha} for sha in self.commits.get(f"{repo}#{match.group(1)}", [])]
+            return [{"sha": c, "commit": {"message": ""}} if isinstance(c, str) else {"sha": c["sha"], "commit": {"message": c["message"]}}
+                    for c in self.commits.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
             return {"permission": "admin" if match.group(1) in self.admins else "read"}
         return None
