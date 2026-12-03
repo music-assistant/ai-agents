@@ -1,0 +1,128 @@
+{
+ "repo": "frontend",
+ "pr": 3488,
+ "head": "4add8bf26da3858cf35320aa2f2ebe41da004771",
+ "request_id": "frontend-3488-issue-7392507238",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47205460949,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 76,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796332796,
+ "seconds": {
+  "setup": 36,
+  "gather": 9,
+  "legs": 80,
+  "judge": 63,
+  "checks": 26
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 53.42665151099999,
+   "credits": 34.29288,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/components/track-table/TrackTableRow.vue",
+      "line": 310,
+      "explanation": "The repository standards ask for before and after screenshots, or a short video, on every PR that changes UI. This PR changes how a row responds to a click but includes no screenshots.",
+      "fix": "Attach a short clip of a row click ticking the checkbox in selection mode."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "ItemsListing is the only caller that sets showCheckboxes. It already handles the `select` event with onSelect, which supports shift-range selection, so a row click now takes the same path as a checkbox click.",
+      "file": "src/components/ItemsListing.vue",
+      "line": 381
+     },
+     {
+      "fact": "TrackTableDragGhost never passes showCheckboxes, and it is inert with pointer-events-none, so it keeps the old click behaviour.",
+      "file": "src/components/track-table/TrackTableDragGhost.vue",
+      "line": 8
+     },
+     {
+      "fact": "The controls inside the row stop their own clicks before they reach the row: the checkbox, drag handle, menu button, play buttons, links and favorite trigger. So clicking one of them does not toggle the selection twice or by mistake.",
+      "file": "src/components/track-table/TrackTableRow.vue",
+      "line": 40
+     },
+     {
+      "fact": "The new branch is the same as ListviewItem's row-click handling in selection mode, which other lists already use.",
+      "file": "src/components/ListviewItem.vue",
+      "line": 548
+     }
+    ],
+    "unread": [],
+    "summary": "A small fix that matches how other lists already handle a row click in selection mode, with tests for both modes. The only point is that UI screenshots are missing."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 47.36222337800001,
+   "credits": 18.9084,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 51.122781025999984,
+   "credits": 42.5719,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "src/components/track-table/TrackTableRow.vue",
+     "line": 311,
+     "explanation": "This changes what a row click does in selection mode, but the PR has no before and after screenshots or video. The description says it skips them on purpose, while the repository's instructions require them for every frontend PR.",
+     "principle": "Always include before and after screenshots in a frontend PR; PRs that change UI need screenshots or a short video.",
+     "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 42.33683402499997,
+  "credits": 24.30348,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The repository's standards ask for screenshots or a video on PRs that change UI, and this PR has none. The change only affects behaviour: a row click now ticks the checkbox, which the author explains in the description, and a unit test covers it. Because the layout doesn't change, this stays a minor process point.",
+     "file": "src/components/track-table/TrackTableRow.vue",
+     "line": 311
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! In selection mode, clicking a track row in a playlist now toggles that row's selection. This matches what `ListviewItem` already does. The only caller that turns on checkboxes is `ItemsListing`, and it already sends `select` to `onSelect`, so shift-range selection still works. The controls inside the row stop their own clicks, so a click on one of them doesn't toggle the selection twice. The new tests cover the row click both inside and outside selection mode.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small, correct fix that matches how the other lists handle a row click, with tests. The only point left is a minor one: the PR has no screenshots."
+  }
+ },
+ "memory_candidates": []
+}
