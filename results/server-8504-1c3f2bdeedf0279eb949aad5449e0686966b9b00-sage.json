@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "1c3f2bdeedf0279eb949aad5449e0686966b9b00",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/live_hls_stream.py",
+      "line": 239,
+      "explanation": "`_produce` catches every `Exception` from the encode, logs it, and ends the playlist as if the audio had simply ended. The encoders that feed it already catch `AudioError`, so this broad catch only hides unexpected bugs. Narrow it to the errors you expect here, or let anything else propagate.",
+      "principle": "MUST catch specific, expected exception types: no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/live_hls_stream.py",
+      "line": 245,
+      "explanation": "After the encode ends, every live HLS stream sits in a `sleep(0.5)` loop for up to `IDLE_TIMEOUT` before it releases its segments. A scheduled release that is reset on each request (`call_later`, as `HlsStream` does for its idle run) would avoid the polling.",
+      "principle": "Prefer the built-in scheduler/debouncer over hand-rolled timers and sleep loops.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 3343,
+      "explanation": "`_serve_hls` recomputes the mix mode inline with the same expression that `serve_queue_item_stream` already stores in `mix_mode` (line 1457). Pass `mix_mode` in instead of repeating the condition.",
+      "principle": "Prefer the simplest solution that works, and reuse rather than duplicate logic.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 136406160000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 50
+      },
+      "cache_read": {
+        "tokenCount": 1924758
+      },
+      "cache_write": {
+        "tokenCount": 165198
+      },
+      "output": {
+        "tokenCount": 7646
+      }
+    },
+    "totalApiDurationMs": 77273,
+    "sessionStartTime": "2026-12-03T21:58:48.036Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 23,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2090006,
+          "outputTokens": 7646,
+          "cacheReadTokens": 1924758,
+          "cacheWriteTokens": 165198,
+          "reasoningTokens": 3737
+        },
+        "cacheExpiresAt": "2026-12-03T22:05:02.047Z",
+        "totalNanoAiu": 136406160000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 50
+          },
+          "cache_read": {
+            "tokenCount": 1924758
+          },
+          "cache_write": {
+            "tokenCount": 165198
+          },
+          "output": {
+            "tokenCount": 7646
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 77273,
+        "totalNanoAiu": 136406160000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 23,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2090006,
+              "outputTokens": 7646,
+              "cacheReadTokens": 1924758,
+              "cacheWriteTokens": 165198,
+              "reasoningTokens": 3737
+            },
+            "totalNanoAiu": 136406160000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 50
+              },
+              "cache_read": {
+                "tokenCount": 1924758
+              },
+              "cache_write": {
+                "tokenCount": 165198
+              },
+              "output": {
+                "tokenCount": 7646
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 23,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2090006,
+            "outputTokens": 7646,
+            "cacheReadTokens": 1924758,
+            "cacheWriteTokens": 165198,
+            "reasoningTokens": 3737
+          },
+          "totalNanoAiu": 136406160000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 50
+            },
+            "cache_read": {
+              "tokenCount": 1924758
+            },
+            "cache_write": {
+              "tokenCount": 165198
+            },
+            "output": {
+              "tokenCount": 7646
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 165200,
+    "lastCallOutputTokens": 642
+  }
+}
