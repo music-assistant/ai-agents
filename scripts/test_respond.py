@@ -2805,6 +2805,48 @@ def test_ten_thousand_comments_leave_the_newest_and_the_question(gh, box):
     assert f" {9_999 - len(names)} others were left out" in text.splitlines()[0]
 
 
+def paged_listings(gh, monkeypatch):
+    """GitHub's listings of server#1 as it pages them (100 a page, oldest first unless asked newest first), their GETs in gh.calls."""
+    real = gh.api
+
+    def api(method, path, *more, **named):
+        route, _, query = path.partition("?")
+        lists = {"issues/1/comments": gh.comments["server"], "pulls/1/comments": gh.review_comments["server"], "pulls/1/reviews": gh.reviews.get(KEY, [])}
+        if method != "GET" or not route.startswith("repos/music-assistant/server/") or route.removeprefix("repos/music-assistant/server/") not in lists:
+            return real(method, path, *more, **named)
+        gh.calls.append(f"{method} {path}")
+        items = lists[route.removeprefix("repos/music-assistant/server/")]
+        items = items[::-1] if "direction=desc" in query else items
+        page = int(re.search(r"(?:^|&)page=(\d+)", query).group(1))
+        return items[(page - 1) * 100:page * 100]
+    monkeypatch.setattr(pr, "api", api)
+
+
+def test_a_long_conversation_is_read_in_a_bounded_number_of_pages_with_the_request_and_the_newest(gh, box, monkeypatch):
+    question = gh.comments["server"].pop()
+    gh.comments["server"] = [comment(10_000 + n, "server", 1, f"OLD{n}", login="dave", minutes_ago=9_000 - n) for n in range(2_599)] + [question]
+    for n in range(1_200):
+        inline(gh, 20_000 + n, f"INLINE{n}", login="dave")
+        gh.review_comments["server"][-1]["created_at"] = (gh.now - timedelta(minutes=9_000 - n)).isoformat()
+    gh.prs[KEY].update(comments=len(gh.comments["server"]), review_comments=len(gh.review_comments["server"]))
+    paged_listings(gh, monkeypatch)
+    gh.calls.clear()
+    gather(box)
+    for listing in ("issues/1/comments", "pulls/1/comments", "pulls/1/reviews"):
+        assert len([call for call in gh.calls if call.startswith(f"GET repos/music-assistant/server/{listing}?")]) <= respond_gather.MAX_TALK_PAGES
+    text = read(box, "conversation.md")
+    assert text.splitlines()[0] == "(Not all of the PR's issue comments and inline comments were read: there are too many.)"
+    assert unquoted(read(box, "asked.md"), "issue-5") == "@Bot-MArley why?"
+    assert {"issue-12598", "issue-10000", "review-21199"} <= set(names_of(text)) and "issue-12400" not in names_of(text)
+
+
+def test_a_conversation_within_the_pages_says_nothing_of_cutting(gh, box, monkeypatch):
+    gh.prs[KEY].update(comments=1, review_comments=0)
+    paged_listings(gh, monkeypatch)
+    gather(box)
+    assert "Not all of" not in read(box, "conversation.md")
+
+
 def test_an_old_thread_with_a_new_reply_doesnt_push_out_a_newer_comment(gh, box):
     inline(gh, 50, "[PROBLEM] x")
     for n in range(200):

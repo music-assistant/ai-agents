@@ -25,6 +25,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from itertools import islice
 from pathlib import Path
 from urllib.parse import quote as url_quote
 
@@ -41,6 +42,7 @@ FINISHED = ("done", "failed")
 WAITS = (2, 8)  # seconds before a read that failed is tried again
 MAX_TALK = 200_000  # bytes of conversation.md, and of bot-feedback.md
 MAX_THREADS = 300_000  # bytes of asked.md without what is whole in it
+MAX_TALK_PAGES = 10  # pages of 100 of each listing of a PR's comments and reviews that gather reads
 MAX_COMMENT = 2000  # characters of one comment that isn't whole
 MAX_DIFF = 1_000_000
 STANDARDS = ("CLAUDE.md", "AGENTS.md", ".github/copilot-instructions.md")
@@ -202,11 +204,25 @@ def load_talk(request, token):
     if pull is None:
         raise RuntimeError("the PR can't be found")
 
-    def listed(path):
-        return again(lambda: list(pr.paged(f"{base}/{path}", token)))
+    cut = []
 
-    return {"pull": pull, "issue": listed(f"issues/{number}/comments"), "review": listed(f"pulls/{number}/comments"),
-            "reviews": listed(f"pulls/{number}/reviews")}
+    def listed(path, label, total=None, tail=False, newest_first=False):
+        """At most MAX_TALK_PAGES pages of a listing. GitHub lists oldest first, so a longer one would lose the newest comments, which
+        the request is among: inline comments are asked newest first, and with tail the last page is read in place of the 10th."""
+        url = f"{base}/{path}" + ("?sort=created&direction=desc" if newest_first else "")
+        size = (MAX_TALK_PAGES - tail) * 100
+        items = again(lambda: list(islice(pr.paged(url, token), size)))
+        full, last = len(items) == size, -(-(total or 0) // 100)
+        if tail and full and last >= MAX_TALK_PAGES:
+            items += again(api, "GET", f"{url}?per_page=100&page={last}", token) or []
+        if full and (total is None or total > len(items)):
+            cut.append(label)
+        return items
+
+    talk = {"pull": pull, "issue": listed(f"issues/{number}/comments", "issue comments", pull.get("comments"), tail=True),
+            "review": listed(f"pulls/{number}/comments", "inline comments", pull.get("review_comments"), newest_first=True)}
+    talk["reviews"] = listed(f"pulls/{number}/reviews", "reviews")
+    return {**talk, "cut": cut}
 
 
 def by_bot(item):
@@ -292,6 +308,8 @@ def write_talk(box, talk, comments, team, leads, with_asked=True):
     out = len(rest) - len(kept)
     note = f" {out} others were left out, people outside the team and older ones first: there are too many." if out else ""
     intro = f"(What is in asked.md isn't repeated here.{note})" if with_asked else f"({note.strip()})" if note else ""
+    if talk.get("cut"):
+        intro = f"(Not all of the PR's {' and '.join(talk['cut'])} were read: there are too many.)\n{intro}".rstrip("\n")
     put(box, "conversation.md", "\n".join([intro, "", *kept] if intro else kept))
 
     mine = [(r["submitted_at"], r["id"], f"pullreview-{r['id']}, a review ({r.get('state')}), {r['submitted_at']}, on commit {r.get('commit_id')}", r["body"])
