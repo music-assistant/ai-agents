@@ -7,40 +7,40 @@
       "severity": "problem",
       "file": "music_assistant/providers/wiim/player.py",
       "line": 191,
-      "explanation": "WiiM's `can_seek_in_file` always returns True. The base contract says the flag must reflect what the device reports about what it plays now. This PR shows the flag can be wrong: in `_seek_after_join_restart` (line 1012) the device is reloading the file and cannot seek, and the PR works around that by calling `play_index` there instead of making the flag return False. Any other seek during such a reload still goes to the device.",
-      "principle": "Fix a problem at its root cause and in the place that owns it, not with a workaround or a special case where the existing design already has a seam for it.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+      "explanation": "WiiM's `can_seek_in_file` always returns True and ignores the device's current state. The new `PlayerProtocol` contract asks for an override based on what the device reports it plays now. This same PR changes `_seek_after_join_restart` because the device cannot seek while it reloads the file after a join restart. A user seek in that window still goes to the device and can land in the wrong place instead of starting a new playback.",
+      "principle": "Fix the problem where it starts, in the place that owns it. Report seek ability from the device's real state instead of working around one caller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
     },
     {
       "severity": "minor",
       "file": "music_assistant/controllers/player_queues/controller.py",
-      "line": 3439,
-      "explanation": "The new private methods `_get_file_seek_protocol` and `_seek_in_file` have multi-paragraph docstrings with `:param:` lists, and they describe internal conditions rather than what a caller needs. A one-line docstring would do, with inline comments where needed.",
-      "principle": "Docstrings serve the caller, not the internals. A private method's docstring is one line, with no parameter list.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "line": 3499,
+      "explanation": "`_seek_in_file` changes `queue.resume_pos` and `prev_state['last_playing_elapsed_time']` before it awaits `protocol.seek`. The DLNA `seek` (`@catch_request_errors`) and the WiiM `seek` (`_handle_command_error`) both swallow device errors. If the device seek fails, a paused queue then holds a resume position the device never reached, and there is no fallback to a new playback.",
+      "principle": "Never silently swallow errors. Let a failure propagate or handle it explicitly, for example by falling back to a new playback.",
+      "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 76256120000,
+    "totalNanoAiu": 101144340000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 32
+        "tokenCount": 46
       },
       "cache_read": {
-        "tokenCount": 930941
+        "tokenCount": 1515572
       },
       "cache_write": {
-        "tokenCount": 89445
+        "tokenCount": 109305
       },
       "output": {
-        "tokenCount": 6451
+        "tokenCount": 8081
       }
     },
-    "totalApiDurationMs": 64879,
-    "sessionStartTime": "2026-12-03T20:45:21.756Z",
+    "totalApiDurationMs": 84842,
+    "sessionStartTime": "2026-12-03T20:51:18.230Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -50,65 +50,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 15,
+          "count": 21,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1020418,
-          "outputTokens": 6451,
-          "cacheReadTokens": 930941,
-          "cacheWriteTokens": 89445,
-          "reasoningTokens": 3411
+          "inputTokens": 1624923,
+          "outputTokens": 8081,
+          "cacheReadTokens": 1515572,
+          "cacheWriteTokens": 109305,
+          "reasoningTokens": 4640
         },
-        "cacheExpiresAt": "2026-12-03T20:51:23.601Z",
-        "totalNanoAiu": 76256120000,
+        "cacheExpiresAt": "2026-12-03T20:57:34.444Z",
+        "totalNanoAiu": 101144340000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 32
+            "tokenCount": 46
           },
           "cache_read": {
-            "tokenCount": 930941
+            "tokenCount": 1515572
           },
           "cache_write": {
-            "tokenCount": 89445
+            "tokenCount": 109305
           },
           "output": {
-            "tokenCount": 6451
+            "tokenCount": 8081
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 64879,
-        "totalNanoAiu": 76256120000,
+        "totalApiDurationMs": 84842,
+        "totalNanoAiu": 101144340000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 15,
+              "count": 21,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1020418,
-              "outputTokens": 6451,
-              "cacheReadTokens": 930941,
-              "cacheWriteTokens": 89445,
-              "reasoningTokens": 3411
+              "inputTokens": 1624923,
+              "outputTokens": 8081,
+              "cacheReadTokens": 1515572,
+              "cacheWriteTokens": 109305,
+              "reasoningTokens": 4640
             },
-            "totalNanoAiu": 76256120000,
+            "totalNanoAiu": 101144340000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 32
+                "tokenCount": 46
               },
               "cache_read": {
-                "tokenCount": 930941
+                "tokenCount": 1515572
               },
               "cache_write": {
-                "tokenCount": 89445
+                "tokenCount": 109305
               },
               "output": {
-                "tokenCount": 6451
+                "tokenCount": 8081
               }
             }
           }
@@ -125,30 +125,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 15,
+            "count": 21,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1020418,
-            "outputTokens": 6451,
-            "cacheReadTokens": 930941,
-            "cacheWriteTokens": 89445,
-            "reasoningTokens": 3411
+            "inputTokens": 1624923,
+            "outputTokens": 8081,
+            "cacheReadTokens": 1515572,
+            "cacheWriteTokens": 109305,
+            "reasoningTokens": 4640
           },
-          "totalNanoAiu": 76256120000,
+          "totalNanoAiu": 101144340000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 32
+              "tokenCount": 46
             },
             "cache_read": {
-              "tokenCount": 930941
+              "tokenCount": 1515572
             },
             "cache_write": {
-              "tokenCount": 89445
+              "tokenCount": 109305
             },
             "output": {
-              "tokenCount": 6451
+              "tokenCount": 8081
             }
           }
         },
@@ -156,7 +156,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 89447,
-    "lastCallOutputTokens": 534
+    "lastCallInputTokens": 128749,
+    "lastCallOutputTokens": 1202
   }
 }
