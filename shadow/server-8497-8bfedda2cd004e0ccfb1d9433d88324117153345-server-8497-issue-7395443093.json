@@ -1,0 +1,199 @@
+{
+ "repo": "server",
+ "pr": 8497,
+ "head": "8bfedda2cd004e0ccfb1d9433d88324117153345",
+ "request_id": "server-8497-issue-7395443093",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47226688243,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 1001,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796340143,
+ "seconds": {
+  "setup": 31,
+  "gather": 14,
+  "legs": 666,
+  "judge": 43,
+  "checks": 24
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 215.57259641200005,
+   "credits": 99.19652,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The new `gain_stage` parameter of `get_stream()` and `get_raw_stream()` defaults to None, and that path still uses the buffer's own PCM format and its old trim maths. So every existing caller is unchanged, including the announce, file-stream and test callers.",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 455
+     },
+     {
+      "fact": "The only place in the code that builds a gain stage is `get_queue_item_stream()`, and only in DYNAMIC mode. FIXED_GAIN and MEASUREMENT_ONLY still add the static `volume=` filter as before.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2249
+     },
+     {
+      "fact": "`volume_normalization_gain_correct` is now the gain at the seek position, not a fixed start gain. Its only reader in the server code is `get_normalization_details()`, which just reports it.",
+      "file": "music_assistant/controllers/streams/audio_processing.py",
+      "line": 677
+     },
+     {
+      "fact": "`AudioAnalysisProvider.running_loudness()` returns None by default, so analysis providers that don't override it report nothing and need no change.",
+      "file": "music_assistant/models/audio_analysis_provider.py",
+      "line": 327
+     },
+     {
+      "fact": "`log_line_handler` is an optional FFMpeg argument that defaults to None, and only the loudness provider passes one. Frame lines no longer reach `log_history`, so `_parse_ebur128_metrics` still finds only the final summary.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 216
+     },
+     {
+      "fact": "A new seekable buffer numbers its chunks from `buffer_seek_seconds`. So the absolute chunk number the stage uses as its position is the position in the item, also after a seek starts a new buffer.",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 1127
+     },
+     {
+      "fact": "No `*SCHEMA_VERSION` constant changes, and the PR adds no API command or migration.",
+      "file": "schema.json",
+      "line": null
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "A very large file. I read the whole diff, the normalization block (lines 2160-2420) and lines 4285-4340, but not the rest of the file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "why": "I read the whole diff, `get_raw_stream`/`get_stream`, `_get`/`_get_rolling`/`_get_seekable`, `clear` and buffer creation, but not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "why": "I read the diff and the session and radio-analysis bookkeeping it depends on, but not the whole file."
+     },
+     {
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "why": "I read the diff hunks only."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "I read the diff hunks only."
+     },
+     {
+      "file": "music_assistant/translations/en.json",
+      "why": "A large translations file. I read only the two changed strings."
+     },
+     {
+      "file": "music_assistant/models/audio_analysis_provider.py",
+      "why": "I read the diff hunk only."
+     }
+    ],
+    "summary": "No issues found. Every reader gets the same gain at the same position (correction starts after the furthest second sent), streams on an estimate are always limited, and the loudness provider's running value is wired correctly. New parameters are optional and default to the old behavior."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 642.356535224,
+   "credits": 385.5864,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 398.194782876,
+   "credits": 164.54226,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4306,
+     "explanation": "This comment still says an item keeps the gain it started with, whatever was measured since. After this PR, that same measurement can trigger the one correction while the item plays, so the comment is now wrong. Reword it to say the item keeps its ItemGain, which can still get its one correction.",
+     "principle": "Comments describe the code's current behaviour. A change that makes a comment wrong updates it.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+     "severity": "minor",
+     "file": "tests/controllers/streams/test_automatic_normalization.py",
+     "line": 353,
+     "explanation": "The PR edited this test, but its name and docstring still say a seek, resume or the body after a fade plays at the gain the item started at, even after it is measured. That measurement now makes the gain stage correct the gain. The test only checks start_gain, so its name and docstring describe behaviour the PR removed.",
+     "principle": "Check whether a test edited to pass against new behaviour hides a change. Its description should match what it now checks.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 2263,
+     "explanation": "gain_correct is taken once, when the stream starts, and passed to volume_normalization_gain_correct and get_normalization_details as the applied gain. A correction made while the item plays never updates either value, so the reported applied_gain_db is stale for the rest of the item.",
+     "principle": "Report accurate stream and normalization details, because they describe what is actually played.",
+     "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 20.68997453599991,
+  "credits": 16.14102,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The comment says an item keeps the gain it started with, whatever was measured since. The item still keeps its ItemGain, but the gain stage can now make its one correction from that measurement, so the comment is out of date.",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4306
+    },
+    {
+     "ids": [
+      "C2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The test name and docstring still say the item keeps its start gain after it is measured. The test now also checks that a gain stage exists, and that stage can correct the gain, so the description is stale. This only affects the test's wording.",
+     "file": "tests/controllers/streams/test_automatic_normalization.py",
+     "line": 353
+    },
+    {
+     "ids": [
+      "C3"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "gain_correct is set once from gain_at(seek position) when the stream starts. A correction made later while the item plays does not update volume_normalization_gain_correct, so the reported gain is stale. This only affects reporting, not the audio.",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 2263
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This lets Automatic volume normalization correct an item's estimated start gain once, slowly, while it plays. The gain now depends on the position in the item and is applied to each buffered second before the ffmpeg filters run. So every reader, seek and resume gets the same level at the same position, and audio that was already sent never changes. Items playing on an estimate go through the limiter, which lets the correction go up as well as down. Existing callers keep their old behaviour because the new parameters default to None.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. It still needs the listening test on real speakers that the description describes, and #8496 has to land first.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No requested changes. Three minor points: a stale code comment, a stale test name and docstring, and the reported applied gain not updating after a correction. The listening test on real hardware is still pending."
+  }
+ },
+ "memory_candidates": []
+}
