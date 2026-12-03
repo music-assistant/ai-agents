@@ -52,13 +52,15 @@ def test_the_shuffle_is_stable_for_one_seed_and_differs_across_seeds():
 # ---- what the judge's box gets ----
 
 @pytest.fixture
-def box(tmp_path):
-    """A box as the legs left it: legs.json with its run part, and the other files."""
+def box(tmp_path, monkeypatch):
+    """A box as the legs left it: legs.json with its run part, and the other files; and gather's gathered.json outside it."""
     box = tmp_path / "box"
     box.mkdir()
     (box / "legs.json").write_text(json.dumps(RUN))
     for name in ("pr.md", "conversation.md", "memory-index.md"):
         (box / name).write_text("Some text.\n")
+    (tmp_path / "gathered.json").write_text(json.dumps({"sage_standards": True}))
+    monkeypatch.setenv("GATHERED", str(tmp_path / "gathered.json"))
     return box
 
 
@@ -135,6 +137,22 @@ def test_a_failed_leg_has_no_findings(box, result, status):
     assert all(item["status"] == "ok" for item in legs_of(box)["findings"] if item["letter"] != letter)
 
 
+def test_sage_without_its_standards_has_failed_and_gives_no_findings(box):
+    letters = review_judge.judge_input(RESULTS, box, "request-9", standards=False)
+    by_leg = {leg: letter for letter, leg in letters.items()}
+    assert entry(box, by_leg["sage"]) == {"letter": by_leg["sage"], "status": "failed"}
+    assert entry(box, by_leg["grok"])["status"] == entry(box, by_leg["claude"])["status"] == "ok"
+    given = [f["id"] for item in legs_of(box)["findings"] for f in item.get("findings", [])]
+    assert given == review_judge.finding_ids(RESULTS, letters, standards=False) == sandbox_run.finding_ids(legs_of(box))
+    assert not [name for name in given if name.startswith(by_leg["sage"])] and len(given) == 3
+
+
+@pytest.mark.parametrize("gathered, standards", [({"sage_standards": False}, False), ({"sage_standards": True}, True), ({}, True), ([], True)],
+                         ids=range(4))
+def test_sage_has_its_standards_unless_gathered_says_it_hasnt(gathered, standards):
+    assert review_judge.sage_standards(gathered) is standards
+
+
 def test_the_reviews_answer_is_checked_by_its_own_shape(box):
     letters = review_judge.judge_input({**RESULTS, "claude": {"status": "ok", "answer": [GROK]}, "grok": {"status": "ok", "answer": ANSWER}}, box, "r")
     by_leg = {leg: letter for letter, leg in letters.items()}
@@ -193,6 +211,22 @@ def test_main_judges_when_one_leg_is_ok(box, tmp_path, monkeypatch, ok):
         monkeypatch.setenv(name, str(value))
     assert review_judge.main() == 0
     assert (tmp_path / "output").read_text() == "judge=true\n"
+
+
+@linux
+def test_main_doesnt_judge_when_sage_without_its_standards_is_the_only_ok_leg(box, tmp_path, monkeypatch):
+    out = tmp_path / "out"
+    for leg, result in RESULTS.items():
+        (out / leg).mkdir(parents=True)
+        (out / leg / "result.json").write_text(json.dumps(result if leg == "sage" else {**result, "answer": {"words": 1}}))
+    (tmp_path / "gathered.json").write_text(json.dumps({"sage_standards": False}))
+    for name, value in (("BOT_BOX", box), ("BOT_OUT", out), ("LETTERS", tmp_path / "letters.json"), ("REQUEST_ID", "r"),
+                        ("GITHUB_OUTPUT", tmp_path / "output")):
+        monkeypatch.setenv(name, str(value))
+    assert review_judge.main() == 0
+    assert (tmp_path / "output").read_text() == "judge=false\n"
+    sage = {leg: letter for letter, leg in review_judge.letters_of("r").items()}["sage"]
+    assert entry(box, sage) == {"letter": sage, "status": "failed"}
 
 
 @linux

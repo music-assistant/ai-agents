@@ -208,6 +208,20 @@ def test_the_findings_ids_are_those_judge_input_gave(tmp_path):
     assert saved(artifact(judge={**judged(results), "decisions": decisions}, results=results))["judge"]["status"] == "ok"
 
 
+def test_without_sages_standards_the_judge_decides_only_the_other_legs_ids(tmp_path):
+    """judge_input, the judge's flag and the save job's check agree that Sage without its standards isn't ok."""
+    gathered = {**GATHERED, "sage_standards": False}
+    review_judge.judge_input(RESULTS, tmp_path, RID, standards=review_judge.sage_standards(gathered))
+    given = [finding["id"] for entry in json.loads((tmp_path / "legs.json").read_text(encoding="utf-8"))["findings"] for finding in entry.get("findings", [])]
+    sage = {leg: letter for letter, leg in LETTERS.items()}["sage"]
+    assert given and not [name for name in given if name.startswith(sage)]
+    decisions = [{"ids": [name], "decision": "confirmed", "severity": "problem", "reason": "Nothing guards it.", "file": "a.py", "line": 3} for name in given]
+    found = saved(artifact(judge={**judged(), "decisions": decisions}, **{"gathered.json": gathered}))
+    assert found["judge"]["status"] == "ok" and found["legs"]["sage"]["status"] == "failed"
+    # A judge that decided Sage's findings too was handed IDs it never got
+    assert saved(artifact(judge=judged(), **{"gathered.json": gathered}))["judge"]["status"] == "bad-shape"
+
+
 @pytest.mark.parametrize("name", ["issue-٣", "issue-05", "note-5", "issue-5 "])
 def test_a_candidate_citing_a_comment_no_link_can_be_built_for_is_a_bad_shape(name):
     files = artifact(judge=judged(memory_candidates=[{**CANDIDATE, "comment": name}]),

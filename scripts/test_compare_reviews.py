@@ -293,17 +293,19 @@ def test_each_leg_shows_its_status_seconds_and_credits():
     assert "5 s" in out and "credits 9" in out
 
 
-def test_a_leg_saved_as_failed_still_has_its_decisions_shown_and_is_not_ok():
-    files = artifact()
+def test_a_leg_saved_as_failed_is_shown_and_is_not_ok():
+    """Sage without its standards: the judge decided only the other legs' findings."""
+    given = review_judge.finding_ids(RESULTS, LETTERS, standards=False)
+    decisions = [{"ids": [name], "decision": "confirmed", "severity": "problem", "reason": "Nothing guards it.", "file": "a.py", "line": 3} for name in given]
+    files = artifact(judge=judged(decisions=decisions))
     files["gathered.json"] = {**files["gathered.json"], "sage_standards": False}
     fake = Fake()
     fake.shadow(saved(files))
     fake.routine(entries=[])
     fake.timing(555, 1000)
     out = run(fake)
-    assert "- sage: `failed`" in out and "no standards" in out
-    sage = next(name for name in ids_of(RESULTS) if LETTERS[name[0]] == "sage")
-    assert f"{sage} (sage, saved as failed)" in out
+    assert "- sage: `failed`" in out and "no standards" in out and "- judge: `ok`" in out
+    assert "(sage" not in out
     assert "shadow files with a leg that wasn't ok: 1 of 1" in out
 
 

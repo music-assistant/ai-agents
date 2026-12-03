@@ -52,7 +52,7 @@ def shadow(request, files, times, run_id, today, now):
     raw = {leg: files.get(f"{leg}.json") for leg in review_judge.LEGS}
     legs = {leg: leg_result(leg, raw[leg]) for leg in review_judge.LEGS}
     # Ruling S12: Sage ran without its standards
-    if gathered.get("sage_standards") is False and legs["sage"]["status"] != "no-run":
+    if not review_judge.sage_standards(gathered) and legs["sage"]["status"] != "no-run":
         legs["sage"] = {"status": "failed", "error": "no standards", "seconds": legs["sage"]["seconds"], "credits": legs["sage"]["credits"]}
     letters = review_judge.letters_of(request["request_id"])
     judge = judge_result(files, gathered, raw, letters)
@@ -97,7 +97,8 @@ def judge_wrong(answer, handed, gathered, raw_legs, letters):
         comments = {name: role for name, role in roles_of(gathered.get("comments")).items() if COMMENT.fullmatch(name)}
     except ValueError:
         return True
-    return bool(judge_errors(answer, review_judge.finding_ids(raw_legs, letters), comments, set(names)))
+    ids = review_judge.finding_ids(raw_legs, letters, review_judge.sage_standards(gathered))
+    return bool(judge_errors(answer, ids, comments, set(names)))
 
 
 def kept(raw, status):

@@ -9,6 +9,7 @@ Environment:
   BOT_OUT      the legs' results, each in <leg>/result.json
   LETTERS      the file for which letter is which leg; not in the box
   REQUEST_ID   the request, which seeds the letters' order
+  GATHERED     gather's gathered.json, which says whether Sage had its standards
   GITHUB_OUTPUT  gets judge=true when a leg is ok and there is something to judge, or else judge=false
 """
 import json
@@ -39,12 +40,12 @@ def letters_of(seed):
     return dict(zip("ABC", legs))
 
 
-def judge_input(results, box, seed):
+def judge_input(results, box, seed, standards=True):
     """Write legs.json's findings part from the legs' results ({leg: result.json's object or None}). Returns {letter: leg}."""
     letters, entries = letters_of(seed), []
-    ids = iter(finding_ids(results, letters))
+    ids = iter(finding_ids(results, letters, standards))
     for letter, leg in letters.items():
-        status = status_of(leg, results.get(leg))
+        status = status_of(leg, results.get(leg), standards)
         if status != "ok":
             entries.append({"letter": letter, "status": status})
             continue
@@ -57,9 +58,9 @@ def judge_input(results, box, seed):
     return letters
 
 
-def finding_ids(results, letters):
+def finding_ids(results, letters, standards=True):
     """The findings' IDs the judge gets, in legs.json's order: each ok leg's findings numbered after its letter, as A1, A2."""
-    return [f"{letter}{number}" for letter, leg in letters.items() if status_of(leg, results.get(leg)) == "ok"
+    return [f"{letter}{number}" for letter, leg in letters.items() if status_of(leg, results.get(leg), standards) == "ok"
             for number in range(1, len(findings_of(leg, results[leg]["answer"])) + 1)]
 
 
@@ -72,8 +73,15 @@ def unnamed(item):
     return {key: LEG_NAMES.sub(NEUTRAL, value) if key in PROSE and isinstance(value, str) else value for key, value in item.items()}
 
 
-def status_of(leg, result):
-    """A leg's status, with an ok answer checked again: the sandbox wrote it."""
+def sage_standards(gathered):
+    """Whether Sage had its standards, by gathered.json; without them its findings don't count (ruling S12)."""
+    return not (isinstance(gathered, dict) and gathered.get("sage_standards") is False)
+
+
+def status_of(leg, result, standards=True):
+    """A leg's status, with an ok answer checked again: the sandbox wrote it. Sage without its standards failed."""
+    if leg == "sage" and not standards:
+        return "failed"
     status = result.get("status") if isinstance(result, dict) else None
     if status not in STATUSES:
         return "crash"
@@ -91,9 +99,10 @@ def main():
         # The legs had the box: before anything is written into it, nothing in it may be a link
         check_plain(box)
         results = {leg: json_of(read(out / leg / "result.json")) for leg in LEGS}
-        letters = judge_input(results, box, env["REQUEST_ID"])
+        standards = sage_standards(json.loads(Path(env["GATHERED"]).read_text()))
+        letters = judge_input(results, box, env["REQUEST_ID"], standards)
         Path(env["LETTERS"]).write_text(json.dumps(letters))
-        judged = any(status_of(leg, result) == "ok" for leg, result in results.items())
+        judged = any(status_of(leg, result, standards) == "ok" for leg, result in results.items())
         with open(env["GITHUB_OUTPUT"], "a") as output:
             output.write(f"judge={'true' if judged else 'false'}\n")
     except Exception as err:
