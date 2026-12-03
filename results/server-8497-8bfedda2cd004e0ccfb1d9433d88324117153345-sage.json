@@ -5,58 +5,50 @@
   "findings": [
     {
       "severity": "minor",
-      "file": "music_assistant/controllers/streams/README.md",
-      "line": 341,
-      "explanation": "This bullet still says an item without its own loudness value \"plays at a single gain chosen before its first sample\". The PR now lets that gain be corrected once during playback, so the README contradicts the bullets added below it.",
-      "principle": "A change that makes a controller's README wrong or incomplete must update it in the same PR.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
-    },
-    {
-      "severity": "minor",
       "file": "music_assistant/controllers/streams/audio.py",
       "line": 4306,
-      "explanation": "The existing comment \"an item keeps the gain it started with, whatever was measured since\" is no longer true. A measurement made during playback can now correct that gain, so the comment should describe the current behaviour.",
-      "principle": "Comments must describe what the code does now; a change must not leave them misleading.",
+      "explanation": "The comment in `_resolve_normalization_mode` still says an item keeps the gain it started with whatever was measured since. With this PR, a measurement that lands while the item plays corrects that gain, so the comment now describes behaviour the code no longer has.",
+      "principle": "Comments describe the current behaviour of the code, never its history or behaviour it no longer has.",
       "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
     },
     {
       "severity": "minor",
-      "file": "music_assistant/controllers/streams/audio.py",
-      "line": 2263,
-      "explanation": "`gain_correct` is the gain at the seek position. It is stored in `volume_normalization_gain_correct` and reported through `get_normalization_details()` as a static applied gain. After a correction, the audio-processing details keep showing the old gain for the rest of the stream.",
-      "principle": "Values the server reports about the audio it actually plays must stay accurate, because they describe what is applied.",
-      "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+      "file": "tests/controllers/streams/test_automatic_normalization.py",
+      "line": 353,
+      "explanation": "`test_an_item_keeps_its_gain_when_it_is_measured_while_it_plays` and its docstring still say a seek or resume plays at the gain the item started at. The rewritten assertion only checks `item_gain.start_gain`, which a correction never changes, so the test now passes whether or not a correction is applied and no longer checks what its name says. Rename it, or assert `gain_at()` at the seek position.",
+      "principle": "Tests are added or updated under tests/ for changed behaviour, so pytest still checks what the code does.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
     },
     {
       "severity": "minor",
-      "file": "pr.md",
-      "line": null,
-      "explanation": "The description adds a \"Listening test\" section that is not in the PR template. It also ticks \"Maintenance / chore\" for a change to how playback sounds, which is an enhancement.",
-      "principle": "Keep the PR description short and use the PR template as-is, without extra sections.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+      "file": "music_assistant/controllers/streams/README.md",
+      "line": 341,
+      "explanation": "The Automatic bullet still says an item without its own loudness value plays at a single gain chosen before its first sample. That contradicts the new bullets below it, which describe a correction while the item plays. Say it starts at that gain.",
+      "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 109526620000,
+    "totalNanoAiu": 110508400000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 42
+        "tokenCount": 44
       },
       "cache_read": {
-        "tokenCount": 1458091
+        "tokenCount": 1811765
       },
       "cache_write": {
-        "tokenCount": 114936
+        "tokenCount": 100475
       },
       "output": {
-        "tokenCount": 11440
+        "tokenCount": 12009
       }
     },
-    "totalApiDurationMs": 112286,
-    "sessionStartTime": "2026-12-03T23:23:34.556Z",
+    "totalApiDurationMs": 117763,
+    "sessionStartTime": "2026-12-03T23:46:10.712Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -66,65 +58,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 20,
+          "count": 21,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 1573069,
-          "outputTokens": 11440,
-          "cacheReadTokens": 1458091,
-          "cacheWriteTokens": 114936,
-          "reasoningTokens": 7291
+          "inputTokens": 1912284,
+          "outputTokens": 12009,
+          "cacheReadTokens": 1811765,
+          "cacheWriteTokens": 100475,
+          "reasoningTokens": 8039
         },
-        "cacheExpiresAt": "2026-12-03T23:30:23.345Z",
-        "totalNanoAiu": 109526620000,
+        "cacheExpiresAt": "2026-12-03T23:52:56.254Z",
+        "totalNanoAiu": 110508400000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 42
+            "tokenCount": 44
           },
           "cache_read": {
-            "tokenCount": 1458091
+            "tokenCount": 1811765
           },
           "cache_write": {
-            "tokenCount": 114936
+            "tokenCount": 100475
           },
           "output": {
-            "tokenCount": 11440
+            "tokenCount": 12009
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 112286,
-        "totalNanoAiu": 109526620000,
+        "totalApiDurationMs": 117763,
+        "totalNanoAiu": 110508400000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 20,
+              "count": 21,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 1573069,
-              "outputTokens": 11440,
-              "cacheReadTokens": 1458091,
-              "cacheWriteTokens": 114936,
-              "reasoningTokens": 7291
+              "inputTokens": 1912284,
+              "outputTokens": 12009,
+              "cacheReadTokens": 1811765,
+              "cacheWriteTokens": 100475,
+              "reasoningTokens": 8039
             },
-            "totalNanoAiu": 109526620000,
+            "totalNanoAiu": 110508400000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 42
+                "tokenCount": 44
               },
               "cache_read": {
-                "tokenCount": 1458091
+                "tokenCount": 1811765
               },
               "cache_write": {
-                "tokenCount": 114936
+                "tokenCount": 100475
               },
               "output": {
-                "tokenCount": 11440
+                "tokenCount": 12009
               }
             }
           }
@@ -141,30 +133,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 20,
+            "count": 21,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 1573069,
-            "outputTokens": 11440,
-            "cacheReadTokens": 1458091,
-            "cacheWriteTokens": 114936,
-            "reasoningTokens": 7291
+            "inputTokens": 1912284,
+            "outputTokens": 12009,
+            "cacheReadTokens": 1811765,
+            "cacheWriteTokens": 100475,
+            "reasoningTokens": 8039
           },
-          "totalNanoAiu": 109526620000,
+          "totalNanoAiu": 110508400000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 42
+              "tokenCount": 44
             },
             "cache_read": {
-              "tokenCount": 1458091
+              "tokenCount": 1811765
             },
             "cache_write": {
-              "tokenCount": 114936
+              "tokenCount": 100475
             },
             "output": {
-              "tokenCount": 11440
+              "tokenCount": 12009
             }
           }
         },
@@ -172,7 +164,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 114938,
-    "lastCallOutputTokens": 759
+    "lastCallInputTokens": 119917,
+    "lastCallOutputTokens": 1752
   }
 }
