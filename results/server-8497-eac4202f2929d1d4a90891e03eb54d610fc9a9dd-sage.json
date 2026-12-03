@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "eac4202f2929d1d4a90891e03eb54d610fc9a9dd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 396,
+      "explanation": "`GainStage.apply` runs numpy work on every one-second chunk of every reader, directly in the async generator. That work includes 24-bit unpacking, float conversion and a per-sample dB ramp. Before this change the volume was applied inside the ffmpeg subprocess. At hi-res rates on the low-power hosts many users run, this can stall the event loop each second during playback.",
+      "principle": "Never block the event loop; move heavy synchronous work off it with asyncio.to_thread or an executor (closest standard: no blocking work on the event loop).",
+      "citation_url": "https://github.com/music-assistant/server/pull/1137#discussion_r1523626114"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4312,
+      "explanation": "The comment 'an item keeps the gain it started with, whatever was measured since' is no longer true. The item's gain can now be corrected once while it plays, including when its measurement finishes.",
+      "principle": "Comments describe the current behaviour of the code.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_automatic_normalization.py",
+      "line": 332,
+      "explanation": "This existing test was changed to pass against the new behaviour. It now only checks `start_gain`, while its name and docstring still say a seek, resume or fade body plays at the start gain. Under this PR, once the measurement lands, the gain stage corrects the gain on the next chunk, so the test no longer covers what it claims.",
+      "principle": "Edited tests must not hide a behaviour change; a test's name and docstring describe what it actually verifies.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2288,
+      "explanation": "`volume_normalization_gain_correct` and the normalization details passed to `update_item_runtime` keep the gain from the start of the stream. After a correction they no longer show the gain actually applied, so what is reported about the audio is wrong for the rest of the item.",
+      "principle": "Keep the details reported in StreamDetails accurate, because they describe what actually plays.",
+      "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 117007540000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 54
+      },
+      "cache_read": {
+        "tokenCount": 2103397
+      },
+      "cache_write": {
+        "tokenCount": 95672
+      },
+      "output": {
+        "tokenCount": 13541
+      }
+    },
+    "totalApiDurationMs": 138726,
+    "sessionStartTime": "2026-12-03T19:55:43.494Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 26,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2199123,
+          "outputTokens": 13541,
+          "cacheReadTokens": 2103397,
+          "cacheWriteTokens": 95672,
+          "reasoningTokens": 8116
+        },
+        "cacheExpiresAt": "2026-12-03T20:02:55.813Z",
+        "totalNanoAiu": 117007540000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 54
+          },
+          "cache_read": {
+            "tokenCount": 2103397
+          },
+          "cache_write": {
+            "tokenCount": 95672
+          },
+          "output": {
+            "tokenCount": 13541
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 138726,
+        "totalNanoAiu": 117007540000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 26,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2199123,
+              "outputTokens": 13541,
+              "cacheReadTokens": 2103397,
+              "cacheWriteTokens": 95672,
+              "reasoningTokens": 8116
+            },
+            "totalNanoAiu": 117007540000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 54
+              },
+              "cache_read": {
+                "tokenCount": 2103397
+              },
+              "cache_write": {
+                "tokenCount": 95672
+              },
+              "output": {
+                "tokenCount": 13541
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 26,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2199123,
+            "outputTokens": 13541,
+            "cacheReadTokens": 2103397,
+            "cacheWriteTokens": 95672,
+            "reasoningTokens": 8116
+          },
+          "totalNanoAiu": 117007540000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 54
+            },
+            "cache_read": {
+              "tokenCount": 2103397
+            },
+            "cache_write": {
+              "tokenCount": 95672
+            },
+            "output": {
+              "tokenCount": 13541
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 115114,
+    "lastCallOutputTokens": 1140
+  }
+}
