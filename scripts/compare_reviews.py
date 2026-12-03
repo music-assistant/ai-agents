@@ -168,13 +168,8 @@ def place(file, line):
 
 
 def named(value, ids):
-    """Finding IDs with the leg each came from; a leg that isn't ok is said so."""
-    out = []
-    for name in ids:
-        leg = value["letters"].get(name[:1], "?")
-        status = (value["legs"].get(leg) or {}).get("status")
-        out.append(f"{name} ({leg}{'' if status == 'ok' else f', saved as {status}'})")
-    return ", ".join(out)
+    """Finding IDs with the leg each came from."""
+    return ", ".join(f"{name} ({value['letters'].get(name[:1], '?')})" for name in ids)
 
 
 def rule_names(memory):
