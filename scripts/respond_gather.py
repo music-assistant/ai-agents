@@ -197,8 +197,9 @@ def api(method, path, token, body=None, **more):
     return again(pr.api, method, path, token, **more) if method == "GET" else pr.api(method, path, token, body, **more)
 
 
-def load_talk(request, token):
-    """The PR with its conversation, inline comments and reviews."""
+def load_talk(request, token, whole=False):
+    """The PR with its conversation, inline comments and reviews. With whole it reads every page of each listing, not
+    the MAX_TALK_PAGES that gather reads."""
     base, number = f"repos/{pr.ORG}/{request['repo']}", request["pr"]
     pull = api("GET", f"{base}/pulls/{number}", token)
     if pull is None:
@@ -209,6 +210,8 @@ def load_talk(request, token):
     def listed(path, label, total=None, tail=False, newest_first=False):
         """At most MAX_TALK_PAGES pages of a listing. GitHub lists oldest first, so a longer one would lose the newest comments, which
         the request is among: inline comments are asked newest first, and with tail the last page is read in place of the 10th."""
+        if whole:
+            return again(lambda: list(pr.paged(f"{base}/{path}", token)))
         url = f"{base}/{path}" + ("?sort=created&direction=desc" if newest_first else "")
         size = (MAX_TALK_PAGES - tail) * 100
         items = again(lambda: list(islice(pr.paged(url, token), size)))

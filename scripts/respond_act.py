@@ -94,7 +94,7 @@ def act(request, gathered, result, dry_run, tokens):
              "credits": number_of(result, "credits"), "outcome": "posting", "summary": "", "still_open": [], "posted": []}
     if dry_run:
         entry.update(seconds=number_of(result, "seconds"), draft=[], waivers=[])
-    talk = load_talk(request, bot)
+    talk = load_talk(request, bot, whole=True)
     # What an earlier run posted is answered, and what it recorded of that stays
     own = {} if dry_run else responses.find(log, rid) or {}
     there = {} if dry_run else pr.posts_of(rid, talk["issue"], talk["review"])
