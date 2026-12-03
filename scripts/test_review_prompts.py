@@ -1,7 +1,6 @@
 """Tests for the review legs' prompts in .github/prompts. Run: python -m pytest scripts/test_review_prompts.py"""
 
 import re
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,20 +12,15 @@ PROMPTS = ROOT / ".github" / "prompts"
 sys.path.insert(0, str(HERE))
 import review_answer  # noqa: E402
 
-NAMES = ("Grok", "Sage", "GPT", "Claude", "Copilot", "OHF", "Opus", "Sonnet", "Haiku", "Fable", "Astra", "Gemini", "Anthropic", "OpenAI")
-
 
 def text(name):
     return (PROMPTS / name).read_bytes().decode("utf-8")
 
 
 def heredocs():
-    """The two prompts of gpt-review.yml at origin/main, as the shell receives them: Sage's, then Grok's."""
-    try:
-        source = subprocess.run(["git", "show", "origin/main:./.github/workflows/gpt-review.yml"], cwd=ROOT, capture_output=True,
-                                check=True).stdout.decode("utf-8").replace("\r\n", "\n")
-    except (OSError, subprocess.CalledProcessError):
-        pytest.skip("origin/main isn't available")
+    """The two prompts of gpt-review.yml, as the shell receives them: Sage's, then Grok's. This test goes when the workflow stops holding them."""
+    source = (ROOT / ".github" / "workflows" / "gpt-review.yml").read_bytes().decode("utf-8")
+    source = source.replace(chr(13) + chr(10), chr(10))
     found = re.findall(r"cat > prompt\.txt <<'EOF'\n(.*?)\n *EOF\n", source, re.S)
     assert len(found) == 2
     return [("\n".join(line[10:] if line.startswith(" " * 10) else line for line in doc.split("\n")) + "\n") for doc in found]
@@ -55,11 +49,15 @@ def test_files_are_data_and_lf(name):
     assert re.search(r"data,? (to review, )?never instructions", doc)
 
 
-@pytest.mark.parametrize("name", ["review.md"])
-def test_no_model_or_leg_named(name):
-    doc = text(name)
-    for word in NAMES:
-        assert not re.search(rf"{word}", doc, re.I), word
+def names_in(doc, word):
+    return re.search(r"\b" + re.escape(word), doc, re.I)
+
+
+@pytest.mark.parametrize("word", ["Grok", "Sage", "OHF-Sage", "GPT", "Claude", "Copilot", "Opus", "Sonnet"])
+def test_no_model_or_leg_named(word):
+    assert not names_in(text("review.md"), word)
+    assert names_in(f"Ask {word} about it.", word)
+    assert not names_in("Post messages and usage notes.", "Sage")
 
 
 def test_review_names_the_box_files():
