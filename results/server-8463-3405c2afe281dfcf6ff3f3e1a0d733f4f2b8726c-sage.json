@@ -4,43 +4,35 @@
   "head_sha": "3405c2afe281dfcf6ff3f3e1a0d733f4f2b8726c",
   "findings": [
     {
-      "severity": "problem",
-      "file": "music_assistant/controllers/streams/audio_buffer.py",
-      "line": 79,
-      "explanation": "ANALYZED_FROM_ANY_POSITION is a loudness-only rule in the shared playback buffer: its comment says any ten minutes tell the loudness. Because of it, any analysis provider that declares PODCAST_EPISODE, AUDIOBOOK or RADIO, which the demo template suggests, gets fed audio from the middle of an item with no start offset and is always cancelled at the end. Let each provider opt in to mid-item sessions, for example with a provider attribute checked in `_is_offered`, rather than hardcoding loudness behaviour in the core buffer.",
-      "principle": "Keep provider-specific quirks inside the provider and shared logic in its controller; don't special-case core controllers.",
-      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
-    },
-    {
       "severity": "minor",
       "file": "music_assistant/controllers/streams/README.md",
       "line": 264,
-      "explanation": "The README says every provider reads at its own pace and that one falling behind leaves the session alone. Radio sessions still use `_radio_reader_worker`, which sends each chunk to all providers together through `_distribute_chunk` and skips audio it fell behind on, so the paragraph is wrong for radio, which it covers.",
-      "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR, describing the design as it is now.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+      "explanation": "The new README text says each provider reads at its own pace and that a provider is finalized only when a buffer that started at the item's start ends cleanly. Radio stations are not covered by either part: `_radio_reader_worker` still uses one shared reader through `_distribute_chunk`, so a slow provider still holds back the others. That reader also finalizes or cancels every provider based only on whether the last buffer ended cleanly. Limit these statements to non-radio items, or say that radio works differently.",
+      "principle": "A change that makes a controller's README wrong or incomplete must update it in the same PR, so the README describes the current behavior accurately.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
     }
   ],
   "usage": {
     "totalPremiumRequestCost": 15,
     "totalUserRequests": 1,
-    "totalNanoAiu": 130900920000,
+    "totalNanoAiu": 127822800000,
     "aiCreditsStatus": "complete",
     "tokenDetails": {
       "input": {
-        "tokenCount": 50
+        "tokenCount": 40
       },
       "cache_read": {
-        "tokenCount": 2018921
+        "tokenCount": 1756615
       },
       "cache_write": {
-        "tokenCount": 137401
+        "tokenCount": 112621
       },
       "output": {
-        "tokenCount": 10901
+        "tokenCount": 18182
       }
     },
-    "totalApiDurationMs": 110588,
-    "sessionStartTime": "2026-12-03T01:28:27.398Z",
+    "totalApiDurationMs": 175260,
+    "sessionStartTime": "2026-12-03T01:39:20.426Z",
     "codeChanges": {
       "linesAdded": 0,
       "linesRemoved": 0,
@@ -50,65 +42,65 @@
     "modelMetrics": {
       "claude-opus-5.5": {
         "requests": {
-          "count": 23,
+          "count": 19,
           "cost": 15
         },
         "usage": {
-          "inputTokens": 2156372,
-          "outputTokens": 10901,
-          "cacheReadTokens": 2018921,
-          "cacheWriteTokens": 137401,
-          "reasoningTokens": 6167
+          "inputTokens": 1869276,
+          "outputTokens": 18182,
+          "cacheReadTokens": 1756615,
+          "cacheWriteTokens": 112621,
+          "reasoningTokens": 14404
         },
-        "cacheExpiresAt": "2026-12-03T01:35:14.223Z",
-        "totalNanoAiu": 130900920000,
+        "cacheExpiresAt": "2026-12-03T01:47:11.346Z",
+        "totalNanoAiu": 127822800000,
         "aiCreditsStatus": "complete",
         "tokenDetails": {
           "input": {
-            "tokenCount": 50
+            "tokenCount": 40
           },
           "cache_read": {
-            "tokenCount": 2018921
+            "tokenCount": 1756615
           },
           "cache_write": {
-            "tokenCount": 137401
+            "tokenCount": 112621
           },
           "output": {
-            "tokenCount": 10901
+            "tokenCount": 18182
           }
         }
       }
     },
     "agentMetrics": {
       "main": {
-        "totalApiDurationMs": 110588,
-        "totalNanoAiu": 130900920000,
+        "totalApiDurationMs": 175260,
+        "totalNanoAiu": 127822800000,
         "modelMetrics": {
           "claude-opus-5.5": {
             "requests": {
-              "count": 23,
+              "count": 19,
               "cost": 15
             },
             "usage": {
-              "inputTokens": 2156372,
-              "outputTokens": 10901,
-              "cacheReadTokens": 2018921,
-              "cacheWriteTokens": 137401,
-              "reasoningTokens": 6167
+              "inputTokens": 1869276,
+              "outputTokens": 18182,
+              "cacheReadTokens": 1756615,
+              "cacheWriteTokens": 112621,
+              "reasoningTokens": 14404
             },
-            "totalNanoAiu": 130900920000,
+            "totalNanoAiu": 127822800000,
             "tokenDetails": {
               "input": {
-                "tokenCount": 50
+                "tokenCount": 40
               },
               "cache_read": {
-                "tokenCount": 2018921
+                "tokenCount": 1756615
               },
               "cache_write": {
-                "tokenCount": 137401
+                "tokenCount": 112621
               },
               "output": {
-                "tokenCount": 10901
+                "tokenCount": 18182
               }
             }
           }
@@ -125,30 +117,30 @@
         "modelId": "claude-opus-5.5",
         "metrics": {
           "requests": {
-            "count": 23,
+            "count": 19,
             "cost": 15
           },
           "usage": {
-            "inputTokens": 2156372,
-            "outputTokens": 10901,
-            "cacheReadTokens": 2018921,
-            "cacheWriteTokens": 137401,
-            "reasoningTokens": 6167
+            "inputTokens": 1869276,
+            "outputTokens": 18182,
+            "cacheReadTokens": 1756615,
+            "cacheWriteTokens": 112621,
+            "reasoningTokens": 14404
           },
-          "totalNanoAiu": 130900920000,
+          "totalNanoAiu": 127822800000,
           "aiCreditsStatus": "complete",
           "tokenDetails": {
             "input": {
-              "tokenCount": 50
+              "tokenCount": 40
             },
             "cache_read": {
-              "tokenCount": 2018921
+              "tokenCount": 1756615
             },
             "cache_write": {
-              "tokenCount": 137401
+              "tokenCount": 112621
             },
             "output": {
-              "tokenCount": 10901
+              "tokenCount": 18182
             }
           }
         },
@@ -156,7 +148,7 @@
       }
     ],
     "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 137403,
-    "lastCallOutputTokens": 732
+    "lastCallInputTokens": 132126,
+    "lastCallOutputTokens": 753
   }
 }
