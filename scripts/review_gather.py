@@ -171,19 +171,23 @@ def state_entry(triage, repo, number, token):
 def last_review(log, entry):
     """The PR's last review, the newer of its state.json entry and its latest review or review_again entry in responses/
     (TRIAGE.md step 3): {"full_head" of its last full review, "conflicts" then (None when the record doesn't say), "open"
-    criticals and problems as lines}. None without either."""
-    records = []
+    criticals and problems as lines, and whether that full review was "incomplete"}. None without either."""
+    records, full, incomplete = [], {}, False
     if isinstance(entry, dict):
         full = entry.get("full_review") if isinstance(entry.get("full_review"), dict) else {}
         conflicts = entry.get("merge_conflict") if isinstance(entry.get("merge_conflict"), bool) else None
-        records.append((entry.get("last_run_reviewed"), {"full_head": full.get("head"), "conflicts": conflicts, "open": open_findings(entry.get("findings"))}))
+        incomplete = entry.get("review_incomplete") is True or bool(entry.get("skipped_files"))
+        records.append((entry.get("last_run_reviewed"), {"full_head": full.get("head"), "conflicts": conflicts, "open": open_findings(entry.get("findings")),
+                                                         "incomplete": incomplete}))
     reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS]
     if reviews:
         latest = reviews[-1]
         review = latest.get("review") if isinstance(latest.get("review"), dict) else {}
         points = latest.get("still_open") if isinstance(latest.get("still_open"), list) else []
+        # An entry can't say its review was incomplete; state.json can, of the same full review
         records.append((latest.get("time"), {"full_head": review.get("full_head"), "conflicts": None,
-                                             "open": [rg.line_of(p) for p in points if isinstance(p, str) and p.strip()]}))
+                                             "open": [rg.line_of(p) for p in points if isinstance(p, str) and p.strip()],
+                                             "incomplete": incomplete and full.get("head") == review.get("full_head")}))
     if not records:
         return None
     found = max(records, key=lambda record: when(record[0]))[1]  # the first of two as new
@@ -211,18 +215,18 @@ def open_findings(findings):
 
 
 def delta(repo, base, old_head, head, token):
-    """What changed in the PR's own change since old_head, by GitHub's compare (call 6): the files whose patch against the
-    base differs, or that the PR touches and the base changed since; delta.diff, which is old_head...head for those files;
-    its lines; the files the PR touched at old_head ("before"); and whether a comparison listed so many files that some may
-    be missing ("cut"). None when old_head is gone."""
+    """What changed in the PR's own change since old_head, by GitHub's compare (TRIAGE.md step 3): the PR's files whose
+    patch against the base differs, or that the base changed since old_head (merged in or not); delta.diff, which is
+    old_head...head for those files; its lines, in all and per file ("changed"); the files the PR touched at old_head with
+    their lines then ("before"); and whether a comparison listed so many files that some may be missing ("cut"). None when
+    old_head is gone."""
     at = f"repos/{pr.ORG}/{repo}/compare/"
     base = url_quote(base, safe="")
-    then = rg.api("GET", f"{at}{base}...{old_head}", token)
-    since = rg.api("GET", f"{at}{old_head}...{head}", token)
-    if then is None or since is None:
+    then, since, ahead = (rg.api("GET", f"{at}{a}...{b}", token) for a, b in ((base, old_head), (old_head, head), (old_head, base)))
+    if None in (then, since, ahead):
         return None
-    now, ahead = rg.api("GET", f"{at}{base}...{head}", token), rg.api("GET", f"{at}{head}...{base}", token)
-    if now is None or ahead is None:
+    now = rg.api("GET", f"{at}{base}...{head}", token)
+    if now is None:
         raise RuntimeError("the PR's head can't be compared")
     before, after = patches(then), patches(now)
     files = {path for path in before.keys() | after.keys() if before.get(path) != after.get(path)}
@@ -230,8 +234,13 @@ def delta(repo, base, old_head, head, token):
     changes = [f for f in since["files"] if f["filename"] in files]
     diff = "".join(f"diff --git a/{f.get('previous_filename') or f['filename']} b/{f['filename']}\n{f.get('patch') or '(no patch: binary or too large)'}\n"
                    for f in changes)
-    return {"files": sorted(files), "diff": diff, "lines": sum(f.get("additions", 0) + f.get("deletions", 0) for f in changes), "before": sorted(before),
-            "cut": any(len(c["files"]) >= MAX_FILES for c in (then, since, now, ahead))}
+    changed = {f["filename"]: size(f) for f in changes}
+    return {"files": sorted(files), "diff": diff, "lines": sum(changed.values()), "changed": changed,
+            "before": {f["filename"]: size(f) for f in then["files"]}, "cut": any(len(c["files"]) >= MAX_FILES for c in (then, since, now, ahead))}
+
+
+def size(file):
+    return file.get("additions", 0) + file.get("deletions", 0)
 
 
 def patches(comparison):
@@ -240,9 +249,12 @@ def patches(comparison):
 
 
 def decide_mode(request, earlier, pull, delta):
-    """("full" or "incremental", why), by call 5: incremental only when every condition holds."""
+    """("full" or "incremental", why), by call 5 and TRIAGE.md step 3: incremental only when every condition holds, and
+    full whenever a state can't be known."""
     if not earlier or not earlier.get("full_head"):
         return "full", "no earlier full review"
+    if earlier.get("incomplete"):
+        return "full", "the last full review was incomplete"
     if request["action"] == "review_again":
         return "full", "review again"
     if delta is None:
@@ -253,8 +265,12 @@ def decide_mode(request, earlier, pull, delta):
         return "full", "the delta is a third or more of the PR"
     if areas(delta["files"]) - areas(delta["before"]):
         return "full", "the delta reaches a new folder or provider"
+    if any(delta["before"].get(path) and 2 * lines >= delta["before"][path] for path, lines in delta["changed"].items()):
+        return "full", "the delta rewrites most of a file the last full review covered"
     if earlier.get("conflicts") is None:
         return "full", "the merge-conflict state before is unknown"
+    if pull.get("mergeable") is None:
+        return "full", "the merge-conflict state is unknown"
     if earlier["conflicts"] != (pull.get("mergeable") is False):
         return "full", "the merge-conflict state changed"
     return "incremental", INCREMENTAL

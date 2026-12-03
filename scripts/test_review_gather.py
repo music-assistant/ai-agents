@@ -64,12 +64,14 @@ def test_backlog_links_come_from_the_body_commits_and_the_bots_link_but_not_its_
 
 # ---- full or incremental -----------------------------------------------------------------------------
 
+X = "music_assistant/providers/spotify/x.py"
+
+
 def small(**more):
-    return {"files": ["music_assistant/providers/spotify/x.py"], "diff": "", "lines": 50, "before": ["music_assistant/providers/spotify/y.py"],
-            "cut": False, **more}
+    return {"files": [X], "diff": "", "lines": 50, "changed": {X: 50}, "before": {"music_assistant/providers/spotify/y.py": 20}, "cut": False, **more}
 
 
-EARLIER = {"full_head": OLD, "conflicts": False, "open": []}
+EARLIER = {"full_head": OLD, "conflicts": False, "open": [], "incomplete": False}
 PULL = {"additions": 250, "deletions": 50, "mergeable": True}
 
 
@@ -77,17 +79,24 @@ def test_a_small_delta_in_the_same_places_is_incremental():
     assert review_gather.decide_mode(asked(), EARLIER, PULL, small())[0] == "incremental"
 
 
+def test_a_delta_just_under_half_of_a_files_earlier_lines_is_incremental():
+    assert review_gather.decide_mode(asked(), EARLIER, PULL, small(lines=4, changed={X: 4}, before={X: 9}))[0] == "incremental"
+
+
 @pytest.mark.parametrize("request_, earlier, pull, delta, reason", [
     (asked(), None, PULL, None, "no earlier full review"),
     (asked(), {**EARLIER, "full_head": None}, PULL, None, "no earlier full review"),
+    (asked(), {**EARLIER, "incomplete": True}, PULL, small(), "the last full review was incomplete"),
     (asked(), EARLIER, PULL, None, "old head gone"),
     (asked("review_again"), EARLIER, PULL, small(), "review again"),
-    (asked(), EARLIER, PULL, small(lines=100), "the delta is a third or more of the PR"),
+    (asked(), EARLIER, PULL, small(lines=100, changed={X: 100}), "the delta is a third or more of the PR"),
     (asked(), EARLIER, PULL, small(files=["music_assistant/providers/tidal/x.py"]), "the delta reaches a new folder or provider"),
     (asked(), EARLIER, PULL, small(files=["frontend/x.py"]), "the delta reaches a new folder or provider"),
+    (asked(), EARLIER, PULL, small(lines=5, changed={X: 5}, before={X: 10}), "the delta rewrites most of a file the last full review covered"),
     (asked(), EARLIER, {**PULL, "mergeable": False}, small(), "the merge-conflict state changed"),
     (asked(), {**EARLIER, "conflicts": True}, PULL, small(), "the merge-conflict state changed"),
     (asked(), {**EARLIER, "conflicts": None}, PULL, small(), "the merge-conflict state before is unknown"),
+    (asked(), EARLIER, {**PULL, "mergeable": None}, small(), "the merge-conflict state is unknown"),
     (asked(), EARLIER, PULL, small(cut=True), "too many files to compare"),
 ])
 def test_each_condition_alone_makes_the_review_full(request_, earlier, pull, delta, reason):
@@ -104,25 +113,30 @@ def entry(name, text, added=1, removed=0):
 
 @pytest.fixture
 def compares(gh):
-    """The PR touched x.py and y.py at OLD. At HEAD the base is merged in, which moved x.py's patch and brought base.py, and
-    y.py has one more line."""
+    """The PR touched x.py and y.py at OLD. At HEAD x.py's patch is the same but for its hunk's place, y.py has one more line,
+    and the base changed nothing since OLD."""
     head = "a" * 40
     gh.compares[("server", f"dev...{OLD}")] = [entry("x.py", patch("b")), entry("y.py", patch("c"))]
     gh.compares[("server", f"dev...{head}")] = [entry("x.py", patch("b", at=40)), entry("y.py", patch("c", "d"), added=2)]
-    gh.compares[("server", f"{OLD}...{head}")] = [entry("x.py", patch("base's line", at=3)), entry("y.py", patch("d")), entry("base.py", patch("base"))]
-    gh.compares[("server", f"{head}...dev")] = []
+    gh.compares[("server", f"{OLD}...{head}")] = [entry("y.py", patch("d"))]
+    gh.compares[("server", f"{OLD}...dev")] = []
     return gh
 
 
-def test_the_delta_leaves_out_a_file_whose_patch_only_moved_because_the_base_was_merged_in(compares):
+def test_a_file_whose_patch_differs_only_in_its_hunks_places_is_left_out(compares):
     change = review_gather.delta("server", "dev", OLD, "a" * 40, "read")
-    assert change["files"] == ["y.py"] and change["lines"] == 1 and change["before"] == ["x.py", "y.py"] and change["cut"] is False
-    assert "y.py" in change["diff"] and "x.py" not in change["diff"] and "base.py" not in change["diff"]
+    assert change["files"] == ["y.py"] and change["lines"] == 1 and change["changed"] == {"y.py": 1} and change["before"] == {"x.py": 1, "y.py": 1}
+    assert change["cut"] is False and "y.py" in change["diff"] and "x.py" not in change["diff"]
 
 
-def test_a_file_the_base_changed_since_and_the_pr_touches_is_in_the_delta(compares):
-    compares.compares[("server", f"{'a' * 40}...dev")] = [entry("x.py", patch("newer base")), entry("z.py", patch("elsewhere"))]
-    assert review_gather.delta("server", "dev", OLD, "a" * 40, "read")["files"] == ["x.py", "y.py"]
+@pytest.mark.parametrize("merged_in", [True, False])
+def test_a_base_change_to_a_pr_file_is_in_the_delta_merged_in_or_not(compares, merged_in):
+    head = "a" * 40
+    compares.compares[("server", f"{OLD}...dev")] = [entry("x.py", patch("newer base", at=20)), entry("z.py", patch("elsewhere"))]
+    if merged_in:
+        compares.compares[("server", f"{OLD}...{head}")] += [entry("x.py", patch("newer base", at=20)), entry("z.py", patch("elsewhere"))]
+    change = review_gather.delta("server", "dev", OLD, head, "read")
+    assert change["files"] == ["x.py", "y.py"] and ("newer base" in change["diff"]) is merged_in and "z.py" not in change["diff"]
 
 
 def test_a_changed_file_without_a_patch_is_in_the_delta(compares):
@@ -312,10 +326,10 @@ def test_without_the_old_head_the_review_is_full(box, gh):
 
 def incremental(gh, origin):
     head = origin.head
-    gh.compares[("server", f"dev...{OLD}")] = [entry("a.py", patch("b"))]
+    gh.compares[("server", f"dev...{OLD}")] = [entry("a.py", patch("b"), added=10)]
     gh.compares[("server", f"dev...{head}")] = [entry("a.py", patch("b", "c"), added=2)]
     gh.compares[("server", f"{OLD}...{head}")] = [entry("a.py", patch("c"))]
-    gh.compares[("server", f"{head}...dev")] = [entry("b.py", patch("newer base"))]
+    gh.compares[("server", f"{OLD}...dev")] = [entry("b.py", patch("newer base"))]
 
 
 def test_an_incremental_review_has_the_delta_and_the_earlier_open_points(box, gh, origin):
@@ -340,13 +354,33 @@ def test_the_newer_record_decides_and_a_responders_review_doesnt_know_the_confli
                                 {"action": "reply", "time": "2026-12-03T11:00:00Z", "still_open": []}]
     assert gather(box)["reason"] == "the merge-conflict state before is unknown"
     assert review_gather.last_review(gh.responses["server-1"], json.loads(gh.state_json["main"])["prs"][KEY]) == {
-        "full_head": OLD, "conflicts": None, "open": ["The test is missing."]}
+        "full_head": OLD, "conflicts": None, "open": ["The test is missing."], "incomplete": False}
 
 
 def test_an_older_responders_review_gives_way_to_state_json():
     log = [{"action": "review_again", "time": "2026-12-01T10:00:00Z", "still_open": [], "review": {"full_head": OLD}}]
     found = review_gather.last_review(log, {"last_run_reviewed": "2026-12-02T10:00:00Z", "full_review": {"head": OTHER}, "merge_conflict": True})
-    assert found == {"full_head": OTHER, "conflicts": True, "open": []}
+    assert found == {"full_head": OTHER, "conflicts": True, "open": [], "incomplete": False}
+
+
+@pytest.mark.parametrize("marker", [{"review_incomplete": True}, {"skipped_files": ["music_assistant/big.py"]}])
+def test_an_incomplete_full_review_in_state_json_makes_the_next_one_full(box, gh, origin, marker):
+    incremental(gh, origin)
+    gh.state_json["main"] = state(full_review={"head": OLD, "reason": "first", "since_full_lines": 0}, merge_conflict=False, **marker)
+    assert gather(box)["reason"] == "the last full review was incomplete"
+
+
+@pytest.mark.parametrize("marker", [{"review_incomplete": False}, {"skipped_files": []}])
+def test_a_complete_full_review_has_neither_marker(marker):
+    assert review_gather.last_review([], {"full_review": {"head": OLD}, **marker})["incomplete"] is False
+
+
+@pytest.mark.parametrize("state_head, incomplete", [(OLD, True), (OTHER, False)])
+def test_a_responders_review_is_incomplete_only_when_state_json_says_so_of_the_same_full_review(state_head, incomplete):
+    log = [{"action": "review", "time": "2026-12-03T10:00:00Z", "still_open": [], "review": {"full_head": OLD}}]
+    entry = {"last_run_reviewed": "2026-12-02T10:00:00Z", "full_review": {"head": state_head}, "review_incomplete": True}
+    found = review_gather.last_review(log, entry)
+    assert found["full_head"] == OLD and found["incomplete"] is incomplete
 
 
 @pytest.mark.parametrize("head", ["f891ad7", OTHER])
