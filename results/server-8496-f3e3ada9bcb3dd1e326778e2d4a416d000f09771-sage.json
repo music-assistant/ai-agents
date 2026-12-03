@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f3e3ada9bcb3dd1e326778e2d4a416d000f09771",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4353,
+      "explanation": "`_get_related_loudness` catches every `Exception` and logs it only at debug level. This turns a broken analysis database or a coding error into a silent fallback to the fixed gain. Catch the specific database or lookup errors that `get_related_loudness` can raise, and let everything else surface.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`; never silently swallow errors or collapse failures into `None`.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/audio.py",
+      "line": 1008,
+      "explanation": "`get_normalization_mode` now treats a `DYNAMIC` preference as Automatic, but this case is never reached. Its only caller, `_resolve_normalization_mode`, gets the preference from `_get_volume_normalization_preference`, which already maps `DYNAMIC` (now in `OUTCOME_ONLY_NORMALIZATION_MODES`) to the default, and the config migration rewrites stored values too. A stored Dynamic is therefore handled in three places, and the new `dynamic_chosen_*` test cases only exercise this unreachable path.",
+      "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4305,
+      "explanation": "The new private methods `_estimate_start_gain` and `_resolve_normalization_mode` have multi-line docstrings with parameter lists. Private-method docstrings should be one line.",
+      "principle": "Private-method docstrings should be a single line without parameter lists; docstrings serve the caller.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 122972800000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 60
+      },
+      "cache_read": {
+        "tokenCount": 2369740
+      },
+      "cache_write": {
+        "tokenCount": 102892
+      },
+      "output": {
+        "tokenCount": 12054
+      }
+    },
+    "totalApiDurationMs": 122889,
+    "sessionStartTime": "2026-12-03T19:55:33.453Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 29,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2472692,
+          "outputTokens": 12054,
+          "cacheReadTokens": 2369740,
+          "cacheWriteTokens": 102892,
+          "reasoningTokens": 6725
+        },
+        "cacheExpiresAt": "2026-12-03T20:02:32.276Z",
+        "totalNanoAiu": 122972800000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 60
+          },
+          "cache_read": {
+            "tokenCount": 2369740
+          },
+          "cache_write": {
+            "tokenCount": 102892
+          },
+          "output": {
+            "tokenCount": 12054
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 122889,
+        "totalNanoAiu": 122972800000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 29,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2472692,
+              "outputTokens": 12054,
+              "cacheReadTokens": 2369740,
+              "cacheWriteTokens": 102892,
+              "reasoningTokens": 6725
+            },
+            "totalNanoAiu": 122972800000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 60
+              },
+              "cache_read": {
+                "tokenCount": 2369740
+              },
+              "cache_write": {
+                "tokenCount": 102892
+              },
+              "output": {
+                "tokenCount": 12054
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 29,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2472692,
+            "outputTokens": 12054,
+            "cacheReadTokens": 2369740,
+            "cacheWriteTokens": 102892,
+            "reasoningTokens": 6725
+          },
+          "totalNanoAiu": 122972800000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 60
+            },
+            "cache_read": {
+              "tokenCount": 2369740
+            },
+            "cache_write": {
+              "tokenCount": 102892
+            },
+            "output": {
+              "tokenCount": 12054
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 122334,
+    "lastCallOutputTokens": 888
+  }
+}
