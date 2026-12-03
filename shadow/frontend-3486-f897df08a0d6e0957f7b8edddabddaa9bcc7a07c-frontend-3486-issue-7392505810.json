@@ -1,0 +1,108 @@
+{
+ "repo": "frontend",
+ "pr": 3486,
+ "head": "f897df08a0d6e0957f7b8edddabddaa9bcc7a07c",
+ "request_id": "frontend-3486-issue-7392505810",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47205431387,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 55,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796332786,
+ "seconds": {
+  "setup": 29,
+  "gather": 7,
+  "legs": 281,
+  "judge": 42,
+  "checks": 19
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 67.608122326,
+   "credits": 35.29084,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/components/PlayerName.vue",
+      "line": 5,
+      "explanation": "The new component has no test that the synced count is shown, and stays outside the cut, while the name is truncated. The Command Center test stubs the count to 0, and the panel tests shallow-mount the component.",
+      "fix": "Add a small mount test that renders a player with synced members and checks the name and the ' +N' suffix appear in separate spans."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "getPlayerName in helpers/players.ts is unchanged. The PR only stops calling it in three places and passes Infinity for the fullscreen aria-label, so its other callers (InfoHeader, LiveSources, DetailHeroPlayButton, player_menu_items) keep their behaviour.",
+      "file": "src/helpers/players.ts",
+      "line": 111
+     },
+     {
+      "fact": "The fullscreen test that checks the aria-label still passes: the mock returns player.name, and the label still uses getPlayerName.",
+      "file": "tests/layouts/PlayerFullscreen.test.ts",
+      "line": 808
+     }
+    ],
+    "unread": [],
+    "summary": "The new PlayerName component replaces fixed-length cuts with CSS truncation and keeps the synced count visible. No regressions found; there is only one optional point about a missing component test."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 256.88098862600003,
+   "credits": 73.5484,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 43.793877956,
+   "credits": 29.99058,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 20.568283237999992,
+  "credits": 15.26734,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "No test mounts PlayerName with synced members: the Command Center test stubs getSyncedPlayerCount to 0. The component is small and only displays text, so a test is nice to have, not needed.",
+     "file": "src/components/PlayerName.vue",
+     "line": 5
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! This adds a `PlayerName` component that cuts a player's name by the space it has, instead of at a fixed 26 or 36 characters, and keeps the \"+N\" synced count outside the cut. It is used in the Command Center player results, the fullscreen player button and the volume and group panel subtitles. The fullscreen button's screen reader label now uses the full name. Other callers of `getPlayerName` are unchanged. The change is small and clean.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean UI change that shows long player names as far as they fit; no changes are requested. There is one optional point: a test for the synced count."
+  }
+ },
+ "memory_candidates": []
+}
