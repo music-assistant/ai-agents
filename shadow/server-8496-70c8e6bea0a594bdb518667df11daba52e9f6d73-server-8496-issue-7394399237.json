@@ -1,0 +1,142 @@
+{
+ "repo": "server",
+ "pr": 8496,
+ "head": "70c8e6bea0a594bdb518667df11daba52e9f6d73",
+ "request_id": "server-8496-issue-7394399237",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47218924350,
+ "mode": "full",
+ "mode_reason": "review again",
+ "lines": 1146,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796337324,
+ "seconds": {
+  "setup": 41,
+  "gather": 16,
+  "legs": 566,
+  "judge": 45,
+  "checks": 27
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 131.094896925,
+   "credits": 77.09946,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The `normalization_override` parameter of `get_queue_item_stream` and the third `lead_in_ended` argument are gone. No caller in repo/ still passes either. The fade-in and the body share the same stream details, so `ItemGains` keeps the gain the override used to pin.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2642
+     },
+     {
+      "fact": "`get_ffmpeg_resample_filter` no longer takes `filter_params`, and its only caller was updated. loudnorm is now used only in the ai_radio measurement, which calls ffmpeg directly and not through this helper, so libsoxr can always be used.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 795
+     },
+     {
+      "fact": "A stored `dynamic` preference is still read as Automatic, because DYNAMIC is now outcome-only and maps to the default. The config migration rewrites it as well.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4380
+     },
+     {
+      "fact": "The loudness analysis provider skips only DISABLED and SOURCE. Items on DYNAMIC are still measured, so a later play uses the measurement.",
+      "file": "music_assistant/providers/loudness_analysis/provider.py",
+      "line": 195
+     },
+     {
+      "fact": "No DB or API schema change: every schema constant is the same on base and merged.",
+      "file": "music_assistant/controllers/cache/constants.py",
+      "line": null
+     }
+    ],
+    "unread": [],
+    "summary": "Dynamic (loudnorm) is replaced by Automatic. An item without a loudness value gets one fixed gain, kept for its stream details, with a bounded wait for the estimate and a migration that is safe to run twice. No issues found in callers, the migration, docs or schema versions."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 539.6755708850001,
+   "credits": 394.2,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 260.523791561,
+   "credits": 130.30884,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/item_gain.py",
+     "line": 21,
+     "explanation": "`ItemGain` is a frozen dataclass around a single float. Only `get_queue_item_stream` and `_resolve_normalization_mode` use it, through a separate registry module. A `dict[int, float]` held on `StreamsAudio` with the same `weakref.finalize` cleanup would be simpler and less indirect.",
+     "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; avoid speculative flexibility.",
+     "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4296,
+     "explanation": "The new private helpers `_estimate_start_gain` and `_resolve_normalization_mode` have multi-line docstrings with `:param:` lists. `_estimate_start_gain`'s also describes its internal wait bound. A one-line docstring would do for each.",
+     "principle": "Write caller-facing docstrings, not internals. A private method's docstring should be one line, with no parameter list.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 25.847819883000057,
+  "credits": 18.28248,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "`ItemGain` wraps a single float, and only `StreamsAudio` uses the registry. A plain `dict[int, float]` with the same `weakref.finalize` cleanup would do the job. This is a style nit and changes nothing at runtime.",
+     "file": "music_assistant/controllers/streams/item_gain.py",
+     "line": 21
+    },
+    {
+     "ids": [
+      "B2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "`_estimate_start_gain` is private, but its docstring runs to several lines, lists its parameters and describes the internal wait limit. The guidelines treat this as a minor style point.",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4296
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This replaces the loudnorm-based Dynamic normalization with Automatic, the new default. An item with its own loudness value plays at its measured gain. An item without one plays at a single gain, estimated from related audio within a quarter of a second, and falls back to the configured fixed gain when there is no estimate. `ItemGains` holds that gain steady through seeks, resumes, extra readers and the fade into the item. The ready threshold goes back to the normal ladder, and a stored `dynamic` setting is migrated to Automatic.\n\nThis looks good, with no requested changes, and a maintainer will take it from here. It changes the audio sent to every player, so please still run the listening test on real speakers you planned before it leaves draft.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Only two minor style points came up, and there are no requested changes. A listening test on real hardware is still needed."
+  }
+ },
+ "memory_candidates": []
+}
