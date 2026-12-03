@@ -246,8 +246,26 @@ def test_the_ids_are_named_by_their_legs():
 
 # ---- the judge's rejections ----
 
+def rule(folder, name, strength):
+    (folder / f"{name}.md").write_text(f"---\nname: {name}\ndescription: d\nscope: [server]\nstrength: {strength}\n---\nBody.\n", encoding="utf-8")
+
+
+def test_only_rule_files_name_rules(tmp_path):
+    for name, strength in (("keep-providers-small", "must"), ("prefer-x", "prefer"), ("no-y", "wont-support"), ("how-z-works", "note")):
+        rule(tmp_path, name, strength)
+    (tmp_path / "README.md").write_text("# The shared memory\n\nstrength: must\n", encoding="utf-8")
+    (tmp_path / "skill").mkdir()
+    assert cr.rule_names(tmp_path) == {"keep-providers-small", "prefer-x", "no-y"}
+
+
+def test_a_rejection_naming_the_readme_names_no_rule(tmp_path):
+    (tmp_path / "README.md").write_text("# The shared memory\n", encoding="utf-8")
+    out = cr.report(world(("rejected", None, "a.py", 1, "As the README says.")), TRIAGE, "t", Github(), memory=tmp_path)
+    assert "rejected naming a shared-memory rule: 0 of" in out
+
+
 def test_rejections_show_their_reasons_and_count_those_naming_a_rule(tmp_path):
-    (tmp_path / "keep-providers-small.md").write_text("x")
+    rule(tmp_path, "keep-providers-small", "must")
     out = cr.report(world(("rejected", None, "a.py", 1, "The rule keep-providers-small says it is fine."),
                           ("rejected", None, "a.py", 2, "The caller checks it.")), TRIAGE, "t", Github(), memory=tmp_path)
     assert "> The rule keep-providers-small says it is fine." in out and "> The caller checks it." in out

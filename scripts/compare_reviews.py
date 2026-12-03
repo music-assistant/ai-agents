@@ -30,6 +30,7 @@ TAG = re.compile(r"\[(CRITICAL|PROBLEM)\]")
 LINK = re.compile(r"\]\(https://github\.com/[^/\s)]+/[^/\s)]+/blob/[^/\s)]+/([^\s)#]+)#L(\d+)(?:-L(\d+))?")
 PLACE = re.compile(r"`([^`\s]+?):(\d+)(?:-(\d+))?`")
 CITATION = re.compile(r"^citation: (\S+)$", re.M)
+RULE = re.compile(r"---\n(?:(?!---\n).*\n)*?strength: (?:must|prefer|wont-support)\n")
 NEAR = 5  # lines: findings this close in one file are put side by side
 
 
@@ -159,8 +160,11 @@ def named(value, ids):
 
 
 def rule_names(memory):
+    """The names of the memory folder's rules: the entries whose front matter has a rule's strength."""
     memory = Path(memory)
-    return {p.stem for p in memory.glob("*.md")} if memory.is_dir() else None
+    if not memory.is_dir():
+        return None
+    return {p.stem for p in memory.glob("*.md") if RULE.match(p.read_text(encoding="utf-8", errors="replace").replace("\r\n", "\n"))}
 
 
 def naming(reason, names):
