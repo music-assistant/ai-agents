@@ -1,0 +1,138 @@
+{
+ "repo": "frontend",
+ "pr": 3485,
+ "head": "4c65041141e9fee8f7c12916b8e7abaf8a5cdcde",
+ "request_id": "frontend-3485-issue-7392505227",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47205417125,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 87,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796332782,
+ "seconds": {
+  "setup": 32,
+  "gather": 11,
+  "legs": 275,
+  "judge": 67,
+  "checks": 25
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 90.89175139099999,
+   "credits": 42.5941,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "ListItem still emits 'menu' on hold and right-click and 'click' on a tap. Only the click that comes right after a hold is dropped, and it is dropped in the capture phase. Its callers (ListviewItem, GenreExclusionManager, GenreAliasManager) only use these emits, so none of them relied on getting that stray click.",
+      "file": "src/components/ListItem.vue",
+      "line": 51
+     },
+     {
+      "fact": "The hold flag goes back to false on the next touchstart, and v-hold only reacts to touch events, because handleTouchStart returns early when the event has no touches. So a normal tap or a mouse click on a row is never swallowed.",
+      "file": "src/plugins/touchEvents.ts",
+      "line": 46
+     },
+     {
+      "fact": "TrackTableRow still passes the same onMenu handler to v-hold, now wrapped by useHoldToOpenMenu. Right-click and the menu button still call onMenu directly, so the menu position and arguments are unchanged.",
+      "file": "src/components/track-table/TrackTableRow.vue",
+      "line": 334
+     }
+    ],
+    "unread": [],
+    "summary": "No findings. ListItem and TrackTableRow now use the same useHoldToOpenMenu wiring as QueueListItem and the player cards, and the new test covers both the hold-then-click case and a normal tap."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 251.27177834600002,
+   "credits": 54.8896,
+   "answer": [
+    {
+     "severity": "critical",
+     "file": "src/components/ListItem.vue",
+     "line": 7,
+     "explanation": "The stray click is still handled on the same root as the capture listener. stopPropagation does not skip that listener, and the capture handler already clears holdFired, so the row click/emit still runs after a long-press. Guard inside the click handler (as DetailHeroGenres does) or stopImmediatePropagation before the flag is consumed."
+    },
+    {
+     "severity": "critical",
+     "file": "src/components/track-table/TrackTableRow.vue",
+     "line": 9,
+     "explanation": "onClick sits on the same element as @click.capture, so a long-press still plays or opens the track when the finger lifts on the row. Capture only blocks descendant handlers; the row handler must see the hold itself, and the current swallow clears the flag before onClick runs."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 67.025965908,
+   "credits": 37.36226,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "pr.md",
+     "line": null,
+     "explanation": "The PR description says there are no screenshots because nothing changes visually. The repository's instructions require before and after screenshots on every frontend PR.",
+     "principle": "Always include before and after screenshots in a PR to the frontend repository.",
+     "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 47.58510894,
+  "credits": 24.5888,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "A2"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "Under the current DOM dispatch spec, capture listeners at the target run first. stopPropagation() there sets the stop flag, so the element's own non-capture listeners are skipped. Many existing components (QueueListItem, ProviderRow) rely on this pattern, and the new test fires the click on the root itself and checks that no click is emitted.",
+     "file": "src/composables/useHoldToOpenMenu.ts",
+     "line": 48
+    },
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The repo's CLAUDE.md asks for before and after screenshots on every frontend PR. This PR has no visual change, so it stays minor.",
+     "file": "pr.md",
+     "line": null
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! This PR moves `ListItem` and `TrackTableRow` onto `useHoldToOpenMenu`. A long-press then opens the menu without the click on finger-lift also opening, playing or selecting the row. It matches the pattern already used by player cards, queue items and settings rows. It adds tests for both hold-then-click and a normal tap. A normal tap and right-click work as before.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Both list rows now use the existing hold-to-menu pattern, with tests. The claims that the click still gets through are rejected, and nothing needs changing."
+  }
+ },
+ "memory_candidates": []
+}
