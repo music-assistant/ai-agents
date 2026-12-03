@@ -1,0 +1,131 @@
+{
+ "repo": "server",
+ "pr": 8509,
+ "head": "20672a1004284c261ff4bd8ae25d2b65c182e451",
+ "request_id": "server-8509-issue-7393839186",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47214634944,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 463,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796335864,
+ "seconds": {
+  "setup": 29,
+  "gather": 18,
+  "legs": 623,
+  "judge": 43,
+  "checks": 22
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 79.55642427400001,
+   "credits": 45.33082,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "load() no longer shuffles the kept items behind the insert index. Callers that pass shuffle=True either pass keep_remaining=False (replace next, ADD, _apply_local_shuffle) or mean to keep the remaining items in order (PLAY/NEXT via _load_pinned_first). The party provider and playback_tracker pass shuffle=False, so no caller relied on the old reshuffle.",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 2490
+     },
+     {
+      "fact": "ADD now passes the upcoming items in queue_items itself with keep_remaining=False, so it still mixes the new items into the remaining ones as before. Unshuffled, add_at_index is past the end, so the slice is empty and the add is a plain append.",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 325
+     },
+     {
+      "fact": "load() no longer appends the remaining items to the list it was given. The comment in _handle_play_media that warned about this is gone, and no caller reads queue_items after the enqueue expecting the old growth.",
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "line": 1354
+     },
+     {
+      "fact": "No schema constant needs a bump: neither DB_SCHEMA_VERSION changed and there is no migration. play_media keeps its parameters; only what the existing shuffle argument does for the staging options changes.",
+      "file": "music_assistant/constants.py",
+      "line": 74
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "why": "large file; read the changed parts (play_media docstring, load, _apply_shuffle/_settled_shuffle, set_shuffle) and the load callers, not the whole file"
+     },
+     {
+      "file": "music_assistant/controllers/player_queues/queue_loader.py",
+      "why": "large file; read _enqueue_with_option, _load_pinned_first, the shuffle settling in _handle_play_media, _play_next_picks and all load callers, not the whole file"
+     },
+     {
+      "file": "music_assistant/controllers/player_queues/README.md",
+      "why": "read only the changed hunks in the diff"
+     },
+     {
+      "file": "music_assistant/controllers/player_queues/state.py",
+      "why": "read only the changed comment hunk in the diff"
+     },
+     {
+      "file": "tests/controllers/player_queues/test_enqueue_options.py",
+      "why": "read only the changed hunks in the diff"
+     },
+     {
+      "file": "tests/controllers/player_queues/test_play_next_on_dynamic_queue.py",
+      "why": "read only the changed hunks in the diff"
+     },
+     {
+      "file": "tests/controllers/player_queues/test_shuffle_reset.py",
+      "why": "read only the changed hunks in the diff"
+     },
+     {
+      "file": "tests/controllers/player_queues/test_smart_fade_batches.py",
+      "why": "read only the changed hunks in the diff"
+     }
+    ],
+    "summary": "Play next now keeps its batch together and in order. Play and add only shuffle the items they should, and an explicit shuffle goes through set_shuffle for every option; the README, docstrings and tests match the new behavior. No problems found; the changed load() semantics are safe for every caller."
+   }
+  },
+  "grok": {
+   "status": "timeout",
+   "seconds": 600.049380766,
+   "credits": null
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 206.96157925,
+   "credits": 91.2913,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 22.62464460600006,
+  "credits": 14.0901,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt!\n\nThis PR changes how picked tracks behave when shuffle is on. \"Play next\" now keeps its whole batch together, in its own order, right after the current track, and leaves the rest of the queue as it was. \"Play now (keep queue)\" shuffles only the tracks you picked. \"Add to the queue\" mixes its tracks in behind the \"Play next\" block. A `shuffle` value sent with a play command now applies to every enqueue option. `load()` no longer reshuffles the items it keeps, and the README and tests are updated to match.\n\nThe parts checked so far raised no issues. They covered the `load()` callers, the ADD path and the schema constants. Part of the review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\nNone so far.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No issues found in the completed review parts; one review part did not finish, so more feedback may follow."
+  }
+ },
+ "memory_candidates": []
+}
