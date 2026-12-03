@@ -1,8 +1,8 @@
 **Triage run 2026-12-03 08:52 UTC** (gate: server#8468, server#8469, server#8471)
 
-- Newly needs maintainer attention: server#8469 (Bose SoundTouch remote and resume, L, ready to merge; first-time contributor, so a maintainer approves and merges) and server#8471 (backport of the ytmusic album year fix to stable, ready to merge; the approval workflow only approves PRs into dev, so a maintainer approves). No SLA breaches among these.
+- Newly needs maintainer attention: server#8469 (Bose SoundTouch remote and resume, L, ready to merge; first-time contributor, so a maintainer approves and merges) No SLA breaches among these. server#8471 (backport of the ytmusic album year fix to stable) was reviewed clean but closed unmerged before the run ended, so it is no longer tracked.
 - Posted: review on server#8468 (one requested change: no test asserts `decode_text=False`; now waiting for the author, almost ready) and a no-changes-requested review on server#8469. server#8471: nothing posted.
-- Auto-approved or queued this run: none. The approval of server#8471 was dispatched and refused by the workflow (base is stable), so nothing landed.
+- Auto-approved or queued this run: none. The approval dispatched for server#8471 was refused by the workflow (base is stable); nothing landed.
 - Reporter replies, 7-day test reminders, schema collisions: none. Failures: none beyond the refused approval above.
 
 <!-- The matrix below is built by scripts/dashboard.py from state.json: don't edit it. -->
