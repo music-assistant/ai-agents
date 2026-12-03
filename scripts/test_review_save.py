@@ -64,7 +64,7 @@ def test_a_whole_run():
     found = saved(artifact())
     assert found == {
         "repo": "server", "pr": 1234, "head": NEWER, "request_id": RID, "attempt": 1, "action": "review", "run_id": 555,
-        "mode": "full", "mode_reason": "there is no earlier full review", "lines": 300, "limits": GATHERED["limits"],
+        "mode": "full", "mode_reason": "there is no earlier full review", "lines": 300, "limits": GATHERED["limits"], "started_at": 1000000000,
         "seconds": {"setup": 60, "gather": 20, "legs": 600, "judge": 300, "checks": 10}, "letters": LETTERS,
         "legs": {leg: {"status": "ok", "answer": result["answer"], "seconds": result["seconds"], "credits": result["credits"]} for leg, result in RESULTS.items()},
         "judge": {"status": "ok", "answer": judged(), "seconds": 61.5, "credits": 30.0},
@@ -146,6 +146,11 @@ def test_a_time_that_is_missing_leaves_its_steps_seconds_out(name, value):
     assert [step for step, took in found.items() if took is None] == {
         "STARTED": ["setup"], "FOLDERS": ["setup", "gather"], "REMOVED": ["gather", "legs"], "LEGS_DONE": ["legs"], "JUDGE_START": ["judge"],
         "JUDGE_DONE": ["judge", "checks"]}[name]
+
+
+@pytest.mark.parametrize("value", ["", "x", "0", "-5", "1e9", "1000000000\n"])
+def test_a_start_that_isnt_a_time_is_none(value):
+    assert review_save.shadow(REQUEST, artifact(), {**TIMES, "STARTED": value}, 555, TODAY, NOW)["started_at"] is None
 
 
 # ---- the judge, checked again ----

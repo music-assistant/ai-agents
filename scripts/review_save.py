@@ -3,7 +3,7 @@
 Runs no model and posts nothing. A run always leaves a file: what didn't run is "no-run".
 
 The file is shadow/{repo}-{pr}-{head}-{request_id}.json. It holds each leg's and the judge's result, which letter was which
-leg, the mode and the limits gather chose, the seconds of each part of the run and the run's ID, and the judge's memory
+leg, the mode and the limits gather chose, when the run started, the seconds of each part of the run and the run's ID, and the judge's memory
 candidates as entry files, which nothing in stage 3a proposes.
 
 Environment:
@@ -61,6 +61,7 @@ def shadow(request, files, times, run_id, today, now):
     return {"repo": request["repo"], "pr": request["pr"], "head": head if isinstance(head, str) and HEAD.fullmatch(head) else request["head_sha"],
             "request_id": request["request_id"], "attempt": request["attempt"], "action": request["action"], "run_id": run_id,
             "mode": gathered.get("mode"), "mode_reason": gathered.get("reason"), "lines": gathered.get("lines"), "limits": gathered.get("limits"),
+            "started_at": int(times["STARTED"]) if AT.fullmatch(times["STARTED"] or "") else None,
             "seconds": seconds({name: times[name] for name in TIMES}, now), "letters": letters, "legs": legs, "judge": judge,
             "memory_candidates": candidates}
 

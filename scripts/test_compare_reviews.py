@@ -21,6 +21,8 @@ from test_review_save import HEAD, LETTERS, NEWER, REQUEST, RID, artifact, ids_o
 TRIAGE = "music-assistant/pr-triage"
 BOT = 344840164
 SHADOW = f"repos/{TRIAGE}/contents/shadow?ref=gpt-results"
+# test_review_save's run started at epoch 1000000000, 2001-09-09T01:46:40Z
+BEFORE, AFTER = "2001-09-09T01:46:39Z", "2026-12-01T10:00:00Z"
 
 
 class Fake:
@@ -44,15 +46,18 @@ class Fake:
         self.data[f"repos/{TRIAGE}/contents/shadow/{name}?ref=gpt-results"] = {"content": base64.b64encode(json.dumps(value).encode()).decode()}
 
     def routine(self, repo="server", pr=1234, head=NEWER, reviews=(), entries=None):
-        """The bot's reviews on a PR: each (id, commit, body, [(path, line, body)]); and the routine's responses entries."""
+        """The bot's reviews on a PR: each (id, commit, body, [(path, line, body[, start_line])][, submitted_at]); and the routine's
+        responses entries. A review is submitted after the shadow run started unless it says otherwise."""
         base = f"repos/music-assistant/{repo}/pulls/{pr}/reviews"
         self.data[f"{base}?per_page=100&page=1"] = [
-            {"id": rid, "user": {"id": BOT}, "commit_id": commit, "body": body, "html_url": f"https://github.com/music-assistant/{repo}/pull/{pr}#pullrequestreview-{rid}"}
-            for rid, commit, body, _ in reviews]
-        for rid, _, _, inline in reviews:
+            {"id": rid, "user": {"id": BOT}, "commit_id": commit, "body": body, "submitted_at": (at or [AFTER])[0],
+             "html_url": f"https://github.com/music-assistant/{repo}/pull/{pr}#pullrequestreview-{rid}"}
+            for rid, commit, body, _, *at in reviews]
+        for rid, _, _, inline, *_ in reviews:
             self.data[f"{base}/{rid}/comments?per_page=100&page=1"] = [
-                {"path": path, "line": line, "body": text, "html_url": f"https://github.com/music-assistant/{repo}/pull/{pr}#discussion_r{rid}{line}"}
-                for path, line, text in inline]
+                {"path": path, "line": line, "body": text, **({"start_line": start[0]} if start else {}),
+                 "html_url": f"https://github.com/music-assistant/{repo}/pull/{pr}#discussion_r{rid}{line}"}
+                for path, line, text, *start in inline]
         if entries is not None:
             self.data[f"repos/{TRIAGE}/contents/responses/{repo}-{pr}.json?ref=responses"] = {
                 "content": base64.b64encode(json.dumps(entries).encode()).decode(), "sha": "s"}
@@ -105,8 +110,8 @@ def run(fake, github=None):
     return cr.report(fake, TRIAGE, "t", github or Github())
 
 
-def bot_review(*inline, body="Thanks @carol!\n\n1. [PROBLEM] It is slow (`a.py:3`).", commit=NEWER, rid=11):
-    return (rid, commit, body, list(inline))
+def bot_review(*inline, body="Thanks @carol!\n\n1. [PROBLEM] It is slow (`a.py:3`).", commit=NEWER, rid=11, at=AFTER):
+    return (rid, commit, body, list(inline), at)
 
 
 # ---- the routine's side ----
@@ -135,6 +140,28 @@ def test_the_routines_mode_is_shown_against_the_shadows():
 def test_no_routine_review_or_entry_is_said_so():
     out = run(world(entries=[]))
     assert "The routine's review at this head: none" in out and "routine: none recorded" in out
+
+
+POSTED_FIRST = "The routine had already posted on this head when the shadow gathered: its review was in the shadow's input."
+
+
+def test_a_head_the_routine_had_posted_on_before_the_shadow_started_is_marked():
+    out = run(world(review=[bot_review(at=AFTER, rid=12), bot_review(at=BEFORE)]))
+    assert POSTED_FIRST in out and "heads where the routine had already posted when the shadow gathered: 1 of 1" in out
+
+
+def test_a_head_the_routine_posted_on_after_the_shadow_started_is_not_marked():
+    out = run(world(review=[bot_review(at=AFTER)]))
+    assert POSTED_FIRST not in out and "heads where the routine had already posted when the shadow gathered: 0 of 1" in out
+
+
+def test_heads_the_routine_had_posted_on_are_counted_once_each():
+    fake = world(review=[bot_review(at=BEFORE)])
+    fake.shadow({**fake.last, "request_id": RID + "-b"})
+    fake.shadow({**fake.last, "pr": 99, "request_id": "server-99-issue-1"})
+    fake.routine(pr=99, entries=[])
+    out = run(fake)
+    assert out.count(POSTED_FIRST) == 2 and "heads where the routine had already posted when the shadow gathered: 1 of 2" in out
 
 
 # ---- pairing ----

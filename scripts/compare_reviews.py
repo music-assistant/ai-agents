@@ -12,6 +12,7 @@ import os
 import re
 import statistics
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -89,6 +90,19 @@ def routine_points(reviews):
                 continue
             points.append((tag.group(1).lower(), file, line))
     return points
+
+
+def posted_before(reviews, started):
+    """Whether one of the reviews was submitted before the shadow run started (epoch seconds)."""
+    if not (isinstance(started, int) and not isinstance(started, bool)):
+        return False
+    for review, _ in reviews:
+        try:
+            if datetime.fromisoformat(str(review.get("submitted_at")).replace("Z", "+00:00")).timestamp() < started:
+                return True
+        except ValueError:
+            continue
+    return False
 
 
 def routine_entry(entries, head):
@@ -169,7 +183,8 @@ def billed(get, triage, run_id):
 
 def section(get, entries_of, triage, value, stats, names, candidates):
     repo, pr, head = value["repo"], value["pr"], value["head"]
-    lines = [f"## {repo}#{pr} at {inline(head[:12])}: {inline(value.get('request_id'))}\n"]
+    stats["heads"].add((repo, pr, head))
+    lines =[f"## {repo}#{pr} at {inline(head[:12])}: {inline(value.get('request_id'))}\n"]
     try:
         reviews = routine_reviews(get, repo, pr, head)
         entries = entries_of(repo, pr)
@@ -185,6 +200,9 @@ def section(get, entries_of, triage, value, stats, names, candidates):
                           for c in comments]
         else:
             lines.append("The routine's review at this head: none\n")
+        if posted_before(reviews, value.get("started_at")):
+            stats["posted_first"].add((repo, pr, head))
+            lines.append("The routine had already posted on this head when the shadow gathered: its review was in the shadow's input.\n")
     entry = routine_entry(entries, head)
     mine = f"shadow: {inline(value.get('mode'))} ({inline(value.get('mode_reason'))})"
     theirs = ("routine: none recorded" if not entry else
@@ -274,7 +292,8 @@ def report(api_fn, triage_repo, token, github, memory=None):
     files = get(f"repos/{triage_repo}/contents/shadow?ref={BRANCH}") or []
     if not isinstance(files, list):
         raise RuntimeError("the shadow folder isn't a folder")
-    stats = {"files": 0, "paired": 0, "only_routine": 0, "only_shadow": 0, "rejected": 0, "rejected_rule": 0, "not_ok": 0, "judge_not_ok": 0, "rules_known": names is not None, "minutes": [], "credits": []}
+    stats = {"files": 0, "paired": 0, "only_routine": 0, "only_shadow": 0, "rejected": 0, "rejected_rule": 0, "not_ok": 0, "judge_not_ok": 0, "rules_known": names is not None, "minutes": [], "credits": [],
+             "heads": set(), "posted_first": set()}
     sections, candidates = [], {}
     for item in sorted((f for f in files if isinstance(f, dict) and f.get("type") == "file"), key=lambda f: str(f.get("name"))):
         name = item.get("name")
@@ -306,6 +325,7 @@ def summary(stats, candidates):
         f"- heads where the judge wasn't ok: {stats['judge_not_ok']} of {stats['files']}",
         f"- the judge's rejections: {stats['rejected']}, naming a shared-memory rule: "
         + (str(stats["rejected_rule"]) if stats["rules_known"] else "unknown (no memory/ folder)"),
+        f"- heads where the routine had already posted when the shadow gathered: {len(stats['posted_first'])} of {len(stats['heads'])}",
         f"- memory candidates, one per comment: {candidates}",
         "",
     ])
