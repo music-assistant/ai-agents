@@ -1,0 +1,176 @@
+{
+ "repo": "server",
+ "pr": 8497,
+ "head": "e8841e72daca3b037743fdfc64dd4c0e81e84624",
+ "request_id": "server-8497-issue-7394400647",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47218940995,
+ "mode": "full",
+ "mode_reason": "review again",
+ "lines": 1001,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796337329,
+ "seconds": {
+  "setup": 51,
+  "gather": 16,
+  "legs": 530,
+  "judge": 47,
+  "checks": 38
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 314.47313337599996,
+   "credits": 124.15908,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The new gain_stage parameter of get_stream()/get_raw_stream() defaults to None, and the only caller that passes it is get_queue_item_stream. Every other buffer reader keeps the old byte format and the old seek trim.",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 441
+     },
+     {
+      "fact": "Nothing outside this block parses the volume= filter of a DYNAMIC stream. volume_normalization_gain_correct is still set, now to the gain at the seek position, so get_normalization_details still gets a static value.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2285
+     },
+     {
+      "fact": "log_line_handler on FFMpeg defaults to None. Only the loudness provider passes it, and it only takes lines containing 'TARGET:', so the summary lines that _parse_ebur128_metrics reads still reach log_history.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 216
+     },
+     {
+      "fact": "AudioAnalysisProvider.running_loudness() has a default that returns None, so other analysis providers need no change.",
+      "file": "music_assistant/models/audio_analysis_provider.py",
+      "line": 327
+     },
+     {
+      "fact": "Buffer chunk numbers are absolute, because create_audio_buffer sets _discarded_chunks to the seek start. The positions the gain stage uses for a seekable buffer therefore match positions in the item, also after a far seek creates a new buffer.",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 1127
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "Very large file. Only the changed hunks and the surrounding stream-setup and normalization code (lines 2180-2380, 4279-4340) were read."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "why": "Very large file. Only the new get_running_loudness and the session/radio bookkeeping it relies on were read."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "why": "Only the changed read paths, _get/_get_rolling/_get_seekable, fill and buffer creation were read."
+     },
+     {
+      "file": "tests/controllers/streams/test_automatic_normalization.py",
+      "why": "Only the diff hunks and the edited test around line 353 were read, not the whole file."
+     }
+    ],
+    "summary": "No findings. The gain stage, the one-time correction rules, the carry-over to a new rolling buffer for stations, the always-on limiter for estimated items and the running loudness from ebur128's frame log all match the code and the README, and every existing caller works the same with the new optional parameters."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 502.97730389300006,
+   "credits": 245.7532,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4312,
+     "explanation": "Private method _correct_item_gain has a multi-line docstring with a parameter list. Project style wants private-method docstrings to be a single line without params."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 388.13111332799997,
+   "credits": 149.68756,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "tests/controllers/streams/test_automatic_normalization.py",
+     "line": 353,
+     "explanation": "This test was changed to pass under the new behaviour, but its name and docstring still say the item keeps the gain it started at. It now checks only `start_gain`, while the gain actually applied moves once a measurement comes in. The test no longer checks what it claims, which hides that the behaviour changed.",
+     "principle": "If a PR edits an existing test so it passes against new behaviour, check whether that hides a change. Comments and docstrings must describe the current behaviour.",
+     "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 2263,
+     "explanation": "`volume_normalization_gain_correct` and the `applied_gain_db` sent through `update_item_runtime` are set once, from the gain at the seek position. After the gain stage corrects the gain while the item plays, the processing details still show the estimate, so the reported normalization goes stale.",
+     "principle": "Stay event-driven: when state can go stale, add or fix the missing update instead of leaving it outdated.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 28.737622731999977,
+  "credits": 20.37648,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The edited test's docstring still says a seek or resume plays at the gain the item started at. With the one correction, `gain_at(position)` can differ from `start_gain`, but the test now only checks `start_gain`.",
+     "file": "tests/controllers/streams/test_automatic_normalization.py",
+     "line": 353
+    },
+    {
+     "ids": [
+      "A2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "`volume_normalization_gain_correct` is set once, from `gain_at(seek_position)`, and nothing updates it after the gain stage corrects the gain. The processing details can show the estimate. This is cosmetic.",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 2285
+    },
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The private method `_correct_item_gain` has a multi-line docstring with a parameter list. The review guidelines flag that as minor style.",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4310
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! With Automatic volume normalization, an item that starts on an estimated level can now have that level corrected once, slowly (0.2 dB/s), while it plays. The gain depends on the position in the item and is applied to each buffered second ahead of the ffmpeg filters. Every reader, seek, resume and re-read therefore gets the same level at the same position, and audio already sent never changes. The rules for music, radio, episodes and audiobooks, the limiter on items that play on an estimate, the carry-over to a new rolling buffer and the running loudness from ebur128 all look right. The README matches the code.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here. Before merge it still needs your listening test on a real player, needs to leave draft, and #8496 has to land first.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Three minor points only: a stale test docstring, a reported gain that stays static after a correction, and a long private-method docstring. No requested changes, but a listening test on real hardware is still pending."
+  }
+ },
+ "memory_candidates": []
+}
