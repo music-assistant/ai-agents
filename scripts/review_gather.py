@@ -43,6 +43,13 @@ NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
 BIG = 1000  # lines from which a PR's legs get more time and credits
 MAX_FILES = 300  # files GitHub lists in a comparison at most
+# What a PR can make gather read on the shared token: backlog issues, each with one page of comments, and schema files on base
+MAX_LINKS = 5
+MAX_COMMENTS = 100
+MAX_SCHEMA_FILES = 20
+SPEC_CUT = (f"(This was cut: it holds at most {MAX_LINKS} linked backlog issues, the lowest numbers, the first {MAX_COMMENTS} comments "
+            f"of each and {rg.MAX_TALK:,} bytes.)")
+SCHEMA_CUT = f"Only the first {MAX_SCHEMA_FILES} files, in path order, were looked up on base; the others' base is null."
 SAGE = "chrisuthe/ohf-sage"
 SAGE_STANDARDS = "agent/music-assistant-review-bot.md"
 CORPUS = "ohf-sage-corpus.jsonl"
@@ -87,8 +94,9 @@ def gather(request, box, token):
     put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team, leads))
     if repo == "server":
         paths = sorted({key.split("@", 1)[1] for key in schema_numbers(box / "repo", {})})
-        on_base = {path: text_at(repo, path, base, token) for path in paths}
-        put(box, "schema.json", json.dumps(schema_numbers(box / "repo", on_base), indent=1))
+        on_base = {path: text_at(repo, path, base, token) for path in paths[:MAX_SCHEMA_FILES]}
+        cut = {"cut": SCHEMA_CUT} if len(paths) > MAX_SCHEMA_FILES else {}
+        put(box, "schema.json", json.dumps({**cut, **schema_numbers(box / "repo", on_base)}, indent=1))
     earlier = last_review(responses.read(rg.api, triage, repo, number, token), state_entry(triage, repo, number, token))
     change = None
     if earlier and earlier["full_head"] and request["action"] != "review_again":
@@ -123,19 +131,25 @@ def backlog_links(pull, comments, commits):
 
 
 def spec(links, team, token):
-    """spec.md: each linked backlog issue and its Team members' comments, as gpt-review.yml builds it, each text quoted."""
-    parts = []
-    for number in links:
+    """spec.md: each linked backlog issue and its Team members' comments, as gpt-review.yml builds it, each text quoted; with
+    SPEC_CUT first when the links, the comments or the bytes went over their limits."""
+    parts, cut = [], len(links) > MAX_LINKS
+    for number in links[:MAX_LINKS]:
         issue = rg.api("GET", f"repos/{pr.ORG}/backlog/issues/{number}", token)
         if issue is None:
             continue
         parts.append(f"# backlog#{number}: {rg.line_of(issue.get('title'))}\n\n{rg.quoted(issue.get('body'))}\n")
-        path = f"repos/{pr.ORG}/backlog/issues/{number}/comments"
-        for c in rg.again(lambda path=path: list(pr.paged(path, token))):
+        comments = rg.api("GET", f"repos/{pr.ORG}/backlog/issues/{number}/comments?per_page={MAX_COMMENTS}", token) or []
+        cut = cut or len(comments) >= MAX_COMMENTS
+        for c in comments:
             login = rg.login_of(c.get("user"))
             if login.lower() in team:
                 parts.append(f"## Comment by Team member @{login}, {c.get('created_at')}\n\n{rg.quoted(c.get('body'))}\n")
-    return "\n".join(parts)
+    data = "\n".join(parts).encode(errors="replace")
+    if len(data) > rg.MAX_TALK:
+        data, cut = data[:rg.MAX_TALK].rsplit(b"\n", 1)[0] + b"\n", True
+    text = data.decode(errors="replace")
+    return f"{SPEC_CUT}\n{text}" if cut else text
 
 
 def sage(token):

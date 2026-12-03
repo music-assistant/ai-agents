@@ -270,6 +270,35 @@ def test_spec_holds_the_backlog_items_with_only_the_teams_comments(box, gh):
     assert "## Comment by Team member @Alice, 2026-11-01T00:00:00Z\n\n> Final decision: X" in spec and "mallory" not in spec and "Do Y" not in spec
 
 
+def test_fifty_links_read_only_the_five_lowest_issues_and_one_page_of_comments_each(box, gh):
+    gh.prs[KEY]["body"] = " ".join(f"music-assistant/backlog#{n}" for n in range(50, 0, -1))
+    many = [{"user": {"login": "alice"}, "created_at": "2026-11-01T00:00:00Z", "body": "More."}] * 150
+    for n in range(1, 51):
+        gh.backlog[n] = {"issue": {"number": n, "title": f"Item {n}", "body": "A requirement."}, "comments": many}
+    gather(box)
+    backlog = [call for call in gh.calls if call.startswith("GET repos/music-assistant/backlog/")]
+    assert sorted(backlog) == sorted([f"GET repos/music-assistant/backlog/issues/{n}" for n in range(1, 6)]
+                                     + [f"GET repos/music-assistant/backlog/issues/{n}/comments?per_page=100" for n in range(1, 6)])
+    spec = read(box, "spec.md")
+    assert spec.startswith(review_gather.SPEC_CUT) and "# backlog#5: Item 5" in spec and "backlog#6" not in spec
+
+
+def test_a_spec_too_long_is_cut_and_says_so(box, gh):
+    gh.prs[KEY]["body"] = "Part of music-assistant/backlog#3"
+    gh.backlog[3] = {"issue": {"number": 3, "title": "Big", "body": "a line of the spec\n" * 20_000}, "comments": []}
+    gather(box)
+    spec = (box / "spec.md").read_bytes()
+    assert len(spec) <= respond_gather.MAX_TALK + len(review_gather.SPEC_CUT) + 1
+    assert spec.decode().startswith(review_gather.SPEC_CUT + "\n# backlog#3: Big\n") and spec.endswith(b"> a line of the spec\n")
+
+
+def test_a_short_spec_isnt_marked_cut(box, gh):
+    gh.prs[KEY]["body"] = "Part of music-assistant/backlog#3"
+    gh.backlog[3] = {"issue": {"number": 3, "title": "Small", "body": "One."}, "comments": []}
+    gather(box)
+    assert review_gather.SPEC_CUT not in read(box, "spec.md")
+
+
 def test_token_shapes_in_the_corpus_and_the_memory_become_removed(box, gh, monkeypatch):
     gh.downloads[CORPUS_URL] = f'{{"review": "{token()}"}}\n'
     monkeypatch.setattr(respond_gather, "public", lambda name: f"memory {token()}\n")
@@ -313,6 +342,20 @@ def test_schema_json_has_the_merged_and_the_base_numbers(box, origin, gh):
     gh.contents[("server", "music_assistant/constants.py", "dev")] = "API_SCHEMA_VERSION = 8\n"
     gather(box)
     assert json.loads(read(box, "schema.json")) == {"API_SCHEMA_VERSION@music_assistant/constants.py": {"base": 8, "merged": 7}}
+
+
+def test_many_schema_files_look_up_only_the_first_on_base_and_say_so(box, origin, gh):
+    git(origin.folder, "checkout", "-q", "pr")
+    origin.head = origin.commit({f"music_assistant/s{n:02}.py": f"S{n}_SCHEMA_VERSION = {n}\n" for n in range(30)})
+    git(origin.folder, "checkout", "-q", "dev")
+    origin.ref("head", origin.head)
+    origin.merged(origin.head)
+    gh.prs[KEY]["head"]["sha"] = origin.head
+    gather(box)
+    looked = [call for call in gh.calls if "/contents/music_assistant/s" in call]
+    assert len(looked) == review_gather.MAX_SCHEMA_FILES == 20 and all(f"music_assistant/s{n:02}.py" in " ".join(looked) for n in range(20))
+    schema = json.loads(read(box, "schema.json"))
+    assert schema["cut"] == review_gather.SCHEMA_CUT and schema["S29_SCHEMA_VERSION@music_assistant/s29.py"] == {"base": None, "merged": 29}
 
 
 def test_only_server_gets_schema_json(box, gh, origin):
