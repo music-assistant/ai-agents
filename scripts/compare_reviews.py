@@ -21,6 +21,7 @@ import responses  # noqa: E402
 import review_judge  # noqa: E402
 from compare_drafts import fetch, inline, number, paged, percentile, quote, seconds  # noqa: E402
 from poll_replies import BOT_ID, ORG, api  # noqa: E402
+from review_gather import BIG  # noqa: E402
 
 BRANCH = "gpt-results"
 HEAD = re.compile(r"[0-9a-f]{40}")
@@ -191,7 +192,11 @@ def billed(get, triage, run_id):
 def section(get, entries_of, triage, value, stats, names, candidates):
     repo, pr, head = value["repo"], value["pr"], value["head"]
     stats["heads"].add((repo, pr, head))
-    lines =[f"## {repo}#{pr} at {inline(head[:12])}: {inline(value.get('request_id'))}\n"]
+    if value.get("mode") == "incremental":
+        stats["incremental"].add((repo, pr, head))
+    if number(value.get("lines")) is not None and value["lines"] >= BIG:
+        stats["big"].add((repo, pr, head))
+    lines = [f"## {repo}#{pr} at {inline(head[:12])}: {inline(value.get('request_id'))}\n"]
     try:
         reviews = routine_reviews(get, repo, pr, head)
         entries = entries_of(repo, pr)
@@ -200,6 +205,7 @@ def section(get, entries_of, triage, value, stats, names, candidates):
         lines.append(f"The routine's side can't be read: {inline(err, 300)}\n")
     if reviews is not None:
         if reviews:
+            stats["reviewed"].add((repo, pr, head))
             lines.append("The routine's review at this head:\n")
             for review, comments in reviews:
                 lines.append(f"- {inline(review.get('html_url'))}\n\n{quote(review.get('body') or '')}\n")
@@ -300,7 +306,7 @@ def report(api_fn, triage_repo, token, github, memory=None):
     if not isinstance(files, list):
         raise RuntimeError("the shadow folder isn't a folder")
     stats = {"files": 0, "paired": 0, "only_routine": 0, "only_shadow": 0, "rejected": 0, "rejected_rule": 0, "not_ok": 0, "judge_not_ok": 0, "rules_known": names is not None, "minutes": [], "credits": [],
-             "heads": set(), "posted_first": set()}
+             "heads": set(), "posted_first": set(), "reviewed": set(), "incremental": set(), "big": set()}
     sections, candidates = [], {}
     for item in sorted((f for f in files if isinstance(f, dict) and f.get("type") == "file"), key=lambda f: str(f.get("name"))):
         name = item.get("name")
@@ -322,17 +328,22 @@ def summary(stats, candidates):
     def spread(values, unit):
         return ("none" if not values else f"median {statistics.median(values):.0f}{unit}, p90 {percentile(values, 90):.0f}{unit} (of {len(values)})")
 
+    heads = len(stats["heads"])
     return "\n".join([
         "# Summary\n",
         f"- shadow files: {stats['files']}",
-        f"- heads with a leg that wasn't ok: {stats['not_ok']} of {stats['files']}",
+        f"- heads (repo, PR and head): {heads}",
+        f"- heads with both a shadow file and a routine review: {len(stats['reviewed'])} of {heads}",
+        f"- incremental heads: {len(stats['incremental'])} of {heads}",
+        f"- heads of 1,000 or more changed lines: {len(stats['big'])} of {heads}",
+        f"- shadow files with a leg that wasn't ok: {stats['not_ok']} of {stats['files']}",
         f"- billed minutes: {spread(stats['minutes'], ' min')}",
-        f"- credits per head: {spread(stats['credits'], '')}",
+        f"- credits per shadow file: {spread(stats['credits'], '')}",
         f"- criticals and problems paired: {stats['paired']}, only in the routine: {stats['only_routine']}, only in the shadow: {stats['only_shadow']}",
-        f"- heads where the judge wasn't ok: {stats['judge_not_ok']} of {stats['files']}",
+        f"- shadow files where the judge wasn't ok: {stats['judge_not_ok']} of {stats['files']}",
         f"- the judge's rejections: {stats['rejected']}, naming a shared-memory rule: "
         + (str(stats["rejected_rule"]) if stats["rules_known"] else "unknown (no memory/ folder)"),
-        f"- heads where the routine had already posted when the shadow gathered: {len(stats['posted_first'])} of {len(stats['heads'])}",
+        f"- heads where the routine had already posted when the shadow gathered: {len(stats['posted_first'])} of {heads}",
         f"- memory candidates, one per comment: {candidates}",
         "",
     ])

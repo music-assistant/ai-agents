@@ -304,12 +304,12 @@ def test_a_leg_saved_as_failed_still_has_its_decisions_shown_and_is_not_ok():
     assert "- sage: `failed`" in out and "no standards" in out
     sage = next(name for name in ids_of(RESULTS) if LETTERS[name[0]] == "sage")
     assert f"{sage} (sage, saved as failed)" in out
-    assert "heads with a leg that wasn't ok: 1 of 1" in out
+    assert "shadow files with a leg that wasn't ok: 1 of 1" in out
 
 
 def test_a_judge_that_wasnt_ok_is_counted_apart_from_the_legs():
     out = run(world(judge={"status": "x"}))  # not a shape the save job would keep ok
-    assert "heads where the judge wasn't ok: 1 of 1" in out and "heads with a leg that wasn't ok: 0 of 1" in out
+    assert "shadow files where the judge wasn't ok: 1 of 1" in out and "shadow files with a leg that wasn't ok: 0 of 1" in out
 
 
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape", "crash", "no-run"])
@@ -320,7 +320,7 @@ def test_any_status_but_ok_counts_as_not_ok(status):
     fake.routine(entries=[])
     fake.timing(555, 1000)
     out = run(fake)
-    assert "heads with a leg that wasn't ok: 1 of 1" in out
+    assert "shadow files with a leg that wasn't ok: 1 of 1" in out
 
 
 def test_a_run_with_no_artifact_is_listed_and_counted():
@@ -329,7 +329,7 @@ def test_a_run_with_no_artifact_is_listed_and_counted():
     fake.routine(entries=[])
     fake.timing(555, None)
     out = run(fake)
-    assert "- claude: `no-run`" in out and "- judge: `no-run`" in out and "heads with a leg that wasn't ok: 1 of 1" in out
+    assert "- claude: `no-run`" in out and "- judge: `no-run`" in out and "shadow files with a leg that wasn't ok: 1 of 1" in out
     assert "billed minutes: -" in out
 
 
@@ -385,7 +385,26 @@ def test_the_summary_gives_counts_medians_and_p90():
     out = run(fake)
     assert "shadow files: 5" in out
     assert "billed minutes: median 3 min, p90 10 min (of 5)" in out
-    assert "credits per head: median 41, p90 41 (of 5)" in out
+    assert "credits per shadow file: median 41, p90 41 (of 5)" in out
+
+
+def test_the_summary_counts_distinct_heads_with_a_routine_review_incremental_and_big():
+    fake = world(review=[bot_review()])
+    fake.shadow({**fake.last, "request_id": RID + "-b"})  # the same head again
+    fake.shadow({**fake.last, "pr": 99, "request_id": "server-99-issue-1", "mode": "incremental", "lines": 1000})
+    fake.shadow({**fake.last, "pr": 98, "request_id": "server-98-issue-1", "mode": "full", "lines": 999})
+    fake.routine(pr=99, entries=[])
+    fake.routine(pr=98, entries=[])
+    out = run(fake)
+    assert "- shadow files: 4\n- heads (repo, PR and head): 3\n" in out
+    assert "- heads with both a shadow file and a routine review: 1 of 3" in out
+    assert "- incremental heads: 1 of 3" in out and "- heads of 1,000 or more changed lines: 1 of 3" in out
+
+
+def test_counts_of_shadow_files_say_so():
+    out = run(world())
+    assert "- shadow files with a leg that wasn't ok: 0 of 1" in out and "- shadow files where the judge wasn't ok: 0 of 1" in out
+    assert "- credits per shadow file: " in out and "heads with a leg" not in out
 
 
 def test_a_file_that_is_not_a_shadow_file_is_said_so():
