@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "f71dd675986abf331d28920198de2b1ac28c1ddd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 391,
+      "explanation": "`_keep` runs `_can_play_elsewhere` once for each playlist track, one at a time, and each call can make several database and cache reads: `get_library_item_by_prov_id`, one no-match cache read for each searchable provider, then `get_library_match`. On a free iHeartRadio account every track is unplayable, so loading a large playlist makes hundreds of sequential library-match queries before playback starts. Batch these reads (for example, resolve the rows of all listed tracks in one query) or put off the check until the track is about to play.",
+      "principle": "MUST never make a per-item API/DB call inside a loop over a listing (N+1); batch, reuse already-fetched data, or gather a bounded number of independent calls.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/player_queues/media_resolver.py",
+      "line": 1325,
+      "explanation": "The new private methods `_can_play_elsewhere`, `_match_search_providers` and `_store_found_copies` have multi-paragraph docstrings with parameter lists. `_can_play_elsewhere` also describes internals (database rows, stream-time search) rather than what the caller gets; a one-line docstring would do.",
+      "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay to one line without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a `## Changes` section that the PR template does not have, and its bullets repeat the explanation above them. Put a short summary under 'What does this implement/fix?' and use the template as-is.",
+      "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 128282920000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 54
+      },
+      "cache_read": {
+        "tokenCount": 2109316
+      },
+      "cache_write": {
+        "tokenCount": 121942
+      },
+      "output": {
+        "tokenCount": 12552
+      }
+    },
+    "totalApiDurationMs": 122602,
+    "sessionStartTime": "2026-12-03T12:15:12.800Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 26,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2231312,
+          "outputTokens": 12552,
+          "cacheReadTokens": 2109316,
+          "cacheWriteTokens": 121942,
+          "reasoningTokens": 7599
+        },
+        "cacheExpiresAt": "2026-12-03T12:22:11.039Z",
+        "totalNanoAiu": 128282920000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 54
+          },
+          "cache_read": {
+            "tokenCount": 2109316
+          },
+          "cache_write": {
+            "tokenCount": 121942
+          },
+          "output": {
+            "tokenCount": 12552
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 122602,
+        "totalNanoAiu": 128282920000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 26,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2231312,
+              "outputTokens": 12552,
+              "cacheReadTokens": 2109316,
+              "cacheWriteTokens": 121942,
+              "reasoningTokens": 7599
+            },
+            "totalNanoAiu": 128282920000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 54
+              },
+              "cache_read": {
+                "tokenCount": 2109316
+              },
+              "cache_write": {
+                "tokenCount": 121942
+              },
+              "output": {
+                "tokenCount": 12552
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 26,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2231312,
+            "outputTokens": 12552,
+            "cacheReadTokens": 2109316,
+            "cacheWriteTokens": 121942,
+            "reasoningTokens": 7599
+          },
+          "totalNanoAiu": 128282920000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 54
+            },
+            "cache_read": {
+              "tokenCount": 2109316
+            },
+            "cache_write": {
+              "tokenCount": 121942
+            },
+            "output": {
+              "tokenCount": 12552
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 121944,
+    "lastCallOutputTokens": 1033
+  }
+}
