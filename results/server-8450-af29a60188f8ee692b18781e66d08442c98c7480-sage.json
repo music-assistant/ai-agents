@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "af29a60188f8ee692b18781e66d08442c98c7480",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 539,
+      "explanation": "After this PR, Sendspin no longer relays announcements through Home Assistant. `get_media_player_device_infos` still works out `announce_entity_id` and calls `get_states` to do it, but nothing reads the result. This leftover code also adds an extra request to Home Assistant during every enrichment.",
+      "principle": "Remove code a change leaves dead (prior project decision); keep changes minimal and avoid needless work",
+      "citation_url": "https://github.com/music-assistant/server/pull/3401#discussion_r2964128512"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 312,
+      "explanation": "`_PendingQueue` overrides the private `asyncio.Queue._put` and `_queue` internals and needs a `type: ignore` to do it. This is fragile and hard to follow. The commit loop could instead keep its own deque of requeued chunks and drain it before the queue.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 2760,
+      "explanation": "`_take_dsp_feed_lock` spins in a 5 ms polling loop, draining the DSP processes until it gets the lock. This is a hand-rolled sleep loop working around a possible deadlock between producer and consumer instead of fixing its cause.",
+      "principle": "Prefer the built-in scheduler and wait helpers over hand-rolled timers, sleep loops or arbitrary sleep guesses",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "problem",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description adds a long `## Changes` section that is not in the PR template, alongside the template's own description section.",
+      "principle": "Keep the PR description short, specific and in your own words, and use the PR template as-is without extra sections",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 118507780000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 48
+      },
+      "cache_read": {
+        "tokenCount": 1775779
+      },
+      "cache_write": {
+        "tokenCount": 121210
+      },
+      "output": {
+        "tokenCount": 11184
+      }
+    },
+    "totalApiDurationMs": 112606,
+    "sessionStartTime": "2026-12-03T00:33:40.440Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 23,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1897037,
+          "outputTokens": 11184,
+          "cacheReadTokens": 1775779,
+          "cacheWriteTokens": 121210,
+          "reasoningTokens": 7068
+        },
+        "cacheExpiresAt": "2026-12-03T00:40:29.213Z",
+        "totalNanoAiu": 118507780000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 48
+          },
+          "cache_read": {
+            "tokenCount": 1775779
+          },
+          "cache_write": {
+            "tokenCount": 121210
+          },
+          "output": {
+            "tokenCount": 11184
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 112606,
+        "totalNanoAiu": 118507780000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 23,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1897037,
+              "outputTokens": 11184,
+              "cacheReadTokens": 1775779,
+              "cacheWriteTokens": 121210,
+              "reasoningTokens": 7068
+            },
+            "totalNanoAiu": 118507780000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 48
+              },
+              "cache_read": {
+                "tokenCount": 1775779
+              },
+              "cache_write": {
+                "tokenCount": 121210
+              },
+              "output": {
+                "tokenCount": 11184
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 23,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1897037,
+            "outputTokens": 11184,
+            "cacheReadTokens": 1775779,
+            "cacheWriteTokens": 121210,
+            "reasoningTokens": 7068
+          },
+          "totalNanoAiu": 118507780000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 48
+            },
+            "cache_read": {
+              "tokenCount": 1775779
+            },
+            "cache_write": {
+              "tokenCount": 121210
+            },
+            "output": {
+              "tokenCount": 11184
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 121212,
+    "lastCallOutputTokens": 775
+  }
+}
