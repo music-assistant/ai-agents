@@ -1,0 +1,103 @@
+{
+ "repo": "server",
+ "pr": 8507,
+ "head": "4d4e9e4a6b405babfa4a8892855440f816fda600",
+ "request_id": "server-8507-issue-7393575693",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47212619543,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 1525,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796335198,
+ "seconds": {
+  "setup": 42,
+  "gather": 14,
+  "legs": 787,
+  "judge": 54,
+  "checks": 81
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 224.58060661899998,
+   "credits": 102.1595,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "Dockerfile",
+      "line": 7,
+      "explanation": "The `REPLACE` command needs the next cliairplay release, but `CLIAIRPLAY_VERSION` is still pinned to v0.5.20. Until that changes, AirPlay bridges take timed clears and the Sendspin player reports `replaces_enqueued_media` as true. So each announcement, and each change to the next track in a Sendspin group with an AirPlay speaker, plays the old audio past the cut, waits 2 s for an answer that never comes, then restarts the speaker mid-stream. The description only mentions the announcement case.",
+      "fix": "Pin the cliairplay release with music-assistant/airplay-cli#151 in this PR, or merge this PR only after that pin lands."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The only shared-code change adds a byte counter to `AsyncProcess.write`. It is updated after the stdin write and before the drain, and no existing behavior, parameter or return value changes, so current callers are unaffected.",
+      "file": "music_assistant/helpers/process.py",
+      "line": 324
+     }
+    ],
+    "unread": [],
+    "summary": "The design and tests are thorough, and the READMEs are updated. One problem: the bundled cliairplay binary is still v0.5.20, so until it is bumped, both announcements and next-track changes in Sendspin groups with AirPlay speakers restart the speaker mid-stream."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 761.3138492969999,
+   "credits": 324.8482,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 216.86382444100002,
+   "credits": 111.41536,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 29.874345181999956,
+  "credits": 22.87102,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "Dockerfile still pins cliairplay v0.5.20, which ignores ACTION=REPLACE. replace_written_audio then times out after 2 s and _take_back_written_audio restarts the speaker mid-stream. This happens on every timed clear, including the next-track cut in playback.py _cut_items_from, not only on announcements.",
+     "file": "Dockerfile",
+     "line": 7
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "not-ready-yet",
+   "review": "Thanks @marcelveldt! This lets the AirPlay Sendspin bridge take back audio it already wrote to the cliairplay binary. A Sendspin group with AirPlay speakers can then mix an announcement over the music, or change the next track, without stopping playback. The design is clean, the shared-code change to `AsyncProcess.write` only adds a byte counter, and the new paths are well tested. One thing has to happen before this can merge, and it also needs a test on real AirPlay hardware.\n\n**Requested changes**\n\n1. [PROBLEM] `Dockerfile:7` still pins `CLIAIRPLAY_VERSION=v0.5.20`, which doesn't know the new `REPLACE` command. Until the release with music-assistant/airplay-cli#151 is pinned, every timed clear in a Sendspin group with an AirPlay speaker plays the old audio past the cut. It then waits 2 s for an answer that never comes and restarts the speaker mid-stream (`sendspin_bridge.py` `_take_back_written_audio`). This hits announcements and also next-track changes (`playback.py` `_cut_items_from`), which the description doesn't mention. Please bump the pin in this PR, or merge only after the pin lands.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "One problem: the feature depends on a cliairplay release that isn't pinned yet, so every timed clear restarts AirPlay speakers until then. A test on real hardware is still needed."
+  }
+ },
+ "memory_candidates": []
+}
