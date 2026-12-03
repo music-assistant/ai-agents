@@ -1,7 +1,186 @@
 {
-  "status": "failed",
+  "status": "ok",
   "model": "claude-opus-5.5",
   "head_sha": "5b84adbf93e3f49ae2ed05ba5d22d741b6cebc70",
-  "error": "The review didn't run: an earlier step failed (see the workflow log).\n\n",
-  "usage": null
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+      "line": 62,
+      "explanation": "The capability callback writes the `Configured` state it captured without checking whether it is still the latest `pending` state. If the user signs out (or switches server) while `getCapability` is still running, `SignedOut` is written right away. The callback then overwrites it with the old state, which carries the token, so the watch keeps using a session the phone has ended. Only write if `pending == state`.",
+      "principle": "Fix a problem at its root cause and handle credentials carefully. A sign-out must not leave the token behind in a shared store.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4882#discussion_r3634243924"
+    },
+    {
+      "severity": "problem",
+      "file": "gradle/libs.versions.toml",
+      "line": 18,
+      "explanation": "The PR adds the `play-services-wearable` library and a new `:watch-contract` module. It does not update `.claude/dependencies.md`, `.claude/project-structure.md` or `.claude/architecture.md` to match.",
+      "principle": "Maintenance rules: update `.claude/dependencies.md` when adding libraries and `.claude/architecture.md` when changing patterns.",
+      "citation_url": "https://github.com/music-assistant/mobile-app/blob/HEAD/.claude/guidelines.md"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+      "line": 38,
+      "explanation": "`runCatching` around `link.publish` catches every `Throwable`, including `CancellationException`, and only logs a warning. The platform link already reports its failures through Task listeners, so this broad catch can only hide real bugs.",
+      "principle": "Catch specific, expected exception types. No broad catch-all that hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+      "line": 9,
+      "explanation": "This 19-line class KDoc explains internals: the `pending` handling, `distinctUntilChanged` in another class, and a `WatchConnectivityLink` that does not exist in this code base. A caller needs one or two lines. The 7-line comment in `linkStateOf` (WatchConfigPublisher.kt line 65) is just as long.",
+      "principle": "Write caller-facing docstrings (what the method does, not its internals), and keep comments short.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/IosModule.kt",
+      "line": 40,
+      "explanation": "This comment describes the PR plan (\"live in the watchOS PR. Until then…\"), not the current code. The comment in settings.gradle.kts about modules that \"live on their own branches\" does the same, and both will go stale once those branches merge.",
+      "principle": "Comments describe current behavior, never change history.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 47957680000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 26
+      },
+      "cache_read": {
+        "tokenCount": 509564
+      },
+      "cache_write": {
+        "tokenCount": 48652
+      },
+      "output": {
+        "tokenCount": 6715
+      }
+    },
+    "totalApiDurationMs": 64919,
+    "sessionStartTime": "2026-12-03T22:48:03.911Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 12,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 558242,
+          "outputTokens": 6715,
+          "cacheReadTokens": 509564,
+          "cacheWriteTokens": 48652,
+          "reasoningTokens": 3252
+        },
+        "cacheExpiresAt": "2026-12-03T22:54:00.647Z",
+        "totalNanoAiu": 47957680000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 26
+          },
+          "cache_read": {
+            "tokenCount": 509564
+          },
+          "cache_write": {
+            "tokenCount": 48652
+          },
+          "output": {
+            "tokenCount": 6715
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 64919,
+        "totalNanoAiu": 47957680000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 12,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 558242,
+              "outputTokens": 6715,
+              "cacheReadTokens": 509564,
+              "cacheWriteTokens": 48652,
+              "reasoningTokens": 3252
+            },
+            "totalNanoAiu": 47957680000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 26
+              },
+              "cache_read": {
+                "tokenCount": 509564
+              },
+              "cache_write": {
+                "tokenCount": 48652
+              },
+              "output": {
+                "tokenCount": 6715
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 12,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 558242,
+            "outputTokens": 6715,
+            "cacheReadTokens": 509564,
+            "cacheWriteTokens": 48652,
+            "reasoningTokens": 3252
+          },
+          "totalNanoAiu": 47957680000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 26
+            },
+            "cache_read": {
+              "tokenCount": 509564
+            },
+            "cache_write": {
+              "tokenCount": 48652
+            },
+            "output": {
+              "tokenCount": 6715
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 68094,
+    "lastCallOutputTokens": 1280
+  }
 }
