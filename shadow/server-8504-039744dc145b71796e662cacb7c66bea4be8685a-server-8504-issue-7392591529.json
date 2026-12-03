@@ -1,0 +1,116 @@
+{
+ "repo": "server",
+ "pr": 8504,
+ "head": "039744dc145b71796e662cacb7c66bea4be8685a",
+ "request_id": "server-8504-issue-7392591529",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47205371672,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 4897,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796332766,
+ "seconds": {
+  "setup": 37,
+  "gather": 18,
+  "legs": 1224,
+  "judge": 71,
+  "checks": 32
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "timeout",
+   "seconds": 1200.090688024,
+   "credits": null
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 361.197259661,
+   "credits": 263.2442,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 285.661033184,
+   "credits": 195.25102,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3666,
+     "explanation": "`_serve_live_source` wraps `_open_audio_source_stream` in `except Exception` and turns every failure into a 404 without logging it, so a bug in a plugin or the controller disappears silently. The method raises `AudioError` and `AudioSourceRefusedError`; catch those, as the existing source route does when it logs and maps refusals.",
+     "principle": "MUST catch specific, expected exception types and never silently swallow errors.",
+     "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3344,
+     "explanation": "`_serve_hls` works out the mix mode again (`crossfade_mode if crossfade_mode != CrossfadeMode.DISABLED or fade_in_pending else None`), although `serve_queue_item_stream` already computes the same value as `mix_mode` just before calling it. Pass `mix_mode` in instead, so the two copies can't drift apart.",
+     "principle": "Prefer reusing existing logic over duplicating it, and prefer the simplest solution.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 49.459019289000025,
+  "credits": 26.70238,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The new HLS live-source path wraps `_open_audio_source_stream` in `except Exception` and maps every failure to a 404 without logging it. A non-RuntimeError plugin error from `on_source_selected` or a failing `get_stream_details` disappears silently. The existing stream route logs these (controller.py:1792-1798); a refusal is already logged inside `_open_audio_source_stream`.",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3666
+    },
+    {
+     "ids": [
+      "B2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "`_serve_hls` works out the mix mode again with the same expression as `mix_mode` in `serve_queue_item_stream` (controller.py:1457-1461). Passing it in would avoid the copy.",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3344
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This sends Sonos lossless FLAC over HLS. Tracks, episodes and audiobooks go out with their length, so pause, seek, gapless playback and a group handover work as with a file. Flow mode, radio and live sources go out as live HLS. Players can now declare per codec how they take a stream, and Sonos now defaults to FLAC. The change is well covered by tests and looks solid overall. This review isn't finished yet, so more feedback may follow.\n\nThis changes how a player provider streams to a physical speaker, so it needs a test on a real Sonos device before merge. Please confirm here once you've run it.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/streams/controller.py:3666`: `_serve_live_source` catches every exception from `_open_audio_source_stream` and returns a 404 without logging it. A plugin bug, or a failed stream-details lookup, then fails silently. The existing source route logs these. Catch `AudioError` (which includes `AudioSourceRefusedError`, already logged), and log anything else before you answer 404.",
+   "inline": [
+    {
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3666,
+     "body": "[PROBLEM] This turns every failure into a 404 without a log line, so a plugin bug or a failed `get_stream_details` disappears silently. Catch `AudioError` here (a refusal is already logged), and log any other exception before answering 404, as `serve_audio_source_stream` does.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "One problem: the new live-source HLS path swallows errors without logging them. Real-hardware testing on Sonos is still unconfirmed, and one review didn't finish."
+  }
+ },
+ "memory_candidates": []
+}
