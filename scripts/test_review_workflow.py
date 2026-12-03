@@ -227,6 +227,15 @@ def test_each_limit_is_above_the_one_inside_it(minutes):
     assert sandbox_run.JUDGE_SECONDS < 7 * 60 < judge["timeout-minutes"] * 60 and "--agent-timeout 7 " in judge["run"]
 
 
+def test_the_judges_limits_are_one_in_gather_the_sandbox_and_awf():
+    minutes, credits = map(int, re.search(r"--agent-timeout (\d+) --max-ai-credits (\d+) ", step("review", "judge")["run"]).groups())
+    for lines in (0, 999, 1000, 10 ** 6):
+        for attempt in (1, 2, 9):
+            limits = review_gather.limits_of(lines, attempt)
+            assert limits["judge_seconds"] == sandbox_run.JUDGE_SECONDS and limits["judge_credits"] == credits
+    assert minutes == sandbox_run.JUDGE_SECONDS // 60 + 2  # AWF's minutes are the CLI's and two, as for the legs
+
+
 def test_the_legs_seconds_are_the_minutes_the_limits_step_checks():
     for lines in (0, 999, 1000):
         for attempt in (1, 2):
