@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "836cb8391b423e50b9b1b88fd0c047d0486ef0ac",
+  "findings": [
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hass/__init__.py",
+      "line": 539,
+      "explanation": "This PR removes the only consumer of `announce_entity_id`. The ESPHome enrichment in the Sendspin provider still calls `get_media_player_device_infos`, though, so every refresh still fetches HA states and works out an announce entity that nothing reads. The `DeviceMediaPlayerInfo` field and the method docstring also still describe the announcement relay that this PR removes.",
+      "principle": "Remove code a change leaves unused rather than keeping leftover old code; keep PRs minimal and the code simple.",
+      "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1167018839"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 2607,
+      "explanation": "The feed lock is taken by the commit loop and released only in the `finally` of `_feed_queued_chunks`, which runs in a separate task. If `_stop_dsp_refeed` cancels that task before its first step, the coroutine never enters its `try`, so the lock is never released and the session's later feeds hang. Release the lock in a done-callback on the task instead, so it is freed however the task ends.",
+      "principle": "Manage background asyncio tasks: teardown must run in a `finally` or done-callback so it always happens.",
+      "citation_url": "https://github.com/music-assistant/server/pull/4879#discussion_r3622539212"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "line": 2714,
+      "explanation": "`_take_dsp_feed_lock` waits for the lock with a 5 ms polling loop that drains the DSP processes on every pass. This is a hand-rolled sleep loop rather than waiting on an event or condition.",
+      "principle": "Prefer event-driven waits and the built-in helpers over hand-rolled timers, sleep loops or arbitrary sleep guesses.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3020#discussion_r3102897247"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": null,
+      "explanation": "Users will notice the change: ESPHome speakers no longer announce through Home Assistant, and announcements are now mixed into Sendspin playback. The documentation checklist item is still unticked (\"not yet\"), so no documentation PR has been raised for this.",
+      "principle": "Use the PR template as-is, including its checklist items, such as raising a documentation PR for a change users will notice.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 140391500000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 58
+      },
+      "cache_read": {
+        "tokenCount": 2400265
+      },
+      "cache_write": {
+        "tokenCount": 133474
+      },
+      "output": {
+        "tokenCount": 12813
+      }
+    },
+    "totalApiDurationMs": 129199,
+    "sessionStartTime": "2026-12-03T01:10:25.941Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 27,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 2533797,
+          "outputTokens": 12813,
+          "cacheReadTokens": 2400265,
+          "cacheWriteTokens": 133474,
+          "reasoningTokens": 7631
+        },
+        "cacheExpiresAt": "2026-12-03T01:17:30.018Z",
+        "totalNanoAiu": 140391500000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 58
+          },
+          "cache_read": {
+            "tokenCount": 2400265
+          },
+          "cache_write": {
+            "tokenCount": 133474
+          },
+          "output": {
+            "tokenCount": 12813
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 129199,
+        "totalNanoAiu": 140391500000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 27,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 2533797,
+              "outputTokens": 12813,
+              "cacheReadTokens": 2400265,
+              "cacheWriteTokens": 133474,
+              "reasoningTokens": 7631
+            },
+            "totalNanoAiu": 140391500000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 58
+              },
+              "cache_read": {
+                "tokenCount": 2400265
+              },
+              "cache_write": {
+                "tokenCount": 133474
+              },
+              "output": {
+                "tokenCount": 12813
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 27,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 2533797,
+            "outputTokens": 12813,
+            "cacheReadTokens": 2400265,
+            "cacheWriteTokens": 133474,
+            "reasoningTokens": 7631
+          },
+          "totalNanoAiu": 140391500000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 58
+            },
+            "cache_read": {
+              "tokenCount": 2400265
+            },
+            "cache_write": {
+              "tokenCount": 133474
+            },
+            "output": {
+              "tokenCount": 12813
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 152979,
+    "lastCallOutputTokens": 921
+  }
+}
