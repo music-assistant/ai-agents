@@ -768,15 +768,17 @@ The PR lets the phone hand its server address and token to a Wear OS watch app t
 ```
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/mobile-app/pull/1459">mobile-app#1459</a> Add Wear OS companion app (Android-only) (XL, almost ready, waiting for author, no GPT result read, needs maintainer decision on GMS dependency)</summary>
+<details><summary><a href="https://github.com/music-assistant/mobile-app/pull/1459">mobile-app#1459</a> Add Wear OS companion app (Android-only) (XL, not ready yet, needs maintainer attention, no GPT result read, needs maintainer decision on GMS dependency)</summary>
 
-_Entry written in the 14:43 UTC, Nov 30 run._
+_Entry written in the 14:43 UTC, Nov 30 run; human-review note updated in the 23:45 UTC, Dec 3 run._
 
 _The 21:44 UTC, Nov 30 run: formatBCE (a maintainer) asks to **hold this PR**: #1458 goes first and inert, then a shared core module extracted in the main app, then the watch app on top. Release path and real-watch testing are needed later. Verdict **not ready yet**, status **waiting for author**._
 
 New Wear OS app (`:wearApp`, `:watchShared`, `:watch-contract`) by a first-time contributor. Full review by three readers, whole diff read. Two confirmed problems posted; it also carries #1458's phone-side code (stack on #1458).
 
-**Human reviews:** none.
+**Human reviews:** formatBCE (maintainer): [hold this PR](https://github.com/music-assistant/mobile-app/pull/1459) until #1458 lands and a shared core module exists; open, and now waiting on a maintainer after the author's question (see the update below).
+**Update, 23:45 UTC run:** the author [replied](https://github.com/music-assistant/mobile-app/pull/1459#issuecomment-7394947545): they are working on #1458 first, still have watch connection problems, and ask whether the team wants both watch apps in one PR. That is a question for a maintainer (formatBCE's hold is still the open point), so status is **needs maintainer attention** since 22:59 UTC, Dec 3. The responder decided nothing was to be posted. Verdict unchanged: not ready yet, head unchanged.
+
 
 **Posted:** review with 2 inline problems on 45f12b5 (feedback requested from @MrSnowflake).
 
@@ -798,7 +800,7 @@ _Entry written in the 21:46 UTC, Dec 3 run._
 
 **Summary:** splits Settings into a menu with Connection, Local player, Car, Interface, About and Logs sub-pages on Navigation3, with a shared top bar. `SettingsScreen.kt` became `SettingsNavRoot.kt`, and the connection form moved into `ConnectScreen.kt`. Moved code keeps its behavior (state, handlers, `enabled` gates, content descriptions) and every caller of a removed symbol was checked: `TopLevelNavRoot` is the only one, and back handling plus disconnect and logout still work. No criticals. Three confirmed problems, posted. CI: build and detekt green, one `compile` run cancelled. No backlog item linked.
 
-**Human reviews:** seadowg is the author. formatBCE (maintainer) has three open points, all waiting on the author: [Connection page empty while reconnecting](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7363105645) (still true at the head), [Surface without `fillMaxSize`](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7363105645) (fixed at `SettingsNavRoot.kt:179` and `:238`, not yet confirmed by formatBCE), and [new key instead of a changed `settings_about_description`](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7390009591). remon1496 said it looks good (addressed). The author's note on the `rememberBackStack` cast at `SettingsNavRoot.kt:87` is harmless: the stack is never empty and the title falls back to `nav_settings`.
+**Human reviews:** seadowg is the author. formatBCE (maintainer) has three open points, all waiting on the author: [Connection page empty while reconnecting](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7363105645) (still true at the head), [Surface without `fillMaxSize`](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7363105645) (fixed at `SettingsNavRoot.kt:179` and `:238`, not yet confirmed by formatBCE), and [new key instead of a changed `settings_about_description`](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7390009591). remon1496 said it looks good (addressed). In the 23:45 UTC run: formatBCE left a [review with no text](https://github.com/music-assistant/mobile-app/pull/1466#pullrequestreview-6180653397) and [replied](https://github.com/music-assistant/mobile-app/pull/1466#discussion_r4793185255) on the `values-de` finding that he thinks Lokalise won't pick the hand edits up, but would delete them and leave only English. That agrees with the posted request and waives nothing; still waiting on the author. Head unchanged, no new review. The author's note on the `rememberBackStack` cast at `SettingsNavRoot.kt:87` is harmless: the stack is never empty and the title falls back to `nav_settings`.
 
 **Feedback posted:** [review on 569fff5](https://github.com/music-assistant/mobile-app/pull/1466#pullrequestreview-6179275440) with three requested changes and three inline comments.
 
@@ -2089,6 +2091,34 @@ _Entry written in the 18:5x UTC, Dec 3 run._
 **Posted:** [approval](https://github.com/music-assistant/server/pull/8494#pullrequestreview-6176412675); earlier [review on the same head](https://github.com/music-assistant/server/pull/8494) by the responder.
 
 **Per model (team only):** Claude 0 critical, 0 problem. Minor: flow-mode paragraph of `player_queues/README.md:197` doesn't mention the no-session rule; the late report still bumps `elapsed_time_last_updated` (~1 s display only). Changed test fixtures only add `session_id`, no assertion changed. GPT ok none, Sage ok none.
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8497">server#8497</a> Correct the volume level once while an item plays with Automatic normalization (XL, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 23:45 UTC, Dec 3 run, from the responder's review of this head._
+
+**Summary:** with Automatic volume normalization, an item without its own measurement starts on an estimated gain. The PR lets that gain be corrected once, at 0.2 dB/s, while the item plays, only on audio not sent yet. Whole diff read by the responder on `8bfedda`; no critical or problem findings. CI is green (lint, test, pytest 1/3 to 3/3, CodeQL). No backlog item linked.
+
+**Human reviews:** marcelveldt is the author and asked for the review and the approval. Nobody else has commented. No open points.
+
+**Feedback posted:** [approval on 8bfedda](https://github.com/music-assistant/server/pull/8497#pullrequestreview-6180506352) at marcelveldt's request (approve request covers this head). Responder's latest entries: full review again at 23:31 UTC and "nothing to post" at 23:41 UTC because the head was already approved. A maintainer merges: `@Bot-MArley merge` queues it once asked.
+
+**Review per model (team only)**
+- Claude (responder, one subagent, no self-check needed): minor only, none posted:
+  - `audio.py:4306` comment "an item keeps the gain it started with, whatever was measured since" is no longer true.
+  - `README.md:341` still says an item on an estimate plays at a single gain chosen before its first sample.
+  - `audio.py:2263` / `:2285` the gain reported through `get_normalization_details()` is the one at the seek position and goes stale after a correction.
+  - Test name/docstring around `test_automatic_normalization.py:353`, `estimated_gain` docstring, `framelog=info` in background scans (`provider.py:255`), `follow_rolling_buffer` docstring for non-radio rolling items.
+  - PR label: the description ticks "Maintenance / chore" for a change that alters how playback sounds.
+- GPT: ok. One critical on `item_gain.py:130` (rolling-buffer positions restart at 0 while `mark_served` still accepts the previous reader's high chunk index): **rejected**, same point already rejected on `3b9dce2` as an unproven edge on unchanged code.
+- OHF-Sage: ok, four minors, all confirmed (the comment, README, reported gain and PR-description points above).
+- Dispatched a second GPT/Sage run for this head by mistake at the start of the run (a result for it already existed); ignore its output.
+
+Ready-to-post minor comment, if a maintainer wants one:
+
+```
+The comment at audio.py:4306 ("an item keeps the gain it started with, whatever was measured since") no longer holds now that one correction can happen during playback; the same goes for the README bullet at controllers/streams/README.md:341.
+```
 </details>
 
 <details><summary><b>server#8503</b> Bump `aiosendspin` to 12.1.1 to stop losing a sample when audio is resent (S) · ready to merge · needs maintainer attention</summary>
