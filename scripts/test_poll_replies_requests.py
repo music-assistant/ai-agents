@@ -1787,6 +1787,87 @@ def test_random_stories_keep_the_invariants(monkeypatch, modes):
     assert total["died"] > 100 and (total["runs"] > 500) == ("github" in modes)
 
 
+# --- shadow reviews --------------------------------------------------------------------------------
+
+REVIEW_DISPATCH = "POST repos/music-assistant/pr-triage/actions/workflows/review.yml/dispatches"
+
+
+def ask_review(gh, command="review", id=5):
+    gh.prs["server#1"]["user"] = {"login": "alice"}
+    gh.admin("alice")
+    ask(gh, id, body=f"@Bot-MArley {command}", login="alice")
+
+
+@pytest.mark.parametrize("command", ["review", "review again"])
+def test_a_shadow_review_is_started_beside_the_wake_up(gh, monkeypatch, command):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    ask_review(gh, command)
+    poll(gh, monkeypatch, "claude")
+    action = command.replace(" ", "_")
+    assert [f["action"] for f in gh.fired] == [action] and len(gh.review_dispatched) == 1
+    sent = gh.review_dispatched[0]
+    assert {k: v for k, v in sent.items() if k != "request"} == {
+        "repo": "server", "pr": "1", "action": action, "request_id": "server-1-issue-5", "attempt": "1", "shadow": "true"}
+    assert sent["request"]["action"] == action and [c["id"] for c in sent["request"]["comments"]] == [5]
+    assert sent["request"]["head_sha"] == gh.prs["server#1"]["head"]["sha"] and sent["request"]["requested_by"] == "alice"
+    assert gh.dispatched == [] and gh.state["starts"] == [] and gh.state["requests"] == {}
+    assert [f["action"] for f in gh.state["fires"]] == [action]
+
+
+@pytest.mark.parametrize("command", ["approve", "recheck", "why?"])
+def test_shadow_gives_no_review_dispatch_for_other_commands(gh, monkeypatch, command):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    ask_review(gh, command)
+    poll(gh, monkeypatch, "claude")
+    assert len(gh.fired) == 1 and gh.review_dispatched == []
+
+
+@pytest.mark.parametrize("value", [None, "claude", "github", "nonsense"])
+def test_without_shadow_no_review_is_dispatched(gh, monkeypatch, value):
+    if value:
+        monkeypatch.setenv("REVIEWS_BY", value)
+    ask_review(gh)
+    poll(gh, monkeypatch, "claude")
+    assert [f["action"] for f in gh.fired] == ["review"] and gh.review_dispatched == []
+    assert not any("review.yml" in c for c in gh.calls)
+
+
+def test_a_failed_shadow_dispatch_leaves_the_wake_up_recorded_once(gh, monkeypatch, capsys):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    gh.refused[REVIEW_DISPATCH] = 500
+    ask_review(gh)
+    poll(gh, monkeypatch, "claude")
+    poll(gh, monkeypatch, "claude", minutes=30)
+    assert len(gh.fired) == 1 and len(gh.state["fires"]) == 1 and gh.state["pending"] == {}
+    assert gh.state["starts"] == [] and gh.review_dispatched == [] and gh.discord == []
+    assert gh.calls.count(REVIEW_DISPATCH) == 1 and "starting server-1-issue-5 failed" in capsys.readouterr().out
+
+
+def test_a_failed_wake_up_starts_no_shadow_review(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    gh.fire_works = False
+    ask_review(gh)
+    poll(gh, monkeypatch, "claude")
+    assert gh.review_dispatched == [] and list(gh.state["pending"]) == ["server#1"]
+
+
+def test_commands_by_github_and_reviews_by_shadow_work_together(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    ask_review(gh, id=5)
+    ask(gh, 6, 2, "@Bot-MArley why?")
+    poll(gh, monkeypatch, "github")
+    assert [f["action"] for f in gh.fired] == ["review"] and [d["request_id"] for d in gh.dispatched] == ["server-2-issue-6"]
+    assert [d["request_id"] for d in gh.review_dispatched] == ["server-1-issue-5"] and len(gh.state["starts"]) == 1
+
+
+def test_a_dry_poll_dispatches_no_shadow_review(gh, monkeypatch, capsys):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    monkeypatch.setattr(pr, "DRY", True)
+    ask_review(gh)
+    poll(gh, monkeypatch, "claude")
+    assert gh.review_dispatched == [] and "[dry run] would start server-1-issue-5" in capsys.readouterr().out
+
+
 # --- the workflow ----------------------------------------------------------------------------------
 
 def test_the_workflow_passes_the_mode_and_may_start_workflows():
@@ -1796,6 +1877,7 @@ def test_the_workflow_passes_the_mode_and_may_start_workflows():
     assert flow["permissions"] == {} and job["permissions"] == {"contents": "write", "actions": "write"}
     step, = [s for s in job["steps"] if "run" in s]
     assert step["run"].strip() == "python3 scripts/poll_replies.py" and step["env"]["COMMANDS_BY"] == "${{ vars.COMMANDS_BY }}"
+    assert step["env"]["REVIEWS_BY"] == "${{ vars.REVIEWS_BY }}"
     assert step["env"]["STATE_TOKEN"] == "${{ github.token }}"
     checkout, = [s for s in job["steps"] if "uses" in s]
     assert checkout["with"] == {"sparse-checkout": "scripts", "persist-credentials": False}

@@ -2,16 +2,20 @@
 """Run a model step's Copilot CLI. For use inside the sandbox, where there is no token: AWF's sidecar adds it to the requests.
 
 Usage: sandbox_run.py respond    in the box, with BOT_OUT: answer a reply or recheck
+       sandbox_run.py legs       in the box, with BOT_OUT: run the review legs of legs.json side by side
+       sandbox_run.py judge      in the box, with BOT_OUT: check the legs' findings and write the review
 """
 
 import contextlib
 import json
 import os
+import re
 import shutil
 import signal
 import stat
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -35,6 +39,11 @@ READ_ONLY = "--available-tools=view,grep,glob"
 LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
 AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
 SECONDS = 480  # for both runs
+JUDGE_SECONDS = 300
+LEGS = {"grok", "sage", "claude"}
+LEG_KEYS = {"leg", "model", "effort", "prompt_file", "seconds"}
+PROMPTS = ("grok.md", "sage.md", "review.md")
+NAME = re.compile(r"[A-Za-z0-9][\w.-]*")
 
 
 def respond():
@@ -48,23 +57,99 @@ def respond():
     return 0 if result["status"] == "ok" else 1
 
 
-def run(prompt, box, out, model, seconds, check):
-    """Ask the model, which reads box, for a JSON object, and once more if there is none or check finds errors in it.
+def legs():
+    """Run the three legs of legs.json side by side, each in its own thread. Returns the exit code, 0 whatever they did."""
+    from review_answer import claude_errors, leg_errors
+    box, out = Path.cwd(), Path(os.environ["BOT_OUT"])
+    entries = legs_of(json.loads((box / "legs.json").read_text(encoding="utf-8")))
+    ways = {"grok": (array_of, lambda findings: leg_errors(findings, "grok")), "sage": (array_of, lambda findings: leg_errors(findings, "sage")),
+            "claude": (object_of, claude_errors)}
+    threads = [threading.Thread(target=leg, args=(entry, box, out / entry["leg"], *ways[entry["leg"]])) for entry in entries]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    return 0
+
+
+def judge():
+    """Ask the judge for its answer on the findings of legs.json. Returns the exit code."""
+    from review_answer import judge_errors, memory_names
+    box = Path.cwd()
+    prompt = (Path(__file__).resolve().parent / "judge.md").read_text(encoding="utf-8")
+    ids = finding_ids(json.loads((box / "legs.json").read_text(encoding="utf-8")))
+    comments = roles_of(json.loads((box / "comments.json").read_text(encoding="utf-8")))
+    names = memory_names((box / "memory-index.md").read_text(encoding="utf-8"))
+    model = (box / "model.txt").read_text(encoding="utf-8")
+    result = run(prompt, box, Path(os.environ["BOT_OUT"]) / "judge", model, JUDGE_SECONDS, lambda answer: judge_errors(answer, ids, comments, names),
+                 name="judge")
+    return 0 if result["status"] == "ok" else 1
+
+
+def finding_ids(given):
+    """The findings' IDs in legs.json as review_judge.py writes it; or else ValueError."""
+    entries = given.get("findings") if isinstance(given, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError("legs")
+    ids = []
+    for entry in entries:
+        findings = entry.get("findings", []) if isinstance(entry, dict) else None
+        if not (isinstance(findings, list) and all(isinstance(finding, dict) and isinstance(finding.get("id"), str) for finding in findings)):
+            raise ValueError("legs")
+        ids += [finding["id"] for finding in findings]
+    return ids
+
+
+def roles_of(comments):
+    """comments.json as {comment ID: its writer's role}; or else ValueError."""
+    if not (isinstance(comments, list) and all(isinstance(c, dict) and isinstance(c.get("id"), str) and isinstance(c.get("role"), str) for c in comments)):
+        raise ValueError("comments")
+    return {c["id"]: c["role"] for c in comments}
+
+
+def legs_of(given):
+    """legs.json's run part, if each leg is there once as it should be; or else ValueError."""
+    entries = given.get("run") if isinstance(given, dict) else None
+    if not (isinstance(entries, list) and len(entries) == 3 and all(isinstance(entry, dict) and set(entry) == LEG_KEYS for entry in entries)
+            and {entry["leg"] for entry in entries if isinstance(entry["leg"], str)} == LEGS):
+        raise ValueError("legs")
+    for entry in entries:
+        model, effort, seconds = entry["model"], entry["effort"], entry["seconds"]
+        if not (isinstance(model, str) and NAME.fullmatch(model) and entry["prompt_file"] in PROMPTS and type(seconds) is int and seconds > 0
+                and (effort is None or entry["leg"] != "claude" and isinstance(effort, str) and NAME.fullmatch(effort))):
+            raise ValueError("legs")
+    return entries
+
+
+def leg(entry, box, out, parse, check):
+    """One leg's run, in its own thread. Whatever it raises is its own crash."""
+    try:
+        prompt = (Path(__file__).resolve().parent / entry["prompt_file"]).read_text(encoding="utf-8")
+        run(prompt, box, out, entry["model"], entry["seconds"], check, parse=parse, name=entry["leg"], effort=entry["effort"])
+    except Exception as err:
+        save(out / "result.json", {"status": "crash", "error": type(err).__name__})
+
+
+def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=None):
+    """Ask the model, which reads box, for a JSON answer, and once more if there is none or check finds errors in it.
 
     check gets the object and returns a list of errors in fixed words, which go into the second prompt. seconds covers both
-    runs. Returns, and writes to out/result.json: status (ok, timeout, exit, no-json or bad-shape), answer (only when ok),
-    seconds, and credits (None when a run didn't say).
+    runs. parse finds the answer in the model's text (array_of for a list); name names the runs' folders, so that several
+    runs in one process don't meet. Returns, and writes to out/result.json: status (ok, timeout, exit, no-json or
+    bad-shape), answer (only when ok), seconds, and credits (None when a run didn't say).
     """
+    parse = parse or object_of
     began, asked, credits, answer = time.monotonic(), prompt, [], None
     wires = wire_apis((os.environ.get("COPILOT_API_URL") or os.environ["COPILOT_PROVIDER_BASE_URL"]).rstrip("/"))
-    for turn in ("run1", "run2"):
-        code, text, used = run_cli(asked, box, out / turn, HOMES / f"bot-{turn}", model, wires, began + seconds - time.monotonic())
+    for turn in (f"{name}1", f"{name}2"):
+        code, text, used = run_cli(asked, box, out / turn, HOMES / f"bot-{turn}", model, wires, began + seconds - time.monotonic(), effort)
         credits.append(used)
         if code != 0:
             status = "timeout" if code is None else "exit"
             break
-        answer = object_of(text)
-        errors = ["there was no JSON object in it"] if answer is None else check(answer)
+        answer = parse(text)
+        none = "there was no JSON array in it" if parse is array_of else "there was no JSON object in it"
+        errors = [none] if answer is None else check(answer)
         status = "no-json" if answer is None else "bad-shape" if errors else "ok"
         if status == "ok":
             break
@@ -75,7 +160,7 @@ def run(prompt, box, out, model, seconds, check):
     return result
 
 
-def run_cli(prompt, box, folder, temp, model, wires, seconds):
+def run_cli(prompt, box, folder, temp, model, wires, seconds, effort=None):
     """Returns the CLI's exit code (None if it ran out of time), what it answered, and the credits it says it used."""
     folder.mkdir()
     temp.mkdir(mode=0o700)
@@ -86,7 +171,8 @@ def run_cli(prompt, box, folder, temp, model, wires, seconds):
     env = dict(os.environ, HOME=str(temp), COPILOT_HOME=str(home), COPILOT_CACHE_HOME=f"{temp}/cache", COPILOT_AUTO_UPDATE="false", COPILOT_MODEL=model,
                COPILOT_PROVIDER_WIRE_API=wires.get(model, "completions"), COPILOT_TASK_WAIT_TIMEOUT_SECONDS="60",
                COPILOT_PROVIDER_BASE_URL=upstream, COPILOT_API_URL=upstream)
-    args = [str(BIN), "-p", prompt, "--model", model, *COMMON, *LIMITS, f"--usage-output-file={folder}/usage.json", f"--log-dir={folder}/log"]
+    efforts = [f"--reasoning-effort={effort}"] if effort else []
+    args = [str(BIN), "-p", prompt, "--model", model, *efforts, *COMMON, *LIMITS, f"--usage-output-file={folder}/usage.json", f"--log-dir={folder}/log"]
     with open(folder / "stdout.jsonl", "wb") as stdout, open(folder / "stderr", "wb") as stderr:
         process = subprocess.Popen(args, cwd=box, env=env, stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, start_new_session=True)
         try:
@@ -146,6 +232,25 @@ def object_of(text):
     return found
 
 
+def array_of(text):
+    """The largest JSON array of objects in a text, or None, so that a [] quoted in a finding can't replace the list."""
+    found, longest = None, -1
+    text, decoder, at, tries = text[-300_000:], json.JSONDecoder(), 0, 0
+    while tries < 3000 and (at := text.find("[", at)) >= 0:
+        try:
+            value, end = decoder.raw_decode(text, at)
+        except (ValueError, RecursionError):
+            value, end = None, None
+        if isinstance(value, list) and all(isinstance(item, dict) for item in value):
+            if end - at >= longest:
+                found, longest = value, end - at
+            at = end
+        else:
+            at += 1
+            tries += 1
+    return found
+
+
 def read(path):
     """A plain file's text, or None. No link is followed."""
     try:
@@ -185,7 +290,29 @@ def main(args):
         except Exception as err:
             save(result, {"status": "crash", "error": type(err).__name__})
             return 1
-    print("usage: sandbox_run.py respond", file=sys.stderr)
+    if args == ["legs"]:
+        # As for respond, for each leg; a leg's thread replaces its own
+        results = [Path(os.environ["BOT_OUT"]) / name / "result.json" for name in sorted(LEGS)]
+        for result in results:
+            result.parent.mkdir(exist_ok=True)
+            save(result, {"status": "crash", "error": None})
+        try:
+            return legs()
+        except Exception as err:
+            for result in results:
+                save(result, {"status": "crash", "error": type(err).__name__})
+            return 1
+    if args == ["judge"]:
+        # As for respond
+        result = Path(os.environ["BOT_OUT"]) / "judge" / "result.json"
+        result.parent.mkdir(exist_ok=True)
+        save(result, {"status": "crash", "error": None})
+        try:
+            return judge()
+        except Exception as err:
+            save(result, {"status": "crash", "error": type(err).__name__})
+            return 1
+    print("usage: sandbox_run.py respond|legs|judge", file=sys.stderr)
     return 2
 
 

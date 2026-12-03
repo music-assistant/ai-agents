@@ -58,16 +58,21 @@ class FakeGitHub:
         self.invalid = False  # answer 422 to the next saves of those files
         self.conflicts = 0  # how many of the next saves of those files answer 409
         self.dispatched = []  # the dispatches of respond.yml that landed, with their inputs read
+        self.review_dispatched = []  # the dispatches of review.yml that landed: their inputs, with the request read
         self.runs = []  # respond.yml's runs, newest first; a dispatch adds one
         self.unlisted = False  # a new run isn't listed yet
         self.seconds = 0  # what each request takes
         self.refused = {}  # "POST path" prefix: the error code GitHub answers with
         self.refused_late = {}  # the same, but the request landed, like a 502 from a gateway
         self.reviews = {}  # "repo#number": the PR's reviews, oldest first
-        self.commits = {}  # "repo#number": the SHAs of the PR's commits
+        self.commits = {}  # "repo#number": the PR's commits, each a SHA or {"sha", "message"}
+        self.compares = {}  # (repo, "base...head"): the files of that comparison; one not there answers 404
+        self.backlog = {}  # number: {"issue": the backlog issue, "comments": its comments}
+        self.state_json = {}  # the branch: the text of state.json on it
+        self.elsewhere = {}  # a path outside the org, such as chrisuthe/ohf-sage's: its answer
         self.diffs = {}  # "repo#number": the PR's diff
         self.contents = {}  # (repo, path, branch): a file's text
-        self.files = {}  # "repo#number": the paths of the PR's changed files
+        self.files = {}  # "repo#number": the PR's changed files, each a path or {"filename", "status"}
         self.manifests = {}  # (provider, branch or commit): its manifest.json
         self.calls = []  # every request, as "METHOD path"
         self.hooks = []  # (path prefix, function): the function runs once, the next time a request starts with the prefix
@@ -147,6 +152,8 @@ class FakeGitHub:
                 if f"{method} {path}".startswith(prefix):
                     raise RuntimeError(f"{method} {path}: {code}") from urllib.error.HTTPError(path, code, "refused", {}, None)
             return result
+        if path in self.elsewhere:
+            return copy.deepcopy(self.elsewhere[path])
         match = re.match(rf"repos/{pr.ORG}/([\w-]+)/(.*)", route)
         if not match:
             return None
@@ -163,6 +170,8 @@ class FakeGitHub:
             if rest in ("issues/comments", "pulls/comments") and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
                 cutoff = pr.parse_time(since.group(1))
                 result = [c for c in result if pr.parse_time(c.get("updated_at") or c["created_at"]) >= cutoff]
+            if isinstance(result, list) and "direction=desc" in query:
+                result = result[::-1]
             return (result if page == 1 else []) if isinstance(result, list) else result
         result = self._post(repo, rest, body)
         if any(f"{method} {path}".startswith(prefix) for prefix in self.lost_reply):
@@ -174,8 +183,15 @@ class FakeGitHub:
             return {"name": rest}
         if rest == "contents/CLAUDE.md":
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
+        if rest == "contents/state.json" and method == "GET":
+            return self.state_json.get(query.removeprefix("ref="))
         if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
             return self._entries(method, match.group(1), match.group(2), body, query)
+        if rest == "actions/workflows/review.yml/dispatches":
+            inputs = body["inputs"]
+            assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())
+            self.review_dispatched.append(dict(inputs, request=json.loads(base64.b64decode(inputs["request"]))))
+            return {}
         if rest.startswith("actions/workflows/respond.yml/"):
             return self._respond(rest.rsplit("/", 1)[-1], body, query)
         if method == "PUT":
@@ -243,6 +259,13 @@ class FakeGitHub:
         return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
 
     def _get(self, repo, rest):
+        if match := re.fullmatch(r"compare/(.+)", rest):
+            files = self.compares.get((repo, match.group(1)))
+            return None if files is None else {"files": copy.deepcopy(files)}
+        if repo == "backlog":
+            match = re.fullmatch(r"issues/(\d+)(/comments)?", rest)
+            item = self.backlog.get(int(match.group(1))) if match else None
+            return None if item is None else copy.deepcopy(item["comments"] if match.group(2) else item["issue"])
         if rest == "issues/comments":
             return self.comments[repo]
         if rest == "pulls/comments":
@@ -258,11 +281,12 @@ class FakeGitHub:
         if match := re.fullmatch(r"pulls/(\d+)", rest):
             return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
         if match := re.fullmatch(r"pulls/(\d+)/files", rest):
-            return [{"filename": path} for path in self.files.get(f"{repo}#{match.group(1)}", [])]
+            return [{"filename": path} if isinstance(path, str) else path for path in self.files.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
             return self.reviews.get(f"{repo}#{match.group(1)}", [])
         if match := re.fullmatch(r"pulls/(\d+)/commits", rest):
-            return [{"sha": sha} for sha in self.commits.get(f"{repo}#{match.group(1)}", [])]
+            return [{"sha": c, "commit": {"message": ""}} if isinstance(c, str) else {"sha": c["sha"], "commit": {"message": c["message"]}}
+                    for c in self.commits.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
             return {"permission": "admin" if match.group(1) in self.admins else "read"}
         return None

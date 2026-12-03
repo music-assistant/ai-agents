@@ -2805,6 +2805,83 @@ def test_ten_thousand_comments_leave_the_newest_and_the_question(gh, box):
     assert f" {9_999 - len(names)} others were left out" in text.splitlines()[0]
 
 
+def paged_listings(gh, monkeypatch):
+    """GitHub's listings of server#1 as it pages them (100 a page, oldest first unless asked newest first), their GETs in gh.calls."""
+    real = gh.api
+
+    def api(method, path, *more, **named):
+        route, _, query = path.partition("?")
+        lists = {"issues/1/comments": gh.comments["server"], "pulls/1/comments": gh.review_comments["server"], "pulls/1/reviews": gh.reviews.get(KEY, [])}
+        if method != "GET" or not route.startswith("repos/music-assistant/server/") or route.removeprefix("repos/music-assistant/server/") not in lists:
+            return real(method, path, *more, **named)
+        gh.calls.append(f"{method} {path}")
+        items = lists[route.removeprefix("repos/music-assistant/server/")]
+        items = items[::-1] if "direction=desc" in query else items
+        page = int(re.search(r"(?:^|&)page=(\d+)", query).group(1))
+        return items[(page - 1) * 100:page * 100]
+    monkeypatch.setattr(pr, "api", api)
+
+
+def test_a_long_conversation_is_read_in_a_bounded_number_of_pages_with_the_request_and_the_newest(gh, box, monkeypatch):
+    question = gh.comments["server"].pop()
+    gh.comments["server"] = [comment(10_000 + n, "server", 1, f"OLD{n}", login="dave", minutes_ago=9_000 - n) for n in range(2_599)] + [question]
+    for n in range(1_200):
+        inline(gh, 20_000 + n, f"INLINE{n}", login="dave")
+        gh.review_comments["server"][-1]["created_at"] = (gh.now - timedelta(minutes=9_000 - n)).isoformat()
+    gh.prs[KEY].update(comments=len(gh.comments["server"]), review_comments=len(gh.review_comments["server"]))
+    paged_listings(gh, monkeypatch)
+    gh.calls.clear()
+    gather(box)
+    for listing in ("issues/1/comments", "pulls/1/comments", "pulls/1/reviews"):
+        assert len([call for call in gh.calls if call.startswith(f"GET repos/music-assistant/server/{listing}?")]) <= respond_gather.MAX_TALK_PAGES
+    text = read(box, "conversation.md")
+    assert text.splitlines()[0] == "(Not all of the PR's issue comments and inline comments were read: there are too many.)"
+    assert unquoted(read(box, "asked.md"), "issue-5") == "@Bot-MArley why?"
+    assert {"issue-12598", "issue-10000", "review-21199"} <= set(names_of(text)) and "issue-12400" not in names_of(text)
+
+
+def test_the_comments_of_a_thread_stay_in_the_order_they_were_written(gh, box, monkeypatch):
+    for id, minutes in ((50, 30), (60, 20), (61, 10)):
+        inline(gh, id, f"C{id}", login="dave", reply_to=None if id == 50 else 50)
+        gh.review_comments["server"][-1]["created_at"] = (gh.now - timedelta(minutes=minutes)).isoformat()
+    paged_listings(gh, monkeypatch)
+    gather(box)
+    assert names_of(read(box, "conversation.md")) == ["review-50", "review-60", "review-61"]
+    shutil.rmtree(box / "repo", onerror=lambda func, path, info: (os.chmod(path, 0o700), func(path)))
+    gather(box, asked(("review-60", "dave", 50)))
+    assert names_of(read(box, "asked.md")) == ["review-60", "review-50", "review-61"]
+
+
+def long_inline_listing(gh, monkeypatch):
+    """server#1 with an old [CRITICAL] inline comment of the bot's under more inline comments than gather reads."""
+    inline(gh, 50, "[CRITICAL] x")
+    for n in range(respond_gather.MAX_TALK_PAGES * 100):
+        inline(gh, 1_000 + n, f"INLINE{n}", login="dave")
+    gh.prs[KEY].update(review_comments=len(gh.review_comments["server"]))
+    paged_listings(gh, monkeypatch)
+
+
+def test_a_waiver_is_refused_over_an_old_critical_that_gather_would_not_read(gh, monkeypatch):
+    long_inline_listing(gh, monkeypatch)
+    assert not waive(gh, None) and not gh.posted
+
+
+def test_the_answer_step_reads_every_page_of_every_listing(gh, monkeypatch):
+    long_inline_listing(gh, monkeypatch)
+    gh.calls.clear()
+    talk = respond_gather.load_talk(asked(), "bot", whole=True)
+    assert [item["id"] for item in talk["review"]][:2] == [50, 1_000] and talk["cut"] == []
+    pages = [call for call in gh.calls if call.startswith("GET repos/music-assistant/server/pulls/1/comments?")]
+    assert len(pages) == respond_gather.MAX_TALK_PAGES + 1 and not any("sort=" in call or "direction=" in call for call in pages)
+
+
+def test_a_conversation_within_the_pages_says_nothing_of_cutting(gh, box, monkeypatch):
+    gh.prs[KEY].update(comments=1, review_comments=0)
+    paged_listings(gh, monkeypatch)
+    gather(box)
+    assert "Not all of" not in read(box, "conversation.md")
+
+
 def test_an_old_thread_with_a_new_reply_doesnt_push_out_a_newer_comment(gh, box):
     inline(gh, 50, "[PROBLEM] x")
     for n in range(200):

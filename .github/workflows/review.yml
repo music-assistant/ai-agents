@@ -1,0 +1,403 @@
+# Review a PR, in shadow: until stage 3b this runs beside the routine and posts nothing. The reply poller dispatches it once
+# per requested review. `review` gathers what the reviewers read, runs the three legs in one sandbox and the judge in a
+# second, with nothing that can write to GitHub. `save` checks what came out and saves it in shadow/ on gpt-results, and
+# runs no model. No text of people and none of the models gets into a log, a name or a shell. A run is never run again.
+
+name: Review
+run-name: Review ${{ inputs.request_id }} attempt ${{ inputs.attempt }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Repository in music-assistant"
+        required: true
+        type: choice
+        options: [server, frontend, models, client, home-assistant-addon, aioslimproto, aiosonos, support, mobile-app, desktop-app, local-audio-addon]
+      pr:
+        description: "PR number"
+        required: true
+        type: number
+      action:
+        description: "What was asked for"
+        required: true
+        type: choice
+        options: [review, review_again]
+      request_id:
+        description: "{repo}-{pr}-{issue or review}-{comment ID}"
+        required: true
+        type: string
+      attempt:
+        description: "1 for the request's first run, and one more for each that follows"
+        required: true
+        type: string
+      shadow:
+        description: "Save the review and post nothing; it must be true until stage 3b"
+        required: true
+        type: boolean
+      request:
+        description: "Base64 of the request's JSON"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: review-${{ inputs.repo }}-${{ inputs.pr }}
+  cancel-in-progress: false
+  queue: max
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # A step that has the Copilot token starts nothing but awf: the shell becomes awf (exec). Its output goes to files, which
+  # the next step, without the token, searches before anything of them is read or handed over.
+  review:
+    name: Review
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    permissions:
+      contents: read
+    env:
+      # awf's whole workspace, and the only folder of the runner's workspace it sees. The judge reads it after the legs.
+      BOT_BOX: ${{ github.workspace }}/box
+      BOT_HOME: /home/runner/bot-home
+      BOT_OUT: /home/runner/bot-out
+      BOT_LOGS: /home/runner/bot-logs
+      # The judge's own, so that it sees nothing the legs left
+      BOT_JUDGE_HOME: /home/runner/bot-judge-home
+      BOT_JUDGE_OUT: /home/runner/bot-judge-out
+      GATHERED: /home/runner/bot-gathered.json
+      LETTERS: /home/runner/bot-letters.json
+      BOT_ANSWER: /home/runner/bot-answer
+    # When each part began or ended, for the seconds the save job keeps
+    outputs:
+      started: ${{ steps.check.outputs.at }}
+      folders: ${{ steps.folders.outputs.at }}
+      removed: ${{ steps.remove.outputs.at }}
+      legs_done: ${{ steps.after-legs.outputs.at }}
+      judge_start: ${{ steps.judge-input.outputs.at }}
+      judge_done: ${{ steps.after-judge.outputs.at }}
+    steps:
+      - name: Check the dispatch
+        id: check
+        timeout-minutes: 1
+        env:
+          REPO: ${{ inputs.repo }}
+          PR: ${{ inputs.pr }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          REQUEST: ${{ inputs.request }}
+          ACTION: ${{ inputs.action }}
+          SHADOW: ${{ inputs.shadow }}
+        run: |
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+          refuse() { echo "::error::$1"; exit 1; }
+          for actor in "$GITHUB_ACTOR" "$GITHUB_TRIGGERING_ACTOR"; do
+            case "$actor" in 'github-actions[bot]'|Bot-MArley) ;; *) refuse "not an actor that may start this" ;; esac
+          done
+          [ "$GITHUB_REF" = refs/heads/main ] || refuse "not on main"
+          [ "$GITHUB_RUN_ATTEMPT" = 1 ] || refuse "runs of this are never run again"
+          [ "$SHADOW" = true ] || refuse "only shadow reviews until stage 3b"
+          case "$REPO" in server|frontend|models|client|home-assistant-addon|aioslimproto|aiosonos|support|mobile-app|desktop-app|local-audio-addon) ;; *) refuse "unknown repo" ;; esac
+          [[ $PR =~ ^[1-9][0-9]*$ ]] || refuse "pr must be a number"
+          [[ $ACTION =~ ^(review|review_again)$ ]] || refuse "action must be review or review_again"
+          [[ $REQUEST_ID =~ ^"$REPO-$PR"-(issue|review)-[1-9][0-9]*$ ]] || refuse "request_id must be one of this PR"
+          [[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
+          [[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
+
+      - name: Check out the scripts
+        id: checkout
+        timeout-minutes: 2
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+            /.github/actions/
+            /.github/prompts/
+          sparse-checkout-cone-mode: false
+
+      - name: Install the sandbox
+        id: sandbox
+        timeout-minutes: 8
+        uses: ./.github/actions/sandbox
+
+      - name: Make the folders
+        id: folders
+        timeout-minutes: 1
+        run: |
+          mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+
+      - name: Gather what the reviewers read
+        id: gather
+        timeout-minutes: 8
+        env:
+          REPO: ${{ inputs.repo }}
+          PR: ${{ inputs.pr }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          REQUEST: ${{ inputs.request }}
+          READ_TOKEN: ${{ github.token }}
+          GPT_MODEL: ${{ vars.GPT_MODEL }}
+          GPT_EFFORT: ${{ vars.GPT_EFFORT }}
+          SAGE_MODEL: ${{ vars.SAGE_MODEL }}
+          SAGE_EFFORT: ${{ vars.SAGE_EFFORT }}
+          REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+          WRITER_MODEL: ${{ vars.WRITER_MODEL }}
+        run: python3 -I scripts/review_gather.py
+
+      # The legs' limits, as the token steps get them: only the values gather may choose
+      - name: Check the legs' limits
+        id: limits
+        timeout-minutes: 1
+        env:
+          LEG_MINUTES: ${{ steps.gather.outputs.leg_minutes }}
+          LEG_CREDITS: ${{ steps.gather.outputs.leg_credits }}
+        run: |
+          [[ $LEG_MINUTES =~ ^(10|20|30)$ ]] || { echo "::error::the legs' minutes aren't one of the limits"; exit 1; }
+          [[ $LEG_CREDITS =~ ^(600|2000)$ ]] || { echo "::error::the legs' credits aren't one of the limits"; exit 1; }
+          {
+            echo "agent_minutes=$((LEG_MINUTES + 2))"
+            echo "step_minutes=$((LEG_MINUTES + 4))"
+            echo "leg_credits=$LEG_CREDITS"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Remove token-shaped files
+        id: remove
+        timeout-minutes: 1
+        run: |
+          python3 -I /opt/bot/sandbox_check.py remove "$BOT_BOX"
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+
+      - name: Run the legs
+        id: legs
+        continue-on-error: true
+        timeout-minutes: ${{ fromJSON(steps.limits.outputs.step_minutes) }}
+        env:
+          IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+          AGENT_MINUTES: ${{ steps.limits.outputs.agent_minutes }}
+          LEG_CREDITS: ${{ steps.limits.outputs.leg_credits }}
+        run: |
+          [[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
+          export GITHUB_WORKSPACE=$BOT_BOX
+          export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
+          exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_HOME" --container-workdir "$BOT_BOX" \
+            --agent-timeout "$AGENT_MINUTES" --max-ai-credits "$LEG_CREDITS" --no-steering-budget --proxy-logs-dir "$BOT_LOGS/proxy" --audit-dir "$BOT_LOGS/audit" \
+            --session-state-dir "$BOT_LOGS/session" --mount "$BOT_OUT:$BOT_OUT:rw" --env "BOT_OUT=$BOT_OUT" \
+            -- python3 -I /opt/bot/sandbox_run.py legs > "$BOT_LOGS/stdout" 2> "$BOT_LOGS/stderr"
+
+      # From here to the last search every cleaning step runs whatever failed before, unless there is no sandbox and so was no token
+      - name: Search what the legs left
+        id: after-legs
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+          bash /opt/bot/sandbox_after.sh
+
+      # Which letter is which leg goes outside the box. With no leg ok there is nothing to judge.
+      - name: Give the judge the findings
+        id: judge-input
+        if: steps.after-legs.outcome == 'success'
+        timeout-minutes: 2
+        env:
+          REQUEST_ID: ${{ inputs.request_id }}
+        run: |
+          python3 -I /opt/bot/sandbox_check.py search "$BOT_OUT"
+          python3 -I scripts/review_judge.py
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+
+      - name: Run the judge
+        id: judge
+        if: steps.judge-input.outputs.judge == 'true'
+        continue-on-error: true
+        timeout-minutes: 11
+        env:
+          IMAGE_TAG: ${{ steps.sandbox.outputs.image-tag }}
+          COPILOT_GITHUB_TOKEN: ${{ secrets.COPILOT_GITHUB_TOKEN }}
+        run: |
+          [[ $COPILOT_GITHUB_TOKEN =~ ^github_pat_[A-Za-z0-9_]{36,}$ ]] || { echo '::error::the token is missing or not a fine-grained one'; exit 1; }
+          export GITHUB_WORKSPACE=$BOT_BOX
+          export GITHUB_ENV=/dev/null GITHUB_OUTPUT=/dev/null GITHUB_STEP_SUMMARY=/dev/null GITHUB_PATH=/dev/null GITHUB_STATE=/dev/null
+          exec awf --allow-domains api.githubcopilot.com --image-tag "$IMAGE_TAG" --home "$BOT_JUDGE_HOME" --container-workdir "$BOT_BOX" \
+            --agent-timeout 7 --max-ai-credits 150 --no-steering-budget --proxy-logs-dir "$BOT_LOGS/judge-proxy" --audit-dir "$BOT_LOGS/judge-audit" \
+            --session-state-dir "$BOT_LOGS/judge-session" --mount "$BOT_JUDGE_OUT:$BOT_JUDGE_OUT:rw" --env "BOT_OUT=$BOT_JUDGE_OUT" \
+            -- python3 -I /opt/bot/sandbox_run.py judge > "$BOT_LOGS/judge-stdout" 2> "$BOT_LOGS/judge-stderr"
+
+      - name: Search what the judge left
+        id: after-judge
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
+          BOT_OUT=$BOT_JUDGE_OUT BOT_HOME=$BOT_JUDGE_HOME bash /opt/bot/sandbox_after.sh
+
+      # The token may be in containerd's storage until here. After this, nothing may need Docker.
+      - name: Wipe Docker's storage
+        id: wipe
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: sudo "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_ENVIRONMENT=$RUNNER_ENVIRONMENT" bash /opt/bot/wipe.sh
+
+      - name: Nothing may be left in Docker's folders
+        id: deep
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 1
+        run: sudo python3 -I /opt/bot/sandbox_check.py deep-after
+
+      - name: Nothing may be left
+        id: search
+        if: ${{ always() && steps.sandbox.outcome == 'success' }}
+        timeout-minutes: 3
+        run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_BOX" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
+
+      # Each check by name: one that was skipped is no check. A result that isn't there is a part that never ran, which save keeps as no-run.
+      - name: Copy the files
+        id: copy
+        if: >-
+          steps.gather.outcome == 'success' && steps.limits.outcome == 'success' && steps.remove.outcome == 'success'
+          && steps.after-legs.outcome == 'success' && steps.judge-input.outcome == 'success' && steps.after-judge.outcome == 'success'
+          && steps.wipe.outcome == 'success' && steps.deep.outcome == 'success' && steps.search.outcome == 'success'
+        timeout-minutes: 1
+        run: |
+          copy() {
+            [ -f "$1" ] && [ ! -L "$1" ] && [ ! -L "${1%/*}" ] && [ "$(stat -c %s "$1")" -lt 1000000 ] || { echo "::error::not a plain file under 1 MB: $2"; exit 1; }
+            cp -P "$1" "$BOT_ANSWER/$2"
+          }
+          there() { [ -e "$1" ] || [ -L "$1" ]; }
+          mkdir -m 700 "$BOT_ANSWER"
+          copy "$GATHERED" gathered.json
+          if there "$LETTERS"; then copy "$LETTERS" letters.json; fi
+          for leg in claude grok sage; do
+            if there "$BOT_OUT/$leg/result.json"; then copy "$BOT_OUT/$leg/result.json" "$leg.json"; fi
+          done
+          if there "$BOT_JUDGE_OUT/judge/result.json"; then copy "$BOT_JUDGE_OUT/judge/result.json" judge.json; fi
+
+      - name: Search what is handed over
+        id: answer
+        if: steps.copy.outcome == 'success'
+        timeout-minutes: 1
+        run: python3 -I /opt/bot/sandbox_check.py search "$BOT_ANSWER"
+
+      - name: Hand over the results
+        id: upload
+        if: steps.answer.outcome == 'success'
+        timeout-minutes: 2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-${{ inputs.request_id }}-${{ inputs.attempt }}
+          path: /home/runner/bot-answer
+          retention-days: 1
+          if-no-files-found: error
+
+      # Fixed words and numbers only. The results are read only where the copy put them, and only after every search.
+      - name: Say what happened
+        if: always()
+        timeout-minutes: 1
+        env:
+          OUTCOMES: >-
+            check=${{ steps.check.outcome }} checkout=${{ steps.checkout.outcome }} sandbox=${{ steps.sandbox.outcome }}
+            folders=${{ steps.folders.outcome }} gather=${{ steps.gather.outcome }} limits=${{ steps.limits.outcome }}
+            remove=${{ steps.remove.outcome }} legs=${{ steps.legs.outcome }} after-legs=${{ steps.after-legs.outcome }}
+            judge-input=${{ steps.judge-input.outcome }} judge=${{ steps.judge.outcome }} after-judge=${{ steps.after-judge.outcome }}
+            wipe=${{ steps.wipe.outcome }} deep=${{ steps.deep.outcome }} search=${{ steps.search.outcome }} copy=${{ steps.copy.outcome }}
+            answer=${{ steps.answer.outcome }} upload=${{ steps.upload.outcome }}
+          STARTED: ${{ steps.check.outputs.at }}
+          FOLDERS: ${{ steps.folders.outputs.at }}
+          REMOVED: ${{ steps.remove.outputs.at }}
+          LEGS_DONE: ${{ steps.after-legs.outputs.at }}
+          JUDGE_START: ${{ steps.judge-input.outputs.at }}
+          JUDGE_DONE: ${{ steps.after-judge.outputs.at }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          at = {name: int(os.environ[name] or 0) for name in ("STARTED", "FOLDERS", "REMOVED", "LEGS_DONE", "JUDGE_START", "JUDGE_DONE")}
+          outcomes = [outcome.split("=") for outcome in os.environ["OUTCOMES"].split()]
+
+
+          def took(start, end):
+              return f"{at[end] - at[start]} s" if at[start] and at[end] else "-"
+
+
+          print("setup:", took("STARTED", "FOLDERS"))
+          print("gather:", took("FOLDERS", "REMOVED"))
+          print("legs' sandbox:", took("REMOVED", "LEGS_DONE"))
+          print("judge's sandbox:", took("JUDGE_START", "JUDGE_DONE"))
+          print("checks:", f"{int(time.time()) - at['JUDGE_DONE']} s" if at["JUDGE_DONE"] else "-")
+          for name in ("grok", "sage", "claude", "judge"):
+              try:
+                  result = json.loads((Path(os.environ["BOT_ANSWER"]) / f"{name}.json").read_bytes()) if ["answer", "success"] in outcomes else None
+              except (OSError, ValueError, RecursionError):
+                  result = None
+              result = result if isinstance(result, dict) else {}
+              status, seconds, credits, error = (result.get(key) for key in ("status", "seconds", "credits", "error"))
+              seconds, credits = (n if type(n) in (int, float) and 0 <= n < 1e6 else None for n in (seconds, credits))
+              error = f" ({error})" if status == "crash" and isinstance(error, str) and error.isascii() and error.isidentifier() and len(error) <= 30 else ""
+              status = status + error if status in ("ok", "timeout", "exit", "no-json", "bad-shape", "crash") else "none"
+              print(f"{name}:", status, "-" if seconds is None else f"{seconds:.1f} s", "-" if credits is None else f"{credits:.1f} credits")
+          print("failed:", " ".join(name for name, how in outcomes if how in ("failure", "cancelled")) or "none")
+          PY
+
+      - name: Remove what the sandbox wrote
+        if: always()
+        timeout-minutes: 2
+        run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT" "$GATHERED" "$LETTERS" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
+
+  # Looks at the actor, the ref, the run's attempt and the shadow itself, so that a refused run saves nothing although
+  # review's end doesn't matter here. Without the artifact every leg and the judge are saved as no-run.
+  save:
+    name: Save
+    needs: review
+    if: >-
+      ${{ always() && github.ref == 'refs/heads/main'
+      && contains(fromJSON('["github-actions[bot]", "Bot-MArley"]'), github.actor)
+      && contains(fromJSON('["github-actions[bot]", "Bot-MArley"]'), github.triggering_actor)
+      && github.run_attempt == 1 && inputs.shadow }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      # There is none when review was lost or a check failed. After a green review one that can't be had fails the job.
+      # A download that failed may have left files, so they aren't used.
+      - name: Get the results
+        id: download
+        continue-on-error: ${{ needs.review.result != 'success' }}
+        timeout-minutes: 1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: review-${{ inputs.request_id }}-${{ inputs.attempt }}
+          path: /home/runner/bot-answer
+
+      - name: Check out the scripts
+        timeout-minutes: 1
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/
+          sparse-checkout-cone-mode: false
+
+      - name: Save the shadow review
+        timeout-minutes: 3
+        env:
+          REPO: ${{ inputs.repo }}
+          PR: ${{ inputs.pr }}
+          REQUEST_ID: ${{ inputs.request_id }}
+          ATTEMPT: ${{ inputs.attempt }}
+          REQUEST: ${{ inputs.request }}
+          ANSWER: ${{ steps.download.outcome == 'success' && '/home/runner/bot-answer' || '' }}
+          STARTED: ${{ needs.review.outputs.started }}
+          FOLDERS: ${{ needs.review.outputs.folders }}
+          REMOVED: ${{ needs.review.outputs.removed }}
+          LEGS_DONE: ${{ needs.review.outputs.legs_done }}
+          JUDGE_START: ${{ needs.review.outputs.judge_start }}
+          JUDGE_DONE: ${{ needs.review.outputs.judge_done }}
+          STATE_TOKEN: ${{ github.token }}
+        run: python3 -I scripts/review_save.py

@@ -1,0 +1,403 @@
+#!/usr/bin/env python3
+"""Put what the review legs and the judge read into one folder, the box. Reads GitHub and changes nothing there.
+
+It holds what respond_gather.py gathers for a reply, every comment in conversation.md, and for a review also: the backlog
+spec, Sage's standards and corpus, whether the review is full or incremental and why, the delta of an incremental one, the
+schema numbers (server), and the legs' models and limits. Only git touches the PR's code, and it gets no token.
+
+Environment:
+  REPO, PR, REQUEST_ID, ATTEMPT, REQUEST   the dispatch's inputs
+  READ_TOKEN          a token that can read the public repos and this one
+  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  GPT_MODEL, SAGE_MODEL, REVIEW_MODEL   the legs' models; GPT_EFFORT and SAGE_EFFORT their efforts, empty for the model's own
+  WRITER_MODEL        the judge's model, for the box's model.txt
+  BOT_BOX             the box, an empty folder
+  GATHERED            the file for what the save job needs; not in the box
+  GITHUB_OUTPUT       gets leg_minutes and leg_credits, the legs' limits
+"""
+import http.client
+import json
+import os
+import re
+import sys
+import urllib.request
+from datetime import datetime, timezone
+from itertools import islice
+from pathlib import Path
+from urllib.parse import quote as url_quote
+
+# With -I a script doesn't find the modules beside it
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import poll_replies as pr  # noqa: E402
+import respond_gather as rg  # noqa: E402
+import responses  # noqa: E402
+from board_update import backlog_refs, linking_texts  # noqa: E402
+from review_answer import memory_names  # noqa: E402
+from sandbox_check import RemovalRefused, check_plain  # noqa: E402
+
+ACTIONS = ("review", "review_again")
+TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
+                    "model.txt")
+NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
+# (leg, its model's variable, its effort's variable, its prompt)
+LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
+BIG = 1000  # lines from which a PR's legs get more time and credits
+MAX_FILES = 300  # files GitHub lists in a comparison at most
+# What a PR can make gather read on the shared token: backlog issues, pages of 100 comments of each, and schema files on base
+MAX_LINKS = 5
+MAX_COMMENT_PAGES = 3
+MAX_SCHEMA_FILES = 20
+CUT = "(This was cut:"
+SCHEMA_CUT = "Too many files the PR changes hold a schema number: these weren't looked up on base, so their base is null."
+SAGE = "chrisuthe/ohf-sage"
+SAGE_STANDARDS = "agent/music-assistant-review-bot.md"
+CORPUS = "ohf-sage-corpus.jsonl"
+CORPUS_AT = f"https://github.com/{SAGE}/releases/download/"
+HEAD = re.compile(r"[0-9a-f]{7,40}")
+HUNK = re.compile(r"^@@ .*$", re.M)
+SCHEMA = re.compile(r"^[ \t]*([A-Z][A-Z0-9_]*SCHEMA_VERSION)[ \t]*(?::[ \t]*int[ \t]*)?=[ \t]*(\d+)[ \t]*(?:#.*)?$", re.M)
+TALK = re.compile(r"^## ((?:issue|review|pullreview)-\d+), @\S+ \((lead|maintainer|author|other|bot|you)\)", re.M)
+INCREMENTAL = "the delta is small and in the same places"
+
+
+def gather(request, box, token):
+    """Fill the box. Returns what the save job needs."""
+    repo, number = request["repo"], request["pr"]
+    triage = os.environ["GITHUB_REPOSITORY"]
+    talk = rg.load_talk(request, token)
+    pull = talk["pull"]
+    head, base = pull["head"]["sha"], pull["base"]["ref"]
+    team, leads = rg.again(pr.team_list, triage, token), rg.again(pr.leads_list, triage, token)
+    rg.write_talk(box, talk, [], team, leads, with_asked=False)
+    comments = [{"id": name, "role": role} for name, role in TALK.findall(read(box, "conversation.md"))]
+    put(box, "comments.json", json.dumps(comments, indent=1))
+    put(box, "repo-standards.md", rg.standards(repo, base, token))
+    put(box, "guidelines.md", rg.guidelines(triage, token))
+    put(box, "memory-index.md", rg.public("index.md"))
+    rule_names = sorted(memory_names(read(box, "memory-index.md")))
+    put(box, "memory.md", rg.public("memory.md"))
+    commits = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/commits", token)))
+    put(box, "spec.md", spec(backlog_links(pull, talk["issue"] + talk["review"] + talk["reviews"], commits, team), team, token))
+    standards, corpus = sage(token)
+    put(box, "standards.md", standards)
+    put(box, "review-corpus.jsonl", corpus)
+    put(box, "repo.txt", repo)
+    merged = rg.fetch_code(repo, number, head, box / "repo")
+    try:
+        check_plain(box)
+    except RemovalRefused as err:
+        raise RuntimeError(f"the code: {err}") from None
+    conflicts = [] if merged or pull.get("mergeable") is not False else [rg.CONFLICTS]
+    diff, about = rg.fetch_diff(repo, number, token)
+    put(box, "pr.diff", diff)
+    put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team, leads))
+    if repo == "server":
+        paths = sorted({key.split("@", 1)[1] for key in schema_numbers(box / "repo", {})})
+        files = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/files", token)))
+        status = {f.get("filename"): f.get("status") for f in files}
+        # One the PR doesn't touch is on base as it is here; one it adds isn't on base
+        on_base = {path: (box / "repo" / path).read_text(encoding="utf-8", errors="replace") for path in paths if path not in status}
+        changed = [path for path in paths if path in status and status[path] != "added"]
+        on_base |= {path: text_at(repo, path, base, token) for path in changed[:MAX_SCHEMA_FILES]}
+        cut = {"cut": {"why": SCHEMA_CUT, "paths": changed[MAX_SCHEMA_FILES:]}} if len(changed) > MAX_SCHEMA_FILES else {}
+        put(box, "schema.json", json.dumps({**cut, **schema_numbers(box / "repo", on_base)}, indent=1))
+    earlier = last_review(responses.read(rg.api, triage, repo, number, token), state_entry(triage, repo, number, token))
+    change = None
+    if earlier and earlier["full_head"] and request["action"] != "review_again":
+        change = delta(repo, base, earlier["full_head"], head, token)
+    mode, reason = decide_mode(request, earlier, pull, change)
+    put(box, "mode.md", mode_text(mode, reason, earlier, change))
+    if mode == "incremental":
+        put(box, "delta.diff", change["diff"])
+    lines = pull["additions"] + pull["deletions"]
+    return {"head": head, "merged": merged, "conflicts": conflicts, "mode": mode, "reason": reason, "lines": lines,
+            "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
+            # What the judge's answer is checked against, kept where no sandbox can change it
+            "comments": comments, "rule_names": rule_names}
+
+
+def put(box, name, text):
+    """respond_gather.put, with every file of a review's box as text whose token shapes become [removed]."""
+    rg.put(box, name, text, TEXTS)
+
+
+def read(box, name):
+    return (box / name).read_text(encoding="utf-8")
+
+
+# --- what the PR links ----------------------------------------------------------------------------
+
+def backlog_links(pull, comments, commits, team):
+    """The backlog issues the PR links in its description, comments or commit messages (TRIAGE.md step 5), those that can be
+    trusted first: Bot-MArley's (only with the mark of its "Linked to" and "Added to the board" comments) and Team members',
+    then the description's and the commits', then the rest; each part by number."""
+    trusted, others = [], []
+    for c in comments:
+        user = c.get("user") or {}
+        (trusted if user.get("id") == pr.BOT_ID or rg.login_of(user).lower() in team else others).append(c)
+    messages = [(c.get("commit") or {}).get("message") or "" for c in commits]
+    links = []
+    for text in (linking_texts({}, trusted), "\n".join([pull.get("body") or "", *messages]), linking_texts({}, others)):
+        links += sorted(backlog_refs(text) - set(links))
+    return links
+
+
+def spec(links, team, token):
+    """spec.md: the first MAX_LINKS linked backlog issues and their Team members' comments, as gpt-review.yml builds it, each
+    text quoted; first a line of what was cut, when anything was."""
+    parts, cut = [], []
+    if len(links) > MAX_LINKS:
+        dropped = links[MAX_LINKS:]
+        more = f" and {len(dropped) - 20} more" if len(dropped) > 20 else ""
+        cut.append(f"only the first {MAX_LINKS} linked backlog issues were read, not {', '.join(f'backlog#{n}' for n in dropped[:20])}{more}")
+    for number in links[:MAX_LINKS]:
+        issue = rg.api("GET", f"repos/{pr.ORG}/backlog/issues/{number}", token)
+        if issue is None:
+            continue
+        parts.append(f"# backlog#{number}: {rg.line_of(issue.get('title'))}\n\n{rg.quoted(issue.get('body'))}\n")
+        path = f"repos/{pr.ORG}/backlog/issues/{number}/comments"
+        comments = rg.again(lambda path=path: list(islice(pr.paged(path, token), MAX_COMMENT_PAGES * 100)))
+        if len(comments) == MAX_COMMENT_PAGES * 100:
+            cut.append(f"backlog#{number}'s comments after the first {MAX_COMMENT_PAGES * 100} weren't read")
+        for c in comments:
+            login = rg.login_of(c.get("user"))
+            if login.lower() in team:
+                parts.append(f"## Comment by Team member @{login}, {c.get('created_at')}\n\n{rg.quoted(c.get('body'))}\n")
+    data = "\n".join(parts).encode(errors="replace")
+    if len(data) > rg.MAX_TALK:
+        data = data[:rg.MAX_TALK].rsplit(b"\n", 1)[0] + b"\n"
+        cut.append(f"what came after the first {rg.MAX_TALK:,} bytes was left out")
+    text = data.decode(errors="replace")
+    return f"{CUT} {'; '.join(cut)}.)\n{text}" if cut else text
+
+
+def sage(token):
+    """Sage's standards and the newest release's review corpus, from chrisuthe/ohf-sage; each "" when it can't be fetched."""
+    def fetched(path, **more):
+        try:
+            return rg.api("GET", f"repos/{SAGE}/{path}", token, **more)
+        except RuntimeError:
+            return None
+
+    standards = fetched(f"contents/{SAGE_STANDARDS}", accept="application/vnd.github.raw", raw=True, errors="replace") or ""
+    # The newest release (weekly); GitHub's "latest" marker can lag behind it
+    releases = fetched("releases?per_page=1") or []
+    assets = (releases[0].get("assets") or []) if releases else []
+    url = next((a.get("browser_download_url") for a in assets if a.get("name") == CORPUS), None)
+    # The asset is public: fetched without the token, which a redirect to another host would carry along
+    return standards, download(url) if isinstance(url, str) and url.startswith(CORPUS_AT) else ""
+
+
+def download(url):
+    """A public file, or "" when it can't be fetched."""
+    try:
+        with urllib.request.urlopen(url, timeout=60) as answer:
+            return answer.read().decode(errors="replace")
+    except (OSError, http.client.HTTPException, ValueError):
+        return ""
+
+
+# --- full or incremental --------------------------------------------------------------------------
+
+def state_entry(triage, repo, number, token):
+    """The PR's entry in state.json on main, or None."""
+    text = rg.api("GET", f"repos/{triage}/contents/state.json?ref=main", token, accept="application/vnd.github.raw", raw=True, errors="replace")
+    found = json.loads(text)["prs"].get(f"{repo}#{number}") if text else None
+    return found if isinstance(found, dict) else None
+
+
+def last_review(log, entry):
+    """The PR's last review, the newer of its state.json entry and its latest review or review_again entry in responses/
+    (TRIAGE.md step 3): {"full_head" of its last full review, "conflicts" then (None when the record doesn't say), "open"
+    criticals and problems as lines, and whether that full review was "incomplete"}. None without either."""
+    records, full, incomplete = [], {}, False
+    if isinstance(entry, dict):
+        full = entry.get("full_review") if isinstance(entry.get("full_review"), dict) else {}
+        conflicts = entry.get("merge_conflict") if isinstance(entry.get("merge_conflict"), bool) else None
+        incomplete = entry.get("review_incomplete") is True or bool(entry.get("skipped_files"))
+        records.append((entry.get("last_run_reviewed"), {"full_head": full.get("head"), "conflicts": conflicts, "open": open_findings(entry.get("findings")),
+                                                         "incomplete": incomplete}))
+    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS]
+    if reviews:
+        latest = reviews[-1]
+        review = latest.get("review") if isinstance(latest.get("review"), dict) else {}
+        points = latest.get("still_open") if isinstance(latest.get("still_open"), list) else []
+        # An entry can't say its review was incomplete; state.json can, of the same full review
+        records.append((latest.get("time"), {"full_head": review.get("full_head"), "conflicts": None,
+                                             "open": [rg.line_of(p) for p in points if isinstance(p, str) and p.strip()],
+                                             "incomplete": incomplete and full.get("head") == review.get("full_head")}))
+    if not records:
+        return None
+    found = max(records, key=lambda record: when(record[0]))[1]  # the first of two as new
+    return {**found, "full_head": found["full_head"] if isinstance(found["full_head"], str) and HEAD.fullmatch(found["full_head"]) else None}
+
+
+def when(value):
+    try:
+        return pr.parse_time(value)
+    except (AttributeError, TypeError, ValueError):
+        return datetime.min.replace(tzinfo=timezone.utc)
+
+
+def open_findings(findings):
+    """The criticals and problems a state.json entry's findings list, as lines."""
+    lines = []
+    for part in findings.values() if isinstance(findings, dict) else []:
+        lists = [part] if isinstance(part, list) else [v for v in part.values() if isinstance(v, list)] if isinstance(part, dict) else []
+        for item in (item for items in lists for item in items if isinstance(item, dict)):
+            severity = str(item.get("severity")).lower()
+            if severity in ("critical", "problem"):
+                text = item.get("summary") or item.get("explanation") or item.get("title") or ""
+                lines.append(rg.line_of(f"[{severity}] {item.get('file')}:{item.get('line')}: {text}"))
+    return lines
+
+
+def delta(repo, base, old_head, head, token):
+    """What changed in the PR's own change since old_head, by GitHub's compare (TRIAGE.md step 3): the PR's files whose
+    patch against the base differs, or that the base changed since old_head (merged in or not); delta.diff, which is
+    old_head...head for those files; its lines, in all and per file ("changed"); the files the PR touched at old_head with
+    their lines then ("before"); and whether a comparison listed so many files that some may be missing ("cut"). None when
+    old_head is gone."""
+    at = f"repos/{pr.ORG}/{repo}/compare/"
+    base = url_quote(base, safe="")
+    then, since, ahead = (rg.api("GET", f"{at}{a}...{b}", token) for a, b in ((base, old_head), (old_head, head), (old_head, base)))
+    if None in (then, since, ahead):
+        return None
+    now = rg.api("GET", f"{at}{base}...{head}", token)
+    if now is None:
+        raise RuntimeError("the PR's head can't be compared")
+    before, after = patches(then), patches(now)
+    files = {path for path in before.keys() | after.keys() if before.get(path) != after.get(path)}
+    files |= after.keys() & {f["filename"] for f in ahead["files"]}
+    changes = [f for f in since["files"] if f["filename"] in files]
+    diff = "".join(f"diff --git a/{f.get('previous_filename') or f['filename']} b/{f['filename']}\n{f.get('patch') or '(no patch: binary or too large)'}\n"
+                   for f in changes)
+    changed = {f["filename"]: size(f) for f in changes}
+    return {"files": sorted(files), "diff": diff, "lines": sum(changed.values()), "changed": changed,
+            "before": {f["filename"]: size(f) for f in then["files"]}, "cut": any(len(c["files"]) >= MAX_FILES for c in (then, since, now, ahead))}
+
+
+def size(file):
+    return file.get("additions", 0) + file.get("deletions", 0)
+
+
+def patches(comparison):
+    """Each file's patch without its hunks' places, which move when the base changes above them; the blob for one without a patch."""
+    return {f["filename"]: HUNK.sub("@@", f["patch"]) if f.get("patch") is not None else f"blob {f.get('sha')}" for f in comparison["files"]}
+
+
+def decide_mode(request, earlier, pull, delta):
+    """("full" or "incremental", why), by call 5 and TRIAGE.md step 3: incremental only when every condition holds, and
+    full whenever a state can't be known."""
+    if not earlier or not earlier.get("full_head"):
+        return "full", "no earlier full review"
+    if earlier.get("incomplete"):
+        return "full", "the last full review was incomplete"
+    if request["action"] == "review_again":
+        return "full", "review again"
+    if delta is None:
+        return "full", "old head gone"
+    if delta["cut"]:
+        return "full", "too many files to compare"
+    if 3 * delta["lines"] >= pull["additions"] + pull["deletions"]:
+        return "full", "the delta is a third or more of the PR"
+    if areas(delta["files"]) - areas(delta["before"]):
+        return "full", "the delta reaches a new folder or provider"
+    if any(delta["before"].get(path) and 2 * lines >= delta["before"][path] for path, lines in delta["changed"].items()):
+        return "full", "the delta rewrites most of a file the last full review covered"
+    if earlier.get("conflicts") is None:
+        return "full", "the merge-conflict state before is unknown"
+    if pull.get("mergeable") is None:
+        return "full", "the merge-conflict state is unknown"
+    if earlier["conflicts"] != (pull.get("mergeable") is False):
+        return "full", "the merge-conflict state changed"
+    return "incremental", INCREMENTAL
+
+
+def areas(files):
+    """The top-level folders and server providers of these files."""
+    found = {path.split("/", 1)[0] for path in files if "/" in path}
+    return found | {f"provider {m.group(1)}" for path in files if (m := pr.PROVIDER_PATH.match(path))}
+
+
+def mode_text(mode, reason, earlier, change):
+    """mode.md: full or incremental, why, and for an incremental review what to read and the earlier points to check."""
+    if mode == "full":
+        return f"# Full review\n\n{reason}.\n"
+    points = "\n".join(f"- {point}" for point in earlier["open"]) or "(none)"
+    return "\n".join([
+        "# Incremental review", "", f"{reason}.", "",
+        f"The last full review was of commit {earlier['full_head']}. `delta.diff` holds what changed in the PR's own change since then, "
+        "in these files (each is read whole in `repo/`):", "", *[f"- {json.dumps(path)}" for path in change["files"]], "",
+        "## Earlier open criticals and problems", "",
+        "Each was open at the last review. Mark it fixed, still open or no longer applies.", "", rg.quoted(points), ""])
+
+
+def limits_of(lines, attempt):
+    """The legs' and the judge's limits, by the PR's changed lines and the attempt."""
+    big = lines >= BIG
+    minutes = 30 if attempt > 1 else 20 if big else 10
+    return {"leg_seconds": minutes * 60, "judge_seconds": 300, "leg_credits": 2000 if big else 600, "judge_credits": 150}
+
+
+# --- the schema numbers ---------------------------------------------------------------------------
+
+def schema_numbers(repo_dir, base_files):
+    """Every *SCHEMA_VERSION = N in the merged tree's Python files and in base_files ({path: text on base}), keyed by
+    name@path: {"base": N or None, "merged": N or None}."""
+    merged = {}
+    for path in sorted(Path(repo_dir).rglob("*.py")):
+        if path.is_file():
+            merged |= numbers_in(path.read_text(encoding="utf-8", errors="replace"), path.relative_to(repo_dir).as_posix())
+    base = {}
+    for path, text in base_files.items():
+        base |= numbers_in(text or "", path)
+    return {key: {"base": base.get(key), "merged": merged.get(key)} for key in sorted(merged.keys() | base.keys())}
+
+
+def numbers_in(text, path):
+    return {f"{name}@{path}": int(number) for name, number in SCHEMA.findall(text)}
+
+
+def text_at(repo, path, ref, token):
+    return rg.api("GET", f"repos/{pr.ORG}/{repo}/contents/{url_quote(path)}?ref={url_quote(ref, safe='')}", token,
+                  accept="application/vnd.github.raw", raw=True, errors="replace")
+
+
+# --- the legs -------------------------------------------------------------------------------------
+
+def legs_run(env, seconds):
+    """legs.json's run part. Raises RuntimeError when a model or an effort isn't a name."""
+    run = []
+    for leg, model, effort, prompt in LEGS:
+        name, level = env[model], (env.get(effort) or None) if effort else None
+        if not NAME.fullmatch(name) or (level is not None and not NAME.fullmatch(level)):
+            raise RuntimeError(f"{model} or its effort isn't a name")
+        run.append({"leg": leg, "model": name, "effort": level, "prompt_file": prompt, "seconds": seconds})
+    return run
+
+
+def main():
+    try:
+        env, box = os.environ, Path(os.environ["BOT_BOX"])
+        request = rg.load_request(env, actions=ACTIONS, last=False)
+        legs_run(env, 1)  # before anything is read
+        if not NAME.fullmatch(env["WRITER_MODEL"]):
+            raise RuntimeError("WRITER_MODEL isn't a model's name")
+        gathered = gather(request, box, env["READ_TOKEN"])
+        limits = gathered["limits"]
+        put(box, "legs.json", json.dumps({"run": legs_run(env, limits["leg_seconds"])}, indent=1))
+        put(box, "model.txt", env["WRITER_MODEL"])
+        Path(env["GATHERED"]).write_text(json.dumps(gathered))
+        with open(env["GITHUB_OUTPUT"], "a") as output:
+            output.write(f"leg_minutes={limits['leg_seconds'] // 60}\nleg_credits={limits['leg_credits']}\n")
+    except Exception as err:
+        # Its own words may hold text of the PR
+        print(f"gathering failed: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

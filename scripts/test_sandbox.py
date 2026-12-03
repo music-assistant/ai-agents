@@ -710,6 +710,252 @@ def test_it_finds_the_modules_beside_it_when_isolated():
     assert (done.returncode, done.stderr) == (0, "")
 
 
+def test_it_finds_the_review_shapes_beside_it_when_isolated():
+    code = ("import importlib.util, sys; spec = importlib.util.spec_from_file_location('sandbox_run', sys.argv[1]);"
+            "module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module); import review_answer")
+    done = subprocess.run([sys.executable, "-I", "-c", code, str(HERE / "sandbox_run.py")], cwd=HERE.parent, capture_output=True, text=True)
+    assert (done.returncode, done.stderr) == (0, "")
+
+
+# ---- several CLIs ----
+
+@linux
+def test_respond_keeps_its_folders_and_homes(fake_cli):
+    fake_cli.answers = ["no json", '{"answers": []}']
+    fake_cli.run()
+    assert sorted(path.name for path in fake_cli.out.iterdir()) == ["result.json", "run1", "run2"]
+    assert [Path(call["env"]["HOME"]).name for call in fake_cli.calls] == ["bot-run1", "bot-run2"]
+
+
+@linux
+def test_runs_with_other_names_keep_their_own_folders_and_homes(fake_cli):
+    fake_cli.answers = ['{"a": 1}', "no json", '[{"a": 1}]']
+    for name in ("grok", "sage"):
+        (fake_cli.out / name).mkdir()
+    sandbox_run.run("p", fake_cli.box, fake_cli.out / "grok", "m", 20, lambda answer: [], name="grok")
+    sandbox_run.run("p", fake_cli.box, fake_cli.out / "sage", "m", 20, lambda answer: [], parse=sandbox_run.array_of, name="sage")
+    assert sorted(path.name for path in (fake_cli.out / "grok").iterdir()) == ["grok1", "result.json"]
+    assert sorted(path.name for path in (fake_cli.out / "sage").iterdir()) == ["result.json", "sage1", "sage2"]
+    assert [Path(call["env"]["HOME"]).name for call in fake_cli.calls] == ["bot-grok1", "bot-sage1", "bot-sage2"]
+    assert json.loads((fake_cli.out / "sage/result.json").read_text())["answer"] == [{"a": 1}]
+    assert "no JSON array" in fake_cli.prompts[2]
+
+
+@linux
+def test_an_effort_is_a_flag_of_its_own(fake_cli):
+    fake_cli.answers = ['{"a": 1}']
+    sandbox_run.run("p", fake_cli.box, fake_cli.out, "grok-code-fast-1", 20, lambda answer: [], effort="low")
+    args = fake_cli.calls[0]["args"]
+    assert args[:5] == ["-p", "p", "--model", "grok-code-fast-1", "--reasoning-effort=low"]
+    assert [arg for arg in args if arg.startswith("--reasoning-effort")] == ["--reasoning-effort=low"]
+
+
+@pytest.mark.parametrize("text, want", [
+    ('Here: ```json\n[{"a": 1}]\n``` done', [{"a": 1}]),
+    ("[]", []), ("Nothing found: []", []),
+    ('[{"explanation": "returns [] when empty"}]', [{"explanation": "returns [] when empty"}]),
+    ('[{"a": 1}, {"b": 2}]\nOutput [] if you find nothing.', [{"a": 1}, {"b": 2}]),
+    ('[{"a": 1}] [{"b": 2}, {"c": 3}] [{"d": 4}]', [{"b": 2}, {"c": 3}]),
+    ('[[{"a": 1}]]', [{"a": 1}]), ('{"findings": [{"a": 1}]}', [{"a": 1}]), ('[1, [{"a": 1}, {"b": 2}]]', [{"a": 1}, {"b": 2}]),
+    ("no json", None), ("[1, 2]", None), ('{"a": 1}', None), ("", None), ('[{"a": ', None), ("[" * 100000, None), ('[{"a":' * 50000, None)], ids=range(16))
+def test_the_largest_array_of_objects_is_the_answer(text, want):
+    assert sandbox_run.array_of(text) == want
+
+
+FINDING = {"severity": "minor", "file": "a.py", "line": 1, "explanation": "x"}
+SAGE_FINDING = {**FINDING, "principle": "p", "citation_url": "https://example.invalid/p"}
+CLAUDE_ANSWER = {"findings": [{**FINDING, "fix": None}], "earlier": [], "blast_radius": [], "unread": [], "summary": "s"}
+LEG_ENTRIES = [{"leg": "grok", "model": "grok-code-fast-1", "effort": "low", "prompt_file": "grok.md", "seconds": 20},
+               {"leg": "sage", "model": "gpt-5.5", "effort": None, "prompt_file": "sage.md", "seconds": 20},
+               {"leg": "claude", "model": "claude-opus-5.5", "effort": None, "prompt_file": "review.md", "seconds": 20}]
+
+
+@pytest.fixture
+def legs_box(tmp_path, monkeypatch):
+    """/opt/bot with the three prompts, a box with legs.json, and BOT_OUT. Returns the folder."""
+    for name in ("opt", "box", "out"):
+        (tmp_path / name).mkdir()
+    for name in ("grok.md", "sage.md", "review.md"):
+        (tmp_path / "opt" / name).write_text(f"THE PROMPT {name} é", encoding="utf-8")
+    (tmp_path / "box/legs.json").write_text(json.dumps({"run": LEG_ENTRIES}))
+    monkeypatch.setattr(sandbox_run, "__file__", str(tmp_path / "opt/sandbox_run.py"))
+    monkeypatch.setenv("BOT_OUT", str(tmp_path / "out"))
+    monkeypatch.chdir(tmp_path / "box")
+    return tmp_path
+
+
+def result_of(folder, leg):
+    return json.loads((folder / "out" / leg / "result.json").read_text())
+
+
+def test_each_leg_is_run_with_its_own_prompt_name_parser_and_check(legs_box, monkeypatch):
+    calls = {}
+
+    def run(prompt, box, out, model, seconds, check, parse, name, effort):
+        # Only what stands until run writes the result
+        there = [path.name for path in out.iterdir()], json.loads((out / "result.json").read_text())
+        calls[name] = (prompt, box.resolve(), out, model, seconds, check, parse, effort, there)
+        return {"status": "ok"}
+
+    monkeypatch.setattr(sandbox_run, "run", run)
+    assert sandbox_run.main(["legs"]) == 0
+    assert sorted(calls) == ["claude", "grok", "sage"]
+    for entry in LEG_ENTRIES:
+        prompt, box, out, model, seconds, check, parse, effort, there = calls[entry["leg"]]
+        assert (prompt, box, out, model, seconds) == (f"THE PROMPT {entry['prompt_file']} é", (legs_box / "box").resolve(), legs_box / "out" / entry["leg"], entry["model"], 20)
+        assert effort == entry["effort"] and there == (["result.json"], {"status": "crash", "error": None})
+    grok, sage, claude = (calls[leg][5:7] for leg in ("grok", "sage", "claude"))
+    assert grok[1] is sage[1] is sandbox_run.array_of and claude[1] is sandbox_run.object_of
+    assert grok[0]([FINDING]) == sage[0]([SAGE_FINDING]) == claude[0](CLAUDE_ANSWER) == []
+    assert grok[0]([SAGE_FINDING]) and sage[0]([FINDING]) and claude[0]([FINDING]) and grok[0](CLAUDE_ANSWER)
+
+
+@pytest.mark.parametrize("error", [KeyError("secret words"), OSError("secret words")])
+def test_a_leg_that_raises_crashes_alone(legs_box, monkeypatch, error):
+    def run(prompt, box, out, model, seconds, check, parse, name, effort):
+        if name == "sage":
+            raise error
+        sandbox_run.save(out / "result.json", {"status": "ok"})
+
+    monkeypatch.setattr(sandbox_run, "run", run)
+    assert sandbox_run.main(["legs"]) == 0
+    assert [result_of(legs_box, leg) for leg in ("grok", "sage", "claude")] == [{"status": "ok"}, {"status": "crash", "error": type(error).__name__}, {"status": "ok"}]
+
+
+def test_a_leg_without_its_prompt_crashes_alone(legs_box, monkeypatch):
+    (legs_box / "opt/review.md").unlink()
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, name, **more: sandbox_run.save(args[2] / "result.json", {"status": "ok"}))
+    assert sandbox_run.main(["legs"]) == 0
+    assert [result_of(legs_box, leg)["status"] for leg in ("grok", "sage", "claude")] == ["ok", "ok", "crash"]
+    assert result_of(legs_box, "claude")["error"] == "FileNotFoundError"
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
+def test_the_command_ends_well_whatever_the_legs_did(legs_box, monkeypatch, status):
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: {"status": status})
+    assert sandbox_run.main(["legs"]) == 0
+
+
+def changed_entry(at, **more):
+    entries = json.loads(json.dumps(LEG_ENTRIES))
+    entries[at].update(more)
+    return {"run": entries}
+
+
+def without(at, key):
+    entries = json.loads(json.dumps(LEG_ENTRIES))
+    del entries[at][key]
+    return {"run": entries}
+
+
+BAD_LEGS = [
+    None, [], LEG_ENTRIES, {}, {"run": None}, {"run": LEG_ENTRIES[:2]}, {"run": LEG_ENTRIES + LEG_ENTRIES[:1]}, {"run": [LEG_ENTRIES[0]] * 3},
+    {"run": [LEG_ENTRIES[0], LEG_ENTRIES[1], None]}, changed_entry(2, leg="gpt"), changed_entry(0, more=1), without(1, "effort"), without(2, "seconds"),
+    *[changed_entry(1, model=model) for model in ("", "-gpt", "gpt 5", "gpt;x", "gpt\n", ".gpt", None, 5, ["gpt"])],
+    *[changed_entry(0, effort=effort) for effort in ("", "--x", "low high", 1, ["low"])], changed_entry(2, effort="low"),
+    *[changed_entry(0, prompt_file=name) for name in ("../grok.md", "/opt/bot/grok.md", "respond.md", "grok", None)],
+    *[changed_entry(1, seconds=seconds) for seconds in (0, -1, True, 1.5, "20", None)]]
+
+
+@pytest.mark.parametrize("legs", BAD_LEGS, ids=range(len(BAD_LEGS)))
+def test_a_bad_legs_file_crashes_every_leg_and_runs_none(legs_box, monkeypatch, legs):
+    calls = []
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: calls.append(args))
+    (legs_box / "box/legs.json").write_text(json.dumps(legs))
+    assert sandbox_run.main(["legs"]) == 1 and not calls
+    for leg in ("grok", "sage", "claude"):
+        assert result_of(legs_box, leg) == {"status": "crash", "error": "ValueError"}
+
+
+@pytest.mark.parametrize("text", [None, "not json"])
+def test_a_legs_file_that_cant_be_read_crashes_every_leg(legs_box, monkeypatch, text):
+    calls = []
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: calls.append(args))
+    if text is None:
+        (legs_box / "box/legs.json").unlink()
+    else:
+        (legs_box / "box/legs.json").write_text(text)
+    assert sandbox_run.main(["legs"]) == 1 and not calls
+    assert {result_of(legs_box, leg)["status"] for leg in ("grok", "sage", "claude")} == {"crash"}
+
+
+@pytest.mark.parametrize("args", [["legs", "x"], ["Legs"]])
+def test_another_legs_command_is_refused(legs_box, monkeypatch, args, capsys):
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
+    assert sandbox_run.main(args) == 2 and not list((legs_box / "out").iterdir())
+    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge\n"
+
+
+LEGS_FAKE = """
+import json, os, sys, time, uuid
+from pathlib import Path
+here = Path(__file__).resolve().parent
+args = sys.argv[1:]
+model = args[args.index("--model") + 1]
+turn = 1 if "couldn't be used" in args[1] else 0
+(here / "calls" / uuid.uuid4().hex).write_text(json.dumps({"args": args, "home": os.environ["HOME"], "cwd": os.getcwd(), "time": time.time()}))
+answer = json.loads((here / "answers.json").read_text())[model][turn]
+time.sleep(answer.get("sleep", 0))
+print(json.dumps({"type": "assistant.message", "data": {"content": answer.get("text", "")}}))
+sys.exit(answer.get("exit", 0))
+"""
+
+
+@pytest.fixture
+def legs_cli(legs_box, monkeypatch):
+    """A stand-in CLI that answers by its model, and keeps how it was called."""
+    cli = legs_box / "cli"
+    (cli / "calls").mkdir(parents=True)
+    (cli / "copilot").write_text(f"#!{sys.executable}{LEGS_FAKE}")
+    (cli / "copilot").chmod(0o755)
+    (legs_box / "homes").mkdir()
+    monkeypatch.setattr(sandbox_run, "BIN", cli / "copilot")
+    monkeypatch.setattr(sandbox_run, "HOMES", legs_box / "homes")
+    monkeypatch.setenv("COPILOT_PROVIDER_BASE_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("COPILOT_API_URL", "http://127.0.0.1:9")
+
+    def answer(**answers):
+        (cli / "answers.json").write_text(json.dumps({entry["model"]: answers[entry["leg"]] for entry in LEG_ENTRIES}))
+        return sorted((json.loads(path.read_text()) for path in (cli / "calls").iterdir()), key=lambda call: call["time"])
+
+    return answer
+
+
+@linux
+def test_three_legs_run_side_by_side_and_each_has_its_own_status(legs_box, legs_cli):
+    (legs_box / "box/legs.json").write_text(json.dumps(changed_entry(0, seconds=3)))
+    legs_cli(grok=[{"text": "[]", "sleep": 60}], sage=[{"text": json.dumps([SAGE_FINDING]), "sleep": 2}], claude=[{"text": json.dumps(CLAUDE_ANSWER), "sleep": 2, "exit": 1}])
+    began = time.monotonic()
+    assert sandbox_run.main(["legs"]) == 0
+    # Side by side: the three together take about as long as the slowest
+    assert time.monotonic() - began < 6
+    grok, sage, claude = (result_of(legs_box, leg) for leg in ("grok", "sage", "claude"))
+    assert (grok["status"], grok["answer"], 2.9 < grok["seconds"] < 6) == ("timeout", None, True)
+    assert (sage["status"], sage["answer"]) == ("ok", [SAGE_FINDING])
+    assert (claude["status"], claude["answer"]) == ("exit", None)
+    for leg in ("grok", "sage", "claude"):
+        assert sorted(path.name for path in (legs_box / "out" / leg).iterdir()) == sorted([f"{leg}1", "result.json"])
+    calls = legs_cli(grok=[], sage=[], claude=[])
+    assert sorted(Path(call["home"]).name for call in calls) == ["bot-claude1", "bot-grok1", "bot-sage1"]
+    assert {call["cwd"] for call in calls} == {str(legs_box / "box")}
+    flags = {call["args"][3]: [arg for arg in call["args"] if arg.startswith("--reasoning-effort")] for call in calls}
+    assert flags == {"grok-code-fast-1": ["--reasoning-effort=low"], "gpt-5.5": [], "claude-opus-5.5": []}
+    assert not list((legs_box / "homes").iterdir())
+
+
+@linux
+def test_each_legs_answer_is_checked_by_its_own_shape(legs_box, legs_cli):
+    legs_cli(grok=[{"text": json.dumps([SAGE_FINDING])}, {"text": json.dumps([FINDING])}],
+             sage=[{"text": '{"a": 1}'}, {"text": json.dumps([{**SAGE_FINDING, "severity": "high"}])}],
+             claude=[{"text": json.dumps([FINDING])}, {"text": "Done: " + json.dumps(CLAUDE_ANSWER)}])
+    assert sandbox_run.main(["legs"]) == 0
+    assert [result_of(legs_box, leg)["status"] for leg in ("grok", "sage", "claude")] == ["ok", "bad-shape", "ok"]
+    assert (result_of(legs_box, "grok")["answer"], result_of(legs_box, "claude")["answer"]) == ([FINDING], CLAUDE_ANSWER)
+    prompts = {call["args"][3]: call["args"][1] for call in legs_cli(grok=[], sage=[], claude=[]) if "couldn't be used" in call["args"][1]}
+    assert prompts["grok-code-fast-1"].startswith("THE PROMPT grok.md é\n") and "keys severity, file, line and explanation, and no" in prompts["grok-code-fast-1"]
+    assert "no JSON array" in prompts["gpt-5.5"] and "keys findings, earlier, blast_radius, unread and summary" in prompts["claude-opus-5.5"]
+
+
 # ---- the scripts ----
 
 def unix(path):
@@ -1153,7 +1399,20 @@ def test_the_scripts_go_where_only_root_can_write(tmp_path):
     assert said[0] == "install -d -o root -g root -m 755 /opt/bot"
     words = said[1].split()
     assert words[:7] == ["install", "-o", "root", "-g", "root", "-m", "444"] and words[-1] == "/opt/bot/" and len(said) == 2
-    assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py")] + [str(HERE.parent / ".github/prompts/respond.md")]
+    scripts = ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py", "review_answer.py")
+    prompts = ("respond.md", "grok.md", "sage.md", "review.md", "judge.md")
+    assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in scripts] + [str(HERE.parent / ".github/prompts" / name) for name in prompts]
+
+
+def test_the_sandbox_gets_every_module_and_prompt_its_commands_read():
+    """What sandbox_run.py imports beside itself, and the prompts it reads beside itself, are what the action installs."""
+    source = (HERE / "sandbox_run.py").read_text(encoding="utf-8")
+    imported = set(re.findall(r"^\s+from (\w+) import", source, re.M))
+    read = set(re.findall(r'"(\w+\.md)"', source))
+    installed = ACTION.read_text(encoding="utf-8")
+    assert imported == {"respond_answer", "review_answer"} and read == {"respond.md", "judge.md", "grok.md", "sage.md", "review.md"}
+    assert all(f'"$scripts/{name}.py"' in installed for name in imported)
+    assert all(f'prompts/{name}"' in installed for name in read)
 
 
 def install_cli(tmp_path, good=True, fails=0):
