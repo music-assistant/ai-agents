@@ -441,3 +441,78 @@ def test_main_needs_a_token(monkeypatch, capsys):
     monkeypatch.delenv("BOT_TOKEN", raising=False)
     monkeypatch.delenv("GITHUB_TOKEN", raising=False)
     assert cr.main() == 2 and "Set BOT_TOKEN" in capsys.readouterr().err
+
+
+# ---- what the totals count ----
+
+TOTALS = "criticals and problems on comparable heads, paired: {}, only in the routine: {}, only in the shadow: {}"
+
+
+def test_a_comparable_head_is_counted_in_the_totals():
+    out = run(world(("confirmed", "problem", "a.py", 3, "Nothing guards it."), review=[bot_review()]))
+    assert "- comparable heads: 1 of 1" in out and TOTALS.format(1, 0, 0) in out and "Not in the totals" not in out
+
+
+@pytest.mark.parametrize("more, reason", [
+    ({"judge": {"status": "x"}, "review": [bot_review()]}, "the judge wasn't ok"),
+    ({"review": []}, "the routine has no review at this head"),
+    ({"review": [bot_review(at=BEFORE)]}, "the routine had already posted when the shadow gathered"),
+], ids=["judge", "no-review", "posted-first"])
+def test_a_head_that_cant_be_compared_is_left_out_of_the_totals_and_says_why(more, reason):
+    out = run(world(("confirmed", "problem", "a.py", 9, "Nothing guards it."), **more))
+    assert f"Not in the totals: {reason}." in out
+    assert "- comparable heads: 0 of 1" in out and TOTALS.format(0, 0, 0) in out
+
+
+def test_two_shadow_files_of_one_head_are_counted_once_by_the_newer():
+    fake = world(("confirmed", "problem", "a.py", 3, "Nothing guards it."), review=[bot_review()])
+    # Its name sorts first, but it started later
+    fake.shadow({**fake.last, "request_id": RID + "-b", "started_at": fake.last["started_at"] + 1})
+    out = run(fake)
+    assert out.count("- paired: 1, only in the routine: 0, only in the shadow: 0") == 2
+    assert "- comparable heads: 1 of 1" in out and TOTALS.format(1, 0, 0) in out
+    assert out.count("Not in the totals: a newer shadow file of this head is counted.") == 1
+    assert out.index("Not in the totals") > out.index(f"`{RID}`")
+
+
+# ---- posted first, from the end of gather ----
+
+DURING = "2001-09-09T01:47:30Z"  # 50 s after the run started; gather ended at 80 s
+
+
+def test_a_routine_review_posted_before_gather_ended_is_marked():
+    out = run(world(review=[bot_review(at=DURING)]))
+    assert POSTED_FIRST in out
+
+
+def test_without_the_steps_seconds_the_start_decides():
+    value = saved(artifact())
+    value["seconds"] = {**value["seconds"], "gather": None}
+    fake = Fake()
+    fake.shadow(value)
+    fake.routine(reviews=[bot_review(at=DURING)], entries=[])
+    fake.timing(555, 1000)
+    assert POSTED_FIRST not in run(fake)
+
+
+# ---- paths as the models read them ----
+
+@pytest.mark.parametrize("file", ["repo/a.py", "./a.py", "./repo/a.py"])
+def test_a_path_under_repo_or_dot_pairs_with_the_routines(file):
+    out = run(world(("confirmed", "problem", file, 3, "Nothing guards it."), review=[bot_review(("a.py", 3, "[PROBLEM] It is slow."))]))
+    assert "- paired: 1, only in the routine: 0, only in the shadow: 0" in out
+
+
+# ---- modes ----
+
+def test_the_summary_counts_heads_by_mode_and_reason():
+    fake = world()
+    fake.shadow({**fake.last, "request_id": RID + "-b"})  # the same head: counted once
+    fake.shadow({**fake.last, "pr": 99, "request_id": "server-99-issue-1", "mode_reason": "too many files to compare"})
+    fake.shadow({**fake.last, "pr": 98, "request_id": "server-98-issue-1"})
+    fake.shadow({**fake.last, "pr": 97, "request_id": "server-97-issue-1", "mode": "incremental", "mode_reason": "the delta is small and in the same places"})
+    for pr in (99, 98, 97):
+        fake.routine(pr=pr, entries=[])
+    out = run(fake)
+    assert ("- heads by mode and reason:\n  - `full` (`too many files to compare`): 2\n  - `full` (`there is no earlier full review`): 1\n"
+            "  - `incremental` (`the delta is small and in the same places`): 1\n") in out

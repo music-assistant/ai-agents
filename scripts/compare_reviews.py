@@ -12,6 +12,7 @@ import os
 import re
 import statistics
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
@@ -97,17 +98,28 @@ def routine_points(reviews):
     return points
 
 
-def posted_before(reviews, started):
-    """Whether one of the reviews was submitted before the shadow run started (epoch seconds)."""
-    if not (isinstance(started, int) and not isinstance(started, bool)):
+def posted_before(reviews, at):
+    """Whether one of the reviews was submitted before this time (epoch seconds)."""
+    if not whole(at):
         return False
     for review, _ in reviews:
         try:
-            if datetime.fromisoformat(str(review.get("submitted_at")).replace("Z", "+00:00")).timestamp() < started:
+            if datetime.fromisoformat(str(review.get("submitted_at")).replace("Z", "+00:00")).timestamp() < at:
                 return True
         except ValueError:
             continue
     return False
+
+
+def whole(value):
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def gathered_at(value):
+    """When the shadow run had read the conversation (epoch seconds): the end of gather, or its start when a step's time is missing."""
+    started, took = value.get("started_at"), value.get("seconds")
+    steps = [took.get(name) for name in ("setup", "gather")] if isinstance(took, dict) else [None]
+    return started + sum(steps) if whole(started) and all(whole(step) for step in steps) else started
 
 
 def routine_entry(entries, head):
@@ -127,13 +139,18 @@ def shadow_points(value):
             if d.get("decision") in ("confirmed", "downgraded") and d.get("severity") in ("critical", "problem")]
 
 
+def normal(path):
+    """A path without a leading ./ and then repo/, the folder the models read the code in."""
+    return path.removeprefix("./").removeprefix("repo/") if isinstance(path, str) else path
+
+
 def pair(routine, shadow):
     """(pairs, only in the routine, only in the shadow): the same file and lines within NEAR (a whole-file point fits any line), each used once."""
     used, pairs, only = set(), [], []
     for point in routine:
         best = None
         for i, other in enumerate(shadow):
-            if i in used or point[1] is None or point[1] != other[1]:
+            if i in used or point[1] is None or normal(point[1]) != normal(other[1]):
                 continue
             gap = 0 if point[2] is None or other[2] is None else abs(point[2] - other[2])
             if gap <= NEAR and (best is None or gap < best[0]):
@@ -189,7 +206,7 @@ def billed(get, triage, run_id):
     return sum(ms) / 60000 if ms else None
 
 
-def section(get, entries_of, triage, value, stats, names, candidates):
+def section(get, entries_of, triage, value, stats, names, candidates, newer):
     repo, pr, head = value["repo"], value["pr"], value["head"]
     stats["heads"].add((repo, pr, head))
     if value.get("mode") == "incremental":
@@ -197,6 +214,7 @@ def section(get, entries_of, triage, value, stats, names, candidates):
     if number(value.get("lines")) is not None and value["lines"] >= BIG:
         stats["big"].add((repo, pr, head))
     lines = [f"## {repo}#{pr} at {inline(head[:12])}: {inline(value.get('request_id'))}\n"]
+    first = False
     try:
         reviews = routine_reviews(get, repo, pr, head)
         entries = entries_of(repo, pr)
@@ -213,8 +231,9 @@ def section(get, entries_of, triage, value, stats, names, candidates):
                           for c in comments]
         else:
             lines.append("The routine's review at this head: none\n")
-        if posted_before(reviews, value.get("started_at")):
+        if posted_before(reviews, gathered_at(value)):
             stats["posted_first"].add((repo, pr, head))
+            first = True
             lines.append("The routine had already posted on this head when the shadow gathered: its review was in the shadow's input.\n")
     entry = routine_entry(entries, head)
     mine = f"shadow: {inline(value.get('mode'))} ({inline(value.get('mode_reason'))})"
@@ -224,14 +243,23 @@ def section(get, entries_of, triage, value, stats, names, candidates):
 
     routine, shadow = routine_points(reviews or []), shadow_points(value)
     pairs, only_routine, only_shadow = pair(routine, shadow)
-    stats["paired"] += len(pairs)
-    stats["only_routine"] += len(only_routine)
-    stats["only_shadow"] += len(only_shadow)
+    left_out = [why for why, wrong in (("the judge wasn't ok", value["judge"].get("status") != "ok"),
+                                       ("the routine's side can't be read", reviews is None),
+                                       ("the routine has no review at this head", reviews == []),
+                                       ("the routine had already posted when the shadow gathered", first),
+                                       ("a newer shadow file of this head is counted", newer)) if wrong]
+    if not left_out:
+        stats["comparable"] += 1
+        stats["paired"] += len(pairs)
+        stats["only_routine"] += len(only_routine)
+        stats["only_shadow"] += len(only_shadow)
     lines.append("Criticals and problems, the routine's beside the judge's confirmed and downgraded ones (paired by file and nearby lines only;"
                  " whether they are the same finding is for the maintainer):\n")
     if value["judge"].get("status") != "ok":
         lines.append(f"The judge's answer: {inline(value['judge'].get('status'))}, so it has none.\n")
     lines.append(f"- paired: {len(pairs)}, only in the routine: {len(only_routine)}, only in the shadow: {len(only_shadow)}\n")
+    if left_out:
+        lines.append(f"Not in the totals: {'; '.join(left_out)}.\n")
     if pairs:
         lines.append("Side by side:\n")
         lines += [f"- routine `{r[0]}` {place(r[1], r[2])}; shadow `{s[0]}` {place(s[1], s[2])} ({s[3]}; {named(value, s[4])})\n\n{quote(s[5] or '')}\n"
@@ -305,20 +333,32 @@ def report(api_fn, triage_repo, token, github, memory=None):
     files = get(f"repos/{triage_repo}/contents/shadow?ref={BRANCH}") or []
     if not isinstance(files, list):
         raise RuntimeError("the shadow folder isn't a folder")
-    stats = {"files": 0, "paired": 0, "only_routine": 0, "only_shadow": 0, "rejected": 0, "rejected_rule": 0, "not_ok": 0, "judge_not_ok": 0, "rules_known": names is not None, "minutes": [], "credits": [],
+    stats = {"files": 0, "comparable": 0, "modes": Counter(), "paired": 0, "only_routine": 0, "only_shadow": 0, "rejected": 0, "rejected_rule": 0, "not_ok": 0, "judge_not_ok": 0, "rules_known": names is not None, "minutes": [], "credits": [],
              "heads": set(), "posted_first": set(), "reviewed": set(), "incremental": set(), "big": set()}
-    sections, candidates = [], {}
+    loaded, candidates = [], {}  # each a section's text, or a shadow file's object
     for item in sorted((f for f in files if isinstance(f, dict) and f.get("type") == "file"), key=lambda f: str(f.get("name"))):
         name = item.get("name")
         if not (isinstance(name, str) and name.endswith(".json")):
-            sections.append(f"## {inline(name)}\n\nNot a shadow file.\n")
+            loaded.append(f"## {inline(name)}\n\nNot a shadow file.\n")
             continue
         value, why = load(get, triage_repo, name)
-        if value is None:
-            sections.append(f"## {inline(name)}\n\nThe file {why}\n")
+        loaded.append(f"## {inline(name)}\n\nThe file {why}\n" if value is None else value)
+    # Each head counts once, by its shadow file that started last
+    latest = {}
+    for value in (v for v in loaded if isinstance(v, dict)):
+        key = (value["repo"], value["pr"], value["head"])
+        started = value.get("started_at") if whole(value.get("started_at")) else -1
+        if key not in latest or started >= latest[key][0]:
+            latest[key] = (started, value)
+    stats["modes"].update((value.get("mode"), value.get("mode_reason")) for _, value in latest.values())
+    sections = []
+    for value in loaded:
+        if isinstance(value, str):
+            sections.append(value)
             continue
         stats["files"] += 1
-        sections.append(section(get, entries_of, triage_repo, value, stats, names, candidates))
+        newer = latest[(value["repo"], value["pr"], value["head"])][1] is not value
+        sections.append(section(get, entries_of, triage_repo, value, stats, names, candidates, newer))
     folder = f"memory folder: {inline(memory)}" if names is not None else "memory folder: none, so rule names are unknown"
     return (f"# Shadow reviews compared with the routine's\n\n{folder}\n\n" + "\n".join(sections) + "\n# Memory candidates\n\n"
             + candidates_text(candidates, github) + "\n" + summary(stats, len(candidates)))
@@ -335,11 +375,17 @@ def summary(stats, candidates):
         f"- heads (repo, PR and head): {heads}",
         f"- heads with both a shadow file and a routine review: {len(stats['reviewed'])} of {heads}",
         f"- incremental heads: {len(stats['incremental'])} of {heads}",
+        "- heads by mode and reason:",
+        *(f"  - {inline(mode)} ({inline(reason)}): {count}"
+          for (mode, reason), count in sorted(stats["modes"].items(), key=lambda item: (-item[1], str(item[0][0]), str(item[0][1])))),
         f"- heads of 1,000 or more changed lines: {len(stats['big'])} of {heads}",
         f"- shadow files with a leg that wasn't ok: {stats['not_ok']} of {stats['files']}",
         f"- billed minutes: {spread(stats['minutes'], ' min')}",
         f"- credits per shadow file: {spread(stats['credits'], '')}",
-        f"- criticals and problems paired: {stats['paired']}, only in the routine: {stats['only_routine']}, only in the shadow: {stats['only_shadow']}",
+        f"- comparable heads: {stats['comparable']} of {heads} (the judge ok, a routine review at the head and the routine not first; each head by its"
+        " latest shadow file)",
+        f"- criticals and problems on comparable heads, paired: {stats['paired']}, only in the routine: {stats['only_routine']},"
+        f" only in the shadow: {stats['only_shadow']}",
         f"- shadow files where the judge wasn't ok: {stats['judge_not_ok']} of {stats['files']}",
         f"- the judge's rejections: {stats['rejected']}, naming a shared-memory rule: "
         + (str(stats["rejected_rule"]) if stats["rules_known"] else "unknown (no memory/ folder)"),
