@@ -212,6 +212,8 @@ def load_talk(request, token):
         url = f"{base}/{path}" + ("?sort=created&direction=desc" if newest_first else "")
         size = (MAX_TALK_PAGES - tail) * 100
         items = again(lambda: list(islice(pr.paged(url, token), size)))
+        if newest_first:
+            items.reverse()  # back to oldest first, as write_talk and the others expect
         full, last = len(items) == size, -(-(total or 0) // 100)
         if tail and full and last >= MAX_TALK_PAGES:
             items += again(api, "GET", f"{url}?per_page=100&page={last}", token) or []

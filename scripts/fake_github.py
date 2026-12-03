@@ -170,6 +170,8 @@ class FakeGitHub:
             if rest in ("issues/comments", "pulls/comments") and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
                 cutoff = pr.parse_time(since.group(1))
                 result = [c for c in result if pr.parse_time(c.get("updated_at") or c["created_at"]) >= cutoff]
+            if isinstance(result, list) and "direction=desc" in query:
+                result = result[::-1]
             return (result if page == 1 else []) if isinstance(result, list) else result
         result = self._post(repo, rest, body)
         if any(f"{method} {path}".startswith(prefix) for prefix in self.lost_reply):

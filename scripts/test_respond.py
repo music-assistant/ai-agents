@@ -2840,6 +2840,18 @@ def test_a_long_conversation_is_read_in_a_bounded_number_of_pages_with_the_reque
     assert {"issue-12598", "issue-10000", "review-21199"} <= set(names_of(text)) and "issue-12400" not in names_of(text)
 
 
+def test_the_comments_of_a_thread_stay_in_the_order_they_were_written(gh, box, monkeypatch):
+    for id, minutes in ((50, 30), (60, 20), (61, 10)):
+        inline(gh, id, f"C{id}", login="dave", reply_to=None if id == 50 else 50)
+        gh.review_comments["server"][-1]["created_at"] = (gh.now - timedelta(minutes=minutes)).isoformat()
+    paged_listings(gh, monkeypatch)
+    gather(box)
+    assert names_of(read(box, "conversation.md")) == ["review-50", "review-60", "review-61"]
+    shutil.rmtree(box / "repo", onerror=lambda func, path, info: (os.chmod(path, 0o700), func(path)))
+    gather(box, asked(("review-60", "dave", 50)))
+    assert names_of(read(box, "asked.md")) == ["review-60", "review-50", "review-61"]
+
+
 def test_a_conversation_within_the_pages_says_nothing_of_cutting(gh, box, monkeypatch):
     gh.prs[KEY].update(comments=1, review_comments=0)
     paged_listings(gh, monkeypatch)
