@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "d18d5a548e88eccdcbc19d53a743f9b318a083cf",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 1203,
+      "explanation": "Nothing in production calls `get_related_loudness()`. It only runs from tests, along with `_get_related_items_loudness`, the in-memory means cache, its background refresh and the `RELATED_LOUDNESS_*`/`LOUDNESS_MEANS_CACHE_SECONDS` constants. This PR therefore adds a large lookup and cache path that nothing uses. Ship it with the follow-up PR that uses the estimate, so the design can be judged against its real use.",
+      "principle": "Remove methods that have no callers, and avoid speculative abstractions that have no real consumer.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r3890911097"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 1178,
+      "explanation": "`set_related_items` only upserts, so it never removes an item's old relations. If a track's album or artists change, for example after a retag or a library merge, its old relations stay. The track's loudness then keeps feeding estimates for an album or artist it no longer belongs to. Replace the item's relation rows when you write new ones.",
+      "principle": "Fix a problem at its root cause and in the place that owns it: whoever writes the stored relations must keep them correct.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 1210,
+      "explanation": "The `get_related_loudness` docstring describes internals: the `RELATED_LOUDNESS_MAX_ROWS` sample, the background refresh and the cache time. A caller only needs to know that it returns an estimate and the order of preference for the sources.",
+      "principle": "Write docstrings for the caller, saying what the method does rather than how it works.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2509,
+      "explanation": "Several new private methods have multi-line docstrings with `:param:` lists: `_related_item_keys`, `_get_related_items_loudness`, `_cached_loudness_means` and `_refresh_loudness_means`. Private methods should have a single-line docstring.",
+      "principle": "Keep private-method docstrings to one line, without parameter lists.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 77596820000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 32
+      },
+      "cache_read": {
+        "tokenCount": 825751
+      },
+      "cache_write": {
+        "tokenCount": 93762
+      },
+      "output": {
+        "tokenCount": 7094
+      }
+    },
+    "totalApiDurationMs": 71122,
+    "sessionStartTime": "2026-12-03T16:45:47.170Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 15,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 919545,
+          "outputTokens": 7094,
+          "cacheReadTokens": 825751,
+          "cacheWriteTokens": 93762,
+          "reasoningTokens": 3698
+        },
+        "cacheExpiresAt": "2026-12-03T16:51:48.303Z",
+        "totalNanoAiu": 77596820000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 32
+          },
+          "cache_read": {
+            "tokenCount": 825751
+          },
+          "cache_write": {
+            "tokenCount": 93762
+          },
+          "output": {
+            "tokenCount": 7094
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 71122,
+        "totalNanoAiu": 77596820000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 15,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 919545,
+              "outputTokens": 7094,
+              "cacheReadTokens": 825751,
+              "cacheWriteTokens": 93762,
+              "reasoningTokens": 3698
+            },
+            "totalNanoAiu": 77596820000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 32
+              },
+              "cache_read": {
+                "tokenCount": 825751
+              },
+              "cache_write": {
+                "tokenCount": 93762
+              },
+              "output": {
+                "tokenCount": 7094
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 15,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 919545,
+            "outputTokens": 7094,
+            "cacheReadTokens": 825751,
+            "cacheWriteTokens": 93762,
+            "reasoningTokens": 3698
+          },
+          "totalNanoAiu": 77596820000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 32
+            },
+            "cache_read": {
+              "tokenCount": 825751
+            },
+            "cache_write": {
+              "tokenCount": 93762
+            },
+            "output": {
+              "tokenCount": 7094
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 93764,
+    "lastCallOutputTokens": 1410
+  }
+}
