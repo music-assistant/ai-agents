@@ -168,6 +168,30 @@ def test_a_point_in_the_body_only_is_the_routines_too():
     assert "paired: 1" in out
 
 
+SHA = "d" * 40
+FIRST = f"1. [PROBLEM] The default applies to every caller ([`a.py:3-8`](https://github.com/music-assistant/server/blob/{SHA}/a.py#L3-L8))."
+SECOND = f"2. [CRITICAL] It leaks ([b.py#L40](https://github.com/music-assistant/server/blob/{SHA}/music_assistant/b.py#L40))."
+INTRO = "Thanks @carol!\n\n**Requested changes**\n\n"  # the shape of a real Bot-MArley review body
+
+
+def test_a_finding_with_a_body_line_and_an_inline_comment_counts_once():
+    out = run(world(("confirmed", "problem", "a.py", 3, "Nothing guards it."),
+                    review=[bot_review(("a.py", 3, "[PROBLEM] The default applies to every caller."), body=INTRO + FIRST)]))
+    assert "paired: 1, only in the routine: 0, only in the shadow: 0" in out
+
+
+def test_a_body_line_linked_as_the_routine_writes_it_is_paired_when_no_inline_comment_covers_it():
+    out = run(world(("confirmed", "critical", "music_assistant/b.py", 42, "It leaks."),
+                    review=[bot_review(("a.py", 3, "[PROBLEM] The default applies to every caller."), body=f"{INTRO}{FIRST}\n{SECOND}")]))
+    assert "routine `critical` `music_assistant/b.py:40`" in out
+    assert "paired: 1, only in the routine: 1, only in the shadow: 0" in out  # the inline point has no shadow match
+
+
+def test_a_tagged_body_line_far_from_the_inline_comment_still_counts():
+    out = run(world(review=[bot_review(("a.py", 100, "[PROBLEM] Elsewhere."), body=INTRO + FIRST)]))
+    assert "only in the routine: 2" in out
+
+
 def test_the_ids_are_named_by_their_legs():
     out = run(world(("confirmed", "problem", "a.py", 3, "Nothing guards it.")))
     first = ids_of(RESULTS)[0]
@@ -184,10 +208,16 @@ def test_rejections_show_their_reasons_and_count_those_naming_a_rule(tmp_path):
     assert "rejected naming a shared-memory rule: 1 of" in out and "`keep-providers-small`" in out
 
 
-def test_without_a_memory_folder_a_rules_name_is_a_hyphenated_word():
+def test_without_a_memory_folder_the_count_is_unknown_not_a_guess():
     out = run(world(("rejected", None, "a.py", 1, "Fine under no-schema-bump-for-frontend-only-commands."),
                     ("rejected", None, "a.py", 2, "The caller checks it.")))
-    assert "rejected naming a shared-memory rule: 1 of" in out
+    assert "naming a shared-memory rule: unknown (no memory/ folder)" in out and "memory folder: none" in out
+    assert out.count("naming a shared-memory rule: unknown (no memory/ folder)") == 2  # the section and the summary
+
+
+def test_the_header_names_the_memory_folder_used(tmp_path):
+    out = cr.report(world(), TRIAGE, "t", Github(), memory=tmp_path)
+    assert f"memory folder: `{tmp_path}`" in out and "naming a shared-memory rule: 0" in out
 
 
 # ---- the legs, mode, minutes ----
@@ -211,6 +241,11 @@ def test_a_leg_saved_as_failed_still_has_its_decisions_shown_and_is_not_ok():
     sage = next(name for name in ids_of(RESULTS) if LETTERS[name[0]] == "sage")
     assert f"{sage} (sage, saved as failed)" in out
     assert "heads with a leg that wasn't ok: 1 of 1" in out
+
+
+def test_a_judge_that_wasnt_ok_is_counted_apart_from_the_legs():
+    out = run(world(judge={"status": "x"}))  # not a shape the save job would keep ok
+    assert "heads where the judge wasn't ok: 1 of 1" in out and "heads with a leg that wasn't ok: 0 of 1" in out
 
 
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape", "crash", "no-run"])

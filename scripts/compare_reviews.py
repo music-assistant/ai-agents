@@ -25,9 +25,10 @@ BRANCH = "gpt-results"
 HEAD = re.compile(r"[0-9a-f]{40}")
 REPO = re.compile(r"[A-Za-z0-9._-]+")
 TAG = re.compile(r"\[(CRITICAL|PROBLEM)\]")
+# Where a body line points: the link the routine writes, [name#L12-L15](https://github.com/org/repo/blob/<sha>/path#L12-L15), or `path:12`
+LINK = re.compile(r"\]\(https://github\.com/[^/\s)]+/[^/\s)]+/blob/[^/\s)]+/([^\s)#]+)#L(\d+)")
 PLACE = re.compile(r"`([^`\s]+?):(\d+)(?:-\d+)?`")
 CITATION = re.compile(r"^citation: (\S+)$", re.M)
-WORD = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)+")  # a rule's name, when memory/ isn't there to say which are rules
 NEAR = 5  # lines: findings this close in one file are put side by side
 
 
@@ -64,24 +65,30 @@ def routine_reviews(get, repo, pr, head):
 
 
 def routine_points(reviews):
-    """The routine's criticals and problems: [(severity, file, line)], from the inline comments and the bodies' tagged lines."""
+    """The routine's criticals and problems: [(severity, file, line)].
+
+    Each requested change that points at diff lines is both a body line and an inline comment, so the inline comments give the
+    located points and a body line only counts when no inline comment of its file is within NEAR lines. A body line with no
+    place it can be read from is kept as a point without one."""
     points = []
-    for review, comments in reviews:
+    for _, comments in reviews:
         for comment in comments:
             tag = TAG.match(str(comment.get("body") or "").lstrip())
             line = comment.get("line") or comment.get("original_line")
             if tag:
                 points.append((tag.group(1).lower(), comment.get("path"), line if isinstance(line, int) else None))
+    inline_points = list(points)
+    for review, _ in reviews:
         for text in str(review.get("body") or "").splitlines():
-            tag, place = TAG.search(text), PLACE.search(text)
-            if tag:
-                points.append((tag.group(1).lower(), place.group(1) if place else None, int(place.group(2)) if place else None))
-    unique = []
-    for point in points:
-        # A point in the body that an inline comment of the same file, line and severity also makes is one point
-        if point not in unique:
-            unique.append(point)
-    return unique
+            tag = TAG.search(text)
+            if not tag:
+                continue
+            found = LINK.search(text) or PLACE.search(text)
+            file, line = (found.group(1), int(found.group(2))) if found else (None, None)
+            if file is not None and any(f == file and (l is None or abs(l - line) <= NEAR) for _, f, l in inline_points):
+                continue
+            points.append((tag.group(1).lower(), file, line))
+    return points
 
 
 def routine_entry(entries, head):
@@ -142,7 +149,7 @@ def rule_names(memory):
 def naming(reason, names):
     """The rules a rejection's reason names."""
     text = str(reason or "")
-    return sorted(n for n in names if n in text) if names is not None else sorted(set(WORD.findall(text)))
+    return sorted(n for n in names if n in text)
 
 
 # ---- the report ----
@@ -202,10 +209,11 @@ def section(get, entries_of, triage, value, stats, names, candidates):
     lines += [f"- only in the shadow: `{s[0]}` {place(s[1], s[2])} ({s[3]}; {named(value, s[4])})\n\n{quote(s[5] or '')}\n" for s in only_shadow]
 
     rejected = [d for d in value["judge"]["answer"]["decisions"] if d.get("decision") == "rejected"] if value["judge"].get("status") == "ok" else []
-    found = [(d, naming(d.get("reason"), names)) for d in rejected]
+    found = [(d, naming(d.get("reason"), names or ())) for d in rejected]
     stats["rejected"] += len(rejected)
     stats["rejected_rule"] += sum(bool(n) for _, n in found)
-    lines.append(f"The judge's rejections: {len(rejected)}; rejected naming a shared-memory rule: {sum(bool(n) for _, n in found)} of {len(rejected)}\n")
+    count = f"{sum(bool(n) for _, n in found)} of {len(rejected)}" if names is not None else "unknown (no memory/ folder)"
+    lines.append(f"The judge's rejections: {len(rejected)}; rejected naming a shared-memory rule: {count}\n")
     for d, rules in found:
         lines.append(f"- {named(value, d.get('ids') or [])} {place(d.get('file'), d.get('line'))}" + (f", rule {', '.join(inline(n) for n in rules)}" if rules else "")
                      + f":\n\n{quote(d.get('reason') or '')}\n")
@@ -219,6 +227,7 @@ def section(get, entries_of, triage, value, stats, names, candidates):
         worse = worse or (name != "judge" and result.get("status") != "ok")
         total += [] if number(result.get("credits")) is None else [number(result["credits"])]
     stats["not_ok"] += worse
+    stats["judge_not_ok"] += value["judge"].get("status") != "ok"
     stats["credits"] += [sum(total)] if total else []
     minutes = billed(get, triage, value.get("run_id"))
     stats["minutes"] += [] if minutes is None else [minutes]
@@ -265,7 +274,7 @@ def report(api_fn, triage_repo, token, github, memory=None):
     files = get(f"repos/{triage_repo}/contents/shadow?ref={BRANCH}") or []
     if not isinstance(files, list):
         raise RuntimeError("the shadow folder isn't a folder")
-    stats = {"files": 0, "paired": 0, "only_routine": 0, "only_shadow": 0, "rejected": 0, "rejected_rule": 0, "not_ok": 0, "minutes": [], "credits": []}
+    stats = {"files": 0, "paired": 0, "only_routine": 0, "only_shadow": 0, "rejected": 0, "rejected_rule": 0, "not_ok": 0, "judge_not_ok": 0, "rules_known": names is not None, "minutes": [], "credits": []}
     sections, candidates = [], {}
     for item in sorted((f for f in files if isinstance(f, dict) and f.get("type") == "file"), key=lambda f: str(f.get("name"))):
         name = item.get("name")
@@ -278,7 +287,8 @@ def report(api_fn, triage_repo, token, github, memory=None):
             continue
         stats["files"] += 1
         sections.append(section(get, entries_of, triage_repo, value, stats, names, candidates))
-    return ("# Shadow reviews compared with the routine's\n\n" + "\n".join(sections) + "\n# Memory candidates\n\n"
+    folder = f"memory folder: {inline(memory)}" if names is not None else "memory folder: none, so rule names are unknown"
+    return (f"# Shadow reviews compared with the routine's\n\n{folder}\n\n" + "\n".join(sections) + "\n# Memory candidates\n\n"
             + candidates_text(candidates, github) + "\n" + summary(stats, len(candidates)))
 
 
@@ -293,7 +303,9 @@ def summary(stats, candidates):
         f"- billed minutes: {spread(stats['minutes'], ' min')}",
         f"- credits per head: {spread(stats['credits'], '')}",
         f"- criticals and problems paired: {stats['paired']}, only in the routine: {stats['only_routine']}, only in the shadow: {stats['only_shadow']}",
-        f"- the judge's rejections: {stats['rejected']}, naming a shared-memory rule: {stats['rejected_rule']}",
+        f"- heads where the judge wasn't ok: {stats['judge_not_ok']} of {stats['files']}",
+        f"- the judge's rejections: {stats['rejected']}, naming a shared-memory rule: "
+        + (str(stats["rejected_rule"]) if stats["rules_known"] else "unknown (no memory/ folder)"),
         f"- memory candidates, one per comment: {candidates}",
         "",
     ])
