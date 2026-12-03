@@ -72,7 +72,7 @@ class FakeGitHub:
         self.elsewhere = {}  # a path outside the org, such as chrisuthe/ohf-sage's: its answer
         self.diffs = {}  # "repo#number": the PR's diff
         self.contents = {}  # (repo, path, branch): a file's text
-        self.files = {}  # "repo#number": the paths of the PR's changed files
+        self.files = {}  # "repo#number": the PR's changed files, each a path or {"filename", "status"}
         self.manifests = {}  # (provider, branch or commit): its manifest.json
         self.calls = []  # every request, as "METHOD path"
         self.hooks = []  # (path prefix, function): the function runs once, the next time a request starts with the prefix
@@ -279,7 +279,7 @@ class FakeGitHub:
         if match := re.fullmatch(r"pulls/(\d+)", rest):
             return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
         if match := re.fullmatch(r"pulls/(\d+)/files", rest):
-            return [{"filename": path} for path in self.files.get(f"{repo}#{match.group(1)}", [])]
+            return [{"filename": path} if isinstance(path, str) else path for path in self.files.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
             return self.reviews.get(f"{repo}#{match.group(1)}", [])
         if match := re.fullmatch(r"pulls/(\d+)/commits", rest):

@@ -22,6 +22,7 @@ import re
 import sys
 import urllib.request
 from datetime import datetime, timezone
+from itertools import islice
 from pathlib import Path
 from urllib.parse import quote as url_quote
 
@@ -43,13 +44,12 @@ NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
 BIG = 1000  # lines from which a PR's legs get more time and credits
 MAX_FILES = 300  # files GitHub lists in a comparison at most
-# What a PR can make gather read on the shared token: backlog issues, each with one page of comments, and schema files on base
+# What a PR can make gather read on the shared token: backlog issues, pages of 100 comments of each, and schema files on base
 MAX_LINKS = 5
-MAX_COMMENTS = 100
+MAX_COMMENT_PAGES = 3
 MAX_SCHEMA_FILES = 20
-SPEC_CUT = (f"(This was cut: it holds at most {MAX_LINKS} linked backlog issues, the lowest numbers, the first {MAX_COMMENTS} comments "
-            f"of each and {rg.MAX_TALK:,} bytes.)")
-SCHEMA_CUT = f"Only the first {MAX_SCHEMA_FILES} files, in path order, were looked up on base; the others' base is null."
+CUT = "(This was cut:"
+SCHEMA_CUT = "Too many files the PR changes hold a schema number: these weren't looked up on base, so their base is null."
 SAGE = "chrisuthe/ohf-sage"
 SAGE_STANDARDS = "agent/music-assistant-review-bot.md"
 CORPUS = "ohf-sage-corpus.jsonl"
@@ -78,7 +78,7 @@ def gather(request, box, token):
     rule_names = sorted(memory_names(read(box, "memory-index.md")))
     put(box, "memory.md", rg.public("memory.md"))
     commits = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/commits", token)))
-    put(box, "spec.md", spec(backlog_links(pull, talk["issue"] + talk["review"] + talk["reviews"], commits), team, token))
+    put(box, "spec.md", spec(backlog_links(pull, talk["issue"] + talk["review"] + talk["reviews"], commits, team), team, token))
     standards, corpus = sage(token)
     put(box, "standards.md", standards)
     put(box, "review-corpus.jsonl", corpus)
@@ -94,8 +94,13 @@ def gather(request, box, token):
     put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team, leads))
     if repo == "server":
         paths = sorted({key.split("@", 1)[1] for key in schema_numbers(box / "repo", {})})
-        on_base = {path: text_at(repo, path, base, token) for path in paths[:MAX_SCHEMA_FILES]}
-        cut = {"cut": SCHEMA_CUT} if len(paths) > MAX_SCHEMA_FILES else {}
+        files = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/files", token)))
+        status = {f.get("filename"): f.get("status") for f in files}
+        # One the PR doesn't touch is on base as it is here; one it adds isn't on base
+        on_base = {path: (box / "repo" / path).read_text(encoding="utf-8", errors="replace") for path in paths if path not in status}
+        changed = [path for path in paths if path in status and status[path] != "added"]
+        on_base |= {path: text_at(repo, path, base, token) for path in changed[:MAX_SCHEMA_FILES]}
+        cut = {"cut": {"why": SCHEMA_CUT, "paths": changed[MAX_SCHEMA_FILES:]}} if len(changed) > MAX_SCHEMA_FILES else {}
         put(box, "schema.json", json.dumps({**cut, **schema_numbers(box / "repo", on_base)}, indent=1))
     earlier = last_review(responses.read(rg.api, triage, repo, number, token), state_entry(triage, repo, number, token))
     change = None
@@ -123,33 +128,48 @@ def read(box, name):
 
 # --- what the PR links ----------------------------------------------------------------------------
 
-def backlog_links(pull, comments, commits):
-    """The backlog issues the PR links in its description, comments or commit messages (TRIAGE.md step 5). Bot-MArley's
-    comments count only when they carry the mark of its "Linked to" and "Added to the board" ones."""
+def backlog_links(pull, comments, commits, team):
+    """The backlog issues the PR links in its description, comments or commit messages (TRIAGE.md step 5), those that can be
+    trusted first: Bot-MArley's (only with the mark of its "Linked to" and "Added to the board" comments) and Team members',
+    then the description's and the commits', then the rest; each part by number."""
+    trusted, others = [], []
+    for c in comments:
+        user = c.get("user") or {}
+        (trusted if user.get("id") == pr.BOT_ID or rg.login_of(user).lower() in team else others).append(c)
     messages = [(c.get("commit") or {}).get("message") or "" for c in commits]
-    return sorted(backlog_refs("\n".join([linking_texts(pull, comments), *messages])))
+    links = []
+    for text in (linking_texts({}, trusted), "\n".join([pull.get("body") or "", *messages]), linking_texts({}, others)):
+        links += sorted(backlog_refs(text) - set(links))
+    return links
 
 
 def spec(links, team, token):
-    """spec.md: each linked backlog issue and its Team members' comments, as gpt-review.yml builds it, each text quoted; with
-    SPEC_CUT first when the links, the comments or the bytes went over their limits."""
-    parts, cut = [], len(links) > MAX_LINKS
+    """spec.md: the first MAX_LINKS linked backlog issues and their Team members' comments, as gpt-review.yml builds it, each
+    text quoted; first a line of what was cut, when anything was."""
+    parts, cut = [], []
+    if len(links) > MAX_LINKS:
+        dropped = links[MAX_LINKS:]
+        more = f" and {len(dropped) - 20} more" if len(dropped) > 20 else ""
+        cut.append(f"only the first {MAX_LINKS} linked backlog issues were read, not {', '.join(f'backlog#{n}' for n in dropped[:20])}{more}")
     for number in links[:MAX_LINKS]:
         issue = rg.api("GET", f"repos/{pr.ORG}/backlog/issues/{number}", token)
         if issue is None:
             continue
         parts.append(f"# backlog#{number}: {rg.line_of(issue.get('title'))}\n\n{rg.quoted(issue.get('body'))}\n")
-        comments = rg.api("GET", f"repos/{pr.ORG}/backlog/issues/{number}/comments?per_page={MAX_COMMENTS}", token) or []
-        cut = cut or len(comments) >= MAX_COMMENTS
+        path = f"repos/{pr.ORG}/backlog/issues/{number}/comments"
+        comments = rg.again(lambda path=path: list(islice(pr.paged(path, token), MAX_COMMENT_PAGES * 100)))
+        if len(comments) == MAX_COMMENT_PAGES * 100:
+            cut.append(f"backlog#{number}'s comments after the first {MAX_COMMENT_PAGES * 100} weren't read")
         for c in comments:
             login = rg.login_of(c.get("user"))
             if login.lower() in team:
                 parts.append(f"## Comment by Team member @{login}, {c.get('created_at')}\n\n{rg.quoted(c.get('body'))}\n")
     data = "\n".join(parts).encode(errors="replace")
     if len(data) > rg.MAX_TALK:
-        data, cut = data[:rg.MAX_TALK].rsplit(b"\n", 1)[0] + b"\n", True
+        data = data[:rg.MAX_TALK].rsplit(b"\n", 1)[0] + b"\n"
+        cut.append(f"what came after the first {rg.MAX_TALK:,} bytes was left out")
     text = data.decode(errors="replace")
-    return f"{SPEC_CUT}\n{text}" if cut else text
+    return f"{CUT} {'; '.join(cut)}.)\n{text}" if cut else text
 
 
 def sage(token):

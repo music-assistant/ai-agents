@@ -1,6 +1,7 @@
 """Tests for review_gather.py. Run: python -m pytest scripts/test_review_gather.py"""
 import base64
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -60,7 +61,16 @@ def test_backlog_links_come_from_the_body_commits_and_the_bots_link_but_not_its_
         {"user": {"login": "dave", "id": 7, "type": "User"}, "body": "see music-assistant/backlog#8"},
     ]
     commits = [{"sha": "1" * 40, "commit": {"message": "Fixes https://github.com/music-assistant/backlog/issues/4"}}]
-    assert review_gather.backlog_links(pull, comments, commits) == [3, 4, 5, 8]
+    assert sorted(review_gather.backlog_links(pull, comments, commits, {"alice"})) == [3, 4, 5, 8]
+
+
+def test_the_links_the_bot_or_the_team_made_come_first_then_the_description_and_commits_then_the_rest():
+    pull = {"body": "music-assistant/backlog#9 music-assistant/backlog#3"}
+    comments = [{"user": {"login": "dave", "id": 7, "type": "User"}, "body": "music-assistant/backlog#1"},
+                {"user": {"login": "Alice", "id": 8, "type": "User"}, "body": "music-assistant/backlog#40 music-assistant/backlog#3"},
+                {"user": BOT, "body": f"Linked to https://github.com/music-assistant/backlog/issues/50, at @alice's request.\n\n{LINKED}"}]
+    commits = [{"sha": "1" * 40, "commit": {"message": "music-assistant/backlog#2"}}]
+    assert review_gather.backlog_links(pull, comments, commits, {"alice"}) == [3, 40, 50, 2, 9, 1]
 
 
 # ---- full or incremental -----------------------------------------------------------------------------
@@ -270,33 +280,77 @@ def test_spec_holds_the_backlog_items_with_only_the_teams_comments(box, gh):
     assert "## Comment by Team member @Alice, 2026-11-01T00:00:00Z\n\n> Final decision: X" in spec and "mallory" not in spec and "Do Y" not in spec
 
 
-def test_fifty_links_read_only_the_five_lowest_issues_and_one_page_of_comments_each(box, gh):
-    gh.prs[KEY]["body"] = " ".join(f"music-assistant/backlog#{n}" for n in range(50, 0, -1))
+@pytest.fixture
+def pages(gh, monkeypatch):
+    """GitHub pages the backlog's comments, 100 to a page, as it does; the rest of the fake serves all on page 1."""
+    def api(method, path, token, body=None, **more):
+        found = gh.api(method, path, token, body, **more)
+        page = re.search(r"/backlog/issues/\d+/comments\?per_page=100&page=(\d+)$", path)
+        if not page:
+            return found
+        first = gh.api(method, path.rsplit("=", 1)[0] + "=1", token, body, **more)
+        gh.calls.pop()
+        return first[(int(page.group(1)) - 1) * 100:int(page.group(1)) * 100]
+
+    monkeypatch.setattr(pr, "api", api)
+    return gh
+
+
+def backlog_calls(gh):
+    return [call for call in gh.calls if call.startswith("GET repos/music-assistant/backlog/")]
+
+
+def test_fifty_links_read_only_five_issues_and_name_the_rest(box, pages):
+    pages.prs[KEY]["body"] = " ".join(f"music-assistant/backlog#{n}" for n in range(50, 0, -1))
     many = [{"user": {"login": "alice"}, "created_at": "2026-11-01T00:00:00Z", "body": "More."}] * 150
     for n in range(1, 51):
-        gh.backlog[n] = {"issue": {"number": n, "title": f"Item {n}", "body": "A requirement."}, "comments": many}
+        pages.backlog[n] = {"issue": {"number": n, "title": f"Item {n}", "body": "A requirement."}, "comments": many}
     gather(box)
-    backlog = [call for call in gh.calls if call.startswith("GET repos/music-assistant/backlog/")]
-    assert sorted(backlog) == sorted([f"GET repos/music-assistant/backlog/issues/{n}" for n in range(1, 6)]
-                                     + [f"GET repos/music-assistant/backlog/issues/{n}/comments?per_page=100" for n in range(1, 6)])
-    spec = read(box, "spec.md")
-    assert spec.startswith(review_gather.SPEC_CUT) and "# backlog#5: Item 5" in spec and "backlog#6" not in spec
+    assert sorted(backlog_calls(pages)) == sorted([f"GET repos/music-assistant/backlog/issues/{n}" for n in range(1, 6)]
+                                                  + [f"GET repos/music-assistant/backlog/issues/{n}/comments?per_page=100&page={page}"
+                                                     for n in range(1, 6) for page in (1, 2)])
+    first, rest = read(box, "spec.md").split("\n", 1)
+    assert first.startswith(review_gather.CUT) and "backlog#6, backlog#7" in first and "and 25 more" in first
+    assert "# backlog#5: Item 5" in rest and "backlog#6" not in rest
+
+
+def test_the_link_the_bot_made_outranks_the_authors(box, pages):
+    pages.prs[KEY]["body"] = " ".join(f"music-assistant/backlog#{n}" for n in range(1, 11))
+    linked = comment(6, "server", 1, f"Linked to https://github.com/music-assistant/backlog/issues/77, at @alice's request.\n\n{LINKED}")
+    pages.add({**linked, "user": BOT})
+    for n in (*range(1, 11), 77):
+        pages.backlog[n] = {"issue": {"number": n, "title": f"Item {n}", "body": "A requirement."}, "comments": []}
+    gather(box)
+    first, rest = read(box, "spec.md").split("\n", 1)
+    assert "# backlog#77: Item 77" in rest and "# backlog#4: Item 4" in rest and "# backlog#5: Item 5" not in rest
+    assert "backlog#5, backlog#6, backlog#7, backlog#8, backlog#9, backlog#10" in first
+
+
+def test_team_comments_on_a_later_page_are_kept_and_the_pages_are_bounded(box, pages):
+    pages.prs[KEY]["body"] = "Part of music-assistant/backlog#3"
+    padding = [{"user": {"login": "mallory"}, "created_at": "2026-11-01T00:00:00Z", "body": "Padding."}] * 150
+    late = {"user": {"login": "alice"}, "created_at": "2026-11-02T00:00:00Z", "body": "Final decision: X"}
+    pages.backlog[3] = {"issue": {"number": 3, "title": "Queue", "body": "A requirement."}, "comments": [*padding, late, *padding * 7]}
+    gather(box)
+    assert len([call for call in backlog_calls(pages) if "/comments" in call]) == review_gather.MAX_COMMENT_PAGES == 3
+    first, rest = read(box, "spec.md").split("\n", 1)
+    assert "> Final decision: X" in rest and "Padding" not in rest and "backlog#3's comments after the first 300" in first
 
 
 def test_a_spec_too_long_is_cut_and_says_so(box, gh):
     gh.prs[KEY]["body"] = "Part of music-assistant/backlog#3"
     gh.backlog[3] = {"issue": {"number": 3, "title": "Big", "body": "a line of the spec\n" * 20_000}, "comments": []}
     gather(box)
-    spec = (box / "spec.md").read_bytes()
-    assert len(spec) <= respond_gather.MAX_TALK + len(review_gather.SPEC_CUT) + 1
-    assert spec.decode().startswith(review_gather.SPEC_CUT + "\n# backlog#3: Big\n") and spec.endswith(b"> a line of the spec\n")
+    first, rest = (box / "spec.md").read_bytes().split(b"\n", 1)
+    assert first.decode().startswith(review_gather.CUT) and "200,000 bytes" in first.decode()
+    assert len(rest) <= respond_gather.MAX_TALK and rest.startswith(b"# backlog#3: Big\n") and rest.endswith(b"> a line of the spec\n")
 
 
 def test_a_short_spec_isnt_marked_cut(box, gh):
     gh.prs[KEY]["body"] = "Part of music-assistant/backlog#3"
     gh.backlog[3] = {"issue": {"number": 3, "title": "Small", "body": "One."}, "comments": []}
     gather(box)
-    assert review_gather.SPEC_CUT not in read(box, "spec.md")
+    assert review_gather.CUT not in read(box, "spec.md")
 
 
 def test_token_shapes_in_the_corpus_and_the_memory_become_removed(box, gh, monkeypatch):
@@ -339,23 +393,50 @@ def test_schema_json_has_the_merged_and_the_base_numbers(box, origin, gh):
     origin.ref("head", origin.head)
     origin.merged(origin.head)
     gh.prs[KEY]["head"]["sha"] = origin.head
+    gh.files[KEY] = ["music_assistant/constants.py"]
     gh.contents[("server", "music_assistant/constants.py", "dev")] = "API_SCHEMA_VERSION = 8\n"
     gather(box)
     assert json.loads(read(box, "schema.json")) == {"API_SCHEMA_VERSION@music_assistant/constants.py": {"base": 8, "merged": 7}}
 
 
-def test_many_schema_files_look_up_only_the_first_on_base_and_say_so(box, origin, gh):
+def schema_files(gh, origin, files):
+    """A PR whose merged tree holds these files."""
     git(origin.folder, "checkout", "-q", "pr")
-    origin.head = origin.commit({f"music_assistant/s{n:02}.py": f"S{n}_SCHEMA_VERSION = {n}\n" for n in range(30)})
+    origin.head = origin.commit(files)
     git(origin.folder, "checkout", "-q", "dev")
     origin.ref("head", origin.head)
     origin.merged(origin.head)
     gh.prs[KEY]["head"]["sha"] = origin.head
+
+
+def looked_up(gh):
+    return [call.split("/contents/", 1)[1].split("?", 1)[0] for call in gh.calls if call.startswith("GET repos/music-assistant/server/contents/music_assistant/")]
+
+
+def test_only_the_files_the_pr_changes_and_had_on_base_are_looked_up(box, origin, gh):
+    """Padding, the PR's own new files or files it doesn't touch, can't push a changed file out of the lookup."""
+    padding = {f"music_assistant/a{n:02}.py": f"A{n}_SCHEMA_VERSION = {n}\n" for n in range(30)}
+    added = {f"music_assistant/b{n:02}.py": f"B{n}_SCHEMA_VERSION = {n}\n" for n in range(30)}
+    schema_files(gh, origin, {**padding, **added, "music_assistant/constants.py": "API_SCHEMA_VERSION = 7\n"})
+    gh.files[KEY] = [*({"filename": path, "status": "added"} for path in added), {"filename": "music_assistant/constants.py", "status": "modified"}]
+    gh.contents[("server", "music_assistant/constants.py", "dev")] = "API_SCHEMA_VERSION = 8\n"
     gather(box)
-    looked = [call for call in gh.calls if "/contents/music_assistant/s" in call]
-    assert len(looked) == review_gather.MAX_SCHEMA_FILES == 20 and all(f"music_assistant/s{n:02}.py" in " ".join(looked) for n in range(20))
+    assert looked_up(gh) == ["music_assistant/constants.py"]
     schema = json.loads(read(box, "schema.json"))
-    assert schema["cut"] == review_gather.SCHEMA_CUT and schema["S29_SCHEMA_VERSION@music_assistant/s29.py"] == {"base": None, "merged": 29}
+    assert "cut" not in schema and schema["API_SCHEMA_VERSION@music_assistant/constants.py"] == {"base": 8, "merged": 7}
+    assert schema["A3_SCHEMA_VERSION@music_assistant/a03.py"] == {"base": 3, "merged": 3}  # untouched: on base as merged
+    assert schema["B3_SCHEMA_VERSION@music_assistant/b03.py"] == {"base": None, "merged": 3}  # new in the PR
+
+
+def test_more_changed_schema_files_than_the_cap_name_the_ones_not_looked_up(box, origin, gh):
+    changed = {f"music_assistant/s{n:02}.py": f"S{n}_SCHEMA_VERSION = {n}\n" for n in range(25)}
+    schema_files(gh, origin, changed)
+    gh.files[KEY] = list(changed)
+    gather(box)
+    assert looked_up(gh) == [f"music_assistant/s{n:02}.py" for n in range(review_gather.MAX_SCHEMA_FILES)] and review_gather.MAX_SCHEMA_FILES == 20
+    schema = json.loads(read(box, "schema.json"))
+    assert schema["cut"] == {"why": review_gather.SCHEMA_CUT, "paths": [f"music_assistant/s{n:02}.py" for n in range(20, 25)]}
+    assert schema["S24_SCHEMA_VERSION@music_assistant/s24.py"] == {"base": None, "merged": 24}
 
 
 def test_only_server_gets_schema_json(box, gh, origin):
