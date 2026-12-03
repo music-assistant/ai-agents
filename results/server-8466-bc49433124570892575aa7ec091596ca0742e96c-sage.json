@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "bc49433124570892575aa7ec091596ca0742e96c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/models/player_protocol.py",
+      "line": 370,
+      "explanation": "The fix is for one Sonos quirk: WAV is capped at 16 bit. To do it, the PR adds a `PlayableFormat` dataclass to the base class, a default `playable_formats` that regroups the pairs by bit depth, and a `_pairs_playable_in` mapper with its own fallback. Sonos is the only override. For every other player this machinery just returns the pairs it was given. A simpler per-codec bit-depth cap on the protocol, which Sonos overrides, would do the same job with much less code.",
+      "principle": "Prefer the simplest solution that works, and don't add abstractions with only one real consumer or flexibility nothing needs yet.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 375,
+      "explanation": "`playable_formats` repeats the `NON_HIRES_MODELS` check and the 44.1/48 kHz rates from `get_config_entries`. `_pairs_playable_in` already intersects with those config pairs, so the FLAC and MP3 entries add nothing. The two copies can drift apart, and only the WAV 16-bit limit is new information.",
+      "principle": "Prefer reusing existing logic, or pulling duplicated logic into one place, over writing it twice.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR is ticked as 'Maintenance / chore', but it changes what Sonos users hear: 24-bit WAV now goes out as dithered 16-bit. That label puts the change in the wrong place in the release notes. It should be ticked as a bugfix or enhancement.",
+      "principle": "Use the PR template as intended and tick the one type that matches the change, because CI and the release notes take the label from that box.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 74279100000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 36
+      },
+      "cache_read": {
+        "tokenCount": 923010
+      },
+      "cache_write": {
+        "tokenCount": 83537
+      },
+      "output": {
+        "tokenCount": 7018
+      }
+    },
+    "totalApiDurationMs": 71253,
+    "sessionStartTime": "2026-12-03T02:20:22.118Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 17,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1006583,
+          "outputTokens": 7018,
+          "cacheReadTokens": 923010,
+          "cacheWriteTokens": 83537,
+          "reasoningTokens": 3555
+        },
+        "cacheExpiresAt": "2026-12-03T02:26:27.732Z",
+        "totalNanoAiu": 74279100000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 36
+          },
+          "cache_read": {
+            "tokenCount": 923010
+          },
+          "cache_write": {
+            "tokenCount": 83537
+          },
+          "output": {
+            "tokenCount": 7018
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 71253,
+        "totalNanoAiu": 74279100000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 17,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1006583,
+              "outputTokens": 7018,
+              "cacheReadTokens": 923010,
+              "cacheWriteTokens": 83537,
+              "reasoningTokens": 3555
+            },
+            "totalNanoAiu": 74279100000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 36
+              },
+              "cache_read": {
+                "tokenCount": 923010
+              },
+              "cache_write": {
+                "tokenCount": 83537
+              },
+              "output": {
+                "tokenCount": 7018
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 17,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1006583,
+            "outputTokens": 7018,
+            "cacheReadTokens": 923010,
+            "cacheWriteTokens": 83537,
+            "reasoningTokens": 3555
+          },
+          "totalNanoAiu": 74279100000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 36
+            },
+            "cache_read": {
+              "tokenCount": 923010
+            },
+            "cache_write": {
+              "tokenCount": 83537
+            },
+            "output": {
+              "tokenCount": 7018
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 83539,
+    "lastCallOutputTokens": 942
+  }
+}
