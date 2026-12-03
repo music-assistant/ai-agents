@@ -61,8 +61,8 @@ POINT = {"point", "raised_by", "settled_by", "status"}
 HARDWARE = {"needed", "evidence"}
 INLINE = {"file", "line", "body", "suggestion"}
 CANDIDATE = {"comment", "name", "description", "strength", "body", "why", "reason"}
-# The legs' names, as words; a repository's CLAUDE.md may be named
-LEG_NAMES = re.compile(r"\b(?:grok|sage|claude(?!\.md))\b", re.I)
+# The legs' names, as words; a repository's CLAUDE.md, and a path with a name as one of its folders, may be named
+LEG_NAMES = re.compile(r"(?<![./])\b(?:grok|sage|claude(?!\.md))\b(?!/)", re.I)
 JUDGE_ERRORS = (
     "it must be one object with the keys decisions, spec, human_points, hardware, vendored, verdict, review, inline, memory_candidates and summary, "
     "and no others",

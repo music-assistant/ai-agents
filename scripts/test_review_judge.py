@@ -287,6 +287,19 @@ def test_a_good_answer_has_no_errors():
     assert errors(judged(("review",), "Per the repo's CLAUDE.md, keep it short.")) == []
 
 
+@pytest.mark.parametrize("text", ["Keep .claude/settings.json out of the PR.", "It reads ~/.Claude/x.", "It lives in providers/sage/a.py.",
+                                  "See tools/grok/ for it.", "Per the repo's CLAUDE.md, keep it short."])
+def test_a_legs_name_inside_a_path_is_not_a_leg_named(text):
+    assert errors(judged(("review",), text)) == []
+    assert review_judge.unnamed({"explanation": text}) == {"explanation": text}
+
+
+def test_a_legs_name_as_a_word_is_still_refused_and_neutralised():
+    assert errors(judged(("summary",), "Grok and Sage agree.")) == [error("no text may name")]
+    assert review_judge.unnamed({"explanation": "Grok and Sage agree; so does Claude."}) == {
+        "explanation": "a reviewer and a reviewer agree; so does a reviewer."}
+
+
 REFUSED = [
     # every finding decided once, by an ID it has
     (judged(("decisions",), JUDGED["decisions"][:2]), "every finding's ID"),
