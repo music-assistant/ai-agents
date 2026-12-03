@@ -2194,6 +2194,19 @@ Patch bump of `aiosendspin[server]` 12.1.0 to 12.1.1 in the sendspin manifest an
 **Review per model (team only):** Claude, GPT and OHF-Sage all found nothing. Release notes returned 403, so the PyPI wheels were compared directly.
 </details>
 
+<details><summary><b>server#8504</b> Sonos: lossless FLAC that can pause, seek and play gapless · XL · ready to merge · approved by Bot-MArley</summary>
+
+_Entry written in the 22:45 UTC, Dec 3 run._
+
+Sonos now gets FLAC over HLS (tracks with length, flow and live sources as live HLS) and a player provider can declare per codec how a player takes it. The responder reviewed it in full on request (1c3f2bd; the head 5e2b202 only adds a rebase and docs) and approved the head at marcelveldt's request at 22:44 UTC. No critical or problem findings; the author confirmed testing on real Sonos speakers (SYMFONISK pair, flow, radio, live source). Merge needs a maintainer or `@Bot-MArley merge`.
+
+**Human reviews:** marcelveldt (author, lead) commented; no open points, 1 addressed (`_serve_live_source` logging, fixed).
+
+**Team only:** GPT: 2 problems on the HLS encode keeping the first leader's output plan, downgraded to minor (only a sync group shrinking to one speaker with DSP). Sage: minor, broad `except Exception` in `live_hls_stream.py:239`. Minor: `hold_seconds` adds a segment to `_sent` before delivery; `_serve_hls` repeats the mix_mode expression. Unproven (needs hardware): HLS part requests counted as ended for `_release_abandoned_item_sources` with capped providers (controller.py:1690-1704); flow EVENT playlist grows every 3 s with no `#EXT-X-START`.
+
+Responder: [approval](https://github.com/music-assistant/server/pull/8504#pullrequestreview-6179939232).
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
 
 _Entry written in the 14:45 UTC, Nov 16 run._
