@@ -1,0 +1,170 @@
+{
+ "repo": "server",
+ "pr": 8496,
+ "head": "9ddeee18110edb3f3dc125903317083b27701e49",
+ "request_id": "server-8496-issue-7394470080",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47221447168,
+ "mode": "full",
+ "mode_reason": "review again",
+ "lines": 1146,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796338203,
+ "seconds": {
+  "setup": 28,
+  "gather": 13,
+  "legs": 339,
+  "judge": 40,
+  "checks": 20
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 88.44830341400001,
+   "credits": 64.24152,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The `filter_params` parameter was dropped from `get_ffmpeg_resample_filter`. Its only caller is `get_ffmpeg_args`, which was updated to the new signature.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 795
+     },
+     {
+      "fact": "No caller is left that passes `normalization_override` or the third argument of `lead_in_ended`. The only implementation is `MixedTrack.lead_in_ended`, which takes the new two-argument signature.",
+      "file": "music_assistant/controllers/streams/mixed_track.py",
+      "line": 140
+     },
+     {
+      "fact": "A stored DYNAMIC preference can no longer reach `get_normalization_mode` as DYNAMIC. DYNAMIC is now an outcome-only mode, so `_get_volume_normalization_preference` maps it to Automatic (the default).",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4380
+     },
+     {
+      "fact": "`get_normalization_mode` has one caller, `_resolve_normalization_mode`. Both `_get_stream_details` and `get_queue_item_stream` now go through it.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4281
+     },
+     {
+      "fact": "No other part of the server applies loudnorm in a stream. Its only remaining use is the ai_radio clip measurement, which never ran through the resample filter's loudnorm exclusion.",
+      "file": "music_assistant/providers/ai_radio/rendering.py",
+      "line": 599
+     },
+     {
+      "fact": "No schema number needs a bump. No DB schema constant changed, and the PR adds no API command or model change. The config change is covered by an idempotent config migration.",
+      "file": "music_assistant/controllers/config/migrations.py",
+      "line": 2083
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "Too large to read whole. Read the full diff and the changed regions: get_queue_item_stream setup and normalization, the new helpers and the preference lookup."
+     },
+     {
+      "file": "music_assistant/controllers/config/migrations.py",
+      "why": "Very large file. Read the diff hunks, which hold the new migration and where it is called."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "Read the changed sections through the diff only, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "why": "Read the diff hunks and the ready-threshold code around them, not the whole file."
+     },
+     {
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "why": "Read the diff hunks only, not the whole file."
+     },
+     {
+      "file": "music_assistant/helpers/audio.py",
+      "why": "Read the diff hunks of get_normalization_mode only, not the whole file."
+     },
+     {
+      "file": "music_assistant/translations/en.json",
+      "why": "Large translation file. Read the diff hunks only."
+     },
+     {
+      "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+      "why": "Large test file. Read the diff hunks only."
+     },
+     {
+      "file": "tests/controllers/streams/test_realtime_sources.py",
+      "why": "Large test file. Read the diff hunks only."
+     },
+     {
+      "file": "tests/controllers/config/test_migrations.py",
+      "why": "Large test file. Read the diff hunks only."
+     }
+    ],
+    "summary": "Automatic normalization replaces loudnorm-based Dynamic with one gain per item. The gain comes from the item's own loudness, else an estimate from related audio waited for at most a quarter second, else the fixed gain, and ItemGains keeps it across seeks, resumes, extra readers and the fade into the item. The removed parameters have no callers left, the migration is idempotent and tested, and no schema bump is needed."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 314.334812248,
+   "credits": 179.656,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 203.50061248900002,
+   "credits": 122.45124,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4265,
+     "explanation": "The new private methods `_resolve_normalization_mode` (line 4265) and `_estimate_start_gain` (line 4296) have multi-line docstrings with `:param:` lists. `_estimate_start_gain` also describes internals (the wait bound). Private methods should have a one-line docstring, with any explanation moved to inline comments.",
+     "principle": "Private methods get a single-line docstring with no parameter list. Docstrings say what a caller needs, not how the method works inside.",
+     "citation_url": "https://github.com/music-assistant/server/pull/6779#discussion_r4360377514"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 18.221238261000053,
+  "credits": 14.63564,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "Both new private methods have multi-line docstrings with :param: lists, and _estimate_start_gain also describes the wait bound. The team's guidelines list this as a minor style point.",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 4265
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This replaces the loudnorm-based Dynamic volume normalization with Automatic, which is now the default. An item with its own loudness value plays at the gain that value asks for. An item without one plays at a single gain estimated from related audio, and the first audio waits at most a quarter of a second for that estimate. If there's no estimate, it plays at the configured fixed gain. The item keeps that gain through seeks, resumes, extra readers and the crossfade into it. Playback no longer waits for 5 seconds of audio before it starts, and a stored `dynamic` value moves to Automatic through an idempotent migration.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The change affects audio streamed to real players, so please run the listening test on a real device before the PR leaves draft.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No requested changes. One minor docstring-style point was confirmed. A test on a real device is still needed before merge."
+  }
+ },
+ "memory_candidates": []
+}
