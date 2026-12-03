@@ -1,0 +1,185 @@
+{
+ "repo": "server",
+ "pr": 8507,
+ "head": "92550f645569eb3e5d84a8153e2c9d256983fc16",
+ "request_id": "server-8507-issue-7395165566",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47224657430,
+ "mode": "full",
+ "mode_reason": "the delta is a third or more of the PR",
+ "lines": 2011,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796339376,
+ "seconds": {
+  "setup": 34,
+  "gather": 16,
+  "legs": 476,
+  "judge": 95,
+  "checks": 25
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 105.954378999,
+   "credits": 82.18838,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 1253,
+      "explanation": "Each member's announcement route is picked on its own, before the provider-match check, so a Sonos speaker in a Sendspin group (bridged over AirPlay) takes its own Sonos route, which also lines up its start (sonos/player.py line 357). The other members take the Sendspin route, the providers differ, and the group falls back to stopping the music, which is the case this PR sets out to fix.",
+      "fix": "Pick one provider instance that every member can announce in place through, preferring the one the active outputs share, and give each member that provider's protocol."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "For an announcement on a single player, `_resolve_announce_player` still returns the first protocol `_announcing_protocols` yields, in the same order as before. `_announces_in_place` keeps its old result, and only the group fan-out uses the new per-member pick.",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 491
+     },
+     {
+      "fact": "`stdin_bytes_written` only adds a counter in `AsyncProcess.write`. The write path and the drain stay as they were for every other caller.",
+      "file": "music_assistant/helpers/process.py",
+      "line": 323
+     },
+     {
+      "fact": "A bridge that never calls `take_timed_clears` still reports no timed-clear support and a replace lead of 0, so Squeezelite and Chromecast bridges keep their old clear behavior.",
+      "file": "music_assistant/providers/sendspin/bridge_role.py",
+      "line": 299
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+      "why": "2,399 lines: read the changed hunks and the parts around them, not the whole file."
+     },
+     {
+      "file": "music_assistant/providers/airplay/stream.py",
+      "why": "2,621 lines: read the changed hunks and the parts around them, not the whole file."
+     },
+     {
+      "file": "music_assistant/providers/sendspin/playback.py",
+      "why": "3,045 lines: read the changed hunks only."
+     },
+     {
+      "file": "music_assistant/controllers/players/announcements.py",
+      "why": "Read lines 130-160, 285-620 and 1228-1305, not the whole file."
+     },
+     {
+      "file": "music_assistant/providers/sendspin/announce.py",
+      "why": "Read the changed hunks only."
+     },
+     {
+      "file": "music_assistant/providers/sendspin/bridge_role.py",
+      "why": "Read the changed hunks only."
+     },
+     {
+      "file": "music_assistant/providers/airplay/announce.py",
+      "why": "Read the changed hunks only."
+     },
+     {
+      "file": "music_assistant/helpers/process.py",
+      "why": "Read the changed hunks only."
+     },
+     {
+      "file": "tests/",
+      "why": "Read the test changes in the diff, not the whole test files."
+     }
+    ],
+    "summary": "The merged Dockerfile now pins cliairplay v0.5.21, but nothing in the repo shows that release handles `REPLACE`. One problem: a member whose own protocol also lines up its start, such as Sonos, keeps the group from using the Sendspin mix."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 452.400573304,
+   "credits": 255.7724,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 310.49943443200004,
+   "credits": 171.76902,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/controllers/players/announcements.py",
+     "line": 1252,
+     "explanation": "Each member takes the first protocol that plays in place before the group checks that all members share one provider. A Sonos speaker in a Sendspin group always reports COORDINATES_START on its own protocol, so it picks Sonos while the other members pick Sendspin. The provider check at the end then returns None, and the group stops the music to play the clip as media, which is the behaviour this PR sets out to fix. The new tests hide this by patching COORDINATES_START off the own protocol. Pick the protocol per member from a provider that every member can announce through, instead of each member's first match.",
+     "principle": "MUST fix a problem at its root cause and correct owning location; a change must actually resolve the reported problem rather than only the cases its tests construct.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 73.39877044299999,
+  "credits": 36.69026,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "Each member takes the first protocol from _announcing_protocols that plays in place, and that list puts the speaker's own protocol first. Sonos always reports COORDINATES_START (sonos/player.py:357), so a Sonos member picks Sonos while the other members pick Sendspin. The check that all members share one provider then returns None, and the group falls back to stopping the music. The new tests turn COORDINATES_START off on the own protocol, so they miss this.",
+     "file": "music_assistant/controllers/players/announcements.py",
+     "line": 1251
+    }
+   ],
+   "spec": [],
+   "human_points": [
+    {
+     "point": "The Dockerfile pinned cliairplay v0.5.20, which has no REPLACE command; bump CLIAIRPLAY_VERSION and its checksum.",
+     "raised_by": [
+      "pullreview-6179472996",
+      "review-4792235478"
+     ],
+     "settled_by": [],
+     "status": "addressed"
+    },
+    {
+     "point": "Say which AirPlay speakers and other Sendspin players this was tested on.",
+     "raised_by": [
+      "pullreview-6179472996"
+     ],
+     "settled_by": [],
+     "status": "open"
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "not-ready-yet",
+   "review": "Thanks @marcelveldt!\n\nThis lets the AirPlay bridge take back audio it already handed to cliairplay. A Sendspin group with AirPlay speakers can then mix an announcement into the music instead of stopping it. A group member with its own announcement support should take the group's mix for a group announcement. The earlier cliairplay pin is fixed: the merged code now pins v0.5.21. The bridge and stream changes look solid. One case the PR sets out to fix still falls back to stopping the music.\n\nI'd still like to know which AirPlay speakers, and which other Sendspin players in the group, you tested this on.\n\n**Requested changes**\n\n1. [PROBLEM] In `_members_announcing_in_step` (`music_assistant/controllers/players/announcements.py:1251`), each member takes its first protocol that plays in place, and its own protocol comes first. A Sonos speaker always reports `COORDINATES_START` (`music_assistant/providers/sonos/player.py:357`), so in a Sendspin group it picks Sonos while the other members pick Sendspin. The check that all members share one provider then fails, and the group stops the music for the clip. The new tests miss this because they turn `COORDINATES_START` off on the own protocol. Please pick one provider that every member can announce in place through, preferring the one the active outputs share, and give each member that provider's protocol.",
+   "inline": [
+    {
+     "file": "music_assistant/controllers/players/announcements.py",
+     "line": 1251,
+     "body": "[PROBLEM] Each member takes its first protocol that plays in place, and its own protocol comes first. A Sonos speaker always reports `COORDINATES_START` (sonos/player.py:357), so in a Sendspin group it picks Sonos while the others pick Sendspin. The provider check below then returns None, and the group stops the music. Please pick one provider that every member can announce in place through, and give each member that provider's protocol.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "The earlier cliairplay pin is fixed, but a Sonos speaker in a Sendspin group still picks its own announcement route, so the group stops the music. Testing on real hardware hasn't been confirmed."
+  }
+ },
+ "memory_candidates": []
+}
