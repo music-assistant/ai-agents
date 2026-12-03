@@ -1,0 +1,148 @@
+{
+ "repo": "server",
+ "pr": 8506,
+ "head": "60b0c03e5f6c8394b05b0ffa9160220d5f7bbf90",
+ "request_id": "server-8506-issue-7393291530",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47210452015,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 79,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796334465,
+ "seconds": {
+  "setup": 30,
+  "gather": 11,
+  "legs": 402,
+  "judge": 54,
+  "checks": 27
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 155.398931078,
+   "credits": 75.95866,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/providers/samsung_wam/player.py",
+      "line": 106,
+      "explanation": "Track by track can now be selected, but it relies on the speaker going idle at the end of a track. The provider's own comment (player.py line 216) says the speaker auto-resumes when a URL stream ends instead. If that also happens with a file, the speaker never reports idle, `_schedule_end_of_item_advance` never fires, and the queue gets stuck on that track (or the track plays again) for any user who picks the option.",
+      "fix": "Keep TRACK_BY_TRACK out of `playback_methods`, with its disabled reason, until a test on a real speaker confirms it reports idle at the end of a file. Or stop the speaker at the file's end, the way `play_announcement` does."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The PR changes only the samsung_wam provider, its tests and docs. Turning on `fetches_files` only matters for a single track, podcast episode or audiobook. The flow stream is never served as a file, so the default continuous-stream playback keeps its old path.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1003
+     },
+     {
+      "fact": "In flow mode the queue works out its position from the stream (`_get_flow_position`) and ignores the item the player names. Only `_reported_queue_id` reads the new `current_media`, and it now correctly names the queue.",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 125
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/translations/en.json",
+      "why": "a large generated translation file: only the diff hunk was read"
+     },
+     {
+      "file": "music_assistant/controllers/player_queues/README.md",
+      "why": "only the changed section and its surroundings were read"
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "only the changed section and its surroundings were read"
+     },
+     {
+      "file": "tests/controllers/config/test_playback_method_entry.py",
+      "why": "only the diff hunks were read"
+     },
+     {
+      "file": "tests/models/test_player_playback_method.py",
+      "why": "only the diff hunks were read"
+     },
+     {
+      "file": "tests/providers/samsung_wam/test_playback.py",
+      "why": "only the diff hunks were read"
+     },
+     {
+      "file": "tests/providers/samsung_wam/test_state_sync.py",
+      "why": "only the diff hunks were read"
+     },
+     {
+      "file": "tests/providers/samsung_wam/test_stream_traits.py",
+      "why": "only the diff hunk was read"
+     }
+    ],
+    "summary": "The provider changes are small and the default continuous stream is unaffected. But track by track is offered to users before anyone has confirmed the speaker goes idle at the end of a file, which its own auto-resume comment casts doubt on."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 378.603989047,
+   "credits": 238.16,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 228.55769550699998,
+   "credits": 124.48682,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 33.02093985900001,
+  "credits": 20.66646,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "Track by track is now offered, but moving to the next track depends on the speaker reporting idle at the end of a track. The provider's own code says these speakers auto-resume after a URL stream ends rather than going idle, and stops them by hand after an announcement for that reason. Nothing on a real device shows that a file with a known length behaves differently, so a user who picks the option could get stuck on one track.",
+     "file": "music_assistant/providers/samsung_wam/player.py",
+     "line": 216
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "not-ready-yet",
+   "review": "Thanks @marcelveldt! This lets Samsung WAM speakers use the \"Track by track\" playback method. A single track goes to the speaker as a file with its real length, and the player now names the queue item it is playing, so the queue can follow it. Continuous stream stays the default, so nothing changes until a user switches the setting. The code is small and well tested with mocks. The open question is the one the description already raises: will the speaker report the end of a track?\n\n**Requested changes**\n\n1. [PROBLEM] Track by track is enabled before anyone knows whether the speaker goes idle at the end of a file (`music_assistant/providers/samsung_wam/player.py:107`). The provider's own note at `player.py:216` says these speakers auto-resume after a URL stream ends instead of going idle. If a file behaves the same way, the next track never starts and the queue gets stuck. Either test it on a real speaker before this leaves draft, or keep the option disabled until then. Another option is to stop the speaker at the file's known end, the way `play_announcement` does.\n\nThis needs a test on a real Samsung WAM speaker before merging. There is none yet.",
+   "inline": [
+    {
+     "file": "music_assistant/providers/samsung_wam/player.py",
+     "line": 107,
+     "body": "[PROBLEM] This change, together with removing the `playback_methods` override, makes track by track selectable. That only works if the speaker reports idle at the end of a file. The note at line 216 says these speakers auto-resume after a stream ends rather than going idle. Please confirm this on a real speaker, or keep track by track disabled until it's tested.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "One problem: track by track is turned on for Samsung WAM speakers, but nothing shows the speaker reports the end of a track. A test on a real speaker is still needed."
+  }
+ },
+ "memory_candidates": []
+}
