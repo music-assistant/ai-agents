@@ -1,0 +1,84 @@
+{
+ "repo": "server",
+ "pr": 8513,
+ "head": "2f2749f17b934ae8a0c3be4d9e7873456cd365d8",
+ "request_id": "server-8513-issue-7394998413",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47223486671,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 97,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796338935,
+ "seconds": {
+  "setup": 31,
+  "gather": 15,
+  "legs": 68,
+  "judge": 38,
+  "checks": 24
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 37.513528518,
+   "credits": 22.99464,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The change only touches the Spotify provider's track parser. Within the provider, nothing reads `track.album` after parsing, and the album-only paths in `provider.py` already skip albums that have no id.",
+      "file": "music_assistant/providers/spotify/provider.py",
+      "line": 432
+     }
+    ],
+    "unread": [],
+    "summary": "A song from Spotify whose album is an empty placeholder with no id is now kept without an album instead of breaking the whole playlist page, and a regression test covers it. No schema numbers changed."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 45.392976254999994,
+   "credits": 15.082,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 32.16281079100001,
+   "credits": 28.99444,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 15.381117492000016,
+  "credits": 11.977,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This fixes Spotify playlists that showed up empty. Spotify sometimes sends a song with a placeholder album that has no id, and parsing that song used to fail. Now the song is kept without an album or album artwork. A regression test uses the placeholder album exactly as Spotify sent it, and a second test checks that a normal album is still parsed. The guard is small, and the album-only paths in the provider already skip albums that have no id.\n\nThis looks good to me, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small, well-tested fix in the Spotify track parser that skips placeholder albums with no id. No issues found."
+  }
+ },
+ "memory_candidates": []
+}
