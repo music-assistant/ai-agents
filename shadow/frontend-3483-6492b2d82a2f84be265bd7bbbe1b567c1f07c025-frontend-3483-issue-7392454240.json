@@ -1,0 +1,103 @@
+{
+ "repo": "frontend",
+ "pr": 3483,
+ "head": "6492b2d82a2f84be265bd7bbbe1b567c1f07c025",
+ "request_id": "frontend-3483-issue-7392454240",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47205386312,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 12,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796332771,
+ "seconds": {
+  "setup": 33,
+  "gather": 9,
+  "legs": 94,
+  "judge": 49,
+  "checks": 22
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 25.821263001000005,
+   "credits": 16.09048,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/components/settings/background-tasks/BackgroundTaskScheduleDialog.vue",
+      "line": 383,
+      "explanation": "The `.weekday-option` label keeps `cursor: pointer` while saving. The checkbox is disabled, but the weekday name still looks clickable.",
+      "fix": "Use a not-allowed cursor on the label while saving, for example with a `has-[:disabled]:cursor-not-allowed` utility."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The change only adds a `disabled` binding inside the dialog's own template, using the `saving || !task` condition the other fields already use. The component's props, emits and save output are unchanged, so no caller depends on different behavior.",
+      "file": "src/components/settings/background-tasks/BackgroundTaskScheduleDialog.vue",
+      "line": 158
+     }
+    ],
+    "unread": [],
+    "summary": "A small fix that locks the weekday checkboxes while saving, the same way as the other fields, with a test that would fail without it. The only point is an optional one: the weekday label still shows a pointer cursor while saving."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 69.444552445,
+   "credits": 14.901,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 28.984480700000006,
+   "credits": 21.15036,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 27.148431635999998,
+  "credits": 16.65326,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The scoped `.weekday-option` style keeps `cursor: pointer` on the label, so the weekday names still look clickable while the checkbox is disabled. It is only cosmetic, because clicks do nothing.",
+     "file": "src/components/settings/background-tasks/BackgroundTaskScheduleDialog.vue",
+     "line": 439
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! While a schedule was saving in the Edit task schedule dialog, the weekday checkboxes could still be clicked. This PR disables them with the same `saving || !task` condition the other fields already use. It also adds a test showing that clicking a weekday while saving changes nothing. The change is small and well contained.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "This is a small, correct fix that locks the weekday checkboxes while saving, and it comes with a test. The only finding is minor: the labels still show a pointer cursor while saving."
+  }
+ },
+ "memory_candidates": []
+}
