@@ -3,6 +3,7 @@
 
 Usage: sandbox_run.py respond    in the box, with BOT_OUT: answer a reply or recheck
        sandbox_run.py legs       in the box, with BOT_OUT: run the review legs of legs.json side by side
+       sandbox_run.py judge      in the box, with BOT_OUT: check the legs' findings and write the review
 """
 
 import contextlib
@@ -38,6 +39,7 @@ READ_ONLY = "--available-tools=view,grep,glob"
 LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
 AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
 SECONDS = 480  # for both runs
+JUDGE_SECONDS = 300
 LEGS = {"grok", "sage", "claude"}
 LEG_KEYS = {"leg", "model", "effort", "prompt_file", "seconds"}
 PROMPTS = ("grok.md", "sage.md", "review.md")
@@ -68,6 +70,41 @@ def legs():
     for thread in threads:
         thread.join()
     return 0
+
+
+def judge():
+    """Ask the judge for its answer on the findings of legs.json. Returns the exit code."""
+    from review_answer import judge_errors, memory_names
+    box = Path.cwd()
+    prompt = (Path(__file__).resolve().parent / "judge.md").read_text(encoding="utf-8")
+    ids = finding_ids(json.loads((box / "legs.json").read_text(encoding="utf-8")))
+    comments = roles_of(json.loads((box / "comments.json").read_text(encoding="utf-8")))
+    names = memory_names((box / "memory-index.md").read_text(encoding="utf-8"))
+    model = (box / "model.txt").read_text(encoding="utf-8")
+    result = run(prompt, box, Path(os.environ["BOT_OUT"]) / "judge", model, JUDGE_SECONDS, lambda answer: judge_errors(answer, ids, comments, names),
+                 name="judge")
+    return 0 if result["status"] == "ok" else 1
+
+
+def finding_ids(given):
+    """The findings' IDs in legs.json as review_judge.py writes it; or else ValueError."""
+    entries = given.get("findings") if isinstance(given, dict) else None
+    if not isinstance(entries, list):
+        raise ValueError("legs")
+    ids = []
+    for entry in entries:
+        findings = entry.get("findings", []) if isinstance(entry, dict) else None
+        if not (isinstance(findings, list) and all(isinstance(finding, dict) and isinstance(finding.get("id"), str) for finding in findings)):
+            raise ValueError("legs")
+        ids += [finding["id"] for finding in findings]
+    return ids
+
+
+def roles_of(comments):
+    """comments.json as {comment ID: its writer's role}; or else ValueError."""
+    if not (isinstance(comments, list) and all(isinstance(c, dict) and isinstance(c.get("id"), str) and isinstance(c.get("role"), str) for c in comments)):
+        raise ValueError("comments")
+    return {c["id"]: c["role"] for c in comments}
 
 
 def legs_of(given):
@@ -265,7 +302,17 @@ def main(args):
             for result in results:
                 save(result, {"status": "crash", "error": type(err).__name__})
             return 1
-    print("usage: sandbox_run.py respond|legs", file=sys.stderr)
+    if args == ["judge"]:
+        # As for respond
+        result = Path(os.environ["BOT_OUT"]) / "judge" / "result.json"
+        result.parent.mkdir(exist_ok=True)
+        save(result, {"status": "crash", "error": None})
+        try:
+            return judge()
+        except Exception as err:
+            save(result, {"status": "crash", "error": type(err).__name__})
+            return 1
+    print("usage: sandbox_run.py respond|legs|judge", file=sys.stderr)
     return 2
 
 

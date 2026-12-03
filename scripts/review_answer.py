@@ -1,6 +1,7 @@
-"""The shapes of the review legs' answers. Runs in the sandbox too, so it needs nothing but Python."""
+"""The shapes of the review legs' and the judge's answers. Runs in the sandbox too, so it needs nothing but Python."""
 
 import json
+import re
 
 MAX_FINDINGS = 50
 MAX_TEXT = 1000
@@ -35,6 +36,68 @@ ERRORS = (
     f"why must be a text of at most {MAX_TEXT} characters that isn't empty",
     f"summary must be a text of at most {MAX_TEXT} characters",
     f"the whole must have at most {MAX_ALL} characters",
+)
+
+JUDGE_TEXT = 4000
+MAX_REVIEW = 20000
+MAX_INLINE = 60
+MAX_CANDIDATES = 2
+# The shared memory's limits, as propose_memory.py and build_memory.py hold them; those can't be imported in the sandbox
+ENTRY_LIMIT = 4000  # bytes
+ENTRY_FRAME = 300  # bytes of an entry besides its name, description, body and why, at most
+NAME_LIMIT = 80
+DESCRIPTION_LIMIT = 120
+REASON_LIMIT = 300
+RULE_STRENGTHS = ("must", "prefer", "wont-support")
+MEMORY_NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+DECISIONS = ("confirmed", "downgraded", "rejected")
+SPEC_STATUSES = ("met", "partly-met", "not-met", "not-applicable")
+POINT_STATUSES = ("addressed", "open", "waived")
+VERDICTS = ("almost-ready", "not-ready-yet")
+JUDGE_KEYS = {"decisions", "spec", "human_points", "hardware", "vendored", "verdict", "review", "inline", "memory_candidates", "summary"}
+DECISION = {"ids", "decision", "severity", "reason", "file", "line"}
+SPEC = {"requirement", "status", "evidence"}
+POINT = {"point", "raised_by", "settled_by", "status"}
+HARDWARE = {"needed", "evidence"}
+INLINE = {"file", "line", "body", "suggestion"}
+CANDIDATE = {"comment", "name", "description", "strength", "body", "why", "reason"}
+# The legs' names, as words; a repository's CLAUDE.md may be named
+LEG_NAMES = re.compile(r"\b(?:grok|sage|claude)\b(?!\.md)", re.I)
+JUDGE_ERRORS = (
+    "it must be one object with the keys decisions, spec, human_points, hardware, vendored, verdict, review, inline, memory_candidates and summary, "
+    "and no others",
+    "decisions, spec, human_points, vendored, inline and memory_candidates must be lists",
+    "each of decisions must be an object with the keys ids, decision, severity, reason, file and line, and no others",
+    "ids must be a list of the findings' IDs in legs.json, with at least one",
+    "every finding's ID in legs.json must be in exactly one decision",
+    "decision must be confirmed, downgraded or rejected",
+    "severity must be critical, problem or minor, or null exactly when the decision is rejected",
+    f"a reason, a requirement, a point, an inline comment's body, and a memory candidate's body and why must be texts of at most {JUDGE_TEXT:,} "
+    "characters that aren't empty",
+    f"a file, evidence, a vendored path and the summary must be texts of at most {JUDGE_TEXT:,} characters",
+    "line must be a positive whole number or null",
+    "each of spec must be an object with the keys requirement, status and evidence, and no others",
+    "a requirement's status must be met, partly-met, not-met or not-applicable",
+    "each of human_points must be an object with the keys point, raised_by, settled_by and status, and no others",
+    "raised_by must be a list of comment IDs from conversation.md with at least one, and settled_by a list of them",
+    "a human point's status must be addressed, open or waived",
+    "hardware must be an object with the keys needed and evidence: needed true or false, and evidence a list of comment IDs from conversation.md "
+    "or body",
+    "verdict must be almost-ready or not-ready-yet",
+    f"review must be a text of at most {MAX_REVIEW:,} characters that isn't empty",
+    f"there may be at most {MAX_INLINE} inline comments",
+    "each of inline must be an object with the keys file, line, body and suggestion, and no others",
+    "an inline comment's line must be a positive whole number",
+    f"suggestion must be null or a text of at most {JUDGE_TEXT:,} characters",
+    f"there may be at most {MAX_CANDIDATES} memory candidates",
+    "each memory candidate must be an object with the keys comment, name, description, strength, body, why and reason, and no others",
+    "a memory candidate's comment must be the ID of a lead's or maintainer's comment in conversation.md",
+    f"a memory candidate's name must be lower-case words joined by hyphens, at most {NAME_LIMIT} characters, and not a name in memory-index.md",
+    f"a memory candidate's description must be one line of at most {DESCRIPTION_LIMIT} characters that isn't empty",
+    "a memory candidate's strength must be must, prefer or wont-support",
+    f"a memory candidate's reason must be a text of at most {REASON_LIMIT} characters that isn't empty",
+    f"a memory candidate's entry must fit in {ENTRY_LIMIT:,} bytes",
+    "no text may name a model, a reviewer or where a finding came from",
 )
 
 
@@ -95,6 +158,137 @@ def claude_errors(answer):
     return [ERRORS[number] for number in sorted(wrong)]
 
 
+def judge_errors(answer, ids, comments, names):
+    """What's wrong with the judge's answer, in JUDGE_ERRORS' words; empty when it's right. Never raises.
+
+    ids are the findings' IDs in legs.json, comments maps each comment ID of conversation.md to its writer's role, and
+    names are the shared memory's names in memory-index.md."""
+    if not (isinstance(answer, dict) and set(answer) == JUDGE_KEYS):
+        return [JUDGE_ERRORS[0]]
+    if not all(isinstance(answer[key], list) for key in ("decisions", "spec", "human_points", "vendored", "inline", "memory_candidates")):
+        return [JUDGE_ERRORS[1]]
+    wrong, decided = set(), []
+    for decision in answer["decisions"]:
+        if not (isinstance(decision, dict) and set(decision) == DECISION):
+            wrong.add(2)
+            continue
+        named = decision["ids"]
+        if isinstance(named, list) and named and all(isinstance(name, str) and name in ids for name in named):
+            decided += named
+        else:
+            wrong.add(3)
+        if not (isinstance(decision["decision"], str) and decision["decision"] in DECISIONS):
+            wrong.add(5)
+        rejected, severity = decision["decision"] == "rejected", decision["severity"]
+        if not (severity is None if rejected else isinstance(severity, str) and severity in SEVERITIES):
+            wrong.add(6)
+        if not _said(decision["reason"], JUDGE_TEXT):
+            wrong.add(7)
+        if not _within(decision["file"], JUDGE_TEXT):
+            wrong.add(8)
+        if not _is_line(decision["line"]):
+            wrong.add(9)
+    if len(decided) != len(set(decided)) or set(decided) != set(ids):
+        wrong.add(4)
+    for requirement in answer["spec"]:
+        if not (isinstance(requirement, dict) and set(requirement) == SPEC):
+            wrong.add(10)
+            continue
+        if not _said(requirement["requirement"], JUDGE_TEXT):
+            wrong.add(7)
+        if not (isinstance(requirement["status"], str) and requirement["status"] in SPEC_STATUSES):
+            wrong.add(11)
+        if not _within(requirement["evidence"], JUDGE_TEXT):
+            wrong.add(8)
+    for point in answer["human_points"]:
+        if not (isinstance(point, dict) and set(point) == POINT):
+            wrong.add(12)
+            continue
+        if not _said(point["point"], JUDGE_TEXT):
+            wrong.add(7)
+        if not (_comments(point["raised_by"], comments) and point["raised_by"] and _comments(point["settled_by"], comments)):
+            wrong.add(13)
+        if not (isinstance(point["status"], str) and point["status"] in POINT_STATUSES):
+            wrong.add(14)
+    hardware = answer["hardware"]
+    if not (isinstance(hardware, dict) and set(hardware) == HARDWARE and isinstance(hardware["needed"], bool)
+            and _comments(hardware["evidence"], {**comments, "body": None})):
+        wrong.add(15)
+    if not all(_within(path, JUDGE_TEXT) for path in answer["vendored"]):
+        wrong.add(8)
+    if not (isinstance(answer["verdict"], str) and answer["verdict"] in VERDICTS):
+        wrong.add(16)
+    if not _said(answer["review"], MAX_REVIEW):
+        wrong.add(17)
+    if len(answer["inline"]) > MAX_INLINE:
+        wrong.add(18)
+    for comment in answer["inline"]:
+        if not (isinstance(comment, dict) and set(comment) == INLINE):
+            wrong.add(19)
+            continue
+        if not _within(comment["file"], JUDGE_TEXT):
+            wrong.add(8)
+        if comment["line"] is None or not _is_line(comment["line"]):
+            wrong.add(20)
+        if not _said(comment["body"], JUDGE_TEXT):
+            wrong.add(7)
+        if not (comment["suggestion"] is None or _within(comment["suggestion"], JUDGE_TEXT)):
+            wrong.add(21)
+    if len(answer["memory_candidates"]) > MAX_CANDIDATES:
+        wrong.add(22)
+    for candidate in answer["memory_candidates"]:
+        if not (isinstance(candidate, dict) and set(candidate) == CANDIDATE):
+            wrong.add(23)
+            continue
+        _candidate(candidate, comments, names, wrong)
+    if not _within(answer["summary"], JUDGE_TEXT):
+        wrong.add(8)
+    # Only once the shape is right, which bounds how deep the walk goes
+    if not wrong and any(LEG_NAMES.search(text) for text in _texts(answer)):
+        wrong.add(30)
+    return [JUDGE_ERRORS[number] for number in sorted(wrong)]
+
+
+def memory_names(index):
+    """The names of the rules memory-index.md lists."""
+    return set(re.findall(r"^- ([a-z0-9]+(?:-[a-z0-9]+)*) \u00b7 ", index, re.M))
+
+
+def _candidate(candidate, comments, names, wrong):
+    comment, name, description = candidate["comment"], candidate["name"], candidate["description"]
+    if not (isinstance(comment, str) and comments.get(comment) in ("lead", "maintainer")):
+        wrong.add(24)
+    if not (isinstance(name, str) and MEMORY_NAME.fullmatch(name) and len(name) <= NAME_LIMIT and name not in names):
+        wrong.add(25)
+    if not (_said(description, DESCRIPTION_LIMIT) and "\n" not in description and "\r" not in description):
+        wrong.add(26)
+    if not (isinstance(candidate["strength"], str) and candidate["strength"] in RULE_STRENGTHS):
+        wrong.add(27)
+    if not _said(candidate["reason"], REASON_LIMIT):
+        wrong.add(28)
+    texts = (name, description, candidate["body"], candidate["why"])
+    if not (_said(candidate["body"], JUDGE_TEXT) and _said(candidate["why"], JUDGE_TEXT)):
+        wrong.add(7)
+    elif all(isinstance(text, str) for text in texts) and ENTRY_FRAME + sum(len(text.encode(errors="replace")) for text in texts) > ENTRY_LIMIT:
+        wrong.add(29)
+
+
+def _comments(value, comments):
+    return isinstance(value, list) and all(isinstance(name, str) and name in comments for name in value)
+
+
+def _texts(value, key=None):
+    """Every text in the judge's answer that people may read, which leaves out the files' paths."""
+    if isinstance(value, str) and key not in ("file", "vendored"):
+        yield value
+    elif isinstance(value, list):
+        for item in value:
+            yield from _texts(item, key)
+    elif isinstance(value, dict):
+        for name, item in value.items():
+            yield from _texts(item, name)
+
+
 def _findings(findings, keys, shape_error, wrong):
     if len(findings) > MAX_FINDINGS:
         wrong.add(3)
@@ -122,6 +316,14 @@ def _is_text(value):
 
 def _is_short(value):
     return isinstance(value, str) and len(value) <= MAX_TEXT
+
+
+def _within(value, limit):
+    return isinstance(value, str) and len(value) <= limit
+
+
+def _said(value, limit):
+    return _within(value, limit) and bool(value.strip())
 
 
 def _is_line(value):

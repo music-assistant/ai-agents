@@ -883,7 +883,7 @@ def test_a_legs_file_that_cant_be_read_crashes_every_leg(legs_box, monkeypatch, 
 def test_another_legs_command_is_refused(legs_box, monkeypatch, args, capsys):
     monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
     assert sandbox_run.main(args) == 2 and not list((legs_box / "out").iterdir())
-    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs\n"
+    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge\n"
 
 
 LEGS_FAKE = """
