@@ -139,19 +139,39 @@ def test_main_writes_the_letters_outside_the_box(box, tmp_path, monkeypatch):
     monkeypatch.setenv("BOT_OUT", str(out))
     monkeypatch.setenv("LETTERS", str(tmp_path / "letters.json"))
     monkeypatch.setenv("REQUEST_ID", "request-7")
+    monkeypatch.setenv("GITHUB_OUTPUT", str(tmp_path / "output"))
     assert review_judge.main() == 0
     letters = json.loads((tmp_path / "letters.json").read_text())
     assert letters == review_judge.letters_of("request-7")
     assert all(item["status"] == "ok" for item in legs_of(box)["findings"])
+    assert (tmp_path / "output").read_text() == "judge=true\n"
 
 
 @linux
 def test_main_takes_a_missing_result_as_a_crash(box, tmp_path, monkeypatch):
     (tmp_path / "out").mkdir()
-    for name, value in (("BOT_BOX", box), ("BOT_OUT", tmp_path / "out"), ("LETTERS", tmp_path / "letters.json"), ("REQUEST_ID", "r")):
+    for name, value in (("BOT_BOX", box), ("BOT_OUT", tmp_path / "out"), ("LETTERS", tmp_path / "letters.json"), ("REQUEST_ID", "r"),
+                        ("GITHUB_OUTPUT", tmp_path / "output")):
         monkeypatch.setenv(name, str(value))
     assert review_judge.main() == 0
     assert {item["status"] for item in legs_of(box)["findings"]} == {"crash"}
+    # With no leg ok there is nothing to judge
+    assert (tmp_path / "output").read_text() == "judge=false\n"
+
+
+@linux
+@pytest.mark.parametrize("ok", ["claude", "grok", "sage"])
+def test_main_judges_when_one_leg_is_ok(box, tmp_path, monkeypatch, ok):
+    out = tmp_path / "out"
+    for leg, result in RESULTS.items():
+        (out / leg).mkdir(parents=True)
+        # An ok whose answer is wrong isn't ok
+        (out / leg / "result.json").write_text(json.dumps(result if leg == ok else {**result, "answer": {"words": 1}}))
+    for name, value in (("BOT_BOX", box), ("BOT_OUT", out), ("LETTERS", tmp_path / "letters.json"), ("REQUEST_ID", "r"),
+                        ("GITHUB_OUTPUT", tmp_path / "output")):
+        monkeypatch.setenv(name, str(value))
+    assert review_judge.main() == 0
+    assert (tmp_path / "output").read_text() == "judge=true\n"
 
 
 def test_main_fails_without_its_names(monkeypatch, capsys):

@@ -1399,7 +1399,20 @@ def test_the_scripts_go_where_only_root_can_write(tmp_path):
     assert said[0] == "install -d -o root -g root -m 755 /opt/bot"
     words = said[1].split()
     assert words[:7] == ["install", "-o", "root", "-g", "root", "-m", "444"] and words[-1] == "/opt/bot/" and len(said) == 2
-    assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py")] + [str(HERE.parent / ".github/prompts/respond.md")]
+    scripts = ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py", "review_answer.py")
+    prompts = ("respond.md", "grok.md", "sage.md", "review.md", "judge.md")
+    assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in scripts] + [str(HERE.parent / ".github/prompts" / name) for name in prompts]
+
+
+def test_the_sandbox_gets_every_module_and_prompt_its_commands_read():
+    """What sandbox_run.py imports beside itself, and the prompts it reads beside itself, are what the action installs."""
+    source = (HERE / "sandbox_run.py").read_text(encoding="utf-8")
+    imported = set(re.findall(r"^\s+from (\w+) import", source, re.M))
+    read = set(re.findall(r'"(\w+\.md)"', source))
+    installed = ACTION.read_text(encoding="utf-8")
+    assert imported == {"respond_answer", "review_answer"} and read == {"respond.md", "judge.md", "grok.md", "sage.md", "review.md"}
+    assert all(f'"$scripts/{name}.py"' in installed for name in imported)
+    assert all(f'prompts/{name}"' in installed for name in read)
 
 
 def install_cli(tmp_path, good=True, fails=0):

@@ -9,6 +9,7 @@ Environment:
   BOT_OUT      the legs' results, each in <leg>/result.json
   LETTERS      the file for which letter is which leg; not in the box
   REQUEST_ID   the request, which seeds the letters' order
+  GITHUB_OUTPUT  gets judge=true when a leg is ok and there is something to judge, or else judge=false
 """
 import json
 import os
@@ -71,6 +72,9 @@ def main():
         results = {leg: json_of(read(out / leg / "result.json")) for leg in LEGS}
         letters = judge_input(results, box, env["REQUEST_ID"])
         Path(env["LETTERS"]).write_text(json.dumps(letters))
+        judged = any(status_of(leg, result) == "ok" for leg, result in results.items())
+        with open(env["GITHUB_OUTPUT"], "a") as output:
+            output.write(f"judge={'true' if judged else 'false'}\n")
     except Exception as err:
         # Its own words may hold text of the legs
         print(f"judge input failed: {type(err).__name__}")
