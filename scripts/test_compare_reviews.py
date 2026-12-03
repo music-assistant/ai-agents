@@ -6,6 +6,7 @@ import copy
 import json
 import os
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -62,8 +63,12 @@ class Fake:
             self.data[f"repos/{TRIAGE}/contents/responses/{repo}-{pr}.json?ref=responses"] = {
                 "content": base64.b64encode(json.dumps(entries).encode()).decode(), "sha": "s"}
 
-    def timing(self, run_id, ms):
-        self.data[f"repos/{TRIAGE}/actions/runs/{run_id}/timing"] = {"billable": {"UBUNTU": {"total_ms": ms}}} if ms is not None else {"billable": {}}
+    def jobs(self, run_id, *ms):
+        """The run's jobs, each lasting ms milliseconds from 10:00; None for a job that didn't run."""
+        start = datetime(2026, 12, 1, 10, tzinfo=timezone.utc)
+        self.data[f"repos/{TRIAGE}/actions/runs/{run_id}/jobs?per_page=100"] = {"jobs": [
+            {"started_at": start.isoformat(), "completed_at": None if m is None else (start + timedelta(milliseconds=m)).isoformat()}
+            for m in ms]}
 
 
 class Github:
@@ -102,7 +107,8 @@ def world(*specs, results=RESULTS, review=(), entries=None, run=555, ms=125000, 
     fake.shadow(saved(artifact(judge=answer, results=results), request))
     fake.routine(reviews=review, entries=[{"time": "2026-12-01T10:00:00Z", "action": "review", "head_sha": NEWER, "posted": [],
                                            "review": {"mode": "incremental", "full_head": "c" * 40, "reason": None}}] if entries is None else entries)
-    fake.timing(run, ms)
+    if ms is not None:
+        fake.jobs(run, ms)
     return fake
 
 
@@ -302,7 +308,7 @@ def test_a_leg_saved_as_failed_is_shown_and_is_not_ok():
     fake = Fake()
     fake.shadow(saved(files))
     fake.routine(entries=[])
-    fake.timing(555, 1000)
+    fake.jobs(555, 1000)
     out = run(fake)
     assert "- sage: `failed`" in out and "no standards" in out and "- judge: `ok`" in out
     assert "(sage" not in out
@@ -320,7 +326,7 @@ def test_any_status_but_ok_counts_as_not_ok(status):
     fake = Fake()
     fake.shadow(saved(files))
     fake.routine(entries=[])
-    fake.timing(555, 1000)
+    fake.jobs(555, 1000)
     out = run(fake)
     assert "shadow files with a leg that wasn't ok: 1 of 1" in out
 
@@ -329,15 +335,21 @@ def test_a_run_with_no_artifact_is_listed_and_counted():
     fake = Fake()
     fake.shadow(saved({}))
     fake.routine(entries=[])
-    fake.timing(555, None)
+    fake.jobs(555)
     out = run(fake)
     assert "- claude: `no-run`" in out and "- judge: `no-run`" in out and "shadow files with a leg that wasn't ok: 1 of 1" in out
     assert "billed minutes: -" in out
 
 
-def test_billed_minutes_come_from_the_runs_timing():
+def test_billed_minutes_come_from_the_runs_jobs_each_rounded_up_to_a_minute():
     out = run(world(ms=125000))
-    assert "billed minutes: 2.1" in out
+    assert "billed minutes: 3.0" in out
+
+
+def test_each_job_is_rounded_up_on_its_own_and_one_that_didnt_run_costs_nothing():
+    fake = world(ms=None)
+    fake.jobs(555, 61000, 5000, 0, None)
+    assert "billed minutes: 3.0" in run(fake)
 
 
 # ---- memory candidates ----
@@ -360,7 +372,7 @@ def test_candidates_naming_the_same_comment_in_several_runs_are_shown_once():
     second = copy.deepcopy(fake.last)
     second["request_id"] = RID + "-b"
     fake.shadow(second)
-    fake.timing(555, 1000)
+    fake.jobs(555, 1000)
     github = Github()
     out = run(fake, github)
     assert len(github.asked) == 1 and "named in 2 runs" in out
@@ -382,7 +394,7 @@ def test_the_summary_gives_counts_medians_and_p90():
     for i, ms in enumerate((60000, 120000, 180000, 240000, 600000)):
         value = {**base, "request_id": f"{RID}-{i}", "run_id": 100 + i, "memory_candidates": []}
         fake.shadow(value)
-        fake.timing(100 + i, ms)
+        fake.jobs(100 + i, ms)
     fake.routine(entries=[])
     out = run(fake)
     assert "shadow files: 5" in out
@@ -491,7 +503,7 @@ def test_without_the_steps_seconds_the_start_decides():
     fake = Fake()
     fake.shadow(value)
     fake.routine(reviews=[bot_review(at=DURING)], entries=[])
-    fake.timing(555, 1000)
+    fake.jobs(555, 1000)
     assert POSTED_FIRST not in run(fake)
 
 
