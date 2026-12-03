@@ -1,0 +1,323 @@
+"""Tests for compare_reviews.py: the shadow reviews set beside the routine's, as Markdown.
+Run: python -m pytest scripts/test_compare_reviews.py"""
+
+import base64
+import copy
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import compare_reviews as cr  # noqa: E402
+import propose_memory  # noqa: E402
+import review_judge  # noqa: E402
+from test_review_judge import CANDIDATE, RESULTS  # noqa: E402
+from test_review_save import HEAD, LETTERS, NEWER, REQUEST, RID, artifact, ids_of, judged, saved  # noqa: E402
+
+TRIAGE = "music-assistant/pr-triage"
+BOT = 344840164
+SHADOW = f"repos/{TRIAGE}/contents/shadow?ref=gpt-results"
+
+
+class Fake:
+    """GitHub as a dict of path -> answer; every call is recorded."""
+
+    def __init__(self):
+        self.data, self.calls = {}, []
+
+    def __call__(self, method, path, token, body=None, **kw):
+        self.calls.append(method)
+        value = self.data.get(path)
+        if isinstance(value, Exception):
+            raise value
+        return value
+
+    def shadow(self, value, name=None):
+        name = name or f"{value['repo']}-{value['pr']}-{value['head']}-{value['request_id']}.json"
+        self.last = value
+        listing = self.data.setdefault(SHADOW, [])
+        listing.append({"name": name, "type": "file"})
+        self.data[f"repos/{TRIAGE}/contents/shadow/{name}?ref=gpt-results"] = {"content": base64.b64encode(json.dumps(value).encode()).decode()}
+
+    def routine(self, repo="server", pr=1234, head=NEWER, reviews=(), entries=None):
+        """The bot's reviews on a PR: each (id, commit, body, [(path, line, body)]); and the routine's responses entries."""
+        base = f"repos/music-assistant/{repo}/pulls/{pr}/reviews"
+        self.data[f"{base}?per_page=100&page=1"] = [
+            {"id": rid, "user": {"id": BOT}, "commit_id": commit, "body": body, "html_url": f"https://github.com/music-assistant/{repo}/pull/{pr}#pullrequestreview-{rid}"}
+            for rid, commit, body, _ in reviews]
+        for rid, _, _, inline in reviews:
+            self.data[f"{base}/{rid}/comments?per_page=100&page=1"] = [
+                {"path": path, "line": line, "body": text, "html_url": f"https://github.com/music-assistant/{repo}/pull/{pr}#discussion_r{rid}{line}"}
+                for path, line, text in inline]
+        if entries is not None:
+            self.data[f"repos/{TRIAGE}/contents/responses/{repo}-{pr}.json?ref=responses"] = {
+                "content": base64.b64encode(json.dumps(entries).encode()).decode(), "sha": "s"}
+
+    def timing(self, run_id, ms):
+        self.data[f"repos/{TRIAGE}/actions/runs/{run_id}/timing"] = {"billable": {"UBUNTU": {"total_ms": ms}}} if ms is not None else {"billable": {}}
+
+
+class Github:
+    """What decide() asks: the first citation's answer; reads only."""
+
+    def __init__(self, refuse=None):
+        self.refuse, self.asked = refuse, []
+
+    def decide(self, entry_b64, reason):
+        self.asked.append((base64.b64decode(entry_b64).decode(), reason))
+        if self.refuse:
+            raise propose_memory.Refused(self.refuse)
+        return propose_memory.Proposal("keep-providers-small", "b", "Keep providers small", "body", "entry")
+
+
+@pytest.fixture(autouse=True)
+def decider(monkeypatch):
+    """propose_memory.decide, replaced by the stub's answer; the stub is what github is."""
+    monkeypatch.setattr(cr.propose_memory, "decide", lambda entry, reason, github: github.decide(entry, reason))
+
+
+def decisions(*specs):
+    """Decisions for RESULTS' findings: spec i (decision, severity, file, line, reason) is finding i's; the rest are rejected."""
+    out = []
+    for i, name in enumerate(ids_of(RESULTS)):
+        decision, severity, file, line, reason = specs[i] if i < len(specs) else ("rejected", None, "z.py", 1, "It can't happen.")
+        out.append({"ids": [name], "decision": decision, "severity": severity, "reason": reason, "file": file, "line": line})
+    return out
+
+
+def world(*specs, results=RESULTS, review=(), entries=None, run=555, ms=125000, request=REQUEST, memory=True, judge=None):
+    fake = Fake()
+    answer = judged(results, decisions=decisions(*specs)) if judge is None else judge
+    if not memory:
+        answer["memory_candidates"] = []
+    fake.shadow(saved(artifact(judge=answer, results=results), request))
+    fake.routine(reviews=review, entries=[{"time": "2026-12-01T10:00:00Z", "action": "review", "head_sha": NEWER, "posted": [],
+                                           "review": {"mode": "incremental", "full_head": "c" * 40, "reason": None}}] if entries is None else entries)
+    fake.timing(run, ms)
+    return fake
+
+
+def run(fake, github=None):
+    return cr.report(fake, TRIAGE, "t", github or Github())
+
+
+def bot_review(*inline, body="Thanks @carol!\n\n1. [PROBLEM] It is slow (`a.py:3`).", commit=NEWER, rid=11):
+    return (rid, commit, body, list(inline))
+
+
+# ---- the routine's side ----
+
+def test_only_get_is_used_and_the_routines_review_at_the_head_is_shown():
+    fake = world(review=[bot_review(("a.py", 3, "[PROBLEM] It is slow."))])
+    out = run(fake)
+    assert set(fake.calls) == {"GET"}
+    assert "> Thanks @carol!" in out and "> [PROBLEM] It is slow." in out and "`a.py:3`" in out
+    assert "#pullrequestreview-11" in out
+
+
+def test_a_review_of_another_commit_or_by_someone_else_is_not_the_routines_at_this_head():
+    fake = world(review=[bot_review(commit=HEAD, body="OLD REVIEW", rid=12), bot_review(body="BOT NEW", rid=13)])
+    fake.data[f"repos/music-assistant/server/pulls/1234/reviews?per_page=100&page=1"].append(
+        {"id": 14, "user": {"id": 1}, "commit_id": NEWER, "body": "A PERSON'S REVIEW", "html_url": "u"})
+    out = run(fake)
+    assert "BOT NEW" in out and "OLD REVIEW" not in out and "A PERSON'S REVIEW" not in out
+
+
+def test_the_routines_mode_is_shown_against_the_shadows():
+    out = run(world(review=[bot_review()]))
+    assert "shadow: `full`" in out and "there is no earlier full review" in out and "routine: `incremental`" in out
+
+
+def test_no_routine_review_or_entry_is_said_so():
+    out = run(world(entries=[]))
+    assert "The routine's review at this head: none" in out and "routine: none recorded" in out
+
+
+# ---- pairing ----
+
+def test_a_critical_or_problem_in_the_same_file_within_five_lines_is_paired():
+    fake = world(("confirmed", "problem", "a.py", 8, "Nothing guards it."), review=[bot_review(("a.py", 3, "[PROBLEM] It is slow."))])
+    out = run(fake)
+    assert "Side by side" in out and "routine `problem` `a.py:3`" in out and "shadow `problem` `a.py:8`" in out
+    assert "only in the routine: 0" in out and "only in the shadow: 0" in out
+
+
+def test_six_lines_away_or_another_file_is_not_paired():
+    out = run(world(("confirmed", "critical", "a.py", 9, "Bad."), ("confirmed", "problem", "b.py", 3, "Worse."),
+                    review=[bot_review(("a.py", 3, "[PROBLEM] It is slow."))]))
+    assert "only in the routine: 1" in out and "only in the shadow: 2" in out
+    assert "paired: 0" in out
+
+
+def test_a_downgraded_minor_and_a_reject_are_not_the_shadows_criticals_or_problems():
+    out = run(world(("downgraded", "minor", "a.py", 3, "Rare."), review=[bot_review(("a.py", 3, "[MINOR] nit"), body="Thanks!")]))
+    assert "only in the shadow: 0" in out and "only in the routine: 0" in out
+
+
+def test_a_downgraded_problem_counts_and_says_so():
+    out = run(world(("downgraded", "problem", "a.py", 3, "Rare."), review=[bot_review(("a.py", 3, "[CRITICAL] It is slow."))]))
+    assert "paired: 1" in out and "downgraded" in out
+
+
+def test_a_point_in_the_body_only_is_the_routines_too():
+    out = run(world(("confirmed", "problem", "a.py", 3, "Nothing guards it."), review=[bot_review()]))
+    assert "paired: 1" in out
+
+
+def test_the_ids_are_named_by_their_legs():
+    out = run(world(("confirmed", "problem", "a.py", 3, "Nothing guards it.")))
+    first = ids_of(RESULTS)[0]
+    assert f"{first} ({LETTERS[first[0]]})" in out
+
+
+# ---- the judge's rejections ----
+
+def test_rejections_show_their_reasons_and_count_those_naming_a_rule(tmp_path):
+    (tmp_path / "keep-providers-small.md").write_text("x")
+    out = cr.report(world(("rejected", None, "a.py", 1, "The rule keep-providers-small says it is fine."),
+                          ("rejected", None, "a.py", 2, "The caller checks it.")), TRIAGE, "t", Github(), memory=tmp_path)
+    assert "> The rule keep-providers-small says it is fine." in out and "> The caller checks it." in out
+    assert "rejected naming a shared-memory rule: 1 of" in out and "`keep-providers-small`" in out
+
+
+def test_without_a_memory_folder_a_rules_name_is_a_hyphenated_word():
+    out = run(world(("rejected", None, "a.py", 1, "Fine under no-schema-bump-for-frontend-only-commands."),
+                    ("rejected", None, "a.py", 2, "The caller checks it.")))
+    assert "rejected naming a shared-memory rule: 1 of" in out
+
+
+# ---- the legs, mode, minutes ----
+
+def test_each_leg_shows_its_status_seconds_and_credits():
+    out = run(world())
+    for leg, result in RESULTS.items():
+        assert f"- {leg}: `ok`" in out
+    assert "5 s" in out and "credits 9" in out
+
+
+def test_a_leg_saved_as_failed_still_has_its_decisions_shown_and_is_not_ok():
+    files = artifact()
+    files["gathered.json"] = {**files["gathered.json"], "sage_standards": False}
+    fake = Fake()
+    fake.shadow(saved(files))
+    fake.routine(entries=[])
+    fake.timing(555, 1000)
+    out = run(fake)
+    assert "- sage: `failed`" in out and "no standards" in out
+    sage = next(name for name in ids_of(RESULTS) if LETTERS[name[0]] == "sage")
+    assert f"{sage} (sage, saved as failed)" in out
+    assert "heads with a leg that wasn't ok: 1 of 1" in out
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape", "crash", "no-run"])
+def test_any_status_but_ok_counts_as_not_ok(status):
+    files = artifact(results={**RESULTS, "grok": {"status": status, "seconds": 3, "credits": 1}})
+    fake = Fake()
+    fake.shadow(saved(files))
+    fake.routine(entries=[])
+    fake.timing(555, 1000)
+    out = run(fake)
+    assert "heads with a leg that wasn't ok: 1 of 1" in out
+
+
+def test_a_run_with_no_artifact_is_listed_and_counted():
+    fake = Fake()
+    fake.shadow(saved({}))
+    fake.routine(entries=[])
+    fake.timing(555, None)
+    out = run(fake)
+    assert "- claude: `no-run`" in out and "- judge: `no-run`" in out and "heads with a leg that wasn't ok: 1 of 1" in out
+    assert "billed minutes: -" in out
+
+
+def test_billed_minutes_come_from_the_runs_timing():
+    out = run(world(ms=125000))
+    assert "billed minutes: 2.1" in out
+
+
+# ---- memory candidates ----
+
+def test_a_candidate_shows_its_entry_its_comment_and_what_decide_says():
+    github = Github()
+    out = run(world(), github)
+    assert "https://github.com/music-assistant/server/pull/1234#issuecomment-5" in out
+    assert "would open" in out and "keep-providers-small" in out and "> name: keep-providers-small" in out
+    assert github.asked and github.asked[0][1] == CANDIDATE["reason"]
+
+
+def test_a_refusal_is_shown_as_the_answer():
+    out = run(world(), Github(refuse="this comment was already proposed in #7"))
+    assert "refused: `this comment was already proposed in #7`" in out
+
+
+def test_candidates_naming_the_same_comment_in_several_runs_are_shown_once():
+    fake = world()
+    second = copy.deepcopy(fake.last)
+    second["request_id"] = RID + "-b"
+    fake.shadow(second)
+    fake.timing(555, 1000)
+    github = Github()
+    out = run(fake, github)
+    assert len(github.asked) == 1 and "named in 2 runs" in out
+
+
+def test_a_runtime_error_from_decide_is_shown_not_raised(monkeypatch):
+    def boom(entry, reason, github):
+        raise RuntimeError("GET x: 500")
+
+    monkeypatch.setattr(cr.propose_memory, "decide", boom)
+    assert "can't be decided: `GET x: 500`" in run(world())
+
+
+# ---- the summary ----
+
+def test_the_summary_gives_counts_medians_and_p90():
+    base = saved(artifact(judge=judged(RESULTS, decisions=decisions())))
+    fake = Fake()
+    for i, ms in enumerate((60000, 120000, 180000, 240000, 600000)):
+        value = {**base, "request_id": f"{RID}-{i}", "run_id": 100 + i, "memory_candidates": []}
+        fake.shadow(value)
+        fake.timing(100 + i, ms)
+    fake.routine(entries=[])
+    out = run(fake)
+    assert "shadow files: 5" in out
+    assert "billed minutes: median 3 min, p90 10 min (of 5)" in out
+    assert "credits per head: median 41, p90 41 (of 5)" in out
+
+
+def test_a_file_that_is_not_a_shadow_file_is_said_so():
+    fake = Fake()
+    fake.data[SHADOW] = [{"name": "README.md", "type": "file"}]
+    out = run(fake)
+    assert "Not a shadow file" in out and "shadow files: 0" in out
+
+
+def test_a_shadow_file_that_cant_be_read_is_said_so():
+    fake = Fake()
+    fake.data[SHADOW] = [{"name": f"server-1-{HEAD}-r.json", "type": "file"}]
+    fake.data[f"repos/{TRIAGE}/contents/shadow/server-1-{HEAD}-r.json?ref=gpt-results"] = {"content": base64.b64encode(b"not json").decode()}
+    assert "can't be read" in run(fake)
+
+
+# ---- what comes from GitHub or the models is only ever quoted ----
+
+def test_hostile_text_cant_break_the_structure():
+    evil = "<script>alert(1)</script> & \x1b[31m red\n# Heading"
+    out = run(world(("rejected", None, "a.py", 1, evil), review=[bot_review(("a.py", 3, evil), body=evil)]))
+    assert "<script>" not in out and "\x1b" not in out
+    assert "\n# Heading" not in out and "> # Heading" in out
+
+
+def test_a_fence_in_a_file_name_cant_end_a_code_span():
+    out = run(world(("confirmed", "problem", "a`b.py", 3, "Nothing guards it.")))
+    assert "``a`b.py:3``" in out or "`` a`b.py:3 ``" in out
+
+
+def test_main_needs_a_token(monkeypatch, capsys):
+    monkeypatch.delenv("BOT_TOKEN", raising=False)
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    assert cr.main() == 2 and "Set BOT_TOKEN" in capsys.readouterr().err
