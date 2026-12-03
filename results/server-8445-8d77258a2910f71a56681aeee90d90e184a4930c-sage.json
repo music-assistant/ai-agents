@@ -1,0 +1,162 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "8d77258a2910f71a56681aeee90d90e184a4930c",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/bluesound/player.py",
+      "line": 587,
+      "explanation": "`_stream_length` calls `self.mass.player_queues.get_item(...)` to read the queue item's `playback_speed` from `extra_attributes`. That means the provider reads queue state directly. The streams controller already does the same speed correction, so the provider should get the stream length from what `play_media`/`PlayerMedia` or a shared helper gives it, not from the queue.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/config/playback_method_migration.py",
+      "line": 119,
+      "explanation": "The new migration keeps the continuous stream only where crossfade or the overlay is on. A Bluesound user who already stored `lossless_compressed` (FLAC) is moved to track by track and silently gets WAV instead. The existing test asserting FLAC for Bluesound was removed to match. The step should also keep the continuous stream for players whose stored playback quality is FLAC.",
+      "principle": "MUST ship a migration when a change alters data existing installs already hold instead of silently switching and orphaning the old values.",
+      "citation_url": "https://github.com/music-assistant/server/pull/5180#discussion_r3895354313"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 79693860000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 28
+      },
+      "cache_read": {
+        "tokenCount": 840433
+      },
+      "cache_write": {
+        "tokenCount": 98260
+      },
+      "output": {
+        "tokenCount": 6872
+      }
+    },
+    "totalApiDurationMs": 69310,
+    "sessionStartTime": "2026-12-03T02:07:30.728Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 13,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 938721,
+          "outputTokens": 6872,
+          "cacheReadTokens": 840433,
+          "cacheWriteTokens": 98260,
+          "reasoningTokens": 4558
+        },
+        "cacheExpiresAt": "2026-12-03T02:13:28.973Z",
+        "totalNanoAiu": 79693860000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 28
+          },
+          "cache_read": {
+            "tokenCount": 840433
+          },
+          "cache_write": {
+            "tokenCount": 98260
+          },
+          "output": {
+            "tokenCount": 6872
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 69310,
+        "totalNanoAiu": 79693860000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 13,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 938721,
+              "outputTokens": 6872,
+              "cacheReadTokens": 840433,
+              "cacheWriteTokens": 98260,
+              "reasoningTokens": 4558
+            },
+            "totalNanoAiu": 79693860000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 28
+              },
+              "cache_read": {
+                "tokenCount": 840433
+              },
+              "cache_write": {
+                "tokenCount": 98260
+              },
+              "output": {
+                "tokenCount": 6872
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 13,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 938721,
+            "outputTokens": 6872,
+            "cacheReadTokens": 840433,
+            "cacheWriteTokens": 98260,
+            "reasoningTokens": 4558
+          },
+          "totalNanoAiu": 79693860000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 28
+            },
+            "cache_read": {
+              "tokenCount": 840433
+            },
+            "cache_write": {
+              "tokenCount": 98260
+            },
+            "output": {
+              "tokenCount": 6872
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 98262,
+    "lastCallOutputTokens": 1438
+  }
+}
