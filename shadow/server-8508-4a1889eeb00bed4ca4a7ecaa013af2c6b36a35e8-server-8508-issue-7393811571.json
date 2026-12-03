@@ -1,0 +1,98 @@
+{
+ "repo": "server",
+ "pr": 8508,
+ "head": "4a1889eeb00bed4ca4a7ecaa013af2c6b36a35e8",
+ "request_id": "server-8508-issue-7393811571",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47214412534,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 52,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796335790,
+ "seconds": {
+  "setup": 36,
+  "gather": 16,
+  "legs": 629,
+  "judge": 47,
+  "checks": 26
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 58.34471358900001,
+   "credits": 31.00264,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only the settings screen uses the new condition. Playback reads the sample-rate setting only between separate track streams, so the greyed-out methods never read it and playback doesn't change.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6141
+     },
+     {
+      "fact": "Neither MPD nor Bluesound declares PlayerFeature.ENQUEUE or overrides requires_flow_mode, so the default playback_methods returns {TRACK_BY_TRACK, CONTINUOUS}, the same set the removed overrides returned. Bluesound keeps its own track-by-track default.",
+      "file": "music_assistant/models/player_protocol.py",
+      "line": 512
+     },
+     {
+      "fact": "When a protocol's settings are copied into a player's protocol block, a condition on a playback method entry in that same block is kept, and the copy prevents changes to the shared constant. So depends_on_value='player_queue' works there just as depends_on_value_not did.",
+      "file": "music_assistant/controllers/config/players.py",
+      "line": 1757
+     },
+     {
+      "fact": "Sendspin keeps adding the entry hidden, built from to_dict(), so it takes the new condition and still isn't shown.",
+      "file": "music_assistant/providers/sendspin/player.py",
+      "line": 193
+     }
+    ],
+    "unread": [],
+    "summary": "No findings. The crossfade sample-rate setting is now enabled only for the player-queue method, which is the only method that reads it, and the MPD and Bluesound playback methods stay the same."
+   }
+  },
+  "grok": {
+   "status": "timeout",
+   "seconds": 600.08863303,
+   "credits": null
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 61.303503164000006,
+   "credits": 43.82302,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 26.08744875900004,
+  "credits": 16.56968,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This greys out \"Allow crossfades between tracks of different sample rates\" unless the playback method is \"Track by track, queued on the player\", the only method where it does anything. It also drops the MPD and Bluesound `playback_methods` overrides, which only repeated the default. Neither player declares `PlayerFeature.ENQUEUE`, so the default returns the same track-by-track and continuous methods, and playback doesn't change. The tests are updated to match the new condition.\n\n**Requested changes**\n\nNothing to request so far. This review isn't finished yet, so more feedback may follow. Because MPD and Bluesound are player providers, a short check on a real device is still worth doing before merge.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No issues found so far, but the review isn't finished yet. The crossfade setting now follows the player-queue method, and the removed MPD and Bluesound overrides matched the default. A hardware check is still needed."
+  }
+ },
+ "memory_candidates": []
+}
