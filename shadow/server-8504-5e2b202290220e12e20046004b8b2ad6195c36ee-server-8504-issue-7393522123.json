@@ -1,0 +1,150 @@
+{
+ "repo": "server",
+ "pr": 8504,
+ "head": "5e2b202290220e12e20046004b8b2ad6195c36ee",
+ "request_id": "server-8504-issue-7393522123",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47212203261,
+ "mode": "full",
+ "mode_reason": "review again",
+ "lines": 4947,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796335496,
+ "seconds": {
+  "setup": 37,
+  "gather": 14,
+  "legs": 1022,
+  "judge": 61,
+  "checks": 28
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 706.309751386,
+   "credits": 411.10698,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Players that declare no deliveries for a codec keep the old behaviour. `deliveries_for` falls back to FILE then STREAM for a player that fetches files, and to STREAM otherwise, so `serves_as_file` answers as before for DLNA, WiiM, MusicCast, Raumfeld and Sonos S1.",
+      "file": "music_assistant/models/player_protocol.py",
+      "line": 452
+     },
+     {
+      "fact": "`stream_url_serves_as_file` only accepts single URLs with 4 or 5 parts. A URL ending in `/index.m3u8` gives False, and only Sonos S2 gets such URLs.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1183
+     },
+     {
+      "fact": "`restart_lost_stream` needs exactly 4 path parts, so a flow HLS URL is ignored. Its only caller, Chromecast, never declares HLS.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1050
+     },
+     {
+      "fact": "The playback tracker reads the session and item from fixed path positions [1] and [3], which the extra `/index.m3u8` part does not move.",
+      "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+      "line": 541
+     },
+     {
+      "fact": "The universal group sends a Sonos member WAV instead of FLAC. `deliverable_codec` returns the uncompressed level when the member does not take the codec as a stream.",
+      "file": "music_assistant/providers/universal_group/player.py",
+      "line": 422
+     },
+     {
+      "fact": "No schema constant changes, and none is needed. The new Sonos default is not stored, because only values that differ from the default are saved.",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 379
+     }
+    ],
+    "unread": [
+     {
+      "file": "pr.diff",
+      "why": "Test hunks from about line 4264 to 5694 and from 6000 to the end (test_hls_route, test_hls_stream, test_live_hls_*, test_item_stream_mix, test_live_source_codec, and the rest of the Sonos and universal group tests) were only partly read. All non-test hunks were read in full."
+     },
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Too large to read whole. The diff hunks were read, plus the changed routes, resolve_stream_url, item_delivery and the HLS serving paths in repo/."
+     },
+     {
+      "file": "music_assistant/providers/sonos/player.py",
+      "why": "Too large to read whole. The diff hunks were read, plus _route, _play_stream and on_queue_position_served in repo/."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "Only the changed sections were read."
+     },
+     {
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "why": "Only the two changed hunks were read; the rest is unchanged."
+     }
+    ],
+    "summary": "I found nothing to fix in this full review. The two points from earlier reviews (the sync group README wording and the missing log for a live source that fails to open) are both fixed, and the shared code changes keep the old behaviour for every player that declares no deliveries."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 994.783737508,
+   "credits": 297.6562,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 624.524527312,
+   "credits": 321.8723,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/live_hls_stream.py",
+     "line": 136,
+     "explanation": "The live HLS encode task, and the run-ending tasks in `HlsStream._start_task` (hls_stream.py:536), are created with a bare `loop.create_task`. `StreamsController.close()` never closes `_live_hls_streams` or `_live_source_streams`, so on shutdown these encodes are neither tracked nor cancelled by the server.",
+     "principle": "Background tasks go through `mass.create_task` or are cancelled on unload or close, so they are tracked, cancelled on shutdown, and their errors are logged.",
+     "citation_url": "https://github.com/music-assistant/server/pull/4487#discussion_r3634100986"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 40.290806143000054,
+  "credits": 24.15206,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The encode task is created with a bare loop.create_task and StreamsController.close() does not close the live stream registries. It stops itself once no player asks for a while (IDLE_TIMEOUT in _keeps_running), so it only matters at shutdown.",
+     "file": "music_assistant/controllers/streams/live_hls_stream.py",
+     "line": 136
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This sends lossless FLAC to Sonos as HLS. Anything with a length goes out as a VOD playlist, so pause, seek, gapless playback and a leader handover work as with a file. The flow stream, radio and live sources go out as live HLS, and Sonos now defaults to \"Lossless, compressed\". Players that declare no deliveries behave as before, pacing is still in place, and no schema bump or migration is needed.\n\nBoth earlier requested changes are fixed: the sync group README now describes items served in parts, and `_serve_live_source` now logs a failure to open the source before the 404.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. This changes a player provider, so it still needs a test on a real Sonos speaker before merging.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No critical or problem findings remain, and both earlier points are fixed. Only a minor note on untracked live HLS encode tasks; a test on real Sonos hardware is still needed."
+  }
+ },
+ "memory_candidates": []
+}
