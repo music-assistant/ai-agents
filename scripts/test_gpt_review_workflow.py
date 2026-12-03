@@ -31,7 +31,7 @@ def test_the_review_has_only_the_read_only_tools():
     assert "shell(" not in run
     assert "--allow-tool" not in run
     assert "--allow-all" not in (HERE.parent / ".github/workflows/gpt-review.yml").read_text(encoding="utf-8")
-    assert f"tools=({sandbox_run.READ_ONLY} {sandbox_run.DENY} --disallow-temp-dir)\n" in run
+    assert f"tools=({' '.join(sandbox_run.LIMITS)} --disallow-temp-dir)\n" in run
     assert '"${tools[@]}" --no-ask-user' in run
     assert "grep -rn" not in run
 
