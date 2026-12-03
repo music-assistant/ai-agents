@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import propose_memory  # noqa: E402
 import responses  # noqa: E402
 import review_judge  # noqa: E402
-from compare_drafts import BAD, fetch, inline, number, paged, percentile, quote, seconds  # noqa: E402
+from compare_drafts import fetch, inline, number, paged, percentile, quote, seconds  # noqa: E402
 from poll_replies import BOT_ID, ORG, api  # noqa: E402
 
 BRANCH = "gpt-results"
