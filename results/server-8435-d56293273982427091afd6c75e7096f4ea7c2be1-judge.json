@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The membership cleanup also ungroups a player when it is disabled or switched off at its power control, but the lock is only dropped when it becomes unavailable. A fake-mute player that is disabled, re-enabled and grouped again is a rare path, so this stays minor.",
+    "reason": "Membership cleanup also ungroups a player that is disabled or switched off at its power control, but the new check drops the lock only when `available` goes False. A fake-mute player that is disabled while muted and later regrouped would still be held silent. This path is rare, so it stays minor.",
     "file": "music_assistant/controllers/players/group_commands.py",
     "line": 357
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The team's guidelines ask for a one-line docstring on private methods, with no parameter list. This docstring has several lines and lists parameters.",
+    "reason": "The team guidelines ask for one-line docstrings on private methods, with no parameter lists. This one spans several lines and lists its parameters.",
     "file": "music_assistant/controllers/players/volume.py",
     "line": 591
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Clearing the lock may unmute a speaker the user muted after it drops off the network for a moment, which may not be wanted.",
+    "point": "Will dropping the lock unmute a speaker that someone muted, after it drops off the network for a moment? That may not be wanted.",
     "raised_by": [
      "issue-7350235493"
     ],
@@ -42,12 +42,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @chrisuthe! This PR makes the player controller drop a player's mute lock when the player becomes unavailable. Without that, a fake-mute player that drops out of a muted group can stay silent in the next group it joins. A temporary ungroup, such as for an announcement, keeps the lock. The change is small and focused, and a new test covers it. I found nothing that needs changing. One question is still open: earlier in this thread you asked whether a short network drop should keep the user's mute. That is your call as a maintainer.\n\nThis review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\nNone so far. This changes how volume and mute behave on every player, so please test it on a real fake-mute device before merging.",
+  "review": "Thanks @chrisuthe! This PR makes the player controller drop a player's mute lock when the player becomes unavailable. Without that, a fake-mute player can stay silent in the next group it joins. A temporary ungroup, such as for an announcement, still keeps the lock. The change is small and focused, and a new test covers it. One question from the thread is still open: should a short network drop keep the user's mute? That's your call.\n\nThis review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\nNone so far. This changes mute behaviour for every fake-mute player, so it still needs a test on a real device before merging.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Only two minor findings and no requested changes so far. The review didn't finish, and the author's own question about whether to keep the mute after a short network drop is still open."
+  "summary": "No requested changes so far, and two minor points. The review isn't finished, the maintainer's question about short network drops is still open, and a test on a real device is still needed."
  },
  "request_id": "server-8435-issue-7423038502",
- "seconds": 24.807373665,
- "credits": 15.85028
+ "seconds": 22.268262653999997,
+ "credits": 15.83886
 }
