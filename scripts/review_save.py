@@ -51,7 +51,7 @@ def shadow(request, files, times, run_id, today, now):
     head = gathered.get("head")
     raw = {leg: files.get(f"{leg}.json") for leg in review_judge.LEGS}
     # What gather handed over instead of the sandbox: results reused from an earlier run, and legs forced out
-    raw |= review_judge.handed_over(gathered)
+    raw = review_judge.with_handed_over(raw, gathered)
     legs = {leg: leg_result(leg, raw[leg]) for leg in review_judge.LEGS}
     # Ruling S12: Sage ran without its standards
     if not review_judge.sage_standards(gathered) and legs["sage"]["status"] not in ("no-run", "forced-out"):

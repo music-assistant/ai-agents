@@ -617,6 +617,15 @@ def test_a_forced_out_leg_is_not_ok_and_has_no_findings(box):
     assert entry(box, claude) == {"letter": claude, "status": "forced-out"}
 
 
+def test_a_sandbox_forced_out_for_a_leg_gather_didnt_force_is_a_crash():
+    results = {**RESULTS, "claude": {"status": "forced-out"}, "sage": {"status": "forced-out"}}
+    merged = review_judge.with_handed_over(results, {"forced_out": ["sage"]})
+    assert merged["claude"] == {"status": "crash"} and merged["sage"] == {"status": "forced-out"} and merged["grok"] == RESULTS["grok"]
+    assert review_judge.status_of("claude", merged["claude"]) == "crash"
+    # A leg gather forced out is so whatever the box holds
+    assert review_judge.with_handed_over(RESULTS, {"forced_out": ["grok"]})["grok"] == {"status": "forced-out"}
+
+
 def test_the_judge_gets_reused_findings_under_their_letters(box):
     reused = {**RESULTS["grok"], "seconds": 0, "credits": 0, "reused": True}
     letters = review_judge.letters_of("r")

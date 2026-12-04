@@ -414,3 +414,9 @@ def test_a_reused_leg_is_kept_as_the_judge_saw_it():
     reused = {**RESULTS["grok"], "seconds": 0, "credits": 0, "reused": True}
     files = artifact(results={leg: result for leg, result in RESULTS.items() if leg != "grok"}, **{"gathered.json": {**GATHERED, "reused": {"grok": reused}}})
     assert saved(files)["legs"]["grok"] == {"status": "ok", "answer": RESULTS["grok"]["answer"], "seconds": 0, "credits": 0}
+
+
+def test_a_sandbox_forced_out_for_a_leg_gather_didnt_force_is_a_crash():
+    files = artifact(results={**RESULTS, "claude": {"status": "forced-out"}})
+    legs = saved(files)["legs"]
+    assert legs["claude"] == {"status": "crash", "seconds": None, "credits": None, "error": None} and legs["grok"]["status"] == "ok"

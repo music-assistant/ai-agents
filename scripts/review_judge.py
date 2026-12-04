@@ -87,6 +87,13 @@ def handed_over(gathered):
     return found | {leg: {"status": "forced-out"} for leg in (forced if isinstance(forced, list) else []) if leg in LEGS}
 
 
+def with_handed_over(results, gathered):
+    """The legs' results with what gather handed over laid over them. Only gather decides a leg is forced out: a sandbox's own "forced-out"
+    is a crash, and a leg gather forced out is so whatever the sandbox wrote."""
+    box = {leg: {"status": "crash"} if isinstance(result, dict) and result.get("status") == "forced-out" else result for leg, result in results.items()}
+    return box | handed_over(gathered)
+
+
 def status_of(leg, result, standards=True):
     """A leg's status, with an ok answer checked again: the sandbox wrote it. Sage without its standards failed. A leg forced out is not ok."""
     status = result.get("status") if isinstance(result, dict) else None
@@ -112,7 +119,7 @@ def main():
         results = {leg: json_of(read(out / leg / "result.json")) for leg in LEGS}
         gathered = json.loads(Path(env["GATHERED"]).read_text())
         standards = sage_standards(gathered)
-        results |= handed_over(gathered)
+        results = with_handed_over(results, gathered)
         letters = judge_input(results, box, env["REQUEST_ID"], standards)
         Path(env["LETTERS"]).write_text(json.dumps(letters))
         judged = any(status_of(leg, result, standards) == "ok" for leg, result in results.items())
