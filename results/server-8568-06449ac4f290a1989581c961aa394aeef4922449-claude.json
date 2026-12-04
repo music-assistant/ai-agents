@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "06449ac4f290a1989581c961aa394aeef4922449",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 206,
+   "explanation": "`_request` calls `self._breaker.record_success()` for every HTTP answer, including the proxy's own 500 or 504. That resets the failure count before `_handle_refusal` (line 257) records the failure, so the count never gets past 1. The proxy-wide breaker therefore never opens on repeated 5xx, which the README promises: a proxy whose gateway keeps answering 500 or 504 delays every routed request by that round trip, up to `PROXY_TIMEOUT`, before it goes directly.",
+   "fix": "Record success on the proxy-wide breaker only for answers that carry `X-Cache`, or for non-5xx answers, and add a test with three 500s without `X-Cache`."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/providers/feiniu_music/test_http_session.py",
+   "line": 129,
+   "explanation": "The fixture builds `MusicAssistant` with `object.__new__`, sets only `_http_session = None` and then reads `mass.http_session`. That property now reads `self.provider_proxy.session_middlewares`, an attribute this object never has, so the fixture raises `AttributeError` and every test that uses it fails.",
+   "fix": "In `mass.py`, use `getattr(self, \"provider_proxy\", None)` and fall back to no middlewares, or set `provider_proxy` in this fixture."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 126,
+   "explanation": "Several private methods have multi-line docstrings with `:raises:`/`:param:` lists: `_send_via_proxy`, `_check_usable`, `_read_refusal`, `_handle_refusal` and `_wait_for_budget`, and in `client.py` `_registered_identity` and `_post`. The guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten these to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared sessions now take their middlewares from `provider_proxy`, which is created first in `_load_core_controllers`. Nothing earlier in `start()` touches `http_session` (config, discovery, build info, manifests, storage), and with the proxy inactive the middleware tuple is empty, so production behavior is unchanged.",
+   "file": "music_assistant/mass.py",
+   "line": 1567
+  },
+  {
+   "fact": "Diagnostics `SCHEMA_VERSION` goes from 9 to 10 for the new section, and the only assertion on it is updated. The `schema.json` constants are unchanged, which is correct: the PR adds no API command and no DB migration.",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 50
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/mass.py",
+   "why": "Large file. Read only the changed hunks plus `start()`, `stop()`, the session properties and `_load_core_controllers`."
+  },
+  {
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "why": "Read only the changed hunks and the `SCHEMA_VERSION` use."
+  },
+  {
+   "file": "tests/conftest.py",
+   "why": "Read the changed hunk and the autouse fixtures only."
+  },
+  {
+   "file": "tests/core/test_diagnostics.py",
+   "why": "Read only the one-line changed hunk."
+  }
+ ],
+ "summary": "The proxy-wide circuit breaker can never open on the proxy's own 5xx answers, and the new `provider_proxy` dependency in `http_session` breaks the feiniu test fixture that builds `MusicAssistant` without `__init__`. Otherwise the switched-off controller is well contained and documented.",
+ "request_id": "server-8568-issue-7424340006",
+ "seconds": 365.331641742,
+ "credits": 180.91554
+}
