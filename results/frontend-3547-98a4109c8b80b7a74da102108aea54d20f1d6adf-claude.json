@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "98a4109c8b80b7a74da102108aea54d20f1d6adf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/MusicQuizDashboardView.vue",
+   "line": 374,
+   "explanation": "The repository standards say shared stateful logic goes in `src/composables/`, `<script setup>` stays lean, and components stay under 300 to 400 lines. This PR adds the logic that opens the popup once per game, saves that in localStorage, and closes it again, straight into a view that is now 574 lines long.",
+   "fix": "Move the popup's open state and its two watchers into a small composable, for example `useMusicQuizInviteDialog(activeState)`, that returns `showInviteDialog`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `joinLink` prop is removed from MusicQuizHostPanel. Its only caller is MusicQuizDashboardView, which no longer passes it. The other QR cards (present stage and stage view) still get their own `joinLink`, so nothing else relied on the prop.",
+   "file": "src/views/MusicQuizDashboardView.vue",
+   "line": 143
+  },
+  {
+   "fact": "The watcher keys the auto-open on `created_at`, which every supported host state type has as a required number.",
+   "file": "src/composables/music-quiz/useMusicQuiz.ts",
+   "line": 248
+  }
+ ],
+ "unread": [],
+ "summary": "The QR code moves from a page card into a popup. The code is sound and the new behaviour is covered by tests. The only point is a minor one: the popup's state logic would fit better in a composable.",
+ "request_id": "frontend-3547-issue-7425771441",
+ "seconds": 73.124238859,
+ "credits": 43.73804
+}
