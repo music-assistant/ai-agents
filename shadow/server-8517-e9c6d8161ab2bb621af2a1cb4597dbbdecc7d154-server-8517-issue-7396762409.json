@@ -1,0 +1,94 @@
+{
+ "repo": "server",
+ "pr": 8517,
+ "head": "e9c6d8161ab2bb621af2a1cb4597dbbdecc7d154",
+ "request_id": "server-8517-issue-7396762409",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47236202737,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 20,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796343982,
+ "seconds": {
+  "setup": 41,
+  "gather": 10,
+  "legs": 128,
+  "judge": 53,
+  "checks": 180
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 82.31532864,
+   "credits": 48.74042,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only the test file changes; virtual_loop_clock is the existing helper that other test suites already use, and the shared code is untouched.",
+      "file": "tests/common.py",
+      "line": 478
+     },
+     {
+      "fact": "Reservations lapse through a loop timer (call_later), so the virtual clock drives their expiry just as it drives the tests' waits.",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 353
+     },
+     {
+      "fact": "The rig swaps the provider's media stream for in-process generators with no thread, socket or process work, so the virtual clock never jumps past I/O the loop would otherwise wait for.",
+      "file": "tests/controllers/streams/stream_slot_rig.py",
+      "line": 241
+     }
+    ],
+    "unread": [],
+    "summary": "No findings. Running the slot reservation tests on the existing virtual loop clock is sound: every wait the tests check uses loop timers, and the rig does no real I/O, so the assertions still prove what they did before."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 100.910303299,
+   "credits": 51.347,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 36.75426426600001,
+   "credits": 25.9777,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 30.045450413999987,
+  "credits": 17.83172,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This runs the stream slot reservation tests on the existing `virtual_loop_clock`. Time now moves only while the event loop is idle, so a slow or busy CI runner can no longer end a short wait before the code under test reaches the point being checked. Only `tests/controllers/player_queues/test_stream_slot_reservation.py` changes. The rig fixture wraps its setup, yield and teardown in the clock, the same way other test suites already use it. The rig swaps in in-process media generators, so there is no thread or socket work that the virtual clock could skip past.\n\nThis looks good to me, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Test-only change that moves the stream slot reservation tests onto the existing virtual loop clock. There are no findings and no spec."
+  }
+ },
+ "memory_candidates": []
+}
