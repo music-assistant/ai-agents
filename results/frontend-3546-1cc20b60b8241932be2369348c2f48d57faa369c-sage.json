@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1cc20b60b8241932be2369348c2f48d57faa369c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/music-quiz/MusicQuizListenControl.vue",
+   "line": 233,
+   "explanation": "Turning listening off with the top-bar toggle leaves the stored \"yes\" answer in place. After a reload, Continue calls askAfterJoin, sees \"yes\" and switches listening back on, even though the player had stopped it. The old ListenIn component prevented this with autoEnableSuppressed; the toggle should store \"no\" when stopping and \"yes\" when starting.",
+   "principle": "UI actions must handle the player's state correctly and must never play audio on a speaker the user did not expect.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1809#issuecomment-4553018975"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/MusicQuizListenControl.vue",
+   "line": 21,
+   "explanation": "The LoaderCircle and Headphones icons in the toggle and the prompt buttons (lines 21, 22, 56 and 60) are decorative but have no aria-hidden. The rest of the quiz views mark such icons aria-hidden=\"true\".",
+   "principle": "Make custom interactive elements accessible and mark decorative icons aria-hidden.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350635"
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListenIn.vue",
+   "line": 146,
+   "explanation": "This PR removes the only caller of requestAutoEnable (MusicQuizPlayerView), but the method, its suppression state and its tests are still there. That is unused code someone has to maintain.",
+   "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "frontend-3546-issue-7425755488",
+ "seconds": 257.497370016,
+ "credits": 109.91578
+}
