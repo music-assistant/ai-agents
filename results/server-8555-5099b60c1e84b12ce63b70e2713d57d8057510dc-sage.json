@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "5099b60c1e84b12ce63b70e2713d57d8057510dc",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt.py",
+      "line": 91,
+      "explanation": "`except Exception` catches everything else and turns it into a `ZigguratError`. Its real job is aiohttp's own errors: `raise_for_status()` raises `ClientResponseError`, which is not an `OSError`. Catch `aiohttp.ClientError` and let real bugs propagate.",
+      "principle": "MUST catch specific, expected exception types — no broad or bare `except`, which hides real bugs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/hue_entertainment/zigbee2mqtt_extension/hue-entertainment-bridge.mjs",
+      "line": 32,
+      "explanation": "By default the extension listens on 0.0.0.0 with `ALLOWED_CLIENTS` empty and no authentication. Any host on the LAN can then send raw unicasts to Hue lamps on any cluster of endpoint 11, outside herdsman's queue. Make the shipped default fail closed, for example by requiring the Music Assistant IP to be set, or restrict the clusters it accepts.",
+      "principle": "Security issues are part of every review, and security bugs count as critical findings (must fix before merge).",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/setup_flow.py",
+      "line": 353,
+      "explanation": "`_read_z2m_zones` copies `_read_zones` line for line; only the stream_info lookup differs. Both lookups already return `(url, devices)`, so `_read_zones` could take that lookup as a parameter and the copy could go.",
+      "principle": "Prefer reusing existing logic and extracting duplicated logic over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/hue_entertainment/README.md",
+      "line": 111,
+      "explanation": "Setup step 2 still lists only 'Hue Bridge, or ZHA via Ziggurat' as backend choices, but the setup flow now also offers Zigbee2MQTT.",
+      "principle": "A change that makes a provider's README wrong or incomplete updates it in the same PR.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 67911620000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 22
+      },
+      "cache_read": {
+        "tokenCount": 509166
+      },
+      "cache_write": {
+        "tokenCount": 90811
+      },
+      "output": {
+        "tokenCount": 6157
+      }
+    },
+    "totalApiDurationMs": 59092,
+    "sessionStartTime": "2026-12-04T17:44:25.201Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 10,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 599999,
+          "outputTokens": 6157,
+          "cacheReadTokens": 509166,
+          "cacheWriteTokens": 90811,
+          "reasoningTokens": 2849
+        },
+        "cacheExpiresAt": "2026-12-04T17:50:06.504Z",
+        "totalNanoAiu": 67911620000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 22
+          },
+          "cache_read": {
+            "tokenCount": 509166
+          },
+          "cache_write": {
+            "tokenCount": 90811
+          },
+          "output": {
+            "tokenCount": 6157
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 59092,
+        "totalNanoAiu": 67911620000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 10,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 599999,
+              "outputTokens": 6157,
+              "cacheReadTokens": 509166,
+              "cacheWriteTokens": 90811,
+              "reasoningTokens": 2849
+            },
+            "totalNanoAiu": 67911620000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 22
+              },
+              "cache_read": {
+                "tokenCount": 509166
+              },
+              "cache_write": {
+                "tokenCount": 90811
+              },
+              "output": {
+                "tokenCount": 6157
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 10,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 599999,
+            "outputTokens": 6157,
+            "cacheReadTokens": 509166,
+            "cacheWriteTokens": 90811,
+            "reasoningTokens": 2849
+          },
+          "totalNanoAiu": 67911620000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 22
+            },
+            "cache_read": {
+              "tokenCount": 509166
+            },
+            "cache_write": {
+              "tokenCount": 90811
+            },
+            "output": {
+              "tokenCount": 6157
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 93773,
+    "lastCallOutputTokens": 2116
+  }
+}
