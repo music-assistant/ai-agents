@@ -1145,3 +1145,13 @@ def test_a_critical_is_never_waived_for_an_approval(gh):
     point, names = waived_inline(gh, "critical")
     assert second_request(gh, ("minor", 2, "A nit."), points=[point], names=names) == "done"
     assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED"]
+
+
+def test_a_retry_with_no_leg_run_fresh_posts_no_follow_up(gh):
+    forced = {"forced_out": ["sage"]}
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": None}, **forced)) == "incomplete"
+    # The retry reuses Grok and Claude, and the judge places the same problem a line away
+    reused = {"reused": {leg: {**RESULTS[leg], "reused": True} for leg in ("grok", "claude")}}
+    files = artifact(("problem", 3, "Nothing guards it."), results=dict.fromkeys(RESULTS), **forced, **reused)
+    assert act(gh, files, asked(attempt=2)) == "incomplete"
+    assert len(bot_reviews(gh)) == 1 and not issue_posts(gh)

@@ -173,7 +173,9 @@ def act(request, files, tokens):
     on_head = sorted((r for r in reviews if reviewed_on(r, head)), key=lambda r: pr.parse_time(r["submitted_at"]))
     followups = followups_on(head, reviews, issue)
     said = said_on(head, log, items)
-    new = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
+    # Only a leg that ran in this run brings something new: with none, the judge has only looked at the same findings again
+    fresh = any(status == "ok" and leg not in handed for leg, status in statuses.items())
+    new = [f for f in findings if fresh and f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
     who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
     people = {author} | ({request["requested_by"]} if action == "approve" else set())
     asked_line = ON_REQUEST.format(login=request["requested_by"]) if action == "approve" else ""
