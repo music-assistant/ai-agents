@@ -1,0 +1,159 @@
+{
+ "repo": "server",
+ "pr": 8531,
+ "head": "e264aba9851d2aa7458304f7c9250624478bf7f8",
+ "request_id": "server-8531-issue-7409158808",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47319015086,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 75,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796381180,
+ "seconds": {
+  "setup": 39,
+  "gather": 14,
+  "legs": 216,
+  "judge": 42,
+  "checks": 28
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 187.744551716,
+   "credits": 81.1499,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 3325,
+      "explanation": "A Bluesound player can still get a live HLS stream. `resolve_stream_url` adds `/index.m3u8` when it expects the item to go out as HLS, but if the first request for the audio settles on STREAM (for example, the source length or seek ability turns out different from what was expected), `_serve_hls` falls through to `_serve_live_item`, which BluOS cannot play. I could not confirm by reading how often this happens for a FLAC item on BluOS.",
+      "fix": "For a player that also takes the codec as STREAM, answer an HLS url that settles on STREAM with a plain stream or a redirect instead of a live HLS stream, or document why this cannot happen."
+     },
+     {
+      "severity": "minor",
+      "file": "tests/controllers/streams/test_live_hls_route.py",
+      "line": 36,
+      "explanation": "This test module imports the private helpers `_protocol` and `EVERY_OPTION` from another test module, which couples the two test files.",
+      "fix": "Move the shared helpers to a conftest or helper module."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The only shared-code change adds an `icy-name` header to the VOD HLS parts. It is sanitized the same way as the plain-stream header at line 1457, so no caller loses behavior.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 3368
+     },
+     {
+      "fact": "A live HLS stream needs a codec that is HLS-only, so adding STREAM to Bluesound's FLAC deliveries only switches Bluesound flow, radio and source streams back to plain streams. Sonos and Cast still list only HLS.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 4680
+     },
+     {
+      "fact": "`item_delivery` drops STREAM from the deliveries it chooses from, so a Bluesound track still goes out as HLS when it qualifies.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1097
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Very large file; I read only the changed hunk, `_serve_hls`, `resolve_stream_url`, `item_delivery`, the HLS helpers and the delivery checks."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "I read only the changed paragraphs and their nearby text."
+     },
+     {
+      "file": "music_assistant/providers/bluesound/player.py",
+      "why": "I read lines 1-220, which include the changed property; the rest is unrelated player control."
+     },
+     {
+      "file": "tests/controllers/streams/test_hls_route.py",
+      "why": "I read only the added test in the diff."
+     },
+     {
+      "file": "tests/controllers/streams/test_live_hls_route.py",
+      "why": "I read lines 470 to the end, which include the added test."
+     },
+     {
+      "file": "tests/models/test_player_offered_formats.py",
+      "why": "I read only the changed Bluesound test."
+     },
+     {
+      "file": "tests/providers/bluesound/test_track_by_track.py",
+      "why": "I read only the changed hunk."
+     }
+    ],
+    "summary": "The fix is small and fits the existing `_streams_as_hls` design: Bluesound keeps FLAC as HLS for tracks and gets plain streams for flow, radio and sources. HLS parts now carry `icy-name`. There are two minor points: an HLS url that settles on STREAM can still become a live HLS stream, and one test imports private helpers from another test module."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 148.987853908,
+   "credits": 89.813,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 54.66433474099999,
+   "credits": 44.88348,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 21.461962628000038,
+  "credits": 18.02068,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "If the first request for an `/index.m3u8` url settles on STREAM, `_serve_hls` still serves a live HLS stream, which BluOS can't play. It only happens when the stream details differ from what `resolve_stream_url` expected, which is rare.",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3325
+    },
+    {
+     "ids": [
+      "C2"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "This test module already imports private helpers (`_bind_hls`, `_tone`, `_decode`) from other test modules. The new import follows that pattern and doesn't change behavior.",
+     "file": "tests/controllers/streams/test_live_hls_route.py",
+     "line": 35
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This lets a Bluesound player take FLAC as a plain stream as well as HLS. Tracks still go out as HLS with their length, while the continuous stream, radio and live sources go back to a plain stream, which BluOS can play. HLS parts now carry `icy-name`, sanitized like the plain-stream header, so the BluOS app shows the title. The change is small and well contained: Sonos and Cast still get live HLS, and the new tests cover both the delivery choice and the header.\n\nThis changes a player provider, so it still needs a test on a real Bluesound player, covering a track, continuous playback and a radio station in FLAC.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Small, well-contained fix for FLAC on Bluesound with no requested changes; one minor edge case remains, and a test on a real Bluesound player is still needed."
+  }
+ },
+ "memory_candidates": []
+}
