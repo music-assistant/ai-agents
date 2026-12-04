@@ -1,0 +1,119 @@
+{
+ "repo": "frontend",
+ "pr": 3529,
+ "head": "911a7b58b39ea67831aae15c1c0c6a85d4e9edb0",
+ "request_id": "frontend-3529-issue-7415335224",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47367985086,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 17,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796399021,
+ "seconds": {
+  "setup": 35,
+  "gather": 9,
+  "legs": 223,
+  "judge": 44,
+  "checks": 23
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 81.78222502700001,
+   "credits": 31.4551,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The PR only changes scoped CSS in EditorialMediaCard.vue. The new --ed-meta-gap variable is set on .ed-card itself, and the only outside style override of the card, the round-card caption centring in ArtistSimilarShelf, does not touch the play button or the gap.",
+      "file": "src/components/artist/ArtistSimilarShelf.vue",
+      "line": 99
+     },
+     {
+      "fact": "The play button is positioned against .ed-card__meta, which has position: relative and the same width as the artwork, including fluid cards. So bottom: calc(100% + gap + pad) and right: pad always put it inside the artwork's bottom-right corner.",
+      "file": "src/components/discover/EditorialMediaCard.vue",
+      "line": 541
+     },
+     {
+      "fact": "Each card sets its own --ed-card-pad, so the 0px pad that HomeWidgetRows sets on the shelf around it does not reach the card or change where the button sits.",
+      "file": "src/components/discover/EditorialMediaCard.vue",
+      "line": 356
+     },
+     {
+      "fact": "On phones (max-width: 500px) the old 4px meta margin now comes from --ed-meta-gap: 4px, so the mobile layout stays the same.",
+      "file": "src/components/discover/EditorialMediaCard.vue",
+      "line": 568
+     }
+    ],
+    "unread": [],
+    "summary": "A small CSS-only change that moves the hover play button onto the artwork corner and hides the now playing bars and played badge under it. No problems found."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 198.14483978100003,
+   "credits": 52.2522,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 146.32888567999998,
+   "credits": 61.20036,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "src/components/discover/EditorialMediaCard.vue",
+     "line": 513,
+     "explanation": "The rule that hides the now-playing bars and played badge isn't limited to devices that can hover. On a touch device, `.ed-card__play` is still in the DOM (it is only `display: none`), and `:hover` stays on after a tap or long-press. As a result, the badge or bars disappear while the context menu is open and no play button replaces them, even though the PR says phones are unchanged. Wrap the rule in `@media (hover: hover)` to match how the play button itself is hidden.",
+     "principle": "New UI must stay consistent with existing interaction patterns. On touch devices the card shows no hover-revealed play button, so it should not lose its now-playing or played indicators either.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 22.25091430399999,
+  "credits": 13.94044,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The hide rule is not limited to hover-capable devices. On touch, :hover can stick after a tap or long-press, and .ed-card__play is still in the DOM (only display: none, line 533-535), so :has matches and the badge or bars disappear with no button in their place. The effect is cosmetic and short-lived.",
+     "file": "src/components/discover/EditorialMediaCard.vue",
+     "line": 513
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! This moves the hover play button of EditorialMediaCard from the title line to the bottom-right corner of the artwork. The artwork-to-text gap is now one shared value, so the button keeps the same inset at every card size, including on phones. The now-playing bars and played badge in that corner hide while the button shows. The positioning holds up: the button is placed against the meta block, which is as wide as the artwork, and round cards keep their centred button.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small CSS-only fix that moves the card play button onto the artwork. There are no requested changes, and one minor touch-device nit is left out of the review."
+  }
+ },
+ "memory_candidates": []
+}
