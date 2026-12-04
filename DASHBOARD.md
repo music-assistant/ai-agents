@@ -693,29 +693,36 @@ Verdict: **ready to merge**. Status: **needs maintainer attention** (since 07:05
 - Minors, not posted: add-rule menu `w-[160px]` to `w-max` for all fields (`SmartPlaylistRulesList.vue:98`); same `CalendarRange` icon for both year rules; no reversed-range test.
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/frontend/pull/3396">frontend#3396</a> Improve agent instructions and oxlint worktree ignores (S, almost ready, waiting for author, behind main)</summary>
+<details><summary><a href="https://github.com/music-assistant/frontend/pull/3396">frontend#3396</a> Improve agent instructions and oxlint worktree ignores (S, almost ready, needs maintainer attention, behind main)</summary>
 
-_Entry written in the 21:46 UTC, Dec 3 run._
+_Entry written in the 09:43 UTC, Dec 4 run._
 
-**Summary:** adds a codebase map, testing notes and a mobile-check rule to `CLAUDE.md`, an `AGENTS.md` symlink to it, and the nested-worktree ignores to `.oxlintrc.json`. No critical or problem findings from the reviews, and CI is green. A maintainer has one open point, and it is valid, so the PR waits on the author. No backlog item is linked. Frontend has no auto-approval for a person's PR.
+**Summary:** adds a codebase map, testing notes and a mobile-check rule to `CLAUDE.md` and an `AGENTS.md` symlink to it. The new commit 2107e88 documents `@/*` only, as the maintainer asked (checked: fixed), and drops the `.oxlintrc.json` change. No critical or problem findings, CI is green. No backlog item is linked. Frontend has no auto-approval for a person's PR.
 
-**Human reviews:** stvncode (maintainer) commented on 2202a32. One open point, waiting on the author: [CLAUDE.md:21](https://github.com/music-assistant/frontend/pull/3396#discussion_r4791333672) lists four path aliases that Vite does not resolve and nothing uses, and should document `@/*` only. Checked against the code: `vite.config.ts` resolves only `@`, `@plugins`, `@components`, `@views` and `@layout` appear only in `tsconfig.json` `paths`, and no file in `src` or `tests` imports them. 0 addressed points.
+**Human reviews:** stvncode (maintainer) commented on 2202a32. One point: [CLAUDE.md:21](https://github.com/music-assistant/frontend/pull/3396#discussion_r4791333672), the author replied "removed" and pushed 2107e88. It is fixed in the code, but a maintainer's point counts as addressed only when the maintainer accepts it, so it waits on stvncode. 0 other addressed points.
 
-**Feedback posted:** [review on 2202a32](https://github.com/music-assistant/frontend/pull/3396#pullrequestreview-6152082579): looks good, plus a note to untick the checklist boxes for `pnpm test:run` and `pnpm build`. That review said every alias named in the new text exists. They exist in `tsconfig.json`, not in Vite, so the maintainer's point is the more accurate one. Nothing more is posted: it is already on the PR as an inline conversation.
+**Feedback posted:** [review on 2107e88](https://github.com/music-assistant/frontend/pull/3396#pullrequestreview-6186783822): no requested changes, asks the author to update the stale description. Earlier: [review on 2202a32](https://github.com/music-assistant/frontend/pull/3396#pullrequestreview-6152082579).
 
 **Review per model (team only)**
-- Claude: no critical or problem. Minor, posted in the summary only: the checklist ticks `pnpm test:run`, `pnpm build` and "tested locally" while the validation section says tests and build were not run.
-- Copilot: reviewed, success. GPT: ok, no findings.
-- Sage: one problem at the PR description about that same checklist. Downgraded to minor: it is a docs and config change and nothing behaves differently.
-- Both second opinions ran on 2985b5c. The later head only merges main, so the results carry over.
-- Not yet ready-to-post (minor, optional): none beyond the maintainer's point.
+- Claude: no critical or problem. Minor, posted in the summary: the description still lists the `.oxlintrc.json` worktree ignores that the diff no longer has, and still ticks `pnpm test:run` and `pnpm build` while saying they were not run.
+- Copilot: off. GPT: ok, no findings.
+- Sage: one problem (the description claims `.oxlintrc.json` ignores that the diff does not have). Confirmed as accurate and downgraded to minor: description only, as with the checklist point earlier. One minor: the checklist ticks.
+</details>
 
-**Suggested fix for the author** (the maintainer's point):
+<details><summary><a href="https://github.com/music-assistant/frontend/pull/3493">frontend#3493</a> Match the player options page to the other player settings (L, ready to merge, needs maintainer attention, behind main)</summary>
 
-```diff
--Path aliases (`tsconfig.json`): `@/*` (`src/*`), `@plugins/*`, `@components/*`, `@views/*`, `@layout/*`.
-+Path alias: `@/*` (`src/*`).
-```
+_Entry written in the 09:43 UTC, Dec 4 run._
+
+**Summary:** moves the player options page off Vuetify onto the shared settings header, section headings and fields, shows read-only options as name and value rows, and gives a range that starts at 0 a slider. The latest commit 7f30774 makes the slider, switch and dropdown always send, and a text field only after an edit. No critical or problem findings, CI is green, before and after screenshots are in the description. No backlog item is linked. Frontend has no auto-approval for a person's PR, so a maintainer merges it.
+
+**Human reviews:** none besides the author. 0 open points.
+
+**Feedback posted:** [review on 7f30774](https://github.com/music-assistant/frontend/pull/3493#pullrequestreview-6186784761): no requested changes. The responder's earlier [review on dcd72c1](https://github.com/music-assistant/frontend/pull/3493#pullrequestreview-6186494651) also had none.
+
+**Review per model (team only)**
+- Claude: incremental on 7f30774 (the delta is `PlayerOptionField.vue` only): no critical or problem. A number input emits a `Number`, so comparing the draft with the option value on blur is sound. Minor, not posted (from the responder's full review): the number box sends on every +/- step, an emptied text option is no longer sent, no component tests, duplicated heading classes.
+- Copilot: off in settings, but it reviewed 7f30774 anyway. Its first point (a revert dropped while an update is pending) is fixed in 7f30774. Its new point (a delayed `PLAYER_OPTIONS_UPDATED` or a failed rollback can overwrite text typed after submitting) needs an edit during the round trip of the previous one. Downgraded to minor, not posted.
+- GPT: ok, no findings. Sage: ok, no findings.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/local-audio-addon/pull/69">local-audio-addon#69</a> Add a Docker Compose project for standalone operation (L, almost ready, waiting for author)</summary>
