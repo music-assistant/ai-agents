@@ -1,0 +1,147 @@
+{
+ "repo": "server",
+ "pr": 8533,
+ "head": "a52cd2ab3b1df7f342664e0a4dcc27ffa28ffc11",
+ "request_id": "server-8533-issue-7410355501",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327092893,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 64,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384342,
+ "seconds": {
+  "setup": 36,
+  "gather": 18,
+  "legs": 232,
+  "judge": 83,
+  "checks": 25
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 65.671911956,
+   "credits": 45.94144,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The PR only changes music_assistant/controllers/streams/README.md. No code, schema number or caller is affected.",
+      "file": "music_assistant/controllers/streams/README.md",
+      "line": null
+     },
+     {
+      "fact": "The new Stream Entry Points table matches the routes registered here: flow, single (by item id and by position, plus HLS parts), source, announcement, live_announcement and /info.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 821
+     },
+     {
+      "fact": "The Configuration table matches all 14 entries of get_config_entries, including their ranges and defaults.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 663
+     },
+     {
+      "fact": "Played audio kept per buffer size is min(60, window // 5): 12 s on Minimal (60 s window), 60 s on Balanced (300) and Maximum (1200), as the README now says.",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 944
+     },
+     {
+      "fact": "A single item counts as played out once the queue is no longer PLAYING, which includes a pause, as the updated text says.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 4300
+     },
+     {
+      "fact": "Only files not in use are evicted past MAX_FILES_PER_PLAYER, which matches 'three at most, past those that are being read'.",
+      "file": "music_assistant/controllers/streams/file_stream.py",
+      "line": 625
+     }
+    ],
+    "unread": [],
+    "summary": "A documentation-only PR that corrects the streams controller README. Method names, routes, config entries and the behaviour claims all match the code, and there are no findings."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 209.70064418199996,
+   "credits": 65.7648,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/controllers/streams/README.md",
+     "line": 280,
+     "explanation": "The new retention wording is not what FileStreams.add does. In-use files are exempt from eviction, but they still count toward MAX_FILES_PER_PLAYER (3); the cap is not three extra files past the ones being read, and the total exceeds 3 only when more than three are in use."
+    },
+    {
+     "severity": "problem",
+     "file": "music_assistant/controllers/streams/README.md",
+     "line": 307,
+     "explanation": "Same incorrect cap for HLS streams, which use FileStreams.add as well: in-use streams count toward the three, they are not an allowance on top of three others."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 66.023603887,
+   "credits": 49.53064,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 62.435591314999954,
+  "credits": 30.67218,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "A2"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "FileStreams.add only exempts in-use entries from eviction: they still count toward MAX_FILES_PER_PLAYER (3), so a player holds more than three only while more than three are being read. The new wording 'three at most, past those that are being read' says the opposite. HLS streams use the same FileStreams, so line 307 has the same mistake.",
+     "file": "music_assistant/controllers/streams/file_stream.py",
+     "line": 627
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This brings the streams controller README in line with the code. It now uses the real method names, adds the HLS modules to the file tree, and gives complete tables of stream routes, stream types and config entries. It also fixes several behaviour details. The routes, configuration table, played-audio retention and single-item played-out wording all match the code. One fact is still off.\n\n**Requested changes**\n\n1. [PROBLEM] How many files and HLS streams a player keeps (`music_assistant/controllers/streams/README.md:280` and `:307`). `FileStreams.add` (`file_stream.py:625-628`) counts entries that are being read toward the cap of three and only protects them from eviction. So a player has more than three only while more than three are being read. \"Three at most, past those that are being read\" reads as three on top of the ones in use.",
+   "inline": [
+    {
+     "file": "music_assistant/controllers/streams/README.md",
+     "line": 280,
+     "body": "[PROBLEM] Files that are being read count toward the three (`FileStreams.add`, `file_stream.py:625-628`); they're only never dropped. A player has more than three only while more than three are being read.",
+     "suggestion": "- One encode runs per file and address: a request for another part ends the one before it from the same address. A request from another address is another player (a speaker that leaves a group asks for its own part as it goes, and the new leader of a group asks a few seconds behind where the old one got) and runs beside it until that player hangs up, when its part starts in the stretch the running encodes read in: it gets audio that left before, and then runs along. A request for any other part takes the file over: it ends every encode that runs, and the encodes after it read in the stretch its part starts in. So audio that was not sent yet only leaves at the end of one stretch, within the allowance of the file, however many addresses ask. Behind a proxy every request has the same address. A player has three files at most, more only while more than three are being read, as a file that is being read is never dropped, and they go when the queue stops."
+    },
+    {
+     "file": "music_assistant/controllers/streams/README.md",
+     "line": 307,
+     "body": "[PROBLEM] Same as for files: HLS streams use `FileStreams.add`, so streams that are being read count toward the three and are only exempt from eviction.",
+     "suggestion": "- An HLS stream is kept under the id its url names, three per player at most, more only while more than three are being read, as a stream that is being read is never dropped, and they go when the queue stops, as files do."
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "A documentation-only PR that is accurate apart from one fact: the README wrongly says in-use files and HLS streams don't count toward the per-player cap of three."
+  }
+ },
+ "memory_candidates": []
+}
