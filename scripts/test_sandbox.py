@@ -536,13 +536,13 @@ def test_a_cli_that_fails_isnt_run_again(fake_cli):
 
 
 @linux
-def test_a_cli_that_fails_says_why_from_its_stderr_and_error_events_only(fake_cli):
-    fake_cli.answers = [{"text": "This throttler handles a 429 rate limit.", "stderr": "Error: 503 Service Unavailable", "exit": 1}]
-    assert fake_cli.run(no_shape)["reason"] == "server-error"
-    fake_cli.answers = [{"events": [{"type": "session.error", "data": {"message": "Model grok-9 is not available"}}], "exit": 1}]
-    assert fake_cli.run(no_shape)["reason"] == "model-unavailable"
-    fake_cli.answers = [{"text": "A 429 Too Many Requests is handled here.", "exit": 1}]
-    assert fake_cli.run(no_shape)["reason"] == "unknown"
+@pytest.mark.parametrize("answer, reason", [
+    ({"text": "This throttler handles a 429 rate limit.", "stderr": "Error: 503 Service Unavailable"}, "server-error"),
+    ({"events": [{"type": "session.error", "data": {"message": "Model grok-9 is not available"}}]}, "model-unavailable"),
+    ({"text": "A 429 Too Many Requests is handled here."}, "unknown")], ids=range(3))
+def test_a_cli_that_fails_says_why_from_its_stderr_and_error_events_only(fake_cli, answer, reason):
+    fake_cli.answers = [{**answer, "exit": 1}]
+    assert fake_cli.run(no_shape)["reason"] == reason
 
 
 @linux
