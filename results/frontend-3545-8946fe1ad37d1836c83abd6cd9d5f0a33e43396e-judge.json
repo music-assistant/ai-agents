@@ -1,0 +1,93 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8946fe1ad37d1836c83abd6cd9d5f0a33e43396e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Stats are built only from the reveal/finished states this device observes (watcher records a round only on phase reveal/finished). A phone locking or reconnecting through a short auto-advancing reveal is common in a party quiz, so rounds silently drop from both correct and total, and the total can differ from round_count. The composable's own docstring admits the server only shares the current round; per-player results belong in the server's finished state.",
+    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
+    "line": 83
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The watcher callback holds reset, filtering, entry building and persisting in one ~50-line body; named helpers would make it easier to follow.",
+    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
+    "line": 65
+   },
+   {
+    "ids": [
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test comment describes a past crash on the host's reveal screen, which this PR doesn't touch, rather than what the test guards.",
+    "file": "src/helpers/music_quiz_stats.test.ts",
+    "line": 36
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new card uses a hand-rolled h2 and padding while the leaderboard card right below uses CardHeader/CardTitle/CardContent, so spacing differs on the same screen.",
+    "file": "src/components/music-quiz/MusicQuizPersonalStats.vue",
+    "line": 8
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "A player whose active_from_round is past the last revealed round gets no entries and sees 0/0; rare edge case, cosmetic only.",
+    "file": "src/components/music-quiz/MusicQuizPlayerStage.vue",
+    "line": 66
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "award_fastest is only used as a personal stat label next to personal_title/personal_correct; personal_fastest would be consistent.",
+    "file": "src/translations/en.json",
+    "line": 2189
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This adds a \"Your game\" card to the player's end screen in Music Quiz, between the podium and the leaderboard. It shows the rounds the player got right and their fastest correct answer. The game-over text moves into a screen-reader-only block. The change is small, well tested and keeps the stage's API compatible. One design point needs attention. The review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] The personal stats are counted on the phone from the reveals it happens to see (`src/composables/music-quiz/useMusicQuizPersonalStats.ts:83`). If a phone locks, reconnects or misses a short auto-advancing reveal, that round drops out of both numbers, so a 5-round game can show \"3/4\" with nothing to say a round is missing. These results belong to the server: it should send each player's correct count and fastest answer in the finished state, so every client shows the same, complete numbers.",
+  "inline": [
+   {
+    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
+    "line": 83,
+    "body": "[PROBLEM] A round only counts if this device saw its reveal or the finished state. A phone that locks or reconnects through a short auto-advancing reveal loses that round from both the correct count and the total, with no sign that a round is missing. The server owns these results; having it send per-player stats in the finished state would make them complete and the same on every client.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Adds a per-player stats card to the Music Quiz end screen. One problem: stats tallied on the phone miss rounds whose reveal the device didn't see. The review isn't fully finished."
+ },
+ "request_id": "frontend-3545-issue-7425692241",
+ "seconds": 54.767946678000044,
+ "credits": 27.97084
+}
