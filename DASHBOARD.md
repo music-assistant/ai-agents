@@ -772,13 +772,14 @@ New Wear OS app (`:wearApp`, `:watchShared`, `:watch-contract`) by a first-time 
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/mobile-app/pull/1466">mobile-app#1466</a> Rework settings into multiple screeens (XL, almost ready, waiting for author)</summary>
+<details><summary><a href="https://github.com/music-assistant/mobile-app/pull/1466">mobile-app#1466</a> Rework settings into multiple screeens (XL, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 21:46 UTC, Dec 3 run._
+_Entry written in the 21:46 UTC, Dec 3 run; human reviews updated in the 08:45 UTC, Dec 4 run._
 
 **Summary:** splits Settings into a menu with Connection, Local player, Car, Interface, About and Logs sub-pages on Navigation3, with a shared top bar. `SettingsScreen.kt` became `SettingsNavRoot.kt`, and the connection form moved into `ConnectScreen.kt`. Moved code keeps its behavior (state, handlers, `enabled` gates, content descriptions) and every caller of a removed symbol was checked: `TopLevelNavRoot` is the only one, and back handling plus disconnect and logout still work. No criticals. Three confirmed problems, posted. CI: build and detekt green, one `compile` run cancelled. No backlog item linked.
 
 **Human reviews:** seadowg is the author. formatBCE (maintainer) has three open points, all waiting on the author: [Connection page empty while reconnecting](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7363105645) (still true at the head), [Surface without `fillMaxSize`](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7363105645) (fixed at `SettingsNavRoot.kt:179` and `:238`, not yet confirmed by formatBCE), and [new key instead of a changed `settings_about_description`](https://github.com/music-assistant/mobile-app/pull/1466#issuecomment-7390009591). remon1496 said it looks good (addressed). In the 23:45 UTC run: formatBCE left a [review with no text](https://github.com/music-assistant/mobile-app/pull/1466#pullrequestreview-6180653397) and [replied](https://github.com/music-assistant/mobile-app/pull/1466#discussion_r4793185255) on the `values-de` finding that he thinks Lokalise won't pick the hand edits up, but would delete them and leave only English. That agrees with the posted request and waives nothing; still waiting on the author. Head unchanged, no new review. The author's note on the `rememberBackStack` cast at `SettingsNavRoot.kt:87` is harmless: the stack is never empty and the title falls back to `nav_settings`.
+ **08:45 UTC Dec 4 run:** the author [disagrees on the `values-*` edits](https://github.com/music-assistant/mobile-app/pull/1466#discussion_r4797317515) (thinks Lokalise overwrites them anyway) and [wants to keep the `@Preview`](https://github.com/music-assistant/mobile-app/pull/1466#discussion_r4797388807); he [acknowledged the `clearFocusOnScroll` point](https://github.com/music-assistant/mobile-app/pull/1466#discussion_r4797465467). The responder already [replied on both](https://github.com/music-assistant/mobile-app/pull/1466#discussion_r4797421690). Head unchanged, no new review. Needs a maintainer decision (formatBCE) on locale edits and the preview; neither is waived. A maintainer can also settle the question whether Lokalise really overwrites hand edits.
 
 **Feedback posted:** [review on 569fff5](https://github.com/music-assistant/mobile-app/pull/1466#pullrequestreview-6179275440) with three requested changes and three inline comments.
 
@@ -2091,15 +2092,32 @@ Nit: a one-line docstring is enough for this private helper, e.g. "Skip the test
 
 <details><summary>server#8523 Leave the shared pre-commit hook alone when setup.sh runs in a worktree: ready to merge, needs maintainer attention</summary>
 
-_Entry written in the 03:43 UTC, Dec 4 run._
+_Entry written in the 03:43 UTC, Dec 4 run; approval recorded in the 08:45 UTC, Dec 4 run._
 
 Skips `pre-commit install` in `scripts/setup.sh` inside a git worktree, so the shared hook never points at a deleted venv. S (5 lines), CI green, no findings from any reviewer. Not auto-approvable (outside a provider folder): another maintainer approves and merges. It left draft after the responder's review.
 
 **Human reviews:** none. `@Bot-MArley review` asked by marcelveldt (responder reviewed this head).
 
+**Approval:** [approved at marcelveldt's request](https://github.com/music-assistant/server/pull/8523#pullrequestreview-6185921760) on 3684aba by the responder (08:40 UTC Dec 4); the approve-on-request lifts the provider-folder rule, all other rules hold. A maintainer merges.
+
 **Feedback posted:** [review](https://github.com/music-assistant/server/pull/8523#pullrequestreview-6181830720), no requested changes.
 
 **Models:** Claude (responder): no critical or problem. GPT: ok, none. OHF-Sage: ok, none. Minor, not posted: a bare-repo-plus-worktrees layout never installs the hook, so the message is wrong there (setup.sh:45); the `git rev-parse` calls lack `2>/dev/null` (setup.sh:44). GPT result reports model grok-4.7: worth checking the workflow's model setting.
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8529">server#8529</a> Fix mDNS devices not found again after a provider reload (S, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 08:45 UTC, Dec 4 run._
+
+**Summary:** the mDNS replay after a provider reload now finds services through the unexpired PTR records of each mDNS type, not through cache key names, so devices whose SRV/TXT records expired (a HEOS receiver) are found again. S (26 lines in `discovery/controller.py` plus a test), CI green. No critical or problem findings.
+
+**Human reviews:** none. MarvinSchenkel (author, admin) asked for the review and then for the approval.
+
+**Approval:** [approved at MarvinSchenkel's request](https://github.com/music-assistant/server/pull/8529#pullrequestreview-6185957799) on c8471c6 by the responder (08:43 UTC Dec 4). A maintainer merges (`@Bot-MArley merge` or by hand).
+
+**Feedback posted:** [review](https://github.com/music-assistant/server/pull/8529#pullrequestreview-6185679880), no requested changes.
+
+**Models:** Claude (responder): no critical or problem. GPT: ok, none. OHF-Sage: ok, none. Minor, not posted: the replay passes the lowercased alias key to providers (pre-existing). The GPT result file reports model grok-4.7: worth checking the workflow's model setting.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
