@@ -103,10 +103,25 @@ def act(request, files, tokens):
         return told[reason]
 
     def refused(word):
-        """Nothing of a refused text is posted or recorded, and Discord gets only the word."""
+        """Nothing of a refused text is posted or recorded, and Discord gets only the word. Unless it held a token's shape, a request
+        with no answer on this head gets the fixed line."""
         if not tell(TEXT_REFUSED.format(word=word)):
             raise RuntimeError("Discord didn't take what was refused")
-        return end("incomplete")
+        if word == "token" or mine:
+            return end("incomplete", posted=list(mine.values()))
+        return end("incomplete", posted=[send(reply("line", LINE))["posted"]])
+
+    def reply(part, line):
+        """A fixed line in the PR's conversation, to the author and whoever asked."""
+        text = " ".join([*(f"@{login}" for login in who), line])
+        return {"event": "REPLY", "commit_id": head, "body": f"{NOTE}\n\n{text}\n\n{pr.marker(rid, head, part)}"}
+
+    def send(review, again=False):
+        try:
+            return post_checked.post(review, repo, number, head, "", False, again, bot)
+        except Exception:
+            tell(NOT_POSTED)
+            raise
 
     # 1. What GitHub and the state hold
     talk = rg.load_talk(request, bot, whole=True)
@@ -231,8 +246,7 @@ def act(request, files, tokens):
         else:
             line = {"line": LINE, "link": LINK.format(url=on_head[0]["html_url"] if on_head else ""), "approval-waits": WAITS,
                     "approval-refused": REFUSED_APPROVAL.format(why=clean(reasons_of(why), people) if why else NOT_READY)}[kind]
-            text = " ".join([*(f"@{login}" for login in who), line])
-            review = {"event": "REPLY", "commit_id": head, "body": f"{NOTE}\n\n{text}\n\n{pr.marker(rid, head, part)}"}
+            review = reply(part, line)
     except Refused as err:
         return refused(str(err))
     problems = post_checked.request_problems(review, head, "", False)
@@ -242,11 +256,7 @@ def act(request, files, tokens):
         return refused("rules")
 
     # 9. The post, its record, and the outcome
-    try:
-        result = post_checked.post(review, repo, number, head, "", False, kind == "followup" or (kind == "review" and action == "review_again"), bot)
-    except Exception:
-        tell(NOT_POSTED)
-        raise
+    result = send(review, kind == "followup" or (kind == "review" and action == "review_again"))
     if result["skipped"]:
         # GitHub has this head's review or approval from elsewhere: a review has to be looked at again, an approval is there
         return end("done" if kind == "approval" else "incomplete", posted=list(mine.values()))

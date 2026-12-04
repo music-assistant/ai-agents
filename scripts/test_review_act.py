@@ -1155,3 +1155,22 @@ def test_a_retry_with_no_leg_run_fresh_posts_no_follow_up(gh):
     files = artifact(("problem", 3, "Nothing guards it."), results=dict.fromkeys(RESULTS), **forced, **reused)
     assert act(gh, files, asked(attempt=2)) == "incomplete"
     assert len(bot_reviews(gh)) == 1 and not issue_posts(gh)
+
+
+def test_a_partial_review_that_says_it_isnt_ready_to_merge_is_posted(gh):
+    files = artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}},
+                     review="Thanks @carol! This isn't ready to merge yet: see below.")
+    assert act(gh, files) == "incomplete"
+    (review,) = bot_reviews(gh)
+    assert "This isn't ready to merge yet" in review["body"] and not issue_posts(gh)
+
+
+def test_a_refusal_other_than_a_token_posts_the_fixed_line_once(gh):
+    files = artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}}, review="Thanks @carol! Looks good.")
+    assert act(gh, files) == "incomplete"
+    assert not bot_reviews(gh) and [c["body"] for c in issue_posts(gh)] == [LINE]
+    assert gh.discord == ["Bot-MArley: a review was refused and not posted (approval): https://github.com/music-assistant/server/pull/1"]
+    assert entry(gh)["outcome"] == "incomplete" and entry(gh)["posted"] == [issue_posts(gh)[0]["html_url"]]
+    assert f"results/server-1-{H}-posted.json" not in gh.results
+    assert act(gh, files, asked(attempt=2)) == "incomplete"
+    assert [c["body"] for c in issue_posts(gh)] == [LINE] and not bot_reviews(gh)

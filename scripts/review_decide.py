@@ -16,7 +16,7 @@ from review_answer import DECISIONS, MAX_REVIEW  # noqa: E402
 
 KINDS = ("review", "approval", "followup", "line", "link")
 MAX_FOLLOWUPS = 2
-LOOKS_GOOD = re.compile(r"looks\s+good|ready\s+to\s+merge", re.I)
+LOOKS_GOOD = re.compile(r"((?:\bnot|n['\u2019]t)\s+(?:yet\s+)?)?(?:looks\s+good|ready\s+to\s+merge)", re.I)  # group 1: it says it isn't
 FORGED = re.compile(r"<!--\s*marley.*?(?:-->|\Z)", re.I | re.S)
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
@@ -202,7 +202,7 @@ def body(kind, judge, findings, extra, legs_ok, people, rid, head, part):
     if extra:
         parts.append(clean_text.clean("\n".join(extra), people, limit=MAX_REVIEW))
     if legs_ok < 3:
-        if kind == "approval" or any(LOOKS_GOOD.search(text) for text in parts):
+        if kind == "approval" or any(not said[1] for text in parts for said in LOOKS_GOOD.finditer(text)):
             raise clean_text.Refused("approval")
         parts.append("Some checks are still running, so this isn't the whole review yet.")
     return "\n\n".join([pr.WRITER_NOTE, *parts, pr.marker(rid, head, part)])

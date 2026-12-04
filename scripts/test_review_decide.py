@@ -386,3 +386,14 @@ def test_a_post_with_fewer_than_three_legs_never_says_it_looks_good(said):
     with pytest.raises(clean_text.Refused):
         body("review", {**JUDGE, "review": said}, [], [], 2, set(), RID, H, "review")
     assert said in body("review", {**JUDGE, "review": said}, [], [], 3, set(), RID, H, "review")
+
+
+@pytest.mark.parametrize("said", ["This isn't ready to merge yet.", "It is not ready to merge.", "It's not yet ready to merge.",
+                                  "It isn’t ready to merge."])
+def test_a_post_with_fewer_than_three_legs_may_say_it_isnt_ready_to_merge(said):
+    assert said in body("review", {**JUDGE, "review": said}, [], [], 2, set(), RID, H, "review")
+
+
+def test_a_post_that_says_it_isnt_ready_and_then_that_it_is_is_refused():
+    with pytest.raises(clean_text.Refused):
+        body("review", {**JUDGE, "review": "It wasn't ready to merge, and now it's ready to merge."}, [], [], 2, set(), RID, H, "review")
