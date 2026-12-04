@@ -2203,6 +2203,39 @@ _Entry written in the 16:43 UTC, Dec 4 run._
 
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/server/pull/8555">server#8555</a> Sync Hue lamps on Zigbee2MQTT without a Hue bridge (XL, not ready yet, waiting for author)</summary>
+
+_Entry written in the 17:43 UTC, Dec 4 run._
+
+**Summary:** adds a Zigbee2MQTT backend to Hue Lights Sync: a Z2M extension (`hue-entertainment-bridge.mjs`) serving the Ziggurat subset, a setup flow, a shared `ZigbeeTarget`. The Python side is clean (no migration needed, ZHA and Hue bridge entries unchanged, good tests, README updated). The extension has crash bugs. Hardware tested per the PR body. **GPT result had not arrived at post time** (badge "no GPT review"); the review says it isn't finished. If GPT brings new confirmed points, post one follow-up.
+
+**Human reviews:** none.
+
+**Feedback posted:** review on 5099b60 with two requested changes (post dispatched 17:5x UTC).
+
+**Review per model (team only)**
+- Claude (python part + extension part + self-check):
+  - [CRITICAL] confirmed, posted: `hue-entertainment-bridge.mjs:190` no `error` listener on accepted websockets; a malformed frame from any LAN host crashes Zigbee2MQTT (ALLOWED_CLIENTS is checked after the handshake).
+  - [PROBLEM] posted (self-check suggested problem for the startup case): `:114` no `error` listener on the WebSocketServer; busy port 9999 throws on startup.
+  - Downgraded to minor, not posted: listener on 0.0.0.0 with ALLOWED_CLIENTS empty and no cluster allowlist (Sage also raised it as a problem; the README does not mention ALLOWED_CLIENTS). Suggest a cluster allowlist (0x0006, 0x0008, 0x0300, 0xFC01, 0xFC03) and a README note.
+  - Downgraded to nit: no in-flight cap on raw `AF.dataRequest`.
+  - Downgraded to minor: `zigbee2mqtt.py:91` broad `except Exception` (standards file says no broad except; it re-raises as ZigguratError, so harmless). Use `aiohttp.ClientError`.
+  - Minor: `_read_z2m_zones` duplicates `_read_zones` (setup_flow.py:353); README setup step 2 omits Zigbee2MQTT (line 111); stale `run_setup` docstring (setup_flow.py:68); `_setup_zigbee` docstring multi-line with params (provider.py:252); `wss://` accepted but the extension serves plain HTTP; reliance on herdsman private Z-Stack internals and a `waiter.cancel?.()` that probably doesn't exist.
+- GPT: pending.
+- Sage ok: 2 problems (both covered above, one downgraded), 2 minors (duplicate zone reader, README step 2), all matching Claude's.
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8557">server#8557</a> Make the descriptions of ten more providers translatable (M, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 17:43 UTC, Dec 4 run._
+
+**Summary:** adds `manifest.description` to `strings.json` for ten providers (two new `strings.json` files) and rebuilds `en.json`. Each text matches its `manifest.json` word for word, keys follow other providers, and `en.json` is byte-identical to what the build produces. No criticals or problems; GPT and Sage ran with no findings. A review with no requested changes was posted. Not auto-approved: first-time contributor and ten providers, so a maintainer approves and merges.
+
+**Human reviews:** none.
+
+**Review per model (team only):** Claude: nothing. Minor, not posted: `filesystem_cloud`, `music247e` and `sendspin_lights` still have no `strings.json` (follow-up, not a defect). GPT ok, none. Sage ok, none.
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
 
 _Entry written in the 14:45 UTC, Nov 16 run._
