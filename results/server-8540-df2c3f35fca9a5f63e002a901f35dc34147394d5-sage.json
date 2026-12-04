@@ -1,0 +1,170 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "df2c3f35fca9a5f63e002a901f35dc34147394d5",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 211,
+      "explanation": "`log_history` still stores the raw, unmasked lines. Those lines are dumped into the `AudioError` log tails (ffmpeg.py lines 556 and 608) and into the `logger.warning` in controllers/streams/audio.py line 5920. As a result, an \"Opening 'https://…?token=…'\" line still reaches the logs unmasked whenever a stream fails, even though the PR says relayed ffmpeg lines are now masked.",
+      "principle": "Handle secrets carefully: never write credentials (such as tokenised URLs) to logs.",
+      "citation_url": "https://github.com/music-assistant/support/issues/2583#issuecomment-2213501294"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 39,
+      "explanation": "`_LOG_WORD_PATTERN` splits on whitespace even inside the quotes ffmpeg puts around a path. For a library path with spaces, such as \"Opening '/media/My Music/song.flac'\", the leading segment \"/media/My\" has no dot, so it is logged unmasked and only the tail is replaced. Masking should take the whole quoted string as one value, as the comment on line 38 claims it does.",
+      "principle": "Correctness and bugs: the change must do what it says, and the code must match its comments.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 1155,
+      "explanation": "Applying the `/` plus `.` test to each word of a log line, rather than to whole arguments, also matches ordinary ffmpeg output. For example, the verbose progress field `bitrate=1411.2kbits/s` becomes `<FILE>`, which garbles verbose logs that debugging relies on.",
+      "principle": "Prefer the simplest solution that works, and don't break existing behaviour.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 34312040000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 22
+      },
+      "cache_read": {
+        "tokenCount": 366337
+      },
+      "cache_write": {
+        "tokenCount": 36677
+      },
+      "output": {
+        "tokenCount": 4319
+      }
+    },
+    "totalApiDurationMs": 44034,
+    "sessionStartTime": "2026-12-04T11:40:29.915Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 10,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 403036,
+          "outputTokens": 4319,
+          "cacheReadTokens": 366337,
+          "cacheWriteTokens": 36677,
+          "reasoningTokens": 2182
+        },
+        "cacheExpiresAt": "2026-12-04T11:46:02.779Z",
+        "totalNanoAiu": 34312040000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 22
+          },
+          "cache_read": {
+            "tokenCount": 366337
+          },
+          "cache_write": {
+            "tokenCount": 36677
+          },
+          "output": {
+            "tokenCount": 4319
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 44034,
+        "totalNanoAiu": 34312040000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 10,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 403036,
+              "outputTokens": 4319,
+              "cacheReadTokens": 366337,
+              "cacheWriteTokens": 36677,
+              "reasoningTokens": 2182
+            },
+            "totalNanoAiu": 34312040000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 22
+              },
+              "cache_read": {
+                "tokenCount": 366337
+              },
+              "cache_write": {
+                "tokenCount": 36677
+              },
+              "output": {
+                "tokenCount": 4319
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 10,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 403036,
+            "outputTokens": 4319,
+            "cacheReadTokens": 366337,
+            "cacheWriteTokens": 36677,
+            "reasoningTokens": 2182
+          },
+          "totalNanoAiu": 34312040000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 22
+            },
+            "cache_read": {
+              "tokenCount": 366337
+            },
+            "cache_write": {
+              "tokenCount": 36677
+            },
+            "output": {
+              "tokenCount": 4319
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 56119,
+    "lastCallOutputTokens": 1509
+  }
+}
