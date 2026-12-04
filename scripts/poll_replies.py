@@ -32,7 +32,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import responses
-from requests_state import (ACTIONS, APPROVE_MOVED_LINE, BOUND, POSTED_WITHOUT, REVIEW_ACTIONS, add_comment, current_outcome, due_posted_without,
+from requests_state import (ACTIONS, APPROVE_MOVED_LINE, BOUND, REVIEW_ACTIONS, add_comment, current_outcome, due_posted_without,
                             failure_step, hand_over, held, is_last, is_retry, next_step, note_legs, note_posted_without, note_writer, pr_of,
                             request_id, workflow_of)
 
@@ -575,8 +575,8 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
     except Exception as err:
         log(f"warning: couldn't list the runs of {', '.join(sorted({workflow_of(r) for _, r in started}))}: {err}")
         runs = None
-    for key in due_posted_without(store.state["health"], NOW):
-        report(POSTED_WITHOUT, f"https://github.com/{ORG}/{key.replace('#', '/pull/')}")
+    for text, key in due_posted_without(store.state["health"], NOW):
+        report(f"{text}:", f"https://github.com/{ORG}/{key.replace('#', '/pull/')}")
     for rid, request in started:
         if clock() >= deadline:
             log("no time left for requests; the next poll looks at the rest")
