@@ -6,11 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "A3",
+     "C2"
     ],
     "decision": "confirmed",
+    "severity": "problem",
+    "reason": "hideScores is the new behaviour, but no test mounts the leaderboard with it. The stage test only checks that a stub got the attribute, and the lobby branch in MusicQuizSessionPanels isn't covered at all.",
+    "file": "src/components/music-quiz/MusicQuizLeaderboard.vue",
+    "line": 48
+   },
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "role=\"status\" wraps the slot that holds the per-second role=\"timer\" countdown, so some screen readers may announce each tick; accessibility polish only.",
+    "reason": "The countdown is a role=\"timer\", which is not announced by default (aria-live off), so repeated announcements every second are unlikely in common screen readers. Still worth tidying up: the panel's static text could carry the status role instead.",
     "file": "src/components/music-quiz/MusicQuizYoureIn.vue",
     "line": 6
    },
@@ -21,30 +33,31 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "MusicQuizYoureIn imports $t from @/plugins/i18n, which the test file mocks at line 20, so the global $t mock and its comment are unneeded and inaccurate.",
+    "reason": "MusicQuizYoureIn imports $t from @/plugins/i18n, which this test file already mocks with vi.mock, so the added global mock isn't needed and its comment is wrong.",
     "file": "tests/components/music-quiz/MusicQuizStages.test.ts",
     "line": 414
    },
    {
     "ids": [
-     "A3"
+     "A4",
+     "B1",
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The only hideScores check asserts the attribute on a stub (line 432); no test renders MusicQuizLeaderboard with hideScores to verify the v-if at lines 48 and 67.",
-    "file": "src/components/music-quiz/MusicQuizLeaderboard.vue",
-    "line": 48
+    "reason": "The component comment mentions joining mid-round, but the only caller is the lobby branch of MusicQuizPlayerStage.",
+    "file": "src/components/music-quiz/MusicQuizYoureIn.vue",
+    "line": 2
    },
    {
     "ids": [
-     "A4",
-     "B1"
+     "C4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The component is used only in the lobby branch of MusicQuizPlayerStage, so the 'joining mid-round' wording describes code not in this PR.",
-    "file": "src/components/music-quiz/MusicQuizYoureIn.vue",
-    "line": 2
+    "reason": "The template comment only repeats what the hide-scores prop and its docstring already say.",
+    "file": "src/components/music-quiz/MusicQuizPlayerStage.vue",
+    "line": 17
    }
   ],
   "spec": [],
@@ -55,12 +68,19 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This adds a clear \"You're in!\" panel for players waiting in the Music Quiz lobby, and before the game starts it shows the list as \"Players\" without ranks or scores, both on the phone and on the host's page. The change is small, keeps the other leaderboard callers unchanged, and comes with a test for the lobby state.\n\n**Requested changes**\n\nNo changes requested so far. However, the review isn't finished yet, so more feedback may follow.",
-  "inline": [],
+  "review": "Thanks @stvncode! This adds a clear \"You're in!\" panel for players waiting in the Music Quiz lobby. Before the game starts, the list is called \"Players\" and leaves out ranks and scores, both on the phone and on the host's page. The change is small and clean, and the other leaderboard callers still show ranks and scores. One thing is missing: a test for the new behaviour.\n\n**Requested changes**\n\n1. [PROBLEM] Nothing tests that `hideScores` actually hides the rank and score columns (`src/components/music-quiz/MusicQuizLeaderboard.vue:48`). The stage test only checks that a stubbed leaderboard received the attribute, so a broken `v-if` would still pass. The `hide-scores` binding for the lobby phase in `MusicQuizSessionPanels.vue` isn't covered either. Please add a case to `tests/components/music-quiz/MusicQuizLeaderboard.test.ts` that mounts with `hideScores` and checks that names still show while ranks and scores don't.",
+  "inline": [
+   {
+    "file": "src/components/music-quiz/MusicQuizLeaderboard.vue",
+    "line": 48,
+    "body": "[PROBLEM] Nothing tests that `hideScores` hides the rank and score columns. The stage test only checks the attribute on a stub. Please add a case to `MusicQuizLeaderboard.test.ts` that mounts with `hideScores` and checks that names still render while ranks and scores don't.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
-  "summary": "Only minor points were found and nothing needs changing, but one review pass did not finish, so more feedback may follow."
+  "summary": "The lobby panel and the score-free players list look good. One problem: no test checks that hideScores actually hides ranks and scores."
  },
  "request_id": "frontend-3543-issue-7425498943",
- "seconds": 35.920151836,
- "credits": 19.7985
+ "seconds": 50.59380380499988,
+ "credits": 28.18022
 }
