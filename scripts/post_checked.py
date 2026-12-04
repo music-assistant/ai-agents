@@ -160,9 +160,13 @@ def post(review, repo, number, head_sha, reply_to, mark_draft, allow_repeat, tok
         if mark_draft:
             # Converting to draft is GraphQL-only; the reply above says why it's happening
             pull = pr.api("GET", f"{base}/pulls/{number}", token)
-            pr.api("POST", "graphql", token, {
+            done = pr.api("POST", "graphql", token, {
                 "query": "mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { pullRequest { isDraft } } }",
-                "variables": {"id": pull["node_id"]}})
+                "variables": {"id": pull["node_id"]}}) or {}
+            drafted = (((done.get("data") or {}).get("convertPullRequestToDraft") or {}).get("pullRequest") or {}).get("isDraft")
+            if done.get("errors") or drafted is not True:
+                raise RuntimeError(f"the reply was posted ({url}) but the PR couldn't be moved to draft")
+            print("draft: true")
         return {"posted": url, "skipped": None}
     pull = pr.api("GET", f"{base}/pulls/{number}", token)
     if pull is None or pull["head"]["sha"] != head_sha:
@@ -190,7 +194,7 @@ def team_of(claude_md):
     return {n.strip().lower() for n in section.strip().splitlines()[-1].split(",")}
 
 
-def approval_inputs(repo, number, head_sha, bot, state, triage):
+def approval_inputs(repo, number, head_sha, bot, state, triage, live):
     """Everything approval_problems reads, from GitHub."""
     base = f"repos/{pr.ORG}/{repo}"
     pull = pr.api("GET", f"{base}/pulls/{number}", bot)
@@ -216,8 +220,10 @@ def approval_inputs(repo, number, head_sha, bot, state, triage):
             permission = pr.api("GET", f"repos/{pr.ORG}/server/collaborators/{by}/permission", bot) or {}
         except RuntimeError:
             pass
-    posted = pr.api("GET", f"repos/{triage}/contents/{stem}-posted.json{ref}", state) is not None
-    claude = saved(f"repos/{triage}/contents/{stem}-claude.json{ref}", state)
+    posted, claude = False, None  # only read while live
+    if live:
+        posted = pr.api("GET", f"repos/{triage}/contents/{stem}-posted.json{ref}", state) is not None
+        claude = saved(f"repos/{triage}/contents/{stem}-claude.json{ref}", state)
     return pull, files, legs, request, comment, permission, posted, claude
 
 
@@ -236,6 +242,8 @@ def main():
         elif mode == "approval":
             what = "approval"
             if review["event"] == "COMMENT":
+                if not live:
+                    return 0
                 stem = f"results/{repo}-{number}-{head_sha}"
                 posted = pr.api("GET", f"repos/{triage}/contents/{stem}-posted.json?ref=gpt-results", state) is not None
                 problems = comment_problems(posted, live, by_act)
@@ -243,7 +251,7 @@ def main():
             elif review["event"] != "APPROVE":
                 return 0
             else:
-                pull, files, legs, request, comment, permission, posted, claude = approval_inputs(repo, number, head_sha, bot, state, triage)
+                pull, files, legs, request, comment, permission, posted, claude = approval_inputs(repo, number, head_sha, bot, state, triage, live)
                 problems = approval_problems(pull, files, legs, request, comment, permission, review["body"],
                                              live=live, by_act=by_act, posted=posted, claude=claude)
                 if pull["head"]["sha"] != head_sha:

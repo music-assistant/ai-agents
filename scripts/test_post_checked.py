@@ -250,11 +250,14 @@ class Fake:
 
     def __init__(self, reviews=(), head=HEAD):
         self.reviews, self.head, self.writes = list(reviews), head, []
+        self.graphql = {"data": {"convertPullRequestToDraft": {"pullRequest": {"isDraft": True}}}}
 
     def api(self, method, path, token, body=None, **more):
         if method == "GET" and path.endswith("/pulls/5"):
             return {"head": {"sha": self.head}, "node_id": "NODE"}
         self.writes.append((method, path, body))
+        if path == "graphql":
+            return self.graphql
         return {"html_url": "https://github.com/x/1"}
 
     def paged(self, path, token):
@@ -308,6 +311,15 @@ def test_a_reply_can_move_the_pr_to_draft(fake):
     assert (method, path, body["variables"]) == ("POST", "graphql", {"id": "NODE"})
 
 
+def test_a_failed_draft_conversion_fails_the_step(fake):
+    fake.graphql = {"errors": [{"message": "nope"}]}
+    with pytest.raises(RuntimeError, match="couldn't be moved to draft"):
+        posting("REPLY", mark_draft=True)
+    fake.graphql = {"data": {"convertPullRequestToDraft": {"pullRequest": {"isDraft": False}}}}
+    with pytest.raises(RuntimeError):
+        posting("REPLY", mark_draft=True)
+
+
 # main()
 
 
@@ -341,6 +353,63 @@ def test_main_lets_a_comment_through_when_not_live(env, monkeypatch):
     monkeypatch.setenv("REVIEWS_BY", "shadow")
     monkeypatch.setattr(pr, "api", lambda *a, **k: {})
     assert run("approval", monkeypatch, review()) == 0
+
+
+def test_main_reads_no_live_only_file_when_not_live(env, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    paths = []
+
+    def api(method, path, token, body=None, **more):
+        paths.append(path)
+        return pull() if path.endswith("/pulls/5") else None
+
+    monkeypatch.setattr(pr, "api", api)
+    monkeypatch.setattr(pr, "paged", lambda path, token: iter(FILES))
+    assert run("approval", monkeypatch, review()) == 0
+    assert paths == []
+    assert run("approval", monkeypatch, review(event="APPROVE", body=BODY)) == 1  # no legs
+    assert not [p for p in paths if "-posted" in p or "-claude" in p]
+
+
+def approval_api(monkeypatch, pull_json=None, poller=None, seen=None):
+    """pr.api for an approval whose two legs are ok."""
+    seen = [] if seen is None else seen
+    legs = {f"results/server-5-{HEAD}.json", f"results/server-5-{HEAD}-sage.json"}
+
+    def api(method, path, token, body=None, **more):
+        seen.append(path)
+        if path == "repos/music-assistant/server/pulls/5":
+            return pull_json or pull()
+        if "contents/results/" in path and path.split("/contents/")[1].split("?")[0] in legs:
+            return json.dumps(OK)
+        if "contents/poller.json" in path:
+            return json.dumps(poller or {})
+        return None
+
+    monkeypatch.setattr(pr, "api", api)
+    monkeypatch.setattr(pr, "paged", lambda path, token: iter(FILES))
+    return seen
+
+
+def test_main_refuses_an_approval_when_the_head_moved(env, monkeypatch, capsys):
+    approval_api(monkeypatch, pull(head={"sha": "b" * 40}))
+    assert run("approval", monkeypatch, review(event="APPROVE")) == 1
+    assert "PR head moved" in capsys.readouterr().out
+
+
+def test_main_ignores_an_approve_request_for_another_head(env, monkeypatch, capsys):
+    request = {"by": "carol", "id": 7, "kind": "issue", "head_sha": "b" * 40}
+    seen = approval_api(monkeypatch, pull(additions=2000), {"approve_requests": {"server#5": request}})
+    assert run("approval", monkeypatch, review(event="APPROVE", body=f"{BODY} @carol")) == 1
+    assert "XL PRs are never auto-approved" in capsys.readouterr().out
+    assert not [p for p in seen if "comments/7" in p or "collaborators" in p]
+
+
+def test_main_never_puts_a_malformed_requester_in_a_path(env, monkeypatch):
+    request = {"by": "x/../y", "id": 7, "kind": "issue", "head_sha": HEAD}
+    seen = approval_api(monkeypatch, pull(additions=2000), {"approve_requests": {"server#5": request}})
+    assert run("approval", monkeypatch, review(event="APPROVE")) == 1
+    assert not [p for p in seen if "comments/7" in p or "collaborators" in p]
 
 
 def test_main_reads_an_approvals_inputs_with_the_right_tokens(env, monkeypatch):
