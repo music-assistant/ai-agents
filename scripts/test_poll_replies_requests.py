@@ -1,6 +1,7 @@
 """End-to-end tests of replies and rechecks as requests. Run: python -m pytest scripts/test_poll_replies_requests.py"""
 
 import base64
+import io
 import json
 import os
 import random
@@ -2374,3 +2375,204 @@ def test_an_incomplete_approve_on_its_head_is_retried_and_an_approves_first_run_
     gh.end_run("server-1-issue-5", "incomplete", None)
     poll(gh, monkeypatch, minutes=1)
     assert [(d["attempt"], d["last"], d["head_sha"][0]) for d in gh.review_dispatched] == [("1", "false", "a"), ("2", "false", "a")]
+
+
+# --- the health of the review legs -----------------------------------------------------------------
+
+LEG_OUT = "Bot-MArley's {leg} reviews are failing: the last two reviews on different PRs got no result. Reviews post without it, and nothing is approved."
+COPILOT_DOWN = "Copilot looks down: no leg got a result on the last two reviews."
+POSTED_WITHOUT = "Bot-MArley posted these reviews without every leg, or holds their approval for one:"
+
+
+def leg_entry(grok="ok", sage="ok", claude="ok", judge="ok", posted=(), outcome="done"):
+    return {"request_id": "server-1-issue-5", "attempt": 1, "outcome": outcome, "legs": {"grok": grok, "sage": sage, "claude": claude},
+            "judge": judge, "posted": list(posted)}
+
+
+def legs_of(health, number, entry, minutes=0, action="review", **more):
+    """What note_legs says about the first run of a review request on a PR of server."""
+    request = review_request(action, pr=number, **more)
+    return rules.note_legs(health, request, entry, pr.NOW + timedelta(minutes=minutes))
+
+
+def test_two_failed_first_attempts_on_different_prs_put_a_leg_out():
+    health = {}
+    assert legs_of(health, 1, leg_entry(sage="timeout")) == []
+    assert legs_of(health, 2, leg_entry(sage="no-json"), minutes=3) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    assert health["legs"]["sage"]["out_since"] == (pr.NOW + timedelta(minutes=3)).isoformat()
+    assert health["legs"]["grok"]["failed"] == [] and health["legs"]["claude"]["out_since"] is None
+    assert legs_of(health, 3, leg_entry(sage="exit"), minutes=4) == []  # told once
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape", "crash", "no-run", "failed"])
+def test_every_status_but_ok_is_a_failure(status):
+    health = {}
+    legs_of(health, 1, leg_entry(grok=status))
+    assert legs_of(health, 2, leg_entry(grok=status)) == [(rules.LEG_OUT[0].format(leg="grok"), rules.LEG_OUT[1])]
+
+
+def test_the_same_pr_twice_doesnt():
+    health = {}
+    for _ in range(3):
+        assert legs_of(health, 1, leg_entry(claude="timeout")) == []
+    assert health["legs"]["claude"]["out_since"] is None
+
+
+def test_an_ok_between_two_failures_means_no_leg_is_out():
+    health = {}
+    legs_of(health, 1, leg_entry(grok="exit"))
+    legs_of(health, 2, leg_entry())
+    assert legs_of(health, 3, leg_entry(grok="exit")) == []
+
+
+def test_a_forced_out_leg_never_counts():
+    health = {}
+    for number in range(1, 5):
+        assert legs_of(health, number, leg_entry(grok="forced-out")) == []
+    assert "grok" not in health.get("legs", {})
+    # nor does it come between two failures, or bring a leg back
+    legs_of(health, 5, leg_entry(grok="exit"))
+    legs_of(health, 6, leg_entry(grok="forced-out"))
+    assert legs_of(health, 7, leg_entry(grok="exit")) == [(rules.LEG_OUT[0].format(leg="grok"), rules.LEG_OUT[1])]
+    for number in (8, 9, 10):
+        assert legs_of(health, number, leg_entry(grok="forced-out")) == []
+    assert health["legs"]["grok"]["out_since"] and health["legs"]["grok"]["ok"] == []
+
+
+def test_back_says_how_long_and_how_many_heads():
+    health = {}
+    legs_of(health, 1, leg_entry(sage="exit"))
+    legs_of(health, 2, leg_entry(sage="exit"), minutes=10)
+    legs_of(health, 3, leg_entry(sage="timeout"), minutes=20)
+    legs_of(health, 3, leg_entry(sage="timeout"), minutes=21)  # the same PR is one head
+    assert legs_of(health, 4, leg_entry(), minutes=30) == []
+    assert legs_of(health, 4, leg_entry(), minutes=31) == []  # two different PRs
+    assert legs_of(health, 5, leg_entry(), minutes=40) == [(rules.LEG_BACK[0].format(leg="sage"), "(out for 30 minutes; 3 heads lack it).")]
+    assert health["legs"]["sage"] == {"failed": [], "out_since": None, "ok": [], "lacking": []}
+
+
+def test_three_legs_out_is_one_copilot_message():
+    health = {}
+    assert legs_of(health, 1, leg_entry("exit", "exit", "exit")) == []
+    assert legs_of(health, 2, leg_entry("exit", "exit", "exit")) == [rules.COPILOT_DOWN]
+    assert rules.COPILOT_DOWN == (COPILOT_DOWN.split(":")[0] + ":", COPILOT_DOWN.split(": ", 1)[1])
+    assert all(health["legs"][leg]["out_since"] for leg in ("grok", "sage", "claude"))
+    assert legs_of(health, 3, leg_entry("exit", "exit", "exit")) == []
+    # two out at once are two messages
+    health = {}
+    legs_of(health, 1, leg_entry("exit", "exit"))
+    assert len(legs_of(health, 2, leg_entry("exit", "exit"))) == 2
+
+
+def test_the_third_leg_going_out_later_is_its_own_message():
+    health = {}
+    legs_of(health, 1, leg_entry("exit", "exit"))
+    assert len(legs_of(health, 2, leg_entry("exit", "exit"))) == 2
+    legs_of(health, 3, leg_entry("exit", "exit", "exit"))
+    assert legs_of(health, 4, leg_entry("exit", "exit", "exit")) == [(rules.LEG_OUT[0].format(leg="claude"), rules.LEG_OUT[1])]
+
+
+@pytest.mark.parametrize("entry, request_more", [
+    (None, {}), ({"attempt": 1, "outcome": "done"}, {}), ({**leg_entry(sage="exit"), "attempt": 2}, {}),
+    ({**leg_entry(sage="exit"), "legs": "exit"}, {}), ({**leg_entry(sage="exit"), "outcome": None}, {}),
+    (leg_entry(sage="exit"), {"tries": 1}), (leg_entry(sage="exit"), {"moved": 1})])
+def test_what_says_nothing_about_the_legs(entry, request_more):
+    health = {}
+    for number in (1, 2, 3):
+        assert legs_of(health, number, entry, **request_more) == []
+    assert health.get("legs", {}).get("sage", {}).get("out_since") is None
+
+
+def test_only_review_requests_count_in_the_poll(gh, monkeypatch):
+    # a respond.yml entry has no legs, and its writer status doesn't touch them
+    ended(gh, monkeypatch, 11, 1, "incomplete", "exit")
+    ended(gh, monkeypatch, 21, 2, "failed", "exit")
+    assert gh.discord == [OUT] and "legs" not in gh.state["health"]
+
+
+def test_an_old_state_without_the_new_keys_still_loads(gh, monkeypatch):
+    gh.state["health"] = {"writer": {"failed": [], "out_since": None, "ok": []}}
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit")
+    assert gh.state["health"]["writer"] == {"failed": [], "out_since": None, "ok": []}
+    assert gh.state["health"]["legs"]["sage"]["failed"] == ["server#1"]
+    gh.state["health"] = {"legs": {"sage": {"failed": ["server#1"]}}}
+    leg_ended(gh, monkeypatch, 21, 2, sage="exit")
+    assert gh.discord == [LEG_OUT.format(leg="sage")]
+
+
+def leg_ended(gh, monkeypatch, id, number, outcome="done", **entry):
+    """A review request of a PR whose first run ends with these legs."""
+    rid = review_started(gh, monkeypatch, "review", id, number)
+    gh.end_run(rid, outcome)
+    gh.responses[f"server-{number}"][-1].update({k: v for k, v in leg_entry(**entry).items() if k not in ("request_id", "attempt", "outcome")})
+    poll(gh, monkeypatch, minutes=5)
+
+
+def test_a_leg_out_and_back_is_told_through_the_poll(gh, monkeypatch):
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit")
+    assert gh.discord == []
+    leg_ended(gh, monkeypatch, 21, 2, sage="timeout")
+    assert gh.discord == [LEG_OUT.format(leg="sage")]
+    gh.later(20)
+    leg_ended(gh, monkeypatch, 31, 3)
+    leg_ended(gh, monkeypatch, 41, 4)
+    assert gh.discord[1:] == ["Bot-MArley's sage reviews work again (out for 30 minutes; 2 heads lack it)."]
+
+
+def test_posted_without_is_sent_at_most_hourly():
+    health = {}
+    entry = leg_entry(claude="exit", posted=["https://github.com/music-assistant/server/pull/1#r1"])
+    assert rules.note_posted_without(health, review_request(pr=1), entry) is True
+    assert rules.note_posted_without(health, review_request(pr=1), entry) is True
+    assert rules.note_posted_without(health, review_request(pr=2), entry) is True
+    assert rules.due_posted_without(health, pr.NOW) == ["server#1", "server#2"]  # no PR twice
+    assert rules.due_posted_without(health, pr.NOW) == []
+    rules.note_posted_without(health, review_request(pr=3), entry)
+    assert rules.due_posted_without(health, pr.NOW + timedelta(minutes=59)) == []
+    assert rules.due_posted_without(health, pr.NOW + HOUR) == ["server#3"]
+    assert health["posted_without_at"] == (pr.NOW + HOUR).isoformat() and health["posted_without"] == []
+
+
+@pytest.mark.parametrize("action, entry, counts", [
+    ("review", leg_entry(sage="exit", posted=["u"]), True),
+    ("review", leg_entry(grok="forced-out", posted=["u"]), True),
+    ("review", leg_entry(judge="forced-out", posted=["u"]), True),
+    ("review", leg_entry(judge="crash", posted=["u"]), True),
+    ("approve", leg_entry(claude="timeout"), True),
+    ("review", leg_entry(posted=["u"]), False),
+    ("review", leg_entry(sage="exit"), False),
+    ("approve", leg_entry(posted=["u"]), False),
+    ("review", {**leg_entry(sage="exit", posted=["u"]), "outcome": None}, False),
+    ("review", {**leg_entry(sage="exit", posted=["u"]), "attempt": 2}, False)])
+def test_what_posted_without_a_leg_counts(action, entry, counts):
+    assert rules.note_posted_without({}, review_request(action), entry) is counts
+
+
+def test_posted_without_is_told_through_the_poll_with_pr_urls(gh, monkeypatch):
+    base = "https://github.com/music-assistant/server/pull"
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit", posted=[f"{base}/1#r1"])
+    leg_ended(gh, monkeypatch, 21, 2, claude="exit", posted=["x"])
+    leg_ended(gh, monkeypatch, 31, 3, sage="exit", posted=["x"])
+    leg_ended(gh, monkeypatch, 41, 4)
+    assert gh.discord == [f"{POSTED_WITHOUT} {base}/1"]  # the first, at the poll after it
+    gh.later(60)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.discord[1:] == [f"{POSTED_WITHOUT} {base}/2, {base}/3"]
+    poll(gh, monkeypatch, minutes=5)
+    assert len(gh.discord) == 2
+
+
+def test_alarms_parse_no_mentions(monkeypatch):
+    sent_ = []
+    monkeypatch.setenv("ALARM_WEBHOOK_URL", "https://example.invalid/hook")
+    monkeypatch.setattr(pr.urllib.request, "urlopen", lambda req, timeout: sent_.append(json.loads(req.data)) or io.BytesIO())
+    health = {}
+    messages = legs_of(health, 1, leg_entry("exit", "exit", "exit")) + legs_of(health, 2, leg_entry("exit", "exit", "exit"))
+    legs_of(health, 3, leg_entry(sage="exit"))
+    messages += [(rules.LEG_BACK[0].format(leg="sage"), rules.LEG_BACK[1].format(minutes=5, heads=2))]
+    for intro, item in messages:
+        assert pr.notify_list(intro, [item]) is True
+    assert pr.notify_list(rules.POSTED_WITHOUT, ["https://github.com/music-assistant/server/pull/1"]) is True
+    assert len(sent_) == len(messages) + 1
+    assert all(body["allowed_mentions"] == {"parse": []} for body in sent_)
+    assert not any("@" in body["content"] for body in sent_)

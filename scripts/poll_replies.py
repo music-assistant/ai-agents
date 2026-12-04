@@ -32,8 +32,9 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import responses
-from requests_state import (ACTIONS, APPROVE_MOVED_LINE, BOUND, REVIEW_ACTIONS, add_comment, current_outcome, failure_step, hand_over, held,
-                            is_last, is_retry, next_step, note_writer, pr_of, request_id, workflow_of)
+from requests_state import (ACTIONS, APPROVE_MOVED_LINE, BOUND, POSTED_WITHOUT, REVIEW_ACTIONS, add_comment, current_outcome, due_posted_without,
+                            failure_step, hand_over, held, is_last, is_retry, next_step, note_legs, note_posted_without, note_writer, pr_of,
+                            request_id, workflow_of)
 
 ORG = "music-assistant"
 REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support", "mobile-app", "desktop-app", "local-audio-addon"]
@@ -563,6 +564,8 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
     except Exception as err:
         log(f"warning: couldn't list the runs of {', '.join(sorted({workflow_of(r) for _, r in started}))}: {err}")
         runs = None
+    for key in due_posted_without(store.state["health"], NOW):
+        report(POSTED_WITHOUT, f"https://github.com/{ORG}/{key.replace('#', '/pull/')}")
     for rid, request in started:
         if clock() >= deadline:
             log("no time left for requests; the next poll looks at the rest")
@@ -591,6 +594,10 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
             step = "give-up"
         if message := note_writer(store.state["health"], request, entry, NOW):
             report(*message)
+        if workflow_of(request) == "review.yml":
+            for message in note_legs(store.state["health"], request, entry, NOW):
+                report(*message)
+            note_posted_without(store.state["health"], request, entry)
         outcome = current_outcome(request, entry)
         if step == "again":
             if outcome == "moved":

@@ -19,6 +19,13 @@ REVIEW_GAP = timedelta(hours=1)  # between the second try at a review and each o
 REVIEW_TIME = timedelta(hours=24)  # from queued_at, how long a review is tried
 OUT = ("Bot-MArley's answers are failing:", "the last two requests on different PRs got no usable answer. I keep trying.")
 BACK = ("Bot-MArley's answers work again", "(they failed for {minutes} minutes).")
+LEGS = ("grok", "sage", "claude")
+LEG_OUT = ("Bot-MArley's {leg} reviews are failing:",
+           "the last two reviews on different PRs got no result. Reviews post without it, and nothing is approved.")
+LEG_BACK = ("Bot-MArley's {leg} reviews work again", "(out for {minutes} minutes; {heads} heads lack it).")
+COPILOT_DOWN = ("Copilot looks down:", "no leg got a result on the last two reviews.")
+POSTED_WITHOUT = "Bot-MArley posted these reviews without every leg, or holds their approval for one:"
+POSTED_WITHOUT_EVERY = timedelta(hours=1)
 APPROVE_MOVED_LINE = "The PR changed after you asked me to approve it. Please ask again for the new commit."
 
 
@@ -166,3 +173,63 @@ def note_writer(health, request, entry, now):
                 writer.update(failed=[], out_since=None, ok=[])
                 return BACK[0], BACK[1].format(minutes=minutes)
     return None
+
+
+def note_legs(health, request, entry, now):
+    """Count what a review request's first run says about each leg. Returns what Discord has to be told, as a list of (intro, item).
+    A leg that was forced out says nothing; any other status than ok is a failure."""
+    outcome, key = current_outcome(request, entry), pr_of(request)
+    legs = entry.get("legs") if entry else None
+    if is_retry(request) or outcome is None or not isinstance(legs, dict):
+        return []
+    went_out, messages = [], []
+    for leg in LEGS:
+        status = legs.get(leg)
+        if status == "forced-out":
+            continue
+        state = health.setdefault("legs", {}).setdefault(leg, {})
+        for name, default in (("failed", []), ("out_since", None), ("ok", []), ("lacking", [])):
+            state.setdefault(name, default)
+        if status != "ok":
+            if state["out_since"]:
+                if key not in state["lacking"]:
+                    state["lacking"].append(key)
+            elif key not in state["failed"]:
+                state["failed"].append(key)
+                if len(state["failed"]) == 2:
+                    state.update(out_since=now.isoformat(), lacking=list(state["failed"]), ok=[])
+                    went_out.append(leg)
+        elif not state["out_since"]:
+            state["failed"] = []
+        elif key not in state["ok"]:
+            state["ok"].append(key)
+            if len(state["ok"]) == 2:
+                minutes = int((now - datetime.fromisoformat(state["out_since"])).total_seconds() // 60)
+                messages.append((LEG_BACK[0].format(leg=leg), LEG_BACK[1].format(minutes=minutes, heads=len(state["lacking"]))))
+                state.update(failed=[], out_since=None, ok=[], lacking=[])
+    if len(went_out) == len(LEGS):
+        return [COPILOT_DOWN, *messages]
+    return [(LEG_OUT[0].format(leg=leg), LEG_OUT[1]) for leg in went_out] + messages
+
+
+def note_posted_without(health, request, entry):
+    """Keep a PR whose review was posted while a part wasn't ok, or whose approval is held for that. True when it was one."""
+    legs = entry.get("legs") if entry else None
+    if current_outcome(request, entry) is None or not isinstance(legs, dict):
+        return False
+    missing = any(legs.get(leg) != "ok" for leg in LEGS) or entry.get("judge") != "ok"
+    if not missing or not (entry.get("posted") or request["action"] in BOUND):
+        return False
+    waiting = health.setdefault("posted_without", [])
+    if pr_of(request) not in waiting:
+        waiting.append(pr_of(request))
+    return True
+
+
+def due_posted_without(health, now):
+    """The PRs kept by note_posted_without that Discord is to be told of now, at most once an hour; they are then forgotten."""
+    waiting, last = health.get("posted_without", []), health.get("posted_without_at")
+    if not waiting or last and now - datetime.fromisoformat(last) < POSTED_WITHOUT_EVERY:
+        return []
+    health.update(posted_without=[], posted_without_at=now.isoformat())
+    return waiting
