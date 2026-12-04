@@ -54,6 +54,7 @@ LINE = "I couldn't finish the review of this commit yet. It will be tried again.
 LAST_LINE = "I couldn't finish the review of this commit."
 LINK = "I have nothing to add to my review of this commit: {url}"
 FOLLOWUPS_USED = "My review of this commit has had all its follow-ups, so I'm not adding to it here: {url}"
+NOTHING_FRESH = "The review's checks weren't run again for this commit, so I'm not adding to my review of it here: {url}"
 WAITS = "The approval waits for the rest of the review's checks."
 REFUSED_APPROVAL = "I can't approve this commit: {why}."
 ADDS = "This adds to the earlier review of this commit."
@@ -194,7 +195,8 @@ def act(request, files, tokens):
     said = said_on(head, log, items)
     # Only a leg that ran in this run brings something new: with none, the judge has only looked at the same findings again
     fresh = any(status == "ok" and leg not in handed for leg, status in statuses.items())
-    new = [f for f in findings if fresh and f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
+    held = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
+    new = held if fresh else []
     who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
     unfinished = LAST_LINE if request["last"] else LINE
     people = {author} | ({request["requested_by"]} if action == "approve" else set())
@@ -251,8 +253,9 @@ def act(request, files, tokens):
         elif kind == "line":
             review = reply(part, unfinished)
         elif kind == "link":
-            # With new findings left, the head's follow-ups are used up: there is more, which isn't posted here
-            review = reply(part, (FOLLOWUPS_USED if new else LINK).format(url=on_head[0]["html_url"] if on_head else ""))
+            # With findings held back, the head's follow-ups are used up or no leg ran fresh: there is more, which isn't posted here
+            line = (FOLLOWUPS_USED if new else NOTHING_FRESH) if held else LINK
+            review = reply(part, line.format(url=on_head[0]["html_url"] if on_head else ""))
         elif kind == "approval-waits":
             review = reply(part, WAITS)
         else:

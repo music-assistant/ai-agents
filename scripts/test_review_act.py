@@ -1212,3 +1212,12 @@ def test_a_waived_minor_inline_doesnt_waive_a_problem_at_its_place(gh):
     assert second_request(gh, ("minor", 2, "A nit."), points=[point], names=names) == "done"
     assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED"]
 
+
+
+def test_a_new_critical_with_no_fresh_leg_isnt_called_nothing_to_add(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    assert second_request(gh, ("problem", 2, "Nothing guards it."), ("critical", 5, "It crashes.")) == "done"
+    assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED"]
+    (line,) = issue_posts(gh)
+    assert "nothing to add" not in line["body"] and line["body"].endswith(pr.marker("server-1-issue-9", H, "link"))
+    assert "checks weren't run again" in line["body"]
