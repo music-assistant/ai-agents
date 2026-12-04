@@ -358,7 +358,13 @@ def test_a_forged_marker_in_the_judges_text_is_removed():
 
 def test_a_text_that_cant_be_cleaned_refuses_the_post():
     with pytest.raises(clean_text.Refused):
-        body("review", {**JUDGE, "review": "x" * 5000}, [], [], 3, set(), RID, H, "review")
+        body("review", {**JUDGE, "review": "x" * (review_answer.MAX_REVIEW + 1)}, [], [], 3, set(), RID, H, "review")
+
+
+def test_the_judges_review_and_the_extra_lines_may_be_as_long_as_the_judge_may_write():
+    review, extra = "word " * 2000, [f"- `a.py:{n}`: " + "far " * 900 for n in range(3)]
+    text = body("review", {**JUDGE, "review": review}, [], extra, 3, set(), RID, H, "review")
+    assert review.strip() in text and all(line.strip() in text for line in extra)
 
 
 @pytest.mark.parametrize("said", ["This looks good.", "It is READY TO MERGE now."])

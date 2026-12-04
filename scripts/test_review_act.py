@@ -611,3 +611,103 @@ def test_followups_count_the_routines_and_any_requests_on_this_head():
     reviews = [review("review", n=0), review("followup-1", n=1), review(None, n=2), review("review", n=3), review("approval", "APPROVED", n=4),
                review("followup-2", head=NEW, n=5)]
     assert review_act.followups_on(H, reviews, []) == 2
+
+
+# ---- fix round 1 ----
+
+def test_vendored_code_is_never_approved(gh):
+    files = copy.deepcopy(approvable(gh))
+    files["judge.json"]["answer"]["vendored"] = [P]
+    act(gh, files)
+    (review,) = bot_reviews(gh)
+    assert review["state"] == "COMMENTED" and entry(gh)["verdict"] == "ready-to-merge"
+
+
+def test_vendored_code_claude_didnt_read_isnt_read(gh):
+    unread = {"file": "web/vendor.min.js", "why": "vendored"}
+    files = artifact(("minor", 2, "A nit."), results={**RESULTS, "claude": ok({**CLAUDE, "unread": [unread]})})
+    files["judge.json"]["answer"]["vendored"] = ["web/vendor.min.js"]
+    act(gh, files)
+    assert entry(gh)["verdict"] == "almost-ready" and bot_reviews(gh)[0]["state"] == "COMMENTED"
+
+
+@pytest.mark.parametrize("name", [f"{P[:-4]}x.lock.py", f"{P[:-4]}foo.lock/bar.py", f"{P[:-4]}package-lock.json.py"], ids=range(3))
+def test_an_unread_file_named_like_a_lockfile_is_unread(gh, name):
+    files = artifact(("minor", 2, "A nit."), results={**RESULTS, "claude": ok({**CLAUDE, "unread": [{"file": name, "why": "a lockfile"}]})})
+    act(gh, files)
+    assert entry(gh)["verdict"] == "almost-ready" and bot_reviews(gh)[0]["state"] == "COMMENTED"
+
+
+@pytest.mark.parametrize("name", ["uv.lock", "frontend/package-lock.json", "yarn.lock", "rust/Cargo.lock", "pnpm-lock.yaml"], ids=range(5))
+def test_an_unread_lockfile_still_lets_the_review_read_everything(gh, name):
+    files = artifact(("minor", 2, "A nit."), results={**RESULTS, "claude": ok({**CLAUDE, "unread": [{"file": name, "why": "a lockfile"}]})})
+    act(gh, files)
+    assert entry(gh)["verdict"] == "ready-to-merge" and bot_reviews(gh)[0]["state"] == "APPROVED"
+
+
+def test_review_again_on_an_approved_head_posts_a_review_not_a_second_approval(gh):
+    assert act(gh, approvable(gh)) == "done"
+    gh.add(comment(6, "server", 1, "@Bot-MArley review again", login="carol", minutes_ago=1))
+    rid = "server-1-issue-6"
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=rid), asked("review_again", cid=6)) == "done"
+    assert [r["state"] for r in bot_reviews(gh)] == ["APPROVED", "COMMENTED"]
+    assert bot_reviews(gh)[1]["body"].endswith(pr.marker(rid, H, "review"))
+
+
+def test_a_crash_after_posting_doesnt_post_the_findings_again(gh):
+    files = artifact(("problem", 2, "Nothing guards it."))
+    assert act(gh, files) == "done"
+    gh.responses["server-1"][-1].update(outcome="posting", posted=[])
+    del gh.results[f"results/server-1-{H}-posted.json"]
+    assert act(gh, files, asked(attempt=2)) == "done"
+    assert len(bot_reviews(gh)) == 1 and not issue_posts(gh)
+
+
+def test_a_retry_with_every_leg_posts_only_what_is_new(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}})) == "incomplete"
+    files = artifact(("problem", 2, "Nothing guards it, still."), ("critical", 3, "It crashes on start."))
+    assert act(gh, files, asked(attempt=2)) == "done"
+    first, followup = bot_reviews(gh)
+    assert followup["body"].endswith(pr.marker(RID, H, "followup-1"))
+    assert "It crashes on start." in followup["body"] and "Nothing guards it" not in followup["body"]
+
+
+def other_pr(gh, repo, user):
+    """repo#1 by user, like server#1, with alice's `@Bot-MArley review` (issue-9); the request for it."""
+    key = f"{repo}#1"
+    gh.prs[key] = copy.deepcopy(gh.prs[KEY])
+    gh.prs[key].update(user=user, base={"ref": "dev", "repo": {"name": repo}})
+    gh.files[key], gh.diffs[key] = [P], DIFF
+    gh.add(comment(9, repo, 1, "@Bot-MArley review", login="alice", minutes_ago=10))
+    return {**asked(cid=9, by="alice"), "repo": repo, "request_id": f"{repo}-1-issue-9"}
+
+
+@pytest.mark.parametrize("repo, user", [("server", {"login": "renovate[bot]", "id": 99, "type": "Bot"}),
+                                        ("frontend", {"login": "renovate[bot]", "id": 99, "type": "Bot"}),
+                                        ("frontend", {"login": "carol", "id": 7, "type": "User"})], ids=["server-bump", "frontend-bump", "frontend"])
+def test_act_approves_only_server_prs_by_people(gh, repo, user):
+    request = other_pr(gh, repo, user)
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    (review,) = [r for r in gh.reviews[f"{repo}#1"] if r["user"]["id"] == pr.BOT_ID]
+    assert review["state"] == "COMMENTED"
+
+
+def test_a_long_review_is_posted(gh):
+    review = "Thanks @carol! " + "word " * 2000
+    assert act(gh, artifact(review=review)) == "done"
+    assert review.strip() in bot_reviews(gh)[0]["body"]
+
+
+def test_a_follow_up_holds_what_fits_and_says_how_many_more(gh):
+    routine_review(gh, "The review.")
+    results = {**RESULTS, "grok": ok([{**GROK, "line": n} for n in range(1, 13)])}
+    files = artifact(*(("problem", n, f"Problem {n}: " + "long " * 700) for n in range(1, 13)), results=results)
+    assert act(gh, files) == "done"
+    text = next(r for r in bot_reviews(gh) if "marley" in r["body"])["body"]
+    listed = len(re.findall(r"Problem \d+:", text))
+    assert 0 < listed < 12 and f"{12 - listed} more are on the dashboard." in text
+
+
+def test_an_approve_refusal_lists_a_few_reasons_and_counts_the_rest():
+    assert review_act.reasons_of(["a", "b"]) == "a; b"
+    assert review_act.reasons_of([str(n) for n in range(8)]) == "0; 1; 2; 3; 4; and 3 more"

@@ -18,7 +18,7 @@ Environment:
 import os
 import re
 import sys
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 # With -I a script doesn't find the modules beside it
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -36,23 +36,31 @@ from clean_text import Refused, clean  # noqa: E402
 from requests_state import pr_of, request_id  # noqa: E402
 from respond_act import is_muted, short, start_poller  # noqa: E402
 from respond_answer import comment_id  # noqa: E402
+from review_answer import MAX_REVIEW  # noqa: E402
 
 NOTE = pr.WRITER_NOTE
 MODELS = {"grok": "GPT_MODEL", "sage": "SAGE_MODEL", "claude": "REVIEW_MODEL", "judge": "WRITER_MODEL"}
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*")
 MARKED = re.compile(r"<!-- marley (\S+) ([0-9a-f]{40}) (\S+) -->")
-LOCKFILE = re.compile(r"(?:^|/)(?:[^/]*\.lock|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml)")
+LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "poetry.lock", "uv.lock", "pdm.lock",
+             "Pipfile.lock", "Cargo.lock", "Gemfile.lock", "composer.lock", "flake.lock"}
+OPEN_LINE = re.compile(r"\[(?:critical|problem)\] (.+?:(?:\d+|None)): ")
+MAX_LISTED = 10  # findings in one follow-up
+MAX_REASONS = 5  # in an approve request's refusal
 # The fixed lines, which hold no word of a model
 LINE = "I couldn't finish the review of this commit yet. It will be tried again."
 LINK = "I have nothing to add to my review of this commit: {url}"
 WAITS = "The approval waits for the rest of the review's checks."
 REFUSED_APPROVAL = "I can't approve this commit: {why}."
 ADDS = "This adds to the earlier review of this commit."
+MORE = "{count} more are on the dashboard."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
 OPEN_POINT = "a point in the conversation is still open"
 NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
 CHANGES = "a maintainer asked for changes"
+VENDORED = "it adds vendored or minified code"
+NOT_HERE = "dependency bumps and PRs outside server are approved by the hourly review"
 HARDWARE_NOT_AUTHORS = "The hardware test was confirmed only by someone other than the author: a maintainer decides whether it counts."
 # Discord's reasons
 TEXT_REFUSED = "a review was refused and not posted ({word})"
@@ -134,7 +142,7 @@ def act(request, files, tokens):
         points = review_decide.verify_points(answer["human_points"], talk, team, author)
         hardware = review_decide.hardware_ok(answer, talk, pull)
         changes = review_decide.maintainer_changes_requested(talk, team)
-        verdict = review_decide.verdict(answer, findings, points, legs_ok, pull, read_all(legs["claude"], answer), hardware,
+        verdict = review_decide.verdict(answer, findings, points, legs_ok, pull, read_all(legs["claude"]), hardware,
                                         changes_requested=changes)
         if not hardware and others_hardware(answer, talk, author):
             notes.append(HARDWARE_NOT_AUTHORS)
@@ -153,7 +161,8 @@ def act(request, files, tokens):
     mine = bot_posts(rid, head, reviews, issue, inline)
     on_head = sorted((r for r in reviews if reviewed_on(r, head)), key=lambda r: pr.parse_time(r["submitted_at"]))
     followups = followups_on(head, reviews, issue)
-    new = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head)]
+    said = said_on(head, log, reviews, issue, inline)
+    new = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
     who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
     people = {author} | ({request["requested_by"]} if action == "approve" else set())
     asked_line = ON_REQUEST.format(login=request["requested_by"]) if action == "approve" else ""
@@ -162,12 +171,17 @@ def act(request, files, tokens):
         approval = approval_inputs(request, pull, statuses, bot)
         posted = review_results.read(triage, review_results.result_path(repo, number, head, "posted"), state) is not None
         flags = {"live": True, "by_act": True, "posted": posted, "claude": {"status": statuses["claude"]}}
-        why = blockers(verdict, points, hardware, changes, post_checked.approval_problems(*approval, asked_line, **flags))
+        # Ruling R14: bumps and other repos keep the routine's approval, with its CI, version and registry checks
+        ours = repo == "server" and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
+        why = blockers(verdict, points, hardware, changes, bool(answer["vendored"]), ours,
+                       post_checked.approval_problems(*approval, asked_line, **flags))
     approvable = bool(answer) and not why
     plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), action, new, followups, approvable, muted, moved)
     kind, outcome = plan["kind"], plan["outcome"]
     if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
         kind = "approval-refused" if legs_ok == 3 else "approval-waits"
+    if kind == "approval" and action == "review_again" and any(r["state"] == "APPROVED" for r in on_head):
+        kind = "review"  # the head has the bot's approval: never a second one
     if kind == "link" and any(is_review(part) for part in mine):
         kind = "nothing"  # this request's own review is its answer
     part = f"followup-{followups + 1}" if kind == "followup" else kind
@@ -194,13 +208,12 @@ def act(request, files, tokens):
             review.update(event="APPROVE" if kind == "approval" else "COMMENT", comments=placed,
                           body=review_decide.body(kind, answer, findings, extra, legs_ok, people, rid, head, part))
         elif kind == "followup":
-            placed, _ = review_decide.place_inline([], new, diff_of(repo, number, bot), people)
-            text = "\n".join([" ".join([*(f"@{login}" for login in who if login == author), ADDS]), "",
-                              *(f"- [{f['severity'].upper()}] `{place_of(f)}`: {f['reason']}" for f in new)])
-            review.update(comments=placed, body=review_decide.body("followup", {**answer, "review": text}, new, [], legs_ok, people, rid, head, part))
+            text, listed = followup_text([f"@{login}" for login in who if login == author], new)
+            placed, _ = review_decide.place_inline([], listed, diff_of(repo, number, bot), people)
+            review.update(comments=placed, body=review_decide.body("followup", {**answer, "review": text}, listed, [], legs_ok, people, rid, head, part))
         else:
             line = {"line": LINE, "link": LINK.format(url=on_head[0]["html_url"] if on_head else ""), "approval-waits": WAITS,
-                    "approval-refused": REFUSED_APPROVAL.format(why=clean("; ".join(why), people) if why else NOT_READY)}[kind]
+                    "approval-refused": REFUSED_APPROVAL.format(why=clean(reasons_of(why), people) if why else NOT_READY)}[kind]
             text = " ".join([*(f"@{login}" for login in who), line])
             review = {"event": "REPLY", "commit_id": head, "body": f"{NOTE}\n\n{text}\n\n{pr.marker(rid, head, part)}"}
     except Refused as err:
@@ -213,7 +226,7 @@ def act(request, files, tokens):
 
     # 9. The post, its record, and the outcome
     try:
-        result = post_checked.post(review, repo, number, head, "", False, kind == "followup" or action == "review_again", bot)
+        result = post_checked.post(review, repo, number, head, "", False, kind == "followup" or (kind == "review" and action == "review_again"), bot)
     except Exception:
         tell(NOT_POSTED)
         raise
@@ -302,12 +315,46 @@ def place_of(finding):
     return f"{finding['file']}:{finding['line']}" if finding["line"] else finding["file"]
 
 
-def read_all(claude, answer):
-    """Whether Claude's leg read everything but lockfiles and what the judge found vendored."""
-    if claude["status"] != "ok":
-        return False
-    vendored = set(answer["vendored"])
-    return all(item["file"] in vendored or LOCKFILE.search(item["file"]) for item in claude["answer"]["unread"])
+def key_of(finding):
+    """A finding's place as the entry's still_open lines hold it."""
+    return f"{finding['file']}:{finding['line']}"
+
+
+def said_on(head, log, reviews, issue_comments, review_comments):
+    """The places of the criticals and problems in act's entries for this head whose request posted: it recorded a post, or its review
+    of the head is on the PR."""
+    places = set()
+    for e in log:
+        if not (isinstance(e, dict) and e.get("head_sha") == head and isinstance(e.get("still_open"), list)):
+            continue
+        if e.get("posted") or any(is_review(part) for part in bot_posts(e.get("request_id"), head, reviews, issue_comments, review_comments)):
+            places |= {found[1] for line in e["still_open"] if isinstance(line, str) and (found := OPEN_LINE.match(line))}
+    return places
+
+
+def followup_text(mentions, new):
+    """(a follow-up's text, the findings it lists): as many as fit in the judge's length, at most MAX_LISTED, and how many more there are."""
+    lines, listed = [" ".join([*mentions, ADDS]), ""], []
+    for f in new[:MAX_LISTED]:
+        line = f"- [{f['severity'].upper()}] `{place_of(f)}`: {f['reason']}"
+        if len("\n".join([*lines, line])) > MAX_REVIEW - 100:
+            break
+        lines.append(line)
+        listed.append(f)
+    if len(listed) < len(new):
+        lines += ["", MORE.format(count=len(new) - len(listed))]
+    return "\n".join(lines), listed
+
+
+def reasons_of(why):
+    """The first reasons an approval is refused for, and how many more there are."""
+    more = len(why) - MAX_REASONS
+    return "; ".join([*why[:MAX_REASONS], *([f"and {more} more"] if more > 0 else [])])
+
+
+def read_all(claude):
+    """Whether Claude's leg read everything but lockfiles. Vendored code it didn't read is unread."""
+    return claude["status"] == "ok" and all(PurePosixPath(item["file"]).name in LOCKFILES for item in claude["answer"]["unread"])
 
 
 def others_hardware(answer, talk, author):
@@ -316,12 +363,14 @@ def others_hardware(answer, talk, author):
     return any(name in names and rg.login_of(names[name].get("user")).lower() != author.lower() for name in answer["hardware"]["evidence"])
 
 
-def blockers(verdict, points, hardware, changes, problems):
+def blockers(verdict, points, hardware, changes, vendored, ours, problems):
     """What keeps the head from an approval, in fixed words and approval_problems' own."""
     why = [] if verdict == "ready-to-merge" else [NOT_READY]
     why += [OPEN_POINT] if any(point["status"] == "open" for point in points) else []
     why += [] if hardware else [NO_HARDWARE]
     why += [CHANGES] if changes else []
+    why += [VENDORED] if vendored else []
+    why += [] if ours else [NOT_HERE]
     return why + problems
 
 

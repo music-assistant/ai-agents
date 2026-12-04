@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import clean_text  # noqa: E402
 import poll_replies as pr  # noqa: E402
-from review_answer import DECISIONS  # noqa: E402
+from review_answer import DECISIONS, MAX_REVIEW  # noqa: E402
 
 KINDS = ("review", "approval", "followup", "line", "link")
 MAX_FOLLOWUPS = 2
@@ -195,9 +195,9 @@ def body(kind, judge, findings, extra, legs_ok, people, rid, head, part):
     for a text that can't be posted, or one that says it looks good when a check is still running."""
     if kind not in KINDS:
         raise ValueError(kind)
-    parts = [clean_text.clean(FORGED.sub("", judge["review"]), people)]
+    parts = [clean_text.clean(FORGED.sub("", judge["review"]), people, limit=MAX_REVIEW)]
     if extra:
-        parts.append(clean_text.clean("\n".join(extra), people))
+        parts.append(clean_text.clean("\n".join(extra), people, limit=MAX_REVIEW))
     if legs_ok < 3:
         if kind == "approval" or any(LOOKS_GOOD.search(text) for text in parts):
             raise clean_text.Refused("approval")

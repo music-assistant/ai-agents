@@ -132,6 +132,14 @@ def test_a_long_text_is_refused():
     assert refused("a" * 4001) == refused("&#" + "1" * 4400) == refused(PAT + "a" * 4000) == "long"
 
 
+def test_a_caller_may_set_a_longer_limit_and_the_default_stays():
+    assert clean_text.MAX_CHARS == 4000
+    assert clean("a" * 4001, set(), limit=10000) == "a" * 4001
+    assert refused("a" * 4001) == "long"
+    with pytest.raises(clean_text.Refused, match="long"):
+        clean("a" * 10001, set(), limit=10000)
+
+
 @pytest.mark.parametrize("text", [
     "Duplicate of #12", "duplicate of #12.", "> duplicate of org/repo#12", "- **Duplicate of** https://github.com/a/b/issues/12", "**Duplicate** of #12", "_DUPLICATE OF_ #12", "ok\n\n  1. Duplicate of GH-12",
     "# Duplicate of #12", "- [x] Duplicate of #12", "> - Duplicate  of: #12", "Duplicate of [#12](https://github.com/a/b/issues/12)", "[Duplicate](//x.example) of #12", "Dup<!-- x -->licate of #12", "Duplicate of \\#12",
