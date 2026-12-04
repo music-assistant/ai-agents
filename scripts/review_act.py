@@ -406,9 +406,10 @@ def said_on(head, log, items, waived=None):
 
 
 def waived_on(points, review_comments, head):
-    """The places of Bot-MArley's inline comments on this head that a point verify_points kept as waived was raised by."""
+    """The places of Bot-MArley's [PROBLEM] inline comments on this head that a point verify_points kept as waived was raised by. Another
+    comment at the place is another finding."""
     comments = {f"review-{c['id']}": c for c in review_comments if (c.get("user") or {}).get("id") == pr.BOT_ID
-                and head in (c.get("commit_id"), c.get("original_commit_id"))}
+                and head in (c.get("commit_id"), c.get("original_commit_id")) and (c.get("body") or "").startswith("[PROBLEM]")}
     return {f"{c.get('path')}:{c.get('line') or c.get('original_line')}" for point in points if point["status"] == "waived"
             for name in point["raised_by"] if (c := comments.get(name))}
 

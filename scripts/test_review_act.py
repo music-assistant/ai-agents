@@ -1197,3 +1197,18 @@ def test_a_link_line_is_posted_when_the_approvals_reasons_cant_be_cleaned(gh, mo
 
 def test_a_login_with_an_underscore_is_a_valid_request():
     review_act.check(asked(by="carol_corp"))
+
+
+# ---- independent re-review fixes ----
+
+def test_a_waived_minor_inline_doesnt_waive_a_problem_at_its_place(gh):
+    files = artifact(("problem", 2, "Nothing guards it."), ("minor", 2, "Rename it."),
+                     inline=[{"file": P, "line": 2, "body": "[MINOR] Rename it.", "suggestion": None}])
+    assert act(gh, files) == "done"
+    (raised,) = [c for c in gh.review_comments["server"] if c["user"]["id"] == pr.BOT_ID]
+    gh.add(comment(20, "server", 1, "Naming is fine as it is.", login="alice", minutes_ago=-1, kind="review", reply_to=raised["id"]))
+    names = [f"review-{raised['id']}", "review-20"]
+    point = {"point": "Rename it.", "raised_by": names[:1], "settled_by": names[1:], "status": "waived"}
+    assert second_request(gh, ("minor", 2, "A nit."), points=[point], names=names) == "done"
+    assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED"]
+
