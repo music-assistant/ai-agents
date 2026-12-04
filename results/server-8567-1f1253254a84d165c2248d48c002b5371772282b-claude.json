@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1f1253254a84d165c2248d48c002b5371772282b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 194,
+   "explanation": "On an error status, `_get_data` returns None, and `get_artist_metadata` and `get_album_metadata` also return None. Enrichment only sets `retry_soon` for a raised temporary error (enrichment.py:283), so it stamps `last_refresh` as now and doesn't ask again for 90 days. The bad cache entry only lasted 60 days, so artwork is now missing for longer than before.",
+   "fix": "Raise ResourceTemporarilyUnavailable for an error status and for the rate-limit body, as coverartarchive does. The item is then due again after REFRESH_RETRY_INTERVAL."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 193,
+   "explanation": "As far as I know, fanart.tv's v3 API answers an unknown MBID with HTTP 404 and a 'Not found' JSON body, not a 200 with an empty object. If so, this change stops caching the most common answer and sends the request again on every lookup, including radio and forced refreshes. This needs checking against the live API, because the code alone can't settle it.",
+   "fix": "Treat a 404 as a regular 'nothing for this id' answer: return {} so it is cached. Update the (404, {}) test case to match."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 174,
+   "explanation": "The review guidelines ask for a one-line docstring on a private method, without a parameter list. This change turns the docstring of `_get_data` into a multi-line one with `:param:` entries.",
+   "fix": "Keep a one-line docstring, e.g. \"Get data from the fanart.tv API, or None when the request failed.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the private `_get_data` of the fanart.tv provider. Its only callers are the provider's own `get_artist_metadata` and `get_album_metadata`, which already treated None as no result.",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 99
+  }
+ ],
+ "unread": [],
+ "summary": "The change doesn't bring artwork back sooner: a failed request returns None instead of raising a temporary error, so enrichment waits 90 days before asking again. If fanart.tv answers unknown ids with a 404, those answers are also no longer cached.",
+ "request_id": "server-8567-issue-7424080535",
+ "seconds": 121.759122401,
+ "credits": 56.63172
+}
