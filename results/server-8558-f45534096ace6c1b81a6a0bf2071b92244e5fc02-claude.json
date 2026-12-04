@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f45534096ace6c1b81a6a0bf2071b92244e5fc02",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The fade-in is cleared only on the GET that settles the delivery as a file or HLS. That runs after the stream details are resolved and before any audio is encoded, and the fade filter reads `streamdetails.fade_in` at encode time (audio.py 2304). So no part of the file or HLS stream starts with a fade, and streams without a length keep their fade-in.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1123
+  },
+  {
+   "fact": "When the stream switches to another provider, the new stream details copy `fade_in` from the old ones, which were already cleared. So a delivery that has settled can't pick up the fade-in again within the session.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4806
+  },
+  {
+   "fact": "The file route settles the delivery through `serves_as_file` before `_serve_file` encodes anything. `serves_in_parts` and `pauses_in_place` ask without settling, and they now say yes for a resumed track, which is the answer the GET will give.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1492
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "A very large file. I read the changed parts plus `item_delivery`, `_can_be_served_in_parts`, the single-item route and the start of `_serve_hls`, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_route.py",
+   "why": "A large test file. I read only the changed hunks."
+  },
+  {
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "why": "A large test file. I read only the changed hunks."
+  }
+ ],
+ "summary": "No findings. A resumed track that can go out as a file or HLS stream now drops its fade-in when the GET settles the delivery, before any audio is encoded, while streams without a length keep the fade-in. The tests and the README match the new behavior.",
+ "request_id": "server-8558-issue-7424143327",
+ "seconds": 51.46399111699998,
+ "credits": 32.02294
+}
