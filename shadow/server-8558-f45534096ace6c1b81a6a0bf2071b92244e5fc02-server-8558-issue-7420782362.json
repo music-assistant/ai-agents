@@ -1,0 +1,117 @@
+{
+ "repo": "server",
+ "pr": 8558,
+ "head": "f45534096ace6c1b81a6a0bf2071b92244e5fc02",
+ "request_id": "server-8558-issue-7420782362",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47400516437,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 74,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796409734,
+ "seconds": {
+  "setup": 44,
+  "gather": 18,
+  "legs": 286,
+  "judge": 48,
+  "checks": 31
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 97.79295433,
+   "credits": 46.76604,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only a settling request clears fade_in: one that is a GET with a requested format. Probes and URL resolution pass no format, so they never clear it, and a track that stays an endless stream keeps its fade-in.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1119
+     },
+     {
+      "fact": "A resume always starts a new session ID, so a delivery choice settled earlier is not reused. The first GET after the resume settles the choice again and clears fade_in before any audio is encoded.",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 4013
+     },
+     {
+      "fact": "The fade is a filter added when the queue item stream is read, not baked into the shared buffer. A file or HLS request served after the clearing therefore plays without it.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 2304
+     },
+     {
+      "fact": "If the source is chosen again, the new stream details take fade_in from the details already there. A cleared flag stays cleared.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 4806
+     },
+     {
+      "fact": "The file route and the HLS route both call item_delivery with settles set for GET before they serve any audio.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1492
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Too large to read whole. I read item_delivery, the routes that call it, _serve_hls, _can_be_served_in_parts and the code that stores the delivery choice."
+     },
+     {
+      "file": "tests/controllers/streams/test_file_stream_route.py",
+      "why": "Too large to read whole. I reviewed the changed and added tests in the diff."
+     },
+     {
+      "file": "tests/controllers/streams/test_hls_route.py",
+      "why": "Too large to read whole. I reviewed the changed and added tests in the diff."
+     }
+    ],
+    "summary": "No issues found. The fade-in is cleared only on the GET that settles a file or HLS delivery, before any audio is encoded, and endless streams keep their fade-in; the README and tests match the new behavior."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 259.102534937,
+   "credits": 94.6008,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 96.32078781999999,
+   "credits": 53.47454,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 25.763006582999992,
+  "credits": 15.14912,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This lets a resumed track still go out as a file or an HLS stream with a known length, so speakers that fetch files (Sonos, Cast, Bluesound and the like) can keep seeking and pausing on their own. The fade-in of a resume now gives way for such a track and is cleared only by the request that settles the delivery. An endless stream (flow mode, AirPlay, Sendspin) still fades in. The tests and the streams README are updated to match.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here. Because this changes how audio is delivered to physical speakers, please confirm that a resume after a long pause works on a real file- or HLS-playing speaker, and tick the \"tested and works locally\" checklist item.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No findings to check, and the change looks correct. It still needs a test on a real speaker, since it changes how audio is delivered to file and HLS players."
+  }
+ },
+ "memory_candidates": []
+}
