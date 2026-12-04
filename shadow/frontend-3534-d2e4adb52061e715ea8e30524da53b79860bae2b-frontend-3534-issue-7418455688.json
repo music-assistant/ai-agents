@@ -1,0 +1,149 @@
+{
+ "repo": "frontend",
+ "pr": 3534,
+ "head": "d2e4adb52061e715ea8e30524da53b79860bae2b",
+ "request_id": "frontend-3534-issue-7418455688",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47383609124,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 61,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796404074,
+ "seconds": {
+  "setup": 47,
+  "gather": 10,
+  "legs": 257,
+  "judge": 52,
+  "checks": 28
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 47.642111441000026,
+   "credits": 22.00716,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/composables/nowPlayingSource.test.ts",
+      "line": 44,
+      "explanation": "The owner player is a hand-rolled `{ name: \"Living Room\" } as Player` cast. CLAUDE.md asks tests to use the typed factories in `tests/fixtures/`, and `player.ts` is one of them.",
+      "fix": "Build the owner with the factory in `tests/fixtures/player.ts`."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only NowPlayingSourceBadge.vue reads `nowPlayingSource`. PlayerTrackDetails.vue and PlayerFullscreen.vue use only `albumSubtitle`, which is unchanged. The new `ownerName` field is optional and the old rule that hides the badge when the title repeats the source still applies first, so callers can only see the badge hidden in more cases.",
+      "file": "src/layouts/default/PlayerOSD/NowPlayingSourceBadge.vue",
+      "line": 60
+     }
+    ],
+    "unread": [],
+    "summary": "The change is small and correct. The badge is now also hidden when the artist line already names the player the source belongs to, and tests cover both cases. The only point is a minor one: a test builds a player by hand instead of using the fixture factory."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 227.69262181,
+   "credits": 72.536,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 70.21214852199998,
+   "credits": 39.9103,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "src/composables/nowPlayingSource.ts",
+     "line": 38,
+     "explanation": "This adds a second owner-name lookup. It skips the rules that the existing `getLiveSourceSubtitle` helper in `src/helpers/live_sources.ts` already applies to a source's owner. The helper skips an owner of type `PlayerType.SOURCE` and falls back to the provider name. If the server fills the artist slot the same way the helper does, the comparison here won't match those sources, so the badge will still repeat the line below.",
+     "principle": "Reuse existing shared helpers instead of writing the same logic again.",
+     "citation_url": "https://github.com/server/pull/3458#discussion_r3015139669"
+    },
+    {
+     "severity": "minor",
+     "file": "src/composables/nowPlayingSource.ts",
+     "line": 18,
+     "explanation": "The doc comment says `ownerName` is set only when the owner is another player. The code at lines 38-40 sets it for every source that has an `owner_player_id`, including one that belongs to the active player. Either check against `player.player_id` or correct the doc comment.",
+     "principle": "Docstrings must describe what the code actually does for its callers.",
+     "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    },
+    {
+     "severity": "minor",
+     "file": "src/composables/nowPlayingSource.test.ts",
+     "line": 43,
+     "explanation": "The new test builds the owner player by hand as `{ name: \"Living Room\" } as Player`. The typed `tests/fixtures/player.ts` factory should be used instead.",
+     "principle": "Tests reuse the typed factories in tests/fixtures/ instead of hand-built mock objects.",
+     "citation_url": "https://github.com/music-assistant/frontend/blob/main/CLAUDE.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 30.508285509000018,
+  "credits": 19.68872,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "`getLiveSourceSubtitle` skips an owner of type SOURCE and falls back to the provider name, but the new lookup doesn't. Whether this matters depends on how the server fills the artist slot, so it's only worth tidying.",
+     "file": "src/composables/nowPlayingSource.ts",
+     "line": 38
+    },
+    {
+     "ids": [
+      "B2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "`ownerName` is set for any source with an `owner_player_id`, including one owned by the active player, which the doc comment doesn't describe. In practice this has little effect.",
+     "file": "src/composables/nowPlayingSource.ts",
+     "line": 17
+    },
+    {
+     "ids": [
+      "B3",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The owner player is a hand-built `{ name } as Player` cast, while CLAUDE.md asks for the `tests/fixtures/player.ts` factory. The existing `livePlayer` helper in the same file is hand-built too, so this is a small test-hygiene point.",
+     "file": "src/composables/nowPlayingSource.test.ts",
+     "line": 44
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This keeps the player bar's \"playing from\" badge hidden when a live source plays on a player it doesn't belong to and the line below the title already names the player it belongs to. The owner's name comes from `owner_player_id` in the source list. Two new tests cover it. The change is small and contained: only the badge reads `nowPlayingSource`, and the badge can only be hidden in more cases than before.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small, contained change to when the badge is hidden. Only minor points came up, none blocking."
+  }
+ },
+ "memory_candidates": []
+}
