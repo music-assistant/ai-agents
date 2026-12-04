@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_assemble calls _link_provider_tracks with no error handling, and add_unclaimed_provider_mappings calls get_library_item. A track that a concurrent sync removes can therefore abort the listing. This needs a rare race, so it stays minor.",
+    "reason": "`_link_provider_tracks` is called in `_assemble` with no try/except. `add_unclaimed_provider_mappings` calls `get_library_item`, which can raise if a sync removes or merges a track between the fetch and the link. That race is rare, so it stays minor.",
     "file": "music_assistant/controllers/music/media/albums.py",
     "line": 1181
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private method's docstring runs over several lines and has a parameter list, which the guidelines flag as minor.",
+    "reason": "The private method's docstring runs to several lines and lists its parameters. The team guidelines flag that as a minor style point.",
     "file": "music_assistant/controllers/music/media/albums.py",
     "line": 1454
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_matching_provider_track also requires the durations to agree for both the ISRC match and the position match, but the README leaves that out.",
+    "reason": "`_matching_provider_track` (albums.py:2098-2117) also requires the durations to agree, but the README only mentions ISRC or position and title. The README is a summary and what it says isn't wrong, it just leaves out the tolerance, so this is minor.",
     "file": "music_assistant/controllers/player_queues/README.md",
     "line": 542
    }
@@ -43,12 +43,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When you open or play a library album that is linked to a streaming service, this PR now links its library tracks to that service's matching tracks (same ISRC, or same position, title and length). It reuses the tracklists the album already fetches, so it makes no extra requests. As a result, the album can play from its best source. The matching is careful, it never merges or takes over tracks another library item holds, and tests cover it.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When you open or play a library album that is linked to a streaming service, its library tracks are now linked to that service's matching tracks (same ISRC, or same position, title and length). This reuses the tracklists the album already fetches. Linking never merges library items and never takes a track another item holds, so the album can play from its best source, also in existing libraries. Tests cover the matching.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "This links an album's library tracks to its streaming services' tracks while the album listing is assembled. There are only minor points: error handling around the linking, one docstring and the README wording."
+  "summary": "Only minor points: no error handling around linking in `_assemble`, a long private docstring, and a README line that leaves out the duration check. No changes requested."
  },
- "request_id": "server-8570-issue-7424419099",
- "seconds": 33.59321612900004,
- "credits": 21.516
+ "request_id": "server-8570-issue-7426704669",
+ "seconds": 31.68287975700001,
+ "credits": 20.5219
 }
