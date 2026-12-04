@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e5ba69d65479ff0b2608531fde7731ada6dd1bca",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/game-types/guess-the-song/GuessTheSongSetup.vue",
+   "line": 80,
+   "explanation": "The step-by-step setup is now the only place that mounts a setup adapter, and it always passes stage=\"rules\". That leaves dead code in all four adapters: the stage=\"all\" branch (source selector, before-sources slot, Create button), plus canCreate, create(), the create emit and sharedConfigValid. Only registry.test.ts still reaches it.",
+   "fix": "Remove the music and Create part from the adapters along with the stage prop, the before-sources slot and the create emit, and keep only the rules and buildRequest/rulesValid."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "MediaSearch now hides its results when focus moves outside. It has two callers: MusicQuizSourceSelector and PartyGuestView. Focus on the search field or its Search button is still kept by the anchor check, and focus inside the portalled results is not 'outside'. Neither caller relied on results staying open after focus left.",
+   "file": "src/views/PartyGuestView.vue",
+   "line": 10
+  },
+  {
+   "fact": "The new optional stage prop leaves the adapters' default behavior unchanged, because an unset stage is !== 'rules'. So the registry test that mounts adapters without it still renders the full adapter.",
+   "file": "tests/components/music-quiz/registry.test.ts",
+   "line": 434
+  },
+  {
+   "fact": "MusicQuizSetupWizard and the configure_game key are only replaced, not used elsewhere. The dashboard is the wizard's only consumer and now mounts MusicQuizSteppedSetup with the same props and events.",
+   "file": "src/views/MusicQuizDashboardView.vue",
+   "line": 191
+  }
+ ],
+ "unread": [],
+ "summary": "The step-by-step setup is wired correctly: picks and per-game rules are kept, create payloads match the old ones, and the MediaSearch focus change is safe for both callers. The only point is that the adapters' old music-and-Create path is now dead code.",
+ "request_id": "frontend-3549-issue-7426084372",
+ "seconds": 372.25079436500005,
+ "credits": 150.30258
+}
