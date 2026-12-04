@@ -189,6 +189,12 @@ def test_other_heads_keep_the_two_leg_rule():
     assert approval(live=True, by_act=False, posted=False, claude=None) == []
 
 
+@pytest.mark.parametrize("claude", [{"status": "failed"}, {"status": "timeout"}, {}], ids=["failed", "timeout", "no-status"])
+def test_a_dispatched_approval_on_a_head_with_a_claude_result_needs_all_three_legs(claude):
+    assert approval(live=True, by_act=False, posted=False, claude=claude) == [f"Claude's review of this head is {claude.get('status', 'missing')}, not ok"]
+    assert approval(live=True, by_act=False, posted=False, claude=OK) == []
+
+
 def test_a_dispatched_comment_is_refused_on_a_posted_head_while_live():
     assert pc.comment_problems(posted=True, live=True, by_act=False) == ["Bot-MArley already posted this head's review from Actions"]
 

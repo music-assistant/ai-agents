@@ -69,7 +69,7 @@ def comment_problems(posted, live, by_act):
 
 def approval_problems(pr_json, files, legs, request, comment, permission, body, *, live, by_act, posted, claude):
     """Why an approval is refused, except a head that moved, which the caller checks against its own head. legs is {"grok": saved, "sage": saved}, each {} when missing; claude is the saved
-    review of Claude's leg or None. While live, act and a head that has been posted need all three legs."""
+    review of Claude's leg or None. While live, act, a head that has been posted and a head with a Claude result need all three legs."""
     repo, number = pr_json["base"]["repo"]["name"], pr_json["number"]
     problems = []
     requested_by = None
@@ -85,7 +85,7 @@ def approval_problems(pr_json, files, legs, request, comment, permission, body, 
         else:
             print("::warning::the approve request on poller-state isn't the PR author's own approve comment as a server admin; ignoring it")
     needed = [("GPT", legs["grok"]), ("OHF-Sage", legs["sage"])]
-    if live and (by_act or posted):
+    if live and (by_act or posted or claude is not None):
         needed.append(("Claude", claude or {}))
     for name, saved in needed:
         status = saved.get("status")
