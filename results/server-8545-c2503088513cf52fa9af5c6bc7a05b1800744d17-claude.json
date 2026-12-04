@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c2503088513cf52fa9af5c6bc7a05b1800744d17",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "on_source_unselected still runs in the outer finally after the aclosing block, so the only behavior change is that the inner stream closes first, matching the order the HTTP route already uses; both callers (get_stream wrapping and the live HLS path) only consume the wrapped generator.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2835
+  },
+  {
+   "fact": "AnnouncementRender.get_stream consumers (airplay/announce.py, sendspin/announce.py, controller.py) only iterate or aclose the stream; closing the inner ffmpeg/_read generator earlier changes no yielded data.",
+   "file": "music_assistant/controllers/streams/announcements.py",
+   "line": 111
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "a large file; only the changed region, the wrapper's callers and the imports were read"
+  },
+  {
+   "file": "tests/controllers/streams/test_audio_sources.py",
+   "why": "a large test file; only the added tests and the imports were read"
+  },
+  {
+   "file": "tests/controllers/streams/test_announcement_stream.py",
+   "why": "only the added test, the imports and the constants were read"
+  }
+ ],
+ "summary": "Closing the inner streams early with aclosing is correct, and on_source_unselected still runs after the stream is closed. The earlier point about the test's ffmpeg branch is fixed, and nothing new is open.",
+ "request_id": "server-8545-issue-7426443144",
+ "seconds": 56.57810877099999,
+ "credits": 30.40552
+}
