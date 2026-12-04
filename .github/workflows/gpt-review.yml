@@ -110,7 +110,13 @@ jobs:
           if git init -q repo && git -C repo fetch -q --depth=1 "https://github.com/music-assistant/$REPO.git" "pull/$PR/head" \
               && [ "$(git -C repo rev-parse FETCH_HEAD)" = "$HEAD_SHA" ] && git -C repo -c advice.detachedHead=false checkout -q FETCH_HEAD; then
             rm -rf repo/.git
-            echo "code: $(du -sh repo | cut -f1)"
+            # Keep only plain files and folders: a symlink in the PR could point outside repo/
+            odd=$(find repo ! -type f ! -type d -printf . | wc -c)
+            if [ "$odd" -gt 0 ]; then
+              echo "Removed $odd entries that aren't plain files or folders (symlinks and the like)"
+              find repo ! -type f ! -type d -delete || { echo "::warning::Couldn't remove them; reviewing the diff only"; rm -rf repo; }
+            fi
+            [ ! -d repo ] || echo "code: $(du -sh repo | cut -f1)"
           else
             echo "::warning::Couldn't fetch the code at $HEAD_SHA (pushed again since?); reviewing the diff only"
             rm -rf repo
@@ -144,9 +150,10 @@ jobs:
           echo "memory: index $(wc -c < memory-index.md) bytes, entries $(wc -c < memory.md) bytes"
 
       - name: Install Copilot CLI
-        run: npm install -g @github/copilot
+        run: npm install -g @github/copilot@1.0.116
 
-      # The PR's diff and code are untrusted input, so the model may only read and grep the files in ./review.
+      # The PR's diff and code are untrusted input, so the model may only read and grep the files in ./review,
+      # with the CLI's own read-only tools, which refuse paths outside it. No shell.
       - name: Review via Copilot CLI
         working-directory: review
         env:
@@ -162,7 +169,7 @@ jobs:
             : > findings.raw
             exit 0
           fi
-          tools=(--allow-tool 'read' --allow-tool 'shell(grep:*)' --allow-tool 'shell(ls:*)')
+          tools=(--no-custom-instructions --available-tools=view,grep,glob --deny-tool=shell,write,url,memory,spike --disallow-temp-dir)
           if [ "$LABEL" = Sage ]; then
             if [ ! -s standards.md ]; then
               echo "Couldn't fetch the OHF-Sage standards from chrisuthe/ohf-sage." > error.log
@@ -175,7 +182,7 @@ jobs:
           spec.md (the requirements it should meet, with the Team members' comments, which are part of the
           spec; may be empty) and the WHOLE of pr.diff.
           repo/ is the repository at the PR's head commit (missing if it couldn't be fetched; then review the
-          diff alone). Read each changed file there in full, not only its hunks, and grep -rn repo/ for the
+          diff alone). Read each changed file there in full, not only its hunks, and search repo/ with the grep tool for the
           callers of every function, method, constant or default the diff changes or removes, to check they
           still work. repo-standards.md holds the repository's own instructions (CLAUDE.md, AGENTS.md and
           .github/copilot-instructions.md from the base branch; it may be empty): review against them, and
@@ -205,7 +212,7 @@ jobs:
           spec.md (the requirements it should meet, with the Team members' comments, which are part of the
           spec; may be empty) and the WHOLE of pr.diff.
           repo/ is the repository at the PR's head commit (missing if it couldn't be fetched; then review the
-          diff alone). Read each changed file there in full, not only its hunks, and grep -rn repo/ for the
+          diff alone). Read each changed file there in full, not only its hunks, and search repo/ with the grep tool for the
           callers of every function, method, constant or default the diff changes or removes, to check they
           still work. repo-standards.md holds the repository's own instructions (CLAUDE.md, AGENTS.md and
           .github/copilot-instructions.md from the base branch; it may be empty): review against them, and
