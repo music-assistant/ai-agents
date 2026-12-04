@@ -6,30 +6,30 @@
   "decisions": [
    {
     "ids": [
-     "A1",
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Returning None for a 200 body that can't be parsed, or for a disconnect while reading it, is older code that this PR leaves as it was. It's a rare edge case. The PR does what it set out to do: it fixes the common cases (error statuses and the rate-limit answer) that were cached as missing artwork. Raising ResourceTemporarilyUnavailable there too would be a small, optional improvement.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 213
+   },
+   {
+    "ids": [
+     "B1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private `_get_data` now has a multi-line docstring with a parameter list; the team guidelines flag this as minor.",
+    "reason": "The private `_get_data` now has a multi-line docstring with `:param:` entries and notes on how it works inside. The review guidelines ask for a one-line docstring on private methods. This is a style point only.",
     "file": "music_assistant/providers/fanarttv/__init__.py",
     "line": 175
-   },
-   {
-    "ids": [
-     "B1"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The parse-failure and disconnect paths are unchanged older code. A 200 with an unreadable body, or a disconnect mid-read, is rare. The PR moves every error status and the rate-limit answer to ResourceTemporarilyUnavailable, which covers the cases it set out to fix. Raising here too would be a nice follow-up but isn't needed.",
-    "file": "music_assistant/providers/fanarttv/__init__.py",
-    "line": 213
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Failed requests return None, so enrichment waits 90 days; raise ResourceTemporarilyUnavailable instead.",
+    "point": "A failed request should raise ResourceTemporarilyUnavailable, so enrichment retries soon instead of waiting 90 days.",
     "raised_by": [
      "review-4805959786"
     ],
@@ -39,7 +39,7 @@
     "status": "addressed"
    },
    {
-    "point": "fanart.tv may answer an unknown id with a 404; treat it as an empty, cached answer.",
+    "point": "fanart.tv may answer an unknown id with a 404. That answer should be cached as an empty result, not treated as a failure.",
     "raised_by": [
      "review-4805959779"
     ],
@@ -47,6 +47,17 @@
      "review-4805993509"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Invalidate legacy cached JSON error entries with a cache checksum. Declined on purpose by the lead.",
+    "raised_by": [
+     "review-4805935872"
+    ],
+    "settled_by": [
+     "review-4805947135",
+     "issue-7425434524"
+    ],
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -55,12 +66,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops the fanart.tv provider from caching error answers as if they were missing artwork. An unknown id, whether it comes back as an empty 200 or a 404, is cached as an empty result. Error statuses and rate-limit answers now raise `ResourceTemporarilyUnavailable`, so enrichment retries the item after the short retry interval. New tests cover the cached, empty and error cases. The earlier requested changes are fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR stops the fanart.tv provider from caching error answers as if they were missing artwork. An unknown id, whether it comes back as an empty 200 or as a 404, is cached as an empty result. Error statuses and rate-limit answers now raise `ResourceTemporarilyUnavailable`, so enrichment tries the item again after the short retry interval instead of after 90 days. New tests cover the cached and uncached cases. The earlier points are fixed, and the cache-checksum idea was declined on purpose.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Error answers from fanart.tv are no longer cached and are retried soon; only minor points remain, and nothing blocks the PR."
+  "summary": "Nothing blocks this PR. The earlier points are fixed, and the only remaining notes are minor: a docstring style point and a rare unparsable-body path."
  },
- "request_id": "server-8567-issue-7424391566",
- "seconds": 32.607029329,
- "credits": 21.80598
+ "request_id": "server-8567-issue-7425434524",
+ "seconds": 36.350840469999994,
+ "credits": 24.45346
 }
