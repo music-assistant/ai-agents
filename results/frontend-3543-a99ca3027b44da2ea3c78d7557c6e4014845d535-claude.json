@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a99ca3027b44da2ea3c78d7557c6e4014845d535",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/MusicQuizYoureIn.vue",
+   "line": 6,
+   "explanation": "role=\"status\" makes the panel a live region, so the auto-start countdown in the slot (a role=\"timer\" that updates every second) may be read out on each tick by screen readers.",
+   "fix": "Put role=\"status\" only on the static \"You're in!\" heading, or use aria-live=\"off\" on the slot wrapper."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/music-quiz/MusicQuizStages.test.ts",
+   "line": 414,
+   "explanation": "The comment says MusicQuizYoureIn uses the globally injected $t, but it imports $t from @/plugins/i18n, which this file already mocks with vi.mock. Imports in script setup take precedence over global mocks, so the extra mock does nothing and the comment is wrong.",
+   "fix": "Drop the global mocks entry and its comment."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/components/music-quiz/MusicQuizLeaderboard.test.ts",
+   "line": null,
+   "explanation": "No test checks that hideScores actually hides the rank and score columns. The stage test only checks that the prop is passed to a stub.",
+   "fix": "Add a case that mounts with hideScores and asserts that ranks and scores are not rendered while names still are."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/MusicQuizYoureIn.vue",
+   "line": 2,
+   "explanation": "The comment mentions \"after joining mid-round\", but in this PR the component is only used in the lobby.",
+   "fix": "Describe only the current use, or add the mid-round case in the PR that introduces it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "hideScores is an optional prop that defaults to undefined. The other callers (MusicQuizPresentStage, MusicTimelinePresentBody, MusicQuizDashboardView, MusicQuizDashboardStageView and the non-lobby branches of MusicQuizPlayerStage and MusicQuizSessionPanels) don't pass it, so they still render ranks and scores.",
+   "file": "src/components/music-quiz/MusicQuizLeaderboard.vue",
+   "line": 101
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/translations/en.json",
+   "why": "Large file. Only the music_quiz section and the existing players keys were checked."
+  }
+ ],
+ "summary": "A small, self-contained lobby UI change with no blocking issues. There are minor points on live-region announcements, a wrong test comment with a mock that does nothing, and a missing unit test for hideScores.",
+ "request_id": "frontend-3543-issue-7425498943",
+ "seconds": 67.940306069,
+ "credits": 35.8262
+}
