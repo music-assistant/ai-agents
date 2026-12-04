@@ -1,0 +1,135 @@
+{
+ "repo": "frontend",
+ "pr": 3490,
+ "head": "73c43c232c8d58b9a3b0c34b2cfa83431e26996f",
+ "request_id": "frontend-3490-issue-7396284400",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47233625643,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 4,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796342893,
+ "seconds": {
+  "setup": 33,
+  "gather": 9,
+  "legs": 181,
+  "judge": 75,
+  "checks": 19
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 63.140190844,
+   "credits": 28.62976,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/translations/en.json",
+      "line": 1674,
+      "explanation": "This PR changes text that users see in the audio processing details, but the description has no before and after screenshots. The repository standards ask for them on UI changes.",
+      "fix": "Add before and after screenshots of the volume normalization line in the audio processing details."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only normalizationModeLabel reads the two changed keys. The keys keep their names, so no lookup breaks and only the shown text changes.",
+      "file": "src/composables/useAudioProcessingDetails.ts",
+      "line": 1288
+     },
+     {
+      "fact": "No test checks the old English labels 'Dynamic' or 'Fallback dynamic', so no test depended on the old text.",
+      "file": "tests/composables/useAudioProcessingDetails.test.ts",
+      "line": 435
+     }
+    ],
+    "unread": [],
+    "summary": "This PR only renames two English labels for volume normalization modes, and the translation keys stay the same. The only point is minor: the UI text change has no screenshots."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 157.54804176800002,
+   "credits": 62.71,
+   "answer": [
+    {
+     "severity": "critical",
+     "file": "src/translations/en.json",
+     "line": 1674,
+     "explanation": "`dynamic` is the Automatic setting and is already shown with a measured LUFS value, while `fallback_dynamic` is the unmeasured fallback (same pattern as `fallback_fixed_gain`). These two strings are swapped, so a measured Automatic stream is labeled as estimated and an unmeasured fallback is not."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 51.74309806500001,
+   "credits": 24.88668,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "src/translations/en.json",
+     "line": 1674,
+     "explanation": "This PR changes what users see in the audio processing details: \"Dynamic\" becomes \"Automatic (estimated level)\", and \"Fallback dynamic\" becomes \"Automatic\". The description has no before and after screenshots showing the new labels.",
+     "principle": "PRs that change UI must include screenshots or a short video of the end result, and every frontend PR must include before and after screenshots.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 52.287449439,
+  "credits": 27.00368,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The PR changes text users see in the audio processing details. The repository's CLAUDE.md asks for before and after screenshots on every frontend PR and on UI changes, and the description has none.",
+     "file": "src/translations/en.json",
+     "line": 1674
+    },
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "Nothing in the code backs the claim that the labels are swapped. normalizationStage only shows measured LUFS when the server sends a value, whatever the mode. The fallback_* modes follow the same pattern as fallback_fixed_gain: the measured setting with a fallback. So fallback_dynamic as the 'Automatic' setting, and dynamic as the unmeasured 'estimated level' case, match the description and the linked server change.",
+     "file": "src/composables/useAudioProcessingDetails.ts",
+     "line": 1288
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This renames the volume normalization labels in the audio processing details to match the server's new \"Automatic\" mode. The setting now shows \"Automatic\", and a track that hasn't been measured yet shows \"Automatic (estimated level)\". Only the English strings change, and the translation keys stay the same, so lookups and tests are not affected. The change looks correct. One thing from the project's PR standards is missing.\n\n**Requested changes**\n\n1. [PROBLEM] Please add before and after screenshots of the volume normalization line in the audio processing details. The labels in `src/translations/en.json:1674` and `:1678` change what users see, and the frontend's standards ask for before and after screenshots on every PR.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small translation-only rename that looks correct. Before and after screenshots of the changed labels are still needed."
+  }
+ },
+ "memory_candidates": []
+}
