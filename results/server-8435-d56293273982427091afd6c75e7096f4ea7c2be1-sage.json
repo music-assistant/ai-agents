@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d56293273982427091afd6c75e7096f4ea7c2be1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 599,
+   "explanation": "The lock is dropped only when `available` turns False. The membership cleanup also detaches a player that goes offline at a power control that cuts its power (`offline_by_power_control`), and that player is still reported as available. So a muted, plug-controlled speaker whose group is unmuted while its plug is off keeps the lock and stays silent when it is grouped again: the same bug this PR fixes.",
+   "principle": "Fix a problem at its root cause and owning location. Clear the lock wherever the controller detaches a lost player from its group (the conditions `_handle_membership_cleanup_on_state_change` already uses), not on one of those triggers only.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/volume.py",
+   "line": 591,
+   "explanation": "This private helper has a multi-line docstring with a `:param:` list that only repeats the signature. A one-line docstring is enough for a private method.",
+   "principle": "Write caller-facing docstrings and keep private-method docstrings to one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8435-issue-7423038502",
+ "seconds": 69.97141313600001,
+ "credits": 47.99486
+}
