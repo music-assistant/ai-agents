@@ -1,0 +1,128 @@
+{
+ "repo": "frontend",
+ "pr": 3494,
+ "head": "43789bdaa150e36c8cbe7913c9944b19b2d862cc",
+ "request_id": "frontend-3494-issue-7408240371",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47314454224,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 28,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796379430,
+ "seconds": {
+  "setup": 33,
+  "gather": 6,
+  "legs": 89,
+  "judge": 40,
+  "checks": 22
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 44.538106969,
+   "credits": 26.04212,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/components/ItemsListing.vue",
+      "line": 1683,
+      "explanation": "The new rule that puts the handle just before the menu is inline in a large component and has no test. If it regresses, the handle could silently go back to the start of the row or disappear.",
+      "fix": "Move the column-insertion logic into a pure helper next to trackTableColumns.ts and add a small test that checks the handle comes right before the menu, including with the touch play column."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only useTrackTableColumns calls visibleTrackColumns, and only ItemsListing uses that composable. Hiding duration under 600px therefore reaches only the track table, where the header and every row render whatever columns they are given.",
+      "file": "src/composables/useTrackTableColumns.ts",
+      "line": 32
+     },
+     {
+      "fact": "'menu' is in COLUMN_ORDER and has no minimum width, so it is always visible. The flatMap therefore always inserts the handle when dragging is allowed. Drag lookup uses data-reorder-index, not the handle's position.",
+      "file": "src/components/track-table/trackTableColumns.ts",
+      "line": 54
+     },
+     {
+      "fact": "The drag ghost gets the same trackRowColumns as the rows, so its layout still matches the row being dragged.",
+      "file": "src/components/ItemsListing.vue",
+      "line": 425
+     },
+     {
+      "fact": "TrackTableHeader's 'hidden at width' hint only covers optional columns. Duration isn't optional, so the new cutoff doesn't change the column picker.",
+      "file": "src/components/track-table/TrackTableHeader.vue",
+      "line": 148
+     }
+    ],
+    "unread": [],
+    "summary": "A small, focused layout change. The edited tests match the intended new behavior and don't hide a regression. Only one minor point: the handle placement logic has no test."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 63.989162207999996,
+   "credits": 32.2152,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 29.349109345000002,
+   "credits": 23.11578,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "src/components/ItemsListing.vue",
+     "line": 1683,
+     "explanation": "The new rule that puts the drag handle just before the menu is a pure column-ordering step written inline in an already very large component, and no test covers it. It could live next to `visibleTrackColumns` in `trackTableColumns.ts`, with a small test that checks the handle lands before the menu, including on touch devices where the play column also comes before the menu.",
+     "principle": "Put pure functions in their own module with a colocated test, and ship Vitest unit tests with new helpers so a regression is caught.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 17.616225676,
+  "credits": 13.10282,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The rule that puts the handle before the menu is a short inline computed that no test covers. Moving it into a helper with a test is a nice-to-have. The code it replaces was also inline, and the menu column is always visible, so the handle is always inserted.",
+     "file": "src/components/ItemsListing.vue",
+     "line": 1683
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! This moves the playlist drag handle to just before the menu at every width, matching the queue. It also hides the duration column when the track table is under 600px wide, so phones get room back for the title and artist. The change is small and contained. Only the track table uses these columns, and the tests are updated for the new duration cutoff.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small, contained layout change with no requested changes. The only finding is minor: the handle-placement rule has no test."
+  }
+ },
+ "memory_candidates": []
+}
