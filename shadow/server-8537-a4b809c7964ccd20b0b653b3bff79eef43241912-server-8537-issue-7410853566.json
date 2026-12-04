@@ -1,0 +1,154 @@
+{
+ "repo": "server",
+ "pr": 8537,
+ "head": "a4b809c7964ccd20b0b653b3bff79eef43241912",
+ "request_id": "server-8537-issue-7410853566",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47330405013,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 29,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796385691,
+ "seconds": {
+  "setup": 38,
+  "gather": 15,
+  "legs": 256,
+  "judge": 59,
+  "checks": 31
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 165.34827431600002,
+   "credits": 65.28976,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/go_librespot/README.md",
+      "line": 59,
+      "explanation": "The README still says ffmpeg `-readrate` is the only thing that paces this source. After this PR, a CUSTOM source is also paced in Python before ffmpeg, so the README no longer describes the design. The project standards say a change that makes a README wrong must update it in the same PR.",
+      "fix": "Say that the realtime pacer in front of ffmpeg and ffmpeg's `-readrate` both pace this source, each with a 0.5 s head start."
+     },
+     {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 417,
+      "explanation": "This comment calls ffmpeg readrate the single pacing authority and warns that pacing a second time would pin the feed to realtime and use up the head start. The controller now adds that second pacing to every CUSTOM AudioSource, so the comment is wrong. It also raises a concern the PR doesn't address: why the head start doesn't shrink.",
+      "fix": "Update the comment to match the new pacing. Explain why two cumulative pacers, each with a 0.5 s head start, keep the same headroom."
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5758,
+      "explanation": "This comment still presents `-readrate` as what stops a producer that writes faster than realtime. The new comment at line 6411 says the opposite, so the two comments now disagree about which mechanism does the pacing.",
+      "fix": "Change this comment to say that `-readrate` caps ffmpeg's output and that the input is paced in `_resolve_media_stream_source`."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "`_resolve_media_stream_source` has one caller, `get_media_stream`. Only the CUSTOM AUDIO_SOURCE branch changes; NAMED_PIPE (soloist) and the other stream types are not touched.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5754
+     },
+     {
+      "fact": "The pacer passes non-PCM or malformed formats through unchanged, so a CUSTOM source that delivers a codec is not affected. The pacer is also cumulative, so live receivers that deliver with jitter (AirPlay, VBAN, AriaCast, Ynison, Sendspin calibration) can still catch up.",
+      "file": "music_assistant/helpers/audio.py",
+      "line": 428
+     }
+    ],
+    "unread": [],
+    "summary": "The change is small, consistent with the PCM fast path, and paces only PCM. Two problems: the go-librespot README and the Spotify Connect provider comment still call ffmpeg readrate the single pacing authority, which is no longer true."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 230.45136734800002,
+   "credits": 66.2144,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 158.331508515,
+   "credits": 69.48934,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 5758,
+     "explanation": "This comment still says a provider that needs different pacing can override it by passing its own `-re`/`-readrate` arguments. After this PR, every CUSTOM AudioSource also goes through `realtime_pcm_pacer` in `_resolve_media_stream_source` before ffmpeg, and those arguments cannot turn that off. Update the comment so it describes the two layers of pacing that now apply.",
+     "principle": "Comments describe the current behavior of the code; a change that makes an existing comment wrong updates it.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 41.032888017999994,
+  "credits": 25.2904,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The README still calls ffmpeg -readrate the single pacing authority. CUSTOM AudioSources are now also paced by realtime_pcm_pacer before ffmpeg, so the README is wrong. AGENTS.md says a change that makes a README wrong must update it in the same PR.",
+     "file": "music_assistant/providers/spotify_connect/go_librespot/README.md",
+     "line": 59
+    },
+    {
+     "ids": [
+      "A2"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The comment says ffmpeg readrate is the single pacing authority and warns that a second pacer would starve the headroom. The controller now adds exactly that second pacer at audio.py:6414. The pacer is cumulative and has its own 0.5 s burst (helpers/audio.py:428-444), so the comment is out of date and misleading. It should be updated to explain why the headroom is kept.",
+     "file": "music_assistant/providers/spotify_connect/provider.py",
+     "line": 417
+    },
+    {
+     "ids": [
+      "A3",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The comment above the -readrate injection still presents it as what stops a fast producer, and says providers can override pacing with their own -re/-readrate. Neither can turn off the new pacer in _resolve_media_stream_source. This is a stale comment.",
+     "file": "music_assistant/controllers/streams/audio.py",
+     "line": 5758
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": [
+     "body"
+    ]
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @andriyor! This wraps CUSTOM AudioSource generators in `realtime_pcm_pacer` before they reach ffmpeg. go-librespot can then no longer fill the pipe with seconds of old audio, and skips reach the speaker sooner. The fix is small and sits at the right layer. The pacer passes non-PCM formats through unchanged and catches up after jitter, and the test checks that it gets the arriving format. The only remaining work is documentation that still describes the old design.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/spotify_connect/go_librespot/README.md:59` still says ffmpeg `-readrate` is the single pacing authority. CUSTOM sources are now also paced in Python before ffmpeg. Per the project's README standard in `AGENTS.md`, update it in this PR to describe both layers, each with a 0.5 s head start.\n2. [PROBLEM] The comment in `music_assistant/providers/spotify_connect/provider.py:417` (`get_audio_stream`) says ffmpeg readrate is the single pacing authority and warns that pacing a second time would starve the headroom. The controller now does exactly that. Please update it, and briefly say why the headroom is kept: the pacer is cumulative and has its own 0.5 s burst.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "The fix is small and sound. Two docs still call ffmpeg readrate the only pacer: the go-librespot README and the provider's pacing comment. Both need updating."
+  }
+ },
+ "memory_candidates": []
+}
