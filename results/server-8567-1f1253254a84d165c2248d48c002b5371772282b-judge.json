@@ -1,0 +1,71 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1f1253254a84d165c2248d48c002b5371772282b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "An error status makes `_get_data` return None, and so do `get_artist_metadata` and `get_album_metadata`. Enrichment only sets `retry_soon` for the errors in `_TEMPORARY_ERRORS`, which it catches when a provider raises them. A None return gets a normal `last_refresh`, so the item isn't asked for again for 90 days (REFRESH_INTERVAL), not after the 7-day REFRESH_RETRY_INTERVAL. coverartarchive already raises ResourceTemporarilyUnavailable for any status other than 200 or 404.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 197
+   },
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every response that isn't 200 counts as a failure, and the tests assert that `(404, {})` is not cached. If fanart.tv answers an unknown MBID with a 404 'Not found', as its v3 API does as far as we know, that most common answer is no longer cached. It is then logged as a warning and requested again on every lookup, which goes against the PR's stated goal. This needs checking against the live API.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 194
+   },
+   {
+    "ids": [
+     "A2",
+     "B2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private `_get_data` grew to several lines with `:param:` entries, against the review guidelines' docstring style.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 174
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR stops the fanart.tv provider from caching error responses (rate limits, server errors, rejected keys) as if they were missing artwork. It also adds tests for the cached and uncached cases. The idea is right, but two parts of the change don't yet do what the description promises.\n\n**Requested changes**\n\n1. [PROBLEM] A failed request still isn't retried soon (`music_assistant/providers/fanarttv/__init__.py:197`). `_get_data` returns None, so `get_artist_metadata` and `get_album_metadata` return None as well. Enrichment treats that as a normal \"nothing found\" and stamps `last_refresh`, so the item isn't due again for 90 days. Raise `ResourceTemporarilyUnavailable` for an error status (and for the rate-limit body), as the coverartarchive provider does. Enrichment then sets `retry_soon` and asks again after `REFRESH_RETRY_INTERVAL`.\n2. [PROBLEM] A 404 is now treated as a failure (`music_assistant/providers/fanarttv/__init__.py:194`). As far as we know, fanart.tv's v3 API answers an unknown MBID with HTTP 404 and a \"Not found\" body, not a 200 with an empty object. If so, the most common answer is no longer cached. It gets logged as a warning and requested again on every lookup. Please check this against the live API. If it's true, treat a 404 as \"nothing for this id\" (return `{}` so it is cached) and update the `(404, {})` test case.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 194,
+    "body": "[PROBLEM] As far as we know, fanart.tv answers an unknown MBID with a 404 \"Not found\", not a 200 with an empty object. If so, this stops caching that answer and logs a warning and asks again on every lookup. Please check against the live API. If it's true, return `{}` for a 404 so it's cached, and update the `(404, {})` test.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 197,
+    "body": "[PROBLEM] Returning None here makes the metadata getters return None, and enrichment treats that as \"no metadata\". The item then isn't refreshed again for 90 days. Raise `ResourceTemporarilyUnavailable` (as coverartarchive does) so enrichment sets `retry_soon` and retries after `REFRESH_RETRY_INTERVAL`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Two problems: failed requests return None instead of raising a temporary error, so enrichment doesn't retry them soon, and a 404 for an unknown id is probably no longer cached. There is also a minor docstring-style point."
+ },
+ "request_id": "server-8567-issue-7424080535",
+ "seconds": 48.71344291599996,
+ "credits": 25.2389
+}
