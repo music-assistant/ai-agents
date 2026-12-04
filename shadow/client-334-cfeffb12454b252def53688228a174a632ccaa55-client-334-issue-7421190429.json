@@ -1,0 +1,129 @@
+{
+ "repo": "client",
+ "pr": 334,
+ "head": "cfeffb12454b252def53688228a174a632ccaa55",
+ "request_id": "client-334-issue-7421190429",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47403694484,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 423,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796410829,
+ "seconds": {
+  "setup": 33,
+  "gather": 7,
+  "legs": 166,
+  "judge": 51,
+  "checks": 20
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 69.95608173299999,
+   "credits": 36.408,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The only shared-code change adds a new `Statistics` controller and a `statistics` property to the client. No existing parameter, branch, default or return value changes, so no existing caller is affected.",
+      "file": "music_assistant_client/client.py",
+      "line": 104
+     },
+     {
+      "fact": "The two new constants are only used by statistics.py and its tests. API_SCHEMA_VERSION stays at 101, which is right because 100 and 103 only gate these features.",
+      "file": "music_assistant_client/constants.py",
+      "line": 37
+     },
+     {
+      "fact": "send_command raises InvalidServerVersion before sending when require_schema is above the server's schema. A 100\u2013102 server therefore gets a clear error instead of a malformed command when users or all_users is set.",
+      "file": "music_assistant_client/client.py",
+      "line": 348
+     }
+    ],
+    "unread": [],
+    "summary": "This adds `client.statistics` with typed methods for the eight statistics/* commands. All calls need schema 100, and the `users` / `all_users` options need 103 when used. It comes with tests and a README entry, and I found nothing to change."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 140.57845652600002,
+   "credits": 48.1886,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 65.397239243,
+   "credits": 48.80126,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 30.70171579600003,
+  "credits": 18.96564,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [
+    {
+     "point": "Is the statistics API interface final enough to expose in the client?",
+     "raised_by": [
+      "issue-6575243610"
+     ],
+     "settled_by": [
+      "issue-6627083112",
+      "issue-7421190429"
+     ],
+     "status": "open"
+    },
+    {
+     "point": "Keep the PR on hold until the Discord discussion on extending play_history and plays_over_time is settled.",
+     "raised_by": [
+      "issue-6722447312",
+      "issue-6771439802"
+     ],
+     "settled_by": [
+      "issue-7421190429"
+     ],
+     "status": "addressed"
+    },
+    {
+     "point": "Making statistics/* part of the client's public API means later changes to those commands need schema bumps; a maintainer should decide before merge.",
+     "raised_by": [
+      "pullreview-5705455676",
+      "pullreview-5816952482"
+     ],
+     "settled_by": [
+      "issue-6627083112",
+      "issue-7421190429"
+     ],
+     "status": "waived"
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @dmoo500! This adds `client.statistics`, with a typed method for each of the eight `statistics/*` server commands. Every call needs API schema 100. Calls that use the new `users` / `all_users` options to combine several users need schema 103, so a server below 103 gives a clear `InvalidServerVersion` error instead of an unsupported request. Tests cover the command names, the parsing of results and both schema gates. The README lists the new controller.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Adds a statistics controller covering all eight statistics commands, gated on schema 100, or 103 when combining users. No issues found; a lead's question on whether the API is final is still open."
+  }
+ },
+ "memory_candidates": []
+}
