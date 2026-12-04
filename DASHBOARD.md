@@ -2038,6 +2038,27 @@ Small note, not blocking: two comments now describe the old pacing. The one at m
 ```
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/server/pull/8542">server#8542</a> Encode audio for a player in one place in the streams controller (M, ready to merge, approved)</summary>
+
+_Entry written in the 23:43 UTC, Dec 4 run._
+
+**Summary:** by marcelveldt. The output plan and ffmpeg encode of the flow, file, HLS and live HLS routes move into `_player_encode`, and the item audio reading of the file and HLS routes into `_part_audio_input`. The plain item and live source routes keep their WAV passthrough. No behavior change found. Approved by Bot-MArley on marcelveldt's `@Bot-MArley approve` for this head; a maintainer merges.
+
+**Human reviews:** author only. No open points. Hardware: confirmed, marcelveldt reports the streams lab gate green ([comment](https://github.com/music-assistant/server/pull/8542)).
+
+**Feedback posted:** [review on 8e0c1f5](https://github.com/music-assistant/server/pull/8542#pullrequestreview-6198230478) by the responder (no requested changes), then the approval on the same head.
+
+**Review per model (team only)**
+- Claude (responder, full): no critical or problem. Minor, not posted: the new private helpers have multi-line `:param:` docstrings (the neighbours do too).
+- GPT ok, Sage ok: no findings.
+- Checks: lint, test, pytest 1-3, CodeQL all green. Schema constants unchanged.
+
+Ready-to-post comment for the minor:
+```
+The docstrings of `_player_encode` and `_part_audio_input` list parameters. Private methods only need a one-line docstring; optional, since the methods around them use the same style.
+```
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/server/pull/8547">server#8547</a> Fix center and rear channels of Sendspin line-ins with 3 or 4 channels (S, almost ready, needs maintainer attention)</summary>
 
 _Entry written in the 12:45 UTC, Dec 4 run (responder review reused)._
@@ -2096,6 +2117,22 @@ Ready-to-post minor (not posted):
 [MINOR] Starting a song from the Spotify app now loses about the first 0.8 s, because the realtime sink drops audio until the player claims the source. That may be fine as the price of the stall fix, but a line about it in the Soloist README would help whoever hears the first second missing.
 ```
 
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8551">server#8551</a> Move the code that works out a track's length into its own file (L, ready to merge, approved)</summary>
+
+_Entry written in the 23:43 UTC, Dec 4 run._
+
+**Summary:** by marcelveldt. The length tolerances and source-length helpers move from `controllers/streams/audio.py` into the new `source_length.py`; `_store_measured_duration` becomes `apply_measured_duration`. Callers, README and tests use the new names, assertions unchanged, no import cycle. Approved by Bot-MArley on marcelveldt's `@Bot-MArley approve` for this head; a maintainer merges.
+
+**Human reviews:** author only. No open points. Hardware: not needed (code move); the streams lab gate is green anyway.
+
+**Feedback posted:** [review on d592578](https://github.com/music-assistant/server/pull/8551#pullrequestreview-6198196147) by the responder (no requested changes), then the approval on the same head.
+
+**Review per model (team only)**
+- Claude (responder, full): no findings. Blast radius: no use of the old private names left in the repo; `source_length.py` imports only `MediaType`.
+- GPT ok, Sage ok: no findings.
+- Checks: lint, test, pytest 1-3, CodeQL all green. Schema constants unchanged.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8554">server#8554</a> Spotify plays again after a track change or a resume on Soloist 2.0 (M, ready to merge, needs maintainer attention)</summary>
