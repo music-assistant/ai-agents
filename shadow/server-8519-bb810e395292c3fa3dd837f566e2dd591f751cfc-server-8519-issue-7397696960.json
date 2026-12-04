@@ -1,0 +1,155 @@
+{
+ "repo": "server",
+ "pr": 8519,
+ "head": "bb810e395292c3fa3dd837f566e2dd591f751cfc",
+ "request_id": "server-8519-issue-7397696960",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47242561883,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 262,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796347211,
+ "seconds": {
+  "setup": 36,
+  "gather": 14,
+  "legs": 396,
+  "judge": 92,
+  "checks": 26
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 132.542197076,
+   "credits": 67.471,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 1325,
+      "explanation": "The new `_is_hls` repeats `is_hls_url` from `music_assistant/controllers/streams/hls_stream.py`, which Sonos already uses. The shared helper also checks for the exact `/index.m3u8` part, so the two checks could drift apart.",
+      "fix": "Import `is_hls_url` from `music_assistant.controllers.streams.hls_stream` and remove `_is_hls`."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "`restart_lost_stream` now only drops a trailing `/index.m3u8` before it splits the URL. Plain flow URLs split the same way as before, and the Cast player is its only caller.",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 946
+     },
+     {
+      "fact": "`_HLS_HEADERS` gains only `Access-Control-Allow-Origin: *`. It is used only by the VOD and live HLS part responses, which are the same URLs Sonos and Bluesound already fetch, so nothing else changes for them.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 3364
+     },
+     {
+      "fact": "The FLAC override applies only to `ChromecastPlayer.playable_formats`. `default_playback_quality` stays COMPRESSED, so a Cast player only gets FLAC over HLS when the user picks lossless compressed.",
+      "file": "music_assistant/providers/chromecast/player.py",
+      "line": 215
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "A very large file. Only the changed hunks, the HLS and live HLS part handlers, the HEAD probe and the lost-stream restart paths were read."
+     },
+     {
+      "file": "music_assistant/providers/chromecast/player.py",
+      "why": "Only lines 90\u2013420, 920\u2013960 and 1060\u20131340 were read: the formats, play_media, enqueue, error restart, current media and media item code."
+     },
+     {
+      "file": "tests/controllers/streams/test_hls_route.py",
+      "why": "Only the added hunk in the diff was read."
+     },
+     {
+      "file": "tests/controllers/streams/test_live_hls_route.py",
+      "why": "Only the added hunk in the diff was read."
+     },
+     {
+      "file": "tests/controllers/streams/test_flow_reconnect.py",
+      "why": "Only the changed parameter list in the diff was read."
+     },
+     {
+      "file": "tests/models/test_player_offered_formats.py",
+      "why": "Only the changed hunks in the diff was read."
+     }
+    ],
+    "summary": "Cast players now get FLAC over HLS (16 bit, up to 48 kHz) with CORS headers and a start position of 0, and the streams README is updated. The only finding is minor: `_is_hls` repeats the existing `is_hls_url` helper."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 368.752639737,
+   "credits": 153.7394,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 84.661023677,
+   "credits": 71.45626,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/providers/chromecast/player.py",
+     "line": 1325,
+     "explanation": "The new `_is_hls` helper does the same job as the existing `is_hls_url` in `music_assistant/controllers/streams/hls_stream.py`, which the Sonos provider already imports. That helper is stricter because it matches the `/index.m3u8` playlist name the streams controller hands out. Import `is_hls_url` here instead of adding a second check that only looks at the extension.",
+     "principle": "Reuse existing shared helpers instead of reimplementing the same logic in each provider.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 70.127982583,
+  "credits": 33.2406,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "`_is_hls` re-implements `is_hls_url` from `controllers/streams/hls_stream.py:127`, which Sonos already imports. The repo standard 'Reuse over reimplementation' makes this a problem. The two checks also differ: the shared helper matches the exact `/index.m3u8` playlist name that `resolve_stream_url` hands out, while `_is_hls` matches any `.m3u8` path, so they can drift apart.",
+     "file": "music_assistant/providers/chromecast/player.py",
+     "line": 1325
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This sends FLAC to Google Cast players as HLS when \"Lossless, compressed\" is picked, so tracks get a length again and the receiver can pause, resume and seek in them. The flow stream, radio stations and live sources go out as live HLS. HLS parts now allow any origin, and the lost-stream restart handles the playlist URL. The streams README is updated and tests are added. Overall this looks solid. One small change is requested, and since this is a player provider, it still needs a test on a real Cast device.\n\n**Requested changes**\n\n1. [PROBLEM] `_is_hls` in `music_assistant/providers/chromecast/player.py:1325` repeats the shared `is_hls_url` helper from `music_assistant/controllers/streams/hls_stream.py`, which Sonos already uses. Please import that helper and drop the local copy. It checks for the exact `/index.m3u8` playlist name that `resolve_stream_url` hands out, so the two checks can't drift apart.",
+   "inline": [
+    {
+     "file": "music_assistant/providers/chromecast/player.py",
+     "line": 1325,
+     "body": "[PROBLEM] This repeats `is_hls_url` from `music_assistant.controllers.streams.hls_stream`, which Sonos already uses, and it only checks the extension, not the exact `/index.m3u8` playlist name. Please import the shared helper, use it at both call sites and remove this function.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "One problem: a local HLS URL check repeats the shared `is_hls_url` helper. A test on a real Cast device is still needed."
+  }
+ },
+ "memory_candidates": []
+}
