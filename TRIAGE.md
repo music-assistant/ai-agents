@@ -95,6 +95,8 @@ If only comments changed and the head commit is the one you already reviewed, re
 
 If the responder already reviewed the current head (an entry in `responses/{repo}-{N}.json` on the `responses` branch with action `review` or `review_again`, this `head_sha` and a posted review), that is your review of this head: don't redo steps 2 to 4. Take the findings from its posted review and record, and the GPT and OHF-Sage results from `gpt-results`. Then do the rest as usual: step 1, step 5 (unless the record has a spec check of every linked backlog item), step 6, the hardware check, steps 7 to 10, the approval when the PR qualifies (approving a head the responder commented on is fine) and the dashboard entry. Review the PR in full only when the record says part of the diff went unread.
 
+On a head that has a `results/{repo}-{N}-{head}-posted.json` on `gpt-results`, Actions has posted the review: take the findings from its `-judge` file, don't redo steps 2 to 4 or dispatch second opinions for it, and post no review or follow-up, not even a retry of a failed post or a late second opinion; hardware, board, approvals and the dashboard as usual.
+
 Parallelize with subagents, one PR per subagent.
 
 ## Review workflow (per PR)
@@ -164,7 +166,6 @@ Parallelize with subagents, one PR per subagent.
 
 ## Posting feedback on PRs
 After reviewing a non-draft PR, post the feedback on it as **one review per head commit**. Check GitHub first, by user ID: if Bot-MArley already posted a review for the current head, don't post again. PRs whose head hasn't changed since an earlier run don't get a new post, unless an earlier attempt to post on this head never landed (`post_failed` in `state.json`), or a late second opinion needs a follow-up (see "Late second opinions" below). Retry failed posts once per run. If the PR qualifies for auto-approval, the approval below *is* the post: put the summary in it, and don't post a second review.
-On a head that has a `results/{repo}-{N}-{head}-posted.json` on `gpt-results`, take the findings from its `-judge` file and post no review or follow-up; hardware, board, approvals and the dashboard as usual.
 - **One voice.** This is the team's combined, final feedback. Never mention Claude, Copilot, GPT, OHF-Sage, Sage, models, "reviews" or who found what. Merge everything into a single assessment, and leave out anything you rejected.
 - **The review body** (the message file) holds:
   - a summary of at most 5–6 lines: what the PR does, and the overall assessment;
