@@ -271,7 +271,7 @@ def test_every_steps_env_is_the_one_listed():
     times = {name: f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()}
     envs = {
         "check": {**GIVEN, "ACTION": "${{ inputs.action }}", "SHADOW": "${{ inputs.shadow }}"},
-        "gather": {**GIVEN, "READ_TOKEN": "${{ github.token }}", **models},
+        "gather": {**GIVEN, "READ_TOKEN": "${{ github.token }}", **models, "LEG_FORCE_OUT": "${{ vars.LEG_FORCE_OUT }}", "SHADOW": "${{ inputs.shadow }}"},
         "limits": {"LEG_MINUTES": "${{ steps.gather.outputs.leg_minutes }}", "LEG_CREDITS": "${{ steps.gather.outputs.leg_credits }}"},
         "legs": {**token, "AGENT_MINUTES": "${{ steps.limits.outputs.agent_minutes }}", "LEG_CREDITS": "${{ steps.limits.outputs.leg_credits }}"},
         "judge-input": {"REQUEST_ID": "${{ inputs.request_id }}"},
@@ -303,7 +303,7 @@ def test_inputs_are_only_where_these_say():
     names = {("run-name", "request_id"), ("run-name", "attempt"), ("concurrency/group", "repo"), ("concurrency/group", "pr"),
              ("review/Hand over the results/with/name", "request_id"), ("review/Hand over the results/with/name", "attempt"),
              ("save/Get the results/with/name", "request_id"), ("save/Get the results/with/name", "attempt")}
-    assert found == env | names | {("review/Check the dispatch/env/ACTION", "action"), ("review/Check the dispatch/env/SHADOW", "shadow"),
+    assert found == env | names | {("review/Check the dispatch/env/ACTION", "action"), ("review/Check the dispatch/env/SHADOW", "shadow"), ("review/Gather what the reviewers read/env/SHADOW", "shadow"),
                                    ("review/Give the judge the findings/env/REQUEST_ID", "request_id"), ("save/if", "shadow")}
     assert not places(r"github\s*\.\s*event")
 
@@ -341,7 +341,7 @@ def test_the_limits_are_checked_without_the_token_before_it():
 
 def test_the_token_steps_are_the_reviewed_ones():
     assert step("review", "legs") == {
-        "name": "Run the legs", "id": "legs", "continue-on-error": True, "timeout-minutes": LEGS_LIMIT,
+        "name": "Run the legs", "id": "legs", "if": "steps.gather.outputs.legs != '0'", "continue-on-error": True, "timeout-minutes": LEGS_LIMIT,
         "env": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}",
                 "AGENT_MINUTES": "${{ steps.limits.outputs.agent_minutes }}", "LEG_CREDITS": "${{ steps.limits.outputs.leg_credits }}"},
         "run": LEGS_RUN}
@@ -464,9 +464,9 @@ def test_the_summary_can_only_read_its_files_and_print():
 
 # ---- the conditions ----
 
-def play(job, broken=(), cancelled=None, judge="true", result="success"):
+def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3"):
     """Run a job's conditions: which step ended how, and whether the job is green. A step that's cancelled cancels the job."""
-    values, ended, ok, stopped = {"needs.review.result": result}, {}, True, False
+    values, ended, ok, stopped = {"needs.review.result": result, "steps.gather.outputs.legs": legs}, {}, True, False
     for s in steps(job):
         name = key(s)
         if not evaluate(s.get("if", ""), values, ok, stopped):
@@ -503,6 +503,14 @@ def test_nothing_fails():
 def test_with_no_leg_ok_there_is_no_judge_and_the_legs_are_handed_over():
     ended, green = play("review", judge="false")
     assert green and [n for n, outcome in ended.items() if outcome == "skipped"] == ["judge"] and ended["upload"] == "success"
+
+
+def test_the_legs_step_is_skipped_when_no_leg_runs():
+    ended, green = play("review", legs="0")
+    assert green and ended["legs"] == "skipped" and ended["after-legs"] == "success" and ended["judge-input"] == "success"
+    assert ended["copy"] == ended["upload"] == "success"
+    for legs in ("1", "2", "3"):
+        assert play("review", legs=legs)[0]["legs"] == "success"
 
 
 @pytest.mark.parametrize("judge", ["", "yes", "true ", "false"])

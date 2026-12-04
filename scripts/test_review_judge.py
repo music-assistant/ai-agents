@@ -605,3 +605,37 @@ def test_the_example_object_passes_judge_errors():
     comments |= {candidate["comment"]: "lead" for candidate in example["memory_candidates"]}
     comments |= {name: "author" for name in example["hardware"]["evidence"] if name != "body"}
     assert review_answer.judge_errors(example, ids, comments, set()) == []
+
+
+def test_a_forced_out_leg_is_not_ok_and_has_no_findings(box):
+    letters = review_judge.letters_of("r")
+    results = {**RESULTS, "claude": {"status": "forced-out"}}
+    assert "forced-out" in review_judge.STATUSES and review_judge.status_of("claude", results["claude"]) == "forced-out"
+    assert review_judge.status_of("sage", {"status": "forced-out"}, standards=False) == "forced-out"
+    review_judge.judge_input(results, box, "r", True)
+    claude = {leg: letter for letter, leg in letters.items()}["claude"]
+    assert entry(box, claude) == {"letter": claude, "status": "forced-out"}
+
+
+def test_the_judge_gets_reused_findings_under_their_letters(box):
+    reused = {**RESULTS["grok"], "seconds": 0, "credits": 0, "reused": True}
+    letters = review_judge.letters_of("r")
+    review_judge.judge_input({**RESULTS, "grok": reused}, box, "r", True)
+    grok = {leg: letter for letter, leg in letters.items()}["grok"]
+    assert [f["explanation"] for f in entry(box, grok)["findings"]] == ["It breaks.", "It breaks."] and entry(box, grok)["status"] == "ok"
+
+
+@linux
+def test_main_takes_reused_results_from_gathered_and_forced_out_legs_as_forced_out(box, tmp_path, monkeypatch):
+    out = tmp_path / "out"
+    (out / "claude").mkdir(parents=True)
+    (out / "claude" / "result.json").write_text(json.dumps(RESULTS["claude"]))
+    reused = {**RESULTS["grok"], "seconds": 0, "credits": 0, "reused": True}
+    (tmp_path / "gathered.json").write_text(json.dumps({"sage_standards": True, "reused": {"grok": reused}, "forced_out": ["sage"]}))
+    for name, value in (("BOT_BOX", box), ("BOT_OUT", out), ("LETTERS", tmp_path / "letters.json"), ("REQUEST_ID", "r"), ("GITHUB_OUTPUT", tmp_path / "output")):
+        monkeypatch.setenv(name, str(value))
+    assert review_judge.main() == 0
+    by_leg = {leg: letter for letter, leg in review_judge.letters_of("r").items()}
+    assert entry(box, by_leg["grok"])["status"] == "ok" and len(entry(box, by_leg["grok"])["findings"]) == 2
+    assert entry(box, by_leg["sage"]) == {"letter": by_leg["sage"], "status": "forced-out"}
+    assert entry(box, by_leg["claude"])["status"] == "ok" and (tmp_path / "output").read_text() == "judge=true\n"

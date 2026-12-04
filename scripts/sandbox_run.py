@@ -108,10 +108,11 @@ def roles_of(comments):
 
 
 def legs_of(given):
-    """legs.json's run part, if each leg is there once as it should be; or else ValueError."""
+    """legs.json's run part, if it holds some of the legs, each once as it should be; or else ValueError. The legs left out are
+    reused or forced out, and run nowhere."""
     entries = given.get("run") if isinstance(given, dict) else None
-    if not (isinstance(entries, list) and len(entries) == 3 and all(isinstance(entry, dict) and set(entry) == LEG_KEYS for entry in entries)
-            and {entry["leg"] for entry in entries if isinstance(entry["leg"], str)} == LEGS):
+    if not (isinstance(entries, list) and 0 < len(entries) <= 3 and all(isinstance(entry, dict) and set(entry) == LEG_KEYS for entry in entries)
+            and all(isinstance(entry["leg"], str) and entry["leg"] in LEGS for entry in entries) and len({entry["leg"] for entry in entries}) == len(entries)):
         raise ValueError("legs")
     for entry in entries:
         model, effort, seconds = entry["model"], entry["effort"], entry["seconds"]

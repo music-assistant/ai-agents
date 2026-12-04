@@ -836,6 +836,13 @@ def test_the_command_ends_well_whatever_the_legs_did(legs_box, monkeypatch, stat
     assert sandbox_run.main(["legs"]) == 0
 
 
+def test_only_the_legs_in_legs_json_are_run(legs_box, monkeypatch):
+    calls = []
+    monkeypatch.setattr(sandbox_run, "run", lambda *args, name, **more: calls.append(name) or {"status": "ok"})
+    (legs_box / "box/legs.json").write_text(json.dumps({"run": [LEG_ENTRIES[1]]}))
+    assert sandbox_run.main(["legs"]) == 0 and calls == ["sage"]
+
+
 def changed_entry(at, **more):
     entries = json.loads(json.dumps(LEG_ENTRIES))
     entries[at].update(more)
@@ -849,7 +856,7 @@ def without(at, key):
 
 
 BAD_LEGS = [
-    None, [], LEG_ENTRIES, {}, {"run": None}, {"run": LEG_ENTRIES[:2]}, {"run": LEG_ENTRIES + LEG_ENTRIES[:1]}, {"run": [LEG_ENTRIES[0]] * 3},
+    None, [], LEG_ENTRIES, {}, {"run": None}, {"run": []}, {"run": LEG_ENTRIES + LEG_ENTRIES[:1]}, {"run": [LEG_ENTRIES[0]] * 3},
     {"run": [LEG_ENTRIES[0], LEG_ENTRIES[1], None]}, changed_entry(2, leg="gpt"), changed_entry(0, more=1), without(1, "effort"), without(2, "seconds"),
     *[changed_entry(1, model=model) for model in ("", "-gpt", "gpt 5", "gpt;x", "gpt\n", ".gpt", None, 5, ["gpt"])],
     *[changed_entry(0, effort=effort) for effort in ("", "--x", "low high", 1, ["low"])], changed_entry(2, effort="low"),
