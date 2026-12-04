@@ -64,6 +64,28 @@ After a flush, `current_media` kept the flushed stream until the first STMs (1 t
 
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/aioslimproto/pull/638">aioslimproto#638</a> Report a muted player's volume negative, as LMS does (M, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 08:52 UTC, Dec 4 run._
+
+**Summary:** Status and `mixer volume ?` report a muted player's volume as negative like LMS, and `mixer volume` unmutes first; a repeated negative volume equal to the reported one is ignored (Squeezebox Radio reconnect). Checked against the LMS source. Only the squeezelite provider in server uses the library and it reads `volume_level`/`muted` directly. CI green. Author tested on JiveLite and a Squeezebox Radio (PR body). Not covered by the auto-approval rules: a maintainer approves and merges.
+
+**Human reviews:** none.
+
+**Feedback posted:** [review](https://github.com/music-assistant/aioslimproto/pull/638#pullrequestreview-6186052876), no requested changes.
+
+**Review per model (team only)**
+- Claude: no critical or problem. Minor, not posted ([cli.py:1129](https://github.com/music-assistant/aioslimproto/blob/ff67e8a518bf1da282062036b903135d33b0f8b8/aioslimproto/cli.py#L1129)): the repeated-volume guard also swallows a relative `mixer volume -5` on a player muted at 5; silent either way and the author knows relative commands are untested.
+- GPT: ok, none. OHF-Sage: ok, none. Copilot: off.
+
+Ready-to-post minor (not posted):
+
+```
+[MINOR] On a player muted at 5, a relative `mixer volume -5` is dropped by the repeated-volume guard (it equals minus the current level). LMS would unmute and end at 0. Only matters for a client that sends relative steps (an IR bridge); fine to leave.
+```
+
+</details>
+
 <details><summary>[client#334](https://github.com/music-assistant/client/pull/334) Add a statistics controller (L, almost ready, waiting for author)</summary>
 
 _Entry written in the 15:45 UTC, Nov 10 run._
@@ -2105,6 +2127,53 @@ Skips `pre-commit install` in `scripts/setup.sh` inside a git worktree, so the s
 **Models:** Claude (responder): no critical or problem. GPT: ok, none. OHF-Sage: ok, none. Minor, not posted: a bare-repo-plus-worktrees layout never installs the hook, so the message is wrong there (setup.sh:45); the `git rev-parse` calls lack `2>/dev/null` (setup.sh:44). GPT result reports model grok-4.7: worth checking the workflow's model setting.
 </details>
 
+<details><summary><a href="https://github.com/music-assistant/server/pull/8527">server#8527</a> Show the title of a radio stream when the listener hears it (L, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 08:52 UTC, Dec 4 run._
+
+**Summary:** In-band (ICY / chained Ogg) titles are held with their buffer position until the listener reaches them, a title waits 60 s at most, the pending list is capped at 10 and not serialized. Positions use the same chunk-number convention as `AudioBuffer`. Four providers that hand off in-band titles (sunshine_live, radioparadise, iheartradio, ard_audiothek) get at most one extra request per song change, no catalogue walk. Tests and README added. Core code: a maintainer approves. CI green.
+
+**Human reviews:** none.
+
+**Feedback posted:** [review](https://github.com/music-assistant/server/pull/8527#pullrequestreview-6186053764), no requested changes.
+
+**Review per model (team only)**
+- Claude: no critical or problem. Minor, not posted: `record_inband_title` returns log wording (`"27s"`) instead of the position ([inband_titles.py:142](https://github.com/music-assistant/server/blob/63e4b2e0b5c222b67c0893ca6a58f3da221f8a59/music_assistant/controllers/streams/inband_titles.py#L142)); the pending-titles key sits in the new module and not in `streams/constants.py`; the position counts decoded chunks, so a title can still show a few seconds early.
+- GPT: ok, one finding, **rejected**: [playback_tracker.py:310](https://github.com/music-assistant/server/blob/63e4b2e0b5c222b67c0893ca6a58f3da221f8a59/music_assistant/controllers/player_queues/playback_tracker.py#L310) claims the 60 s fallback never runs once the state settles. While a stream plays, `elapsed_time` changes every tick, so the check runs; a paused player hears no new title anyway.
+- OHF-Sage: ok, one minor (same as the first minor above), confirmed. Copilot: off.
+
+Ready-to-post minor (not posted):
+
+```
+[MINOR] `record_inband_title` returns text meant for the log ("27s" / "an unknown position"), so callers and tests compare against that wording. Returning the position (or None) and formatting the debug line in `audio.py` would keep the helper free of log text.
+```
+
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8528">server#8528</a> Squeezelite: offer the mute to Music Assistant again and keep it (M, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 08:52 UTC, Dec 4 run._
+
+**Summary:** Offers `VOLUME_MUTE` again, saves the mute state (`CONF_STORED_MUTED`) and restores it in `setup()` before register. Safe because the pinned aioslimproto 3.6.10 mutes with zero gain, so it doesn't depend on aioslimproto#638. Tests added, none changed. No schema change. Excluded from auto-approval (squeezelite): a maintainer approves. One CI `Verify` job from an earlier push failed; the later ones passed.
+
+**Human reviews:** none.
+
+**Feedback posted:** [review](https://github.com/music-assistant/server/pull/8528#pullrequestreview-6186053002), no requested changes.
+
+**Review per model (team only)**
+- Claude: no critical or problem. Minor, not posted: (1) the comments at `sendspin_bridge.py:615-616` and `:993` still say muting switches the output off, which isn't true for zero-gain mute; (2) `self._mute_tracking = False` in `setup()` (`player.py:187`) does nothing, the class default is already False; (3) the `_mute_tracking` guard covers a path that barely happens, fine to keep.
+- GPT: ok, none. OHF-Sage: ok, none. Copilot: off.
+
+Hardware: [author tested on JiveLite (piCorePlayer) and a Squeezebox Radio](https://github.com/music-assistant/server/pull/8528).
+
+Ready-to-post minor (not posted):
+
+```
+[MINOR] The comments in `sendspin_bridge.py` (around lines 615 and 993) say a mute command switches the player's output off. With the zero-gain mute that is no longer true, so they now contradict what this PR offers. Worth updating while you're here.
+```
+
+</details>
+
 <details><summary><a href="https://github.com/music-assistant/server/pull/8529">server#8529</a> Fix mDNS devices not found again after a provider reload (S, ready to merge, needs maintainer attention)</summary>
 
 _Entry written in the 08:45 UTC, Dec 4 run._
@@ -2118,6 +2187,26 @@ _Entry written in the 08:45 UTC, Dec 4 run._
 **Feedback posted:** [review](https://github.com/music-assistant/server/pull/8529#pullrequestreview-6185679880), no requested changes.
 
 **Models:** Claude (responder): no critical or problem. GPT: ok, none. OHF-Sage: ok, none. Minor, not posted: the replay passes the lowercased alias key to providers (pre-existing). The GPT result file reports model grok-4.7: worth checking the workflow's model setting.
+</details>
+
+<details><summary><a href="https://github.com/music-assistant/server/pull/8530">server#8530</a> Tidy up method order in the last providers (L, ready to merge, needs maintainer attention)</summary>
+
+_Entry written in the 08:52 UTC, Dec 4 run._
+
+**Summary:** Moves private methods below public ones in `_demo_audio_analysis_provider`, `bluesound`, `smart_playlist` and `soundcloud`, empties `private_methods_not_last.txt` and makes `check_method_order.py` skip the vendored CLAP folder. Verified: after sorting class members the syntax tree is identical before and after, same members per class, same comments. Closes the last item of [backlog#313](https://github.com/music-assistant/backlog/issues/313) (spec met, linked to the board). Other open PRs touching these files will probably conflict. Needs another maintainer's approval (OzGav has write, not admin on server). **Question for a maintainer:** it touches `bluesound/player.py`, a player provider, so the hardware-test rule could apply; I treated a pure reordering as not needing it and did not ask.
+
+**Human reviews:** none.
+
+**Feedback posted:** [review](https://github.com/music-assistant/server/pull/8530#pullrequestreview-6186053449), no requested changes.
+
+**Review per model (team only)**
+- Claude: no findings. Process note: the reviewing agent ran the PR's check script once, which stopped at its first import and ran nothing.
+- GPT: ok, none. OHF-Sage: ok, none. Copilot: off.
+
+| Backlog#313 requirement | Result |
+|---|---|
+| Providers (several PRs): move private methods below public ones | met (last four providers, baseline empty) |
+
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
