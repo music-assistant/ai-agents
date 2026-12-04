@@ -509,12 +509,13 @@ def start(request, dry_run, token):
 
 
 def start_review(payload, token):
-    """Dispatch review.yml in shadow beside a wake-up. A failure is logged and dropped."""
+    """Dispatch review.yml in shadow beside a wake-up. A shadow review is never retried, so it is always the last. A failure is logged and dropped."""
     rid = request_id(payload)
     if DRY:
         log(f"[dry run] would start {rid}")
         return True
-    found = dispatch("review.yml", payload, rid, {"action": payload["action"], "attempt": "1", "shadow": "true"}, token)
+    found = dispatch("review.yml", payload, rid, {"action": payload["action"], "attempt": "1", "last": "true", "head_sha": payload["head_sha"],
+                                                  "shadow": "true"}, token)
     if found:
         log(f"started the shadow review {rid}")
     return found

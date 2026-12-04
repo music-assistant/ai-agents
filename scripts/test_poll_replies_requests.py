@@ -1807,7 +1807,8 @@ def test_a_shadow_review_is_started_beside_the_wake_up(gh, monkeypatch, command)
     assert [f["action"] for f in gh.fired] == [action] and len(gh.review_dispatched) == 1
     sent = gh.review_dispatched[0]
     assert {k: v for k, v in sent.items() if k != "request"} == {
-        "repo": "server", "pr": "1", "action": action, "request_id": "server-1-issue-5", "attempt": "1", "shadow": "true"}
+        "repo": "server", "pr": "1", "action": action, "request_id": "server-1-issue-5", "attempt": "1", "last": "true",
+        "head_sha": gh.prs["server#1"]["head"]["sha"], "shadow": "true"}
     assert sent["request"]["action"] == action and [c["id"] for c in sent["request"]["comments"]] == [5]
     assert sent["request"]["head_sha"] == gh.prs["server#1"]["head"]["sha"] and sent["request"]["requested_by"] == "alice"
     assert gh.dispatched == [] and gh.state["starts"] == [] and gh.state["requests"] == {}

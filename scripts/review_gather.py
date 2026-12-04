@@ -40,6 +40,8 @@ from review_answer import memory_names  # noqa: E402
 from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 ACTIONS = ("review", "review_again")
+# What a request may ask for: an approval gets the same gathering, and counts in no review log
+REQUEST_ACTIONS = ACTIONS + ("approve",)
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
                     "model.txt")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
@@ -409,7 +411,7 @@ def legs_run(env, seconds, skip=frozenset()):
 def main():
     try:
         env, box = os.environ, Path(os.environ["BOT_BOX"])
-        request = rg.load_request(env, actions=ACTIONS, last=False)
+        request = rg.load_request(env, actions=REQUEST_ACTIONS, last=False)
         legs_run(env, 1)  # before anything is read
         if not NAME.fullmatch(env["WRITER_MODEL"]):
             raise RuntimeError("WRITER_MODEL isn't a model's name")

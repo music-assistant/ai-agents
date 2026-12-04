@@ -38,7 +38,7 @@ ACT_GIVEN = {name: "${{ inputs.%s }}" % value for name, value in ACT_INPUTS.item
 GUARD = ("${{ always() && github.ref == 'refs/heads/main' "
          "&& contains(fromJSON('[\"github-actions[bot]\", \"Bot-MArley\"]'), github.actor) "
          "&& contains(fromJSON('[\"github-actions[bot]\", \"Bot-MArley\"]'), github.triggering_actor) "
-         "&& github.run_attempt == 1 && %sinputs.shadow }}")
+         "&& github.run_attempt == 1 && %sinputs.shadow%s }}")
 CLEANING = "${{ always() && steps.sandbox.outcome == 'success' }}"
 LEGS_MINUTES = sorted({review_gather.limits_of(lines, attempt)["leg_seconds"] // 60 for lines in (0, 999, 1000, 10 ** 6) for attempt in (1, 2, 9)})
 LEGS_CREDITS = sorted({review_gather.limits_of(lines, attempt)["leg_credits"] for lines in (0, 999, 1000, 10 ** 6) for attempt in (1, 2, 9)})
@@ -58,6 +58,7 @@ case "$REPO" in REPOS) ;; *) refuse "unknown repo" ;; esac
 [[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
 [[ $HEAD_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "head_sha must be 40 hex digits"
 [[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
+echo "checked=true" >> "$GITHUB_OUTPUT"
 """.replace("REPOS)", "|".join(pr.REPOS) + ")")
 FOLDERS_RUN = """mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
 echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
@@ -161,8 +162,23 @@ def test_only_dispatches_start_it_and_the_repos_are_the_routers():
         "repo": "choice", "pr": "number", "action": "choice", "request_id": "string", "attempt": "string", "last": "boolean", "head_sha": "string", "shadow": "boolean", "request": "string"}
     assert all(value["required"] is True and set(value) <= {"description", "required", "type", "options"} for value in given.values())
     assert given["repo"]["options"] == pr.REPOS
-    assert given["action"]["options"] == [*review_gather.ACTIONS, "approve"]
+    assert given["action"]["options"] == list(review_gather.REQUEST_ACTIONS)
     assert "must be true" not in given["shadow"]["description"]
+
+
+def test_the_inputs_are_those_the_router_sends_for_a_shadow_review(monkeypatch):
+    sent = []
+    monkeypatch.setattr(pr, "api", lambda method, path, token, body: sent.append((path, body)) or {})
+    monkeypatch.setattr(pr, "DRY", False)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    request = {"repo": "server", "pr": 1234, "action": "review", "head_sha": "a" * 40, "requested_by": "alice",
+               "comments": [{"kind": "issue", "id": 99, "by": "alice", "thread": None}]}
+    assert pr.start_review(request, "token")
+    (path, body), = sent
+    assert path.endswith("/workflows/review.yml/dispatches")
+    given = flow()[True]["workflow_dispatch"]["inputs"]
+    assert set(body["inputs"]) == set(given) and all(given[name]["required"] for name in body["inputs"])
+    assert body["inputs"]["last"] == "true" and body["inputs"]["head_sha"] == "a" * 40
 
 
 def test_the_permissions_are_exactly_these():
@@ -179,7 +195,8 @@ def test_the_jobs_have_nothing_unknown():
     assert (review["timeout-minutes"], save["timeout-minutes"], save["needs"]) == (95, 5, "review")
     assert review["env"] == {**DIRS, **FILES}
     # When each part began or ended, which the save job keeps
-    assert review["outputs"] == {name.lower(): f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()}
+    assert review["outputs"] == {**{name.lower(): f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()},
+                                 "checked": "${{ steps.check.outputs.checked }}"}
 
 
 ORDER = {
@@ -481,8 +498,8 @@ def test_the_act_job():
     job = flow()["jobs"]["act"]
     assert set(job) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}
     assert (job["needs"], job["timeout-minutes"], job["runs-on"]) == ("review", 8, "ubuntu-latest")
-    assert job["if"] == GUARD % "!"
-    assert flow()["jobs"]["save"]["if"] == GUARD % ""
+    assert job["if"] == GUARD % ("!", " && needs.review.outputs.checked == 'true'")
+    assert flow()["jobs"]["save"]["if"] == GUARD % ("", "")
     download, _, act = steps("act")
     assert download["with"] == {"name": ARTIFACT, "path": "/home/runner/bot-answer"}
     assert act["run"].strip() == "python3 -I scripts/review_act.py" and "if" not in act
@@ -672,13 +689,15 @@ def test_save_runs_whatever_review_did_only_for_the_two_and_only_in_shadow(resul
 @pytest.mark.parametrize("actor", [*ACTORS, "alice", ""])
 @pytest.mark.parametrize("again", [*ACTORS, "alice"])
 @pytest.mark.parametrize("shadow", [True, False])
-def test_save_runs_only_in_shadow_and_act_only_outside_it(result, ref, actor, again, shadow):
-    values = {"github.ref": ref, "github.actor": actor, "github.triggering_actor": again, "needs.review.result": result, "inputs.shadow": shadow}
+@pytest.mark.parametrize("checked", ["true", "", "false"])
+def test_save_runs_only_in_shadow_and_act_only_outside_it_after_a_passed_check(result, ref, actor, again, shadow, checked):
+    values = {"github.ref": ref, "github.actor": actor, "github.triggering_actor": again, "needs.review.result": result, "inputs.shadow": shadow,
+              "needs.review.outputs.checked": checked}
     for attempt in ("1", "2", "0", ""):
         both = {**values, "github.run_attempt": attempt}
         allowed = ref == "refs/heads/main" and actor in ACTORS and again in ACTORS and attempt == "1"
         assert evaluate(flow()["jobs"]["save"]["if"], both, result == "success", result == "cancelled") == (allowed and shadow)
-        assert evaluate(flow()["jobs"]["act"]["if"], both, result == "success", result == "cancelled") == (allowed and not shadow)
+        assert evaluate(flow()["jobs"]["act"]["if"], both, result == "success", result == "cancelled") == (allowed and not shadow and checked == "true")
 
 
 RESULTS = ["success", "failure", "cancelled", "skipped"]
@@ -734,7 +753,7 @@ def check(tmp_path, env):
 def test_a_good_dispatch_passes(tmp_path, change):
     done = check(tmp_path, {**GOOD, **change})
     assert done.returncode == 0 and done.stdout == done.stderr == ""
-    assert re.fullmatch(r"at=[0-9]{10}\n", (tmp_path / "output").read_text())
+    assert re.fullmatch(r"at=[0-9]{10}\nchecked=true\n", (tmp_path / "output").read_text())
 
 
 @linux
@@ -743,8 +762,11 @@ def test_shadow_false_is_accepted(tmp_path):
     assert done.returncode == 0 and done.stdout == done.stderr == ""
 
 
-def test_push_is_still_refused():
+@linux
+def test_push_is_still_refused(tmp_path):
     assert set(flow()[True]) == {"workflow_dispatch"}
+    done = check(tmp_path, {**GOOD, "ACTION": "push"})
+    assert done.returncode == 1 and done.stdout == "::error::action must be review or review_again or approve\n"
 
 
 @linux
@@ -765,11 +787,21 @@ BAD = [
                   "0123456789abcdef0123456789abcdef01234567\n", "g123456789abcdef0123456789abcdef01234567"]),
     ("REPO", ["Server", "pr-triage", "", "server|frontend", "*"]),
     ("PR", ["0", "01234", "-1", "", "1234 ", "12345", "$(id)"]),
-    ("ACTION", ["reply", "", "review ", "Review", "review\n", "review|approve"]),
+    ("ACTION", ["push", "reply", "", "review ", "Review", "review\n", "review|approve"]),
     ("REQUEST_ID", ["server-1234-issue-0", "server-1234-pullreview-9", "server-1235-issue-99", "server-1234-issue-99\n", ""]),
     ("ATTEMPT", ["0", "01", "", "x", "1234567890"]),
     ("REQUEST", ["", "{}", "a b", "YWFh\n", "$(id)"]),
 ]
+
+
+@linux
+def test_checked_is_written_last_and_only_after_every_refusal(tmp_path):
+    done = check(tmp_path, GOOD)
+    assert done.returncode == 0 and re.fullmatch(r"at=[0-9]{10}\nchecked=true\n",(tmp_path / "output").read_text())
+    for n, change in enumerate(({"ACTION": "approve", "HEAD_SHA": "abc"}, {"ACTION": "push"}, {"REQUEST": "$(id)"})):
+        (tmp_path / str(n)).mkdir()
+        done = check(tmp_path / str(n), {**GOOD, **change})
+        assert done.returncode == 1 and "checked" not in (tmp_path / str(n) / "output").read_text()
 
 
 @linux

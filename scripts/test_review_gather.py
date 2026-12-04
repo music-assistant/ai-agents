@@ -667,9 +667,18 @@ def test_a_model_or_effort_that_isnt_a_name_is_refused(command, more, capsys):
     assert command(**more) == 1 and capsys.readouterr().out == "gathering failed: RuntimeError\n"
 
 
-@pytest.mark.parametrize("action", ["reply", "recheck", "approve"])
+@pytest.mark.parametrize("action", ["reply", "recheck", "push"])
 def test_only_review_requests_are_gathered(command, action, capsys):
     assert command(request=asked(action)) == 1 and capsys.readouterr().out == "gathering failed: RuntimeError\n"
+
+
+def test_an_approve_is_gathered_like_a_review(command, box):
+    assert review_gather.REQUEST_ACTIONS == (*review_gather.ACTIONS, "approve") and command(request=asked("approve")) == 0
+    assert read(box, "mode.md").startswith("# Full review\n\nno earlier full review.\n")
+
+
+def test_an_approve_doesnt_count_as_a_review_in_the_log():
+    assert review_gather.last_review([{"action": "approve", "time": "2026-12-01T10:00:00Z", "still_open": [], "review": {"full_head": "a" * 40}}], None) is None
 
 
 def test_a_review_again_is_understood(command, box):

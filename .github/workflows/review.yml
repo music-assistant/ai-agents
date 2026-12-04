@@ -88,6 +88,8 @@ jobs:
       legs_done: ${{ steps.after-legs.outputs.at }}
       judge_start: ${{ steps.judge-input.outputs.at }}
       judge_done: ${{ steps.after-judge.outputs.at }}
+      # Set by the check step after its last refusal, which act waits for
+      checked: ${{ steps.check.outputs.checked }}
     steps:
       - name: Check the dispatch
         id: check
@@ -119,6 +121,7 @@ jobs:
           [[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
           [[ $HEAD_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "head_sha must be 40 hex digits"
           [[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
+          echo "checked=true" >> "$GITHUB_OUTPUT"
 
       - name: Check out the scripts
         id: checkout
@@ -426,7 +429,7 @@ jobs:
       ${{ always() && github.ref == 'refs/heads/main'
       && contains(fromJSON('["github-actions[bot]", "Bot-MArley"]'), github.actor)
       && contains(fromJSON('["github-actions[bot]", "Bot-MArley"]'), github.triggering_actor)
-      && github.run_attempt == 1 && !inputs.shadow }}
+      && github.run_attempt == 1 && !inputs.shadow && needs.review.outputs.checked == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
