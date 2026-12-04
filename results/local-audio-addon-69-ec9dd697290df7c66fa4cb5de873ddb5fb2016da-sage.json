@@ -1,0 +1,202 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "ec9dd697290df7c66fa4cb5de873ddb5fb2016da",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "docker-examples/docker-compose.pulse.yml",
+      "line": 34,
+      "explanation": "XDG_RUNTIME_DIR, PULSE_SERVER and PULSE_COOKIE default to a fixed /run/user/1000, but the runtime-directory mount on line 75 uses /run/user/${SENDSPIN_USER_ID}. With any user ID other than 1000, PULSE_SERVER points at a socket that does not exist in the container. The example .env.example says it is \"derived from the user above\", but the lines that derive it are commented out.",
+      "principle": "MUST not hardcode a value a real user can exceed; derive the value instead.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072722851"
+    },
+    {
+      "severity": "problem",
+      "file": "docker-compose.yml",
+      "line": 25,
+      "explanation": "The default project now turns off AppArmor for every user and requires the host's D-Bus and Avahi. If the host has no bus socket, Docker creates an empty /var/run/dbus and decide_daemons exits 1, so the container restarts in a loop. The previous default, the bundled dbus and avahi-daemon, needed no host setup and kept the container confined.",
+      "principle": "Prefer sane defaults; question each toggle and keep the default the safe, working path.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    },
+    {
+      "severity": "problem",
+      "file": "docker-compose.yml",
+      "line": 81,
+      "explanation": "The entrypoint is replaced with a shell wrapper that sets SENDSPIN_NAME and then runs the base image's /init. This works around the image's name default (`: \"${SENDSPIN_NAME:=Local Audio}\"` in common.sh) instead of changing it there. It ties the Compose file to the base image's entrypoint path, and docker-compose.build.yml now names players differently.",
+      "principle": "MUST fix a problem at its root cause and in the location that owns it, not with a workaround elsewhere.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "minor",
+      "file": "docker-compose.yml",
+      "line": 38,
+      "explanation": "ENV_FILE changes only the container environment. Compose still reads ./.env to fill in LOCAL_AUDIO_SOCKET_DIR, SENDSPIN_SOCKET_DIR and SENDSPIN_USER_ID in the mounts, so another env file can mount the socket directory somewhere other than the container's SENDSPIN_SOCKET_DIR. This option is not documented and nothing needs it.",
+      "principle": "Prefer not to add speculative flexibility or extra indirection that nothing needs.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    },
+    {
+      "severity": "minor",
+      "file": "docker-compose.yml",
+      "line": 16,
+      "explanation": "The healthcheck block repeats the image's own HEALTHCHECK exactly (same command and timings), so the two copies can drift. The same applies to `group_add: audio` on line 42: exec_player already sets the player's groups with setpriv --groups, which adds `audio` and the owners of the /dev/snd nodes.",
+      "principle": "Prefer the simplest solution that works; avoid redundant configuration.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "docker-examples/docker-compose.pulse.yml",
+      "line": 1,
+      "explanation": "This file and docker-examples/.env.example are near-copies of docker-compose.yml and .env.example (about 200 lines), so every later option or comment change has to be made twice. A small override file used with `-f docker-compose.yml -f ...` would carry only the PulseAudio difference.",
+      "principle": "Prefer reusing existing pieces and extracting duplicated logic over keeping a second copy.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+    },
+    {
+      "severity": "problem",
+      "file": "docker-examples/docker-compose.pulse.yml",
+      "line": 75,
+      "explanation": "By default, the example mounts the user's whole runtime directory into a player that listens on the network, runs hook commands through `sh -c` and has AppArmor turned off. That exposes the user's session bus and agent sockets, even though mounting only the pulse/native socket and the cookie is enough.",
+      "principle": "Prefer sane defaults; the safe, minimal option should be the default, not the alternative.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2968#discussion_r2689490850"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 94906200000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 30
+      },
+      "cache_read": {
+        "tokenCount": 791285
+      },
+      "cache_write": {
+        "tokenCount": 93825
+      },
+      "output": {
+        "tokenCount": 16078
+      }
+    },
+    "totalApiDurationMs": 146505,
+    "sessionStartTime": "2026-12-04T22:44:25.723Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 14,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 885140,
+          "outputTokens": 16078,
+          "cacheReadTokens": 791285,
+          "cacheWriteTokens": 93825,
+          "reasoningTokens": 10979
+        },
+        "cacheExpiresAt": "2026-12-04T22:51:09.152Z",
+        "totalNanoAiu": 94906200000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 30
+          },
+          "cache_read": {
+            "tokenCount": 791285
+          },
+          "cache_write": {
+            "tokenCount": 93825
+          },
+          "output": {
+            "tokenCount": 16078
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 146505,
+        "totalNanoAiu": 94906200000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 14,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 885140,
+              "outputTokens": 16078,
+              "cacheReadTokens": 791285,
+              "cacheWriteTokens": 93825,
+              "reasoningTokens": 10979
+            },
+            "totalNanoAiu": 94906200000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 30
+              },
+              "cache_read": {
+                "tokenCount": 791285
+              },
+              "cache_write": {
+                "tokenCount": 93825
+              },
+              "output": {
+                "tokenCount": 16078
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 14,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 885140,
+            "outputTokens": 16078,
+            "cacheReadTokens": 791285,
+            "cacheWriteTokens": 93825,
+            "reasoningTokens": 10979
+          },
+          "totalNanoAiu": 94906200000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 30
+            },
+            "cache_read": {
+              "tokenCount": 791285
+            },
+            "cache_write": {
+              "tokenCount": 93825
+            },
+            "output": {
+              "tokenCount": 16078
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 96787,
+    "lastCallOutputTokens": 4876
+  }
+}
