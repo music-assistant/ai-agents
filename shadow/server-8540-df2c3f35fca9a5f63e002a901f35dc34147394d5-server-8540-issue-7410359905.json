@@ -1,0 +1,162 @@
+{
+ "repo": "server",
+ "pr": 8540,
+ "head": "df2c3f35fca9a5f63e002a901f35dc34147394d5",
+ "request_id": "server-8540-issue-7410359905",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327181004,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 62,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384377,
+ "seconds": {
+  "setup": 32,
+  "gather": 16,
+  "legs": 228,
+  "judge": 60,
+  "checks": 26
+ },
+ "letters": {
+  "A": "sage",
+  "B": "claude",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 74.903651217,
+   "credits": 30.64766,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5920,
+      "explanation": "The ffmpeg lines kept in log_history are stored unmasked. When a stream fails, the last 10 are logged as a warning here, and the last 5 go into AudioError messages here (line 5902) and in helpers/ffmpeg.py (lines 556 and 608). So the 'Opening' lines with a url and its token still reach the logs at default levels, which is the leak this PR sets out to close.",
+      "fix": "Keep log_history raw, because the loudness analysis parses it, and apply the masking where a tail is logged or put into an error. A shared helper such as a masked_log_tail(n) method on FFMpeg would cover all four places."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "log_history still stores the raw ffmpeg line, so callers that parse it, such as parse_ebur128_metrics in the loudness analysis provider, get the same input as before. The masking is only applied to text that is logged.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 211
+     },
+     {
+      "fact": "_mask_source applies the same three rules as the removed loop in start(), in the same order, so the logged command line is unchanged.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 1151
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "A large unchanged file. Only the part that uses log_history (lines 5795-5925) was read."
+     },
+     {
+      "file": "tests/helpers/test_ffmpeg.py",
+      "why": "Only the added test and the code around it were read. The rest of the file is unchanged."
+     },
+     {
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "why": "The changed code and its callers (lines 100-345, 520-625 and the new helpers) were read. The unchanged code between them was not."
+     }
+    ],
+    "summary": "The masking of the command line and the live log lines is sound and keeps log_history intact for its parsers. However, the stored log tails are still logged and raised unmasked when a stream fails, so urls can still reach the logs at warning level."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 204.282715337,
+   "credits": 39.7548,
+   "answer": [
+    {
+     "severity": "critical",
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 216,
+     "explanation": "Masking is only applied at the direct log calls, but the raw stderr line is still stored in log_history. Those lines are later dumped at warning level and embedded in AudioError (including the UI), so signed stream URLs still leak on the failure path this change is meant to close."
+    },
+    {
+     "severity": "problem",
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 39,
+     "explanation": "The word pattern splits on apostrophes, but ffmpeg wraps paths in single quotes without escaping internal ones. A normal library path such as \"/home/alice/Music/Guns N' Roses/01.flac\" is split, and the prefix has a slash but no dot, so it is left unmasked."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 94.23736979600001,
+   "credits": 40.55166,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 211,
+     "explanation": "The PR masks only the lines logged directly from `_log_reader_task`. `log_history` still stores each raw line, including \"Opening 'https://\u2026?token=\u2026'\". Its tail is logged at warning level in `controllers/streams/audio.py` (line 5920) and put into `AudioError` messages (`audio.py` line 5902; `ffmpeg.py` lines 556 and 608). So on an unclean exit, which is the case most likely to reach default-level logs, the url and token are still logged unmasked. Masking the line once before it is stored and logged would cover every path.",
+     "principle": "Handle secrets carefully and never write credentials to logs. Fix a problem where it starts, not at only some of the places it shows up.",
+     "citation_url": "https://github.com/music-assistant/support/issues/2583#issuecomment-2213501294"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 37.09525753499997,
+  "credits": 21.18946,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "B1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "`log_history` still stores the raw line (ffmpeg.py:211). Its tail is logged at warning level (audio.py:5920) and put into `AudioError` messages (audio.py:5902, ffmpeg.py:556 and 608), so on an unclean exit the 'Opening' lines can still log stream urls and tokens unmasked. That gap was already there before this PR, so this isn't a regression and doesn't rate critical. It is still a problem, because it leaves the PR's own goal unfinished.",
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 211
+    },
+    {
+     "ids": [
+      "C2"
+     ],
+     "decision": "downgraded",
+     "severity": "minor",
+     "reason": "Splitting on spaces and quotes only partly masks local file paths that contain spaces or apostrophes. Urls are percent-encoded, so tokens are still masked. Local sources are mostly passed through file descriptors (open_local_files), so this is cosmetic.",
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 39
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR moves the masking of urls, file paths and data uris into one shared helper. ffmpeg's own log lines that we pass on (critical errors, verbose output, and the Opening and reconnect lines) now use it too. The refactor keeps the masking of the command line the same, and the new test covers the relayed lines. One gap is left on the failure path.\n\n**Requested changes**\n\n1. [PROBLEM] `log_history` still stores each raw ffmpeg line (`music_assistant/helpers/ffmpeg.py:211`). Its tail is dumped at warning level in `music_assistant/controllers/streams/audio.py:5920` and goes into `AudioError` messages at `audio.py:5902` and `ffmpeg.py:556` and `608`. So when a stream fails, which is when logs get shared most, the 'Opening' lines with signed urls and tokens still show up unmasked. Keep `log_history` raw, because the loudness analysis parses it, and mask the tail wherever it is logged or put into an error, for example with a small shared helper.",
+   "inline": [
+    {
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 215,
+     "body": "[PROBLEM] Line 211 still adds the raw line to `log_history`. Its tail is logged at warning level (`controllers/streams/audio.py:5920`) and put into `AudioError` (`audio.py:5902`, and lines 556 and 608 here), so urls and tokens still leak when a stream fails. Mask the tail wherever it is logged or raised, and keep the history raw for the loudness parser.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "The masking refactor is sound, but one problem is left: the raw ffmpeg lines kept in log_history are still logged and put into errors unmasked when a stream fails."
+  }
+ },
+ "memory_candidates": []
+}
