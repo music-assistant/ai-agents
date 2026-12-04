@@ -1,0 +1,94 @@
+{
+ "repo": "server",
+ "pr": 8523,
+ "head": "3684abac57ed7352ae9bc50769905e0dcf8b8504",
+ "request_id": "server-8523-issue-7398232820",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47246553682,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 7,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796348898,
+ "seconds": {
+  "setup": 30,
+  "gather": 13,
+  "legs": 106,
+  "judge": 37,
+  "checks": 28
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 42.592783806,
+   "credits": 16.6418,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Each hook calls scripts/run-in-env.sh, which picks the worktree's own environment. So skipping `pre-commit install` in a worktree loses nothing: the shared hook in the main checkout still runs the tools from the right venv.",
+      "file": "scripts/run-in-env.sh",
+      "line": 7
+     },
+     {
+      "fact": "The only script that calls setup.sh is devenv.nix. In the main checkout, `--git-dir` and `--git-common-dir` give the same path, so `pre-commit install` still runs there as before.",
+      "file": "devenv.nix",
+      "line": 23
+     },
+     {
+      "fact": "Outside a git repo, both `git rev-parse` calls print nothing and the strings match, so the script falls through to the old pre-commit branch instead of stopping under `set -e`.",
+      "file": "scripts/setup.sh",
+      "line": 44
+     }
+    ],
+    "unread": [],
+    "summary": "In a worktree, setup.sh now skips `pre-commit install`, so it no longer re-points the shared hook at a venv that disappears with the worktree. The main checkout behaves as before; no issues found."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 80.810100422,
+   "credits": 14.3714,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 32.39799123700004,
+   "credits": 19.36884,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 14.987596635999978,
+  "credits": 10.86228,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This changes `scripts/setup.sh` so it skips `pre-commit install` inside a git worktree. A worktree shares the main checkout's hook, so the script no longer points that hook at a virtualenv that goes away when the worktree is removed. In the main checkout, `--git-dir` and `--git-common-dir` give the same path, so it behaves as before. The hooks still pick the right environment through `scripts/run-in-env.sh`. It's a small, focused fix.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Small dev-tooling fix that skips the pre-commit hook install in git worktrees. No issues found and no hardware test needed."
+  }
+ },
+ "memory_candidates": []
+}
