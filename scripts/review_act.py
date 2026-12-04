@@ -84,9 +84,10 @@ def act(request, files, tokens):
     def save():
         responses.save(rg.api, triage, repo, number, entry, state)
 
-    def end(outcome, **more):
+    def end(outcome, quiet=False, **more):
+        """quiet: the PR is closed or muted, so nothing is proposed either."""
         complete = outcome == "done" and legs_ok == 3 and judge_ok and mode == "full"
-        if outcome == "done" and judge_ok:
+        if outcome == "done" and judge_ok and not quiet:
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
         save()
@@ -163,7 +164,7 @@ def act(request, files, tokens):
     if pull["state"] != "open":
         if not muted:
             pr.tell_closed(bot, request, pull, lambda intro, url: pr.notify_list(intro, [url]))
-        return end("done")
+        return end("done", quiet=True)
 
     # 6. What to post, by what the bot has on this head, from any request or the routine
     reviews, issue, inline = talk["reviews"], talk["issue"], talk["review"]
@@ -203,12 +204,12 @@ def act(request, files, tokens):
         if ours:
             review_results.save(triage, review_results.result_path(repo, number, head, "posted"), {"url": ours[0], "head_sha": head, "request_id": rid},
                                 state, once=True)
-        return end(outcome, posted=list(mine.values()))
+        return end(outcome, quiet=muted, posted=list(mine.values()))
 
     # 8. Posted only on the PR as it is now
     pull = rg.api("GET", f"{base}/pulls/{number}", bot)
     if pull is None or pull["state"] != "open" or is_muted(pr_of(request), triage, state):
-        return end("done", posted=list(mine.values()))
+        return end("done", quiet=True, posted=list(mine.values()))
     if pull["head"]["sha"] != head:
         return end("moved", posted=list(mine.values()))
     try:

@@ -1045,3 +1045,22 @@ def test_a_head_with_only_the_bots_inline_replies_gets_a_whole_review(gh):
     review = bot_reviews(gh)[-1]
     assert review["body"].endswith(pr.marker(RID, H, "review")) and review_act.ADDS not in review["body"]
     assert JUDGE_REVIEW in review["body"]
+
+
+def muted_pr(gh):
+    gh.state["muted"] = [KEY]
+
+
+def closed_pr(gh):
+    gh.prs[KEY].update(state="closed", merged_at="2026-01-01T00:00:00Z")
+
+
+def muted_while_act_runs(gh):
+    gh.when(f"repos/{pr.ORG}/server/pulls/1/files", lambda: gh.state.update(muted=[KEY]))
+
+
+@pytest.mark.parametrize("how", [muted_pr, closed_pr, muted_while_act_runs])
+def test_nothing_is_proposed_for_a_muted_or_closed_pr(mem, how):
+    how(mem)
+    assert act(mem, mem.files_with()) == "done"
+    assert mem.proposed == [] and entry(mem)["memory"] == []
