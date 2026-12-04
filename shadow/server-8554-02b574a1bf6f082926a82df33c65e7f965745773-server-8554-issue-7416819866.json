@@ -1,0 +1,131 @@
+{
+ "repo": "server",
+ "pr": 8554,
+ "head": "02b574a1bf6f082926a82df33c65e7f965745773",
+ "request_id": "server-8554-issue-7416819866",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47371839026,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 210,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796400269,
+ "seconds": {
+  "setup": 38,
+  "gather": 13,
+  "legs": 352,
+  "judge": 51,
+  "checks": 29
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 256.38428074800004,
+   "credits": 85.21438,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/README.md",
+      "line": 163,
+      "explanation": "The README now leaves out three things this PR adds. A buffering Soloist 2.0 engine has to keep the sink running, or it never starts playing. The sink's padding during buffering is dropped and counts as stall time. A stream that lets go of an engine stalled for 5 s or more stops it at once, instead of after the 2 s idle grace described at line 98. Without the first point, a later change that suspends the sink on every non-playing report would bring the deadlock back.",
+      "fix": "Add a line to 'Backpressure is the cushion's' on the buffering engine keeping the sink and the padding being dropped, and note the stuck-engine stop next to the idle grace."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The PR only changes provider code: `_EngineRun.release` is only called from `SoloistBackend.release_item`, which already checks `run.stopped` and clears `self._run`. So the new early `stop()` in `release` drops the run cleanly, and the next request starts a fresh one.",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 438
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "why": "Read lines 330-470, 900-1420, 1660-1720 and 1780-2560, which hold every changed hunk and the code it touches. The rest of the file was not read."
+     },
+     {
+      "file": "tests/providers/spotify/test_soloist_backend.py",
+      "why": "Read the helpers (385-440), the stall tests (3395-3500) and all changed hunks in the diff. The rest of this large file was not read."
+     }
+    ],
+    "summary": "The fix looks right: a buffering engine keeps the sink only while a stream waits for its audio, and padding counts toward the stall timeout so a stuck engine still fails the track. The edited sink-held test now reproduces how the real code suspends the sink, so it doesn't hide a regression. One problem: the README doesn't describe the new buffering and stuck-engine handling."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 326.021693202,
+   "credits": 107.684,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 180.51570289799997,
+   "credits": 81.76466,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/providers/spotify/backends/soloist.py",
+     "line": 1225,
+     "explanation": "The `release()` docstring still says a run serving nobody idles out. After this change, `release()` also stops the run right away when its engine went `_STUCK_ENGINE_S` without sending audio, and `release_item()` relies on that through `run.stopped`. The docstring should mention this outcome for callers.",
+     "principle": "Write caller-facing docstrings that describe what the method does, not its internals, and keep them accurate to the current behaviour.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 30.95453141500002,
+  "credits": 19.42464,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The PR doesn't touch the README. It still says the sink is suspended whenever the cushion is full or for a move, and that a run left serving nobody stops after 2 s. It doesn't mention that a buffering engine keeps the sink, that buffering padding is dropped and counts as stall time, or that a stuck engine (soloist.py:1237) is stopped at once. The repo standards treat a README made incomplete by a change as a problem.",
+     "file": "music_assistant/providers/spotify/README.md",
+     "line": 163
+    },
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The release() docstring says only that the run idles out, but the method now also stops a run whose engine stalled for _STUCK_ENGINE_S or more.",
+     "file": "music_assistant/providers/spotify/backends/soloist.py",
+     "line": 1225
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @MarvinSchenkel! This fixes Spotify playback on Soloist 2.0. A buffering engine now keeps the capture sink running, so the two no longer wait on each other. A `buffering` report of the requested track starts the run and lands a move. The padding rendered while the engine buffers is dropped and counts as stall time. An engine that sent no audio for 5 s is stopped when its stream lets go, instead of being reused. The code change looks solid and is well covered by tests. Only the provider README needs to catch up.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/spotify/README.md` (around lines 98 and 163) no longer matches the behaviour. Under \"Backpressure is the cushion's\", add that a buffering engine keeps the sink running, and that the padding rendered while it buffers is dropped and counts as stall time. Without this, a later change could suspend the sink on every report other than `playing` and bring the deadlock back. Next to the 2 s idle grace, add that a run whose engine sent no audio for 5 s is stopped as soon as its stream lets go.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A sound fix for the Soloist 2.0 buffering deadlock. The only problem is that the provider README doesn't describe the new buffering and stuck-engine behaviour yet."
+  }
+ },
+ "memory_candidates": []
+}
