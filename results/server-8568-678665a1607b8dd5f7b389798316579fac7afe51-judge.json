@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "678665a1607b8dd5f7b389798316579fac7afe51",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private methods such as _send_via_proxy, _check_usable, _read and _wait_for_budget, and _registered_identity and _post in client.py, have multi-line docstrings with :raises: lists. The team's guidelines count that as a minor style point.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 131
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The proxy-wide breaker was reset on every answer, so proxy 5xx answers without X-Cache never opened it; add a test.",
+    "raised_by": [
+     "review-4806112932"
+    ],
+    "settled_by": [
+     "review-4806792084",
+     "review-4806818665"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The feiniu_music test fixture builds a bare MusicAssistant without provider_proxy, so http_session raises AttributeError.",
+    "raised_by": [
+     "review-4806112941"
+    ],
+    "settled_by": [
+     "review-4806792586",
+     "review-4806818958"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Body reads of proxied answers stay under PROXY_TIMEOUT instead of the caller's timeouts. This is deliberately left as is, and the README documents it.",
+    "raised_by": [
+     "review-4807008190"
+    ],
+    "settled_by": [
+     "review-4807008190"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds a core `provider_proxy` controller, switched off for now, that sends the metadata requests the routing table names through the Music Assistant proxy. It falls back to a direct request whenever the proxy can't help, respects a used-up budget, and adds breakers, a diagnostics section, a README and tests. Nothing changes in production while the proxy address is empty. The earlier fixes still hold: the breaker opens on repeated proxy failures, and the `feiniu_music` fixture sets `provider_proxy`. The follow-up fixes also look right: the longest budget wait is kept, and HEAD requests stay direct.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "The core proxy controller is switched off and looks sound. The only finding left is a minor docstring style point, so no changes are requested."
+ },
+ "request_id": "server-8568-issue-7426595469",
+ "seconds": 35.233181292999916,
+ "credits": 25.61452
+}
