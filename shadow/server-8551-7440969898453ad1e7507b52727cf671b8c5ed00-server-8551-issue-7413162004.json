@@ -1,0 +1,102 @@
+{
+ "repo": "server",
+ "pr": 8551,
+ "head": "7440969898453ad1e7507b52727cf671b8c5ed00",
+ "request_id": "server-8551-issue-7413162004",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47345818695,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 471,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796391540,
+ "seconds": {
+  "setup": 36,
+  "gather": 17,
+  "legs": 88,
+  "judge": 39,
+  "checks": 27
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 48.644260219,
+   "credits": 30.11618,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The helpers moved unchanged apart from their names. audio.py imports them from source_length.py, and its only callers (lines 2845, 3571, 5625, 5640-5641, 5716-5719) use the new names. Nothing in repo/ still uses the old private names.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 153
+     },
+     {
+      "fact": "The tests import the moved helpers from source_length.py directly. No test patches a moved helper or constant through audio_mod, so moving them out of audio.py breaks no patch.",
+      "file": "tests/controllers/streams/test_get_media_stream.py",
+      "line": 30
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "Over 7,000 lines. I read the changed hunks, the new import and every call site of the moved helpers, not the whole file."
+     },
+     {
+      "file": "tests/controllers/streams/test_get_media_stream.py",
+      "why": "A large file. I read the changed import and the changed tests, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "A long file. I read the changed lines and the Core Components layout, not the whole file."
+     }
+    ],
+    "summary": "A clean refactor: the length helpers move unchanged into source_length.py and get public names, and the README and tests are updated to match. I found no stale references and no behavior change."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 62.73538583999999,
+   "credits": 23.8186,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 22.239657834,
+   "credits": 22.57662,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 18.03749697799998,
+  "credits": 11.40298,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This moves the length tolerances and source-length helpers out of the very large streams `audio.py` into a new `controllers/streams/source_length.py`, without changing them. It also renames `_store_measured_duration` to `apply_measured_duration` so it can't be confused with `store_measured_duration` in `helpers/audio.py`. `audio.py` and the tests now import from the new module, nothing still uses the old private names, and the streams README lists the new file.\n\nThis looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean refactor that moves the source-length helpers into their own module, with no behaviour change. No problems were found."
+  }
+ },
+ "memory_candidates": []
+}
