@@ -6,13 +6,34 @@
   "decisions": [
    {
     "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "One sample taken 0.4\u20130.5 s after the heartbeat was due is blamed for the whole delay. Back-to-back callbacks from different providers can blame the wrong one, but one long callback is the usual case.",
+    "file": "music_assistant/helpers/loop_watchdog.py",
+    "line": 95
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_beat records a stall only when a matching sample exists. If the watchdog thread can't get the GIL during a long C call, the stall is dropped. This is a gap in diagnostics, not broken behaviour.",
+    "file": "music_assistant/helpers/loop_watchdog.py",
+    "line": 105
+   },
+   {
+    "ids": [
+     "B3",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper's docstring runs several paragraphs, explains how it walks the stack and lists its parameter and return value. The guidelines want a one-line docstring for private helpers.",
+    "reason": "The private helper _find_stall_site has a docstring of several paragraphs with :param:/:return:. The guidelines ask for one line on private methods.",
     "file": "music_assistant/helpers/loop_watchdog.py",
-    "line": 192
+    "line": 190
    }
   ],
   "spec": [],
@@ -23,12 +44,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds an event-loop watchdog that notices when the loop is held for more than half a second. It logs which provider or server module held it, for how long and where, and counts the stalls in the diagnostics report. The approach is light and the parts read so far look solid. There are no requested changes so far.\n\nThis review isn't finished yet, so more feedback may follow.",
+  "review": "Thanks @marcelveldt! This adds an event-loop watchdog. When the loop is held for more than half a second, it logs which provider or server module held it, for how long and where. It also counts the stalls per provider or module in the diagnostics report. The watchdog thread only samples while a heartbeat is overdue, so it costs very little. It starts and stops cleanly around the controllers, and the simulated-clock scenarios turn it off.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Only a minor docstring point was confirmed. Part of the review didn't finish, so more feedback may follow."
+  "summary": "Only minor findings: a stall can be blamed on the wrong provider, a stall can go uncounted, and a private docstring is too long. No requested changes."
  },
  "request_id": "server-8569-issue-7424399766",
- "seconds": 17.20643588600001,
- "credits": 12.3898
+ "seconds": 26.837207473999968,
+ "credits": 16.47736
 }
