@@ -1,0 +1,127 @@
+{
+ "repo": "server",
+ "pr": 8552,
+ "head": "3c2358c25e01e3a90fc4c02c0008f4fb9db25772",
+ "request_id": "server-8552-issue-7413210517",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47346157028,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 329,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796391668,
+ "seconds": {
+  "setup": 34,
+  "gather": 19,
+  "legs": 112,
+  "judge": 47,
+  "checks": 28
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 47.31988015999997,
+   "credits": 32.07162,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The public methods `claim_item`, `item_claimed` and `claimed_items` keep their signatures and now pass straight to `ItemClaims`. Its methods have the same bodies as the removed private ones, so the callers in player_queues/controller.py and streams/controller.py see the same behavior.",
+      "file": "music_assistant/controllers/streams/item_claims.py",
+      "line": 57
+     },
+     {
+      "fact": "`_users_of` used to filter claims with `_claim_holds` inline. It now loops over `holding_claims()`, which applies the same check, so the set of streams it names is unchanged.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5116
+     },
+     {
+      "fact": "No reference to `_ItemClaim`, `_claim_item`, `_claim_holds` or `StreamsAudio._playback_session` is left in repo/. The test modules that dropped `audio_mod` no longer use it, and test_stale_capture_slot.py keeps it for its other uses.",
+      "file": "tests/controllers/streams/stream_slot_rig.py",
+      "line": 336
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "About 7,000 lines. Only the changed hunks were read, plus searches for leftover references and unused imports."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "Only the file list and the section on claims (lines 150-170) were read."
+     },
+     {
+      "file": "tests/controllers/streams/test_buffer_users.py",
+      "why": "Only the changed hunks and the uses of claims were read."
+     },
+     {
+      "file": "tests/controllers/player_queues/test_stale_capture_slot.py",
+      "why": "Only the changed hunks and the uses of `audio_mod` were read."
+     },
+     {
+      "file": "tests/controllers/player_queues/test_queue_audio_scope.py",
+      "why": "Only the changed hunks were read."
+     },
+     {
+      "file": "tests/controllers/player_queues/test_dynamic_rebuild_keeps_tail.py",
+      "why": "Only the changed hunks were read."
+     },
+     {
+      "file": "tests/controllers/player_queues/test_stream_slot_reservation.py",
+      "why": "Only the changed hunks were read."
+     },
+     {
+      "file": "tests/controllers/streams/stream_slot_rig.py",
+      "why": "Only the changed hunks were read."
+     }
+    ],
+    "summary": "This is a faithful move of the item-claim logic into `ItemClaims`. The public API and behavior are unchanged, every reference was updated, the README lists the new file and no schema numbers change. No findings."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 87.91804062099999,
+   "credits": 44.5916,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 33.196825976000014,
+   "credits": 35.32766,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 25.71123066900003,
+  "credits": 14.82802,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This moves the item claims that keep a queue item's audio for the stream that chose to play it out of `StreamsAudio` and into a new `ItemClaims` class in `controllers/streams/item_claims.py`. `StreamsAudio` keeps `claim_item`, `item_claimed` and `claimed_items` with the same signatures and passes them to the new class. The rule that a claim holds its item only for its stream's playback session now sits in one place. The tests and the README file list follow the new names. The refactor looks clean, and playback should behave the same.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean refactor that moves item claims into their own class with no change in behavior. There are no requested changes."
+  }
+ },
+ "memory_candidates": []
+}
