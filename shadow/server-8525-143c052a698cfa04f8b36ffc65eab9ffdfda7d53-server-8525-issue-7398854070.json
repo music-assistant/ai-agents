@@ -1,0 +1,94 @@
+{
+ "repo": "server",
+ "pr": 8525,
+ "head": "143c052a698cfa04f8b36ffc65eab9ffdfda7d53",
+ "request_id": "server-8525-issue-7398854070",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47252393922,
+ "mode": "full",
+ "mode_reason": "the delta is a third or more of the PR",
+ "lines": 49,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796351562,
+ "seconds": {
+  "setup": 40,
+  "gather": 19,
+  "legs": 191,
+  "judge": 37,
+  "checks": 26
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 94.67057184299995,
+   "credits": 64.1833,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The shared rig fixture now always runs on virtual_loop_clock, which stops waiting on the real selector. None of the tests that use it (stream slot rig, queue audio buffers and scope, stale capture slot, stream feeder, buffer users, dynamic rebuild, slot reservation) starts threads, executors, subprocesses or sockets, so none relies on real time passing.",
+      "file": "tests/controllers/conftest.py",
+      "line": 42
+     },
+     {
+      "fact": "The test files that need different behaviour define their own rig fixture (file stream route, file stream crossfade, paused queue slot), so the shared rig does not reach them.",
+      "file": "tests/controllers/player_queues/test_paused_queue_slot.py",
+      "line": 255
+     },
+     {
+      "fact": "The slot reservation tests' rig override has the same name, so passing a provider class per test (TwoStreamProvider) still reaches the shared fixture's request.param.",
+      "file": "tests/controllers/player_queues/test_stream_slot_reservation.py",
+      "line": 66
+     }
+    ],
+    "unread": [],
+    "summary": "A test-only change that runs the stream slot rig tests and a few related tests on the existing virtual loop clock. None of the affected tests depends on threads, subprocesses or real time, and I found no issues."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 165.89464418599994,
+   "credits": 46.1308,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 70.39144206000003,
+   "credits": 53.86414,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 18.129584013999988,
+  "credits": 12.64688,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This moves the tests on the shared stream slot rig onto the virtual loop clock, through a new `virtual_clock` fixture. Short waits there no longer depend on how busy the machine is. The dynamic rebuild tests and the unplayable-track test now use the same clock, and the slot reservation tests build on the shared `rig` fixture instead of their own copy. Only tests change.\n\n**Requested changes**\n\nNone. This looks good to me, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Test-only change that runs the stream rig tests on the virtual loop clock; no issues found."
+  }
+ },
+ "memory_candidates": []
+}
