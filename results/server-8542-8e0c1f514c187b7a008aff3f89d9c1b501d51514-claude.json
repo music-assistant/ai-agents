@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8e0c1f514c187b7a008aff3f89d9c1b501d51514",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4045,
+   "explanation": "The docstrings of the new private helpers `_player_encode` and `_part_audio_input` have parameter lists. The team guidelines ask for a single line on private methods, but the methods around them use the same long style.",
+   "fix": "Optionally shorten them to one line, or keep them to match the methods around them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_encode_live` now takes the player and plan arguments instead of `filter_params`. Its only three callers, the live item, live flow and live source routes, all pass the new arguments, and no test calls it directly.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3913
+  },
+  {
+   "fact": "`_player_encode` passes `get_player_output_plan` the same arguments every route passed before, and `get_ffmpeg_stream` the same format, filters, pacing, encoder arguments and chunk size. `encode_format` falls back to `output_format` only on the flow route, which used `output_format` before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4077
+  },
+  {
+   "fact": "On the flow route the output plan is still built after `_update_audio_processing_context`, as before. Moving the `_active_output_streams` increment below the creation of the generator leaves it inside the same try/finally pairing.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2037
+  },
+  {
+   "fact": "Mock-based flow tests still see the calls they assert on, because `get_ffmpeg_stream` and `audio.get_player_output_plan` are still reached through the module and `self.audio`.",
+   "file": "tests/controllers/streams/test_realtime_sources.py",
+   "line": 2366
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "A file of over 4,000 lines. I read the changed routes, the new helpers and the code they rely on, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+   "why": "Only the hunk that binds the two new methods, plus the rig setup around it."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_route.py",
+   "why": "Only the hunk that binds the two new methods, plus the rig setup around it."
+  },
+  {
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "why": "Only the hunk that binds the two new methods."
+  }
+ ],
+ "summary": "The refactor keeps behavior: every route still gets the same output plan, filters, pacing and encoder arguments, and all callers of `_encode_live` were updated. No schema numbers change, and there is only one optional docstring style point.",
+ "request_id": "server-8542-issue-7426759214",
+ "seconds": 275.52141750600003,
+ "credits": 128.33702
+}
