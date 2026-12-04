@@ -152,7 +152,7 @@ def place_inline(inline, findings, diff, people=()):
     is added, once, when its line is there. A text that can't be cleaned is left out, but a token's shape raises clean_text.Refused."""
     shown, placed, rest, taken = _new_side(diff), [], [], set()
     wanted = [(c["file"], c["line"], c["body"], c.get("suggestion")) for c in inline]
-    wanted += [(f["file"], f["line"], f["reason"], None) for f in findings if f["severity"] == "critical"]
+    wanted += [(f["file"], f["line"], f"[CRITICAL] {f['reason']}", None) for f in findings if f["severity"] == "critical"]
     for path, line, text, suggestion in wanted:
         where = f"`{path}:{line}`" if line else f"`{path}`"
         try:

@@ -1089,3 +1089,10 @@ def test_a_token_shaped_inline_comment_stops_the_post_and_tells_discord(gh):
     assert act(gh, files) == "incomplete"
     assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
     assert gh.discord == ["Bot-MArley: a review was refused and not posted (token): https://github.com/music-assistant/server/pull/1"]
+
+
+def test_a_critical_the_judge_gave_no_inline_gets_a_tagged_one(gh):
+    assert act(gh, artifact(("critical", 3, "It crashes on start."))) == "done"
+    (review,) = bot_reviews(gh)
+    (inline,) = [c for c in gh.review_comments["server"] if c.get("pull_request_review_id") == review["id"]]
+    assert (inline["line"], inline["body"]) == (3, "[CRITICAL] It crashes on start.")
