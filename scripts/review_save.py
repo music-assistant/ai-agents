@@ -50,9 +50,11 @@ def shadow(request, files, times, run_id, today, now):
     gathered = gathered if isinstance(gathered, dict) else {}
     head = gathered.get("head")
     raw = {leg: files.get(f"{leg}.json") for leg in review_judge.LEGS}
+    # What gather handed over instead of the sandbox: results reused from an earlier run, and legs forced out
+    raw = review_judge.with_handed_over(raw, gathered)
     legs = {leg: leg_result(leg, raw[leg]) for leg in review_judge.LEGS}
     # Ruling S12: Sage ran without its standards
-    if not review_judge.sage_standards(gathered) and legs["sage"]["status"] != "no-run":
+    if not review_judge.sage_standards(gathered) and legs["sage"]["status"] not in ("no-run", "forced-out"):
         legs["sage"] = {"status": "failed", "error": "no standards", "seconds": legs["sage"]["seconds"], "credits": legs["sage"]["credits"]}
     letters = review_judge.letters_of(request["request_id"])
     judge = judge_result(files, gathered, raw, letters)
@@ -71,7 +73,8 @@ def leg_result(leg, raw):
     if raw is None:
         return {"status": "no-run"}
     raw = raw if isinstance(raw, dict) else {}
-    return kept(raw, review_judge.status_of(leg, raw))
+    status = review_judge.status_of(leg, raw)
+    return {"status": status} if status == "forced-out" else kept(raw, status)
 
 
 def judge_result(files, gathered, raw_legs, letters):

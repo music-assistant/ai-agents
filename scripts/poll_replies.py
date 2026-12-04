@@ -2,9 +2,10 @@
 """Find new PR comments aimed at Bot-MArley, handle the simple commands, and start what answers the rest.
 
 Runs every few minutes, and on the event sent when someone writes to the bot, from the reply-poller workflow.
-No AI here: commands are matched exactly, and everything else is passed on as comment IDs, never as text. Reviews wake
-the responder routine. Replies and rechecks go where COMMANDS_BY says: to the responder (claude), to respond.yml as
-requests (github), or to the responder with a dry run of respond.yml beside it (shadow).
+No AI here: commands are matched exactly, and everything else is passed on as comment IDs, never as text. Replies and rechecks go
+where COMMANDS_BY says: to the responder (claude), to respond.yml as requests (github), or to the responder with a dry run of
+respond.yml beside it (shadow). Reviews and approvals go where REVIEWS_BY says: to the responder (claude), to review.yml as requests (github), or
+to the responder with a shadow review of review.yml beside it (shadow).
 
 Environment:
   BOT_TOKEN              Bot-MArley's token: reads comments and repo permissions, adds reactions, posts command replies
@@ -15,8 +16,9 @@ Environment:
   ALARM_WEBHOOK_URL      Discord webhook for alarms (optional: without it nothing is sent)
   COMMANDS_BY            who answers replies and rechecks: claude (the responder; also when unset or anything else), shadow
                          (the responder, and a dry run of respond.yml beside it) or github (respond.yml)
-  REVIEWS_BY             shadow: a review is also dispatched to review.yml, which saves its review and posts nothing; anything else:
-                         only the responder reviews
+  REVIEWS_BY             who answers reviews and approvals: claude (the responder; also when unset or anything else), shadow (the responder,
+                         and a review is also dispatched to review.yml, which saves its review and posts nothing) or github (review.yml, as
+                         requests like those of respond.yml)
   DRY_RUN=1              print what would happen, change nothing
   POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
 """
@@ -30,8 +32,9 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 import responses
-from requests_state import (ACTIONS, add_comment, current_outcome, hand_over, held, is_retry, next_step, note_writer, pr_of,
-                            request_id)
+from requests_state import (ACTIONS, APPROVE_MOVED_LINE, BOUND, POSTED_WITHOUT, REVIEW_ACTIONS, add_comment, current_outcome, due_posted_without,
+                            failure_step, hand_over, held, is_last, is_retry, next_step, note_legs, note_posted_without, note_writer, pr_of,
+                            request_id, workflow_of)
 
 ORG = "music-assistant"
 REPOS = ["server", "frontend", "models", "client", "home-assistant-addon", "aioslimproto", "aiosonos", "support", "mobile-app", "desktop-app", "local-audio-addon"]
@@ -401,6 +404,17 @@ def posts_of(rid, issue_comments, review_comments):
     return found
 
 
+def acted(rid, head, items):
+    """Whether review.yml's act answered a request on this head: a comment or review of the bot's whose marker names the request, the
+    head and one of act's parts."""
+    last = re.compile(rf"<!-- marley {re.escape(rid)} {re.escape(head)} (?:review|approval|followup-\d+|line|link|approval-waits|approval-refused) -->")
+    for c in items:
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
+        if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(f"{WRITER_NOTE}\n\n") and last.fullmatch(text.rsplit("\n", 1)[-1]):
+            return True
+    return False
+
+
 def answer(token, repo, pr, comment, kind, text, part="answer", head=None, once=True):
     """Reply to a comment, once unless once is False; raises RuntimeError when the reply can't be posted."""
     mark = marker(f"{kind}-{comment['id']}", head, part)
@@ -476,7 +490,11 @@ def commands_by():
 
 
 def reviews_by():
-    return "shadow" if os.environ.get("REVIEWS_BY") == "shadow" else "claude"
+    value = os.environ.get("REVIEWS_BY")
+    return value if value in ("shadow", "github") else "claude"
+
+
+TITLES = {"respond.yml": "Respond", "review.yml": "Review"}  # what a run of each is called until its request ID
 
 
 def dispatch(workflow, request, rid, inputs, token):
@@ -496,25 +514,31 @@ def dispatch(workflow, request, rid, inputs, token):
 
 
 def start(request, dry_run, token):
-    """Dispatch respond.yml. False when GitHub answered with an error; True also when the call was cut off and may have landed."""
-    rid = request_id(request)
+    """Dispatch the request's workflow: respond.yml, or review.yml for a review or an approve, which is never a dry run. False when GitHub
+    answered with an error; True also when the call was cut off and may have landed."""
+    rid, workflow = request_id(request), workflow_of(request)
     if DRY:
         log(f"[dry run] would start {rid}")
         return True
-    found = dispatch("respond.yml", request, rid, {"attempt": str(request["attempt"]), "last": "true" if request["tries"] else "false",
-                                                    "dry_run": "true" if dry_run else "false"}, token)
+    inputs = {"attempt": str(request["attempt"]), "last": "true" if is_last(request, clock()) else "false"}
+    if workflow == "review.yml":
+        inputs.update(action=request["action"], shadow="false", head_sha=request["head_sha"])
+    else:
+        inputs["dry_run"] = "true" if dry_run else "false"
+    found = dispatch(workflow, request, rid, inputs, token)
     if found:
         log(f"started {rid} attempt {request['attempt']}{' (dry run)' if dry_run else ''}")
     return found
 
 
 def start_review(payload, token):
-    """Dispatch review.yml in shadow beside a wake-up. A failure is logged and dropped."""
+    """Dispatch review.yml in shadow beside a wake-up. A shadow review is never retried, so it is always the last. A failure is logged and dropped."""
     rid = request_id(payload)
     if DRY:
         log(f"[dry run] would start {rid}")
         return True
-    found = dispatch("review.yml", payload, rid, {"action": payload["action"], "attempt": "1", "shadow": "true"}, token)
+    found = dispatch("review.yml", payload, rid, {"action": payload["action"], "attempt": "1", "last": "true", "head_sha": payload["head_sha"],
+                                                  "shadow": "true"}, token)
     if found:
         log(f"started the shadow review {rid}")
     return found
@@ -525,17 +549,17 @@ def beyond_listing(request, runs):
     return len(runs) >= 200 and parse_time(request["started_at"]) < min(parse_time(r["created_at"]) for r in runs)
 
 
-def list_runs(token):
-    """The newest runs of respond.yml, newest first; raises when they can't be listed."""
-    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/respond.yml/runs?event=workflow_dispatch&per_page=100&page="
+def list_runs(token, workflow="respond.yml"):
+    """The newest runs of a workflow, newest first; raises when they can't be listed."""
+    path = f"repos/{os.environ['GITHUB_REPOSITORY']}/actions/workflows/{workflow}/runs?event=workflow_dispatch&per_page=100&page="
     runs = api("GET", f"{path}1", token)["workflow_runs"]
     return runs if len(runs) < 100 else runs + api("GET", f"{path}2", token)["workflow_runs"]
 
 
-def run_of(rid, attempt, runs):
-    """The status of an attempt's run: queued, in_progress, completed, or None when it isn't listed."""
+def run_of(rid, attempt, runs, title="Respond"):
+    """The status of an attempt's run: queued, in_progress, completed, or None when it isn't listed. title: what the workflow calls its runs."""
     for run in runs:
-        if run["display_title"] == f"Respond {rid} attempt {attempt}":
+        if run["display_title"] == f"{title} {rid} attempt {attempt}":
             # A run held by its concurrency group is pending, one held by GitHub waiting or requested
             return run["status"] if run["status"] in ("in_progress", "completed") else "queued"
     return None
@@ -547,9 +571,12 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
     started, runs = [(i, r) for i, r in requests.items() if r["status"] == "started"], None
     try:
         # Before any entry is read, so the entry of a run listed as ended is final
-        runs = list_runs(store.token) if started else []
+        runs = {w: list_runs(store.token, w) for w in sorted({workflow_of(r) for _, r in started})}
     except Exception as err:
-        log(f"warning: couldn't list respond.yml's runs: {err}")
+        log(f"warning: couldn't list the runs of {', '.join(sorted({workflow_of(r) for _, r in started}))}: {err}")
+        runs = None
+    for key in due_posted_without(store.state["health"], NOW):
+        report(POSTED_WITHOUT, f"https://github.com/{ORG}/{key.replace('#', '/pull/')}")
     for rid, request in started:
         if clock() >= deadline:
             log("no time left for requests; the next poll looks at the rest")
@@ -564,8 +591,9 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
             requests[rid] = requests.pop(rid)  # what was read longest ago comes first in the next poll
             try:
                 entry = responses.find(responses.read(api, store.repo, request["repo"], request["pr"], store.token), rid)
-                run = "queued" if runs is None else run_of(rid, request["attempt"], runs)
-                if run is None and beyond_listing(request, runs):
+                listed = None if runs is None else runs[workflow_of(request)]
+                run = "queued" if listed is None else run_of(rid, request["attempt"], listed, TITLES[workflow_of(request)])
+                if run is None and beyond_listing(request, listed):
                     run = "queued"  # not known to be gone; the 24-hour rule ends it
                 step = next_step(request, entry, run, NOW)
             except Exception as err:
@@ -577,31 +605,51 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
             step = "give-up"
         if message := note_writer(store.state["health"], request, entry, NOW):
             report(*message)
+        if workflow_of(request) == "review.yml":
+            for message in note_legs(store.state["health"], request, entry, NOW):
+                report(*message)
+            note_posted_without(store.state["health"], request, entry)
         outcome = current_outcome(request, entry)
         if step == "again":
-            request["moved" if outcome == "moved" else "tries"] += 1
+            if outcome == "moved":
+                request["moved"] += 1
+            else:
+                if outcome == "incomplete" and (retry_at := failure_step(request, NOW)[1]):
+                    request["retry_at"] = retry_at.isoformat()
+                request["tries"] += 1
             request["status"] = "pending"
             continue
         if step == "give-up":
             give_up_request(bot_token, request, outcome, pr_info, report)
+        elif outcome == "done" and request.get("author_review"):
+            # Only a review that was posted counts as the author's one for this commit
+            store.state["author_reviews"].append({"key": pr_of(request), "head_sha": request["head_sha"], "time": NOW.isoformat()})
         log(f"{rid} ended: {outcome or 'no answer'}")
         del requests[rid]
 
 
 def give_up_request(token, request, outcome, pr_info, report):
-    """Tell the PR, unless act has answered there or it's a reply on a PR that closed, and the maintainers that a request won't be answered."""
+    """Tell the PR, unless act has answered there or it's a reply on a PR that closed, and the maintainers, unless it's an approve the author
+    pushed past, that a request won't be answered."""
     last = request["comments"][-1]
     comment = asked_in(request, last)
     if outcome != "incomplete":
-        text, part = (MOVED_LINE, "moved") if outcome == "moved" else (LOST_LINE, "failed")
+        moved = APPROVE_MOVED_LINE if request["action"] in BOUND else MOVED_LINE
+        text, part = (moved, "moved") if outcome == "moved" else (LOST_LINE, "failed")
         try:
             pr = pr_info(request["repo"], request["pr"], fresh=True) if request["action"] == "reply" else None
-            talk = [paged(f"repos/{ORG}/{request['repo']}/{route}/{request['pr']}/comments", token) for route in ("issues", "pulls")]
-            if (not pr or pr["state"] == "open") and not posts_of(request_id(request), *talk):
+            talk = [list(paged(f"repos/{ORG}/{request['repo']}/{route}/{request['pr']}/comments", token)) for route in ("issues", "pulls")]
+            answered = posts_of(request_id(request), *talk)
+            if workflow_of(request) == "review.yml" and outcome != "moved" and not answered:
+                # A move is told whatever act said on the head it moved from
+                reviews = paged(f"repos/{ORG}/{request['repo']}/pulls/{request['pr']}/reviews", token)
+                answered = acted(request_id(request), request["head_sha"], [*talk[0], *reviews])
+            if (not pr or pr["state"] == "open") and not answered:
                 answer(token, request["repo"], request["pr"], comment, last["kind"], text, part=part)
         except Exception as err:
             log(f"warning: couldn't tell {last['by']} that their request failed: {err}")
-    report(UNFINISHED, comment["html_url"])
+    if not (outcome == "moved" and request["action"] in BOUND):  # an approve dropped for a push is no failure
+        report(UNFINISHED, comment["html_url"])
 
 
 def start_requests(store, muted, pr_info, bot_token, deadline, report, team):
@@ -637,8 +685,15 @@ def start_requests(store, muted, pr_info, bot_token, deadline, report, team):
             else:
                 report(DROPPED, url)
             continue
+        if request["action"] in BOUND and pr["head"]["sha"] != request["head_sha"]:
+            # An approve is for the commit it was noted for, and never carried to another
+            log(f"ending {rid} (the PR moved)")
+            give_up_request(bot_token, request, "moved", pr_info, report)
+            del requests[rid]
+            continue
         # A poll that dies from here on leaves a started request without a run, which the next polls see
         request.update(status="started", attempt=request["attempt"] + 1, head_sha=pr["head"]["sha"], started_at=clock().isoformat())
+        request.pop("retry_at", None)
         starts.append({"key": key, "time": NOW.isoformat(), "retry": is_retry(request), "by": request["requested_by"].lower()})
         store.save()
         if start(request, False, store.token):
@@ -707,8 +762,8 @@ def main():
         key = f"{repo}#{number}"
         entry = {"kind": kind, "id": comment["id"], "thread": thread, "by": login,
                  "role": role_of(login, pr_info(repo, number)["user"]["login"], team, leads)}
-        if mode == "github" and action in ACTIONS:
-            add_comment(requests, repo, number, action, entry, login, head, NOW)
+        if (mode == "github" and action in ACTIONS) or (reviews_by() == "github" and action in REVIEW_ACTIONS + BOUND):
+            add_comment(requests, repo, number, action, entry, login, head, NOW, author_review)
             return
         current = state["pending"].get(key)
         if current:
@@ -988,10 +1043,10 @@ def main():
     state["starts"] = [s for s in state["starts"] if parse_time(s["time"]) > NOW - timedelta(hours=2)]
     had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
     follow_requests(store, muted, pr_info, bot_token, deadline, report)
-    if mode == "github":
+    live = {workflow for workflow, by in (("respond.yml", mode), ("review.yml", reviews_by())) if by == "github"}
+    hand_over(requests, state["pending"], live)
+    if live:
         start_requests(store, muted, pr_info, bot_token, deadline, report, team)
-    else:
-        hand_over(requests, state["pending"])
     if had_requests:
         store.save()
 

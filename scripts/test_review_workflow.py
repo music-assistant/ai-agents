@@ -32,7 +32,13 @@ DIRS = {"BOT_BOX": "${{ github.workspace }}/box", "BOT_HOME": "/home/runner/bot-
         "BOT_LOGS": "/home/runner/bot-logs", "BOT_JUDGE_HOME": "/home/runner/bot-judge-home", "BOT_JUDGE_OUT": "/home/runner/bot-judge-out"}
 FILES = {"GATHERED": "/home/runner/bot-gathered.json", "LETTERS": "/home/runner/bot-letters.json", "BOT_ANSWER": "/home/runner/bot-answer"}
 INPUTS = {"REPO": "repo", "PR": "pr", "REQUEST_ID": "request_id", "ATTEMPT": "attempt", "REQUEST": "request"}
+ACT_INPUTS = {**INPUTS, "ACTION": "action", "HEAD_SHA": "head_sha", "LAST": "last"}
 GIVEN = {name: "${{ inputs.%s }}" % value for name, value in INPUTS.items()}
+ACT_GIVEN = {name: "${{ inputs.%s }}" % value for name, value in ACT_INPUTS.items()}
+GUARD = ("${{ always() && github.ref == 'refs/heads/main' "
+         "&& contains(fromJSON('[\"github-actions[bot]\", \"Bot-MArley\"]'), github.actor) "
+         "&& contains(fromJSON('[\"github-actions[bot]\", \"Bot-MArley\"]'), github.triggering_actor) "
+         "&& github.run_attempt == 1 && %sinputs.shadow%s }}")
 CLEANING = "${{ always() && steps.sandbox.outcome == 'success' }}"
 LEGS_MINUTES = sorted({review_gather.limits_of(lines, attempt)["leg_seconds"] // 60 for lines in (0, 999, 1000, 10 ** 6) for attempt in (1, 2, 9)})
 LEGS_CREDITS = sorted({review_gather.limits_of(lines, attempt)["leg_credits"] for lines in (0, 999, 1000, 10 ** 6) for attempt in (1, 2, 9)})
@@ -43,13 +49,16 @@ for actor in "$GITHUB_ACTOR" "$GITHUB_TRIGGERING_ACTOR"; do
 done
 [ "$GITHUB_REF" = refs/heads/main ] || refuse "not on main"
 [ "$GITHUB_RUN_ATTEMPT" = 1 ] || refuse "runs of this are never run again"
-[ "$SHADOW" = true ] || refuse "only shadow reviews until stage 3b"
+[[ $SHADOW =~ ^(true|false)$ ]] || refuse "shadow must be true or false"
 case "$REPO" in REPOS) ;; *) refuse "unknown repo" ;; esac
 [[ $PR =~ ^[1-9][0-9]*$ ]] || refuse "pr must be a number"
-[[ $ACTION =~ ^(review|review_again)$ ]] || refuse "action must be review or review_again"
+[[ $ACTION =~ ^(review|review_again|approve)$ ]] || refuse "action must be review or review_again or approve"
 [[ $REQUEST_ID =~ ^"$REPO-$PR"-(issue|review)-[1-9][0-9]*$ ]] || refuse "request_id must be one of this PR"
 [[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
+[[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
+[[ $HEAD_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "head_sha must be 40 hex digits"
 [[ $REQUEST =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || refuse "request must be base64"
+echo "checked=true" >> "$GITHUB_OUTPUT"
 """.replace("REPOS)", "|".join(pr.REPOS) + ")")
 FOLDERS_RUN = """mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
 echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
@@ -135,7 +144,7 @@ def test_the_top_of_the_document():
     assert set(flow()) == {"name", "run-name", True, "permissions", "concurrency", "defaults", "jobs"}
     assert flow()["permissions"] == {}
     assert flow()["defaults"] == {"run": {"shell": "bash"}}
-    assert set(flow()["jobs"]) == {"review", "save"}
+    assert set(flow()["jobs"]) == {"review", "save", "act"}
 
 
 def test_the_run_names_itself_by_the_request():
@@ -150,15 +159,50 @@ def test_only_dispatches_start_it_and_the_repos_are_the_routers():
     assert set(flow()[True]) == {"workflow_dispatch"}
     given = flow()[True]["workflow_dispatch"]["inputs"]
     assert {name: value["type"] for name, value in given.items()} == {
-        "repo": "choice", "pr": "number", "action": "choice", "request_id": "string", "attempt": "string", "shadow": "boolean", "request": "string"}
+        "repo": "choice", "pr": "number", "action": "choice", "request_id": "string", "attempt": "string", "last": "boolean", "head_sha": "string", "shadow": "boolean", "request": "string"}
     assert all(value["required"] is True and set(value) <= {"description", "required", "type", "options"} for value in given.values())
     assert given["repo"]["options"] == pr.REPOS
-    assert given["action"]["options"] == list(review_gather.ACTIONS)
+    assert given["action"]["options"] == list(review_gather.REQUEST_ACTIONS)
+    assert "must be true" not in given["shadow"]["description"]
+
+
+def test_the_inputs_are_those_the_router_sends_for_a_shadow_review(monkeypatch):
+    sent = []
+    monkeypatch.setattr(pr, "api", lambda method, path, token, body: sent.append((path, body)) or {})
+    monkeypatch.setattr(pr, "DRY", False)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    request = {"repo": "server", "pr": 1234, "action": "review", "head_sha": "a" * 40, "requested_by": "alice",
+               "comments": [{"kind": "issue", "id": 99, "by": "alice", "thread": None}]}
+    assert pr.start_review(request, "token")
+    (path, body), = sent
+    assert path.endswith("/workflows/review.yml/dispatches")
+    given = flow()[True]["workflow_dispatch"]["inputs"]
+    assert set(body["inputs"]) == set(given) and all(given[name]["required"] for name in body["inputs"])
+    assert body["inputs"]["last"] == "true" and body["inputs"]["head_sha"] == "a" * 40
+
+
+def test_the_inputs_are_those_the_router_sends_for_a_live_review_or_approve(monkeypatch):
+    monkeypatch.setattr(pr, "DRY", False)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    given = flow()[True]["workflow_dispatch"]["inputs"]
+    for action, tries in (("review", 0), ("review_again", 1), ("approve", 0)):
+        sent = []
+        monkeypatch.setattr(pr, "api", lambda method, path, token, body: sent.append((path, body)) or {})
+        request = {"repo": "server", "pr": 7, "action": action, "head_sha": "c" * 40, "requested_by": "carol", "attempt": 3, "tries": tries,
+                   "moved": 0, "queued_at": pr.NOW.isoformat(), "comments": [{"kind": "issue", "id": 5, "by": "carol", "thread": None, "role": "author"}]}
+        assert pr.start(request, False, "token") is True
+        (path, body), = sent
+        assert path.endswith("/workflows/review.yml/dispatches")
+        assert set(body["inputs"]) == set(given) and all(given[name]["required"] for name in body["inputs"])
+        assert {k: v for k, v in body["inputs"].items() if k != "request"} == {
+            "repo": "server", "pr": "7", "request_id": "server-7-issue-5", "action": action, "attempt": "3", "shadow": "false",
+            "head_sha": "c" * 40, "last": "false"}
 
 
 def test_the_permissions_are_exactly_these():
     assert flow()["jobs"]["review"]["permissions"] == {"contents": "read"}
     assert flow()["jobs"]["save"]["permissions"] == {"contents": "write"}
+    assert flow()["jobs"]["act"]["permissions"] == {"contents": "write", "actions": "write"}
 
 
 def test_the_jobs_have_nothing_unknown():
@@ -169,7 +213,8 @@ def test_the_jobs_have_nothing_unknown():
     assert (review["timeout-minutes"], save["timeout-minutes"], save["needs"]) == (95, 5, "review")
     assert review["env"] == {**DIRS, **FILES}
     # When each part began or ended, which the save job keeps
-    assert review["outputs"] == {name.lower(): f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()}
+    assert review["outputs"] == {**{name.lower(): f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()},
+                                 "checked": "${{ steps.check.outputs.checked }}"}
 
 
 ORDER = {
@@ -178,6 +223,7 @@ ORDER = {
                ("deep", None), ("search", None), ("copy", None), ("answer", None), ("upload", UPLOAD), ("Say what happened", None),
                ("Remove what the sandbox wrote", None)],
     "save": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Save the shadow review", None)],
+    "act": [("download", DOWNLOAD), ("Check out the scripts", CHECKOUT), ("Post the review", None)],
 }
 
 
@@ -214,6 +260,7 @@ def test_the_jobs_limit_cuts_no_step_off(minutes):
     """At the 20-minute legs and at the 30 of a later attempt."""
     assert sum(limit(s, minutes) for s in steps("review")) <= flow()["jobs"]["review"]["timeout-minutes"]
     assert sum(s["timeout-minutes"] for s in steps("save")) <= flow()["jobs"]["save"]["timeout-minutes"]
+    assert sum(s["timeout-minutes"] for s in steps("act")) <= flow()["jobs"]["act"]["timeout-minutes"]
 
 
 @pytest.mark.parametrize("minutes", LEGS_MINUTES)
@@ -246,12 +293,14 @@ def test_the_legs_seconds_are_the_minutes_the_limits_step_checks():
 def test_only_the_token_steps_and_the_download_may_fail():
     assert {key(s): s["continue-on-error"] for job in ORDER for s in steps(job) if "continue-on-error" in s} == {
         "legs": True, "judge": True, "download": "${{ needs.review.result != 'success' }}"}
+    assert step("act", "download")["continue-on-error"] == step("save", "download")["continue-on-error"]
 
 
 # ---- secrets, tokens, inputs ----
 
 def test_the_secrets_are_where_they_belong_and_nowhere_else():
-    assert places(r"(?i)secrets") == {"review/Run the legs/env/COPILOT_GITHUB_TOKEN", "review/Run the judge/env/COPILOT_GITHUB_TOKEN"}
+    assert places(r"(?i)secrets") == {"review/Run the legs/env/COPILOT_GITHUB_TOKEN", "review/Run the judge/env/COPILOT_GITHUB_TOKEN",
+                                      "act/Post the review/env/BOT_TOKEN", "act/Post the review/env/ALARM_WEBHOOK_URL"}
     assert all(s["env"]["COPILOT_GITHUB_TOKEN"] == "${{ secrets.COPILOT_GITHUB_TOKEN }}" for s in (step("review", "legs"), step("review", "judge")))
 
 
@@ -261,7 +310,26 @@ def test_the_save_job_has_no_copilot_token_and_no_secret():
 
 def test_the_jobs_own_token_is_where_it_belongs_and_nowhere_else():
     assert places(r"(?i)github\s*\.\s*token|github\s*\[|toJSON") == {"review/Gather what the reviewers read/env/READ_TOKEN",
-                                                                         "save/Save the shadow review/env/STATE_TOKEN"}
+                                                                         "save/Save the shadow review/env/STATE_TOKEN",
+                                                                         "act/Post the review/env/STATE_TOKEN"}
+
+
+def test_act_holds_the_bot_token_and_review_never_does():
+    assert places(r"BOT_GITHUB_TOKEN") == {"act/Post the review/env/BOT_TOKEN"}
+    assert step("act", "Post the review")["env"]["BOT_TOKEN"] == "${{ secrets.BOT_GITHUB_TOKEN }}"
+    assert not [text for path, text in strings(flow()["jobs"]["review"]) if re.search(r"(?i)BOT_GITHUB_TOKEN|BOT_TOKEN", text)]
+
+
+def test_no_step_with_a_model_has_a_write_token():
+    """A step that runs a model: the sandbox's. Its job may not write, and it has neither the job's token nor the bot's."""
+    modelled = [(job, s) for job in ("review", "save", "act") for s in steps(job) if "COPILOT_GITHUB_TOKEN" in s.get("env", {}) or "awf" in s.get("run", "")]
+    assert {(job, key(s)) for job, s in modelled} == {("review", "legs"), ("review", "judge")}
+    assert flow()["jobs"]["review"]["permissions"] == {"contents": "read"}
+    for _, s in modelled:
+        assert not [text for path, text in strings(s) if re.search(r"(?i)github\.token|BOT_GITHUB_TOKEN|BOT_TOKEN|STATE_TOKEN", text)]
+    # Nothing that holds a write token runs a model or the sandbox
+    for job in ("save", "act"):
+        assert not [text for path, text in strings(flow()["jobs"][job]) if re.search(r"(?i)copilot|awf|sandbox", text)]
 
 
 def test_every_steps_env_is_the_one_listed():
@@ -270,8 +338,8 @@ def test_every_steps_env_is_the_one_listed():
     models = {name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "GPT_EFFORT", "SAGE_MODEL", "SAGE_EFFORT", "REVIEW_MODEL", "WRITER_MODEL")}
     times = {name: f"${{{{ steps.{at}.outputs.at }}}}" for name, at in TIMES.items()}
     envs = {
-        "check": {**GIVEN, "ACTION": "${{ inputs.action }}", "SHADOW": "${{ inputs.shadow }}"},
-        "gather": {**GIVEN, "READ_TOKEN": "${{ github.token }}", **models},
+        "check": {**ACT_GIVEN, "SHADOW": "${{ inputs.shadow }}"},
+        "gather": {**GIVEN, "READ_TOKEN": "${{ github.token }}", **models, "LEG_FORCE_OUT": "${{ vars.LEG_FORCE_OUT }}", "SHADOW": "${{ inputs.shadow }}"},
         "limits": {"LEG_MINUTES": "${{ steps.gather.outputs.leg_minutes }}", "LEG_CREDITS": "${{ steps.gather.outputs.leg_credits }}"},
         "legs": {**token, "AGENT_MINUTES": "${{ steps.limits.outputs.agent_minutes }}", "LEG_CREDITS": "${{ steps.limits.outputs.leg_credits }}"},
         "judge-input": {"REQUEST_ID": "${{ inputs.request_id }}"},
@@ -279,6 +347,10 @@ def test_every_steps_env_is_the_one_listed():
         "Say what happened": {"OUTCOMES": outcomes, **times},
         "Save the shadow review": {**GIVEN, "ANSWER": "${{ steps.download.outcome == 'success' && '/home/runner/bot-answer' || '' }}",
                                    "STATE_TOKEN": "${{ github.token }}", **{name: f"${{{{ needs.review.outputs.{name.lower()} }}}}" for name in TIMES}},
+        "Post the review": {**ACT_GIVEN, "ANSWER": "${{ steps.download.outcome == 'success' && '/home/runner/bot-answer' || '' }}",
+                            **{name: f"${{{{ needs.review.outputs.{name.lower()} }}}}" for name in TIMES}, "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}",
+                            "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}", "REVIEWS_BY": "${{ vars.REVIEWS_BY }}",
+                            **{name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "SAGE_MODEL", "REVIEW_MODEL", "WRITER_MODEL")}},
     }
     assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}
 
@@ -298,19 +370,22 @@ def test_no_run_has_an_expression():
 def test_inputs_are_only_where_these_say():
     found = {("/".join(part for part in path if part not in ("jobs", "steps")), i)
              for path, text in strings(flow()) for i in re.findall(r"inputs\s*(?:\.\s*(\w+)|\W)", text) if path[:1] != ("True",)}
-    env = {(f"{s}/env/{name}", value) for s in ("review/Check the dispatch", "review/Gather what the reviewers read", "save/Save the shadow review")
+    env = {(f"{s}/env/{name}", value) for s in ("review/Gather what the reviewers read", "save/Save the shadow review")
            for name, value in INPUTS.items()}
+    env |= {(f"{s}/env/{name}", value) for s in ("review/Check the dispatch", "act/Post the review") for name, value in ACT_INPUTS.items()}
     names = {("run-name", "request_id"), ("run-name", "attempt"), ("concurrency/group", "repo"), ("concurrency/group", "pr"),
              ("review/Hand over the results/with/name", "request_id"), ("review/Hand over the results/with/name", "attempt"),
-             ("save/Get the results/with/name", "request_id"), ("save/Get the results/with/name", "attempt")}
-    assert found == env | names | {("review/Check the dispatch/env/ACTION", "action"), ("review/Check the dispatch/env/SHADOW", "shadow"),
-                                   ("review/Give the judge the findings/env/REQUEST_ID", "request_id"), ("save/if", "shadow")}
+             ("save/Get the results/with/name", "request_id"), ("save/Get the results/with/name", "attempt"),
+             ("act/Get the results/with/name", "request_id"), ("act/Get the results/with/name", "attempt"),
+             ("act/concurrency/group", "repo"), ("act/concurrency/group", "pr")}
+    assert found == env | names | {("review/Check the dispatch/env/SHADOW", "shadow"), ("review/Gather what the reviewers read/env/SHADOW", "shadow"),
+                                   ("review/Give the judge the findings/env/REQUEST_ID", "request_id"), ("save/if", "shadow"), ("act/if", "shadow")}
     assert not places(r"github\s*\.\s*event")
 
 
 # ---- the steps ----
 
-@pytest.mark.parametrize("job, paths", [("review", ["/scripts/", "/.github/actions/", "/.github/prompts/"]), ("save", ["/scripts/"])])
+@pytest.mark.parametrize("job, paths", [("review", ["/scripts/", "/.github/actions/", "/.github/prompts/"]), ("save", ["/scripts/"]), ("act", ["/scripts/"])])
 def test_the_checkouts(job, paths):
     given, = [s["with"] for s in steps(job) if s.get("uses") == CHECKOUT]
     assert {**given, "sparse-checkout": given["sparse-checkout"].split()} == {
@@ -341,7 +416,7 @@ def test_the_limits_are_checked_without_the_token_before_it():
 
 def test_the_token_steps_are_the_reviewed_ones():
     assert step("review", "legs") == {
-        "name": "Run the legs", "id": "legs", "continue-on-error": True, "timeout-minutes": LEGS_LIMIT,
+        "name": "Run the legs", "id": "legs", "if": "steps.gather.outputs.legs != '0'", "continue-on-error": True, "timeout-minutes": LEGS_LIMIT,
         "env": {"IMAGE_TAG": "${{ steps.sandbox.outputs.image-tag }}", "COPILOT_GITHUB_TOKEN": "${{ secrets.COPILOT_GITHUB_TOKEN }}",
                 "AGENT_MINUTES": "${{ steps.limits.outputs.agent_minutes }}", "LEG_CREDITS": "${{ steps.limits.outputs.leg_credits }}"},
         "run": LEGS_RUN}
@@ -437,6 +512,23 @@ def test_nothing_of_the_checkout_is_in_the_box():
     assert all(env[name].startswith("/home/runner/bot-") for name in [*FILES, *DIRS] if name != "BOT_BOX")
 
 
+def test_the_act_job():
+    job = flow()["jobs"]["act"]
+    assert set(job) == {"name", "needs", "if", "runs-on", "timeout-minutes", "permissions", "concurrency", "steps"}
+    assert (job["needs"], job["timeout-minutes"], job["runs-on"]) == ("review", 8, "ubuntu-latest")
+    assert job["if"] == GUARD % ("!", " && needs.review.outputs.checked == 'true'")
+    assert flow()["jobs"]["save"]["if"] == GUARD % ("", "")
+    download, _, act = steps("act")
+    assert download["with"] == {"name": ARTIFACT, "path": "/home/runner/bot-answer"}
+    assert act["run"].strip() == "python3 -I scripts/review_act.py" and "if" not in act
+
+
+def test_act_joins_post_reviews_group_at_job_level():
+    assert flow()["jobs"]["act"]["concurrency"] == {"group": "post-review-${{ inputs.repo }}-${{ inputs.pr }}", "cancel-in-progress": False, "queue": "max"}
+    assert parsed("post-review.yml")["concurrency"] == flow()["jobs"]["act"]["concurrency"]
+    assert "concurrency" not in flow()["jobs"]["save"]
+
+
 def test_the_save_job():
     download, _, save = steps("save")
     assert download["with"] == {"name": ARTIFACT, "path": "/home/runner/bot-answer"}
@@ -464,9 +556,9 @@ def test_the_summary_can_only_read_its_files_and_print():
 
 # ---- the conditions ----
 
-def play(job, broken=(), cancelled=None, judge="true", result="success"):
+def play(job, broken=(), cancelled=None, judge="true", result="success", legs="3"):
     """Run a job's conditions: which step ended how, and whether the job is green. A step that's cancelled cancels the job."""
-    values, ended, ok, stopped = {"needs.review.result": result}, {}, True, False
+    values, ended, ok, stopped = {"needs.review.result": result, "steps.gather.outputs.legs": legs}, {}, True, False
     for s in steps(job):
         name = key(s)
         if not evaluate(s.get("if", ""), values, ok, stopped):
@@ -503,6 +595,14 @@ def test_nothing_fails():
 def test_with_no_leg_ok_there_is_no_judge_and_the_legs_are_handed_over():
     ended, green = play("review", judge="false")
     assert green and [n for n, outcome in ended.items() if outcome == "skipped"] == ["judge"] and ended["upload"] == "success"
+
+
+def test_the_legs_step_is_skipped_when_no_leg_runs():
+    ended, green = play("review", legs="0")
+    assert green and ended["legs"] == "skipped" and ended["after-legs"] == "success" and ended["judge-input"] == "success"
+    assert ended["copy"] == ended["upload"] == "success"
+    for legs in ("1", "2", "3"):
+        assert play("review", legs=legs)[0]["legs"] == "success"
 
 
 @pytest.mark.parametrize("judge", ["", "yes", "true ", "false"])
@@ -602,6 +702,22 @@ def test_save_runs_whatever_review_did_only_for_the_two_and_only_in_shadow(resul
         assert runs == (ref == "refs/heads/main" and actor in ACTORS and again in ACTORS and attempt == "1" and shadow)
 
 
+@pytest.mark.parametrize("result", ["success", "failure", "cancelled", "skipped"])
+@pytest.mark.parametrize("ref", ["refs/heads/main", "refs/heads/other", ""])
+@pytest.mark.parametrize("actor", [*ACTORS, "alice", ""])
+@pytest.mark.parametrize("again", [*ACTORS, "alice"])
+@pytest.mark.parametrize("shadow", [True, False])
+@pytest.mark.parametrize("checked", ["true", "", "false"])
+def test_save_runs_only_in_shadow_and_act_only_outside_it_after_a_passed_check(result, ref, actor, again, shadow, checked):
+    values = {"github.ref": ref, "github.actor": actor, "github.triggering_actor": again, "needs.review.result": result, "inputs.shadow": shadow,
+              "needs.review.outputs.checked": checked}
+    for attempt in ("1", "2", "0", ""):
+        both = {**values, "github.run_attempt": attempt}
+        allowed = ref == "refs/heads/main" and actor in ACTORS and again in ACTORS and attempt == "1"
+        assert evaluate(flow()["jobs"]["save"]["if"], both, result == "success", result == "cancelled") == (allowed and shadow)
+        assert evaluate(flow()["jobs"]["act"]["if"], both, result == "success", result == "cancelled") == (allowed and not shadow and checked == "true")
+
+
 RESULTS = ["success", "failure", "cancelled", "skipped"]
 
 
@@ -630,7 +746,7 @@ RUNS = [(job, s["name"]) for job in ORDER for s in steps(job) if "run" in s] if 
 
 
 def test_there_are_scripts():
-    assert len(RUNS) == 18
+    assert len(RUNS) == 19
 
 
 @linux
@@ -641,7 +757,8 @@ def test_every_script_is_valid_bash(tmp_path, job, name):
 
 
 GOOD = {"GITHUB_ACTOR": "github-actions[bot]", "GITHUB_TRIGGERING_ACTOR": "github-actions[bot]", "GITHUB_REF": "refs/heads/main", "GITHUB_RUN_ATTEMPT": "1",
-        "REPO": "server", "PR": "1234", "ACTION": "review", "REQUEST_ID": "server-1234-issue-99", "ATTEMPT": "1", "SHADOW": "true", "REQUEST": "eyJhIjogMX0="}
+        "REPO": "server", "PR": "1234", "ACTION": "review", "REQUEST_ID": "server-1234-issue-99", "ATTEMPT": "1", "SHADOW": "true", "REQUEST": "eyJhIjogMX0=",
+        "LAST": "false", "HEAD_SHA": "0123456789abcdef0123456789abcdef01234567"}
 
 
 def check(tmp_path, env):
@@ -649,12 +766,32 @@ def check(tmp_path, env):
 
 
 @linux
-@pytest.mark.parametrize("change", [{}, {"GITHUB_ACTOR": "Bot-MArley"}, {"ACTION": "review_again"}, {"REQUEST_ID": "server-1234-review-7"}, {"ATTEMPT": "12"},
+@pytest.mark.parametrize("change", [{}, {"GITHUB_ACTOR": "Bot-MArley"}, {"ACTION": "review_again"}, {"ACTION": "approve"}, {"SHADOW": "false"}, {"LAST": "true"}, {"REQUEST_ID": "server-1234-review-7"}, {"ATTEMPT": "12"},
                                     {"REQUEST": "YQ=="}] + [{"REPO": repo, "REQUEST_ID": f"{repo}-1234-issue-99"} for repo in pr.REPOS], ids=str)
 def test_a_good_dispatch_passes(tmp_path, change):
     done = check(tmp_path, {**GOOD, **change})
     assert done.returncode == 0 and done.stdout == done.stderr == ""
-    assert re.fullmatch(r"at=[0-9]{10}\n", (tmp_path / "output").read_text())
+    assert re.fullmatch(r"at=[0-9]{10}\nchecked=true\n", (tmp_path / "output").read_text())
+
+
+@linux
+def test_shadow_false_is_accepted(tmp_path):
+    done = check(tmp_path, {**GOOD, "SHADOW": "false"})
+    assert done.returncode == 0 and done.stdout == done.stderr == ""
+
+
+@linux
+def test_push_is_still_refused(tmp_path):
+    assert set(flow()[True]) == {"workflow_dispatch"}
+    done = check(tmp_path, {**GOOD, "ACTION": "push"})
+    assert done.returncode == 1 and done.stdout == "::error::action must be review or review_again or approve\n"
+
+
+@linux
+@pytest.mark.parametrize("head", ["", "abc", "0123456789abcdef0123456789abcdef0123456g", "0123456789ABCDEF0123456789ABCDEF01234567"])
+def test_approve_needs_a_head_sha(tmp_path, head):
+    done = check(tmp_path, {**GOOD, "ACTION": "approve", "HEAD_SHA": head})
+    assert done.returncode == 1 and done.stdout == "::error::head_sha must be 40 hex digits\n"
 
 
 BAD = [
@@ -662,14 +799,27 @@ BAD = [
     ("GITHUB_TRIGGERING_ACTOR", ["alice", ""]),
     ("GITHUB_REF", ["refs/heads/other", "main", ""]),
     ("GITHUB_RUN_ATTEMPT", ["2", "0", ""]),
-    ("SHADOW", ["false", "", "True", "1", "true ", "true\n"]),
+    ("SHADOW", ["", "True", "1", "true ", "true\n", "false\n"]),
+    ("LAST", ["", "True", "1", "false\n", "yes"]),
+    ("HEAD_SHA", ["", "0123", "0123456789ABCDEF0123456789ABCDEF01234567", "0123456789abcdef0123456789abcdef0123456", "0123456789abcdef0123456789abcdef012345678",
+                  "0123456789abcdef0123456789abcdef01234567\n", "g123456789abcdef0123456789abcdef01234567"]),
     ("REPO", ["Server", "pr-triage", "", "server|frontend", "*"]),
     ("PR", ["0", "01234", "-1", "", "1234 ", "12345", "$(id)"]),
-    ("ACTION", ["approve", "reply", "", "review ", "Review", "review\n", "review|approve"]),
+    ("ACTION", ["push", "reply", "", "review ", "Review", "review\n", "review|approve"]),
     ("REQUEST_ID", ["server-1234-issue-0", "server-1234-pullreview-9", "server-1235-issue-99", "server-1234-issue-99\n", ""]),
     ("ATTEMPT", ["0", "01", "", "x", "1234567890"]),
     ("REQUEST", ["", "{}", "a b", "YWFh\n", "$(id)"]),
 ]
+
+
+@linux
+def test_checked_is_written_last_and_only_after_every_refusal(tmp_path):
+    done = check(tmp_path, GOOD)
+    assert done.returncode == 0 and re.fullmatch(r"at=[0-9]{10}\nchecked=true\n",(tmp_path / "output").read_text())
+    for n, change in enumerate(({"ACTION": "approve", "HEAD_SHA": "abc"}, {"ACTION": "push"}, {"REQUEST": "$(id)"})):
+        (tmp_path / str(n)).mkdir()
+        done = check(tmp_path / str(n), {**GOOD, **change})
+        assert done.returncode == 1 and "checked" not in (tmp_path / str(n) / "output").read_text()
 
 
 @linux
@@ -681,15 +831,7 @@ def test_a_bad_dispatch_is_refused_in_fixed_words(tmp_path, change):
 
 
 @linux
-def test_a_review_that_isnt_a_shadow_is_refused_before_anything_else(tmp_path):
-    done = check(tmp_path, {**GOOD, "SHADOW": "false"})
-    assert done.stdout == "::error::only shadow reviews until stage 3b\n"
-    names = [key(s) for s in steps("review")]
-    assert names.index("check") == 0
-
-
-@linux
-@pytest.mark.parametrize("name", [*INPUTS, "ACTION", "SHADOW", "GITHUB_ACTOR", "GITHUB_REF", "GITHUB_RUN_ATTEMPT"])
+@pytest.mark.parametrize("name", [*ACT_INPUTS, "SHADOW", "GITHUB_ACTOR", "GITHUB_REF", "GITHUB_RUN_ATTEMPT"])
 def test_a_missing_value_is_refused(tmp_path, name):
     assert check(tmp_path, {k: v for k, v in GOOD.items() if k != name}).returncode != 0
 

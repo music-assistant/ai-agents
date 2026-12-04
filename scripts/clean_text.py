@@ -61,11 +61,11 @@ class Refused(Exception):
     """The text can't be posted. Says why in a fixed word: token, long, marker, command, empty or code."""
 
 
-def clean(text, mentions):
+def clean(text, mentions, *, limit=MAX_CHARS):
     """The text, with no mention of anyone but these logins, no link to another host, no HTML and no comment outside code.
 
-    Raises Refused for a text that can't be cleaned or shouldn't be."""
-    if len(text) > MAX_CHARS:
+    Raises Refused for a text that can't be cleaned or shouldn't be, or is longer than limit."""
+    if len(text) > limit:
         raise Refused("long")
     _refuse_tokens(text)
     if MARKER.search(_seen(text)):

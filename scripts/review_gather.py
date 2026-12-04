@@ -13,7 +13,9 @@ Environment:
   WRITER_MODEL        the judge's model, for the box's model.txt
   BOT_BOX             the box, an empty folder
   GATHERED            the file for what the save job needs; not in the box
-  GITHUB_OUTPUT       gets leg_minutes and leg_credits, the legs' limits
+  LEG_FORCE_OUT       legs to leave out of a PR, as leg:repo#pr separated by commas or spaces (grok:server#8130); may be empty
+  SHADOW              "true" for a shadow review, which reuses no earlier result
+  GITHUB_OUTPUT       gets leg_minutes and leg_credits, the legs' limits, and legs, how many legs run
 """
 import http.client
 import json
@@ -32,11 +34,14 @@ sys.dont_write_bytecode = True
 import poll_replies as pr  # noqa: E402
 import respond_gather as rg  # noqa: E402
 import responses  # noqa: E402
+import review_results  # noqa: E402
 from board_update import backlog_refs, linking_texts  # noqa: E402
 from review_answer import memory_names  # noqa: E402
 from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 ACTIONS = ("review", "review_again")
+# What a request may ask for: an approval gets the same gathering, and counts in no review log
+REQUEST_ACTIONS = ACTIONS + ("approve",)
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
                     "model.txt")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
@@ -62,8 +67,9 @@ TALK = re.compile(r"^## ((?:issue|review|pullreview)-\d+), @\S+ \((lead|maintain
 INCREMENTAL = "the delta is small and in the same places"
 
 
-def gather(request, box, token):
-    """Fill the box. Returns what the save job needs."""
+def gather(request, box, token, shadow=False, forced=frozenset()):
+    """Fill the box. Returns what the save job needs. A live review reuses the ok results of this head that gpt-results holds, except of the
+    legs in forced, which are left out whatever they hold."""
     repo, number = request["repo"], request["pr"]
     triage = os.environ["GITHUB_REPOSITORY"]
     talk = rg.load_talk(request, token)
@@ -112,10 +118,22 @@ def gather(request, box, token):
     if mode == "incremental":
         put(box, "delta.diff", change["diff"])
     lines = pull["additions"] + pull["deletions"]
+    reused = {} if shadow else reusable_legs(triage, repo, number, head, request, token, forced)
     return {"head": head, "merged": merged, "conflicts": conflicts, "mode": mode, "reason": reason, "lines": lines,
             "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
             # What the judge's answer is checked against, kept where no sandbox can change it
-            "comments": comments, "rule_names": rule_names}
+            "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced)}
+
+
+def reusable_legs(triage, repo, number, head, request, token, forced):
+    """{leg: result} of the legs outside forced that have an ok result of this head on gpt-results."""
+    reused = {}
+    for leg, *_ in LEGS:
+        if leg not in forced:
+            saved = review_results.read(triage, review_results.result_path(repo, number, head, leg), token)
+            if found := review_results.reusable(saved, leg, head, request):
+                reused[leg] = found
+    return reused
 
 
 def put(box, name, text):
@@ -369,31 +387,43 @@ def text_at(repo, path, ref, token):
 
 # --- the legs -------------------------------------------------------------------------------------
 
-def legs_run(env, seconds):
-    """legs.json's run part. Raises RuntimeError when a model or an effort isn't a name."""
+FORCE = re.compile(r"(grok|sage|claude):([\w.-]+)#([1-9][0-9]*)", re.A)
+
+
+def forced_out(value, repo, pr):
+    """The legs LEG_FORCE_OUT leaves out of this PR. An entry that isn't leg:repo#pr of a known leg is ignored."""
+    found = (FORCE.fullmatch(entry) for entry in re.split(r"[,\s]+", value or ""))
+    return {m.group(1) for m in found if m and m.group(2) == repo and int(m.group(3)) == pr}
+
+
+def legs_run(env, seconds, skip=frozenset()):
+    """legs.json's run part, without the legs in skip. Raises RuntimeError when a model or an effort isn't a name."""
     run = []
     for leg, model, effort, prompt in LEGS:
         name, level = env[model], (env.get(effort) or None) if effort else None
         if not NAME.fullmatch(name) or (level is not None and not NAME.fullmatch(level)):
             raise RuntimeError(f"{model} or its effort isn't a name")
-        run.append({"leg": leg, "model": name, "effort": level, "prompt_file": prompt, "seconds": seconds})
+        if leg not in skip:
+            run.append({"leg": leg, "model": name, "effort": level, "prompt_file": prompt, "seconds": seconds})
     return run
 
 
 def main():
     try:
         env, box = os.environ, Path(os.environ["BOT_BOX"])
-        request = rg.load_request(env, actions=ACTIONS, last=False)
+        request = rg.load_request(env, actions=REQUEST_ACTIONS, last=False)
         legs_run(env, 1)  # before anything is read
         if not NAME.fullmatch(env["WRITER_MODEL"]):
             raise RuntimeError("WRITER_MODEL isn't a model's name")
-        gathered = gather(request, box, env["READ_TOKEN"])
+        forced = forced_out(env.get("LEG_FORCE_OUT"), request["repo"], request["pr"])
+        gathered = gather(request, box, env["READ_TOKEN"], env.get("SHADOW") == "true", forced)
         limits = gathered["limits"]
-        put(box, "legs.json", json.dumps({"run": legs_run(env, limits["leg_seconds"])}, indent=1))
+        run = legs_run(env, limits["leg_seconds"], forced | gathered["reused"].keys())
+        put(box, "legs.json", json.dumps({"run": run}, indent=1))
         put(box, "model.txt", env["WRITER_MODEL"])
         Path(env["GATHERED"]).write_text(json.dumps(gathered))
         with open(env["GITHUB_OUTPUT"], "a") as output:
-            output.write(f"leg_minutes={limits['leg_seconds'] // 60}\nleg_credits={limits['leg_credits']}\n")
+            output.write(f"leg_minutes={limits['leg_seconds'] // 60}\nleg_credits={limits['leg_credits']}\nlegs={len(run)}\n")
     except Exception as err:
         # Its own words may hold text of the PR
         print(f"gathering failed: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())

@@ -27,7 +27,7 @@ from sandbox_check import check_plain  # noqa: E402
 from sandbox_run import json_of, read  # noqa: E402
 
 LEGS = ("claude", "grok", "sage")
-STATUSES = ("ok", "timeout", "exit", "no-json", "bad-shape", "crash")
+STATUSES = ("ok", "timeout", "exit", "no-json", "bad-shape", "crash", "forced-out")
 NEUTRAL = "a reviewer"
 # What the legs wrote as prose, where a leg's name gives away which leg wrote it; never a file's path or a link
 PROSE = ("explanation", "fix", "principle", "point", "fact", "why")
@@ -78,11 +78,29 @@ def sage_standards(gathered):
     return not (isinstance(gathered, dict) and gathered.get("sage_standards") is False)
 
 
+def handed_over(gathered):
+    """The legs gather didn't leave to the sandbox, as results: those reused from an earlier run, and those forced out. Read from gathered.json,
+    never from the box, where a leg could have written them."""
+    gathered = gathered if isinstance(gathered, dict) else {}
+    reused, forced = gathered.get("reused"), gathered.get("forced_out")
+    found = {leg: result for leg, result in (reused if isinstance(reused, dict) else {}).items() if leg in LEGS}
+    return found | {leg: {"status": "forced-out"} for leg in (forced if isinstance(forced, list) else []) if leg in LEGS}
+
+
+def with_handed_over(results, gathered):
+    """The legs' results with what gather handed over laid over them. Only gather decides a leg is forced out: a sandbox's own "forced-out"
+    is a crash, and a leg gather forced out is so whatever the sandbox wrote."""
+    box = {leg: {"status": "crash"} if isinstance(result, dict) and result.get("status") == "forced-out" else result for leg, result in results.items()}
+    return box | handed_over(gathered)
+
+
 def status_of(leg, result, standards=True):
-    """A leg's status, with an ok answer checked again: the sandbox wrote it. Sage without its standards failed."""
+    """A leg's status, with an ok answer checked again: the sandbox wrote it. Sage without its standards failed. A leg forced out is not ok."""
+    status = result.get("status") if isinstance(result, dict) else None
+    if status == "forced-out":
+        return status
     if leg == "sage" and not standards:
         return "failed"
-    status = result.get("status") if isinstance(result, dict) else None
     if status not in STATUSES:
         return "crash"
     if status == "ok":
@@ -99,7 +117,9 @@ def main():
         # The legs had the box: before anything is written into it, nothing in it may be a link
         check_plain(box)
         results = {leg: json_of(read(out / leg / "result.json")) for leg in LEGS}
-        standards = sage_standards(json.loads(Path(env["GATHERED"]).read_text()))
+        gathered = json.loads(Path(env["GATHERED"]).read_text())
+        standards = sage_standards(gathered)
+        results = with_handed_over(results, gathered)
         letters = judge_input(results, box, env["REQUEST_ID"], standards)
         Path(env["LETTERS"]).write_text(json.dumps(letters))
         judged = any(status_of(leg, result, standards) == "ok" for leg, result in results.items())

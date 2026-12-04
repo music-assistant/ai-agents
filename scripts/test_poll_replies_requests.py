@@ -1,6 +1,7 @@
 """End-to-end tests of replies and rechecks as requests. Run: python -m pytest scripts/test_poll_replies_requests.py"""
 
 import base64
+import io
 import json
 import os
 import random
@@ -35,6 +36,7 @@ def gh(monkeypatch):
     monkeypatch.setenv("STATE_TOKEN", "state")
     monkeypatch.delenv("POLL_SINCE", raising=False)
     monkeypatch.delenv("COMMANDS_BY", raising=False)
+    monkeypatch.delenv("REVIEWS_BY", raising=False)
     # carol, the author, asks most of the time here; her own limit has a test of its own
     monkeypatch.setattr(rules, "MAX_STARTS_PER_REQUESTER_PER_HOUR", 100)
     gh = FakeGitHub()
@@ -1807,7 +1809,8 @@ def test_a_shadow_review_is_started_beside_the_wake_up(gh, monkeypatch, command)
     assert [f["action"] for f in gh.fired] == [action] and len(gh.review_dispatched) == 1
     sent = gh.review_dispatched[0]
     assert {k: v for k, v in sent.items() if k != "request"} == {
-        "repo": "server", "pr": "1", "action": action, "request_id": "server-1-issue-5", "attempt": "1", "shadow": "true"}
+        "repo": "server", "pr": "1", "action": action, "request_id": "server-1-issue-5", "attempt": "1", "last": "true",
+        "head_sha": gh.prs["server#1"]["head"]["sha"], "shadow": "true"}
     assert sent["request"]["action"] == action and [c["id"] for c in sent["request"]["comments"]] == [5]
     assert sent["request"]["head_sha"] == gh.prs["server#1"]["head"]["sha"] and sent["request"]["requested_by"] == "alice"
     assert gh.dispatched == [] and gh.state["starts"] == [] and gh.state["requests"] == {}
@@ -1822,7 +1825,7 @@ def test_shadow_gives_no_review_dispatch_for_other_commands(gh, monkeypatch, com
     assert len(gh.fired) == 1 and gh.review_dispatched == []
 
 
-@pytest.mark.parametrize("value", [None, "claude", "github", "nonsense"])
+@pytest.mark.parametrize("value", [None, "claude", "nonsense"])
 def test_without_shadow_no_review_is_dispatched(gh, monkeypatch, value):
     if value:
         monkeypatch.setenv("REVIEWS_BY", value)
@@ -1931,6 +1934,46 @@ def test_any_other_comment_takes_no_line_away(gh, monkeypatch, more):
     assert len(give_up(gh, monkeypatch)) == 1 and lines(gh) == [LOST]
 
 
+def review_give_up(gh, monkeypatch, outcome=None, action="review"):
+    """give_up for a review.yml request on head b, whose run was lost or ended with this outcome."""
+    monkeypatch.setattr(pr, "api", gh.api)
+    told = []
+    request = {"repo": "server", "pr": 1, "action": action, "head_sha": "b" * 40,
+               "comments": [{"kind": "issue", "id": 5, "thread": None, "by": "carol"}]}
+    pr.give_up_request("bot", request, outcome, lambda *args, **more: gh.prs["server#1"], lambda intro, item: told.append((intro, item)))
+    return told
+
+
+def act_review(gh, part, head="b" * 40, rid="server-1-issue-5"):
+    """A review of Bot-MArley's that act posted for the request."""
+    gh.reviews.setdefault("server#1", []).append({"id": 80, "body": f"{WRITTEN}\n\nBecause.\n\n{pr.marker(rid, head, part)}", "user": dict(BOT),
+                                                  "state": "APPROVED" if part == "approval" else "COMMENTED", "commit_id": head})
+
+
+@pytest.mark.parametrize("outcome", [None, "posting"])
+@pytest.mark.parametrize("part", ["review", "approval", "followup-1", "line", "link", "approval-waits", "approval-refused"])
+def test_no_line_when_act_answered_the_review_request_on_its_head(gh, monkeypatch, part, outcome):
+    if part in ("review", "approval", "followup-1"):
+        act_review(gh, part)
+    else:
+        bot_post(gh, part)
+    assert review_give_up(gh, monkeypatch, outcome) == [(UNFINISHED, "https://github.com/music-assistant/server/pull/1#issuecomment-5")]
+    assert not gh.posted
+
+
+@pytest.mark.parametrize("more", [{"head": "c" * 40}, {"rid": "server-1-issue-55"}, {"part": "answer"}], ids=["other-head", "other-request", "not-acts"])
+def test_any_other_post_of_act_takes_no_line_away(gh, monkeypatch, more):
+    act_review(gh, **{"part": "review", **more})
+    review_give_up(gh, monkeypatch)
+    assert lines(gh) == [LOST]
+
+
+def test_an_approve_that_moved_gets_its_line_after_acts_earlier_line(gh, monkeypatch):
+    bot_post(gh, "approval-waits")
+    review_give_up(gh, monkeypatch, "moved", action="approve")
+    assert lines(gh) == [APPROVE_MOVED]
+
+
 def test_the_line_of_a_request_in_a_thread_looks_at_its_own_id(gh, monkeypatch):
     gh.add({**comment(50, "server", 1, "[PROBLEM] x", kind="review"), "user": dict(BOT)})
     bot_post(gh, "thread-50", "review", rid="server-1-issue-5")
@@ -1979,3 +2022,609 @@ def test_a_raw_answer_of_odd_bytes_is_an_error_everywhere_else(monkeypatch):
         REAL_API("GET", "x", "token", raw=True)
     with pytest.raises(UnicodeDecodeError):
         pr.team_list("music-assistant/pr-triage", "token")
+
+
+# --- reviews and approvals as requests of review.yml -----------------------------------------------
+
+REVIEW_RUNS = "GET repos/music-assistant/pr-triage/actions/workflows/review.yml/runs"
+APPROVE_MOVED = "The PR changed after you asked me to approve it. Please ask again for the new commit."
+HOUR = timedelta(hours=1)
+
+
+def review_request(action="review", tries=0, moved=0, queued_ago=timedelta(0), **more):
+    return {"repo": "server", "pr": 1, "action": action, "tries": tries, "moved": moved, "attempt": 1,
+            "queued_at": (pr.NOW - queued_ago).isoformat(), "started_at": pr.NOW.isoformat(), **more}
+
+
+def review_started(gh, monkeypatch, command="review", id=5, number=1, login="alice", reviews_by="github"):
+    """The ID of a review request, after the poll that takes it up. alice is a maintainer, carol the author of the PR."""
+    monkeypatch.setenv("REVIEWS_BY", reviews_by)
+    gh.admin(login)
+    ask(gh, id, number, f"@Bot-MArley {command}", login=login)
+    poll(gh, monkeypatch)
+    return f"server-{number}-issue-{id}"
+
+
+def test_the_workflow_of_a_request():
+    assert [rules.workflow_of({"action": a}) for a in ("reply", "recheck", "review", "review_again", "approve")] == [
+        "respond.yml", "respond.yml", "review.yml", "review.yml", "review.yml"]
+    assert rules.REVIEW_ACTIONS == ("review", "review_again") and rules.BOUND == ("approve",)
+
+
+def test_a_comment_joins_only_a_waiting_request_of_its_workflow_and_never_an_approve():
+    requests = {}
+
+    def add(id, action, head=HEADS[1]):
+        rules.add_comment(requests, "server", 1, action, {"kind": "issue", "id": id, "thread": None, "by": "carol", "role": "author"}, "carol", head, pr.NOW)
+
+    add(1, "reply")
+    add(2, "review")
+    add(3, "approve")
+    add(4, "reply")
+    add(5, "review")
+    add(6, "approve")
+    assert {rid: (r["action"], [c["id"] for c in r["comments"]]) for rid, r in requests.items()} == {
+        "server-1-issue-1": ("reply", [1, 4]), "server-1-issue-2": ("review", [2, 5]),
+        "server-1-issue-3": ("approve", [3]), "server-1-issue-6": ("approve", [6])}
+
+
+def test_a_review_request_keeps_its_author_review_and_the_stronger_action_sets_it():
+    requests = {}
+
+    def add(id, action, author_review, login):
+        rules.add_comment(requests, "server", 1, action, {"kind": "issue", "id": id, "thread": None, "by": login, "role": "x"}, login, HEADS[1], pr.NOW,
+                          author_review)
+
+    add(1, "review", True, "carol")
+    add(2, "review", False, "alice")
+    (request,) = requests.values()
+    assert request["author_review"] is True and request["requested_by"] == "carol"
+    add(3, "review_again", False, "alice")
+    assert (request["action"], request["author_review"], request["requested_by"]) == ("review_again", False, "alice")
+    add(4, "review", True, "carol")
+    assert (request["action"], request["author_review"]) == ("review_again", False)
+
+
+@pytest.mark.parametrize("request_, step", [
+    (review_request(tries=0), "again"),
+    (review_request(tries=1, queued_ago=HOUR), "again"),
+    (review_request(tries=7, queued_ago=timedelta(hours=22, minutes=59)), "again"),
+    (review_request(tries=7, queued_ago=timedelta(hours=23, minutes=1)), "give-up"),
+    (review_request(tries=1, queued_ago=timedelta(hours=30)), "give-up"),
+    (review_request(tries=0, queued_ago=timedelta(hours=30)), "again"),
+    (review_request("approve", tries=1, queued_ago=HOUR), "again"),
+    (review_request("review_again", tries=1, queued_ago=timedelta(hours=23, minutes=1)), "give-up"),
+])
+def test_an_incomplete_review_tries_again_at_once_then_hourly_until_a_day_after_it_was_queued_step(request_, step):
+    assert pr.next_step(request_, {"attempt": 1, "outcome": "incomplete"}, "completed", pr.NOW) == step
+
+
+@pytest.mark.parametrize("tries, queued_ago, step", [(0, timedelta(0), "again"), (0, timedelta(hours=30), "again"), (1, timedelta(0), "give-up"),
+                                                     (1, HOUR, "give-up")])
+@pytest.mark.parametrize("action", ["review", "review_again", "approve"])
+@pytest.mark.parametrize("entry", [None, {"attempt": 1, "outcome": "posting"}])
+def test_a_lost_review_run_is_started_once_more_like_a_lost_reply(action, entry, tries, queued_ago, step):
+    # The spec's hourly rule is for `incomplete` only; a run with no usable entry gets one more start and then the fixed line
+    request = review_request(action, tries=tries, queued_ago=queued_ago)
+    assert pr.next_step(request, entry, "completed", pr.NOW) == step
+
+
+@pytest.mark.parametrize("action, moved, step", [
+    ("review", 0, "again"), ("review", 1, "again"), ("review", 2, "give-up"), ("review_again", 1, "again"), ("review_again", 2, "give-up"),
+    ("approve", 0, "give-up"), ("approve", 1, "give-up"), ("recheck", 0, "again"), ("recheck", 2, "give-up")])
+def test_a_moved_request_is_tried_again_unless_it_is_an_approve(action, moved, step):
+    assert pr.next_step(review_request(action, moved=moved), {"attempt": 1, "outcome": "moved"}, "completed", pr.NOW) == step
+
+
+def test_a_review_that_is_done_or_still_running_follows_the_same_rules_as_a_reply():
+    request = review_request(tries=1, queued_ago=timedelta(hours=30))
+    assert pr.next_step(request, {"attempt": 1, "outcome": "done"}, "completed", pr.NOW) == "end"
+    assert pr.next_step(request, None, "in_progress", pr.NOW) == "wait"
+
+
+@pytest.mark.parametrize("request_, last", [
+    (review_request(tries=0), False), (review_request(tries=1, queued_ago=HOUR), False),
+    (review_request(tries=1, queued_ago=timedelta(hours=22, minutes=59)), False),
+    (review_request(tries=1, queued_ago=timedelta(hours=23, minutes=1)), True),
+    (review_request(tries=0, queued_ago=timedelta(hours=30)), False),
+    (review_request(moved=1), False), (review_request(moved=2), True), (review_request("review_again", moved=2), True),
+    (review_request("approve"), False), (review_request("approve", moved=2), False), (review_request("approve", tries=1, queued_ago=HOUR), False),
+    (review_request("approve", tries=1, queued_ago=timedelta(hours=23, minutes=1)), True),
+    ({"action": "reply", "tries": 0, "moved": 2, "queued_at": pr.NOW.isoformat()}, False),
+    ({"action": "recheck", "tries": 1, "moved": 0, "queued_at": pr.NOW.isoformat()}, True)])
+def test_last_is_true_when_one_more_failure_would_give_up(request_, last):
+    assert rules.is_last(request_, pr.NOW) is last
+    if rules.workflow_of(request_) == "review.yml":
+        # The same rule as next_step's: a failure now gives up exactly when this attempt is the last
+        outcomes = ("incomplete",) if request_["action"] == "approve" else ("incomplete", "moved")
+        steps = {pr.next_step(request_, {"attempt": 1, "outcome": o}, "completed", pr.NOW) for o in outcomes}
+        assert ("give-up" in steps) is last
+
+
+def test_a_retry_that_waits_for_its_hour_is_held():
+    request = {"repo": "server", "pr": 1, "requested_by": "alice", "tries": 1, "moved": 0}
+    assert not rules.held(request, [], pr.NOW, {"alice"})
+    assert rules.held({**request, "retry_at": (pr.NOW + timedelta(minutes=1)).isoformat()}, [], pr.NOW, {"alice"})
+    assert not rules.held({**request, "retry_at": pr.NOW.isoformat()}, [], pr.NOW, {"alice"})
+    assert not rules.held({**request, "retry_at": (pr.NOW - timedelta(minutes=1)).isoformat()}, [], pr.NOW, {"alice"})
+
+
+def test_run_of_and_list_runs_take_the_workflows_title_and_path(gh, monkeypatch):
+    runs = [{"display_title": "Review server-1-issue-5 attempt 2", "status": "in_progress"}]
+    assert pr.run_of("server-1-issue-5", 2, runs, "Review") == "in_progress"
+    assert pr.run_of("server-1-issue-5", 2, runs, "Respond") is None and pr.run_of("server-1-issue-5", 2, runs) is None
+    monkeypatch.setattr(pr, "api", gh.api)
+    assert pr.list_runs("state", "review.yml") == []
+    assert gh.calls == [f"{REVIEW_RUNS}?event=workflow_dispatch&per_page=100&page=1"]
+
+
+@pytest.mark.parametrize("value, mode", [(None, "claude"), ("", "claude"), ("claude", "claude"), ("shadow", "shadow"), ("github", "github"),
+                                         ("GitHub", "claude"), ("on", "claude")])
+def test_reviews_by(monkeypatch, value, mode):
+    if value is None:
+        monkeypatch.delenv("REVIEWS_BY", raising=False)
+    else:
+        monkeypatch.setenv("REVIEWS_BY", value)
+    assert pr.reviews_by() == mode
+
+
+def test_a_reply_and_a_review_on_one_pr_start_two_requests(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5)
+    ask(gh, 6, body="@Bot-MArley review")
+    poll(gh, monkeypatch)
+    assert {rid: (r["action"], r["status"]) for rid, r in gh.state["requests"].items()} == {
+        "server-1-issue-5": ("reply", "started"), "server-1-issue-6": ("review", "started")}
+    assert [d["request_id"] for d in gh.dispatched] == ["server-1-issue-5"] and gh.fired == []
+    (sent_,) = gh.review_dispatched
+    assert {k: v for k, v in sent_.items() if k != "request"} == {
+        "repo": "server", "pr": "1", "action": "review", "request_id": "server-1-issue-6", "attempt": "1", "shadow": "false",
+        "head_sha": "a" * 40, "last": "false"}
+    assert sent_["request"]["comments"][0]["id"] == 6 and gh.state["requests"]["server-1-issue-6"]["author_review"] is True
+    assert "author_review" not in gh.state["requests"]["server-1-issue-5"]
+    assert len(gh.state["starts"]) == 2
+
+
+def test_review_again_takes_over_a_waiting_review(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5, body="@Bot-MArley review", login="alice")
+    ask(gh, 6, body="@Bot-MArley review again", login="bob")
+    poll(gh, monkeypatch)
+    (rid, request), = gh.state["requests"].items()
+    assert rid == "server-1-issue-5" and (request["action"], request["requested_by"], request["author_review"]) == ("review_again", "bob", False)
+    assert [c["id"] for c in request["comments"]] == [5, 6]
+    assert [(d["action"], d["last"]) for d in gh.review_dispatched] == [("review_again", "false")] and gh.fired == []
+
+
+def test_an_approve_is_never_merged(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    gh.admin("carol")
+    ask(gh, 5, body="@Bot-MArley approve")
+    ask(gh, 6, body="@Bot-MArley review")
+    ask(gh, 7, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    assert {rid: r["action"] for rid, r in gh.state["requests"].items()} == {
+        "server-1-issue-5": "approve", "server-1-issue-6": "review", "server-1-issue-7": "approve"}
+    assert sorted((d["request_id"], d["last"]) for d in gh.review_dispatched) == [
+        ("server-1-issue-5", "false"), ("server-1-issue-6", "false"), ("server-1-issue-7", "false")]
+    assert gh.fired == [] and all("author_review" not in r for r in gh.state["requests"].values() if r["action"] == "approve")
+
+
+def test_an_incomplete_review_tries_again_at_once_then_hourly_for_24_hours(gh, monkeypatch):
+    rid = review_started(gh, monkeypatch)
+    start, times = gh.now, [gh.now]
+    for _ in range(200):
+        if rid not in gh.state["requests"]:
+            break
+        if gh.state["requests"][rid]["status"] == "started":
+            gh.end_run(rid, "incomplete", None)
+        poll(gh, monkeypatch, minutes=10)
+        times += [gh.now] * (len(gh.review_dispatched) - len(times))
+    assert rid not in gh.state["requests"]
+    assert [d["attempt"] for d in gh.review_dispatched] == [str(n) for n in range(1, 23)]
+    assert [d["last"] for d in gh.review_dispatched] == ["false"] * 21 + ["true"]
+    # The second run follows the first at once, each later one an hour after the failure of the one before
+    assert times[1] - times[0] == timedelta(minutes=10)
+    assert all(timedelta(hours=1) <= later - earlier < timedelta(hours=2) for earlier, later in zip(times[1:], times[2:]))
+    assert times[-1] - start < timedelta(hours=24)
+    assert gh.posted == [] and gh.discord == [f"{UNFINISHED} https://github.com/music-assistant/server/pull/1#issuecomment-5"]
+
+
+def test_a_review_that_fails_waits_an_hour_before_its_third_run(gh, monkeypatch):
+    rid = review_started(gh, monkeypatch)
+    gh.end_run(rid, "incomplete", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert [d["attempt"] for d in gh.review_dispatched] == ["1", "2"] and "retry_at" not in gh.state["requests"][rid]
+    gh.end_run(rid, "incomplete", None)
+    poll(gh, monkeypatch, minutes=1)
+    failed = gh.now
+    assert gh.state["requests"][rid]["status"] == "pending" and gh.state["requests"][rid]["retry_at"] == (failed + HOUR).isoformat()
+    poll(gh, monkeypatch, minutes=59)
+    assert len(gh.review_dispatched) == 2
+    poll(gh, monkeypatch, minutes=1)
+    assert [d["attempt"] for d in gh.review_dispatched] == ["1", "2", "3"] and "retry_at" not in gh.state["requests"][rid]
+
+
+def test_an_approve_that_moved_gives_up_with_its_line(gh, monkeypatch):
+    gh.admin("carol")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    rid = "server-1-issue-5"
+    assert [(d["action"], d["last"]) for d in gh.review_dispatched] == [("approve", "false")]
+    gh.prs["server#1"]["head"] = {"sha": "b" * 40}
+    gh.end_run(rid, "moved", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert len(gh.review_dispatched) == 1 and gh.state["requests"] == {}
+    assert lines(gh)[-1] == APPROVE_MOVED and gh.posted[-1][1]["body"].endswith("<!-- marley issue-5 - moved -->")
+    assert gh.discord == []  # an ordinary push: the PR's line is the whole answer
+
+
+def test_a_moved_review_is_retried_with_the_new_head_and_given_up_after_three_runs(gh, monkeypatch):
+    rid = review_started(gh, monkeypatch)
+    for head in "bcd":
+        gh.prs["server#1"]["head"] = {"sha": head * 40}
+        gh.end_run(rid, "moved", None)
+        poll(gh, monkeypatch, minutes=1)
+    assert [(d["attempt"], d["head_sha"][0], d["request"]["head_sha"][0], d["last"]) for d in gh.review_dispatched] == [
+        ("1", "a", "a", "false"), ("2", "b", "b", "false"), ("3", "c", "c", "true")]
+    assert lines(gh)[-1] == MOVED and gh.state["requests"] == {} and len(gh.discord) == 1
+
+
+def test_a_live_review_dispatch_carries_shadow_false_and_the_head(gh, monkeypatch):
+    rid = review_started(gh, monkeypatch, "review again")
+    gh.prs["server#1"]["head"] = {"sha": "e" * 40}
+    gh.end_run(rid, "moved", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert [(d["shadow"], d["head_sha"], d["last"], d["attempt"], d["action"]) for d in gh.review_dispatched] == [
+        ("false", "a" * 40, "false", "1", "review_again"), ("false", "e" * 40, "false", "2", "review_again")]
+    assert gh.review_dispatched[1]["request"]["head_sha"] == "e" * 40
+    assert not any(c.startswith("POST") and "respond.yml" in c for c in gh.calls) and gh.dispatched == []
+
+
+def test_shadow_still_wakes_the_routine_and_dispatches_a_shadow_review(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "shadow")
+    ask(gh, 5, body="@Bot-MArley review", login="alice")
+    poll(gh, monkeypatch)
+    assert [f["action"] for f in gh.fired] == ["review"] and gh.state["requests"] == {} and gh.review_runs == []
+    (sent_,) = gh.review_dispatched
+    assert (sent_["shadow"], sent_["last"], sent_["attempt"], sent_["head_sha"]) == ("true", "true", "1", "a" * 40)
+
+
+def test_unset_reviews_by_wakes_only_the_routine(gh, monkeypatch):
+    gh.admin("carol")
+    ask(gh, 5, body="@Bot-MArley review", login="alice")
+    ask(gh, 6, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    (woken,) = gh.fired  # one wake-up for the PR, with the stronger action
+    assert woken["action"] == "review" and [c["id"] for c in woken["comments"]] == [5, 6]
+    assert gh.state["requests"] == {} and gh.review_dispatched == []
+    assert not any("review.yml" in c for c in gh.calls)
+
+
+def test_an_authors_review_counts_as_done_only_when_complete(gh, monkeypatch):
+    rid = review_started(gh, monkeypatch, login="carol")
+    assert gh.state["requests"][rid]["author_review"] is True
+    gh.end_run(rid, "incomplete", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["author_reviews"] == []
+    gh.end_run(rid, "done", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and gh.state["author_reviews"] == [{"key": "server#1", "head_sha": "a" * 40, "time": gh.now.isoformat()}]
+    ask(gh, 6, body="@Bot-MArley review", login="carol")
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and len(gh.review_dispatched) == 2 and "already been reviewed" in lines(gh)[-1]
+
+
+def test_a_maintainers_review_is_not_an_authors_review(gh, monkeypatch):
+    rid = review_started(gh, monkeypatch)
+    gh.end_run(rid, "done", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and gh.state["author_reviews"] == []
+
+
+def test_a_review_that_ends_with_no_answer_or_failed_adds_no_author_review(gh, monkeypatch):
+    rid = review_started(gh, monkeypatch, login="carol")
+    gh.end_run(rid, "failed", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.state["requests"] == {} and gh.state["author_reviews"] == []
+
+
+def test_requests_of_a_workflow_that_isnt_live_are_handed_to_the_routine(gh, monkeypatch):
+    hold_back(gh)
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5)
+    ask(gh, 6, body="@Bot-MArley review")
+    poll(gh, monkeypatch)
+    assert {r["action"]: r["status"] for r in gh.state["requests"].values()} == {"reply": "pending", "review": "pending"}
+    monkeypatch.delenv("REVIEWS_BY")
+    poll(gh, monkeypatch, minutes=1)
+    assert [r["action"] for r in gh.state["requests"].values()] == ["reply"] and gh.state["pending"] == {}
+    assert [(f["action"], [c["id"] for c in f["comments"]]) for f in gh.fired] == [("review", [6])]
+    assert gh.state["author_reviews"] == [{"key": "server#1", "head_sha": "a" * 40, "time": gh.now.isoformat()}]
+
+
+def test_with_only_reviews_live_replies_go_to_the_routine_and_reviews_start(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5)
+    ask(gh, 6, body="@Bot-MArley review")
+    poll(gh, monkeypatch, "claude")
+    assert [f["action"] for f in gh.fired] == ["reply"] and gh.dispatched == []
+    assert [d["request_id"] for d in gh.review_dispatched] == ["server-1-issue-6"]
+    assert {r["action"] for r in gh.state["requests"].values()} == {"review"}
+    gh.end_run("server-1-issue-6", "done", None)
+    poll(gh, monkeypatch, "claude", minutes=1)
+    assert gh.state["requests"] == {} and gh.state["author_reviews"] != []
+
+
+def test_the_runs_of_both_workflows_are_listed_once_each(gh, monkeypatch):
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5)
+    ask(gh, 6, body="@Bot-MArley review")
+    poll(gh, monkeypatch)
+    gh.calls.clear()
+    poll(gh, monkeypatch, minutes=1)
+    assert [c.split("?")[0] for c in gh.calls if "/runs" in c] == [RUNS, REVIEW_RUNS]
+
+
+def approve_moved(gh):
+    """Nothing was dispatched on the new head, and the PR got the one line."""
+    assert all(d["head_sha"] == "a" * 40 for d in gh.review_dispatched)
+    assert [line for line in lines(gh) if line == APPROVE_MOVED] == [APPROVE_MOVED] and gh.state["requests"] == {}
+    assert not any(UNFINISHED in text for text in gh.discord)
+
+
+@pytest.mark.parametrize("how", ["held", "refused"])
+def test_an_approve_that_waits_before_its_first_start_is_not_carried_to_a_new_head(gh, monkeypatch, how):
+    gh.admin("carol")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    if how == "held":
+        monkeypatch.setattr(rules, "MAX_STARTS_PER_HOUR", 0)
+    else:
+        gh.refused[REVIEW_DISPATCH] = 500
+    ask(gh, 5, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    assert [d["head_sha"] for d in gh.review_dispatched] == []
+    gh.refused.clear()
+    gh.prs["server#1"]["head"] = {"sha": "b" * 40}
+    monkeypatch.setattr(rules, "MAX_STARTS_PER_HOUR", 60)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.review_dispatched == []
+    approve_moved(gh)
+    assert gh.posted[-1][1]["body"].endswith("<!-- marley issue-5 - moved -->")
+
+
+def test_an_incomplete_approve_is_not_retried_on_a_new_head(gh, monkeypatch):
+    gh.admin("carol")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    gh.end_run("server-1-issue-5", "incomplete", None)
+    gh.prs["server#1"]["head"] = {"sha": "b" * 40}
+    poll(gh, monkeypatch, minutes=1)
+    assert [d["attempt"] for d in gh.review_dispatched] == ["1"]
+    approve_moved(gh)
+    poll(gh, monkeypatch, minutes=5)
+    approve_moved(gh)
+
+
+def test_an_incomplete_approve_on_its_head_is_retried_and_an_approves_first_run_is_not_last(gh, monkeypatch):
+    gh.admin("carol")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    gh.end_run("server-1-issue-5", "incomplete", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert [(d["attempt"], d["last"], d["head_sha"][0]) for d in gh.review_dispatched] == [("1", "false", "a"), ("2", "false", "a")]
+
+
+# --- the health of the review legs -----------------------------------------------------------------
+
+LEG_OUT = "Bot-MArley's {leg} reviews are failing: the last two reviews on different PRs got no result. Reviews post without it, and nothing is approved."
+COPILOT_DOWN = "Copilot looks down: no leg got a result on the last two reviews."
+POSTED_WITHOUT = "Bot-MArley posted these reviews without every leg, or holds their approval for one:"
+
+
+def leg_entry(grok="ok", sage="ok", claude="ok", judge="ok", posted=(), outcome="done"):
+    return {"request_id": "server-1-issue-5", "attempt": 1, "outcome": outcome, "legs": {"grok": grok, "sage": sage, "claude": claude},
+            "judge": judge, "posted": list(posted)}
+
+
+def legs_of(health, number, entry, minutes=0, action="review", **more):
+    """What note_legs says about the first run of a review request on a PR of server."""
+    request = review_request(action, pr=number, **more)
+    return rules.note_legs(health, request, entry, pr.NOW + timedelta(minutes=minutes))
+
+
+def test_two_failed_first_attempts_on_different_prs_put_a_leg_out():
+    health = {}
+    assert legs_of(health, 1, leg_entry(sage="timeout")) == []
+    assert legs_of(health, 2, leg_entry(sage="no-json"), minutes=3) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    assert health["legs"]["sage"]["out_since"] == (pr.NOW + timedelta(minutes=3)).isoformat()
+    assert health["legs"]["grok"]["failed"] == [] and health["legs"]["claude"]["out_since"] is None
+    assert legs_of(health, 3, leg_entry(sage="exit"), minutes=4) == []  # told once
+
+
+@pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape", "crash", "no-run", "failed"])
+def test_every_status_but_ok_is_a_failure(status):
+    health = {}
+    legs_of(health, 1, leg_entry(grok=status))
+    assert legs_of(health, 2, leg_entry(grok=status)) == [(rules.LEG_OUT[0].format(leg="grok"), rules.LEG_OUT[1])]
+
+
+def test_the_same_pr_twice_doesnt():
+    health = {}
+    for _ in range(3):
+        assert legs_of(health, 1, leg_entry(claude="timeout")) == []
+    assert health["legs"]["claude"]["out_since"] is None
+
+
+def test_an_ok_between_two_failures_means_no_leg_is_out():
+    health = {}
+    legs_of(health, 1, leg_entry(grok="exit"))
+    legs_of(health, 2, leg_entry())
+    assert legs_of(health, 3, leg_entry(grok="exit")) == []
+
+
+def test_a_forced_out_leg_never_counts():
+    health = {}
+    for number in range(1, 5):
+        assert legs_of(health, number, leg_entry(grok="forced-out")) == []
+    assert "grok" not in health.get("legs", {})
+    # nor does it come between two failures, or bring a leg back
+    legs_of(health, 5, leg_entry(grok="exit"))
+    legs_of(health, 6, leg_entry(grok="forced-out"))
+    assert legs_of(health, 7, leg_entry(grok="exit")) == [(rules.LEG_OUT[0].format(leg="grok"), rules.LEG_OUT[1])]
+    for number in (8, 9, 10):
+        assert legs_of(health, number, leg_entry(grok="forced-out")) == []
+    assert health["legs"]["grok"]["out_since"] and health["legs"]["grok"]["ok"] == []
+
+
+def test_a_reused_leg_never_counts():
+    health = {}
+    legs_of(health, 1, leg_entry(grok="exit"))
+    # A reused ok comes from an earlier run: it doesn't come between two failures, or bring a leg back
+    assert legs_of(health, 2, {**leg_entry(), "reused": ["grok"]}) == []
+    assert legs_of(health, 3, leg_entry(grok="exit")) == [(rules.LEG_OUT[0].format(leg="grok"), rules.LEG_OUT[1])]
+    for number in (4, 5, 6):
+        assert legs_of(health, number, {**leg_entry(), "reused": ["grok"]}) == []
+    assert health["legs"]["grok"]["out_since"] and health["legs"]["grok"]["ok"] == []
+
+
+def test_back_says_how_long_and_how_many_heads():
+    health = {}
+    legs_of(health, 1, leg_entry(sage="exit"))
+    legs_of(health, 2, leg_entry(sage="exit"), minutes=10)
+    legs_of(health, 3, leg_entry(sage="timeout"), minutes=20)
+    legs_of(health, 3, leg_entry(sage="timeout"), minutes=21)  # the same PR is one head
+    assert legs_of(health, 4, leg_entry(), minutes=30) == []
+    assert legs_of(health, 4, leg_entry(), minutes=31) == []  # two different PRs
+    assert legs_of(health, 5, leg_entry(), minutes=40) == [(rules.LEG_BACK[0].format(leg="sage"), "(out for 30 minutes; 3 heads lack it).")]
+    assert health["legs"]["sage"] == {"failed": [], "out_since": None, "ok": [], "lacking": []}
+
+
+def test_three_legs_out_is_one_copilot_message():
+    health = {}
+    assert legs_of(health, 1, leg_entry("exit", "exit", "exit")) == []
+    assert legs_of(health, 2, leg_entry("exit", "exit", "exit")) == [rules.COPILOT_DOWN]
+    assert rules.COPILOT_DOWN == (COPILOT_DOWN.split(":")[0] + ":", COPILOT_DOWN.split(": ", 1)[1])
+    assert all(health["legs"][leg]["out_since"] for leg in ("grok", "sage", "claude"))
+    assert legs_of(health, 3, leg_entry("exit", "exit", "exit")) == []
+    # two out at once are two messages
+    health = {}
+    legs_of(health, 1, leg_entry("exit", "exit"))
+    assert len(legs_of(health, 2, leg_entry("exit", "exit"))) == 2
+
+
+def test_the_third_leg_going_out_later_is_its_own_message():
+    health = {}
+    legs_of(health, 1, leg_entry("exit", "exit"))
+    assert len(legs_of(health, 2, leg_entry("exit", "exit"))) == 2
+    legs_of(health, 3, leg_entry("exit", "exit", "exit"))
+    assert legs_of(health, 4, leg_entry("exit", "exit", "exit")) == [(rules.LEG_OUT[0].format(leg="claude"), rules.LEG_OUT[1])]
+
+
+@pytest.mark.parametrize("entry, request_more", [
+    (None, {}), ({"attempt": 1, "outcome": "done"}, {}), ({**leg_entry(sage="exit"), "attempt": 2}, {}),
+    ({**leg_entry(sage="exit"), "legs": "exit"}, {}), ({**leg_entry(sage="exit"), "outcome": None}, {}),
+    (leg_entry(sage="exit"), {"tries": 1}), (leg_entry(sage="exit"), {"moved": 1})])
+def test_what_says_nothing_about_the_legs(entry, request_more):
+    health = {}
+    for number in (1, 2, 3):
+        assert legs_of(health, number, entry, **request_more) == []
+    assert health.get("legs", {}).get("sage", {}).get("out_since") is None
+
+
+def test_only_review_requests_count_in_the_poll(gh, monkeypatch):
+    # a respond.yml entry has no legs, and its writer status doesn't touch them
+    ended(gh, monkeypatch, 11, 1, "incomplete", "exit")
+    ended(gh, monkeypatch, 21, 2, "failed", "exit")
+    assert gh.discord == [OUT] and "legs" not in gh.state["health"]
+
+
+def test_an_old_state_without_the_new_keys_still_loads(gh, monkeypatch):
+    gh.state["health"] = {"writer": {"failed": [], "out_since": None, "ok": []}}
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit")
+    assert gh.state["health"]["writer"] == {"failed": [], "out_since": None, "ok": []}
+    assert gh.state["health"]["legs"]["sage"]["failed"] == ["server#1"]
+    gh.state["health"] = {"legs": {"sage": {"failed": ["server#1"]}}}
+    leg_ended(gh, monkeypatch, 21, 2, sage="exit")
+    assert gh.discord == [LEG_OUT.format(leg="sage")]
+
+
+def leg_ended(gh, monkeypatch, id, number, outcome="done", **entry):
+    """A review request of a PR whose first run ends with these legs."""
+    rid = review_started(gh, monkeypatch, "review", id, number)
+    gh.end_run(rid, outcome)
+    gh.responses[f"server-{number}"][-1].update({k: v for k, v in leg_entry(**entry).items() if k not in ("request_id", "attempt", "outcome")})
+    poll(gh, monkeypatch, minutes=5)
+
+
+def test_a_leg_out_and_back_is_told_through_the_poll(gh, monkeypatch):
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit")
+    assert gh.discord == []
+    leg_ended(gh, monkeypatch, 21, 2, sage="timeout")
+    assert gh.discord == [LEG_OUT.format(leg="sage")]
+    gh.later(20)
+    leg_ended(gh, monkeypatch, 31, 3)
+    leg_ended(gh, monkeypatch, 41, 4)
+    assert gh.discord[1:] == ["Bot-MArley's sage reviews work again (out for 30 minutes; 2 heads lack it)."]
+
+
+def test_posted_without_is_sent_at_most_hourly():
+    health = {}
+    entry = leg_entry(claude="exit", posted=["https://github.com/music-assistant/server/pull/1#r1"])
+    assert rules.note_posted_without(health, review_request(pr=1), entry) is True
+    assert rules.note_posted_without(health, review_request(pr=1), entry) is True
+    assert rules.note_posted_without(health, review_request(pr=2), entry) is True
+    assert rules.due_posted_without(health, pr.NOW) == ["server#1", "server#2"]  # no PR twice
+    assert rules.due_posted_without(health, pr.NOW) == []
+    rules.note_posted_without(health, review_request(pr=3), entry)
+    assert rules.due_posted_without(health, pr.NOW + timedelta(minutes=59)) == []
+    assert rules.due_posted_without(health, pr.NOW + HOUR) == ["server#3"]
+    assert health["posted_without_at"] == (pr.NOW + HOUR).isoformat() and health["posted_without"] == []
+
+
+@pytest.mark.parametrize("action, entry, counts", [
+    ("review", leg_entry(sage="exit", posted=["u"]), True),
+    ("review", leg_entry(grok="forced-out", posted=["u"]), True),
+    ("review", leg_entry(judge="forced-out", posted=["u"]), True),
+    ("review", leg_entry(judge="crash", posted=["u"]), True),
+    ("approve", leg_entry(claude="timeout"), True),
+    ("review", leg_entry(posted=["u"]), False),
+    ("review", leg_entry(sage="exit"), False),
+    ("approve", leg_entry(posted=["u"]), False),
+    ("review", {**leg_entry(sage="exit", posted=["u"]), "outcome": None}, False),
+    ("review", {**leg_entry(sage="exit", posted=["u"]), "attempt": 2}, False)])
+def test_what_posted_without_a_leg_counts(action, entry, counts):
+    assert rules.note_posted_without({}, review_request(action), entry) is counts
+
+
+def test_posted_without_is_told_through_the_poll_with_pr_urls(gh, monkeypatch):
+    base = "https://github.com/music-assistant/server/pull"
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit", posted=[f"{base}/1#r1"])
+    leg_ended(gh, monkeypatch, 21, 2, claude="exit", posted=["x"])
+    leg_ended(gh, monkeypatch, 31, 3, sage="exit", posted=["x"])
+    leg_ended(gh, monkeypatch, 41, 4)
+    assert gh.discord == [f"{POSTED_WITHOUT} {base}/1"]  # the first, at the poll after it
+    gh.later(60)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.discord[1:] == [f"{POSTED_WITHOUT} {base}/2, {base}/3"]
+    poll(gh, monkeypatch, minutes=5)
+    assert len(gh.discord) == 2
+
+
+def test_alarms_parse_no_mentions(monkeypatch):
+    sent_ = []
+    monkeypatch.setenv("ALARM_WEBHOOK_URL", "https://example.invalid/hook")
+    monkeypatch.setattr(pr.urllib.request, "urlopen", lambda req, timeout: sent_.append(json.loads(req.data)) or io.BytesIO())
+    health = {}
+    messages = legs_of(health, 1, leg_entry("exit", "exit", "exit")) + legs_of(health, 2, leg_entry("exit", "exit", "exit"))
+    legs_of(health, 3, leg_entry(sage="exit"))
+    messages += [(rules.LEG_BACK[0].format(leg="sage"), rules.LEG_BACK[1].format(minutes=5, heads=2))]
+    for intro, item in messages:
+        assert pr.notify_list(intro, [item]) is True
+    assert pr.notify_list(rules.POSTED_WITHOUT, ["https://github.com/music-assistant/server/pull/1"]) is True
+    assert len(sent_) == len(messages) + 1
+    assert all(body["allowed_mentions"] == {"parse": []} for body in sent_)
+    assert not any("@" in body["content"] for body in sent_)

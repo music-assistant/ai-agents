@@ -14,6 +14,7 @@ import requests_state  # noqa: E402
 import respond_gather  # noqa: E402
 import review_answer  # noqa: E402
 import review_gather  # noqa: E402
+import review_results  # noqa: E402
 import sandbox_check  # noqa: E402
 import sandbox_run  # noqa: E402
 from board_update import LINKED  # noqa: E402
@@ -229,6 +230,8 @@ def box(gh, origin, tmp_path, monkeypatch):
                                                                                   {"name": "ohf-sage-corpus.jsonl", "browser_download_url": CORPUS_URL}]}]
     gh.downloads = downloads = {CORPUS_URL: '{"review": "a review"}\n'}
     monkeypatch.setattr(review_gather, "download", lambda url: downloads.get(url, ""))
+    # No earlier results on gpt-results, unless a test saves some
+    monkeypatch.setattr(review_results, "read", lambda triage, path, token: None)
     monkeypatch.setattr(respond_gather, "public", lambda name: f"memory {name}\n")
     folder = tmp_path / "box"
     folder.mkdir()
@@ -258,7 +261,7 @@ def test_what_the_judge_is_checked_against_is_kept_outside_the_box_too(box, orig
 
 def test_the_box_holds_these_files_and_no_git(box, origin, gh):
     gathered = gather(box)
-    assert gathered == {"head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
+    assert gathered == {"reused": {}, "forced_out": [], "head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
                         "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "lead"}], "rule_names": []}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
@@ -537,6 +540,94 @@ def test_nothing_earlier_is_none():
     assert review_gather.last_review([{"action": "reply"}], None) is None
 
 
+# ---- reuse and forcing a leg out ----
+
+FINDING = {"severity": "problem", "file": "a.py", "line": 3, "explanation": "It breaks."}
+SAGE_FINDING = {**FINDING, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/pr-triage/simple.md"}
+CLAUDE_SAVED = {"findings": [{**FINDING, "line": None, "fix": "Do this."}], "earlier": [], "blast_radius": [], "unread": [], "summary": "One problem."}
+
+
+def saved_results(monkeypatch, head, others=None, **more):
+    """gpt-results as gather reads it: an ok result of each leg for this head (more replaces a leg's), and others' by path."""
+    files = {review_results.result_path("server", 1, head, "grok"): {"status": "ok", "head_sha": head, "findings": [FINDING], "request_id": "r"},
+             review_results.result_path("server", 1, head, "sage"): {"status": "ok", "head_sha": head, "findings": [SAGE_FINDING], "request_id": "r"},
+             review_results.result_path("server", 1, head, "claude"): {"status": "ok", "head_sha": head, "request_id": "r", **CLAUDE_SAVED},
+             **(others or {})}
+    for leg, value in more.items():
+        files[review_results.result_path("server", 1, head, leg)] = value
+    asked_for = []
+
+    def read_one(triage, path, token):
+        asked_for.append((triage, path, token))
+        return files.get(path)
+    monkeypatch.setattr(review_results, "read", read_one)
+    return asked_for
+
+
+def test_force_out_names_one_leg_on_one_pr():
+    assert review_gather.forced_out("claude:server#8130, grok:frontend#1", "server", 8130) == {"claude"}
+    assert review_gather.forced_out("claude:server#8130,sage:server#8130 grok:server#8131", "server", 8130) == {"claude", "sage"}
+    assert review_gather.forced_out("gpt:server#8130 claude:server#08130 x", "server", 8130) == set() and review_gather.forced_out("", "server", 1) == set()
+
+
+def test_a_shadow_review_reuses_nothing(box, origin, gh, monkeypatch):
+    asked_for = saved_results(monkeypatch, origin.head)
+    gathered = review_gather.gather(asked(), box, "read", shadow=True)
+    assert gathered["reused"] == {} and not asked_for
+
+
+def test_a_live_review_reuses_grok_and_sage_ok_for_the_head_and_never_claude_from_another_head(box, origin, gh, monkeypatch):
+    other = review_results.result_path("server", 1, OTHER, "claude")
+    asked_for = saved_results(monkeypatch, origin.head, others={other: {"status": "ok", "head_sha": OTHER, **CLAUDE_SAVED}},
+                              claude={"status": "ok", "head_sha": OTHER, **CLAUDE_SAVED})
+    gathered = review_gather.gather(asked(), box, "read")
+    ok = {"status": "ok", "seconds": 0, "credits": 0, "reused": True}
+    assert gathered["reused"] == {"grok": {**ok, "answer": [FINDING]}, "sage": {**ok, "answer": [SAGE_FINDING]}}
+    assert {path for _, path, _ in asked_for} == {review_results.result_path("server", 1, origin.head, leg) for leg in ("grok", "sage", "claude")}
+    assert all(triage == TRIAGE and token == "read" for triage, _, token in asked_for)
+
+
+def test_a_live_review_reuses_claudes_ok_result_for_the_head_in_the_shape_a_fresh_one_has(box, origin, gh, monkeypatch):
+    saved_results(monkeypatch, origin.head, grok={"status": "failed", "head_sha": origin.head})
+    gathered = review_gather.gather(asked(), box, "read")
+    assert set(gathered["reused"]) == {"sage", "claude"} and gathered["reused"]["claude"]["answer"] == CLAUDE_SAVED
+
+
+def test_a_forced_out_leg_is_neither_run_nor_reused(box, origin, gh, monkeypatch):
+    asked_for = saved_results(monkeypatch, origin.head)
+    gathered = review_gather.gather(asked(), box, "read", forced={"claude", "grok"})
+    assert gathered["forced_out"] == ["claude", "grok"] and set(gathered["reused"]) == {"sage"}
+    assert {path for _, path, _ in asked_for} == {review_results.result_path("server", 1, origin.head, "sage")}
+    env = {**MODELS}
+    assert [e["leg"] for e in review_gather.legs_run(env, 60, skip={"claude", "grok", "sage"})] == []
+    assert [e["leg"] for e in review_gather.legs_run(env, 60, skip={"claude", "grok"})] == ["sage"]
+    assert [e["leg"] for e in review_gather.legs_run(env, 60)] == ["grok", "sage", "claude"]
+
+
+def test_the_command_leaves_out_forced_and_reused_legs_and_counts_those_that_run(command, box, tmp_path, origin, monkeypatch):
+    saved_results(monkeypatch, origin.head, claude={"status": "failed", "head_sha": origin.head})
+    assert command(LEG_FORCE_OUT="grok:server#1 sage:server#2") == 0
+    assert [e["leg"] for e in json.loads(read(box, "legs.json"))["run"]] == ["claude"]
+    assert sandbox_run.legs_of(json.loads(read(box, "legs.json"))) == json.loads(read(box, "legs.json"))["run"]
+    assert (tmp_path / "output").read_text().splitlines()[-1] == "legs=1"
+    gathered = json.loads((tmp_path / "gathered.json").read_text())
+    assert gathered["forced_out"] == ["grok"] and set(gathered["reused"]) == {"sage"}
+
+
+def test_a_shadow_command_runs_all_three_and_only_forced_out_applies(command, box, tmp_path, origin, monkeypatch):
+    saved_results(monkeypatch, origin.head)
+    assert command(SHADOW="true", LEG_FORCE_OUT="grok:server#1") == 0
+    assert [e["leg"] for e in json.loads(read(box, "legs.json"))["run"]] == ["sage", "claude"]
+    assert json.loads((tmp_path / "gathered.json").read_text())["reused"] == {}
+    assert (tmp_path / "output").read_text().splitlines()[-1] == "legs=2"
+
+
+def test_a_live_command_with_every_leg_reused_runs_none(command, box, tmp_path, origin, monkeypatch):
+    saved_results(monkeypatch, origin.head)
+    assert command() == 0
+    assert json.loads(read(box, "legs.json")) == {"run": []} and (tmp_path / "output").read_text().splitlines()[-1] == "legs=0"
+
+
 # ---- as a command ------------------------------------------------------------------------------------
 
 def dispatched(request=None, **more):
@@ -567,7 +658,7 @@ def test_the_command_writes_legs_json_model_txt_gathered_and_the_limits(command,
     assert sandbox_run.legs_of(legs) == legs["run"]
     assert read(box, "model.txt") == "claude-opus-5.5"
     assert json.loads((tmp_path / "gathered.json").read_text())["limits"]["leg_credits"] == 2000
-    assert (tmp_path / "output").read_text() == "leg_minutes=20\nleg_credits=2000\n"
+    assert (tmp_path / "output").read_text() == "leg_minutes=20\nleg_credits=2000\nlegs=3\n"
 
 
 @pytest.mark.parametrize("more", [{"GPT_MODEL": "a b"}, {"SAGE_MODEL": ""}, {"REVIEW_MODEL": "-x"}, {"GPT_EFFORT": "high;x"}, {"WRITER_MODEL": "x\n"},
@@ -576,9 +667,18 @@ def test_a_model_or_effort_that_isnt_a_name_is_refused(command, more, capsys):
     assert command(**more) == 1 and capsys.readouterr().out == "gathering failed: RuntimeError\n"
 
 
-@pytest.mark.parametrize("action", ["reply", "recheck", "approve"])
+@pytest.mark.parametrize("action", ["reply", "recheck", "push"])
 def test_only_review_requests_are_gathered(command, action, capsys):
     assert command(request=asked(action)) == 1 and capsys.readouterr().out == "gathering failed: RuntimeError\n"
+
+
+def test_an_approve_is_gathered_like_a_review(command, box):
+    assert review_gather.REQUEST_ACTIONS == (*review_gather.ACTIONS, "approve") and command(request=asked("approve")) == 0
+    assert read(box, "mode.md").startswith("# Full review\n\nno earlier full review.\n")
+
+
+def test_an_approve_doesnt_count_as_a_review_in_the_log():
+    assert review_gather.last_review([{"action": "approve", "time": "2026-12-01T10:00:00Z", "still_open": [], "review": {"full_head": "a" * 40}}], None) is None
 
 
 def test_a_review_again_is_understood(command, box):
