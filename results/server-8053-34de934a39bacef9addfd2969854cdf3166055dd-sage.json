@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "34de934a39bacef9addfd2969854cdf3166055dd",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1354,
+      "explanation": "`schedule_solo_resume` rebuilds the queue controller's existing lost-stream restart. `restart_lost_flow_stream` already applies `LOST_FLOW_RESTART_LIMIT=3` within `LOST_FLOW_RESTART_WINDOW=600`, checks session, halted and power-control state, and runs under the group lock. The provider now keeps its own copy of the same 3-per-600s cap, adds a 30s guard and a 5-step backoff, and needs cancel hooks in about ten places. The stream loss should instead go to `mass.player_queues.restart_lost_flow_stream(queue_id, media.queue_session_id)`.",
+      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing per-provider; keep shared/player logic in its controller and keep solutions simple.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1463,
+      "explanation": "`get_resumable_solo_queue_id` makes the provider decide whether a queue should resume. It reads the controller's private record (`queue_data.halted_by_command`, `session_id`) and queue state (`active`, `ended`, `state`, `current_item`) to do so. The queue controller owns that decision.",
+      "principle": "MUST not read or mutate queue/player state directly from a provider; report playback through documented helpers and let the queue controller own the state.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1125,
+      "explanation": "The new branch sets `halted_by_command=True` on an active queue that is not playing. The `except` below only rolls it back when `pauses_playback`, so a failed `_handle_cmd_pause` leaves an idle queue halted. That blocks lost-stream restarts and the end-of-queue handling until the next play. It also changes core pause behaviour only to feed an AirPlay guard.",
+      "principle": "MUST keep provider-specific quirks inside the provider and shared/player logic in its controller; don't special-case core controllers.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2364#discussion_r2316187574"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1304,
+      "explanation": "`_starting` is never set in `__init__` and is read with `getattr(self, \"_starting\", False)`. It is an ad-hoc flag added only so a start does not cancel its own resume task, which makes the cancel paths harder to follow. Declare it in `__init__` or drop it once the recovery moves to the controller.",
+      "principle": "Prefer the simplest solution that works; keep AI-assisted code simple and human-maintainable.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 86724240000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 42
+      },
+      "cache_read": {
+        "tokenCount": 1242622
+      },
+      "cache_write": {
+        "tokenCount": 91802
+      },
+      "output": {
+        "tokenCount": 7977
+      }
+    },
+    "totalApiDurationMs": 80192,
+    "sessionStartTime": "2026-12-04T07:43:57.630Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 20,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 1334466,
+          "outputTokens": 7977,
+          "cacheReadTokens": 1242622,
+          "cacheWriteTokens": 91802,
+          "reasoningTokens": 3406
+        },
+        "cacheExpiresAt": "2026-12-04T07:50:01.518Z",
+        "totalNanoAiu": 86724240000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 42
+          },
+          "cache_read": {
+            "tokenCount": 1242622
+          },
+          "cache_write": {
+            "tokenCount": 91802
+          },
+          "output": {
+            "tokenCount": 7977
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 80192,
+        "totalNanoAiu": 86724240000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 20,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 1334466,
+              "outputTokens": 7977,
+              "cacheReadTokens": 1242622,
+              "cacheWriteTokens": 91802,
+              "reasoningTokens": 3406
+            },
+            "totalNanoAiu": 86724240000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 42
+              },
+              "cache_read": {
+                "tokenCount": 1242622
+              },
+              "cache_write": {
+                "tokenCount": 91802
+              },
+              "output": {
+                "tokenCount": 7977
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 20,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 1334466,
+            "outputTokens": 7977,
+            "cacheReadTokens": 1242622,
+            "cacheWriteTokens": 91802,
+            "reasoningTokens": 3406
+          },
+          "totalNanoAiu": 86724240000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 42
+            },
+            "cache_read": {
+              "tokenCount": 1242622
+            },
+            "cache_write": {
+              "tokenCount": 91802
+            },
+            "output": {
+              "tokenCount": 7977
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 91804,
+    "lastCallOutputTokens": 2024
+  }
+}
