@@ -29,6 +29,8 @@ import respond_gather as rg  # noqa: E402
 import review_judge  # noqa: E402
 from poll_replies import ORG, api  # noqa: E402
 from review_answer import judge_errors  # noqa: E402
+
+REASON = re.compile(r"[a-z]{1,20}(-[a-z]{1,20}){0,2}")
 from review_gather import ACTIONS  # noqa: E402
 from sandbox_run import roles_of  # noqa: E402
 
@@ -105,13 +107,17 @@ def judge_wrong(answer, handed, gathered, raw_legs, letters):
 
 
 def kept(raw, status):
-    """What of a result is kept: its status, its numbers, its answer only when ok, and of a crash only its error's name."""
+    """What of a result is kept: its status, its numbers, its answer only when ok, of a crash only its error's name, and of an exit
+    only the sandbox's word for why."""
     result = {"status": status, "seconds": number(raw.get("seconds")), "credits": number(raw.get("credits"))}
     if status == "ok":
         result["answer"] = raw["answer"]
     if status == "crash":
         error = raw.get("error")
         result["error"] = error if isinstance(error, str) and error.isascii() and error.isidentifier() and len(error) <= 30 else None
+    if status == "exit":
+        reason = raw.get("reason")
+        result["reason"] = reason if isinstance(reason, str) and REASON.fullmatch(reason) else None
     return result
 
 

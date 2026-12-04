@@ -2422,7 +2422,6 @@ def test_an_incomplete_approve_on_its_head_is_retried_and_an_approves_first_run_
 
 LEG_OUT = "Bot-MArley's {leg} reviews are failing: the last two reviews on different PRs got no result. Reviews post without it, and nothing is approved."
 COPILOT_DOWN = "Copilot looks down: no leg got a result on the last two reviews."
-POSTED_WITHOUT = "Bot-MArley posted these reviews without every leg, or holds their approval for one:"
 
 
 def leg_entry(grok="ok", sage="ok", claude="ok", judge="ok", posted=(), outcome="done"):
@@ -2577,12 +2576,47 @@ def test_posted_without_is_sent_at_most_hourly():
     assert rules.note_posted_without(health, review_request(pr=1), entry) is True
     assert rules.note_posted_without(health, review_request(pr=1), entry) is True
     assert rules.note_posted_without(health, review_request(pr=2), entry) is True
-    assert rules.due_posted_without(health, pr.NOW) == ["server#1", "server#2"]  # no PR twice
+    text = "Bot-MArley posted a review without Claude (exited with an error)"
+    assert rules.due_posted_without(health, pr.NOW) == [(text, "server#1"), (text, "server#2")]  # no PR twice
     assert rules.due_posted_without(health, pr.NOW) == []
     rules.note_posted_without(health, review_request(pr=3), entry)
     assert rules.due_posted_without(health, pr.NOW + timedelta(minutes=59)) == []
-    assert rules.due_posted_without(health, pr.NOW + HOUR) == ["server#3"]
-    assert health["posted_without_at"] == (pr.NOW + HOUR).isoformat() and health["posted_without"] == []
+    assert rules.due_posted_without(health, pr.NOW + HOUR) == [(text, "server#3")]
+    assert health["posted_without_at"] == (pr.NOW + HOUR).isoformat() and health["posted_without"] == {}
+
+
+def test_posted_without_kept_as_a_list_by_an_older_poll_is_still_told():
+    health = {"posted_without": ["server#1"]}
+    rules.note_posted_without(health, review_request(pr=2), leg_entry(sage="timeout", posted=["u"]))
+    assert rules.due_posted_without(health, pr.NOW) == [("Bot-MArley posted a review without every leg", "server#1"),
+                                                        ("Bot-MArley posted a review without Sage (timed out)", "server#2")]
+    assert rules.due_posted_without({"posted_without": ["server#3"]}, pr.NOW) == [("Bot-MArley posted a review without every leg", "server#3")]
+
+
+@pytest.mark.parametrize("action, entry, text", [
+    ("review", leg_entry(sage="timeout", posted=["u"]), "Bot-MArley posted a review without Sage (timed out)"),
+    ("review", {**leg_entry(sage="timeout", posted=["u"]), "approval_held": True},
+     "Bot-MArley posted a review without Sage (timed out), and couldn't approve because of it"),
+    ("review", {**leg_entry(sage="timeout", posted=["u"]), "approval_held": False}, "Bot-MArley posted a review without Sage (timed out)"),
+    ("review_again", {**leg_entry(grok="crash", claude="no-json", posted=["u"]), "errors": {"grok": "OSError"}},
+     "Bot-MArley posted a review without Grok (crashed: OSError) and Claude (gave no answer)"),
+    ("review", {**leg_entry(grok="crash", posted=["u"]), "errors": {"grok": "not a name!"}}, "Bot-MArley posted a review without Grok (crashed)"),
+    ("review", leg_entry("forced-out", "bad-shape", "odd", posted=["u"]),
+     "Bot-MArley posted a review without Grok (was forced out), Sage (gave an answer of the wrong shape) and Claude (failed)"),
+    ("review", {**leg_entry(judge="crash", posted=["u"]), "errors": {"judge": "TimeoutError"}},
+     "Bot-MArley couldn't finish a review: the judge crashed: TimeoutError"),
+    ("review", leg_entry(sage="failed", judge="timeout", posted=["u"]),
+     "Bot-MArley couldn't finish a review: the judge timed out, and it ran without Sage (had no project standards)"),
+    ("review", {**leg_entry(grok="exit", posted=["u"]), "errors": {"grok": "rate-limited"}},
+     "Bot-MArley posted a review without Grok (exited with an error: rate-limited)"),
+    ("review", {**leg_entry(grok="exit", posted=["u"]), "errors": {"grok": "unknown"}}, "Bot-MArley posted a review without Grok (exited with an error)"),
+    ("review", {**leg_entry(grok="exit", posted=["u"]), "errors": {"grok": "Rate Limited!"}}, "Bot-MArley posted a review without Grok (exited with an error)"),
+    ("review", {**leg_entry(grok="timeout", posted=["u"]), "errors": {"grok": "rate-limited"}}, "Bot-MArley posted a review without Grok (timed out)"),
+    ("approve", leg_entry(claude="timeout"), "Bot-MArley couldn't approve without Claude (timed out)")])
+def test_posted_without_says_which_part_failed_why_and_what_came_of_it(action, entry, text):
+    health = {}
+    assert rules.note_posted_without(health, review_request(action), entry) is True
+    assert rules.due_posted_without(health, pr.NOW) == [(text, "server#1")]
 
 
 @pytest.mark.parametrize("action, entry, counts", [
@@ -2606,12 +2640,13 @@ def test_posted_without_is_told_through_the_poll_with_pr_urls(gh, monkeypatch):
     leg_ended(gh, monkeypatch, 21, 2, claude="exit", posted=["x"])
     leg_ended(gh, monkeypatch, 31, 3, sage="exit", posted=["x"])
     leg_ended(gh, monkeypatch, 41, 4)
-    assert gh.discord == [f"{POSTED_WITHOUT} {base}/1"]  # the first, at the poll after it
+    sage = "Bot-MArley posted a review without Sage (exited with an error):"
+    assert gh.discord == [f"{sage} {base}/1"]  # the first, at the poll after it
     gh.later(60)
     poll(gh, monkeypatch, minutes=1)
-    assert gh.discord[1:] == [f"{POSTED_WITHOUT} {base}/2, {base}/3"]
+    assert gh.discord[1:] == [f"Bot-MArley posted a review without Claude (exited with an error): {base}/2", f"{sage} {base}/3"]
     poll(gh, monkeypatch, minutes=5)
-    assert len(gh.discord) == 2
+    assert len(gh.discord) == 3
 
 
 def test_alarms_parse_no_mentions(monkeypatch):
@@ -2624,7 +2659,7 @@ def test_alarms_parse_no_mentions(monkeypatch):
     messages += [(rules.LEG_BACK[0].format(leg="sage"), rules.LEG_BACK[1].format(minutes=5, heads=2))]
     for intro, item in messages:
         assert pr.notify_list(intro, [item]) is True
-    assert pr.notify_list(rules.POSTED_WITHOUT, ["https://github.com/music-assistant/server/pull/1"]) is True
+    assert pr.notify_list(rules.POSTED_WITHOUT.format(parts="Sage (timed out)") + ":", ["https://github.com/music-assistant/server/pull/1"]) is True
     assert len(sent_) == len(messages) + 1
     assert all(body["allowed_mentions"] == {"parse": []} for body in sent_)
     assert not any("@" in body["content"] for body in sent_)

@@ -2,6 +2,7 @@
 
 Only rules, no GitHub: everything here works on the state it is given, and the poller does what comes out of it.
 """
+import re
 from datetime import datetime, timedelta
 
 ACTIONS = ("reply", "recheck")  # what respond.yml answers; the stronger one last
@@ -24,7 +25,15 @@ LEG_OUT = ("Bot-MArley's {leg} reviews are failing:",
            "the last two reviews on different PRs got no result. Reviews post without it, and nothing is approved.")
 LEG_BACK = ("Bot-MArley's {leg} reviews work again", "(out for {minutes} minutes; {heads} heads lack it).")
 COPILOT_DOWN = ("Copilot looks down:", "no leg got a result on the last two reviews.")
-POSTED_WITHOUT = "Bot-MArley posted these reviews without every leg, or holds their approval for one:"
+POSTED_WITHOUT = "Bot-MArley posted a review without {parts}"
+APPROVAL_HELD = ", and couldn't approve because of it"
+APPROVE_WITHOUT = "Bot-MArley couldn't approve without {parts}"
+UNFINISHED_REVIEW = "Bot-MArley couldn't finish a review: the judge {why}"
+ALSO_WITHOUT = ", and it ran without {parts}"
+EXIT_REASON = re.compile(r"[a-z]{1,20}(-[a-z]{1,20}){0,2}")  # the sandbox's word for why a part's CLI exited
+PART_NAMES = {"grok": "Grok", "sage": "Sage", "claude": "Claude"}
+WHY_NOT = {"timeout": "timed out", "exit": "exited with an error", "no-json": "gave no answer", "bad-shape": "gave an answer of the wrong shape",
+           "crash": "crashed", "forced-out": "was forced out", "no-run": "didn't run", "failed": "had no project standards"}
 POSTED_WITHOUT_EVERY = timedelta(hours=1)
 APPROVE_MOVED_LINE = "The PR changed after you asked me to approve it. Please ask again for the new commit."
 
@@ -214,23 +223,46 @@ def note_legs(health, request, entry, now):
 
 
 def note_posted_without(health, request, entry):
-    """Keep a PR whose review was posted while a part wasn't ok, or whose approval is held for that. True when it was one."""
+    """Keep a PR whose review was posted while a part wasn't ok, or whose approval is held for that, with what Discord is told of it.
+    True when it was one."""
     legs = entry.get("legs") if entry else None
     if current_outcome(request, entry) is None or not isinstance(legs, dict):
         return False
     missing = any(legs.get(leg) != "ok" for leg in LEGS) or entry.get("judge") != "ok"
     if not missing or not (entry.get("posted") or request["action"] in BOUND):
         return False
-    waiting = health.setdefault("posted_without", [])
-    if pr_of(request) not in waiting:
-        waiting.append(pr_of(request))
+    waiting = health.get("posted_without")
+    if not isinstance(waiting, dict):  # a state from before the texts kept only the PRs
+        waiting = health["posted_without"] = dict.fromkeys(waiting or [], POSTED_WITHOUT.format(parts="every leg"))
+    waiting[pr_of(request)] = posted_without_text(request, entry)
     return True
 
 
+def posted_without_text(request, entry):
+    """What went wrong on a review, for Discord: which part failed and why, and what came of it."""
+    errors = entry.get("errors") if isinstance(entry.get("errors"), dict) else {}
+
+    def why(part, status):
+        error, said = errors.get(part), WHY_NOT.get(status, "failed")
+        named = isinstance(error, str) and (status == "crash" and error.isidentifier()
+                                            or status == "exit" and error != "unknown" and EXIT_REASON.fullmatch(error))
+        return f"{said}: {error}" if named else said
+
+    failed = [f"{name} ({why(leg, entry['legs'].get(leg))})" for leg, name in PART_NAMES.items() if entry["legs"].get(leg) != "ok"]
+    parts = " and ".join(failed) if len(failed) < 3 else f"{', '.join(failed[:-1])} and {failed[-1]}"
+    if entry.get("judge") != "ok":
+        return UNFINISHED_REVIEW.format(why=why("judge", entry.get("judge"))) + (ALSO_WITHOUT.format(parts=parts) if failed else "")
+    if request["action"] in BOUND:
+        return APPROVE_WITHOUT.format(parts=parts)
+    return POSTED_WITHOUT.format(parts=parts) + (APPROVAL_HELD if entry.get("approval_held") is True else "")
+
+
 def due_posted_without(health, now):
-    """The PRs kept by note_posted_without that Discord is to be told of now, at most once an hour; they are then forgotten."""
-    waiting, last = health.get("posted_without", []), health.get("posted_without_at")
+    """(text, PR) of each PR kept by note_posted_without that Discord is to be told of now, at most once an hour; they are then forgotten."""
+    waiting, last = health.get("posted_without") or {}, health.get("posted_without_at")
     if not waiting or last and now - datetime.fromisoformat(last) < POSTED_WITHOUT_EVERY:
         return []
-    health.update(posted_without=[], posted_without_at=now.isoformat())
-    return waiting
+    health.update(posted_without={}, posted_without_at=now.isoformat())
+    if not isinstance(waiting, dict):
+        waiting = dict.fromkeys(waiting, POSTED_WITHOUT.format(parts="every leg"))
+    return [(text, key) for key, text in waiting.items()]

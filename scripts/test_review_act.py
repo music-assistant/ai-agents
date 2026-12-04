@@ -477,6 +477,23 @@ def test_anything_that_blocks_an_approval_gets_a_review_instead(gh, block):
     assert review["state"] == "COMMENTED" and review["body"].endswith(pr.marker(RID, H, "review"))
 
 
+def test_an_approval_held_only_for_a_leg_is_noted_for_discord(gh):
+    act(gh, blocked_by_a_leg(gh, copy.deepcopy(approvable(gh))))
+    assert entry(gh)["approval_held"] is True
+    act(gh, blocked_by_changes(gh, blocked_by_a_leg(gh, copy.deepcopy(approvable(gh)))), asked(attempt=2))
+    assert entry(gh)["approval_held"] is False
+    act(gh, approvable(gh), asked(cid=6))
+    assert "approval_held" not in entry(gh, "server-1-issue-6")
+
+
+def test_the_entry_keeps_the_error_name_of_a_crashed_part(gh):
+    files = artifact(results={**RESULTS, "sage": {"status": "crash", "error": "OSError"}, "grok": {"status": "exit", "reason": "rate-limited"}})
+    act(gh, files)
+    assert entry(gh)["errors"] == {"grok": "rate-limited", "sage": "OSError"}
+    act(gh, artifact(), asked(cid=6))
+    assert "errors" not in entry(gh, "server-1-issue-6")
+
+
 def test_a_hardware_test_confirmed_by_someone_else_is_noted_for_a_maintainer(gh):
     act(gh, blocked_by_hardware(gh, copy.deepcopy(approvable(gh))))
     assert entry(gh)["notes"] == [review_act.HARDWARE_NOT_AUTHORS]

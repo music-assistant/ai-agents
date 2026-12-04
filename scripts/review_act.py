@@ -176,11 +176,13 @@ def act(request, files, tokens):
     items = [*talk["reviews"], *talk["issue"], *talk["review"]]
     before = responses.find(log, rid)
     reused = [leg for leg in review_judge.LEGS if leg in handed and statuses[leg] != "forced-out"]  # from an earlier run: no sign of the leg's health
+    errors = {part: result.get("error") or result.get("reason") for part, result in [*legs.items(), ("judge", judge)]
+              if result["status"] in ("crash", "exit") and (result.get("error") or result.get("reason"))}
     entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "action": action, "requested_by": request["requested_by"],
              "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
              "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],
              "said": said_of(before, head, items) if before and before.get("head_sha") == head else {}, "outcome": "posting", "memory": [], **({"notes": notes} if notes else {}),
-             **({"reused": reused} if reused else {})}
+             **({"reused": reused} if reused else {}), **({"errors": errors} if errors else {})}
     save()
     if pull["state"] != "open":
         if not muted:
@@ -212,6 +214,14 @@ def act(request, files, tokens):
                        post_checked.approval_problems(*approval, asked_line, **flags))
         # TRIAGE.md step 6: what act posted on this head stays until a Team member waives it, whatever this run's judge kept
         why += [SAID_OPEN] if said_on(head, log, items, waived_on(points, inline, head)) else []
+        if legs_ok < 3:
+            # For Discord: whether the missing legs alone keep the approval back, with everything else as it is
+            whole = review_decide.verdict(answer, findings, points, 3, pull, statuses["claude"] != "ok" or read_all(legs["claude"]), hardware,
+                                          changes_requested=changes, merged=gathered.get("merged") is True)
+            inputs = (*approval[:2], {leg: {"status": "ok"} for leg in ("grok", "sage")}, *approval[3:])
+            entry["approval_held"] = SAID_OPEN not in why and not blockers(
+                whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
+                post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
     approvable = bool(answer) and not why
     # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
     planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
