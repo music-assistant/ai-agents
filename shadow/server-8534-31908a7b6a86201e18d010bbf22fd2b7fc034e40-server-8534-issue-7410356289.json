@@ -1,0 +1,120 @@
+{
+ "repo": "server",
+ "pr": 8534,
+ "head": "31908a7b6a86201e18d010bbf22fd2b7fc034e40",
+ "request_id": "server-8534-issue-7410356289",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327107424,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 246,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384347,
+ "seconds": {
+  "setup": 39,
+  "gather": 15,
+  "legs": 230,
+  "judge": 47,
+  "checks": 27
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 53.77380386600001,
+   "credits": 34.0935,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "No caller in repo/ passes force_flow_mode any more. msx_bridge passed False, the default, so its call keeps flow mode off because it gives no player_id.",
+      "file": "music_assistant/providers/msx_bridge/audio_stream.py",
+      "line": 117
+     },
+     {
+      "fact": "The overlay check removed from _can_be_served_in_parts could never be true there: overlay_mixed_in(flow_mode=False) holds only for radio, and item_delivery returns STREAM for anything outside FILE_MEDIA_TYPES (track, podcast episode, audiobook) before it reaches _can_deliver.",
+      "file": "music_assistant/controllers/streams/file_stream.py",
+      "line": 57
+     },
+     {
+      "fact": "Nothing in repo/ still uses get_silence, create_wave_header, parse_pcm_info, SLOW_PROVIDERS or the helpers' copies of the cache constants. The cache constants stay in streams/constants.py, which streams/audio.py imports.",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 330
+     },
+     {
+      "fact": "The if/else that replaces AbortFlowStream works the same way: on a rotated session it sets client_disconnected, closes audio_bytes and goes through the same finally block.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2043
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Very large file. I read only the changed regions and the code around them (flow route, get_stream, the delivery decision), not the whole file."
+     },
+     {
+      "file": "music_assistant/helpers/audio.py",
+      "why": "Read through the diff and targeted searches only, not in full."
+     },
+     {
+      "file": "tests/controllers/streams/test_audio_processing.py",
+      "why": "Read through the diff only."
+     },
+     {
+      "file": "tests/helpers/test_audio.py",
+      "why": "Read through the diff only."
+     },
+     {
+      "file": "tests/providers/msx_bridge/test_http_server.py",
+      "why": "Read through the diff only."
+     }
+    ],
+    "summary": "Clean removal of unused code. Every removed option, helper and constant has no caller left, the dropped overlay check could never be true, and the README and the changed tests match the new behavior. No schema numbers change."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 203.87575597,
+   "credits": 72.4672,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 43.609504091000005,
+   "credits": 38.78262,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 28.82996009499999,
+  "credits": 17.69832,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This removes code from audio streaming that nothing used: the `force_flow_mode` option of `get_stream`, the `get_silence`, `create_wave_header` and `parse_pcm_info` helpers, `SLOW_PROVIDERS`, the duplicate cache constants, a delivery check that could never be true, and the `AbortFlowStream` exception, which is now a plain if/else. Nothing in the code still uses the removed names. The msx_bridge call passed the default value, so it behaves the same. The new if/else ends a rotated flow session just as the exception did.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The msx_bridge player provider's code changed, so a quick check on a real device would be worth doing before merge.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean cleanup with no issues found and no spec. The msx_bridge player provider changed, so it should get a quick check on real hardware."
+  }
+ },
+ "memory_candidates": []
+}
