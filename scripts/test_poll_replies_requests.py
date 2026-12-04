@@ -2056,7 +2056,16 @@ def test_a_review_request_keeps_its_author_review_and_the_stronger_action_sets_i
 ])
 def test_an_incomplete_review_tries_again_at_once_then_hourly_until_a_day_after_it_was_queued_step(request_, step):
     assert pr.next_step(request_, {"attempt": 1, "outcome": "incomplete"}, "completed", pr.NOW) == step
-    assert pr.next_step(request_, None, "completed", pr.NOW) == step  # a run that was lost is treated the same
+
+
+@pytest.mark.parametrize("tries, queued_ago, step", [(0, timedelta(0), "again"), (0, timedelta(hours=30), "again"), (1, timedelta(0), "give-up"),
+                                                     (1, HOUR, "give-up")])
+@pytest.mark.parametrize("action", ["review", "review_again", "approve"])
+@pytest.mark.parametrize("entry", [None, {"attempt": 1, "outcome": "posting"}])
+def test_a_lost_review_run_is_started_once_more_like_a_lost_reply(action, entry, tries, queued_ago, step):
+    # The spec's hourly rule is for `incomplete` only; a run with no usable entry gets one more start and then the fixed line
+    request = review_request(action, tries=tries, queued_ago=queued_ago)
+    assert pr.next_step(request, entry, "completed", pr.NOW) == step
 
 
 @pytest.mark.parametrize("action, moved, step", [
@@ -2078,14 +2087,16 @@ def test_a_review_that_is_done_or_still_running_follows_the_same_rules_as_a_repl
     (review_request(tries=1, queued_ago=timedelta(hours=23, minutes=1)), True),
     (review_request(tries=0, queued_ago=timedelta(hours=30)), False),
     (review_request(moved=1), False), (review_request(moved=2), True), (review_request("review_again", moved=2), True),
-    (review_request("approve"), True), (review_request("approve", tries=1, queued_ago=HOUR), True),
+    (review_request("approve"), False), (review_request("approve", moved=2), False), (review_request("approve", tries=1, queued_ago=HOUR), False),
+    (review_request("approve", tries=1, queued_ago=timedelta(hours=23, minutes=1)), True),
     ({"action": "reply", "tries": 0, "moved": 2, "queued_at": pr.NOW.isoformat()}, False),
     ({"action": "recheck", "tries": 1, "moved": 0, "queued_at": pr.NOW.isoformat()}, True)])
 def test_last_is_true_when_one_more_failure_would_give_up(request_, last):
     assert rules.is_last(request_, pr.NOW) is last
-    if request_["action"] != "approve" and rules.workflow_of(request_) == "review.yml":
+    if rules.workflow_of(request_) == "review.yml":
         # The same rule as next_step's: a failure now gives up exactly when this attempt is the last
-        steps = {pr.next_step(request_, {"attempt": 1, "outcome": o}, "completed", pr.NOW) for o in ("incomplete", "moved")}
+        outcomes = ("incomplete",) if request_["action"] == "approve" else ("incomplete", "moved")
+        steps = {pr.next_step(request_, {"attempt": 1, "outcome": o}, "completed", pr.NOW) for o in outcomes}
         assert ("give-up" in steps) is last
 
 
@@ -2154,7 +2165,7 @@ def test_an_approve_is_never_merged(gh, monkeypatch):
     assert {rid: r["action"] for rid, r in gh.state["requests"].items()} == {
         "server-1-issue-5": "approve", "server-1-issue-6": "review", "server-1-issue-7": "approve"}
     assert sorted((d["request_id"], d["last"]) for d in gh.review_dispatched) == [
-        ("server-1-issue-5", "true"), ("server-1-issue-6", "false"), ("server-1-issue-7", "true")]
+        ("server-1-issue-5", "false"), ("server-1-issue-6", "false"), ("server-1-issue-7", "false")]
     assert gh.fired == [] and all("author_review" not in r for r in gh.state["requests"].values() if r["action"] == "approve")
 
 
@@ -2199,7 +2210,7 @@ def test_an_approve_that_moved_gives_up_with_its_line(gh, monkeypatch):
     ask(gh, 5, body="@Bot-MArley approve")
     poll(gh, monkeypatch)
     rid = "server-1-issue-5"
-    assert [(d["action"], d["last"]) for d in gh.review_dispatched] == [("approve", "true")]
+    assert [(d["action"], d["last"]) for d in gh.review_dispatched] == [("approve", "false")]
     gh.prs["server#1"]["head"] = {"sha": "b" * 40}
     gh.end_run(rid, "moved", None)
     poll(gh, monkeypatch, minutes=1)
@@ -2313,3 +2324,53 @@ def test_the_runs_of_both_workflows_are_listed_once_each(gh, monkeypatch):
     gh.calls.clear()
     poll(gh, monkeypatch, minutes=1)
     assert [c.split("?")[0] for c in gh.calls if "/runs" in c] == [RUNS, REVIEW_RUNS]
+
+
+def approve_moved(gh):
+    """Nothing was dispatched on the new head, and the PR got the one line."""
+    assert all(d["head_sha"] == "a" * 40 for d in gh.review_dispatched)
+    assert [line for line in lines(gh) if line == APPROVE_MOVED] == [APPROVE_MOVED] and gh.state["requests"] == {}
+
+
+@pytest.mark.parametrize("how", ["held", "refused"])
+def test_an_approve_that_waits_before_its_first_start_is_not_carried_to_a_new_head(gh, monkeypatch, how):
+    gh.admin("carol")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    if how == "held":
+        monkeypatch.setattr(rules, "MAX_STARTS_PER_HOUR", 0)
+    else:
+        gh.refused[REVIEW_DISPATCH] = 500
+    ask(gh, 5, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    assert [d["head_sha"] for d in gh.review_dispatched] == []
+    gh.refused.clear()
+    gh.prs["server#1"]["head"] = {"sha": "b" * 40}
+    monkeypatch.setattr(rules, "MAX_STARTS_PER_HOUR", 60)
+    poll(gh, monkeypatch, minutes=1)
+    assert gh.review_dispatched == []
+    approve_moved(gh)
+    assert gh.posted[-1][1]["body"].endswith("<!-- marley issue-5 - moved -->")
+
+
+def test_an_incomplete_approve_is_not_retried_on_a_new_head(gh, monkeypatch):
+    gh.admin("carol")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    gh.end_run("server-1-issue-5", "incomplete", None)
+    gh.prs["server#1"]["head"] = {"sha": "b" * 40}
+    poll(gh, monkeypatch, minutes=1)
+    assert [d["attempt"] for d in gh.review_dispatched] == ["1"]
+    approve_moved(gh)
+    poll(gh, monkeypatch, minutes=5)
+    approve_moved(gh)
+
+
+def test_an_incomplete_approve_on_its_head_is_retried_and_an_approves_first_run_is_not_last(gh, monkeypatch):
+    gh.admin("carol")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+    ask(gh, 5, body="@Bot-MArley approve")
+    poll(gh, monkeypatch)
+    gh.end_run("server-1-issue-5", "incomplete", None)
+    poll(gh, monkeypatch, minutes=1)
+    assert [(d["attempt"], d["last"], d["head_sha"][0]) for d in gh.review_dispatched] == [("1", "false", "a"), ("2", "false", "a")]

@@ -596,7 +596,7 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
             if outcome == "moved":
                 request["moved"] += 1
             else:
-                if retry_at := failure_step(request, NOW)[1]:
+                if outcome == "incomplete" and (retry_at := failure_step(request, NOW)[1]):
                     request["retry_at"] = retry_at.isoformat()
                 request["tries"] += 1
             request["status"] = "pending"
@@ -659,6 +659,12 @@ def start_requests(store, muted, pr_info, bot_token, deadline, report, team):
                 tell_closed(bot_token, request, pr, report)
             else:
                 report(DROPPED, url)
+            continue
+        if request["action"] in BOUND and pr["head"]["sha"] != request["head_sha"]:
+            # An approve is for the commit it was noted for, and never carried to another
+            log(f"ending {rid} (the PR moved)")
+            give_up_request(bot_token, request, "moved", pr_info, report)
+            del requests[rid]
             continue
         # A poll that dies from here on leaves a started request without a run, which the next polls see
         request.update(status="started", attempt=request["attempt"] + 1, head_sha=pr["head"]["sha"], started_at=clock().isoformat())

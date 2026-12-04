@@ -196,7 +196,7 @@ def test_the_inputs_are_those_the_router_sends_for_a_live_review_or_approve(monk
         assert set(body["inputs"]) == set(given) and all(given[name]["required"] for name in body["inputs"])
         assert {k: v for k, v in body["inputs"].items() if k != "request"} == {
             "repo": "server", "pr": "7", "request_id": "server-7-issue-5", "action": action, "attempt": "3", "shadow": "false",
-            "head_sha": "c" * 40, "last": "true" if action == "approve" else "false"}
+            "head_sha": "c" * 40, "last": "false"}
 
 
 def test_the_permissions_are_exactly_these():

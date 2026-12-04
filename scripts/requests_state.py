@@ -102,10 +102,10 @@ def current_outcome(request, entry):
 
 
 def failure_step(request, now):
-    """What follows a run that failed or was lost, as (step, retry_at). A reply is tried once more. A review is tried again at
-    once, then each hour (retry_at) until REVIEW_TIME after it was queued."""
+    """What follows a run that ended `incomplete`, as (step, retry_at). A reply is tried once more. A review or an approve is
+    tried again at once, then each hour (retry_at) until REVIEW_TIME after it was queued."""
     if workflow_of(request) == "respond.yml":
-        return ("again" if request["tries"] == 0 else "give-up"), None
+        return lost_step(request), None
     if request["tries"] == 0:
         return "again", None
     later = now + REVIEW_GAP
@@ -114,15 +114,17 @@ def failure_step(request, now):
     return "again", later
 
 
-def gives_up_when_moved(request):
-    return request.get("action") in BOUND or request["moved"] >= MAX_MOVES - 1
+def lost_step(request):
+    """What follows a run that ended or is missing with no entry, in either workflow: one more start, then the fixed line."""
+    return "again" if request["tries"] == 0 else "give-up"
 
 
 def is_last(request, now):
-    """Whether a failure of the attempt that is to start would end the request: the rule next_step gives up by."""
+    """Whether a failure of the attempt that is to start would end the request, by the rules next_step gives up by: an `incomplete`
+    that is out of hourly tries, or the last move a review may make. A lost run is not counted: it gives up after any retry."""
     if workflow_of(request) == "respond.yml":
         return bool(request["tries"])
-    return gives_up_when_moved(request) or failure_step(request, now)[0] == "give-up"
+    return (request["action"] not in BOUND and request["moved"] >= MAX_MOVES - 1) or failure_step(request, now)[0] == "give-up"
 
 
 def next_step(request, entry, run, now):
@@ -131,13 +133,14 @@ def next_step(request, entry, run, now):
     if outcome in ("done", "failed"):
         return "end"
     if outcome == "moved":
-        return "give-up" if gives_up_when_moved(request) else "again"
-    if outcome != "incomplete":  # no entry, or it died while posting
-        if run in ("queued", "in_progress"):
-            return "wait"
-        if run is None and now - datetime.fromisoformat(request["started_at"]) < LISTED_WITHIN:
-            return "wait"
-    return failure_step(request, now)[0]
+        return "give-up" if request.get("action") in BOUND or request["moved"] >= MAX_MOVES - 1 else "again"
+    if outcome == "incomplete":
+        return failure_step(request, now)[0]
+    if run in ("queued", "in_progress"):  # no entry, or it died while posting
+        return "wait"
+    if run is None and now - datetime.fromisoformat(request["started_at"]) < LISTED_WITHIN:
+        return "wait"
+    return lost_step(request)
 
 
 def note_writer(health, request, entry, now):
