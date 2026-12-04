@@ -95,7 +95,7 @@ If only comments changed and the head commit is the one you already reviewed, re
 
 If the responder already reviewed the current head (an entry in `responses/{repo}-{N}.json` on the `responses` branch with action `review` or `review_again`, this `head_sha` and a posted review), that is your review of this head: don't redo steps 2 to 4. Take the findings from its posted review and record, and the GPT and OHF-Sage results from `gpt-results`. Then do the rest as usual: step 1, step 5 (unless the record has a spec check of every linked backlog item), step 6, the hardware check, steps 7 to 10, the approval when the PR qualifies (approving a head the responder commented on is fine) and the dashboard entry. Review the PR in full only when the record says part of the diff went unread.
 
-On a head that has a `results/{repo}-{N}-{head}-posted.json` on `gpt-results`, Actions has posted the review: take the findings from its `-judge` file, don't redo steps 2 to 4 or dispatch second opinions for it, and post no review or follow-up, not even a retry of a failed post or a late second opinion; hardware, board, approvals and the dashboard as usual.
+On a head that has a `results/{repo}-{N}-{head}-posted.json` on `gpt-results`, Actions has posted the review, and may post up to two follow-ups on that head: take the findings from its `-judge` file, don't redo steps 2 to 4 or dispatch second opinions for it, and post no review or follow-up, not even a retry of a failed post or a late second opinion; hardware, board, approvals and the dashboard as usual.
 
 Parallelize with subagents, one PR per subagent.
 
