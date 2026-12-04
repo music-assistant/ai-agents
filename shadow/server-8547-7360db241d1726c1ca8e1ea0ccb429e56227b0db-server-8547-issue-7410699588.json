@@ -1,0 +1,89 @@
+{
+ "repo": "server",
+ "pr": 8547,
+ "head": "7360db241d1726c1ca8e1ea0ccb429e56227b0db",
+ "request_id": "server-8547-issue-7410699588",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47329364966,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 30,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796385265,
+ "seconds": {
+  "setup": 34,
+  "gather": 14,
+  "legs": 315,
+  "judge": 65,
+  "checks": 25
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 92.219551497,
+   "credits": 37.25386,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only Sendspin provider code changes. The shared FFmpeg helper adds no `-channel_layout` for more than 2 channels, so the provider's layout name is the only one FFmpeg gets and it doesn't clash with core arguments.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 933
+     },
+     {
+      "fact": "The provider's `extra_input_args` are copied into the FFmpeg input arguments of the media stream, so the layout reaches the input that is mixed down to stereo.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5741
+     }
+    ],
+    "unread": [],
+    "summary": "The provider names the FLAC channel order for 3 to 8 channels with FFmpeg's matching layouts (3.0, quad, 5.0, 5.1, 6.1, 7.1). It sends them only for sources wider than stereo, and the README and a test are updated. No problems found."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 292.770106415,
+   "credits": 86.5994,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 108.56595345000001,
+   "credits": 49.59486,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 42.55219126700001,
+  "credits": 22.13844,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @maximmaxim345! This names the FLAC channel layout for FFmpeg when a Sendspin line-in sends more than two channels. Before, FFmpeg read 3 and 4 channels in its own default order, which dropped the center or played the rear channels as center when mixing down to stereo. All six names in the table (3.0, quad, 5.0, 5.1, 6.1, 7.1) match the FLAC order. The shared FFmpeg helper names no layout for these widths, so the provider's arguments don't clash with it. The new parametrized test covers the 3- and 4-channel cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Sendspin is a player provider, so a test with a real multi-channel line-in client would be good when one exists. The description mentions only a simulated source.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Nothing found that needs changing. All six channel layouts match the FLAC order, and a test on a real device is still needed."
+  }
+ },
+ "memory_candidates": []
+}
