@@ -1,0 +1,137 @@
+{
+ "repo": "server",
+ "pr": 8520,
+ "head": "e52c6303560ae616e1f8d194d7d3252868c87ac3",
+ "request_id": "server-8520-issue-7398052033",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47245179285,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 1057,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796348318,
+ "seconds": {
+  "setup": 39,
+  "gather": 13,
+  "legs": 268,
+  "judge": 50,
+  "checks": 32
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 132.43678651099998,
+   "credits": 63.2662,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The new announce_release job only reads from resolve and update_addon. No other job lists it under needs, and every step that could fail has continue-on-error, so the release jobs that already exist run exactly as before.",
+      "file": ".github/workflows/release.yml",
+      "line": 1820
+     },
+     {
+      "fact": "Both new workflow_call secrets are required: false. Callers that don't pass them still validate, and the only caller, auto-release.yml, passes both.",
+      "file": ".github/workflows/release.yml",
+      "line": 47
+     },
+     {
+      "fact": "The edit to the existing workflow test only adds the new Discord secrets and variable to the expected sets. Every earlier assertion is kept, so it hides no regression.",
+      "file": "tests/scripts/test_release_workflow.py",
+      "line": 950
+     },
+     {
+      "fact": "release_announcement.py only imports CHANNEL_PATTERNS, validate_version and ReleaseWorkflowError from release_workflow.py and changes none of them.",
+      "file": "scripts/release_workflow.py",
+      "line": 26
+     },
+     {
+      "fact": "The highlight parser expects the section titles and the '(by @author in #N)' line template that the release-notes config produces, and the feature sections have no collapse-after setting that would wrap them in <details>.",
+      "file": ".github/release-notes-config.yml",
+      "line": 10
+     }
+    ],
+    "unread": [
+     {
+      "file": "scripts/release_workflow.py",
+      "why": "an unchanged dependency; only the imported symbols and related helpers were read"
+     },
+     {
+      "file": ".github/workflows/release.yml",
+      "why": "only the new job, the triggers and the jobs it depends on were read in the merged file; the rest of the file is unchanged"
+     },
+     {
+      "file": "tests/scripts/test_release_workflow.py",
+      "why": "only the changed hunks were read; the rest of the file is unchanged"
+     }
+    ],
+    "summary": "No findings: the announcement job is kept apart from the release (a failed post can't fail it), the messages are covered by tests, and the webhook URLs never appear in error output. It changes no schema versions and makes no requests to music services."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 242.211435472,
+   "credits": 96.6254,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 217.40367423299998,
+   "credits": 110.54058,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
+     "line": 159,
+     "explanation": "The Authentication section still says the server repository only needs `MUSIC_ASSISTANT_BOT_CLIENT_ID` and `MUSIC_ASSISTANT_BOT_PRIVATE_KEY`. The new announcement job also reads the `DISCORD_ANNOUNCEMENTS_WEBHOOK_URL` and `DISCORD_BETA_WEBHOOK_URL` secrets and the `DISCORD_BETA_TESTERS_ROLE_ID` variable. The new Discord section names none of them, so a maintainer who sets the repository up from this guide gets an announcement that only warns.",
+     "principle": "Update the documentation a change makes wrong or incomplete in the same PR.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 29.27335056100003,
+  "credits": 20.17646,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The Authentication section still lists only MUSIC_ASSISTANT_BOT_CLIENT_ID and MUSIC_ASSISTANT_BOT_PRIVATE_KEY. The new Discord section doesn't name the webhook secrets or the role variable that announce_release reads. This is an incomplete doc, not broken behaviour: a missing secret only gives a warning.",
+     "file": ".github/workflows/RELEASE_WORKFLOW_GUIDE.md",
+     "line": 159
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This adds an \"Announce on Discord\" job at the end of the release workflow. Stable releases go to #announcements, and betas and RCs go to #beta with a ping for the beta testers. The message depends on the release type, and `--dry-run` previews it. Nightlies are skipped, a release is announced only once, and every step that could fail has continue-on-error, so a failed post never fails the release. The new secrets are optional, and the existing jobs run exactly as before.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "The Discord release announcement job is self-contained and can't fail the release. No changes requested; the one finding, a small gap in the setup guide, is minor."
+  }
+ },
+ "memory_candidates": []
+}
