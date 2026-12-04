@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "702045707698164183762e5c4248ba9d93f6e7a6",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/composables/music-quiz/useMusicQuizListenReady.test.ts",
+   "line": 97,
+   "explanation": "The test \"doesn't wait in a tab whose web player plays in another tab\" never asserts anything, and `result` is unused. It also passes `ref(true)`, so `waiting` would be false even if the `canPlayHere` check were gone. The stated behavior is untested.",
+   "fix": "Mount with `ref(false)` and assert that `result.waiting.value` and `result.gaveUp.value` are false, including after the timeout."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListenIn.vue",
+   "line": 146,
+   "explanation": "`requestAutoEnable` and the `autoEnable` prop no longer have any caller in `src/`. `PartyListenIn` uses neither, so this is dead code that is still covered by tests in `tests/components/ListenIn.test.ts`.",
+   "fix": "Remove `requestAutoEnable`, the `autoEnable` prop and their tests, or leave them for a follow-up."
+  },
+  {
+   "severity": "minor",
+   "file": "src/composables/music-quiz/useMusicQuizListenReady.ts",
+   "line": 7,
+   "explanation": "The docstring explains the internal flow: the web player connecting, the server accepting it, the recheck and the tab ownership. A caller only needs to know what `waiting` and `gaveUp` mean. The `askAfterJoin` docstring in `MusicQuizListenControl.vue` is similarly long.",
+   "fix": "Cut each docstring to one or two lines about what the caller gets back."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`MusicQuizPlayerView` is the only user of `MusicQuizPlayerHeader`, and it no longer fills the removed `actions` slot, so removing the slot and its separator breaks nothing.",
+   "file": "src/views/MusicQuizPlayerView.vue",
+   "line": 109
+  },
+  {
+   "fact": "`MusicQuizPlayerView` is routed only as a child of `GuestLayout`, so the `#guest-header-actions` teleport target always exists. The new empty `contents` div changes nothing for other guest pages.",
+   "file": "src/plugins/router.ts",
+   "line": 86
+  },
+  {
+   "fact": "Only `useMusicQuizListenReady` reads the new `webPlayer.audio_ready`. `SendspinPlayer` is mounted once, behind `v-if` on `player_id`, so its unmount resets the flag before a remount sets it again.",
+   "file": "src/App.vue",
+   "line": 44
+  },
+  {
+   "fact": "`requestAutoEnable` was only called from `MusicQuizPlayerView`. `PartyListenIn` keeps using `ListenIn` unchanged.",
+   "file": "src/components/party/PartyListenIn.vue",
+   "line": 2
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/views/MusicQuizPlayerView.test.ts",
+   "why": "Only the diff hunks were read, not the whole file."
+  },
+  {
+   "file": "src/components/SendspinPlayer.vue",
+   "why": "Only lines 300\u2013460, around the changed hunks, were read."
+  },
+  {
+   "file": "src/translations/en.json",
+   "why": "A large translations file; only the added keys were read."
+  },
+  {
+   "file": "src/plugins/web_player.ts",
+   "why": "Only the parts about the `webPlayer` object and audio unlocking were read."
+  }
+ ],
+ "summary": "The new listen prompt and top-bar toggle fit the existing listen-in flow, and every caller of the changed shared code was checked. One test asserts nothing, and two minor points cover dead code and long docstrings.",
+ "request_id": "frontend-3546-issue-7425755488",
+ "seconds": 270.38653046800005,
+ "credits": 112.10428
+}
