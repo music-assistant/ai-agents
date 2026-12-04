@@ -1,0 +1,163 @@
+{
+  "status": "ok",
+  "model": "grok-4.7",
+  "head_sha": "e8ddea112faadd3ac0226544a4444833e1930773",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "docker-compose.yml",
+      "line": 75,
+      "explanation": "The new default file always bind-mounts the host D-Bus directory. The image treats a mounted bus dir with no socket as fatal, so `docker compose up` crash-loops on a host without system D-Bus even for ALSA, instead of falling back to the bundled Avahi the build file still uses."
+    },
+    {
+      "severity": "problem",
+      "file": "docker-compose.build.yml",
+      "line": 29,
+      "explanation": "The commented Pulse mounts and `PULSE_SERVER` were rewritten to `/run/user/${SENDSPIN_USER_ID}/...` while this file still runs as root and leaves `SENDSPIN_USER_ID` unset. Uncommenting them, as the comments say to, mounts the socket at an empty uid path that no longer matches the old `/run/pulse/native` setup."
+    },
+    {
+      "severity": "problem",
+      "file": "docker-examples/docker-compose.pulse.yml",
+      "line": 36,
+      "explanation": "The Pulse example sets `PULSE_COOKIE` to `/run/user/<id>/pulse/cookie` and leaves the `~/.config/pulse/cookie` mount commented out. Classic PulseAudio keeps the cookie in the home config, and a `PULSE_COOKIE` path that is missing makes libpulse fail auth instead of falling back."
+    },
+    {
+      "severity": "problem",
+      "file": "docker-compose.yml",
+      "line": 61,
+      "explanation": "The host side of the Pulse socket mount defaults the uid to 1000, but the container path and the matching `PULSE_SERVER` default do not. Uncommenting those lines when `SENDSPIN_USER_ID` is unset for Compose interpolation puts the socket and the client on different paths."
+    },
+    {
+      "severity": "minor",
+      "file": "README.md",
+      "line": 317,
+      "explanation": "The PulseAudio section still says the container runs as root with `CAP_DAC_OVERRIDE`, but the new default Compose file drops the player to `SENDSPIN_USER_ID`, so that permission bypass no longer applies."
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 1,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 119858200000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 148227
+      },
+      "cache_read": {
+        "tokenCount": 1473920
+      },
+      "output": {
+        "tokenCount": 27528
+      }
+    },
+    "totalApiDurationMs": 420260,
+    "sessionStartTime": "2026-12-04T23:44:55.257Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "grok-4.7": {
+        "requests": {
+          "count": 33,
+          "cost": 1
+        },
+        "usage": {
+          "inputTokens": 1622147,
+          "outputTokens": 27528,
+          "cacheReadTokens": 1473920,
+          "cacheWriteTokens": 0,
+          "reasoningTokens": 24829
+        },
+        "totalNanoAiu": 119858200000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 148227
+          },
+          "cache_read": {
+            "tokenCount": 1473920
+          },
+          "output": {
+            "tokenCount": 27528
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 420260,
+        "totalNanoAiu": 119858200000,
+        "modelMetrics": {
+          "grok-4.7": {
+            "requests": {
+              "count": 33,
+              "cost": 1
+            },
+            "usage": {
+              "inputTokens": 1622147,
+              "outputTokens": 27528,
+              "cacheReadTokens": 1473920,
+              "cacheWriteTokens": 0,
+              "reasoningTokens": 24829
+            },
+            "totalNanoAiu": 119858200000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 148227
+              },
+              "cache_read": {
+                "tokenCount": 1473920
+              },
+              "output": {
+                "tokenCount": 27528
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "grok-4.7",
+        "metrics": {
+          "requests": {
+            "count": 33,
+            "cost": 1
+          },
+          "usage": {
+            "inputTokens": 1622147,
+            "outputTokens": 27528,
+            "cacheReadTokens": 1473920,
+            "cacheWriteTokens": 0,
+            "reasoningTokens": 24829
+          },
+          "totalNanoAiu": 119858200000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 148227
+            },
+            "cache_read": {
+              "tokenCount": 1473920
+            },
+            "output": {
+              "tokenCount": 27528
+            }
+          }
+        },
+        "modelDisplayName": "Grok 4.7"
+      }
+    ],
+    "currentModel": "grok-4.7",
+    "lastCallInputTokens": 74078,
+    "lastCallOutputTokens": 7649
+  }
+}
