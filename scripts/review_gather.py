@@ -44,6 +44,7 @@ NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
 BIG = 1000  # lines from which a PR's legs get more time and credits
 MAX_FILES = 300  # files GitHub lists in a comparison at most
+REWRITE_FLOOR = 20  # a file's delta lines below which it isn't a rewrite, however few lines the PR had changed in it
 # What a PR can make gather read on the shared token: backlog issues, pages of 100 comments of each, and schema files on base
 MAX_LINKS = 5
 MAX_COMMENT_PAGES = 3
@@ -304,7 +305,8 @@ def decide_mode(request, earlier, pull, delta):
         return "full", "the delta is a third or more of the PR"
     if areas(delta["files"]) - areas(delta["before"]):
         return "full", "the delta reaches a new folder or provider"
-    if any(delta["before"].get(path) and 2 * lines >= delta["before"][path] for path, lines in delta["changed"].items()):
+    if any(lines >= REWRITE_FLOOR and delta["before"].get(path) and 2 * lines >= delta["before"][path]
+           for path, lines in delta["changed"].items()):
         return "full", "the delta rewrites most of a file the last full review covered"
     if earlier.get("conflicts") is None:
         return "full", "the merge-conflict state before is unknown"
