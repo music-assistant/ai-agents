@@ -1,0 +1,123 @@
+{
+ "repo": "frontend",
+ "pr": 3492,
+ "head": "837ddb406a4301672e8634e2593f748ea97fe08e",
+ "request_id": "frontend-3492-issue-7406622598",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47302494208,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 63,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796374832,
+ "seconds": {
+  "setup": 38,
+  "gather": 11,
+  "legs": 141,
+  "judge": 39,
+  "checks": 24
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 41.62265076,
+   "credits": 23.56372,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/components/details/DetailHeroProviders.vue",
+      "line": 77,
+      "explanation": "The new `--icons` rules repeat the pill and icon-size rules from the 1156px container query below them. The two copies of the bare-icon look can drift apart later.",
+      "fix": "Share one set of bare-icon rules, for example by grouping the selectors `.detail-hero-providers--icons .detail-hero-providers__pill` and the pill selector inside the container query."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The sticky bar finds the title with `querySelector(\"h1\")` anywhere in the hero body. Moving the title into the same flex column as the meta, actions and footer does not change whether it is found.",
+      "file": "src/composables/useDetailHeroScroll.ts",
+      "line": 19
+     },
+     {
+      "fact": "Only ArtistHero and GenreHero fill the `title` slot. They render inside the same slot, now beside the aside instead of above it. Neither depends on the removed `col-span-full` wrapper, and nothing else in src or tests refers to it.",
+      "file": "src/components/details/DetailHero.vue",
+      "line": 88
+     },
+     {
+      "fact": "With several services, the names are hidden but each ProviderIcon still sets its title to the provider name. The service stays identifiable on hover in every hero that uses DetailHeroProviders: Artist, Album, Audiobook, Podcast, PodcastEpisode and Radio.",
+      "file": "src/components/ProviderIcon.vue",
+      "line": 20
+     }
+    ],
+    "unread": [],
+    "summary": "A small, focused layout fix. The tests cover the new one-service and several-service cases, and the only finding is minor CSS duplication."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 113.98620106099997,
+   "credits": 22.9184,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 54.06407755499998,
+   "credits": 33.3442,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "src/components/details/DetailHeroProviders.vue",
+     "line": 77,
+     "explanation": "The new `.detail-hero-providers--icons` rules copy the `@container (max-width: 1156px)` block below them: the same padding, background, gap, min-height and `--provider-icon-size`. They also add new scoped CSS for things Tailwind can express. Conditional utility classes bound to `iconsOnly` would avoid the copy, or both cases could share one selector list.",
+     "principle": "Use Tailwind utility classes first and keep a scoped `<style>` block for what utilities cannot express. Prefer the simplest solution, without duplicated logic.",
+     "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 18.676670467000008,
+  "credits": 14.77944,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The new `--icons` pill rules (min-height, padding, background, gap) and `--provider-icon-size: 20px` repeat the 1156px container-query block word for word. A shared selector list would avoid the copy. It's only tidiness: nothing behaves wrongly.",
+     "file": "src/components/details/DetailHeroProviders.vue",
+     "line": 77
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! On desktop, this moves the hero title into the left column beside the facts, bottom-aligned with them, so many genres no longer push the buttons up or leave a gap under them. With two or more services, the hero now shows only their icons, and each icon's tooltip names its service. This also removes the stray \"\u00b7\" that started the wrapped line. A single service keeps its name. Narrow and phone heroes still stack as before. The sticky bar still finds the title, and the tests cover both the single-service and several-service cases. The change is small and clear.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean layout fix for the desktop hero, with only a minor duplicated-CSS nit. Nothing needs to change before merge."
+  }
+ },
+ "memory_candidates": []
+}
