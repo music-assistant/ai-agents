@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c2503088513cf52fa9af5c6bc7a05b1800744d17",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Confirmed in the code. AudioSourceStream._iter_pcm still reads get_audio_source_stream with a bare async for, and its finally calls aclose(), which calls on_source_unselected. When the consumer stops, the inner source and ffmpeg stream are abandoned, not closed, and the plugin hears of the release first. This is the direct-PCM path that get_stream sends live sources through (AirPlay, Snapcast, UGP and others). The PR says it fixes this but only changes the queue-item wrapper. It is a resource and ordering problem that existed before this PR, not a crash or data loss, so it counts as a problem, not critical.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 376
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The new announcement test should use an output format that differs from ANNOUNCEMENT_PCM_FORMAT, so the ffmpeg branch is tested.",
+    "raised_by": [
+     "pullreview-6188402304",
+     "review-4799393679"
+    ],
+    "settled_by": [
+     "review-4799421902",
+     "issue-7410733365"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR closes the stream behind a live audio source, and behind an announcement, as soon as the player stops reading. On the queue-item path, `on_source_unselected` now fires only after the source's stream is closed. The announcement and wrapper changes look correct, and the new tests now cover the ffmpeg branch too. One path the description says this fixes is still unchanged.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/streams/controller.py:376`: `AudioSourceStream._iter_pcm` still reads `get_audio_source_stream(...)` with a bare `async for`, and its `finally` calls `self.aclose()`, which calls `on_source_unselected`. `get_stream` sends live sources through `_get_audio_source_session_stream` to this method. Direct-PCM consumers use it (AirPlay, Snapcast, universal groups, the MSX bridge). On that path, the source and ffmpeg stream are still only abandoned when the consumer stops, and the plugin is told the source is released while that stream is open. Wrapping the `get_audio_source_stream(...)` call in `async with aclosing(...)` inside the `try` would close it before the `finally` runs. A test like the new wrapper test would cover it.\n\nThis changes how audio is streamed to physical players, so please confirm it on a real device too.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "One problem: the direct-PCM live-source path (AudioSourceStream._iter_pcm) still unselects the source before its stream is closed. The earlier test point is fixed."
+ },
+ "request_id": "server-8545-issue-7426443144",
+ "seconds": 48.61808746899999,
+ "credits": 25.901
+}
