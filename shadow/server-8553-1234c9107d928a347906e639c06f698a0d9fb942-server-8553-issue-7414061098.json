@@ -1,0 +1,143 @@
+{
+ "repo": "server",
+ "pr": 8553,
+ "head": "1234c9107d928a347906e639c06f698a0d9fb942",
+ "request_id": "server-8553-issue-7414061098",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47352136510,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 455,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796393775,
+ "seconds": {
+  "setup": 29,
+  "gather": 11,
+  "legs": 333,
+  "judge": 76,
+  "checks": 21
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 152.12601478099998,
+   "credits": 67.02792,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 409,
+      "explanation": "The `segment` docstring and the `_segment_in_hand` comment explain how a new encode works inside and why Sonos needs it. The standards say a docstring tells the caller what to expect, and that comments stay short.",
+      "fix": "In the docstring, say only that a seek into audio from a source at playback pace takes about one segment longer. Keep the reason in the README and shorten the comment to one line."
+     },
+     {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description fixes audio dropouts, which is a bugfix, but the 'Maintenance / chore' box is ticked. The release notes will file the change in the wrong place.",
+      "fix": "Tick 'Bugfix' instead."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only the streams controller creates an HlsStream, and it reads the segment length and count from that instance. Nothing else uses REALTIME_SEGMENT_SECONDS, so going from 3 to 2 seconds changes only this stream's playlist and segments.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 3384
+     },
+     {
+      "fact": "The live HLS stream keeps its own LIVE_SEGMENT_SECONDS of 3 and is not affected. The Sonos provider only imports is_hls_url and stream_url_codec, and neither changed.",
+      "file": "music_assistant/controllers/streams/live_hls_stream.py",
+      "line": 38
+     },
+     {
+      "fact": "The only caller of _make_segment is HlsStream.segment, and it passes the new starts_play argument.",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 441
+     }
+    ],
+    "unread": [
+     {
+      "file": "tests/controllers/streams/test_hls_stream.py",
+      "why": "Only the diff hunks and the new helpers were read, not the unchanged tests around them."
+     },
+     {
+      "file": "tests/controllers/streams/test_hls_route.py",
+      "why": "Only the diff hunks and the rig helpers at the top were read, not the unchanged tests in between."
+     },
+     {
+      "file": "music_assistant/controllers/streams/README.md",
+      "why": "Only the changed HLS section was read, through the diff."
+     }
+    ],
+    "summary": "For a source at playback pace, a new encode now has the next segment ready before it answers the first. Segments go from 3 to 2 seconds, and failures and the usage-policy pacing are handled correctly. Two minor points: a docstring that explains internals, and the wrong change-type box ticked."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 309.91468773500003,
+   "credits": 89.8238,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 76.817336519,
+   "credits": 56.91136,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 53.527936345,
+  "credits": 29.08446,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The `segment` docstring explains internals and why Sonos needs it, and the `_segment_in_hand` comment runs to four lines. Both are style points that count as minor under the review guidelines.",
+     "file": "music_assistant/controllers/streams/hls_stream.py",
+     "line": 411
+    },
+    {
+     "ids": [
+      "A2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The description describes a fix for audio dropouts, but the 'Maintenance / chore' box is ticked, so the release notes will file it in the wrong section. This is metadata only.",
+     "file": "pr.md",
+     "line": null
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This fixes the repeated audio dropouts after a seek on Sonos for sources that deliver audio at playback speed (Spotify, YouTube Music). After a seek, a new encode now makes the next segment before it answers the first one. A play from the start and a repeat are not held back. These streams also go out in 2-second segments instead of 3. The failure handling keeps the segment that was asked for when only the following one fails. The README and the new tests cover the change.\n\nThe code looks good to me. One thing is still missing: the description says the change hasn't been tried on a real speaker yet. It changes how audio is streamed to Sonos, Google Cast and Bluesound players, so please run it on real hardware before merging.\n\n**Requested changes**\n\nNo code changes are needed. A maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Only two minor points were confirmed, so no code changes are requested. A test on a real speaker is still needed, because the change hasn't been tried on one."
+  }
+ },
+ "memory_candidates": []
+}
