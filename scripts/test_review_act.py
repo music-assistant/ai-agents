@@ -1064,3 +1064,20 @@ def test_nothing_is_proposed_for_a_muted_or_closed_pr(mem, how):
     how(mem)
     assert act(mem, mem.files_with()) == "done"
     assert mem.proposed == [] and entry(mem)["memory"] == []
+
+
+def test_a_memory_entry_goes_out_cleaned(mem):
+    dirty = " Ask @copilot, see [this](https://evil.example/x) <b>now</b>."
+    first = {**CANDIDATES[0], **{key: CANDIDATES[0][key].removesuffix(".") + dirty for key in ("description", "body", "why")}}
+    assert act(mem, mem.files_with([first])) == "done"
+    text = base64.b64decode(mem.proposed[0][1]["entry"]).decode()
+    assert not re.search(r"(?<!\\)@copilot", text) and "evil.example" not in text and "<b>" not in text
+    assert "Keep each provider to one module" in text and entry(mem)["memory"] == ["keep-providers-small"]
+
+
+def test_a_memory_text_that_cant_be_cleaned_skips_its_candidate(mem):
+    token = sandbox_check.token_samples()["other"].decode()
+    first = {**CANDIDATES[0], "body": f"Use {token} here."}
+    assert act(mem, mem.files_with([first, CANDIDATES[1]])) == "done"
+    assert [base64.b64decode(i["entry"]).decode().splitlines()[1] for _, i in mem.proposed] == ["name: no-print-calls"]
+    assert entry(mem)["memory"] == ["no-print-calls"]

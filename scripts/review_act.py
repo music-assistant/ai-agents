@@ -269,7 +269,11 @@ def propose(candidates, request, today, tokens):
         for number, candidate in enumerate(candidates, 1):
             try:
                 reason = clean(candidate["reason"], set())
-                text = review_save.memory_entry(candidate, request["repo"], request["pr"], today)
+                # Ruling R18: the description is the proposal's title and commit subject, the body and why its file
+                cleaned = {**candidate, **{key: clean(candidate[key], set()) for key in ("description", "body", "why")}}
+                if "\n" in cleaned["description"]:
+                    raise Refused("lines")
+                text = review_save.memory_entry(cleaned, request["repo"], request["pr"], today)
                 propose_memory.decide(base64.b64encode(text.encode()).decode(), reason, github)
             except (Refused, propose_memory.Refused):
                 pr.log(f"memory candidate {number} wasn't proposed: refused")
