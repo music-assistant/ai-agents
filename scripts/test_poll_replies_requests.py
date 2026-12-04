@@ -1934,6 +1934,46 @@ def test_any_other_comment_takes_no_line_away(gh, monkeypatch, more):
     assert len(give_up(gh, monkeypatch)) == 1 and lines(gh) == [LOST]
 
 
+def review_give_up(gh, monkeypatch, outcome=None, action="review"):
+    """give_up for a review.yml request on head b, whose run was lost or ended with this outcome."""
+    monkeypatch.setattr(pr, "api", gh.api)
+    told = []
+    request = {"repo": "server", "pr": 1, "action": action, "head_sha": "b" * 40,
+               "comments": [{"kind": "issue", "id": 5, "thread": None, "by": "carol"}]}
+    pr.give_up_request("bot", request, outcome, lambda *args, **more: gh.prs["server#1"], lambda intro, item: told.append((intro, item)))
+    return told
+
+
+def act_review(gh, part, head="b" * 40, rid="server-1-issue-5"):
+    """A review of Bot-MArley's that act posted for the request."""
+    gh.reviews.setdefault("server#1", []).append({"id": 80, "body": f"{WRITTEN}\n\nBecause.\n\n{pr.marker(rid, head, part)}", "user": dict(BOT),
+                                                  "state": "APPROVED" if part == "approval" else "COMMENTED", "commit_id": head})
+
+
+@pytest.mark.parametrize("outcome", [None, "posting"])
+@pytest.mark.parametrize("part", ["review", "approval", "followup-1", "line", "link", "approval-waits", "approval-refused"])
+def test_no_line_when_act_answered_the_review_request_on_its_head(gh, monkeypatch, part, outcome):
+    if part in ("review", "approval", "followup-1"):
+        act_review(gh, part)
+    else:
+        bot_post(gh, part)
+    assert review_give_up(gh, monkeypatch, outcome) == [(UNFINISHED, "https://github.com/music-assistant/server/pull/1#issuecomment-5")]
+    assert not gh.posted
+
+
+@pytest.mark.parametrize("more", [{"head": "c" * 40}, {"rid": "server-1-issue-55"}, {"part": "answer"}], ids=["other-head", "other-request", "not-acts"])
+def test_any_other_post_of_act_takes_no_line_away(gh, monkeypatch, more):
+    act_review(gh, **{"part": "review", **more})
+    review_give_up(gh, monkeypatch)
+    assert lines(gh) == [LOST]
+
+
+def test_an_approve_that_moved_gets_its_line_after_acts_earlier_line(gh, monkeypatch):
+    bot_post(gh, "approval-waits")
+    review_give_up(gh, monkeypatch, "moved", action="approve")
+    assert lines(gh) == [APPROVE_MOVED]
+
+
 def test_the_line_of_a_request_in_a_thread_looks_at_its_own_id(gh, monkeypatch):
     gh.add({**comment(50, "server", 1, "[PROBLEM] x", kind="review"), "user": dict(BOT)})
     bot_post(gh, "thread-50", "review", rid="server-1-issue-5")

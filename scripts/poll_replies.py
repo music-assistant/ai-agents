@@ -404,6 +404,17 @@ def posts_of(rid, issue_comments, review_comments):
     return found
 
 
+def acted(rid, head, items):
+    """Whether review.yml's act answered a request on this head: a comment or review of the bot's whose marker names the request, the
+    head and one of act's parts."""
+    last = re.compile(rf"<!-- marley {re.escape(rid)} {re.escape(head)} (?:review|approval|followup-\d+|line|link|approval-waits|approval-refused) -->")
+    for c in items:
+        text = (c.get("body") or "").replace("\r\n", "\n").strip()
+        if (c.get("user") or {}).get("id") == BOT_ID and text.startswith(f"{WRITER_NOTE}\n\n") and last.fullmatch(text.rsplit("\n", 1)[-1]):
+            return True
+    return False
+
+
 def answer(token, repo, pr, comment, kind, text, part="answer", head=None, once=True):
     """Reply to a comment, once unless once is False; raises RuntimeError when the reply can't be posted."""
     mark = marker(f"{kind}-{comment['id']}", head, part)
@@ -626,8 +637,13 @@ def give_up_request(token, request, outcome, pr_info, report):
         text, part = (moved, "moved") if outcome == "moved" else (LOST_LINE, "failed")
         try:
             pr = pr_info(request["repo"], request["pr"], fresh=True) if request["action"] == "reply" else None
-            talk = [paged(f"repos/{ORG}/{request['repo']}/{route}/{request['pr']}/comments", token) for route in ("issues", "pulls")]
-            if (not pr or pr["state"] == "open") and not posts_of(request_id(request), *talk):
+            talk = [list(paged(f"repos/{ORG}/{request['repo']}/{route}/{request['pr']}/comments", token)) for route in ("issues", "pulls")]
+            answered = posts_of(request_id(request), *talk)
+            if workflow_of(request) == "review.yml" and outcome != "moved" and not answered:
+                # A move is told whatever act said on the head it moved from
+                reviews = paged(f"repos/{ORG}/{request['repo']}/pulls/{request['pr']}/reviews", token)
+                answered = acted(request_id(request), request["head_sha"], [*talk[0], *reviews])
+            if (not pr or pr["state"] == "open") and not answered:
                 answer(token, request["repo"], request["pr"], comment, last["kind"], text, part=part)
         except Exception as err:
             log(f"warning: couldn't tell {last['by']} that their request failed: {err}")
