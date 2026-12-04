@@ -1,0 +1,116 @@
+{
+ "repo": "frontend",
+ "pr": 3504,
+ "head": "de44249b71a158a004414a631f9f1fd4eb6c961f",
+ "request_id": "frontend-3504-issue-7414184151",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47353941794,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 9,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796394387,
+ "seconds": {
+  "setup": 34,
+  "gather": 8,
+  "legs": 146,
+  "judge": 61,
+  "checks": 22
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 35.358952466999995,
+   "credits": 16.77482,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "SidebarContent is used only in AppSidebar, inside Sidebar and SidebarProvider, so the new useSidebar() call always finds its context.",
+      "file": "src/components/navigation/AppSidebar.vue",
+      "line": 163
+     },
+     {
+      "fact": "useScrollFade returns an empty class when the whole list fits, so the sidebar looks the same as before when nothing is out of view.",
+      "file": "src/composables/useScrollFade.ts",
+      "line": 58
+     }
+    ],
+    "unread": [],
+    "summary": "This is a small change that reuses the existing useScrollFade composable on the desktop sidebar content and does not fade the phone menu. I found no issues."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 122.04204874700001,
+   "credits": 39.1926,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 38.994595839,
+   "credits": 24.52062,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "src/components/ui/sidebar/SidebarContent.vue",
+     "line": 23,
+     "explanation": "This bugfix adds no regression test. Nothing checks that the sidebar content gets the fade class when it overflows on desktop and never gets it on mobile, and no test covers the `useScrollFade` composable it relies on.",
+     "principle": "MUST ship Vitest unit tests with new composables/helpers, covering edge cases, and add regression coverage with every bug fix.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 38.810793510999986,
+  "credits": 21.87312,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The PR is ticked as a bugfix but adds no test, and `useScrollFade` has no test of its own. The frontend standard requires regression coverage with every bugfix. Vitest, @vue/test-utils and jsdom/happy-dom are already set up, so a test with mocked scroll sizes is practical.",
+     "file": "src/components/ui/sidebar/SidebarContent.vue",
+     "line": 23
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! When the sidebar menu is taller than the window, this fades its top or bottom edge on desktop, using the existing `useScrollFade` composable, instead of cutting through an entry. The phone menu is unchanged. The change is small, and `SidebarContent` is always rendered inside the sidebar provider, so `useSidebar()` is safe here. One thing is missing before this can go in.\n\n**Requested changes**\n\n1. [PROBLEM] This bugfix adds no regression test, and `useScrollFade` has no test either (`src/components/ui/sidebar/SidebarContent.vue:23`). The project's [frontend standard](https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779) asks for regression coverage with every bugfix. Please add a Vitest test that mocks the scroll sizes. It should check that the fade class is applied when the content overflows on desktop, is empty when everything fits or the list is scrolled to that edge, and is never applied on mobile.",
+   "inline": [
+    {
+     "file": "src/components/ui/sidebar/SidebarContent.vue",
+     "line": 23,
+     "body": "[PROBLEM] Nothing tests this fade. Please add a regression test, for example `src/composables/useScrollFade.test.ts` with mocked `scrollHeight`, `clientHeight` and `scrollTop`, plus a check that the class is skipped on mobile. The project's standard asks for regression coverage with every bugfix.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "The sidebar fade fix is small and correct, but it ships without the regression test the frontend standard requires for bugfixes."
+  }
+ },
+ "memory_candidates": []
+}
