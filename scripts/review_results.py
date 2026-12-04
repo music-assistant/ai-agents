@@ -44,7 +44,7 @@ def to_saved(part, result, head, model, request_id):
 
 
 def reusable(saved, part, head, request):
-    """An earlier ok result of this head as a leg result, or None. A review_again reuses only its own request's results."""
+    """An earlier ok result of this head as a leg result, its answer in the shape a fresh one has, or None. A review_again reuses only its own request's results."""
     if not (isinstance(saved, dict) and saved.get("status") == "ok" and saved.get("head_sha") == head and part in ("grok", "sage", "claude")):
         return None
     if request.get("action") == "review_again" and saved.get("request_id") != request.get("request_id"):
@@ -53,8 +53,8 @@ def reusable(saved, part, head, request):
         answer = {key: saved.get(key) for key in CLAUDE_KEYS}
         wrong = claude_errors(answer)
     else:
-        answer = {"findings": saved.get("findings")}
-        wrong = leg_errors(answer["findings"], part)
+        answer = saved.get("findings")
+        wrong = leg_errors(answer, part)
     if wrong:
         return None
     return {"status": "ok", "seconds": 0, "credits": 0, "answer": answer, "reused": True}

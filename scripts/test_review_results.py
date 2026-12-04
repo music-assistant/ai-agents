@@ -11,6 +11,7 @@ import pytest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import review_judge  # noqa: E402
 import review_results  # noqa: E402
 from review_results import read, reusable, result_path, save, to_saved  # noqa: E402
 
@@ -85,7 +86,14 @@ def test_claude_keeps_its_whole_answer_and_the_judge_its_answer():
 
 def test_an_ok_result_for_this_head_is_reused():
     found = reusable({"status": "ok", "head_sha": H, "findings": [F]}, "grok", H, REQ)
-    assert found == {"status": "ok", "seconds": 0, "credits": 0, "answer": {"findings": [F]}, "reused": True}
+    assert found == {"status": "ok", "seconds": 0, "credits": 0, "answer": [F], "reused": True}
+
+
+def test_a_reused_result_reads_as_ok_to_the_judge():
+    for leg, saved in (("grok", {"findings": [F]}), ("sage", {"findings": []}), ("claude", CLAUDE)):
+        found = reusable({"status": "ok", "head_sha": H, **saved}, leg, H, REQ)
+        assert review_judge.status_of(leg, found) == "ok"
+    assert reusable({"status": "ok", "head_sha": H, **CLAUDE}, "claude", H, REQ)["answer"] == CLAUDE
 
 
 def test_review_again_reuses_only_its_own_requests_results():
