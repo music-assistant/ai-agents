@@ -1,0 +1,99 @@
+{
+ "repo": "client",
+ "pr": 375,
+ "head": "160f7a7869248d809c2d18484105b8df0beffaa8",
+ "request_id": "client-375-issue-7421652617",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47407275861,
+ "mode": "full",
+ "mode_reason": "review again",
+ "lines": 562,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796412036,
+ "seconds": {
+  "setup": 44,
+  "gather": 5,
+  "legs": 176,
+  "judge": 39,
+  "checks": 26
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 116.46563591200001,
+   "credits": 57.24106,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The new optional parameters on remove_playlist_tracks and recommendation_items come before the keyword-only marker, after all the existing positional parameters, so existing positional calls bind the same way.",
+      "file": "music_assistant_client/music.py",
+      "line": 900
+     },
+     {
+      "fact": "Before this change, get_track_by_name always returned None on schema 27+. The only other caller in the package, add_currently_playing_to_favorites, uses it only on its pre-27 fallback path, which is unchanged, so returning the server's track breaks no caller.",
+      "file": "music_assistant_client/players.py",
+      "line": 331
+     },
+     {
+      "fact": "A new option only raises require_schema when the caller sets it. With the defaults, the gate stays at the old value: 101, or none for commands that had none.",
+      "file": "music_assistant_client/player_queues.py",
+      "line": 590
+     },
+     {
+      "fact": "API_SCHEMA_VERSION is only compared with the server's min_supported_schema_version at connect time, so raising it to 130 can't reject a server that the old value of 101 accepted.",
+      "file": "music_assistant_client/client.py",
+      "line": 287
+     }
+    ],
+    "unread": [],
+    "summary": "No findings. Each new command and option has a gate that applies only when it is used, existing positional calls are unaffected, and get_track_by_name now returns the server's match without breaking any caller."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 146.583250374,
+   "credits": 51.7852,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 93.119651594,
+   "credits": 52.3458,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 17.29135601200005,
+  "credits": 12.0641,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This adds the commands and options the server gained since schema 101: `players.skip`, `players.get_currently_playing_track`, `player_queues.add_to_playlist` and `music.get_live_sources`. It also adds new options on playlist edits, recommendations, provider configs and sharing. `get_track_by_name` now returns the server's match, and the client contract moves to schema 130.\n\nEach new command, and each new option once it is set, requires the server schema that added it. Options left at their default keep the old requirement, so older servers keep working. Moving `API_SCHEMA_VERSION` to 130 can't reject a server that was accepted before, and the new tests check each gate both with and without its option.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No findings and no open points. The new schema gates match the commands and options they guard, and the change is safe for older servers."
+  }
+ },
+ "memory_candidates": []
+}
