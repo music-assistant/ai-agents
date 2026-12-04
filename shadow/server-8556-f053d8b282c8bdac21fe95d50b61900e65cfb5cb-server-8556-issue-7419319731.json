@@ -1,0 +1,152 @@
+{
+ "repo": "server",
+ "pr": 8556,
+ "head": "f053d8b282c8bdac21fe95d50b61900e65cfb5cb",
+ "request_id": "server-8556-issue-7419319731",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47389881712,
+ "mode": "full",
+ "mode_reason": "the delta is a third or more of the PR",
+ "lines": 555,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796406153,
+ "seconds": {
+  "setup": 35,
+  "gather": 20,
+  "legs": 335,
+  "judge": 110,
+  "checks": 24
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 163.17695541700002,
+   "credits": 84.55852,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/models/player_state.py",
+      "line": 973,
+      "explanation": "Source list entries no longer carry the player's name. Clients that pick a source by its name, such as the Home Assistant integration, now see two entries called \"Line-in\" for a Sonos household or a group with several line-ins, so choosing one by name can select the wrong speaker until the follow-up lands there.",
+      "fix": "Land the Home Assistant follow-up that adds the player to duplicate names before or with this release."
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 1214,
+      "explanation": "When a live source of another player reports nothing, current_media now has the source name as title and the player's name as artist. `players/currently_playing_track` then runs a track search such as \"Living Room - Line-in\", which can't match anything useful and, without library_only, also queries the music providers.",
+      "fix": "Skip the name lookup in _resolve_currently_playing when current_media is an AUDIO_SOURCE item that reports no metadata."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "get_audio_source_name keeps its rule and signature. It now delegates to get_audio_source_shown_owner, so log lines, error messages and the icy-name header in the streams controller still get \"Name (Player)\".",
+      "file": "music_assistant/controllers/players/audio_sources.py",
+      "line": 260
+     },
+     {
+      "fact": "StateInputs is only built in Player._collect_state_inputs and the test helper. Both are updated for the renamed fields, so no other caller reads source_names or followed_source_names.",
+      "file": "music_assistant/models/player.py",
+      "line": 2529
+     },
+     {
+      "fact": "No provider or controller matches source list entries by name: lookups go by id, so dropping the player from entry names leaves selection by id intact.",
+      "file": "music_assistant/controllers/players/playback.py",
+      "line": 200
+     },
+     {
+      "fact": "Only what existing fields hold changes (name, artist, owner_player_id). The API_SCHEMA_VERSION comment says that needs no bump, and no DB schema constant or migration is touched.",
+      "file": "music_assistant/constants.py",
+      "line": 66
+     }
+    ],
+    "unread": [],
+    "summary": "The change is consistent and well tested, with the README updated. Two minor points: clients that match sources by name (Home Assistant) see duplicate names until their follow-up lands, and the player name used as artist triggers a pointless track search in currently_playing_track."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 309.934171827,
+   "credits": 203.5624,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 87.12478128999999,
+   "credits": 60.08466,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/models/player_state.py",
+     "line": 973,
+     "explanation": "Source list entries now carry only the source's own name, such as two Sonos line-ins both called \"Line-in\". Home Assistant builds its source list by name, as the PR description says, so those entries look identical there and selecting one can pick the other until a separate change lands in Home Assistant. This PR now leaves it to each client to add the owning player's name, instead of the server doing it once for every client.",
+     "principle": "Won't support implementing a cross-client feature in one client: anything affecting the frontend, mobile and Home Assistant belongs in the server so every client benefits, and no client should be left broken in the meantime.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/1569#issuecomment-4106241960"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 88.36391121600002,
+  "credits": 41.73728,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "Source list entries now carry only the source's own name (`name=session.source.name` and `name=source.name`), and the player now comes only in `owner_player_id`. The sync_group test now expects two Sonos entries both called \"Line-in\". The Home Assistant integration selects sources by name, and the PR says its fix is a follow-up, so selection there can pick the wrong speaker until that lands. This also moves name composition from the server, which serves every client, to each client.",
+     "file": "music_assistant/models/player_state.py",
+     "line": 973
+    },
+    {
+     "ids": [
+      "A2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "_session_artist now uses the owner player's name as the artist for a silent source. _resolve_currently_playing then calls get_track_by_name(title, artist) for the AUDIO_SOURCE media, which can't usefully match. Without library_only, as in add_currently_playing_to_favorites, the search also goes to the music providers. Before this change the artist was None and the search was skipped.",
+     "file": "music_assistant/controllers/players/playback.py",
+     "line": 1214
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "not-ready-yet",
+   "review": "Thanks @marcelveldt! This gives every live source its own name everywhere: in source lists, the list of live sources, the browse folder and now playing. The player it belongs to now comes separately in `owner_player_id`, or as the second line of now playing while the source reports nothing. Log lines, errors and `icy-name` keep the combined \"Name (Player)\" string. The change is clean and well tested. One point needs attention before it ships.\n\n**Requested changes**\n\n1. [PROBLEM] Source list entries no longer carry the owning player's name (`music_assistant/models/player_state.py:973` and `:1007`). For a Sonos household or a group with several line-ins, the source list now has identical entries, such as two \"Line-in\" entries. The Home Assistant integration builds its source list and selects by name, so it shows duplicates and can select the wrong speaker until its follow-up lands. Other non-bundled clients that don't read `owner_player_id` have the same problem. Under the project's [standard](https://github.com/music-assistant/frontend/pull/1569#issuecomment-4106241960), cross-client behavior lives in the server so no client is left broken. Please either keep a distinguishing name in the server where two entries would otherwise share one, or make sure the Home Assistant change lands with this one.\n\nThis also changes what a physical speaker is sent when a source starts, so a quick check on real hardware (for example a Sonos line-in played on another speaker) would be good.",
+   "inline": [
+    {
+     "file": "music_assistant/models/player_state.py",
+     "line": 973,
+     "body": "[PROBLEM] Source list entries now carry only the source's own name. Several line-ins in a Sonos household or group now show up as identical \"Line-in\" entries. Clients that list and select sources by name, such as the Home Assistant integration, can't tell them apart and may select the wrong speaker until their own follow-up lands. Please keep the names distinct in the server where entries would otherwise share one, or ship this together with the Home Assistant change. The same applies to the entry at line 1007.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "One problem: source list entries lose the owning player's name. Home Assistant and other clients that select sources by name then see duplicate entries until their follow-ups land. There's also one minor point about a needless track lookup."
+  }
+ },
+ "memory_candidates": []
+}
