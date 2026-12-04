@@ -996,6 +996,14 @@ def test_the_log_says_how_long_it_took_and_what_came_of_it(tmp_path, home):
 
 
 @linux
+def test_the_log_says_why_a_leg_exited_only_in_the_sandboxs_words(tmp_path, home):
+    lines = said(tmp_path, home, {"grok": '{"status": "exit", "reason": "rate-limited", "seconds": 56, "credits": null}',
+                                  "sage": '{"status": "exit", "reason": "429 from https://example.invalid", "seconds": 5, "credits": null}',
+                                  "claude": '{"status": "exit", "seconds": 5, "credits": null}'})
+    assert (lines["grok"], lines["sage"], lines["claude"]) == ("exit (rate-limited) 56.0 s -", "exit 5.0 s -", "exit 5.0 s -")
+
+
+@linux
 def test_the_log_names_what_failed(tmp_path, home):
     assert said(tmp_path, home, OUTCOMES="check=success after-legs=failure wipe=cancelled copy=skipped deep=")["failed"] == "after-legs wipe"
 

@@ -487,9 +487,9 @@ def test_an_approval_held_only_for_a_leg_is_noted_for_discord(gh):
 
 
 def test_the_entry_keeps_the_error_name_of_a_crashed_part(gh):
-    files = artifact(results={**RESULTS, "sage": {"status": "crash", "error": "OSError"}})
+    files = artifact(results={**RESULTS, "sage": {"status": "crash", "error": "OSError"}, "grok": {"status": "exit", "reason": "rate-limited"}})
     act(gh, files)
-    assert entry(gh)["errors"] == {"sage": "OSError"}
+    assert entry(gh)["errors"] == {"grok": "rate-limited", "sage": "OSError"}
     act(gh, artifact(), asked(cid=6))
     assert "errors" not in entry(gh, "server-1-issue-6")
 

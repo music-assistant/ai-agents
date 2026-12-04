@@ -2607,6 +2607,11 @@ def test_posted_without_kept_as_a_list_by_an_older_poll_is_still_told():
      "Bot-MArley couldn't finish a review: the judge crashed: TimeoutError"),
     ("review", leg_entry(sage="failed", judge="timeout", posted=["u"]),
      "Bot-MArley couldn't finish a review: the judge timed out, and it ran without Sage (had no project standards)"),
+    ("review", {**leg_entry(grok="exit", posted=["u"]), "errors": {"grok": "rate-limited"}},
+     "Bot-MArley posted a review without Grok (exited with an error: rate-limited)"),
+    ("review", {**leg_entry(grok="exit", posted=["u"]), "errors": {"grok": "unknown"}}, "Bot-MArley posted a review without Grok (exited with an error)"),
+    ("review", {**leg_entry(grok="exit", posted=["u"]), "errors": {"grok": "Rate Limited!"}}, "Bot-MArley posted a review without Grok (exited with an error)"),
+    ("review", {**leg_entry(grok="timeout", posted=["u"]), "errors": {"grok": "rate-limited"}}, "Bot-MArley posted a review without Grok (timed out)"),
     ("approve", leg_entry(claude="timeout"), "Bot-MArley couldn't approve without Claude (timed out)")])
 def test_posted_without_says_which_part_failed_why_and_what_came_of_it(action, entry, text):
     health = {}

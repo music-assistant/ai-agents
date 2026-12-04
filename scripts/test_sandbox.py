@@ -433,8 +433,11 @@ if "saved" in answer:
     (folder / "events.jsonl").write_text(json.dumps({"type": "assistant.message", "data": {"content": answer["saved"]}}) + "\\n")
 for text in [answer["text"]] if isinstance(answer.get("text"), str) else answer.get("text", []):
     print(json.dumps({"type": "assistant.message", "data": {"content": text}}))
+for event in answer.get("events", []):
+    print(json.dumps(event))
 print(json.dumps({"type": "result"}))
 print("EVIL", file=sys.stderr)
+print(answer.get("stderr", ""), file=sys.stderr)
 sys.exit(answer.get("exit", 0))
 """
 
@@ -529,6 +532,51 @@ def test_a_cli_that_fails_isnt_run_again(fake_cli):
     fake_cli.answers = [{"text": '{"answers": []}', "exit": 1}]
     result = fake_cli.run(no_shape)
     assert (result["status"], result["answer"], len(fake_cli.prompts)) == ("exit", None, 1)
+    assert result["reason"] == "unknown"
+
+
+@linux
+def test_a_cli_that_fails_says_why_from_its_stderr_and_error_events_only(fake_cli):
+    fake_cli.answers = [{"text": "This throttler handles a 429 rate limit.", "stderr": "Error: 503 Service Unavailable", "exit": 1}]
+    assert fake_cli.run(no_shape)["reason"] == "server-error"
+    fake_cli.answers = [{"events": [{"type": "session.error", "data": {"message": "Model grok-9 is not available"}}], "exit": 1}]
+    assert fake_cli.run(no_shape)["reason"] == "model-unavailable"
+    fake_cli.answers = [{"text": "A 429 Too Many Requests is handled here.", "exit": 1}]
+    assert fake_cli.run(no_shape)["reason"] == "unknown"
+
+
+@linux
+def test_only_an_exit_says_why(fake_cli):
+    fake_cli.answers = [{"text": '{"answers": []}', "stderr": "429 Too Many Requests"}]
+    assert "reason" not in fake_cli.run(no_shape)
+
+
+@pytest.mark.parametrize("said, reason", [
+    ("Error: Request failed with status 429 Too Many Requests", "rate-limited"),
+    ("You have exceeded your rate limit; quota resets soon", "rate-limited"),
+    ("HTTP 401 Unauthorized", "refused"),
+    ("403 Forbidden: Copilot isn't enabled", "refused"),
+    ("The requested model is not supported", "model-unavailable"),
+    ("404 page not found", "model-unavailable"),
+    ("502 Bad Gateway", "server-error"),
+    ("upstream overloaded, try again", "server-error"),
+    ("Error: read ECONNRESET", "connection"),
+    ("TypeError: fetch failed", "connection"),
+    ("Error: request timed out after 60 seconds", "request-timeout"),
+    ("Error: something else went wrong", "unknown"),
+    ("", "unknown")])
+@linux
+def test_why_the_cli_exited_is_one_fixed_word(tmp_path, said, reason):
+    (tmp_path / "stderr").write_text(said)
+    (tmp_path / "stdout.jsonl").write_text(json.dumps({"type": "assistant.message", "data": {"content": "rate limit 429 503 timed out"}}) + "\n")
+    assert sandbox_run.exit_reason(tmp_path) == reason
+    assert reason in [word for word, _ in sandbox_run.EXIT_REASONS] + ["unknown"]
+
+
+def test_the_log_knows_every_word_for_why_a_cli_exited():
+    run = (Path(__file__).resolve().parent.parent / ".github/workflows/review.yml").read_text(encoding="utf-8")
+    listed = re.search(r'reasons = \(([^)]*)\)', run)[1]
+    assert re.findall(r'"([a-z-]+)"', listed) == [word for word, _ in sandbox_run.EXIT_REASONS] + ["unknown"]
 
 
 @linux

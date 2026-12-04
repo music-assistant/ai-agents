@@ -100,7 +100,14 @@ def test_an_ok_leg_is_checked_again():
 @pytest.mark.parametrize("status", ["timeout", "exit", "no-json", "bad-shape"])
 def test_a_failed_leg_keeps_no_answer(status):
     files = artifact(results={**RESULTS, "sage": {"status": status, "answer": ["words"], "seconds": 3, "credits": 1}})
-    assert saved(files)["legs"]["sage"] == {"status": status, "seconds": 3, "credits": 1}
+    assert saved(files)["legs"]["sage"] == {"status": status, "seconds": 3, "credits": 1, **({"reason": None} if status == "exit" else {})}
+
+
+@pytest.mark.parametrize("reason, kept", [("rate-limited", "rate-limited"), ("unknown", "unknown"), (None, None), ("Rate limited", None),
+                                          ("a" * 21, None), (["refused"], None), ("a-b-c-d", None)], ids=range(7))
+def test_an_exit_keeps_only_the_sandboxs_word_for_why(reason, kept):
+    files = artifact(results={**RESULTS, "grok": {"status": "exit", "reason": reason, "seconds": 3, "credits": 1}})
+    assert saved(files)["legs"]["grok"] == {"status": "exit", "seconds": 3, "credits": 1, "reason": kept}
 
 
 @pytest.mark.parametrize("error, kept", [("JSONDecodeError", "JSONDecodeError"), (None, None), ("words words", None), ("wörds", None), (["KeyError"], None),

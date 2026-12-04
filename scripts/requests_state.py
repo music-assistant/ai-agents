@@ -2,6 +2,7 @@
 
 Only rules, no GitHub: everything here works on the state it is given, and the poller does what comes out of it.
 """
+import re
 from datetime import datetime, timedelta
 
 ACTIONS = ("reply", "recheck")  # what respond.yml answers; the stronger one last
@@ -29,6 +30,7 @@ APPROVAL_HELD = ", and couldn't approve because of it"
 APPROVE_WITHOUT = "Bot-MArley couldn't approve without {parts}"
 UNFINISHED_REVIEW = "Bot-MArley couldn't finish a review: the judge {why}"
 ALSO_WITHOUT = ", and it ran without {parts}"
+EXIT_REASON = re.compile(r"[a-z]{1,20}(-[a-z]{1,20}){0,2}")  # the sandbox's word for why a part's CLI exited
 PART_NAMES = {"grok": "Grok", "sage": "Sage", "claude": "Claude"}
 WHY_NOT = {"timeout": "timed out", "exit": "exited with an error", "no-json": "gave no answer", "bad-shape": "gave an answer of the wrong shape",
            "crash": "crashed", "forced-out": "was forced out", "no-run": "didn't run", "failed": "had no project standards"}
@@ -242,7 +244,9 @@ def posted_without_text(request, entry):
 
     def why(part, status):
         error, said = errors.get(part), WHY_NOT.get(status, "failed")
-        return f"{said}: {error}" if status == "crash" and isinstance(error, str) and error.isidentifier() else said
+        named = isinstance(error, str) and (status == "crash" and error.isidentifier()
+                                            or status == "exit" and error != "unknown" and EXIT_REASON.fullmatch(error))
+        return f"{said}: {error}" if named else said
 
     failed = [f"{name} ({why(leg, entry['legs'].get(leg))})" for leg, name in PART_NAMES.items() if entry["legs"].get(leg) != "ok"]
     parts = " and ".join(failed) if len(failed) < 3 else f"{', '.join(failed[:-1])} and {failed[-1]}"

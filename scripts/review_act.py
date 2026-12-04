@@ -176,7 +176,8 @@ def act(request, files, tokens):
     items = [*talk["reviews"], *talk["issue"], *talk["review"]]
     before = responses.find(log, rid)
     reused = [leg for leg in review_judge.LEGS if leg in handed and statuses[leg] != "forced-out"]  # from an earlier run: no sign of the leg's health
-    errors = {part: result["error"] for part, result in [*legs.items(), ("judge", judge)] if result["status"] == "crash" and result.get("error")}
+    errors = {part: result.get("error") or result.get("reason") for part, result in [*legs.items(), ("judge", judge)]
+              if result["status"] in ("crash", "exit") and (result.get("error") or result.get("reason"))}
     entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "action": action, "requested_by": request["requested_by"],
              "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
              "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],

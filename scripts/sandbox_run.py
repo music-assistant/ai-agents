@@ -44,6 +44,15 @@ LEGS = {"grok", "sage", "claude"}
 LEG_KEYS = {"leg", "model", "effort", "prompt_file", "seconds"}
 PROMPTS = ("grok.md", "sage.md", "review.md")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*")
+# Why the CLI exited: the first whose pattern its errors match, else "unknown"
+EXIT_REASONS = (
+    ("rate-limited", r"\b429\b|rate.?limit|too many requests|quota"),
+    ("refused", r"\b40[13]\b|unauthori[sz]ed|forbidden|authentication"),
+    ("model-unavailable", r"\bmodel\b.{0,60}\b(not (found|available|supported|enabled)|unavailable|unknown|unsupported)|unknown model|\b404\b"),
+    ("server-error", r"\b50[0-4]\b|internal server error|bad gateway|service unavailable|overloaded"),
+    ("connection", r"econnreset|econnrefused|enotfound|socket hang up|fetch failed|network error|connection (reset|refused|closed)"),
+    ("request-timeout", r"timed? ?out|deadline exceeded"),
+)
 
 
 def respond():
@@ -146,7 +155,7 @@ def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=
         code, text, used = run_cli(asked, box, out / turn, HOMES / f"bot-{turn}", model, wires, began + seconds - time.monotonic(), effort)
         credits.append(used)
         if code != 0:
-            status = "timeout" if code is None else "exit"
+            status, reason = ("timeout", None) if code is None else ("exit", exit_reason(out / turn))
             break
         answer = parse(text)
         none = "there was no JSON array in it" if parse is array_of else "there was no JSON object in it"
@@ -156,7 +165,7 @@ def run(prompt, box, out, model, seconds, check, parse=None, name="run", effort=
             break
         asked = prompt + AGAIN.format(errors="; ".join(errors))
     result = {"status": status, "answer": answer if status == "ok" else None, "seconds": time.monotonic() - began,
-              "credits": None if None in credits else sum(credits)}
+              "credits": None if None in credits else sum(credits), **({"reason": reason} if status == "exit" else {})}
     save(out / "result.json", result)
     return result
 
@@ -190,6 +199,18 @@ def run_cli(prompt, box, folder, temp, model, wires, seconds, effort=None):
     nano = (json_of(read(folder / "usage.json")) or {}).get("totalNanoAiu")
     known = isinstance(nano, (int, float)) and not isinstance(nano, bool) and 0 < nano < 1e15
     return code, answer_of(folder), nano / 1e9 if known else None
+
+
+def exit_reason(folder):
+    """Why the CLI exited, as one of EXIT_REASONS' words or "unknown". Only its stderr and its error events are read, never what the
+    model said, so that a review of code about rate limits isn't taken for one."""
+    said = [(read(folder / "stderr") or "")[-20_000:]]
+    for path in [folder / "stdout.jsonl", *sorted(folder.glob("events-*.jsonl"))]:
+        for event in map(json_of, (read(path) or "").split("\n")):
+            if event and "error" in str(event.get("type", "")).lower():
+                said.append(json.dumps(event.get("data"))[:5_000])
+    text = "\n".join(said).lower()
+    return next((word for word, pattern in EXIT_REASONS if re.search(pattern, text)), "unknown")
 
 
 def wire_apis(base):

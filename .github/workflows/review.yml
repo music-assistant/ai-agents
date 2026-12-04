@@ -358,6 +358,8 @@ jobs:
               status, seconds, credits, error = (result.get(key) for key in ("status", "seconds", "credits", "error"))
               seconds, credits = (n if type(n) in (int, float) and 0 <= n < 1e6 else None for n in (seconds, credits))
               error = f" ({error})" if status == "crash" and isinstance(error, str) and error.isascii() and error.isidentifier() and len(error) <= 30 else ""
+              reasons = ("rate-limited", "refused", "model-unavailable", "server-error", "connection", "request-timeout", "unknown")
+              error = f" ({result['reason']})" if status == "exit" and result.get("reason") in reasons else error
               status = status + error if status in ("ok", "timeout", "exit", "no-json", "bad-shape", "crash") else "none"
               print(f"{name}:", status, "-" if seconds is None else f"{seconds:.1f} s", "-" if credits is None else f"{credits:.1f} credits")
           print("failed:", " ".join(name for name, how in outcomes if how in ("failure", "cancelled")) or "none")
