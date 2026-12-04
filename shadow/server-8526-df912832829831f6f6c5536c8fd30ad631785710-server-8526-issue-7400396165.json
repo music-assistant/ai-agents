@@ -1,0 +1,118 @@
+{
+ "repo": "server",
+ "pr": 8526,
+ "head": "df912832829831f6f6c5536c8fd30ad631785710",
+ "request_id": "server-8526-issue-7400396165",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47261443905,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 401,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796355885,
+ "seconds": {
+  "setup": 40,
+  "gather": 13,
+  "legs": 431,
+  "judge": 52,
+  "checks": 30
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 184.110245348,
+   "credits": 75.8745,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The PR fixes a slow start and a failed seek on Sonos, but 'Maintenance / chore' is ticked. That box sets the label, and the label decides where the change goes in the release notes, so this fix would be filed as maintenance.",
+      "fix": "Tick 'Bugfix' instead of 'Maintenance / chore'."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "HlsStream's new `realtime` parameter defaults to False, so other callers keep 10 second segments and 3 kept segments (30 // 10). The streams controller is the only production caller, and it passes the parameter.",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 258
+     },
+     {
+      "fact": "The `encoder_args` signature is unchanged. Its default is still SEGMENT_SECONDS, so the init segment and silence encode keep their arguments, and the live HLS caller already passes LIVE_SEGMENT_SECONDS.",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 163
+     },
+     {
+      "fact": "`_EncodeRun.next_fragment` now needs a `connected` argument. Its only caller is `HlsStream._make_segment`, which passes it.",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 474
+     },
+     {
+      "fact": "For read-ahead sources, a request whose player left now returns None but keeps the run. The run is still ended by the idle timer, by close(), or by a new run, and the read still in progress is cancelled and awaited in end() before aclose().",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 613
+     }
+    ],
+    "unread": [],
+    "summary": "The change is sound. Pacing still counts in seconds, kept segments now cover 30 seconds at either segment length, and a read that a departed request leaves running is handed to the next request and is cleaned up when the run ends. The only finding is minor: 'Maintenance / chore' is ticked for what is a bugfix."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 397.85399546400004,
+   "credits": 187.3828,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 185.960508323,
+   "credits": 76.0623,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 31.07904990899999,
+  "credits": 20.94062,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The PR fixes a slow start and a failing seek, but the description ticks 'Maintenance / chore', so it gets the wrong label and the wrong place in the release notes. This is only a labelling issue, not a code issue.",
+     "file": "pr.md",
+     "line": null
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt!\n\nThis PR gives tracks from sources that deliver audio at playback pace (Spotify, YouTube Music) 3-second HLS segments instead of 10-second ones. It also makes a seek past the running encode start a new encode there, and lets a request stop waiting once the player hangs up. It keeps 30 seconds of segments whatever their length. The controller turns on the short segments only for the realtime pacing profile, so other tracks and the live HLS path are unchanged. I found no code changes that need fixing.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here. This changes how FLAC is streamed over HLS to Sonos S2, Google Cast and Bluesound players, and the description says it hasn't been tried on a speaker yet. It needs a test on real hardware before merge.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "I found no code problems, only a minor labelling issue: the PR type box should be Bugfix, not Maintenance. It still needs a test on a real Sonos, Cast or Bluesound player."
+  }
+ },
+ "memory_candidates": []
+}
