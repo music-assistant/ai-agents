@@ -1,0 +1,118 @@
+{
+ "repo": "server",
+ "pr": 8516,
+ "head": "d69cf8cc1be8fe3de0a187a0ef7e6561f3db2ee7",
+ "request_id": "server-8516-issue-7396398829",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47233612941,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 265,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796342888,
+ "seconds": {
+  "setup": 33,
+  "gather": 11,
+  "legs": 253,
+  "judge": 50,
+  "checks": 28
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 66.85771709,
+   "credits": 34.37474,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "tests/helpers/test_audio.py",
+      "line": 140,
+      "explanation": "This test fails if any `.py` file under `music_assistant` contains the word \"loudnorm\" anywhere, comments included. It does not test any behavior, and it sits in the audio helper's test file even though it checks the whole package.",
+      "fix": "Drop the test, or check only the filter strings `_measure_loudness` passes, which `test_the_measurement_reads_the_level_out_of_ffmpegs_report` already asserts."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The removed `parse_loudnorm` has no callers left anywhere in `repo/`. The only other use of the moved parser is the loudness analysis provider, which now imports `parse_ebur128_metrics` from the helper with the same signature and return tuple. Its tests patch that name in the provider module, so the patches still take effect.",
+      "file": "music_assistant/providers/loudness_analysis/provider.py",
+      "line": 281
+     },
+     {
+      "fact": "The shared parser uses the same three regexes and the same `_match_float` as the old private provider copy, so the loudness analysis results do not change.",
+      "file": "music_assistant/helpers/audio.py",
+      "line": 954
+     }
+    ],
+    "unread": [],
+    "summary": "A clean swap from loudnorm to ebur128 with a shared parser. Silence and clips under one 400 ms gating block are still treated as having no level. Only one minor point: a brittle test that searches the source code for a word."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 228.28934871,
+   "credits": 80.391,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 61.851926870000014,
+   "credits": 36.60484,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "tests/helpers/test_audio.py",
+     "line": 140,
+     "explanation": "This test fails if any `.py` file in the package contains the text \"loudnorm\", including a harmless comment or docstring. It checks the source text instead of what the code does, while the new ai_radio tests already cover measuring with `ebur128`. Consider dropping it.",
+     "principle": "Prefer the simplest solution that works and keep code simple and maintainable.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 27.977031243,
+  "credits": 18.34796,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The test fails on any .py file that contains the text 'loudnorm', comments included, so it checks the source text rather than behaviour. It's intentional, which keeps it minor.",
+     "file": "tests/helpers/test_audio.py",
+     "line": 140
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! AI Radio now measures how loud a host clip is with ffmpeg's `ebur128` filter instead of `loudnorm`. The ebur128 summary parser moves into `helpers/audio.py`, so AI Radio and the loudness analysis provider now use the same one. The loudness analysis provider behaves as before: it uses the same regexes and the same return tuple. Silence still gives no level, because readings at the -70 LUFS gate are dropped.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean switch from loudnorm to ebur128 with a shared parser. The only finding is minor (a test that scans source text), and nothing needs to change."
+  }
+ },
+ "memory_candidates": []
+}
