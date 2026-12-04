@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4c64a5e06242e6f2d4ae9fc6fb9f5a79aaefb4fb",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR says v2 search results hold only a few fields, yet the name-search fallback indexes strMusicBrainzArtistID (lines 198, 231) and strMusicBrainzAlbumID (line 239) directly whenever the artist/album already has an mbid, which is common after backfill. A missing field raises KeyError and breaks the lookup. The album search test fixture omits the field and only passes because the artist has no mbid.",
+    "file": "music_assistant/providers/theaudiodb/__init__.py",
+    "line": 198
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The loop does accept a name match before a later release-group id match. But a recording's records rarely carry the same album title under a different release group, and __parse_track only writes the release group when the album has none, so the only effect is track-level text from a sibling record.",
+    "file": "music_assistant/providers/theaudiodb/__init__.py",
+    "line": 444
+   },
+   {
+    "ids": [
+     "A2",
+     "A3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_select_track_release and _get_data are private and have multi-line docstrings with parameter lists, against the team's docstring style.",
+    "file": "music_assistant/providers/theaudiodb/__init__.py",
+    "line": 434
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This moves the TheAudioDB provider to the v2 API: the key now goes in a header, lookups by MusicBrainz id use the v2 lookup endpoints, a track lookup picks the record for the track's own album, and the name search matches the artist locally and then fetches the full record. Error responses are no longer cached. The change is well contained and well tested. One thing in the name-search fallback needs a fix.\n\n**Requested changes**\n\n1. [PROBLEM] As the description says, v2 search results only hold a few fields, but the album and track name searches still read `item[\"strMusicBrainzArtistID\"]` (`music_assistant/providers/theaudiodb/__init__.py:198` and `:231`) and `item[\"strMusicBrainzAlbumID\"]` (`:239`) directly. These reads happen whenever the library artist or album already has an MBID, which is common after backfill. If a search result leaves the field out, that raises a KeyError and the lookup fails. Read these fields with `.get()` and fall back to the name check when they're missing, or check the MBIDs on the full record you fetch afterwards. A test where the artist has an MBID and the search result doesn't would cover this.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/theaudiodb/__init__.py",
+    "line": 198,
+    "body": "[PROBLEM] v2 search results only hold a few fields, so `strMusicBrainzArtistID` may be missing here. This raises a KeyError for any artist that already has an MBID. Use `.get()` and fall back to the name check, or check the MBID on the full lookup record. The same applies at line 231 and to `strMusicBrainzAlbumID` at line 239.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: the v2 name-search fallback indexes MusicBrainz id fields that search results may not hold, which can raise a KeyError. Everything else is minor."
+ },
+ "request_id": "server-8563-issue-7422803340",
+ "seconds": 67.04125748000001,
+ "credits": 31.41296
+}
