@@ -1,0 +1,107 @@
+{
+ "repo": "server",
+ "pr": 8541,
+ "head": "f066702d10969d1a61de290372ba64f00b57a54e",
+ "request_id": "server-8541-issue-7410360731",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327201163,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 63,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384387,
+ "seconds": {
+  "setup": 36,
+  "gather": 17,
+  "legs": 136,
+  "judge": 41,
+  "checks": 24
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 30.428880058999994,
+   "credits": 16.82258,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only log levels change. The condition that marks a queue item unavailable (a GET with a non-transient error) is the same as before, now read from the new `transient` variable, so playback behavior and the 404 response stay the same.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1413
+     },
+     {
+      "fact": "In _request_streamdetails, a MediaNotFoundError still marks the mapping unavailable only for the instance that owns the mapping, which is the same as before. The non-owning instance branch now only logs at debug level.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 5641
+     },
+     {
+      "fact": "`logging` is already imported in controller.py, so the new `logging.DEBUG`, `logging.WARNING` and `logging.ERROR` names resolve.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 11
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "Very large file. Only the changed functions _request_streamdetails and _update_hls_radio_metadata were read, with the code around them."
+     },
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Very large file. Only the imports and serve_queue_item_stream around the changed hunk were read."
+     },
+     {
+      "file": "tests/controllers/streams/test_audio_processing.py",
+      "why": "Very large file. Only the new test, the imports and the _native_stream_handler_context helper were checked."
+     }
+    ],
+    "summary": "The PR changes only log levels: HEAD probes log at debug, transient errors on a GET at warning and real GET failures still at error, and the unavailable-marking logic is the same as before. It adds a focused parametrized test, and no problems were found."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 90.59902240500001,
+   "credits": 13.1456,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 111.70294276799999,
+   "credits": 66.83476,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 19.927582093000012,
+  "credits": 13.40722,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR lowers the log level of streaming messages that looked like failures when nothing was wrong:\n\n- A player's HEAD check before playback now logs at debug level.\n- A temporary source problem during a GET now logs as a warning.\n- When another account of the same service doesn't have the track, that now logs at debug level.\n- Repeated failures to read song info from an HLS radio station now log at debug level.\n\nReal failures are still logged as errors. The rule for marking a queue item unavailable is the same as before, and the new parametrized test covers each log level.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "This PR only changes log levels and adds a matching test. Playback behavior stays the same, and no problems were found."
+  }
+ },
+ "memory_candidates": []
+}
