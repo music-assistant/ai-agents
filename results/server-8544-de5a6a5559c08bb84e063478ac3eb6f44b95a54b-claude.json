@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "de5a6a5559c08bb84e063478ac3eb6f44b95a54b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only an exception raised by the source generator is stored as the feeder error. Write failures and cancellation are not, so raising it first cannot hide a real ffmpeg failure on a healthy input.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 291
+  },
+  {
+   "fact": "ProviderStreamLimitError and AudioSourceRefusedError both subclass AudioError, and the wrapped error is also an AudioError. Callers that catch AudioError from get_ffmpeg_stream or get_ffmpeg_overlay_stream still catch every case. Only the typed handlers, such as the stream-limit retry, now also see compressed-input failures.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 172
+  },
+  {
+   "fact": "No caller reads the ffmpeg log-tail text of the AudioError. The streams controller walks __cause__ to the deepest error, which now reaches the source's own error.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 5161
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/helpers/test_ffmpeg.py",
+   "why": "Read lines 700-1000, which hold the changed hunk and the helpers it uses, not the whole file."
+  }
+ ],
+ "summary": "Raising the source's error before ffmpeg's exit error is safe for every caller. The new MP3/FLAC test covers the fix, and no existing test was edited.",
+ "request_id": "server-8544-issue-7427420025",
+ "seconds": 57.108939813000006,
+ "credits": 37.65094
+}
