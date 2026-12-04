@@ -1,0 +1,114 @@
+{
+ "repo": "frontend",
+ "pr": 3521,
+ "head": "8c18046bc59cc88c742d4d7f484be5a5b8f02fb8",
+ "request_id": "frontend-3521-issue-7414961533",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47366394605,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 79,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796398499,
+ "seconds": {
+  "setup": 32,
+  "gather": 10,
+  "legs": 136,
+  "judge": 47,
+  "checks": 19
+ },
+ "letters": {
+  "A": "sage",
+  "B": "claude",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 83.437652019,
+   "credits": 41.9079,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The PR changes no shared behavior. It adds a new composable that only PlayerTrackDetails and PlayerFullscreen use, and calls getMediaImageUrl without changing it. Other callers, such as PlayerCard and DashboardNowPlayingView, keep their own artwork logic.",
+      "file": "src/composables/nowPlayingArtwork.ts",
+      "line": 12
+     },
+     {
+      "fact": "The fallback resets when the artwork changes, because only the address that failed is remembered and it is compared with the current one. A new track's artwork is tried again, so the icon does not stay after one failure.",
+      "file": "src/composables/nowPlayingArtwork.ts",
+      "line": 13
+     },
+     {
+      "fact": "When getMediaImageUrl returns an empty string, for example for an http image on an https page, the player icon tile now shows instead of an empty v-img. This matches the PR's description.",
+      "file": "src/helpers/utils.ts",
+      "line": 333
+     }
+    ],
+    "unread": [],
+    "summary": "No findings. The composable keeps failure state small, resets when the artwork changes, and covers all three artwork spots, including the narrow fullscreen view, with a focused test for the player bar."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 111.009281791,
+   "credits": 27.2258,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 53.535461651999995,
+   "credits": 44.14332,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "src/composables/nowPlayingArtwork.ts",
+     "line": 8,
+     "explanation": "The new `useNowPlayingArtwork` composable has no unit test of its own. The only new test is the player-bar component test, which covers the case where one image fails to load. It does not check that artwork shows again when the next item's image URL changes, or the fullscreen player's use of the composable.",
+     "principle": "Ship Vitest unit tests with new composables/helpers, covering edge cases, and add regression coverage with every bug fix.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 26.441017731999978,
+  "credits": 17.00376,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The new composable has no test of its own. The component test does cover the failure fallback, which is the regression this PR fixes. Two cases are untested: artwork showing again after the URL changes, and the fullscreen player. Because the composable is tiny and its main path is tested, this is only a nice-to-have.",
+     "file": "src/composables/nowPlayingArtwork.ts",
+     "line": 8
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! When the playing item's artwork fails to load, the player bar and the fullscreen player now show the player icon tile instead of an empty space. A small `useNowPlayingArtwork` composable remembers only the URL that failed. A new track's artwork is still tried, and an empty URL from `getMediaImageUrl` also falls back to the icon tile. A component test covers the failure fallback.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Small, correct fix with a regression test. There is only one minor point (no dedicated test for the composable) and no requested changes."
+  }
+ },
+ "memory_candidates": []
+}
