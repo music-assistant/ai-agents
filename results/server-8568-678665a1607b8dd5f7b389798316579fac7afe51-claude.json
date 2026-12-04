@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "678665a1607b8dd5f7b389798316579fac7afe51",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 123,
+   "explanation": "Several private methods have docstrings that run past one line, with `:raises:` blocks. The team's guidelines ask for one-line docstrings on private methods. This applies to `_send_via_proxy`, `_check_usable`, `_is_provider_answer`, `_read_refusal`, `_read`, `_handle_refusal` and `_wait_for_budget` here, and to `_registered_identity` and `_post` in client.py.",
+   "fix": "Shorten these to one line, and move anything worth keeping into an inline comment or the README."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "While no proxy address is set, `session_middlewares` returns an empty tuple. Both shared sessions are then built exactly as before.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 77
+  },
+  {
+   "fact": "`provider_proxy` is created first in `_load_core_controllers`. Nothing that runs before it in `start()` reads `http_session`: the config controller, `start_zeroconf`, manifest loading and storage setup don't.",
+   "file": "music_assistant/mass.py",
+   "line": 1567
+  },
+  {
+   "fact": "Of the tests that build a bare `MusicAssistant` with `object.__new__`, only the feiniu fixture reads the shared session, and it now sets `provider_proxy`. The sonos tests that use `http_session_no_ssl` use a MagicMock `mass` or replace the session.",
+   "file": "tests/providers/feiniu_music/test_http_session.py",
+   "line": 125
+  },
+  {
+   "fact": "The proxy's own requests pass per-request `middlewares`, which replace the session's. So a proxy leg never runs back through the routing middleware.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 205
+  },
+  {
+   "fact": "No DB or API schema constant changes (all equal between base and merged). The diagnostics `SCHEMA_VERSION` goes up from 9 to 10 for the new section.",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points are fixed: the breaker accounting and the feiniu fixture. The later review threads are also settled: the budget deadline, the token Retry-After and HEAD now staying direct. The body-timeout point was declined by the author with a README note. Only a minor docstring-style point remains; the change is inert while no proxy address is set.",
+ "request_id": "server-8568-issue-7426595469",
+ "seconds": 304.77294752399996,
+ "credits": 144.5837
+}
