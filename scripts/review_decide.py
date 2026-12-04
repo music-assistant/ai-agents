@@ -14,12 +14,11 @@ import clean_text  # noqa: E402
 import poll_replies as pr  # noqa: E402
 from review_answer import DECISIONS  # noqa: E402
 
-ORDER = ("not-ready-yet", "almost-ready", "ready-to-merge")
 KINDS = ("review", "approval", "followup", "line", "link")
 MAX_FOLLOWUPS = 2
 LOOKS_GOOD = re.compile(r"looks\s+good|ready\s+to\s+merge", re.I)
 FORGED = re.compile(r"<!--\s*marley.*?(?:-->|\Z)", re.I | re.S)
-HUNK = re.compile(r"^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@")
+HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@")
 
 
 def confirmed(judge):
@@ -62,18 +61,18 @@ def _settled(point, items, everything, team, author, talk):
         return False
     raised_at = max(_when(item) for item in raised)
     raisers = {_login(item) for item in raised}
-    replies = [item for name in point["settled_by"] if (item := items.get(name)) and item not in raised and _when(item) > raised_at]
-    if point["status"] == "waived":
-        # Whether the finding it waives is a confirmed critical is verdict's to check: a critical stays in the findings
-        return any(_login(reply) in team for reply in replies)
     members = raisers & team
+    replies = [item for name in point["settled_by"] if (item := items.get(name)) and item not in raised and _when(item) > raised_at]
     if members:
-        # A Team member's point: they came back, or approved a later commit. The author's reply isn't enough
+        # A Team member's point, whatever its status: they came back, or approved a later commit. Nobody else's reply, a waiver included
         if any(_login(reply) in members for reply in replies):
             return True
         commits = {item.get("original_commit_id") or item.get("commit_id") for item in raised} - {None}
         return any(_login(r) in members and r.get("state") == "APPROVED" and r.get("commit_id") not in commits and r.get("submitted_at")
                    and _when(r) > raised_at for r in talk["reviews"]) and bool(commits)
+    if point["status"] == "waived":
+        # Only a finding of a bot is waived, by a Team member. Whether it is a confirmed critical is verdict's to check: a critical stays in the findings
+        return all(pr.is_bot(item.get("user")) for item in raised) and any(_login(reply) in team for reply in replies)
     # Anyone else's: the author replied and they didn't come back, or the code it was on changed
     if any("position" in item and item["position"] is None for item in raised if item in talk["review"]):
         return True
@@ -98,35 +97,52 @@ def hardware_ok(judge, talk, pull):
 
 # --- the verdict ------------------------------------------------------------------------------------
 
-def verdict(judge, findings, points, legs_ok, pull, read_all, hardware):
-    """TRIAGE.md step 8's verdict, and no better than the judge's own."""
+def maintainer_changes_requested(talk, team):
+    """Whether a Team member's latest approving or requesting review is "changes requested": a later approval clears it, and comments and
+    dismissed reviews don't count."""
+    team, latest = {name.lower() for name in team}, {}
+    for r in sorted((r for r in talk["reviews"] if r.get("submitted_at")), key=_when):
+        if _login(r) in team and r.get("state") in ("APPROVED", "CHANGES_REQUESTED"):
+            latest[_login(r)] = r["state"]
+    return "CHANGES_REQUESTED" in latest.values()
+
+
+def verdict(judge, findings, points, legs_ok, pull, read_all, hardware, *, changes_requested):
+    """TRIAGE.md step 8's verdict. The judge's almost-ready only means "otherwise"; its not-ready-yet lowers the verdict."""
     severities = {finding["severity"] for finding in findings}
     statuses = {requirement["status"] for requirement in judge["spec"]}
     if "critical" in severities or statuses & {"not-met", "partly-met"}:
         best = "not-ready-yet"
     elif ("problem" in severities or legs_ok < 3 or not read_all or not hardware or pull.get("mergeable") is False
-          or any(point["status"] == "open" for point in points)):
+          or changes_requested or any(point["status"] == "open" for point in points)):
         best = "almost-ready"
     else:
         best = "ready-to-merge"
-    return min(best, judge["verdict"], key=ORDER.index)
+    return "not-ready-yet" if judge["verdict"] == "not-ready-yet" else best
 
 
 # --- where a comment goes ---------------------------------------------------------------------------
 
 def _new_side(diff):
-    """{path: the line numbers of its new side that the diff shows}."""
-    shown, path, number = {}, None, 0
+    """{path: the line numbers of its new side that the diff shows}. A "+++ " line is a header only right after a "--- " line and outside
+    a hunk; inside one, the hunk's own line counts say where it ends."""
+    shown, path, number, old_left, new_left, before = {}, None, 0, 0, 0, ""
     for line in diff.split("\n"):
-        if line.startswith("+++ "):
+        if old_left > 0 or new_left > 0:
+            if line[:1] in (" ", "+") and path:
+                shown[path].add(number)
+            if line[:1] in (" ", "-"):
+                old_left -= 1
+            if line[:1] in (" ", "+"):
+                new_left -= 1
+                number += 1
+        elif hunk := HUNK.match(line):
+            number, old_left, new_left = int(hunk[2]), int(hunk[1] or 1), int(hunk[3] or 1)
+        elif line.startswith("+++ ") and before.startswith("--- "):
             path = line[4:].removeprefix("b/") if line != "+++ /dev/null" else None
             if path:
                 shown.setdefault(path, set())
-        elif hunk := HUNK.match(line):
-            number = int(hunk[1])
-        elif path and number and line[:1] in (" ", "+"):
-            shown[path].add(number)
-            number += 1
+        before = line
     return shown
 
 
@@ -139,10 +155,9 @@ def place_inline(inline, findings, diff, people=()):
     for path, line, text, suggestion in wanted:
         where = f"`{path}:{line}`" if line else f"`{path}`"
         try:
-            text = clean_text.clean(text, people)
             if suggestion is not None:
                 text += f"\n\n```suggestion\n{suggestion}\n```"
-                clean_text.clean(text, people)
+            text = clean_text.clean(text, people)
         except clean_text.Refused:
             continue
         if line in shown.get(path, ()):

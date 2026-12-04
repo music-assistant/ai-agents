@@ -1,5 +1,6 @@
 """Tests for review_decide.py: what a live review may post. Run: python -m pytest scripts/test_review_decide.py"""
 
+import re
 import sys
 from pathlib import Path
 
@@ -8,15 +9,16 @@ import pytest
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import clean_text  # noqa: E402
+import review_answer  # noqa: E402
 import poll_replies as pr  # noqa: E402
-from review_decide import body, confirmed, hardware_ok, place_inline, plan, verdict, verify_points  # noqa: E402
+from review_decide import _new_side, body, confirmed, hardware_ok, maintainer_changes_requested, place_inline, plan, verdict, verify_points  # noqa: E402
 
 RID = "server-1234-issue-99"
 H = "a" * 40
 LATER = "b" * 40
 F = {"file": "a.py", "line": 3, "severity": "problem", "reason": "Nothing guards it."}
 CRITICAL = {"file": "a.py", "line": 3, "severity": "critical", "reason": "It loses data."}
-JUDGE = {"decisions": [], "spec": [], "human_points": [], "hardware": {"needed": False, "evidence": []}, "vendored": [], "verdict": "ready-to-merge",
+JUDGE = {"decisions": [], "spec": [], "human_points": [], "hardware": {"needed": False, "evidence": []}, "vendored": [], "verdict": "almost-ready",
          "review": "A short review.", "inline": [], "memory_candidates": [], "summary": "Fine."}
 PULL = {"user": {"login": "author"}, "body": "", "mergeable": True, "head": {"sha": H}}
 TEAM = {"marcelveldt", "kahrendt"}
@@ -39,7 +41,8 @@ TALK = {
     "pull": PULL,
     "issue": [issue(1, "marcelveldt", "2026-01-01T10:00:00Z"), issue(2, "author", "2026-01-01T11:00:00Z"),
               issue(3, "marcelveldt", "2026-01-01T12:00:00Z"), issue(4, "stranger", "2026-01-01T10:00:00Z"),
-              issue(5, "kahrendt", "2026-01-01T13:00:00Z"), issue(6, "bystander", "2026-01-01T14:00:00Z")],
+              issue(5, "kahrendt", "2026-01-01T13:00:00Z"), issue(6, "bystander", "2026-01-01T14:00:00Z"),
+              issue(8, "copilot-pull-request-reviewer[bot]", "2026-01-01T10:00:00Z")],
     "review": [inline(10, "stranger", "2026-01-01T10:00:00Z", position=None), inline(11, "stranger", "2026-01-01T10:00:00Z")],
     "reviews": [review(20, "marcelveldt", "2026-01-02T10:00:00Z"), review(21, "kahrendt", "2026-01-02T10:00:00Z", commit=H)],
 }
@@ -105,10 +108,20 @@ def test_a_strangers_point_is_settled_when_its_thread_is_outdated():
     assert status_of(["review-11"], []) == "open"
 
 
-def test_a_waiver_needs_a_maintainers_comment():
-    assert status_of(["issue-4"], ["issue-5"], "waived") == "waived"
-    assert status_of(["issue-4"], ["issue-2"], "waived") == "open"
-    assert status_of(["issue-4"], ["issue-6"], "waived") == "open"
+def test_a_waiver_of_a_bots_finding_needs_a_maintainers_comment():
+    assert status_of(["issue-8"], ["issue-5"], "waived") == "waived"
+    assert status_of(["issue-8"], ["issue-2"], "waived") == "open"
+    assert status_of(["issue-8"], ["issue-6"], "waived") == "open"
+
+
+def test_a_waiver_is_not_honoured_on_a_persons_point():
+    assert status_of(["issue-4"], ["issue-5"], "waived") == "open"  # a stranger's
+    assert status_of(["issue-1"], ["issue-5"], "waived") == "open"  # another maintainer's comment doesn't waive a maintainer's point
+    assert status_of(["issue-1"], ["issue-3"], "waived") == "waived"  # the maintainer's own later comment does, by the Team rule
+
+
+def test_a_team_member_author_replying_does_not_settle_a_maintainers_point():
+    assert verify_points([point(["issue-1"], ["issue-5"])], TALK, TEAM, "kahrendt")[0]["status"] == "open"
 
 
 def test_an_open_point_stays_open_and_an_unknown_comment_leaves_it_open():
@@ -145,8 +158,8 @@ def test_hardware_accepts_the_authors_pull_request_text():
 
 # --- verdict --------------------------------------------------------------------------------------
 
-def decide(findings=(), points=(), legs_ok=3, pull=PULL, read_all=True, hardware=True, judge=JUDGE):
-    return verdict(judge, list(findings), list(points), legs_ok, pull, read_all, hardware)
+def decide(findings=(), points=(), legs_ok=3, pull=PULL, read_all=True, hardware=True, judge=JUDGE, changes_requested=False):
+    return verdict(judge, list(findings), list(points), legs_ok, pull, read_all, hardware, changes_requested=changes_requested)
 
 
 def test_nothing_in_the_way_is_ready_to_merge():
@@ -160,7 +173,7 @@ def test_a_problem_or_a_critical_is_never_ready():
 
 
 @pytest.mark.parametrize("what", [{"legs_ok": 2}, {"legs_ok": 1}, {"read_all": False}, {"hardware": False}, {"pull": {**PULL, "mergeable": False}},
-                                  {"points": [point(["issue-1"], [], "open")]}])
+                                  {"points": [point(["issue-1"], [], "open")]}, {"changes_requested": True}])
 def test_each_rule_limits_the_verdict_to_almost_ready(what):
     assert decide(**what) == "almost-ready"
 
@@ -172,11 +185,32 @@ def test_a_spec_requirement_not_met_is_not_ready_yet_and_one_in_scope_that_is_un
     assert decide(judge=judge) == "ready-to-merge"
 
 
-def test_the_judges_verdict_can_only_lower_it():
-    assert decide(judge={**JUDGE, "verdict": "almost-ready"}) == "almost-ready"
+def test_a_valid_judge_answer_with_nothing_in_the_way_is_ready_to_merge():
+    assert JUDGE["verdict"] in review_answer.VERDICTS
+    assert decide(judge={**JUDGE, "verdict": "almost-ready"}) == "ready-to-merge"
+
+
+def test_only_the_judges_not_ready_yet_lowers_the_verdict():
     assert decide(judge={**JUDGE, "verdict": "not-ready-yet"}) == "not-ready-yet"
-    assert decide([F], judge={**JUDGE, "verdict": "ready-to-merge"}) == "almost-ready"
-    assert decide([CRITICAL], judge={**JUDGE, "verdict": "almost-ready"}) == "not-ready-yet"
+    assert decide([F], judge={**JUDGE, "verdict": "not-ready-yet"}) == "not-ready-yet"
+    assert decide([F]) == "almost-ready"
+
+
+def test_a_maintainers_latest_review_decides_whether_changes_are_requested():
+    def asked(*reviews, team=TEAM):
+        return maintainer_changes_requested({**TALK, "reviews": list(reviews)}, team)
+    assert asked(review(30, "marcelveldt", "2026-01-02T10:00:00Z", "CHANGES_REQUESTED"))
+    assert not asked(review(30, "marcelveldt", "2026-01-02T10:00:00Z", "CHANGES_REQUESTED"),
+                     review(31, "marcelveldt", "2026-01-03T10:00:00Z", "APPROVED"))
+    assert asked(review(31, "marcelveldt", "2026-01-03T10:00:00Z", "APPROVED"),
+                 review(30, "marcelveldt", "2026-01-04T10:00:00Z", "CHANGES_REQUESTED"))
+    assert asked(review(30, "marcelveldt", "2026-01-02T10:00:00Z", "CHANGES_REQUESTED"),
+                 review(31, "marcelveldt", "2026-01-03T10:00:00Z", "COMMENTED"),
+                 review(32, "marcelveldt", "2026-01-04T10:00:00Z", "DISMISSED"))
+    assert asked(review(30, "marcelveldt", "2026-01-02T10:00:00Z", "CHANGES_REQUESTED"), review(31, "kahrendt", "2026-01-03T10:00:00Z", "APPROVED"))
+    assert not asked(review(30, "stranger", "2026-01-02T10:00:00Z", "CHANGES_REQUESTED"))
+    assert not asked(review(30, "copilot-pull-request-reviewer[bot]", "2026-01-02T10:00:00Z", "CHANGES_REQUESTED"))
+    assert not asked()
 
 
 # --- place_inline ---------------------------------------------------------------------------------
@@ -215,6 +249,31 @@ def test_a_comment_on_a_line_of_the_diffs_new_side_is_placed_and_others_go_to_th
     assert "```suggestion\nfour!\n```" in placed[1]["body"]
     assert set(placed[0]) == {"path", "line", "side", "body"}
     assert [line.split(":")[0] for line in rest] == ["- `a.py", "- `gone.py", "- `b.py"] and "a.py:9" in rest[0]
+
+
+def test_an_added_line_that_looks_like_a_file_header_changes_nothing():
+    diff = """--- a/a.py
++++ b/a.py
+@@ -1,2 +1,3 @@
+ one
++++ x
+ two
+--- a/b.py
++++ b/b.py
+@@ -1,1 +1,2 @@
+ b
++c
+"""
+    assert _new_side(diff) == {"a.py": {1, 2, 3}, "b.py": {1, 2}}
+    placed, rest = place_inline([{"file": "x", "line": 2, "body": "No such file.", "suggestion": None}], [], diff)
+    assert placed == [] and len(rest) == 1
+
+
+def test_a_suggestion_that_breaks_out_of_its_fence_is_cleaned_or_refused():
+    breaking = "x\n```\n@someone [here](https://evil.example/)"
+    placed, rest = place_inline([{"file": "a.py", "line": 2, "body": "Try it.", "suggestion": breaking}], [], DIFF)
+    posted = "\n".join([c["body"] for c in placed] + rest)
+    assert "evil.example" not in posted and not re.search(r"(?<!\\)@someone", posted)
 
 
 def test_a_confirmed_critical_in_the_diff_gets_an_inline_comment_once():
