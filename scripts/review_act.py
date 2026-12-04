@@ -327,9 +327,10 @@ def bot_posts(rid, head, reviews, issue_comments, review_comments):
 
 
 def reviewed_on(review, head):
-    """Whether a review is Bot-MArley's of this head: a comment or an approval, from any request or the routine."""
+    """Whether a review is Bot-MArley's of this head: a comment or an approval, from any request or the routine. One without a body
+    is the wrapper GitHub puts around an inline reply."""
     return ((review.get("user") or {}).get("id") == pr.BOT_ID and review.get("commit_id") == head and bool(review.get("submitted_at"))
-            and review.get("state") in ("COMMENTED", "APPROVED"))
+            and review.get("state") in ("COMMENTED", "APPROVED") and bool((review.get("body") or "").strip()))
 
 
 def followups_on(head, reviews, issue_comments):

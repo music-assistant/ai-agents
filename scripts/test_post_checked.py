@@ -290,11 +290,18 @@ def test_a_head_that_moved_isnt_posted(fake):
 
 
 def test_a_review_already_posted_on_this_head_is_skipped_unless_repeated(fake):
-    fake.reviews = [{"user": {"id": pc.BOT_ID}, "commit_id": HEAD, "state": "COMMENTED"}]
+    fake.reviews = [{"user": {"id": pc.BOT_ID}, "commit_id": HEAD, "state": "COMMENTED", "body": BODY}]
     assert posting() == {"posted": None, "skipped": "already posted"}
     assert fake.writes == []
     assert posting(allow_repeat=True)["posted"]
-    fake.reviews = [{"user": {"id": pc.BOT_ID}, "commit_id": HEAD, "state": "APPROVED"}]
+    fake.reviews = [{"user": {"id": pc.BOT_ID}, "commit_id": HEAD, "state": "APPROVED", "body": BODY}]
+    assert posting()["posted"]
+
+
+def test_a_review_without_a_body_isnt_this_heads_review(fake):
+    # GitHub wraps each inline reply in a review of its own, with no body
+    fake.reviews = [{"user": {"id": pc.BOT_ID}, "commit_id": HEAD, "state": "COMMENTED", "body": ""},
+                    {"user": {"id": pc.BOT_ID}, "commit_id": HEAD, "state": "COMMENTED", "body": None}]
     assert posting()["posted"]
 
 

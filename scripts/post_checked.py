@@ -173,7 +173,8 @@ def post(review, repo, number, head_sha, reply_to, mark_draft, allow_repeat, tok
         raise RuntimeError(f"PR head moved from {head_sha} to {(pull or {}).get('head', {}).get('sha')}; not posting a stale review")
     state = {"APPROVE": "APPROVED", "COMMENT": "COMMENTED"}[review["event"]]
     already = [r for r in pr.paged(f"{base}/pulls/{number}/reviews", token)
-               if (r.get("user") or {}).get("id") == BOT_ID and r.get("commit_id") == head_sha and r.get("state") == state]
+               if (r.get("user") or {}).get("id") == BOT_ID and r.get("commit_id") == head_sha and r.get("state") == state
+               and (r.get("body") or "").strip()]  # an inline reply's wrapper has no body
     if already and not allow_repeat:
         return {"posted": None, "skipped": "already posted"}
     return {"posted": pr.api("POST", f"{base}/pulls/{number}/reviews", token, review)["html_url"], "skipped": None}

@@ -1021,3 +1021,27 @@ def test_an_approve_on_a_merge_that_isnt_known_to_be_clean_says_so(gh):
     (line,) = issue_posts(gh)
     assert f"I can't approve this commit: the review doesn't find it ready to merge; {review_act.NOT_MERGED}." in line["body"]
     assert len(bot_reviews(gh)) == 1
+
+
+def inline_reply_wrapper(gh, n):
+    """The review GitHub wraps around an inline reply of Bot-MArley's: COMMENTED, with no body, on the thread's commit."""
+    gh.reviews.setdefault(KEY, []).append({"id": 5000 + n, "body": "", "user": dict(BOT), "state": "COMMENTED", "commit_id": H,
+                                           "submitted_at": gh.now.replace(year=2021, minute=n).isoformat(),
+                                           "html_url": f"https://github.com/music-assistant/server/pull/1#pullrequestreview-{5000 + n}"})
+
+
+def test_the_bots_inline_replies_arent_reviews_or_follow_ups(gh):
+    routine_review(gh, f"[PROBLEM] `{P}:2`: Nothing guards it.")
+    inline_reply_wrapper(gh, 1)
+    inline_reply_wrapper(gh, 2)
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), ("critical", 3, "It crashes on start."))) == "done"
+    followup = bot_reviews(gh)[-1]
+    assert followup["body"].endswith(pr.marker(RID, H, "followup-1")) and "It crashes on start." in followup["body"]
+
+
+def test_a_head_with_only_the_bots_inline_replies_gets_a_whole_review(gh):
+    inline_reply_wrapper(gh, 1)
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    review = bot_reviews(gh)[-1]
+    assert review["body"].endswith(pr.marker(RID, H, "review")) and review_act.ADDS not in review["body"]
+    assert JUDGE_REVIEW in review["body"]
