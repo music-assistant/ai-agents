@@ -1,0 +1,132 @@
+{
+ "repo": "server",
+ "pr": 8549,
+ "head": "49889b1df106385cbaf7cca9c2b219f95bb41a09",
+ "request_id": "server-8549-issue-7413692019",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47349548310,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 168,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796392887,
+ "seconds": {
+  "setup": 55,
+  "gather": 15,
+  "legs": 414,
+  "judge": 119,
+  "checks": 32
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 121.337319792,
+   "credits": 56.8694,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify_connect/provider.py",
+      "line": 516,
+      "explanation": "When playback starts from the Spotify app, Soloist is already `playing` and the realtime sink has been filling the FIFO since the track began, so this discard throws away the track's own opening (the PR measures 0.8 s before the stream opens). The old sink was paced by its reader and kept the start; now every playback started from the app loses its first second or so.",
+      "fix": "Discard only when the FIFO can hold audio from an earlier stream: for example only in the `not daemon.playing` branch before `resume()`/`play()`, or when the session became active before the last stream ended. Don't discard on a fresh session's first claim."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "`realtime` defaults to False, so the only other `PipeSink.create` caller (the Spotify music provider's Soloist backend) keeps building the same module arguments.",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 1245
+     },
+     {
+      "fact": "`SpotifyConnectBackend.discard_unread_audio` is a non-abstract no-op, so the go-librespot backend and other subclasses need no change, and `on_source_selected` calls it safely for them.",
+      "file": "music_assistant/providers/spotify_connect/base.py",
+      "line": 157
+     },
+     {
+      "fact": "The base image is built on Debian trixie (PulseAudio 17), which supports module-pipe-sink's `use_system_clock_for_timing` option.",
+      "file": "Dockerfile.base",
+      "line": 180
+     }
+    ],
+    "unread": [],
+    "summary": "The realtime sink fixes the stall, but the discard on claim also cuts the opening of every playback started from the Spotify app. Schema numbers are unchanged and no bump is needed."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 385.593578677,
+   "credits": 115.7864,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 173.85981911899998,
+   "credits": 69.32106,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/providers/spotify_connect/provider.py",
+     "line": 516,
+     "explanation": "The FIFO is emptied on every claim, including when Spotify is already playing. That covers playback started from the Spotify app, a player handover mid-song and a renderer reopening its stream. In those cases the FIFO holds the current session's own audio, so the PR now drops about 0.7 s on top of what the realtime sink already loses between the `playing` event and the stream opening. The start of the track is clipped, or a gap opens mid-song. Before this PR, the reader-paced sink kept that audio.",
+     "principle": "Review for correctness and bugs: a fix must not break existing behaviour. Here, a stream that starts or is handed over while Spotify is already playing must keep that session's audio.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 98.50731919600003,
+  "credits": 39.06516,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The discard runs on every claim, before the `if not daemon.playing` branch. When playback starts in the Spotify app, the `playing` event schedules play_media. While that is pending, the realtime sink fills the FIFO with the track's own opening (about 0.7 s), and the claim then throws it away. Before this PR the reader-paced sink kept that audio. If Soloist renders silence while idle, the FIFO could hold that instead, so this is likely but not certain.",
+     "file": "music_assistant/providers/spotify_connect/provider.py",
+     "line": 516
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": [
+     "body"
+    ]
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @andriyor!\n\nThis fixes the Spotify Connect stall on Soloist. The capture sink now uses PulseAudio's `use_system_clock_for_timing=yes`, so it keeps playing at realtime and a full FIFO can't block the daemon in `buffering`. The provider also empties the FIFO when a player claims the source. The diagnosis is clear, the realtime option is opt-in so the Spotify music provider's backend is unchanged, and the tests cover the new helpers. Thanks too for testing on the Pi 4 with a Sendspin player. One behaviour change needs another look.\n\n**Requested changes**\n\n1. [PROBLEM] `discard_unread_audio()` runs on every claim (`music_assistant/providers/spotify_connect/provider.py:516`), including when playback was started from the Spotify app and Soloist is already `playing`. In that case the FIFO likely holds the start of the current track, so each app-started play may lose about 0.7 s on top of the delay before the stream opens. Please only empty the FIFO when it can hold audio from an earlier stream, for example audio left from a stream that ended while the session kept playing. If that isn't possible, please confirm on a device that a fresh app-started play doesn't lose the start of the track.",
+   "inline": [
+    {
+     "file": "music_assistant/providers/spotify_connect/provider.py",
+     "line": 516,
+     "body": "[PROBLEM] This runs on every claim, including when playback was started from the Spotify app and Soloist is already `playing`. The FIFO then likely holds the current track's opening (about 0.7 s), not audio from an earlier stream, and this drops it. Could you only discard when the FIFO can hold audio from before this stream, such as after a stream ended while the session kept playing?",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "The stall fix looks right. One problem: the FIFO is emptied on every claim, which can cut the start of the track when playback starts from the Spotify app."
+  }
+ },
+ "memory_candidates": []
+}
