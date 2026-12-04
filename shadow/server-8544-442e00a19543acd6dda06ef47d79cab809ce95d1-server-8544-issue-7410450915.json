@@ -1,0 +1,123 @@
+{
+ "repo": "server",
+ "pr": 8544,
+ "head": "442e00a19543acd6dda06ef47d79cab809ce95d1",
+ "request_id": "server-8544-issue-7410450915",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327716957,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 28,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384595,
+ "seconds": {
+  "setup": 45,
+  "gather": 14,
+  "legs": 82,
+  "judge": 43,
+  "checks": 37
+ },
+ "letters": {
+  "A": "sage",
+  "B": "claude",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 44.824047082999996,
+   "credits": 31.47166,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 561,
+      "explanation": "The PR changes which error callers get, so a busy source is no longer treated as broken. That is a bugfix, but the description ticks 'Maintenance / chore', so the change won't show up as a fix in the release notes.",
+      "fix": "Tick the Bugfix box instead of Maintenance."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "ProviderStreamLimitError is a subclass of AudioError. A caller that only catches AudioError still catches it when it is raised in place of ffmpeg's AudioError.",
+      "file": "music_assistant/models/music_provider.py",
+      "line": 172
+     },
+     {
+      "fact": "AudioSourceRefusedError is also a subclass of AudioError, so `except AudioError` handlers in the get_ffmpeg_stream callers under controllers/streams and providers behave as before.",
+      "file": "music_assistant/models/media_capabilities.py",
+      "line": 301
+     },
+     {
+      "fact": "Any other feeder failure is still wrapped in AudioError, so callers that relied on ffmpeg's exit error get the same type. Only the message changes, from ffmpeg's log tail to 'Error while feeding audio to FFmpeg'.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 935
+     },
+     {
+      "fact": "The concat_error path uses file inputs and never has a stdin feeder, so checking the feeder first can't hide a concat failure.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 564
+     }
+    ],
+    "unread": [
+     {
+      "file": "tests/helpers/test_ffmpeg.py",
+      "why": "Only read the new test and the helpers it uses (lines 700-960), not the whole file."
+     }
+    ],
+    "summary": "A small, well-tested reorder that raises the source's own error before ffmpeg's exit error. Every caller is still safe because both source errors subclass AudioError. Only a minor note on the PR's type label."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 53.98571969800001,
+   "credits": 15.681,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 44.82945150699999,
+   "credits": 40.44472,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 20.526410331999983,
+  "credits": 16.63354,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The change puts the source's own error ahead of ffmpeg's exit error, so callers can tell a busy source from a broken one. That is a bug fix, but the description ticks Maintenance, so it gets the wrong label and release-notes slot. It is only a labelling point.",
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 562
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR makes `get_ffmpeg_stream` and `get_ffmpeg_overlay_stream` check the feeder's error before ffmpeg's non-zero exit. When a provider has no free stream or a source refuses the player, callers now get `ProviderStreamLimitError` or `AudioSourceRefusedError` instead of a generic `AudioError`. Both of those are still `AudioError` subclasses, and any other feeder failure is still wrapped in `AudioError`, so existing `except AudioError` handlers work as before. The new test uses real ffmpeg with MP3 and FLAC inputs, which covers the compressed-input case well.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small, well-tested change to the order in which ffmpeg stream errors are raised. No blocking issues; the only note is minor: the description ticks Maintenance though the change is a bug fix."
+  }
+ },
+ "memory_candidates": []
+}
