@@ -94,6 +94,16 @@ def test_a_delta_just_under_half_of_a_files_earlier_lines_is_incremental():
     assert review_gather.decide_mode(asked(), EARLIER, PULL, small(lines=4, changed={X: 4}, before={X: 9}))[0] == "incremental"
 
 
+def test_a_few_lines_in_a_file_the_pr_barely_changed_are_not_a_rewrite():
+    delta = small(lines=19, changed={X: 19}, before={X: 4})
+    assert review_gather.decide_mode(asked(), EARLIER, PULL, delta)[0] == "incremental"
+
+
+def test_twenty_lines_over_half_of_a_files_earlier_lines_are_a_rewrite():
+    delta = small(lines=20, changed={X: 20}, before={X: 40})
+    assert review_gather.decide_mode(asked(), EARLIER, PULL, delta) == ("full", "the delta rewrites most of a file the last full review covered")
+
+
 @pytest.mark.parametrize("request_, earlier, pull, delta, reason", [
     (asked(), None, PULL, None, "no earlier full review"),
     (asked(), {**EARLIER, "full_head": None}, PULL, None, "no earlier full review"),
@@ -103,7 +113,7 @@ def test_a_delta_just_under_half_of_a_files_earlier_lines_is_incremental():
     (asked(), EARLIER, PULL, small(lines=100, changed={X: 100}), "the delta is a third or more of the PR"),
     (asked(), EARLIER, PULL, small(files=["music_assistant/providers/tidal/x.py"]), "the delta reaches a new folder or provider"),
     (asked(), EARLIER, PULL, small(files=["frontend/x.py"]), "the delta reaches a new folder or provider"),
-    (asked(), EARLIER, PULL, small(lines=5, changed={X: 5}, before={X: 10}), "the delta rewrites most of a file the last full review covered"),
+    (asked(), EARLIER, PULL, small(lines=30, changed={X: 30}, before={X: 60}), "the delta rewrites most of a file the last full review covered"),
     (asked(), EARLIER, {**PULL, "mergeable": False}, small(), "the merge-conflict state changed"),
     (asked(), {**EARLIER, "conflicts": True}, PULL, small(), "the merge-conflict state changed"),
     (asked(), {**EARLIER, "conflicts": None}, PULL, small(), "the merge-conflict state before is unknown"),
