@@ -1,0 +1,144 @@
+{
+ "repo": "client",
+ "pr": 374,
+ "head": "e9db5289a711f69b88e1856a12fa0b5bb24687f3",
+ "request_id": "client-374-issue-7421652083",
+ "attempt": 1,
+ "action": "review_again",
+ "run_id": 47407259219,
+ "mode": "full",
+ "mode_reason": "review again",
+ "lines": 211,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796412031,
+ "seconds": {
+  "setup": 39,
+  "gather": 6,
+  "legs": 365,
+  "judge": 54,
+  "checks": 24
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 46.65680995800001,
+   "credits": 24.15182,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant_client/client.py",
+      "line": 557,
+      "explanation": "The manifest refresh is only scheduled here, so subscribers get the same PROVIDERS_UPDATED event before it finishes. A subscriber that calls get_provider_manifest for the newly installed domain still gets the KeyError the PR is meant to fix.",
+      "fix": "Make get_provider_manifest tolerate a missing domain, for example by returning None. Or tell callers that the manifest may arrive slightly after the event."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Nothing in the package calls Metadata.update_metadata, so widening its return type to MediaItemType | None breaks no caller in the repo.",
+      "file": "music_assistant_client/metadata.py",
+      "line": 39
+     },
+     {
+      "fact": "_provider_manifests is only read through provider_manifests and get_provider_manifest. Swapping in a new dict during a refresh leaves no reader with a stale reference.",
+      "file": "music_assistant_client/client.py",
+      "line": 166
+     },
+     {
+      "fact": "_handle_event runs only while listening and returns early after disconnect, so the refresh never starts on a closed connection. disconnect also cancels any refresh that is still running.",
+      "file": "music_assistant_client/client.py",
+      "line": 546
+     }
+    ],
+    "unread": [],
+    "summary": "Both fixes are correct and tested. One minor point: subscribers get the PROVIDERS_UPDATED event before the manifest refresh finishes."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 340.933292257,
+   "credits": 65.8104,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant_client/client.py",
+     "line": 558,
+     "explanation": "The manifest refresh is only scheduled, and subscribers are notified before it finishes, with no way to wait on the private future. get_provider_manifest still raises KeyError for a domain this PROVIDERS_UPDATED event just added."
+    },
+    {
+     "severity": "problem",
+     "file": "music_assistant_client/client.py",
+     "line": 466,
+     "explanation": "The initial manifests fetch does not take the _manifests_refresh guard, so it can run beside an event-driven refresh and a slower response can overwrite the newer cache, dropping a domain that will not be fetched again."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 60.020925694,
+   "credits": 42.95968,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 32.71570538999998,
+  "credits": 19.8431,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The refresh is only scheduled and awaits a server round trip, while subscribers are scheduled right after it in the same call. So a PROVIDERS_UPDATED subscriber that looks up the new domain through get_provider_manifest (line 168, a plain dict lookup) still gets the KeyError the PR sets out to fix. Those subscribers are the callers most likely to look up a newly added provider.",
+     "file": "music_assistant_client/client.py",
+     "line": 558
+    },
+    {
+     "ids": [
+      "B2"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "Both fetches ask for the full manifest list from the same server within moments of each other. Losing a domain needs a provider to be installed in that short window and the older response to arrive last, which is not a plausible case in normal use. The next unknown-domain event would refetch anyway.",
+     "file": "music_assistant_client/client.py",
+     "line": 466
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This makes `update_metadata` return None when the item has been removed from the library. It also fetches the provider manifests again when a provider with an unknown domain shows up, so providers installed at runtime get a manifest. Both changes are small and have tests. One gap remains in the manifest fix.\n\n**Requested changes**\n\n1. [PROBLEM] The manifest fetch is only scheduled in `_handle_event` (`music_assistant_client/client.py:558`), and subscribers get the same `PROVIDERS_UPDATED` event before the server answers. A subscriber that looks up the newly installed domain with `get_provider_manifest` still gets the `KeyError` this PR is meant to fix. Either notify subscribers of this event after the fetch finishes, or let `get_provider_manifest` handle a missing domain, for example by returning None.",
+   "inline": [
+    {
+     "file": "music_assistant_client/client.py",
+     "line": 558,
+     "body": "[PROBLEM] This only schedules the fetch, and the subscriber loop below gets this `PROVIDERS_UPDATED` event before the server answers. A subscriber that calls `get_provider_manifest` for the new domain still gets a `KeyError`. Consider sending this event to subscribers once the fetch finishes (for example from its done callback), or let `get_provider_manifest` handle a missing domain.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "Both fixes work, but subscribers to the provider update event can still get a KeyError before the new manifests arrive. One problem; no spec."
+  }
+ },
+ "memory_candidates": []
+}
