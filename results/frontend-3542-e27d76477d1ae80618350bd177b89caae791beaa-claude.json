@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e27d76477d1ae80618350bd177b89caae791beaa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/components/music-quiz/MusicQuizPlayerStage.vue",
+   "line": 47,
+   "explanation": "The notice now replaces every answer component for a late joiner. Timeline and hint-text already handled late joiners and still showed round content: the revealed timeline (TimelinePlayerAnswer.vue:112, the only place a player sees it) and the hint mask and progress (HintTextPlayerAnswer.vue:3). Late joiners in those games lose that view, and the `canAnswerRound` branches become dead code.",
+   "fix": "Show the notice only in MultipleChoicePlayerAnswer, the one answer component without late-join handling, or use it in place of the `waiting_for_next` text inside each component so the round content stays."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/MusicQuizYoureIn.vue",
+   "line": 2,
+   "explanation": "The comment says the component is also used in the lobby, but the lobby still shows `waiting_for_start` and nothing uses it there.",
+   "fix": "Describe only the current use, or add the lobby use in the PR that brings it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "MusicQuizPlayerStage is only rendered by MusicQuizPlayerView, but it hosts the player answer components of all three answer types (multiple choice, timeline, hint text), so the new v-else changes what each one shows to late joiners.",
+   "file": "src/views/MusicQuizPlayerView.vue",
+   "line": 121
+  }
+ ],
+ "unread": [],
+ "summary": "Hiding the whole answer component for late joiners fixes multiple choice, but timeline and hint-text players lose round content those components already showed them. One problem and one minor comment point.",
+ "request_id": "frontend-3542-issue-7425494582",
+ "seconds": 99.89217024100003,
+ "credits": 47.33082
+}
