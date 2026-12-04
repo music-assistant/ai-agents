@@ -1,0 +1,161 @@
+{
+ "repo": "frontend",
+ "pr": 3518,
+ "head": "5c6ac709d41cb86024126425800b390bf46eb515",
+ "request_id": "frontend-3518-issue-7414944664",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47362884108,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 291,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796397359,
+ "seconds": {
+  "setup": 33,
+  "gather": 7,
+  "legs": 352,
+  "judge": 54,
+  "checks": 22
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 77.953724785,
+   "credits": 39.20336,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "src/views/settings/fields/IconField.vue",
+      "line": 106,
+      "explanation": "The icon search ranking is a pure function inside a component, while repo-standards.md puts pure functions in src/helpers/ with a test next to them. It came over unchanged from IconPicker, so it is still untested.",
+      "fix": "Move the ranking into src/helpers/icon.ts, for example rankIconOptions(query), and add a few cases to src/helpers/icon.test.ts."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Nothing in repo/ refers to IconPicker any more. ConfigEntryField was its only user and now uses IconField, so deleting the component is safe.",
+      "file": "src/views/settings/ConfigEntryField.vue",
+      "line": 159
+     },
+     {
+      "fact": "Picking an icon and clearing the field still send the same values. onPick sends null for an empty pick, which onUpdateValue turns into default_value as before, and clear goes to onClear, which still sends null.",
+      "file": "src/views/settings/ConfigEntryField.vue",
+      "line": 355
+     },
+     {
+      "fact": "The asideOffset change only adds the 'icon' case, so other field kinds keep their help-button position.",
+      "file": "src/views/settings/ConfigEntryRow.vue",
+      "line": 167
+     },
+     {
+      "fact": "IconPicker had a fallback that listed every icon when the search text matched the current value. It is gone because searchQuery now only holds what the user types, never the name the field shows.",
+      "file": "src/views/settings/fields/IconField.vue",
+      "line": 148
+     }
+    ],
+    "unread": [],
+    "summary": "This moves the player icon picker to a shadcn combobox that looks like the other settings fields, and it keeps picking, clearing and search ranking working as before. The only point is optional: the ranking could move into a tested helper."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 328.779237652,
+   "credits": 96.6826,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "src/views/settings/ConfigEntryRow.vue",
+     "line": 167,
+     "explanation": "Icon is aligned like the other labelled fields, but showsLabelText still excludes \"icon\", so an advanced icon entry keeps the Advanced tag in the help column instead of beside the label now rendered above the control."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 69.565914057,
+   "credits": 46.68648,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "src/helpers/config_field.ts",
+     "line": 86,
+     "explanation": "IconField now shows its label above the field through LabeledField, but \"icon\" is still missing from LABELLED_KINDS. For an advanced icon entry, `showsLabelText` returns false, so the Advanced tag is placed beside the control instead of beside the label as on the other labelled fields. The docstring at line 112 (\"an icon picker inside its field\") and the test in config_field.test.ts that expects \"icon\" to have no label text are now out of date.",
+     "principle": "Keep new UI consistent with equivalent existing views: same spacing, icons and interaction patterns, not one-off variants.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+    },
+    {
+     "severity": "minor",
+     "file": "src/views/settings/fields/IconField.vue",
+     "line": 107,
+     "explanation": "The PR rewrites the icon search ranking as a pure function inside the component's `<script setup>`, with no test. It could move to a helper in `src/helpers/` with a colocated Vitest test.",
+     "principle": "Put pure functions in src/helpers/, one file per concern, each with a colocated test, and keep `<script setup>` lean.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 30.53499640199999,
+  "credits": 24.7179,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "IconField now shows its label above the field through LabeledField, which renders AdvancedTag. But \"icon\" is still missing from LABELLED_KINDS, so advancedInLabel is false and an advanced icon entry gets its tag beside the control instead of beside the label. The docstring and the showsLabelText test that expects no label text on \"icon\" are now out of date too.",
+     "file": "src/helpers/config_field.ts",
+     "line": 86
+    },
+    {
+     "ids": [
+      "A1",
+      "B2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The ranking is a pure function inside <script setup> with no test, while repo-standards.md wants pure functions in src/helpers/ with a test next to them. It came over unchanged from IconPicker, so this is minor.",
+     "file": "src/views/settings/fields/IconField.vue",
+     "line": 106
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @stvncode! This replaces the old Vuetify IconPicker with an IconField built on the shadcn combobox. Its label now sits above the field and it has the same border, height and chevron as the other settings fields. The help button lines up like on the other labelled fields. Values sent on pick and clear are unchanged, and nothing else used IconPicker, so deleting it is safe. One small consistency fix is left.\n\n**Requested changes**\n\n1. [PROBLEM] `\"icon\"` is still missing from `LABELLED_KINDS` in `src/helpers/config_field.ts:86`. IconField now writes its label above the field (through `LabeledField`), but `showsLabelText` still returns false for it. So an advanced icon entry gets its Advanced tag in the help column instead of beside the label, unlike the other labelled fields. Add `\"icon\"` to the set, update the `showsLabelText` docstring (\"an icon picker inside its field\"), and move `\"icon\"` to the labelled list in `src/helpers/config_field.test.ts`.",
+   "inline": [
+    {
+     "file": "src/views/settings/ConfigEntryRow.vue",
+     "line": 167,
+     "body": "[PROBLEM] The icon row is now aligned like a labelled field, but `\"icon\"` is still missing from `LABELLED_KINDS` in `src/helpers/config_field.ts:86`. So `advancedInLabel` stays false and an advanced icon entry shows its Advanced tag here, beside the control, instead of beside the label above it. Add `\"icon\"` to that set and update the `showsLabelText` docstring and test.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "One problem: \"icon\" needs adding to LABELLED_KINDS so the Advanced tag sits beside the new label. No spec, and no hardware test needed."
+  }
+ },
+ "memory_candidates": []
+}
