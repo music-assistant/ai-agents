@@ -1,0 +1,281 @@
+{
+ "repo": "server",
+ "pr": 8536,
+ "head": "287ae3027479a0ad061827c44dddedfd91981b42",
+ "request_id": "server-8536-issue-7410357537",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327137037,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 268,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384359,
+ "seconds": {
+  "setup": 40,
+  "gather": 14,
+  "legs": 209,
+  "judge": 60,
+  "checks": 30
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 81.458437654,
+   "credits": 46.55562,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2682,
+      "explanation": "The new docstrings of the private methods `_open_audio_source_stream` and `_close_audio_source` (line 2745) are several lines long and list parameters. The team's guidelines ask for one-line docstrings on private methods.",
+      "fix": "Keep only the summary line of each docstring."
+     },
+     {
+      "severity": "minor",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 321,
+      "explanation": "When the source ends normally, `status` keeps its first value, \"running\". The reworded log line therefore reads \"Reading audio data from source running (N chunks received) in Xs\", which sounds like it is still going.",
+      "fix": "Set `status = \"finished\"` when the generator is used up, or reword the message so it works with every status."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "`on_queue_position_served` and `declares_supported_sample_rates` move inside the same `PlayerProtocol` class, which runs from line 193 to the end of the file. Their signatures and default behaviour are unchanged, so every caller and every provider override still resolves the same way.",
+      "file": "music_assistant/models/player_protocol.py",
+      "line": 193
+     },
+     {
+      "fact": "`self.logger` is always set in `FFMpeg.__init__`, so switching the stdin feeder log from `LOGGER` to `self.logger` only changes which logger (the per-process child) records it.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 171
+     },
+     {
+      "fact": "The new lead-out comment is correct: the single item stream is also held open for players that require a length, through `hold_until_played_out`.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 1684
+     },
+     {
+      "fact": "The corrected RAM threshold in the comment (Maximum >= 8GB) matches `MAXIMUM_MIN_RAM_GB`.",
+      "file": "music_assistant/controllers/streams/constants.py",
+      "line": 75
+     },
+     {
+      "fact": "The added \"pause\" in the `_item_played_out` docstring matches the check `queue.state != PlaybackState.PLAYING`.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 4322
+     },
+     {
+      "fact": "\"Up to two rows per item\" is right: `LOUDNESS_PROVIDER_PRIORITY` holds two domains.",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 72
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "Large file; read only the changed hunks and the docstrings around them, since the PR changes only comments."
+     },
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Large file; read the changed hunks and the code they describe, not the whole file."
+     },
+     {
+      "file": "music_assistant/models/player_protocol.py",
+      "why": "Large file; read the changed hunks and the class layout, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "why": "Large file; read the changed constant and the query that uses it."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "why": "Comment removal only; read the hunk."
+     },
+     {
+      "file": "music_assistant/controllers/streams/file_stream.py",
+      "why": "Comment-only change; read the hunk."
+     },
+     {
+      "file": "music_assistant/controllers/streams/mixed_track.py",
+      "why": "Module docstring change only; read the hunk."
+     },
+     {
+      "file": "music_assistant/controllers/streams/smart_fades/bands.py",
+      "why": "Comment-only change; read the hunk."
+     },
+     {
+      "file": "music_assistant/controllers/streams/smart_fades/mixer.py",
+      "why": "Comment-only change; read the hunk."
+     },
+     {
+      "file": "music_assistant/controllers/streams/smart_fades/planner/assembly.py",
+      "why": "Comment-only change; read the hunk."
+     },
+     {
+      "file": "music_assistant/controllers/streams/smart_fades/planner/candidates.py",
+      "why": "Comment-only change; read the hunks."
+     },
+     {
+      "file": "music_assistant/controllers/streams/smart_fades/planner/context.py",
+      "why": "Comment-only change; read the hunks."
+     },
+     {
+      "file": "music_assistant/controllers/streams/smart_fades/planner/policies.py",
+      "why": "Comment-only change; read the hunk."
+     },
+     {
+      "file": "music_assistant/helpers/audio.py",
+      "why": "Docstring-only change; read the hunk."
+     },
+     {
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "why": "Read the changed hunks and the logger setup, not the whole file."
+     }
+    ],
+    "summary": "A comment and docstring cleanup with no change in behaviour. The two methods that moved stay in the same class, and no schema numbers change. There are two minor style points."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 183.19049102699998,
+   "credits": 61.473,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/models/player_protocol.py",
+     "line": 624,
+     "explanation": "This docstring now says live_stream_head_start applies only to a live source on the player and never to a radio station, but universal group also uses it for any late-joining member of a realtime group stream. A provider author following the new contract can return 0 and stall those players."
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 2682,
+     "explanation": "The new docstring on private _open_audio_source_stream is multi-line and lists parameters and raises, which the project style reserves for public methods."
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 2745,
+     "explanation": "The new docstring on private _close_audio_source is multi-line and has a parameter list; private methods should keep a one-line docstring."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 131.654654801,
+   "credits": 94.13768,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 2682,
+     "explanation": "The PR gives the private helper `_open_audio_source_stream` a multi-line docstring with `:param:` and `:raises:` lists. The project's comment standard asks for a one-line docstring on private methods.",
+     "principle": "Write caller-facing docstrings and keep private-method docstrings to one line, without parameter lists.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 2745,
+     "explanation": "The PR gives the private helper `_close_audio_source` a multi-line docstring with a full parameter list. A one-line summary is enough for a private method.",
+     "principle": "Write caller-facing docstrings and keep private-method docstrings to one line, without parameter lists.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/README.md",
+     "line": 246,
+     "explanation": "The PR updates the `_item_played_out` docstring to say a pause also ends the lead-out, but the streams README still lists only another item, another session or a stop. The two now disagree.",
+     "principle": "A change that makes a controller's README wrong or incomplete updates it in the same PR.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 39.199720428000035,
+  "credits": 23.50838,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The new docstring limits live_stream_head_start to a live source that plays on the player. But universal group also calls it for every member of its real-time group stream, including members that join late. A provider author who follows the narrower contract could return 0 and leave those members with no audio ahead.",
+     "file": "music_assistant/models/player_protocol.py",
+     "line": 624
+    },
+    {
+     "ids": [
+      "A1",
+      "A2",
+      "B2",
+      "B3",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The new docstrings on the private _open_audio_source_stream and _close_audio_source are several lines long and list parameters. guidelines.md flags this as a minor style point.",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 2682
+    },
+    {
+     "ids": [
+      "A3"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The _item_played_out docstring now includes a pause. The streams README still lists only another item, another session or a stop.",
+     "file": "music_assistant/controllers/streams/README.md",
+     "line": 246
+    },
+    {
+     "ids": [
+      "C2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "When the source ends normally, status stays \"running\". The reworded log line then reads 'Reading audio data from source running ... in Xs'.",
+     "file": "music_assistant/helpers/ffmpeg.py",
+     "line": 287
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR fixes outdated comments and docstrings across the streaming code and the player protocol. It moves two protocol methods next to related ones and corrects an ffmpeg log line. Nothing changes in how anything runs. The corrections I checked against the code hold up, apart from one protocol docstring that now gives provider authors a narrower contract than the code uses.\n\n**Requested changes**\n\n1. [PROBLEM] The `live_stream_head_start` docstring now says it applies only to a live source that plays on the player (`music_assistant/models/player_protocol.py:624`). Universal group also uses it for every member of its real-time group stream, including members that join late (`music_assistant/providers/universal_group/player.py:888`). A provider author who follows the new wording could return 0 and leave those members without audio ahead. Please mention the universal group stream too.",
+   "inline": [
+    {
+     "file": "music_assistant/models/player_protocol.py",
+     "line": 624,
+     "body": "[PROBLEM] This is narrower than how the method is used. Universal group also asks for this head start for every member of its real-time group stream, including members that join late (`providers/universal_group/player.py:888`). Please say it also applies to the stream of a universal group.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "This PR only fixes comments and docstrings. One problem is left: the live_stream_head_start docstring now leaves out its use in universal group streams."
+  }
+ },
+ "memory_candidates": []
+}
