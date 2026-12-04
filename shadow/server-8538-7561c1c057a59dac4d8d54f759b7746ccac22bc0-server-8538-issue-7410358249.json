@@ -1,0 +1,166 @@
+{
+ "repo": "server",
+ "pr": 8538,
+ "head": "7561c1c057a59dac4d8d54f759b7746ccac22bc0",
+ "request_id": "server-8538-issue-7410358249",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327152149,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 439,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384366,
+ "seconds": {
+  "setup": 32,
+  "gather": 14,
+  "legs": 273,
+  "judge": 62,
+  "checks": 25
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 114.20317260799999,
+   "credits": 62.7912,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The shared crossfade helper falls back to CONF_ENTRY_CROSSFADE_DURATION.default_value, which is 8. That is the same literal the four replaced call sites used, so the fallback duration does not change.",
+      "file": "music_assistant/constants.py",
+      "line": 590
+     },
+     {
+      "fact": "The removed private methods _get_mapping_providers and _has_alternative_match_providers had the same bodies as the public get_stream_providers and has_alternative_match_providers. No code in repo/ still refers to the private names, and stream_feeder.py already calls the public ones.",
+      "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+      "line": 275
+     },
+     {
+      "fact": "_encode_live_source passes source_stream.stream(), and AudioSourceStream.stream already wraps that in _count_as_output_stream. Removing the outer wrap therefore leaves exactly one count. The live item and live flow callers keep their own single wrap.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 360
+     },
+     {
+      "fact": "publish_ip is always set from _publish_addresses[0], which is a str, and publish_port is set with an int cast in both places it is assigned. Dropping the str() and cast() calls in the snapcast provider and the network fingerprint therefore keeps the same values.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 4590
+     },
+     {
+      "fact": "_analysis_provider_key does the same isinstance(MusicProvider) check and domain/instance_id choice that each replaced block did. get_extra_data_for_album_tracks only gets stricter, because it now also checks the provider's type at runtime.",
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "line": 2676
+     },
+     {
+      "fact": "_issuing_stream_provider has the same lookup, availability check and ProviderUnavailableError as the three blocks it replaces.",
+      "file": "music_assistant/controllers/streams/audio.py",
+      "line": 6468
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/audio.py",
+      "why": "About 7,000 lines. Only the changed hunks and the surrounding methods were read, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Very large. Only the changed hunks and the code that calls _count_as_output_stream, _encode_live, _log_not_found and publish_ip/publish_port were read, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/audio_analysis.py",
+      "why": "Large. Only the changed hunks and _analysis_provider_key were read, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/constants.py",
+      "why": "Only the changed hunks were read, not the whole file."
+     },
+     {
+      "file": "music_assistant/controllers/streams/mixed_track.py",
+      "why": "Only the moved class was read, not the whole file. The change only moves code."
+     },
+     {
+      "file": "music_assistant/providers/snapcast/ma_stream.py",
+      "why": "Only the changed hunk was read, not the whole file."
+     },
+     {
+      "file": "tests/controllers/streams/test_live_hls_route.py",
+      "why": "Only the new test and the rig setup it uses were read, not the whole file."
+     },
+     {
+      "file": "tests/controllers/streams/test_file_stream_route.py",
+      "why": "Only the hunk was read: it removes a duplicate decorator."
+     },
+     {
+      "file": "tests/controllers/player_queues/test_failed_start_on_grouped_player.py",
+      "why": "Only the hunk was read: it removes mocks of the deleted private methods."
+     }
+    ],
+    "summary": "A behavior-neutral cleanup of the streams controller, plus a correct fix for a live source served as HLS being counted twice in the active output streams, with a test for it. No issues found in what was read."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 247.67086430099997,
+   "credits": 91.6426,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 62.48416194500001,
+   "credits": 43.42178,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3921,
+     "explanation": "This PR is labelled maintenance, but it also includes a behaviour fix: a live source served as HLS was counted twice as an output stream. Bundled into a broad tidy-up, the fix will not get the bugfix label or a release-notes entry, and it is harder to review or backport on its own; move it to its own bugfix PR.",
+     "principle": "Keep pull requests small and single-purpose; move unrelated fixes, refactors, or dependency bumps into their own dedicated PR.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 39.86706657000002,
+  "credits": 21.0721,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "The double-count fix is a one-line change in the same controller this PR tidies up. The description states it and it comes with a test. AudioSourceStream.stream already wraps the source in _count_as_output_stream, so dropping the outer wrap leaves exactly one count. Splitting it into another PR would only add churn.",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 360
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This tidies up the streams controller. The crossfade duration is now read in one place, the lint switch-offs are per function instead of for the whole file, duplicate methods are merged, failures are logged the same way everywhere, and the stream server's published address and port are declared so callers need no casts. It also fixes a live source served as HLS being counted twice as an output stream, and adds a test for it. I checked the moved and merged code against the old call sites, and it keeps the same behaviour.\n\nThe snapcast player provider is touched, so a quick check on a real device would be good before merging.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean maintenance tidy-up with a correct, tested fix for the HLS double count. No changes requested, though the snapcast change still needs a test on a real device."
+  }
+ },
+ "memory_candidates": []
+}
