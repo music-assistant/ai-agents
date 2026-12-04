@@ -749,6 +749,39 @@ def test_a_refused_follow_up_leaves_its_findings_unsaid(gh):
     assert "It crashes on start." in bot_reviews(gh)[1]["body"]
 
 
+def test_what_was_said_on_the_old_head_isnt_said_on_the_new_one(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}})) == "incomplete"
+    # Pushed: the router retries the same request on the new head, and its judge fails
+    gh.prs[KEY]["head"]["sha"] = NEW
+    act(gh, artifact(head=NEW, judge=False), asked(head=NEW, attempt=2))
+    assert entry(gh)["head_sha"] == NEW and entry(gh)["said"] == {}
+    routine_review(gh, "The review.", head=NEW)
+    gh.add(comment(6, "server", 1, "@Bot-MArley review", login="carol", minutes_ago=1))
+    act(gh, artifact(("problem", 2, "Nothing guards it."), rid="server-1-issue-6", head=NEW), asked(head=NEW, cid=6))
+    assert any("Nothing guards it" in r["body"] for r in bot_reviews(gh) if r["commit_id"] == NEW)
+
+
+def test_a_review_that_died_after_posting_on_a_new_head_counts_what_it_said(gh, monkeypatch):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}})) == "incomplete"
+    gh.prs[KEY]["head"]["sha"] = NEW
+    results = {**RESULTS, "grok": ok([{**GROK, "line": n} for n in (2, 3)])}
+    decided = (("problem", 2, "Nothing guards it."), ("problem", 3, "Nothing tests it."))
+    save = review_results.save
+
+    def dies_after_posting(triage, path, *args, **kwargs):
+        if path.endswith("-posted.json"):
+            raise RuntimeError("the run died")
+        return save(triage, path, *args, **kwargs)
+    monkeypatch.setattr(review_results, "save", dies_after_posting)
+    with pytest.raises(RuntimeError):
+        act(gh, artifact(*decided, head=NEW, results={**results, "sage": {"status": "timeout"}}), asked(head=NEW, attempt=2))
+    monkeypatch.setattr(review_results, "save", save)
+    assert entry(gh)["outcome"] == "posting" and entry(gh)["said"] == {}
+    gh.add(comment(6, "server", 1, "@Bot-MArley review", login="carol", minutes_ago=1))
+    act(gh, artifact(*decided, head=NEW, rid="server-1-issue-6", results=results), asked(head=NEW, cid=6))
+    assert len([r for r in bot_reviews(gh) if r["commit_id"] == NEW]) == 1
+
+
 def test_a_crash_after_a_follow_up_counts_only_what_it_listed(gh):
     routine_review(gh, "The review.")
     results = {**RESULTS, "grok": ok([{**GROK, "line": n} for n in range(1, 13)])}

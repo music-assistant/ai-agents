@@ -151,7 +151,7 @@ def act(request, files, tokens):
     entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "action": action, "requested_by": request["requested_by"],
              "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
              "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],
-             "said": said_of(before, head, items) if before else {}, "outcome": "posting", "memory": [], **({"notes": notes} if notes else {})}
+             "said": said_of(before, head, items) if before and before.get("head_sha") == head else {}, "outcome": "posting", "memory": [], **({"notes": notes} if notes else {})}
     save()
     if pull["state"] != "open":
         if not muted:
