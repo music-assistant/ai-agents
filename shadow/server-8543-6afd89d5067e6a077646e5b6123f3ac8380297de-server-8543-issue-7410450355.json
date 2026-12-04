@@ -1,0 +1,140 @@
+{
+ "repo": "server",
+ "pr": 8543,
+ "head": "6afd89d5067e6a077646e5b6123f3ac8380297de",
+ "request_id": "server-8543-issue-7410450355",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327702205,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 30,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384588,
+ "seconds": {
+  "setup": 32,
+  "gather": 11,
+  "legs": 97,
+  "judge": 47,
+  "checks": 20
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 66.996019201,
+   "credits": 39.1983,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "pr.md",
+      "line": null,
+      "explanation": "The description says this fixes a player that kept reporting a stale flow mode, which is a bug fix. The ticked box is \"Maintenance / chore\", so the change gets the wrong label and lands in the wrong section of the release notes.",
+      "fix": "Tick \"Bugfix\" instead of \"Maintenance / chore\"."
+     },
+     {
+      "severity": "minor",
+      "file": "tests/models/test_player_playback_method.py",
+      "line": 420,
+      "explanation": "Because `flow_mode` is now worked out on every read, it changes at once. The docstrings of the two new tests say \"at/from the next state update\", which no longer matches, and the `invalidate_cache()` calls only show that a cache refresh no longer keeps the old value.",
+      "fix": "Say in the docstrings that a state update (cache refresh) no longer keeps the old flow mode."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Nothing in repo/ reads or writes the \"flow_mode\" key of `PlayerProtocol._cache`. Every caller reads the property, so making it uncached only drops a stale value. `flow_mode` itself stays `@final` and returns `playback_method is CONTINUOUS`.",
+      "file": "music_assistant/models/player_protocol.py",
+      "line": 1898
+     },
+     {
+      "fact": "`Player.flow_mode` passes through to the output protocol's `flow_mode` without caching, so it now follows the protocol live.",
+      "file": "music_assistant/models/player.py",
+      "line": 1123
+     },
+     {
+      "fact": "A sync group's `playback_methods` reads its current leader's `flow_mode` on each call. With nothing cached, the group follows a new leader immediately.",
+      "file": "music_assistant/providers/sync_group/player.py",
+      "line": 213
+     },
+     {
+      "fact": "`set_config` still clears the whole cache, and `invalidate_cache` still keeps `enabled`. Config-cached behavior is unchanged for everything except `flow_mode`.",
+      "file": "music_assistant/models/player_protocol.py",
+      "line": 2005
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/models/player_protocol.py",
+      "why": "A large file. Only the parts that touch the change were read: the cache constants, `playback_methods`/`playback_method`, `flow_mode`, `set_config` and `invalidate_cache`."
+     }
+    ],
+    "summary": "Making `flow_mode` an uncached property is a small, safe fix: no caller relied on the cached value, and the new tests fail without the change. There are no schema changes. The only points are two minor ones: the PR is labelled as maintenance rather than a bug fix, and the new test docstrings are slightly out of date."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 73.326213804,
+   "credits": 42.6926,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 54.950120834,
+   "credits": 49.41718,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 28.60013154500001,
+  "credits": 16.682,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The description describes fixing a stale flow mode, which is a bug fix, but only 'Maintenance / chore' is ticked, so the release-notes label is wrong.",
+     "file": "pr.md",
+     "line": null
+    },
+    {
+     "ids": [
+      "B2"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "flow_mode and playback_method are now plain properties, so flow mode changes as soon as it is read. The docstrings saying 'at/from the next state update' no longer describe this accurately.",
+     "file": "tests/models/test_player_playback_method.py",
+     "line": 421
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR stops keeping a player protocol's flow mode in the config cache. Flow mode now comes from the current playback method each time it is read, so a player (for example a sync group with a new leader) no longer reports a stale flow mode until its settings are saved again. The change is small and well targeted, and the new tests cover a protocol that gains the queue feature and a sync group that gets a new leader. Nothing else reads the removed cache entry.\n\nFlow mode decides how audio is streamed to players, so a quick check on a real device would be good before merging.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Small, correct fix that makes flow mode follow the playback method live. Only minor points remain (release-notes label, test docstrings), and a check on a real device is recommended."
+  }
+ },
+ "memory_candidates": []
+}
