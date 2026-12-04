@@ -629,7 +629,8 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
 
 
 def give_up_request(token, request, outcome, pr_info, report):
-    """Tell the PR, unless act has answered there or it's a reply on a PR that closed, and the maintainers that a request won't be answered."""
+    """Tell the PR, unless act has answered there or it's a reply on a PR that closed, and the maintainers, unless it's an approve the author
+    pushed past, that a request won't be answered."""
     last = request["comments"][-1]
     comment = asked_in(request, last)
     if outcome != "incomplete":
@@ -647,7 +648,8 @@ def give_up_request(token, request, outcome, pr_info, report):
                 answer(token, request["repo"], request["pr"], comment, last["kind"], text, part=part)
         except Exception as err:
             log(f"warning: couldn't tell {last['by']} that their request failed: {err}")
-    report(UNFINISHED, comment["html_url"])
+    if not (outcome == "moved" and request["action"] in BOUND):  # an approve dropped for a push is no failure
+        report(UNFINISHED, comment["html_url"])
 
 
 def start_requests(store, muted, pr_info, bot_token, deadline, report, team):

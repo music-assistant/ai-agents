@@ -2257,7 +2257,7 @@ def test_an_approve_that_moved_gives_up_with_its_line(gh, monkeypatch):
     poll(gh, monkeypatch, minutes=1)
     assert len(gh.review_dispatched) == 1 and gh.state["requests"] == {}
     assert lines(gh)[-1] == APPROVE_MOVED and gh.posted[-1][1]["body"].endswith("<!-- marley issue-5 - moved -->")
-    assert gh.discord == [f"{UNFINISHED} https://github.com/music-assistant/server/pull/1#issuecomment-5"]
+    assert gh.discord == []  # an ordinary push: the PR's line is the whole answer
 
 
 def test_a_moved_review_is_retried_with_the_new_head_and_given_up_after_three_runs(gh, monkeypatch):
@@ -2371,6 +2371,7 @@ def approve_moved(gh):
     """Nothing was dispatched on the new head, and the PR got the one line."""
     assert all(d["head_sha"] == "a" * 40 for d in gh.review_dispatched)
     assert [line for line in lines(gh) if line == APPROVE_MOVED] == [APPROVE_MOVED] and gh.state["requests"] == {}
+    assert not any(UNFINISHED in text for text in gh.discord)
 
 
 @pytest.mark.parametrize("how", ["held", "refused"])

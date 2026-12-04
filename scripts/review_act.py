@@ -42,7 +42,7 @@ from review_answer import MAX_REVIEW  # noqa: E402
 
 NOTE = pr.WRITER_NOTE
 MODELS = {"grok": "GPT_MODEL", "sage": "SAGE_MODEL", "claude": "REVIEW_MODEL", "judge": "WRITER_MODEL"}
-LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*")
+LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
 MARKED = re.compile(r"<!-- marley (\S+) ([0-9a-f]{40}) (\S+) -->")
 LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "poetry.lock", "uv.lock", "pdm.lock",
              "Pipfile.lock", "Cargo.lock", "Gemfile.lock", "composer.lock", "flake.lock"}

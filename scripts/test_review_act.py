@@ -1193,3 +1193,7 @@ def test_a_link_line_is_posted_when_the_approvals_reasons_cant_be_cleaned(gh, mo
     assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
     (line,) = issue_posts(gh)
     assert "I have nothing to add to my review of this commit" in line["body"] and line["body"].endswith(pr.marker(RID, H, "link"))
+
+
+def test_a_login_with_an_underscore_is_a_valid_request():
+    review_act.check(asked(by="carol_corp"))
