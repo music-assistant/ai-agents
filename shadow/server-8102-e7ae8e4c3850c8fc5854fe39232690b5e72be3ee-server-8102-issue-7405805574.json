@@ -1,0 +1,121 @@
+{
+ "repo": "server",
+ "pr": 8102,
+ "head": "e7ae8e4c3850c8fc5854fe39232690b5e72be3ee",
+ "request_id": "server-8102-issue-7405805574",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47296734109,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 40,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796372457,
+ "seconds": {
+  "setup": 41,
+  "gather": 18,
+  "legs": 253,
+  "judge": 45,
+  "checks": 34
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 38.52486961600002,
+   "credits": 25.86122,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "No shared code changes. The PR only calls the existing helper `format_ip_for_url`, which brackets an address only if it contains ':', so IPv4 players get the same pyblu host string as before.",
+      "file": "music_assistant/helpers/util.py",
+      "line": 1339
+     },
+     {
+      "fact": "The unbracketed IP is still what goes into the player map, the device identifiers and grouping (`PairedPlayer`), so followers announced by BluOS still resolve against the player map.",
+      "file": "music_assistant/providers/bluesound/player.py",
+      "line": 89
+     },
+     {
+      "fact": "The early return for an incomplete announcement means `ip_address` is never None when the ':' check runs, so dropping the old `ip_address and` guard is safe.",
+      "file": "music_assistant/providers/bluesound/provider.py",
+      "line": 62
+     }
+    ],
+    "unread": [],
+    "summary": "No findings. An mDNS update with only an IPv6 address now keeps a known player on its IPv4 address, IPv6 addresses are bracketed only where pyblu builds a URL, and the new test covers the case. It still needs a test on a real BluOS player, as asked earlier in the PR."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 225.970985054,
+   "credits": 66.7202,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "music_assistant/providers/bluesound/provider.py",
+     "line": 92,
+     "explanation": "The else branch now also handles an IPv6-only announcement whose address differs from the stored IPv4, so the comment \"IP address not changed\" is no longer accurate and will mislead the next edit."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 41.73794696599998,
+   "credits": 27.13576,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 20.08224023500003,
+  "credits": 14.90084,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The else branch now also runs for an IPv6-only announcement whose address differs from the stored IPv4 one, so the existing comment 'IP address not changed' is no longer accurate. It is only a comment, so this stays minor.",
+     "file": "music_assistant/providers/bluesound/provider.py",
+     "line": 92
+    }
+   ],
+   "spec": [],
+   "human_points": [
+    {
+     "point": "Test this change on a real Bluesound/BluOS player and say what was tested.",
+     "raised_by": [
+      "issue-7192493553"
+     ],
+     "settled_by": [],
+     "status": "open"
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @MarvinSchenkel! When a second interface announces only IPv6, a BluOS player already known on IPv4 now keeps its IPv4 address. IPv6 addresses are now put in brackets before they reach pyblu, so a player that only has IPv6 gets a valid URL. The player map, identifiers and grouping still use the raw IP, so IPv4 players behave as before. The new unit test covers the IPv6-only update.\n\n**Requested changes**\n\nNone. The code looks good, and a maintainer will take it from here. Bluesound is a player provider, so this still needs a test on a real BluOS player, as asked earlier on this PR.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "Small, correct fix for IPv6-only mDNS updates in the Bluesound provider. There are no requested changes, and a real-device test is still outstanding."
+  }
+ },
+ "memory_candidates": []
+}
