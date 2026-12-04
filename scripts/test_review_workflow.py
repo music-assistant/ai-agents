@@ -181,6 +181,24 @@ def test_the_inputs_are_those_the_router_sends_for_a_shadow_review(monkeypatch):
     assert body["inputs"]["last"] == "true" and body["inputs"]["head_sha"] == "a" * 40
 
 
+def test_the_inputs_are_those_the_router_sends_for_a_live_review_or_approve(monkeypatch):
+    monkeypatch.setattr(pr, "DRY", False)
+    monkeypatch.setenv("GITHUB_REPOSITORY", "music-assistant/pr-triage")
+    given = flow()[True]["workflow_dispatch"]["inputs"]
+    for action, tries in (("review", 0), ("review_again", 1), ("approve", 0)):
+        sent = []
+        monkeypatch.setattr(pr, "api", lambda method, path, token, body: sent.append((path, body)) or {})
+        request = {"repo": "server", "pr": 7, "action": action, "head_sha": "c" * 40, "requested_by": "carol", "attempt": 3, "tries": tries,
+                   "moved": 0, "queued_at": pr.NOW.isoformat(), "comments": [{"kind": "issue", "id": 5, "by": "carol", "thread": None, "role": "author"}]}
+        assert pr.start(request, False, "token") is True
+        (path, body), = sent
+        assert path.endswith("/workflows/review.yml/dispatches")
+        assert set(body["inputs"]) == set(given) and all(given[name]["required"] for name in body["inputs"])
+        assert {k: v for k, v in body["inputs"].items() if k != "request"} == {
+            "repo": "server", "pr": "7", "request_id": "server-7-issue-5", "action": action, "attempt": "3", "shadow": "false",
+            "head_sha": "c" * 40, "last": "true" if action == "approve" else "false"}
+
+
 def test_the_permissions_are_exactly_these():
     assert flow()["jobs"]["review"]["permissions"] == {"contents": "read"}
     assert flow()["jobs"]["save"]["permissions"] == {"contents": "write"}

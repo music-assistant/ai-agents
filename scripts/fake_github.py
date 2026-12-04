@@ -60,6 +60,7 @@ class FakeGitHub:
         self.dispatched = []  # the dispatches of respond.yml that landed, with their inputs read
         self.review_dispatched = []  # the dispatches of review.yml that landed: their inputs, with the request read
         self.runs = []  # respond.yml's runs, newest first; a dispatch adds one
+        self.review_runs = []  # review.yml's runs, the same; only a live review adds one
         self.unlisted = False  # a new run isn't listed yet
         self.seconds = 0  # what each request takes
         self.refused = {}  # "POST path" prefix: the error code GitHub answers with
@@ -191,7 +192,12 @@ class FakeGitHub:
             inputs = body["inputs"]
             assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())
             self.review_dispatched.append(dict(inputs, request=json.loads(base64.b64decode(inputs["request"]))))
+            if inputs["shadow"] == "false":
+                self.review_runs.insert(0, {"display_title": f"Review {inputs['request_id']} attempt {inputs['attempt']}", "status": "queued",
+                                            "created_at": self.now.isoformat()})
             return {}
+        if rest.startswith("actions/workflows/review.yml/runs"):
+            return self._listing(self.review_runs, query)
         if rest.startswith("actions/workflows/respond.yml/"):
             return self._respond(rest.rsplit("/", 1)[-1], body, query)
         if method == "PUT":
@@ -210,8 +216,7 @@ class FakeGitHub:
     def _respond(self, what, body, query):
         """POST a dispatch of respond.yml, or GET its runs."""
         if what == "runs":
-            size, page = (int(n) for n in re.search(r"per_page=(\d+)&page=(\d+)", query).groups())
-            return {"workflow_runs": [] if self.unlisted else copy.deepcopy(self.runs[(page - 1) * size:page * size])}
+            return self._listing(self.runs, query)
         inputs = body["inputs"]
         assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())
         request = json.loads(base64.b64decode(inputs["request"]))
@@ -223,6 +228,10 @@ class FakeGitHub:
             self.runs.insert(0, {"display_title": f"Respond {inputs['request_id']} attempt {inputs['attempt']}", "status": "queued",
                                  "created_at": self.now.isoformat()})
         return {}
+
+    def _listing(self, runs, query):
+        size, page = (int(n) for n in re.search(r"per_page=(\d+)&page=(\d+)", query).groups())
+        return {"workflow_runs": [] if self.unlisted else copy.deepcopy(runs[(page - 1) * size:page * size])}
 
     def _entries(self, method, folder, key, body, query):
         """GET or PUT of responses/{repo}-{pr}.json (or drafts/): its own store, sha and counters; they live on the responses branch only."""
@@ -247,9 +256,12 @@ class FakeGitHub:
 
     def end_run(self, request_id, outcome=None, writer="ok", attempt=None):
         """End a request's latest run, or the given attempt's, with this outcome in its entry, or without one, as when it died."""
-        sent = [d for d in self.dispatched if d["request_id"] == request_id and attempt in (None, d["attempt"])][-1]
-        title = f"Respond {request_id} attempt {sent['attempt']}"
-        next(r for r in self.runs if r["display_title"] == title)["status"] = "completed"
+        found = [(d, "Respond", self.runs) for d in self.dispatched if d["request_id"] == request_id and attempt in (None, d["attempt"])]
+        found += [({**d, "attempt": int(d["attempt"]), "pr": int(d["pr"])}, "Review", self.review_runs) for d in self.review_dispatched
+                  if d["request_id"] == request_id and d["shadow"] == "false" and attempt in (None, int(d["attempt"]))]
+        sent, workflow, runs = found[-1]
+        title = f"{workflow} {request_id} attempt {sent['attempt']}"
+        next(r for r in runs if r["display_title"] == title)["status"] = "completed"
         if outcome:
             entry = {"request_id": request_id, "attempt": sent["attempt"], "outcome": outcome, "writer": writer}
             log = self.responses.setdefault(f"{sent['repo']}-{sent['pr']}", [])

@@ -1,10 +1,13 @@
-"""Replies and rechecks as requests in poller.json: how one is made, when it may start, and what follows from its run.
+"""Replies, rechecks, reviews and approvals as requests in poller.json: how one is made, when it may start, and what follows from its run.
 
 Only rules, no GitHub: everything here works on the state it is given, and the poller does what comes out of it.
 """
 from datetime import datetime, timedelta
 
-ACTIONS = ("reply", "recheck")  # what becomes a request; the stronger one last
+ACTIONS = ("reply", "recheck")  # what respond.yml answers; the stronger one last
+REVIEW_ACTIONS = ("review", "review_again")  # what review.yml answers, the stronger one last
+BOUND = ("approve",)  # review.yml too, but for one commit: it is never joined by another comment, and never retried after a move
+STRENGTH = ("reply", "recheck", "approve", "review", "review_again")  # which action a wake-up keeps when it takes a request
 MAX_STARTS_PER_HOUR = 60
 MAX_STARTS_PER_PR_PER_HOUR = 10
 MAX_RETRIES_PER_HOUR = 10  # so an outage can't use up what new requests need
@@ -12,8 +15,11 @@ MAX_STARTS_PER_REQUESTER_PER_HOUR = 3  # for a requester outside the Team
 MAX_ANSWERS = 10  # threads and the conversation that one request answers
 MAX_MOVES = 3
 LISTED_WITHIN = timedelta(minutes=2)  # GitHub lists a new run late
+REVIEW_GAP = timedelta(hours=1)  # between the second try at a review and each one after
+REVIEW_TIME = timedelta(hours=24)  # from queued_at, how long a review is tried
 OUT = ("Bot-MArley's answers are failing:", "the last two requests on different PRs got no usable answer. I keep trying.")
 BACK = ("Bot-MArley's answers work again", "(they failed for {minutes} minutes).")
+APPROVE_MOVED_LINE = "The PR changed after you asked me to approve it. Please ask again for the new commit."
 
 
 def request_id(request):
@@ -25,20 +31,31 @@ def pr_of(request):
     return f"{request['repo']}#{request['pr']}"
 
 
-def add_comment(requests, repo, pr, action, comment, login, head, now):
-    """Add a comment to a request of the PR that waits for its first start and has room for its answer, with the stronger
-    action, else make a new request."""
+def workflow_of(request):
+    return "review.yml" if request.get("action") in REVIEW_ACTIONS + BOUND else "respond.yml"
+
+
+def add_comment(requests, repo, pr, action, comment, login, head, now, author_review=False):
+    """Add a comment to a request of the PR and of its workflow that waits for its first start and has room for its answer,
+    with the stronger action, else make a new request. An approve takes no comment and joins no request.
+    author_review: whether the PR's author asked for a review; a review request keeps it, for when it ends."""
     # An earlier run of a request that was dispatched before may have posted, and it doesn't know the new comment
-    current = next((r for r in requests.values() if pr_of(r) == f"{repo}#{pr}" and not r["attempt"]
-                    and len(answers_of(r["comments"] + [comment])) <= MAX_ANSWERS), None)
+    current = None if action in BOUND else next((
+        r for r in requests.values() if pr_of(r) == f"{repo}#{pr}" and not r["attempt"] and r["action"] not in BOUND
+        and workflow_of(r) == workflow_of({"action": action}) and len(answers_of(r["comments"] + [comment])) <= MAX_ANSWERS), None)
     if current:
         current["comments"].append(comment)
         current["head_sha"] = head
-        if ACTIONS.index(action) > ACTIONS.index(current["action"]):
+        order = ACTIONS if action in ACTIONS else REVIEW_ACTIONS
+        if order.index(action) > order.index(current["action"]):
             current.update(action=action, requested_by=login)
+            if action in REVIEW_ACTIONS:
+                current["author_review"] = author_review
         return
     request = {"repo": repo, "pr": pr, "action": action, "head_sha": head, "requested_by": login, "comments": [comment],
                "status": "pending", "attempt": 0, "queued_at": now.isoformat(), "started_at": None, "moved": 0, "tries": 0}
+    if action in REVIEW_ACTIONS:
+        request["author_review"] = author_review
     requests[request_id(request)] = request
 
 
@@ -57,30 +74,55 @@ def held(request, starts, now, team):
     by = request["requested_by"].lower()
     return (len(recent) >= MAX_STARTS_PER_HOUR
             or sum(s["key"] == pr_of(request) for s in recent) >= MAX_STARTS_PER_PR_PER_HOUR
+            or bool(request.get("retry_at")) and datetime.fromisoformat(request["retry_at"]) > now
             or is_retry(request) and sum(s["retry"] for s in recent) >= MAX_RETRIES_PER_HOUR
             or by not in team and sum(s.get("by") == by for s in recent) >= MAX_STARTS_PER_REQUESTER_PER_HOUR)
 
 
-def hand_over(requests, wake_ups):
-    """Move the pending requests into the responder's wake-ups, as if their comments had been queued there."""
-    pending = [r for r in requests.values() if r["status"] == "pending"]
+def hand_over(requests, wake_ups, live=()):
+    """Move the pending requests whose workflow isn't in live into the responder's wake-ups, as if their comments had been queued there."""
+    pending = [r for r in requests.values() if r["status"] == "pending" and workflow_of(r) not in live]
     # Each goes before what's there, so the oldest comes first
     for request in sorted(pending, key=lambda r: datetime.fromisoformat(r["queued_at"]), reverse=True):
         del requests[request_id(request)]
         event = {k: request[k] for k in ("repo", "pr", "action", "head_sha", "requested_by", "comments")}
-        event.update(author_review=False, queued_at=request["queued_at"])
+        event.update(author_review=request.get("author_review", False), queued_at=request["queued_at"])
         current = wake_ups.setdefault(pr_of(request), event)
         if current is event:
             continue
         current["comments"] = request["comments"] + current["comments"]
         current["queued_at"] = min(current.get("queued_at", request["queued_at"]), request["queued_at"], key=datetime.fromisoformat)
-        if current["action"] == "reply" and request["action"] == "recheck":
-            current.update(action=request["action"], requested_by=request["requested_by"])
+        if STRENGTH.index(request["action"]) > STRENGTH.index(current["action"]):
+            current.update(action=request["action"], requested_by=request["requested_by"], author_review=event["author_review"])
 
 
 def current_outcome(request, entry):
     """The outcome of the request's current attempt; None without an entry, or with an older attempt's."""
     return entry.get("outcome") if entry and entry.get("attempt") == request["attempt"] else None
+
+
+def failure_step(request, now):
+    """What follows a run that failed or was lost, as (step, retry_at). A reply is tried once more. A review is tried again at
+    once, then each hour (retry_at) until REVIEW_TIME after it was queued."""
+    if workflow_of(request) == "respond.yml":
+        return ("again" if request["tries"] == 0 else "give-up"), None
+    if request["tries"] == 0:
+        return "again", None
+    later = now + REVIEW_GAP
+    if later > datetime.fromisoformat(request["queued_at"]) + REVIEW_TIME:
+        return "give-up", None
+    return "again", later
+
+
+def gives_up_when_moved(request):
+    return request.get("action") in BOUND or request["moved"] >= MAX_MOVES - 1
+
+
+def is_last(request, now):
+    """Whether a failure of the attempt that is to start would end the request: the rule next_step gives up by."""
+    if workflow_of(request) == "respond.yml":
+        return bool(request["tries"])
+    return gives_up_when_moved(request) or failure_step(request, now)[0] == "give-up"
 
 
 def next_step(request, entry, run, now):
@@ -89,13 +131,13 @@ def next_step(request, entry, run, now):
     if outcome in ("done", "failed"):
         return "end"
     if outcome == "moved":
-        return "again" if request["moved"] < MAX_MOVES - 1 else "give-up"
+        return "give-up" if gives_up_when_moved(request) else "again"
     if outcome != "incomplete":  # no entry, or it died while posting
         if run in ("queued", "in_progress"):
             return "wait"
         if run is None and now - datetime.fromisoformat(request["started_at"]) < LISTED_WITHIN:
             return "wait"
-    return "again" if request["tries"] == 0 else "give-up"
+    return failure_step(request, now)[0]
 
 
 def note_writer(health, request, entry, now):
