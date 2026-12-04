@@ -1,0 +1,154 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "47098897de066945aaa13571cac483172ac4db71",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 1876,
+      "explanation": "`_lead_s` still counts `self._previous` after its stream has let go of it. That happens when the queue skips ahead and `claim()` takes up the next item without going through `move_to`, which is the only place `_previous` is reset. The unread rest of the skipped track stays in its buffer until the 300 s inactivity clear, so if it is above `_MAX_LEAD_S` the engine stays held and the current item gets no audio. While held, `_rebuffering()` returns False, so nothing detects the stall. Skip abandoned items in `_lead_s`, or clear `_previous` when its stream is released.",
+      "principle": "Fix a problem at its root cause, in the place that owns it, and don't add a workaround that breaks other paths. The new hold has to end in every case where the reader it waits for is gone.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 85545920000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 30
+      },
+      "cache_read": {
+        "tokenCount": 830796
+      },
+      "cache_write": {
+        "tokenCount": 107960
+      },
+      "output": {
+        "tokenCount": 7469
+      }
+    },
+    "totalApiDurationMs": 76790,
+    "sessionStartTime": "2026-12-04T00:18:11.712Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 13,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 938786,
+          "outputTokens": 7469,
+          "cacheReadTokens": 830796,
+          "cacheWriteTokens": 107960,
+          "reasoningTokens": 4288
+        },
+        "cacheExpiresAt": "2026-12-04T00:24:16.650Z",
+        "totalNanoAiu": 85545920000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 30
+          },
+          "cache_read": {
+            "tokenCount": 830796
+          },
+          "cache_write": {
+            "tokenCount": 107960
+          },
+          "output": {
+            "tokenCount": 7469
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 76790,
+        "totalNanoAiu": 85545920000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 13,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 938786,
+              "outputTokens": 7469,
+              "cacheReadTokens": 830796,
+              "cacheWriteTokens": 107960,
+              "reasoningTokens": 4288
+            },
+            "totalNanoAiu": 85545920000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 30
+              },
+              "cache_read": {
+                "tokenCount": 830796
+              },
+              "cache_write": {
+                "tokenCount": 107960
+              },
+              "output": {
+                "tokenCount": 7469
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 13,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 938786,
+            "outputTokens": 7469,
+            "cacheReadTokens": 830796,
+            "cacheWriteTokens": 107960,
+            "reasoningTokens": 4288
+          },
+          "totalNanoAiu": 85545920000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 30
+            },
+            "cache_read": {
+              "tokenCount": 830796
+            },
+            "cache_write": {
+              "tokenCount": 107960
+            },
+            "output": {
+              "tokenCount": 7469
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 107962,
+    "lastCallOutputTokens": 1337
+  }
+}
