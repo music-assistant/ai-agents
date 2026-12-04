@@ -1,0 +1,152 @@
+{
+ "repo": "server",
+ "pr": 8556,
+ "head": "6d7567aced9185d9fe8d8a9d9eae8a8ef11138a5",
+ "request_id": "server-8556-issue-7418454928",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47383592820,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 381,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796404069,
+ "seconds": {
+  "setup": 58,
+  "gather": 15,
+  "legs": 308,
+  "judge": 51,
+  "checks": 46
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 84.48664152399999,
+   "credits": 51.6591,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "get_audio_source_name keeps its old result: it now calls the new get_audio_source_shown_owner, which uses the same owner rule. Source lists, stream headers, the music controller's live_sources and the source-control error messages are unchanged.",
+      "file": "music_assistant/controllers/players/audio_sources.py",
+      "line": 259
+     },
+     {
+      "fact": "The only caller that reads owner_player_id from a player's source_list takes only inputs whose id is not already among the listed live sources. A playing session's uri is listed there, so its new owner_player_id never takes the place of the player id the controller would otherwise fill in.",
+      "file": "music_assistant/controllers/music/controller.py",
+      "line": 1624
+     },
+     {
+      "fact": "The renamed StateInputs field followed_source_names has no remaining users. The only code that builds StateInputs is in player.py and tests/common.py, and the PR updates both.",
+      "file": "music_assistant/models/player.py",
+      "line": 2598
+     },
+     {
+      "fact": "No schema constant changes and no migration is added. The PR fills an existing PlayerSource field and changes how PlayerMedia title and artist are filled, so no bump is needed.",
+      "file": "music_assistant/models/player_state.py",
+      "line": 977
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/models/player.py",
+      "why": "a very large file: only the changed method _collect_state_inputs and nearby helpers (lines 2500-2800) were read"
+     },
+     {
+      "file": "music_assistant/models/player_state.py",
+      "why": "a very large file: only the StateInputs fields from the diff, _source_list and the session/followed media helpers (lines 900-1400) were read"
+     },
+     {
+      "file": "music_assistant/controllers/players/audio_sources.py",
+      "why": "a very large file: only the owner and name helpers, the source-control caller and _start_audio_source were read"
+     },
+     {
+      "file": "music_assistant/controllers/players/README.md",
+      "why": "only the changed paragraph was read"
+     },
+     {
+      "file": "tests/controllers/players/test_live_source_names.py",
+      "why": "reviewed from the diff hunks only"
+     },
+     {
+      "file": "tests/models/test_player_state.py",
+      "why": "reviewed from the diff hunks only"
+     },
+     {
+      "file": "tests/common.py",
+      "why": "reviewed from the diff hunks only"
+     },
+     {
+      "file": "tests/test_cross_type_features.py",
+      "why": "reviewed from the diff hunks only"
+     }
+    ],
+    "summary": "No issues found. The player a live source belongs to is now shown on the artist line only while the source reports nothing, and only on other players. Source-list naming and other callers keep their behavior, and the README and tests are updated."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 280.618226663,
+   "credits": 126.7184,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 222.052676076,
+   "credits": 97.29536,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/models/player_state.py",
+     "line": 1301,
+     "explanation": "When a live source reports nothing, its owner player's name now fills `current_media.artist`. `_resolve_currently_playing` (used by `players/currently_playing_track` and `add_currently_playing_to_favorites`) gets nothing from an AUDIO_SOURCE uri and then searches by artist and title, so it now runs a track search such as \"Living Room - Line-in\" built from a player name. Before this change there was no artist, so no search ran. Skip that search for AUDIO_SOURCE media whose artist is the stand-in player name.",
+     "principle": "Review for correctness and bugs: a change must not break existing callers that read the data it changes.",
+     "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 31.027583721999974,
+  "credits": 18.81474,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "C1"
+     ],
+     "decision": "downgraded",
+     "severity": "minor",
+     "reason": "The search now runs for a source that reports nothing, but get_track_by_name only returns a track whose title and artist both match (a track named after the source by an artist named after the player), so a wrong match is very unlikely; the cost is an extra, mostly library-only, search.",
+     "file": "music_assistant/controllers/players/playback.py",
+     "line": 1210
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR changes how now playing shows a live source that plays on a player other than the one it belongs to. The source's own name becomes the title. While the source reports nothing, the line below names the player it comes from. The same rule applies to the media handed to the speaker when the source starts. The playing source's entry in the source list now names its player in `owner_player_id`. The change is well covered by new tests, and nothing in the existing callers it touches breaks.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here. Because the change alters the media sent to speakers when a live source starts, a quick check on a real device (for example a line-in played on a group) would be good before merging.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No requested changes. The only finding was downgraded to minor because a wrong match from the extra search is very unlikely. A real-device check is advised because the media sent to speakers changes."
+  }
+ },
+ "memory_candidates": []
+}
