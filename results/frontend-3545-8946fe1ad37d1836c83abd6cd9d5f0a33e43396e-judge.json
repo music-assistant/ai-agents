@@ -11,30 +11,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Stats are built only from the reveal/finished states this device observes (watcher records a round only on phase reveal/finished). A phone locking or reconnecting through a short auto-advancing reveal is common in a party quiz, so rounds silently drop from both correct and total, and the total can differ from round_count. The composable's own docstring admits the server only shares the current round; per-player results belong in the server's finished state.",
+    "reason": "Already raised on this same head and the code hasn't changed. Rounds are only recorded when this device sees a reveal or the finished state, so a phone that misses a reveal drops that round from both the count and the total. Per-player results belong in the server, as the repo's own instructions (CLAUDE.md) say.",
     "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
     "line": 83
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The watcher callback holds reset, filtering, entry building and persisting in one ~50-line body; named helpers would make it easier to follow.",
-    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
-    "line": 65
-   },
-   {
-    "ids": [
-     "B3",
-     "C4"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The test comment describes a past crash on the host's reveal screen, which this PR doesn't touch, rather than what the test guards.",
-    "file": "src/helpers/music_quiz_stats.test.ts",
-    "line": 36
    },
    {
     "ids": [
@@ -42,7 +21,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new card uses a hand-rolled h2 and padding while the leaderboard card right below uses CardHeader/CardTitle/CardContent, so spacing differs on the same screen.",
+    "reason": "The leaderboard and the progress cards use CardHeader/CardTitle with px-4 and text-base, but the new card uses a hand-rolled h2 with its own padding. It's a small styling difference.",
     "file": "src/components/music-quiz/MusicQuizPersonalStats.vue",
     "line": 8
    },
@@ -52,7 +31,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "A player whose active_from_round is past the last revealed round gets no entries and sees 0/0; rare edge case, cosmetic only.",
+    "reason": "A player who joins after the last round has started gets no entries, so the card shows 0/0. This is a rare edge case.",
     "file": "src/components/music-quiz/MusicQuizPlayerStage.vue",
     "line": 66
    },
@@ -62,32 +41,77 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "award_fastest is only used as a personal stat label next to personal_title/personal_correct; personal_fastest would be consistent.",
+    "reason": "Nothing in the code uses 'award_fastest' except this personal stat; 'personal_fastest' would match the other new keys.",
     "file": "src/translations/en.json",
     "line": 2189
+   },
+   {
+    "ids": [
+     "A3",
+     "B3",
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test comment describes a past crash on the host screen instead of what the test guards now.",
+    "file": "src/helpers/music_quiz_stats.test.ts",
+    "line": 36
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helpers readStored and writeStored sit above the exported composable, which goes against the team's review guidelines.",
+    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
+    "line": 20
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring explains storage and reset internals rather than what a caller gets back.",
+    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
+    "line": 38
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The watcher body is about 50 lines. Moving the reset check and entry building into named functions would make it clearer. This is optional.",
+    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
+    "line": 65
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Personal stats are counted on the phone from the reveals it sees, so missed reveals drop rounds. The server should send per-player results.",
+    "raised_by": [
+     "pullreview-6197745941",
+     "review-4806738207"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This adds a \"Your game\" card to the player's end screen in Music Quiz, between the podium and the leaderboard. It shows the rounds the player got right and their fastest correct answer. The game-over text moves into a screen-reader-only block. The change is small, well tested and keeps the stage's API compatible. One design point needs attention. The review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] The personal stats are counted on the phone from the reveals it happens to see (`src/composables/music-quiz/useMusicQuizPersonalStats.ts:83`). If a phone locks, reconnects or misses a short auto-advancing reveal, that round drops out of both numbers, so a 5-round game can show \"3/4\" with nothing to say a round is missing. These results belong to the server: it should send each player's correct count and fastest answer in the finished state, so every client shows the same, complete numbers.",
-  "inline": [
-   {
-    "file": "src/composables/music-quiz/useMusicQuizPersonalStats.ts",
-    "line": 83,
-    "body": "[PROBLEM] A round only counts if this device saw its reveal or the finished state. A phone that locks or reconnects through a short auto-advancing reveal loses that round from both the correct count and the total, with no sign that a round is missing. The server owns these results; having it send per-player stats in the finished state would make them complete and the same on every client.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @stvncode! This adds a \"Your game\" card to the player's end screen in Music Quiz, between the podium and the leaderboard. It shows the rounds the player got right and their fastest correct answer, and moves the game-over text into a screen-reader-only block. The change is small, well tested and keeps the stage's props compatible.\n\nThe review of this commit is now complete. The design point already raised on this commit still stands: the stats are counted on the phone from the reveals it happens to see, and these results belong to the server (`src/composables/music-quiz/useMusicQuizPersonalStats.ts:83`).\n\n**Requested changes**\n\nNo new requested changes beyond that open point. Once it's resolved, a maintainer will take it from here.",
+  "inline": [],
   "memory_candidates": [],
-  "summary": "Adds a per-player stats card to the Music Quiz end screen. One problem: stats tallied on the phone miss rounds whose reveal the device didn't see. The review isn't fully finished."
+  "summary": "The only problem is the one already raised on this commit: the per-player stats are counted on the phone instead of coming from the server. Everything else is minor."
  },
  "request_id": "frontend-3545-issue-7425692241",
- "seconds": 54.767946678000044,
- "credits": 27.97084
+ "seconds": 46.31178238100006,
+ "credits": 28.96436
 }
