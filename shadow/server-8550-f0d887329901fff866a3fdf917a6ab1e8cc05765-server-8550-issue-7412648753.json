@@ -1,0 +1,113 @@
+{
+ "repo": "server",
+ "pr": 8550,
+ "head": "f0d887329901fff866a3fdf917a6ab1e8cc05765",
+ "request_id": "server-8550-issue-7412648753",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47342289915,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 73,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796390252,
+ "seconds": {
+  "setup": 39,
+  "gather": 17,
+  "legs": 227,
+  "judge": 68,
+  "checks": 30
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 97.90367966999999,
+   "credits": 45.12552,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/providers/sonos/player.py",
+      "line": 3763,
+      "explanation": "Proxied artwork is cached by (provider, path) for up to an hour. If the speaker keeps the same getaa URL across tracks of one AirPlay or line-in session, clients will see the first track's artwork, while before they fetched it from the speaker. I couldn't tell from the code whether the URL stays the same per session, so this is unconfirmed.",
+      "fix": "Check that the getaa URL changes per track. If it doesn't, add a per-track value such as the track name to the proxied path."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The change only touches the Sonos provider and its tests. Shared code is only called: metadata.get_image_url is used the same way the Home Assistant player provider uses it.",
+      "file": "music_assistant/providers/hass_players/player.py",
+      "line": 552
+     },
+     {
+      "fact": "Fetching the image falls back to Provider.resolve_image, which returns the path unchanged. The speaker URL is then fetched over HTTP by the server, so the Sonos provider doesn't need its own resolver.",
+      "file": "music_assistant/models/provider.py",
+      "line": 258
+     },
+     {
+      "fact": "If one of the server's own imageproxy URLs is ever proxied again, it resolves back to the original image, so wrapping it twice still works.",
+      "file": "music_assistant/helpers/images.py",
+      "line": 365
+     }
+    ],
+    "unread": [],
+    "summary": "A focused Sonos-only fix that routes LAN-only http artwork through the server's imageproxy, with tests. There is one minor, unconfirmed point about cached artwork for AirPlay sessions."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 196.757031224,
+   "credits": 93.7992,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 87.16111723799999,
+   "credits": 63.65068,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 45.202814977,
+  "credits": 26.11326,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "This is speculative and the finding itself calls it unconfirmed. Nothing in the code shows the speaker reuses one getaa URL for different tracks, and the URL carries a per-item `u=` parameter. Without a plausible way it goes wrong in normal use, it is not worth raising.",
+     "file": "music_assistant/providers/sonos/player.py",
+     "line": 3763
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @MarvinSchenkel! When playback starts outside Music Assistant (the Sonos app, or AirPlay from a phone), the speaker reports its artwork as a plain `http://<speaker>:1400/getaa?...` URL. This PR wraps that URL in a server imageproxy URL so the hosted web app, remote access and cast dashboards can load it over https. Artwork that is already https, and the server's own URLs, are passed through unchanged. This works the same way the AirPlay provider handles external artwork. The tests cover both the proxied case and the pass-through case.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. Sonos is a player provider, so please confirm the artwork shows up when playing from the Sonos app or over AirPlay on a real speaker. Nothing on the PR confirms that yet.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small fix that proxies the speaker's LAN-only artwork URLs, with no requested changes. A test on a real Sonos speaker still needs to be confirmed."
+  }
+ },
+ "memory_candidates": []
+}
