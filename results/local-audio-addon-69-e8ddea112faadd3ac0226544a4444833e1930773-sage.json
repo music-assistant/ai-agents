@@ -1,0 +1,186 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e8ddea112faadd3ac0226544a4444833e1930773",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "docker-compose.build.yml",
+      "line": 29,
+      "explanation": "The PR describes the build file as the old file under a new name, but its commented PulseAudio mounts and PULSE_*/XDG_RUNTIME_DIR defaults were changed to `/run/user/${SENDSPIN_USER_ID}/...`, while the host side is still hardcoded to `/run/user/1000`. This file has no env_file, and its own `SENDSPIN_USER_ID` is a commented container variable that Compose does not use when it fills in `${...}`. Unless a .env sets SENDSPIN_USER_ID, these paths become `/run/user//pulse/...`, and the release asset generated from this file gets the same paths.",
+      "principle": "Broken functionality is a must-fix bug, and a pull request must keep to the single change it describes",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+    },
+    {
+      "severity": "problem",
+      "file": "docker-examples/docker-compose.pulse.yml",
+      "line": 1,
+      "explanation": "The PR bundles three changes: switching the default Compose file, adding a separate PulseAudio example project, and a version bump. The PulseAudio example is its own change and belongs in a separate PR.",
+      "principle": "MUST keep pull requests small and single-purpose; move unrelated changes into their own dedicated PR",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    },
+    {
+      "severity": "minor",
+      "file": "docker-examples/docker-compose.pulse.yml",
+      "line": 15,
+      "explanation": "This file is an almost line-for-line copy of docker-compose.yml, including the healthcheck, security_opt, volumes and entrypoint, so the two will drift apart. A Compose override file or `extends` on docker-compose.yml that adds only the PulseAudio parts would avoid the second copy.",
+      "principle": "Prefer reusing existing shared pieces and extracting duplicated logic over reimplementing the same thing",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "docker-examples/.env.example",
+      "line": 51,
+      "explanation": "This comment, copied from the root .env.example, tells the user to uncomment `environment:` and the PulseAudio mounts in docker-compose.yml. docker-compose.pulse.yml already turns them on and mounts the whole runtime directory instead, so the instruction is wrong for this file.",
+      "principle": "Comments must describe the current behavior of the code they accompany",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "docker-compose.yml",
+      "line": 82,
+      "explanation": "Replacing the image entrypoint with a shell wrapper that sets the name to the hostname and then runs `exec /init` puts the default name in the Compose file rather than the image. It ties the file to the image's internal `/init`, and it works against the fixed `Local Audio` default that common.sh sets on purpose. A change to the default name belongs in the image's option handling.",
+      "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 74568380000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 28
+      },
+      "cache_read": {
+        "tokenCount": 667184
+      },
+      "cache_write": {
+        "tokenCount": 78667
+      },
+      "output": {
+        "tokenCount": 10940
+      }
+    },
+    "totalApiDurationMs": 102390,
+    "sessionStartTime": "2026-12-04T23:45:02.299Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 13,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 745879,
+          "outputTokens": 10940,
+          "cacheReadTokens": 667184,
+          "cacheWriteTokens": 78667,
+          "reasoningTokens": 7127
+        },
+        "cacheExpiresAt": "2026-12-04T23:51:14.008Z",
+        "totalNanoAiu": 74568380000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 28
+          },
+          "cache_read": {
+            "tokenCount": 667184
+          },
+          "cache_write": {
+            "tokenCount": 78667
+          },
+          "output": {
+            "tokenCount": 10940
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 102390,
+        "totalNanoAiu": 74568380000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 13,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 745879,
+              "outputTokens": 10940,
+              "cacheReadTokens": 667184,
+              "cacheWriteTokens": 78667,
+              "reasoningTokens": 7127
+            },
+            "totalNanoAiu": 74568380000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 28
+              },
+              "cache_read": {
+                "tokenCount": 667184
+              },
+              "cache_write": {
+                "tokenCount": 78667
+              },
+              "output": {
+                "tokenCount": 10940
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 13,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 745879,
+            "outputTokens": 10940,
+            "cacheReadTokens": 667184,
+            "cacheWriteTokens": 78667,
+            "reasoningTokens": 7127
+          },
+          "totalNanoAiu": 74568380000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 28
+            },
+            "cache_read": {
+              "tokenCount": 667184
+            },
+            "cache_write": {
+              "tokenCount": 78667
+            },
+            "output": {
+              "tokenCount": 10940
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 81629,
+    "lastCallOutputTokens": 3386
+  }
+}
