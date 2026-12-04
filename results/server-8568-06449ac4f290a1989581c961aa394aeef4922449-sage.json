@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "06449ac4f290a1989581c961aa394aeef4922449",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 206,
+   "explanation": "`_request` calls `self._breaker.record_success()` on every HTTP answer, including the proxy's own 5xx answers and a second 401. `_handle_refusal` (line 257) or the 401 path (line 159) then calls `_record_failure()`, so the failure count drops to 0 and goes back up to 1 each time. Repeated 5xx answers without `X-Cache` therefore never open the proxy breaker, and a failed trial request closes an open breaker. The README says these answers count towards the proxy's breaker. Only record success once the answer is known to be good, and add a test for 5xx answers without `X-Cache`, which the current tests miss.",
+   "principle": "A change must not ship broken functionality, and the behaviour it documents needs a test. A new controller's README must describe how the code behaves now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8568-issue-7424340006",
+ "seconds": 215.57710148,
+ "credits": 112.63298
+}
