@@ -11,32 +11,35 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "The readyRequested ref, the round_index and busy reset watchers and the guarded markReady are a near line-for-line copy of TriviaPlayerRound.vue lines 49-98. CLAUDE.md and the recorded standards ask for stateful logic shared by components to live in a composable under src/composables/.",
+    "reason": "The readyRequested ref, the round_index and busy reset watchers and markReady (lines 55-77) repeat TriviaPlayerRound.vue lines 49-98 almost line for line. The repo standards and the recorded MUST standard say stateful logic shared by components belongs in src/composables/. This was already raised on this head and the code hasn't changed.",
     "file": "src/components/music-quiz/game-types/guess-the-song/GuessTheSongPlayerRound.vue",
     "line": 56
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Move the shared optimistic-ready logic into a composable under src/composables/music-quiz/ and use it in both the Trivia and Guess the Song rounds.",
+    "raised_by": [
+     "pullreview-6197551507",
+     "review-4806572201"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! This makes Guess the Song's Ready button switch to \"Waiting for next round\u2026\" as soon as it's tapped. It goes back to \"Ready\" if the request ends without the server confirming, and it resets for each new round. A test covers the tap. The behaviour looks right, and there's one structural change to make.\n\nThe review isn't finished yet, so more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] The optimistic-ready logic (`readyRequested`, the `round_index` and `busy` reset watchers, and `markReady`) in `src/components/music-quiz/game-types/guess-the-song/GuessTheSongPlayerRound.vue:55-77` is a near copy of the same logic in `TriviaPlayerRound.vue`. The project's standard is that stateful logic shared by components lives in a composable under `src/composables/` ([frontend#2156](https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885)). Moving it into something like `src/composables/music-quiz/useOptimisticReady.ts`, used by both rounds, keeps the two game types from drifting apart.",
-  "inline": [
-   {
-    "file": "src/components/music-quiz/game-types/guess-the-song/GuessTheSongPlayerRound.vue",
-    "line": 56,
-    "body": "[PROBLEM] This optimistic-ready state, its two reset watchers and `markReady` are a near copy of the logic in `TriviaPlayerRound.vue`. Please move it into a shared composable under `src/composables/music-quiz/` (e.g. one that returns `isReady` and `markReady`) and use it in both rounds, so the two copies can't drift apart.",
-    "suggestion": null
-   }
-  ],
+  "review": "Thanks @stvncode! After a tap, Guess the Song's Ready button now changes to \"Waiting for next round\u2026\" straight away instead of waiting for the server. It goes back to \"Ready\" if the request ends without the server confirming, and it resets for each new round. A new test covers the tap, the guard against a second tap, and the reset. The behaviour looks right.\n\nNo new issues came up beyond the earlier review on this commit.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the earlier review: the optimistic-ready logic in `src/components/music-quiz/game-types/guess-the-song/GuessTheSongPlayerRound.vue:55-77` is a near copy of the same logic in `TriviaPlayerRound.vue`. The [project's standard](https://github.com/music-assistant/frontend/pull/2156#discussion_r3611283885) is that stateful logic shared by components lives in a composable under `src/composables/`, so the two copies can't drift apart.\n\nThe review isn't finished yet, so more feedback may follow.",
+  "inline": [],
   "memory_candidates": [],
-  "summary": "The change works as described, but its ready-state logic copies TriviaPlayerRound.vue when it belongs in a shared composable. Part of the review didn't finish, so more feedback may follow."
+  "summary": "The fix works and has a test. One problem is still open: the ready logic is copied from the Trivia round instead of living in a shared composable. The review isn't finished yet."
  },
  "request_id": "frontend-3539-issue-7425483557",
- "seconds": 33.871565887,
- "credits": 19.5395
+ "seconds": 37.471752299,
+ "credits": 19.03594
 }
