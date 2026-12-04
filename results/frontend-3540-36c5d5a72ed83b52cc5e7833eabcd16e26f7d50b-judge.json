@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same nearest-scrollable-ancestor walk exists in useListDragReorder.ts:70 and, with slight differences, in useMusicQuizPhaseScroll.ts:54. A shared helper would be nicer, but this is optional.",
+    "reason": "The ancestor walk does repeat logic found in useMusicQuizPhaseScroll.ts and useListDragReorder.ts. Those are private, unexported functions, though, and the phase-scroll one falls back to document.scrollingElement, which would scroll the page, the very thing this fix avoids. The cited guidance belongs to the server repository. Sharing a helper is a nice-to-have tidy-up, not something to block on.",
     "file": "src/components/music-quiz/answer-types/timeline/useTimelinePostPlacementFocus.ts",
     "line": 45
    }
@@ -23,12 +23,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @stvncode! When a Music Timeline song is placed, this replaces `scrollIntoView` with a scroll of only the nearest scrollable area. The page no longer moves and the top bar stays in place on phones. In the guest layout, that area is the `overflow-y-auto` main element. The focus behaviour and the reduced-motion handling are unchanged, and the tests now check that only the inner area scrolls.\n\n**Requested changes**\n\nNo changes requested so far. This review isn't finished yet, so more feedback may follow.",
+  "review": "Thanks @stvncode! After a Music Timeline song is placed, this stops using `scrollIntoView` to show the bonus question. Instead it scrolls only the nearest scrollable area, which in the guest layout is the `overflow-y-auto` main element. The page itself stays put, so the top bar no longer slides away on phones. Focus handling and reduced-motion behaviour are unchanged. The tests now check that only the inner area scrolls and the page around it doesn't move.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Small, well-tested scroll fix with no blocking issues. One optional duplication note, and the review isn't finished yet."
+  "summary": "A small, focused scroll fix with matching tests. The only finding is a minor note about duplicated scroll-parent lookup logic, so no changes are requested."
  },
  "request_id": "frontend-3540-issue-7425486341",
- "seconds": 24.438635648,
- "credits": 16.24472
+ "seconds": 18.582877570999926,
+ "credits": 13.93212
 }
