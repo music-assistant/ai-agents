@@ -183,7 +183,9 @@ def act(request, files, tokens):
         why = blockers(verdict, points, hardware, changes, bool(answer["vendored"]), ours,
                        post_checked.approval_problems(*approval, asked_line, **flags))
     approvable = bool(answer) and not why
-    plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), action, new, followups, approvable, muted, moved)
+    # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
+    planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
+    plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
     kind, outcome = plan["kind"], plan["outcome"]
     if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
         kind = "approval-refused" if legs_ok == 3 else "approval-waits"

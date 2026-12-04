@@ -947,3 +947,29 @@ def test_a_reason_goes_out_without_mentions(mem):
 def test_without_candidates_nothing_is_asked_of_github(mem):
     assert act(mem, mem.files_with([])) == "done"
     assert not any("propose-memory" in call for call in mem.calls)
+
+
+# ---- final review fixes ----
+
+def review_again_retry(gh, *decided):
+    """A `review again` (issue-6) whose first attempt had Sage time out, then its second attempt with every leg and these decisions."""
+    gh.add(comment(6, "server", 1, "@Bot-MArley review again", login="carol", minutes_ago=1))
+    rid = "server-1-issue-6"
+    first = artifact(("problem", 2, "Nothing guards it."), rid=rid, results={**RESULTS, "sage": {"status": "timeout"}})
+    assert act(gh, first, asked("review_again", cid=6)) == "incomplete"
+    assert len(bot_reviews(gh)) == 1 and "Some checks are still running" in bot_reviews(gh)[0]["body"]
+    return act(gh, artifact(*decided, rid=rid), asked("review_again", cid=6, attempt=2)), rid
+
+
+def test_a_review_again_retry_posts_only_what_is_new(gh):
+    outcome, rid = review_again_retry(gh, ("problem", 2, "Nothing guards it."), ("critical", 3, "It crashes on start."))
+    assert outcome == "done"
+    first, followup = bot_reviews(gh)
+    assert followup["body"].endswith(pr.marker(rid, H, "followup-1"))
+    assert "It crashes on start." in followup["body"] and "Nothing guards it" not in followup["body"]
+
+
+def test_a_review_again_retry_with_nothing_new_posts_nothing(gh):
+    outcome, rid = review_again_retry(gh, ("problem", 2, "Nothing guards it."))
+    assert outcome == "done"
+    assert len(bot_reviews(gh)) == 1 and not issue_posts(gh)
