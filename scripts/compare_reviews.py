@@ -189,16 +189,17 @@ def naming(reason, names):
 # ---- the report ----
 
 def billed(get, triage, run_id):
-    """The run's billed minutes, or None."""
+    """The run's billed minutes, or None: each job's time rounded up to a whole minute, as GitHub bills it."""
     try:
-        timing = get(f"repos/{triage}/actions/runs/{run_id}/timing")
-    except RuntimeError:
+        listing = get(f"repos/{triage}/actions/runs/{run_id}/jobs?per_page=100")
+        minutes = []
+        for job in listing["jobs"]:
+            if job.get("completed_at"):
+                start, end = (datetime.fromisoformat(job[k].replace("Z", "+00:00")) for k in ("started_at", "completed_at"))
+                minutes.append(-(-(end - start).total_seconds() // 60))
+    except (RuntimeError, KeyError, TypeError, AttributeError, ValueError):
         return None
-    total = (timing or {}).get("billable") if isinstance(timing, dict) else None
-    if not isinstance(total, dict):
-        return None
-    ms = [v.get("total_ms") for v in total.values() if isinstance(v, dict) and number(v.get("total_ms")) is not None]
-    return sum(ms) / 60000 if ms else None
+    return sum(minutes) if minutes else None
 
 
 def section(get, entries_of, triage, value, stats, names, candidates, newer):
