@@ -1,0 +1,106 @@
+{
+ "repo": "server",
+ "pr": 8524,
+ "head": "dc0873f8fa33c09f4e41b8285155c8eed8a8428b",
+ "request_id": "server-8524-issue-7398449467",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47248093402,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 577,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796349587,
+ "seconds": {
+  "setup": 46,
+  "gather": 12,
+  "legs": 241,
+  "judge": 83,
+  "checks": 27
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 83.454822218,
+   "credits": 43.4761,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "scripts/release_announcement.py",
+      "line": 289,
+      "explanation": "`write_with_claude` runs inside `main`'s try block, and that block only catches AnnouncementError, OSError and ReleaseWorkflowError. Any other error on the optional Claude path skips the fixed-text fallback, fails the step and posts no announcement. Examples are a TypeError from SDK 2.17.0 rejecting the beta-only `betas`/`fallbacks` arguments, or an unexpected response shape. Reading the code alone can't show whether the pinned SDK accepts these arguments.",
+      "fix": "Catch Exception around the Claude call in `write_with_claude` (or around the call in `main`), log the type name and return None so the fixed texts are used."
+     },
+     {
+      "severity": "minor",
+      "file": ".github/workflows/release.yml",
+      "line": 1857,
+      "explanation": "Only `anthropic` itself is pinned. Its dependencies (httpx, pydantic and others) install unpinned and without hashes, into a job that also holds the Discord webhook secrets and the Anthropic key.",
+      "fix": "Install from a small requirements file with pinned versions and hashes (`pip install --require-hashes -r ...`)."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "`build_announcement` only gains the optional `claude_text` keyword, which defaults to None. Without it, the old highlight and count text paths are used, so existing callers get the same output. `main` is the only caller outside the tests.",
+      "file": "scripts/release_announcement.py",
+      "line": 289
+     },
+     {
+      "fact": "`highlights()` now goes through `_changes_by_section` with the same section-tracking, prefix and credit-stripping logic as before, so it returns the same entries in the same order.",
+      "file": "scripts/release_announcement.py",
+      "line": 407
+     }
+    ],
+    "unread": [],
+    "summary": "The Claude-written highlights and summary fall back cleanly on known SDK errors, and their output is checked before posting. Two minor points: an unexpected error on the Claude path loses the whole announcement instead of using the fixed texts, and the SDK's dependencies install unpinned."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 209.832418928,
+   "credits": 76.7934,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 99.299998021,
+   "credits": 58.65118,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "scripts/release_announcement.py",
+     "line": 136,
+     "explanation": "The prompt tells Claude to return an empty list when no change is worth testing, and the schema allows it. But `_checked_texts` (line 517) treats an empty list as a failure, logs \"has 0 texts\" and falls back to the fixed highlights, so the PR titles Claude just judged not worth testing get listed anyway. Either map an empty answer to `NO_HIGHLIGHTS_TEXT` or drop that instruction from the prompt.",
+     "principle": "Prefer the simplest solution that works, and keep the code consistent with what it asks for; don't add paths that contradict each other.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+     "severity": "minor",
+     "file": "scripts/release_announcement.py",
+     "line": 102,
+     "explanation": "`ANTHROPIC_FEDERATION_RULE_ID` counts as a Claude credential, and a test covers it, but the release workflow never sets it and the announce job doesn't grant `id-token: write`. Nothing uses this Workload Identity Federation path, so it is flexibility added for a case that doesn't exist yet.",
+     "principle": "Prefer not introducing an abstraction (helper method, separate file) for logic with only one real consumer; avoid speculative flexibility.",
+     "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "bad-shape",
+  "seconds": 61.945332974999985,
+  "credits": 38.86486
+ },
+ "memory_candidates": []
+}
