@@ -53,7 +53,7 @@ LINK = "I have nothing to add to my review of this commit: {url}"
 WAITS = "The approval waits for the rest of the review's checks."
 REFUSED_APPROVAL = "I can't approve this commit: {why}."
 ADDS = "This adds to the earlier review of this commit."
-MORE = "{count} more are on the dashboard."
+MORE = "{count} more weren't listed here for length."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
 OPEN_POINT = "a point in the conversation is still open"
@@ -146,10 +146,12 @@ def act(request, files, tokens):
                                         changes_requested=changes)
         if not hardware and others_hardware(answer, talk, author):
             notes.append(HARDWARE_NOT_AUTHORS)
+    items = [*talk["reviews"], *talk["issue"], *talk["review"]]
+    before = responses.find(log, rid)
     entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "action": action, "requested_by": request["requested_by"],
              "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
              "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],
-             "outcome": "posting", "memory": [], **({"notes": notes} if notes else {})}
+             "said": said_of(before, head, items) if before else {}, "outcome": "posting", "memory": [], **({"notes": notes} if notes else {})}
     save()
     if pull["state"] != "open":
         if not muted:
@@ -161,7 +163,7 @@ def act(request, files, tokens):
     mine = bot_posts(rid, head, reviews, issue, inline)
     on_head = sorted((r for r in reviews if reviewed_on(r, head)), key=lambda r: pr.parse_time(r["submitted_at"]))
     followups = followups_on(head, reviews, issue)
-    said = said_on(head, log, reviews, issue, inline)
+    said = said_on(head, log, items)
     new = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
     who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
     people = {author} | ({request["requested_by"]} if action == "approve" else set())
@@ -235,6 +237,7 @@ def act(request, files, tokens):
         return end("done" if kind == "approval" else "incomplete", posted=list(mine.values()))
     url = result["posted"]
     if is_review(part):
+        entry["said"][part] = open_lines(listed if kind == "followup" else findings)
         review_results.save(triage, review_results.result_path(repo, number, head, "posted"), {"url": url, "head_sha": head, "request_id": rid},
                             state, once=True)
     return end(outcome, posted=[*mine.values(), url])
@@ -320,21 +323,38 @@ def key_of(finding):
     return f"{finding['file']}:{finding['line']}"
 
 
-def said_on(head, log, reviews, issue_comments, review_comments):
-    """The places of the criticals and problems in act's entries for this head whose request posted: it recorded a post, or its review
-    of the head is on the PR."""
-    places = set()
-    for e in log:
-        if not (isinstance(e, dict) and e.get("head_sha") == head and isinstance(e.get("still_open"), list)):
-            continue
-        if e.get("posted") or any(is_review(part) for part in bot_posts(e.get("request_id"), head, reviews, issue_comments, review_comments)):
-            places |= {found[1] for line in e["still_open"] if isinstance(line, str) and (found := OPEN_LINE.match(line))}
-    return places
+def said_on(head, log, items):
+    """The places of the criticals and problems that act's posts on this head listed, by every request."""
+    return {key for e in log if isinstance(e, dict) and e.get("head_sha") == head
+            for lines in said_of(e, head, items).values() for key in keys_of(lines)}
+
+
+def said_of(entry, head, items):
+    """{part: the lines it listed} of an entry's posts on this head: what it recorded after posting, and for a review part whose marker
+    is on the PR but wasn't recorded (a run that died after posting), the lines the entry held when it posted: all of them for a whole
+    review, those whose place the text shows for a follow-up."""
+    said = entry.get("said") if isinstance(entry.get("said"), dict) else {}
+    said = {part: [line for line in lines if isinstance(line, str)] for part, lines in said.items() if isinstance(lines, list)}
+    still = entry.get("still_open")
+    still = [line for line in still if isinstance(line, str)] if isinstance(still, list) else []
+    for item in items:
+        mark = marked(item, head)
+        if mark and mark[0] == entry.get("request_id") and is_review(mark[1]) and mark[1] not in said:
+            text = item.get("body") or ""
+            said[mark[1]] = [line for line in still if not mark[1].startswith("followup-")
+                             or any(f"`{key.removesuffix(':None')}`" in text for key in keys_of([line]))]
+    return said
+
+
+def keys_of(lines):
+    return {found[1] for line in lines if (found := OPEN_LINE.match(line))}
 
 
 def followup_text(mentions, new):
-    """(a follow-up's text, the findings it lists): as many as fit in the judge's length, at most MAX_LISTED, and how many more there are."""
+    """(a follow-up's text, the findings it lists): criticals first, as many as fit in the judge's length, at most MAX_LISTED, and how
+    many more there are."""
     lines, listed = [" ".join([*mentions, ADDS]), ""], []
+    new = sorted(new, key=lambda f: f["severity"] != "critical")
     for f in new[:MAX_LISTED]:
         line = f"- [{f['severity'].upper()}] `{place_of(f)}`: {f['reason']}"
         if len("\n".join([*lines, line])) > MAX_REVIEW - 100:

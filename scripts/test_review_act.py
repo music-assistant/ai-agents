@@ -308,7 +308,8 @@ def test_the_entry_names_the_full_head_for_the_next_incremental_review(gh):
     assert found["still_open"] == [f"[problem] {P}:2: Nothing guards it."]
     assert review_gather.last_review(log, None)["open"] == found["still_open"]
     assert set(found) == {"request_id", "attempt", "time", "action", "requested_by", "head_sha", "comments", "legs", "judge", "review", "still_open",
-                          "verdict", "posted", "outcome", "memory"}
+                          "verdict", "posted", "said", "outcome", "memory"}
+    assert found["said"] == {"review": found["still_open"]}
     assert found["legs"] == {"claude": "ok", "grok": "ok", "sage": "ok"} and found["judge"] == "ok" and found["comments"] == ["issue-5"]
     assert found["verdict"] == "almost-ready" and found["memory"] == []
 
@@ -657,7 +658,8 @@ def test_review_again_on_an_approved_head_posts_a_review_not_a_second_approval(g
 def test_a_crash_after_posting_doesnt_post_the_findings_again(gh):
     files = artifact(("problem", 2, "Nothing guards it."))
     assert act(gh, files) == "done"
-    gh.responses["server-1"][-1].update(outcome="posting", posted=[])
+    # It died after posting: the entry is as step 5 saved it
+    gh.responses["server-1"][-1].update(outcome="posting", posted=[], said={})
     del gh.results[f"results/server-1-{H}-posted.json"]
     assert act(gh, files, asked(attempt=2)) == "done"
     assert len(bot_reviews(gh)) == 1 and not issue_posts(gh)
@@ -705,7 +707,60 @@ def test_a_follow_up_holds_what_fits_and_says_how_many_more(gh):
     assert act(gh, files) == "done"
     text = next(r for r in bot_reviews(gh) if "marley" in r["body"])["body"]
     listed = len(re.findall(r"Problem \d+:", text))
-    assert 0 < listed < 12 and f"{12 - listed} more are on the dashboard." in text
+    assert 0 < listed < 12 and f"{12 - listed} more weren't listed here for length." in text
+
+
+def test_a_follow_up_lists_the_criticals_first_and_the_next_lists_what_it_left_out(gh):
+    routine_review(gh, "The review.")
+    results = {**RESULTS, "grok": ok([{**GROK, "line": n} for n in range(1, 13)])}
+    decided = [("problem", n, f"Problem {n}.") for n in range(1, 12)] + [("critical", 12, "It crashes on start.")]
+    assert act(gh, artifact(*decided, results=results)) == "done"
+    first = bot_reviews(gh)[-1]["body"]
+    assert "It crashes on start." in first and "Problem 10." not in first and "Problem 11." not in first
+    assert "2 more weren't listed here for length." in first
+    gh.add(comment(6, "server", 1, "@Bot-MArley review", login="carol", minutes_ago=1))
+    rid = "server-1-issue-6"
+    assert act(gh, artifact(*decided, results=results, rid=rid), asked(cid=6)) == "done"
+    second = bot_reviews(gh)[-1]["body"]
+    assert second.endswith(pr.marker(rid, H, "followup-2"))
+    assert "Problem 10." in second and "Problem 11." in second and "crashes" not in second and "Problem 9." not in second
+    assert "more weren't listed" not in second
+
+
+def test_a_follow_up_that_couldnt_be_posted_is_posted_by_the_next_attempt(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}})) == "incomplete"
+    files = artifact(("problem", 2, "Nothing guards it, still."), ("critical", 3, "It crashes on start."))
+    gh.broken.add("POST repos/music-assistant/server/pulls/1/reviews")
+    with pytest.raises(RuntimeError):
+        act(gh, files, asked(attempt=2))
+    gh.broken.clear()
+    assert act(gh, files, asked(attempt=3)) == "done"
+    first, followup = bot_reviews(gh)
+    assert "It crashes on start." in followup["body"] and "Nothing guards it" not in followup["body"]
+
+
+def test_a_refused_follow_up_leaves_its_findings_unsaid(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}})) == "incomplete"
+    token = sandbox_check.token_samples()["other"].decode()
+    files = artifact(("critical", 3, "It crashes on start."), ("problem", 4, f"It leaks {token}."))
+    assert act(gh, files, asked(attempt=2)) == "incomplete"
+    assert len(bot_reviews(gh)) == 1 and "[critical] " + P + ":3: It crashes on start." in entry(gh)["still_open"]
+    assert act(gh, artifact(("critical", 3, "It crashes on start.")), asked(attempt=3)) == "done"
+    assert "It crashes on start." in bot_reviews(gh)[1]["body"]
+
+
+def test_a_crash_after_a_follow_up_counts_only_what_it_listed(gh):
+    routine_review(gh, "The review.")
+    results = {**RESULTS, "grok": ok([{**GROK, "line": n} for n in range(1, 13)])}
+    files = artifact(*(("problem", n, f"Problem {n}.") for n in range(1, 13)), results=results)
+    assert act(gh, files) == "done"
+    # It died after posting: the entry is as step 5 saved it
+    gh.responses["server-1"][-1].update(outcome="posting", posted=[], said={})
+    del gh.results[f"results/server-1-{H}-posted.json"]
+    assert act(gh, files, asked(attempt=2)) == "done"
+    bodies = [r["body"] for r in bot_reviews(gh) if "marley" in r["body"]]
+    assert [len(re.findall(r"Problem \d+\.", body)) for body in bodies] == [10, 2]
+    assert all(bodies[0].count(f"Problem {n}.") + bodies[1].count(f"Problem {n}.") == 1 for n in range(1, 13))
 
 
 def test_an_approve_refusal_lists_a_few_reasons_and_counts_the_rest():
