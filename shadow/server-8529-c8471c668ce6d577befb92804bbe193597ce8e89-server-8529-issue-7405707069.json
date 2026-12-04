@@ -1,0 +1,89 @@
+{
+ "repo": "server",
+ "pr": 8529,
+ "head": "c8471c668ce6d577befb92804bbe193597ce8e89",
+ "request_id": "server-8529-issue-7405707069",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47296040621,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 29,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796372170,
+ "seconds": {
+  "setup": 36,
+  "gather": 14,
+  "legs": 235,
+  "judge": 42,
+  "checks": 29
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 104.055705696,
+   "credits": 42.67442,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "_replay_mdns_discovery is private and only called from run_provider_discovery; its output stays (type, lowercased instance name) pairs fed to the same confirm/replay path, so providers see the same callbacks.",
+      "file": "music_assistant/controllers/discovery/controller.py",
+      "line": 188
+     },
+     {
+      "fact": "A service known only by its PTR has no own cache entries, so all() over an empty list marks it unconfirmed and it is asked on the network before being replayed; stale devices are still filtered.",
+      "file": "music_assistant/controllers/discovery/controller.py",
+      "line": 476
+     }
+    ],
+    "unread": [],
+    "summary": "The replay now finds services through their unexpired pointer records, which fixes the missed rediscovery after a reload, and a focused test covers it. No problems found."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 209.647583701,
+   "credits": 57.3746,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 47.66200952199999,
+   "credits": 31.92444,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 22.964176484000006,
+  "credits": 15.04318,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @MarvinSchenkel! After a provider reload, the mDNS replay now finds services through each type's unexpired PTR records instead of through cache key names. This means devices whose own SRV/TXT records have expired while the browser kept their pointer fresh, such as a HEOS receiver, are replayed again. A service known only by its pointer has no own cache entries, so it is still asked on the network before it is replayed, and stale devices stay filtered out. The new test covers that case.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because discovery talks to physical devices, a check on real hardware is still worth recording: the description says the reporter tested it, but the author or a team member hasn't confirmed a run on a device.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "PTR-based mDNS replay after a provider reload looks correct and is covered by a new test; no changes requested. A test on real hardware is still unconfirmed by the author or a team member."
+  }
+ },
+ "memory_candidates": []
+}
