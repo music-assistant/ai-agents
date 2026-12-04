@@ -158,8 +158,8 @@ def test_hardware_accepts_the_authors_pull_request_text():
 
 # --- verdict --------------------------------------------------------------------------------------
 
-def decide(findings=(), points=(), legs_ok=3, pull=PULL, read_all=True, hardware=True, judge=JUDGE, changes_requested=False):
-    return verdict(judge, list(findings), list(points), legs_ok, pull, read_all, hardware, changes_requested=changes_requested)
+def decide(findings=(), points=(), legs_ok=3, pull=PULL, read_all=True, hardware=True, judge=JUDGE, changes_requested=False, merged=True):
+    return verdict(judge, list(findings), list(points), legs_ok, pull, read_all, hardware, changes_requested=changes_requested, merged=merged)
 
 
 def test_nothing_in_the_way_is_ready_to_merge():
@@ -176,6 +176,11 @@ def test_a_problem_or_a_critical_is_never_ready():
                                   {"points": [point(["issue-1"], [], "open")]}, {"changes_requested": True}])
 def test_each_rule_limits_the_verdict_to_almost_ready(what):
     assert decide(**what) == "almost-ready"
+
+
+def test_a_merge_that_isnt_known_to_be_clean_is_never_ready():
+    assert verdict(JUDGE, [], [], 3, {**PULL, "mergeable": None}, True, True, changes_requested=False, merged=True) == "almost-ready"
+    assert decide(merged=False) == "almost-ready"
 
 
 def test_a_spec_requirement_not_met_is_not_ready_yet_and_one_in_scope_that_is_unclear_is_almost_ready():

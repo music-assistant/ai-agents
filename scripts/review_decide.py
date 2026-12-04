@@ -107,13 +107,14 @@ def maintainer_changes_requested(talk, team):
     return "CHANGES_REQUESTED" in latest.values()
 
 
-def verdict(judge, findings, points, legs_ok, pull, read_all, hardware, *, changes_requested):
-    """TRIAGE.md step 8's verdict. The judge's almost-ready only means "otherwise"; its not-ready-yet lowers the verdict."""
+def verdict(judge, findings, points, legs_ok, pull, read_all, hardware, *, changes_requested, merged):
+    """TRIAGE.md step 8's verdict. The judge's almost-ready only means "otherwise"; its not-ready-yet lowers the verdict. Ready to merge needs
+    `merged` (gather merged the PR onto its base cleanly) and GitHub's mergeable to be true."""
     severities = {finding["severity"] for finding in findings}
     statuses = {requirement["status"] for requirement in judge["spec"]}
     if "critical" in severities or statuses & {"not-met", "partly-met"}:
         best = "not-ready-yet"
-    elif ("problem" in severities or legs_ok < 3 or not read_all or not hardware or pull.get("mergeable") is False
+    elif ("problem" in severities or legs_ok < 3 or not read_all or not hardware or not merged or pull.get("mergeable") is not True
           or changes_requested or any(point["status"] == "open" for point in points)):
         best = "almost-ready"
     else:

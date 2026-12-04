@@ -450,7 +450,23 @@ def blocked_by_a_leg(gh, files):
     return files
 
 
-@pytest.mark.parametrize("block", [blocked_by_changes, blocked_by_point, blocked_by_hardware, blocked_by_rules, blocked_by_a_leg])
+def blocked_by_an_unknown_merge(gh, files):
+    gh.prs[KEY]["mergeable"] = None
+    return files
+
+
+def blocked_by_gathers_merge(gh, files):
+    files["gathered.json"]["merged"] = False
+    return files
+
+
+def blocked_by_gathers_merge_while_github_has_none(gh, files):
+    gh.prs[KEY]["mergeable"] = None
+    return blocked_by_gathers_merge(gh, files)
+
+
+@pytest.mark.parametrize("block", [blocked_by_changes, blocked_by_point, blocked_by_hardware, blocked_by_rules, blocked_by_a_leg,
+                                   blocked_by_an_unknown_merge, blocked_by_gathers_merge, blocked_by_gathers_merge_while_github_has_none])
 def test_anything_that_blocks_an_approval_gets_a_review_instead(gh, block):
     files = block(gh, copy.deepcopy(approvable(gh)))
     act(gh, files)
@@ -995,3 +1011,13 @@ def test_a_file_level_finding_is_new_when_the_review_named_only_a_line(gh):
     assert act(gh, artifact(("critical", None, "The module never closes its session."))) == "done"
     followup = bot_reviews(gh)[-1]
     assert followup["body"].endswith(pr.marker(RID, H, "followup-1")) and "never closes its session" in followup["body"]
+
+
+def test_an_approve_on_a_merge_that_isnt_known_to_be_clean_says_so(gh):
+    request = approve_request(gh)
+    routine_review(gh, "The review.")
+    gh.prs[KEY]["mergeable"] = None
+    assert act(gh, approvable(gh), request) == "done"
+    (line,) = issue_posts(gh)
+    assert f"I can't approve this commit: the review doesn't find it ready to merge; {review_act.NOT_MERGED}." in line["body"]
+    assert len(bot_reviews(gh)) == 1

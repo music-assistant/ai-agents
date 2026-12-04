@@ -58,6 +58,7 @@ ADDS = "This adds to the earlier review of this commit."
 MORE = "{count} more weren't listed here for length."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
+NOT_MERGED = "it doesn't merge cleanly onto the base branch yet"
 OPEN_POINT = "a point in the conversation is still open"
 NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
 CHANGES = "a maintainer asked for changes"
@@ -141,6 +142,7 @@ def act(request, files, tokens):
     # 5. What the judge's answer comes to, by the rules, in the entry
     answer = judge["answer"] if judge_ok else None
     findings, points, hardware, changes, verdict, notes = [], [], False, False, None, []
+    merges = gathered.get("merged") is True and pull.get("mergeable") is True
     if answer:
         team = rg.again(pr.team_list, triage, state)
         findings = review_decide.confirmed(answer)
@@ -148,7 +150,7 @@ def act(request, files, tokens):
         hardware = review_decide.hardware_ok(answer, talk, pull)
         changes = review_decide.maintainer_changes_requested(talk, team)
         verdict = review_decide.verdict(answer, findings, points, legs_ok, pull, read_all(legs["claude"]), hardware,
-                                        changes_requested=changes)
+                                        changes_requested=changes, merged=gathered.get("merged") is True)
         if not hardware and others_hardware(answer, talk, author):
             notes.append(HARDWARE_NOT_AUTHORS)
     items = [*talk["reviews"], *talk["issue"], *talk["review"]]
@@ -180,7 +182,7 @@ def act(request, files, tokens):
         flags = {"live": True, "by_act": True, "posted": posted, "claude": {"status": statuses["claude"]}}
         # Ruling R14: bumps and other repos keep the routine's approval, with its CI, version and registry checks
         ours = repo == "server" and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
-        why = blockers(verdict, points, hardware, changes, bool(answer["vendored"]), ours,
+        why = blockers(verdict, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                        post_checked.approval_problems(*approval, asked_line, **flags))
     approvable = bool(answer) and not why
     # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
@@ -424,9 +426,10 @@ def others_hardware(answer, talk, author):
     return any(name in names and rg.login_of(names[name].get("user")).lower() != author.lower() for name in answer["hardware"]["evidence"])
 
 
-def blockers(verdict, points, hardware, changes, vendored, ours, problems):
+def blockers(verdict, merges, points, hardware, changes, vendored, ours, problems):
     """What keeps the head from an approval, in fixed words and approval_problems' own."""
     why = [] if verdict == "ready-to-merge" else [NOT_READY]
+    why += [] if merges else [NOT_MERGED]
     why += [OPEN_POINT] if any(point["status"] == "open" for point in points) else []
     why += [] if hardware else [NO_HARDWARE]
     why += [CHANGES] if changes else []
