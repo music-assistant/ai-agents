@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "06449ac4f290a1989581c961aa394aeef4922449",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_request` calls `record_success()` on the proxy-wide breaker for every answer, including the proxy's own 5xx and a second 401. That resets the count before `_record_failure()` runs, so the count only reaches 1 and never the threshold of 3. A failed trial after a pause also closes an open breaker. This contradicts README line 49, and no test covers 5xx answers without `X-Cache`.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 206
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The `http_environment` fixture builds `MusicAssistant` with `object.__new__` and then reads `mass.http_session`. That property now reads `self.provider_proxy.session_middlewares`, which this object never has, and `MusicAssistant` has no `__getattr__`. The fixture therefore raises `AttributeError` once merged.",
+    "file": "tests/providers/feiniu_music/test_http_session.py",
+    "line": 129
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several private methods (`_send_via_proxy`, `_check_usable`, `_read_refusal`, `_handle_refusal`, `_wait_for_budget`) have multi-line docstrings with `:raises:` lists. The guidelines ask for one-line docstrings on private methods.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 126
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This adds a core `provider_proxy` controller, switched off for now, that sends routed metadata requests through the Music Assistant proxy. It falls back to a direct request whenever the proxy can't help. It also adds circuit breakers, budget handling, a diagnostics section, a README and thorough tests. The design is clean and production behavior stays unchanged while the proxy is off. Two things need fixing first.\n\n**Requested changes**\n\n1. [PROBLEM] The proxy-wide circuit breaker never opens on repeated 5xx answers without `X-Cache` (`music_assistant/controllers/provider_proxy/controller.py:206`). `_request` calls `self._breaker.record_success()` on every HTTP answer, so the count resets before `_handle_refusal` or the 401 path records the failure, and it never gets past 1. A failed trial after a pause also closes an open breaker. The README says these answers count towards the proxy's breaker. Only record success once the answer is known to be good, and add a test with three 5xx answers without `X-Cache`.\n2. [PROBLEM] `MusicAssistant.http_session` and `http_session_no_ssl` now read `self.provider_proxy.session_middlewares` (`music_assistant/mass.py:568` and `:581`). The `http_environment` fixture in `tests/providers/feiniu_music/test_http_session.py:123-129` builds a bare `MusicAssistant` with `object.__new__` and never sets `provider_proxy`, so every test using it fails with `AttributeError` once merged. Either set `provider_proxy` in that fixture, or fall back to no middlewares when it isn't set.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 206,
+    "body": "[PROBLEM] This resets the proxy-wide breaker on every answer, including the proxy's own 5xx and a second 401. `_handle_refusal` and the 401 path then record a failure on a count that was just zeroed, so it never reaches the threshold. A failed trial after a pause also closes the breaker. The README says other 5xx answers count towards the proxy's breaker. Only record success once the answer is known to be good (with `X-Cache`, or a 400/404/429 the proxy answered on purpose), and add a test with three 5xx answers without `X-Cache`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/mass.py",
+    "line": 568,
+    "body": "[PROBLEM] `tests/providers/feiniu_music/test_http_session.py` (lines 123-129) builds a bare `MusicAssistant` with `object.__new__` and then reads `mass.http_session`. It never sets `provider_proxy`, so this line raises `AttributeError` and every test using that fixture fails. Set `provider_proxy` in the fixture, or fall back to no middlewares when the controller isn't there yet (here and in `http_session_no_ssl`).",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Two problems: the proxy-wide circuit breaker never opens on repeated 5xx answers, and a feiniu_music test fixture breaks on the new `provider_proxy` dependency in `http_session`. No spec, and no hardware test needed."
+ },
+ "request_id": "server-8568-issue-7424340006",
+ "seconds": 82.69689401600004,
+ "credits": 44.12506
+}
