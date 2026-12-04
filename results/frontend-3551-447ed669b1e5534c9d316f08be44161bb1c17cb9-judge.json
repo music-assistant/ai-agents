@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "447ed669b1e5534c9d316f08be44161bb1c17cb9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Every supported host state type requires `sources`, `playback` and a boolean `play_reveal_audio`, and the other host panels read them directly. The `?? []`, `playback?.mode ?? props.state.mode` and `=== true` fallbacks (lines 124, 128, 183) only hide a broken server contract, which the frontend standards forbid.",
+    "file": "src/components/music-quiz/MusicQuizGameSettingsSheet.vue",
+    "line": 124
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The screen-reader-only SheetDescription repeats the visible `game_settings_locked` paragraph word for word, so screen readers hear it twice. This is small.",
+    "file": "src/components/music-quiz/MusicQuizGameSettingsSheet.vue",
+    "line": 22
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "TriviaHostPanel shows the same setting as reveal_audio_on/off, while the sheet shows yes/no. The wording differs, but the meaning is clear.",
+    "file": "src/components/music-quiz/MusicQuizGameSettingsSheet.vue",
+    "line": 183
+   },
+   {
+    "ids": [
+     "A3",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The speaker-name test copies the mount and stub setup instead of calling `mountSheet`, which is defined just above. This is test tidiness only.",
+    "file": "tests/components/music-quiz/MusicQuizGameSettingsSheet.test.ts",
+    "line": 94
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! During a game, the host's Settings button now opens a sheet with that game's settings: game, name, rounds, answer time, game-specific options, playback and the selected music. A row in the sheet leads on to the plugin settings for users who can change them. Without a game, Settings still goes straight to the plugin settings, and the sheet closes when the game is removed. It's well split out and well tested. One small change is needed.\n\n**Requested changes**\n\n1. [PROBLEM] `src/components/music-quiz/MusicQuizGameSettingsSheet.vue:124`, `:128` and `:183` fall back silently on `sources ?? []`, `playback?.mode ?? props.state.mode` and `play_reveal_audio === true`. All three are required host-state fields, and the other host panels read them directly. Per the [frontend standards](https://github.com/music-assistant/frontend/pull/2083#discussion_r3565206399), a silent fallback like this would hide a broken server contract. Please read `state.sources`, `state.playback.mode` and `state.play_reveal_audio` directly, and drop the \"Off unless the game turned it on\" comment.",
+  "inline": [
+   {
+    "file": "src/components/music-quiz/MusicQuizGameSettingsSheet.vue",
+    "line": 124,
+    "body": "[PROBLEM] `sources`, `playback` and `play_reveal_audio` are required on every host state, and the other host panels read them directly. The fallbacks here and on lines 128 and 183 would hide a broken server contract instead of showing it. Please read them directly and drop the comment on line 182.",
+    "suggestion": "const sources = computed(() => props.state.sources);"
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The new game-settings sheet works and is well tested. One problem remains: silent fallbacks on required host-state fields."
+ },
+ "request_id": "frontend-3551-issue-7426449406",
+ "seconds": 52.03051470999998,
+ "credits": 33.54616
+}
