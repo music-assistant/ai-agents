@@ -349,7 +349,10 @@ def on_pr(finding, on_head, review_comments, head):
         if ((c.get("user") or {}).get("id") == pr.BOT_ID and head in (c.get("commit_id"), c.get("original_commit_id")) and c.get("path") == path
                 and line is not None and line in (c.get("line"), c.get("original_line"))):
             return True
-    return any(place_of(finding) in (r.get("body") or "") for r in on_head)
+    # The place on its own: a.py:2 isn't a.py:25, and a.py isn't a.py:25 or a.py.orig
+    after = r"(?!\d)" if finding["line"] else r"(?![\w/-]|:\d|\.\w)"
+    place = re.compile(rf"(?<![\w./-]){re.escape(place_of(finding))}{after}")
+    return any(place.search(r.get("body") or "") for r in on_head)
 
 
 def place_of(finding):

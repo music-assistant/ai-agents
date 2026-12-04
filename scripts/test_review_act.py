@@ -973,3 +973,25 @@ def test_a_review_again_retry_with_nothing_new_posts_nothing(gh):
     outcome, rid = review_again_retry(gh, ("problem", 2, "Nothing guards it."))
     assert outcome == "done"
     assert len(bot_reviews(gh)) == 1 and not issue_posts(gh)
+
+
+def test_a_finding_on_another_line_of_a_file_the_review_named_is_new(gh):
+    routine_review(gh, f"[PROBLEM] `{P}:25`: Nothing guards it.")
+    assert act(gh, artifact(("critical", 2, "It crashes on start."))) == "done"
+    followup = bot_reviews(gh)[-1]
+    assert followup["body"].endswith(pr.marker(RID, H, "followup-1")) and "It crashes on start." in followup["body"]
+
+
+def test_a_finding_at_the_place_the_review_named_isnt_posted_again(gh):
+    routine_review(gh, f"[CRITICAL] `{P}:25`: It crashes on start.")
+    assert act(gh, artifact(("critical", 25, "It crashes on start."))) == "done"
+    assert len(bot_reviews(gh)) == 1
+    (line,) = issue_posts(gh)
+    assert line["body"].endswith(pr.marker(RID, H, "link"))
+
+
+def test_a_file_level_finding_is_new_when_the_review_named_only_a_line(gh):
+    routine_review(gh, f"[PROBLEM] `{P}:25`: Nothing guards it.")
+    assert act(gh, artifact(("critical", None, "The module never closes its session."))) == "done"
+    followup = bot_reviews(gh)[-1]
+    assert followup["body"].endswith(pr.marker(RID, H, "followup-1")) and "never closes its session" in followup["body"]
