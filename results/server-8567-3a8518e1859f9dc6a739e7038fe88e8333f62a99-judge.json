@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3a8518e1859f9dc6a739e7038fe88e8333f62a99",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_get_data` now has a multi-line docstring with a parameter list. The team guidelines rate this as a minor style point.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 175
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This catch block was not changed by the PR, and the docstring says it returns None here. A 200 with a body that can't be read, or a disconnect partway through reading it, is rare in normal use. Connection errors raised by the request itself still reach enrichment as aiohttp.ClientError, which counts as a temporary error. Worth tidying up, but not a blocker.",
+    "file": "music_assistant/providers/fanarttv/__init__.py",
+    "line": 213
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Failed requests should raise ResourceTemporarilyUnavailable so enrichment retries soon instead of after 90 days.",
+    "raised_by": [
+     "review-4805959786"
+    ],
+    "settled_by": [
+     "review-4805994059"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Check whether fanart.tv answers an unknown id with a 404, and if so cache it as an empty answer.",
+    "raised_by": [
+     "review-4805959779"
+    ],
+    "settled_by": [
+     "review-4805993509"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Waiver: no cache checksum to invalidate legacy cached error entries, as they age out on their own.",
+    "raised_by": [
+     "review-4805947135"
+    ],
+    "settled_by": [
+     "review-4805947135"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR stops the fanart.tv provider from caching error answers as if they were missing artwork. An unknown id, whether it comes back as an empty 200 or a 404, is cached as an empty result. Error statuses and rate-limit answers now raise `ResourceTemporarilyUnavailable`, so enrichment tries the item again after the short retry interval instead of after 90 days. New tests cover the cached and uncached cases.\n\nBoth earlier requested changes are fixed. Failed requests now count as temporary failures, and a 404 is kept as an empty answer.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "Both earlier requested changes are fixed, and only minor style points remain. Almost ready."
+ },
+ "request_id": "server-8567-issue-7424310582",
+ "seconds": 47.5846861,
+ "credits": 25.17626
+}
