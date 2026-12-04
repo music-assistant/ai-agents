@@ -1,0 +1,144 @@
+{
+ "repo": "server",
+ "pr": 8507,
+ "head": "6eb61786734868173da5fb479a142714c5953577",
+ "request_id": "server-8507-issue-7397166359",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47239079003,
+ "mode": "full",
+ "mode_reason": "the delta rewrites most of a file the last full review covered",
+ "lines": 2216,
+ "limits": {
+  "leg_seconds": 1200,
+  "judge_seconds": 300,
+  "leg_credits": 2000,
+  "judge_credits": 150
+ },
+ "started_at": 1796345506,
+ "seconds": {
+  "setup": 44,
+  "gather": 14,
+  "legs": 507,
+  "judge": 49,
+  "checks": 536
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 348.045960815,
+   "credits": 227.13982,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The old _members_announce_in_step was called from one place only, and that call now uses _members_announcing_in_step. _resolve_announce_player still returns the first protocol from _announcing_protocols, which yields them in the same order as the old branches, so callers that use it for a single player (play_announcement, announce_output_supports_volume, _announces_in_place) behave as before.",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 500
+     },
+     {
+      "fact": "AsyncProcess.write only adds a byte counter after stdin.write. It returns the same values and runs the same drain and EOF checks, so its existing callers behave as before.",
+      "file": "music_assistant/helpers/process.py",
+      "line": 324
+     },
+     {
+      "fact": "The removed _member_span_ms and AIRPLAY_ANNOUNCE_FALLBACK_SPAN_MS have no references left in repo/. Their only caller, _shared_announce_instant, now reads stream.delivery_lead_ms.",
+      "file": "music_assistant/providers/airplay/announce.py",
+      "line": 396
+     },
+     {
+      "fact": "_resolve_ready_announce_player takes the new parameter as an optional last argument. The tests that patch it replace the whole method, so the extra argument does not break them.",
+      "file": "music_assistant/controllers/players/announcements.py",
+      "line": 557
+     },
+     {
+      "fact": "The REPLACE command needs a cliairplay that supports it. The merged Dockerfile pins airplay-cli v0.5.21, which does.",
+      "file": "Dockerfile",
+      "line": 7
+     }
+    ],
+    "unread": [],
+    "summary": "No issues found. The earlier blocker about the cliairplay pin is fixed: the merged Dockerfile pins v0.5.21, which has REPLACE. The group protocol pick, the take-back in the bridge and stream, and the Sendspin cut lead are consistent and covered by tests."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 483.1281812110001,
+   "credits": 321.4362,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 238.36665766199997,
+   "credits": 130.11268,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/providers/airplay/stream.py",
+     "line": 2109,
+     "explanation": "The bridge now relies on a new `REPLACE` command and its `replaced`/`replace_failed` answers from the cliairplay binary, but this PR does not bump the pinned `CLIAIRPLAY_VERSION` in the Dockerfile (still v0.5.21). A binary that does not know the command makes the bridge wait for the 2 s timeout on every group announcement. During that wait the speaker plays the newly written audio late. The bridge then restarts that AirPlay transport mid-stream, which is worse than the stop-and-resume behaviour this PR replaces.",
+     "principle": "A server change that depends on a new cliairplay feature lands only after the companion binary is released and `CLIAIRPLAY_VERSION` is bumped to that release (version and checksum together).",
+     "citation_url": "https://github.com/music-assistant/server/pull/6067#discussion_r3876101353"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 27.415888707000022,
+  "credits": 18.19418,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "The merged code already pins airplay-cli v0.5.21 and its checksum. That version supports REPLACE (it came in with #8512 on dev), so the PR doesn't need its own bump. This point was already settled in the previous review.",
+     "file": "Dockerfile",
+     "line": 7
+    }
+   ],
+   "spec": [],
+   "human_points": [
+    {
+     "point": "Bump CLIAIRPLAY_VERSION and its checksum to a cliairplay release that supports REPLACE.",
+     "raised_by": [
+      "pullreview-6179472996",
+      "review-4792235478"
+     ],
+     "settled_by": [
+      "pullreview-6180396673"
+     ],
+     "status": "addressed"
+    },
+    {
+     "point": "Say which AirPlay speakers, and which other Sendspin players in the group, this was tested on.",
+     "raised_by": [
+      "pullreview-6179472996"
+     ],
+     "settled_by": [],
+     "status": "open"
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt!\n\nThis lets the AirPlay bridge take back audio it already handed to cliairplay, using the `REPLACE` command. In a Sendspin group with AirPlay speakers, an announcement now plays over the lowered music and stays in sync, without stopping and restarting the music. A speaker with its own announcement support takes the group's mix for a group announcement. Native AirPlay announcements and the bridge now read the delivery lead from one place. The merged Dockerfile already ships a cliairplay that supports `REPLACE`. The new tests cover the replace path, the generation check and the announcement routing well.\n\n**Requested changes**\n\nNone. This looks good to me, and a maintainer will take it from here. This change touches a player provider, so it still needs a test on real AirPlay hardware in a mixed Sendspin group.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "The only finding was rejected because the Dockerfile already pins cliairplay v0.5.21, which supports REPLACE. No changes are requested, but a test on real hardware is still needed."
+  }
+ },
+ "memory_candidates": []
+}
