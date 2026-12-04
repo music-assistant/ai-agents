@@ -1,0 +1,137 @@
+{
+ "repo": "server",
+ "pr": 8500,
+ "head": "47098897de066945aaa13571cac483172ac4db71",
+ "request_id": "server-8500-issue-7396585461",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47234935485,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 286,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796343433,
+ "seconds": {
+  "setup": 37,
+  "gather": 16,
+  "legs": 393,
+  "judge": 112,
+  "checks": 22
+ },
+ "letters": {
+  "A": "grok",
+  "B": "sage",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 120.139734681,
+   "credits": 57.78852,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "line": 1876,
+      "explanation": "`_lead_s` counts `_previous` even after that item's stream has ended. Example: during the last minute of track A, the user presses next while the engine has already moved on to B. `claim()` takes B without `move_to`, so `_previous` stays A. A's unread rest of up to about 60 s then keeps the lead at or above `_MAX_LEAD_S`, and B is read at realtime with little or no cushion. B then banks nothing for its own boundary gap.",
+      "fix": "Count `_previous` only while `_previous.streaming`, or clear `_previous` in `release()` when that item's stream ends."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The only shared-code change adds the read-only `AudioBuffer.seconds_ahead` property. No existing parameter, branch, default or return value changes, so no existing caller is affected.",
+      "file": "music_assistant/controllers/streams/audio_buffer.py",
+      "line": 276
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/providers/spotify/backends/soloist.py",
+      "why": "Large file. Read the header constants, `_EngineRun` state, `claim`/`feed_next`/`move_to`/`release`, and `_read_capture` through `_set_sink`. Not every other section was read."
+     },
+     {
+      "file": "tests/providers/spotify/test_soloist_backend.py",
+      "why": "Very large test file. Only the changed hunks in the diff were read."
+     },
+     {
+      "file": "tests/controllers/streams/test_audio_buffer.py",
+      "why": "Only the added test in the diff was read."
+     },
+     {
+      "file": "music_assistant/providers/spotify/README.md",
+      "why": "Only the changed hunks in the diff were read."
+     }
+    ],
+    "summary": "The lead cap and the hold work together with the existing sink control. One problem: a previous item whose stream has ended still counts towards the lead, which can leave the next track at realtime with no cushion after a skip."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 345.728640909,
+   "credits": 147.8914,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 365.222525523,
+   "credits": 126.92556,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant/providers/spotify/backends/soloist.py",
+     "line": 1876,
+     "explanation": "`_lead_s` includes the unread audio in `_previous`'s buffer even when nobody will read it again. This happens when the user skips to the item the engine already moved on to: `claim()` binds that item without clearing `_previous`, and `audio_in_scope` keeps the finished buffer. If that unread remainder is more than `_MAX_LEAD_S`, a hold that starts once the lead passes `_EXCESS_LEAD_S` never ends. Because `_rebuffering()` now returns False while `_lead_held` is set, the stall timeout never fires, so the current item starves with no error. Count only buffers that still have a reader, or clear `_previous` once its stream lets go of it.",
+     "principle": "Must fix before merge: bugs and broken functionality, including errors that get silently swallowed instead of surfaced.",
+     "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 92.33808543099997,
+  "credits": 38.0268,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "`_lead_s` adds `_previous`'s `seconds_ahead` whether or not anything still reads that buffer. On a skip to the item the engine already moved on to, `claim()` (soloist.py:1039) binds that item but leaves `_previous` set. `audio_in_scope` (player_queues/controller.py:2201) keeps the finished buffer of the item before, so its unread rest stays counted. The pace drops to realtime, and above `_MAX_LEAD_S` a hold can't end. `_rebuffering()` returns False while `_lead_held` is set, so the stall timeout never fires and the current item can starve with no error.",
+     "file": "music_assistant/providers/spotify/backends/soloist.py",
+     "line": 1876
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "not-ready-yet",
+   "review": "Thanks @marcelveldt! This caps how far the Soloist capture runs ahead of what the player fetched. It reads at realtime once 60 s ahead and pauses the session past 90 s. It also adds `AudioBuffer.seconds_ahead` and documents both limits in the Spotify README. The approach is sound, and the shared `AudioBuffer` change is read-only and doesn't affect existing callers. One case in the lead calculation needs a fix.\n\n**Requested changes**\n\n1. [PROBLEM] `_lead_s` (`music_assistant/providers/spotify/backends/soloist.py:1876`) counts `_previous`'s buffer even when nobody reads it anymore. If the user skips to the item the engine already moved on to, `claim()` keeps `_previous`, and the queue keeps that finished buffer in scope, so its unread rest keeps counting. The new item is then read at realtime with no cushion. If that rest is above 60 s and a hold has started, the hold never ends, and because `_rebuffering()` is False while held, the stall timeout never fires: playback starves silently. Count `_previous` only while its stream still holds it (`_previous.streaming`), or clear `_previous` once its stream lets go.",
+   "inline": [
+    {
+     "file": "music_assistant/providers/spotify/backends/soloist.py",
+     "line": 1876,
+     "body": "[PROBLEM] This counts `_previous`'s buffer even after its stream has let go of it. That happens after a skip to the item the engine already moved on to: `claim()` keeps `_previous`, and the queue keeps the finished buffer in scope. The unread rest then pins the pace at realtime. If it is above 60 s while held, the hold never ends, and `_rebuffering()` stays False, so the stall timeout can't catch it. Skip `_previous` unless `_previous.streaming`, or clear it in `release()`.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "One problem confirmed: the lead counts a previous item's buffer that nobody reads anymore, which can stall the next track silently after a skip. There is no linked spec, and a hardware test isn't needed."
+  }
+ },
+ "memory_candidates": []
+}
