@@ -1,0 +1,94 @@
+{
+ "repo": "server",
+ "pr": 8525,
+ "head": "7357a14faf536ef8f2624097e4252c59eea1c984",
+ "request_id": "server-8525-issue-7398787027",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47250554406,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 26,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796350715,
+ "seconds": {
+  "setup": 35,
+  "gather": 15,
+  "legs": 315,
+  "judge": 42,
+  "checks": 28
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 87.64473820899997,
+   "credits": 46.4328,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Only test fixtures change; the shared rig fixture now also runs every test that uses it on virtual_loop_clock. Test modules that define their own rig fixture (test_stream_slot_reservation, test_paused_queue_slot, test_file_stream_route, test_file_stream_crossfade) override it and are unaffected.",
+      "file": "tests/controllers/conftest.py",
+      "line": 43
+     },
+     {
+      "fact": "The rig-based tests do no thread, socket or subprocess work, which virtual_loop_clock does not support, so moving them onto it keeps their behavior.",
+      "file": "tests/common.py",
+      "line": 478
+     }
+    ],
+    "unread": [
+     {
+      "file": "tests/controllers/streams/test_unplayable_track_discovery.py",
+      "why": "Only the changed test and the SOON constant were read; the rest of the file is unchanged and doesn't use the new fixture."
+     }
+    ],
+    "summary": "Test-only change that runs the shared stream slot rig tests and a few related tests on the existing virtual loop clock; no issues found."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 289.681495676,
+   "credits": 96.2528,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 57.404131766000035,
+   "credits": 32.03228,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 20.202485611000043,
+  "credits": 13.72968,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR makes the stream slot rig tests stop depending on real time. A new `virtual_clock` fixture in `tests/controllers/conftest.py` wraps the existing `virtual_loop_clock`, and the shared `rig` fixture now uses it. The dynamic queue rebuild tests and the one unplayable-track test that builds its own rig use it too. Only test code changes. The rig-based tests do no thread, socket or subprocess work, so running them on the virtual clock keeps their behavior.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "This test-only change moves the stream rig tests onto the virtual loop clock. No issues were found, and there is no linked spec."
+  }
+ },
+ "memory_candidates": []
+}
