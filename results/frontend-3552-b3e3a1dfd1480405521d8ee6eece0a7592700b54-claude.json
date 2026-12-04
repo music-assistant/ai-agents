@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b3e3a1dfd1480405521d8ee6eece0a7592700b54",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/answer-types/hint-text/HintTextPlayerAnswer.vue",
+   "line": 118,
+   "explanation": "The PR removes the reveal-time 'no answer' lines from the multiple-choice and timeline answers because the new banner covers them. Title Reveal still shows the red 'You didn't guess the title this round' line, so a Title Reveal player sees two messages about the same result: 'Not this time' or 'Time's up' in the banner, and the red line under it.",
+   "fix": "Drop the not-solved paragraph in HintTextPlayerAnswer's reveal branch as well, and update its test in HintTextAdapters.test.ts."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing in src/ imports the deleted MusicQuizPlayerHeader any more. The view now takes the MusicQuizRoundResult type from the new helper.",
+   "file": "src/views/MusicQuizPlayerView.vue",
+   "line": 203
+  },
+  {
+   "fact": "The player view no longer uses MusicQuizSessionHeader, but the dashboard and the present stage still use it, so the component stays.",
+   "file": "src/views/MusicQuizDashboardView.vue",
+   "line": 115
+  },
+  {
+   "fact": "The removed en.json keys rounds_count and no_answer_submitted are not referenced anywhere in src/ outside the translation files, which are synced from Lokalise.",
+   "file": "src/translations/en.json",
+   "line": null
+  },
+  {
+   "fact": "getMusicQuizRoundScoreLabel is still used for the leaderboard rows, so its import stays and is not left unused.",
+   "file": "src/views/MusicQuizPlayerView.vue",
+   "line": 325
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/views/MusicQuizPlayerView.test.ts",
+   "why": "Large test file: only the changed hunks were read."
+  },
+  {
+   "file": "tests/components/music-quiz/MultipleChoiceAdapters.test.ts",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/components/music-quiz/TimelinePlayerReveal.test.ts",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "src/translations/en.json",
+   "why": "Large translation file: only the changed hunks were read."
+  }
+ ],
+ "summary": "A clean change with focused tests: one live region, a banner hidden for players who joined mid-round, and no callers left on the removed pieces. The only point: Title Reveal still shows its own 'didn't guess' line next to the new banner.",
+ "request_id": "frontend-3552-issue-7427089125",
+ "seconds": 69.92544914800001,
+ "credits": 47.95166
+}
