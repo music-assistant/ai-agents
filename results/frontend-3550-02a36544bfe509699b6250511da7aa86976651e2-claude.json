@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "02a36544bfe509699b6250511da7aa86976651e2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/answer-types/timeline/TimelineDisplay.vue",
+   "line": 132,
+   "explanation": "The player's phone was the only user of TimelineDisplay's `selectable` mode. Now the `selectable`/`disabled`/`selected*` props, the `select` emit, the `selected-boundary` slot and the label helpers are dead code. `getTimelinePlaceLabel`/`describeSlot` in the new helper repeat `boundaryActionLabel`/`boundaryLabel`.",
+   "fix": "Remove the selectable mode from TimelineDisplay, or have it use the new helpers in `music_quiz_timeline_place.ts`, so there is one copy of the label logic."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/answer-types/timeline/TimelineDragPlace.vue",
+   "line": null,
+   "explanation": "At 430 lines this component is past the 300 to 400 line limit in CLAUDE.md. It mixes the row rendering, drag wiring, keyboard handling and the open-spaces state.",
+   "fix": "Move the open/close spaces and keyboard logic into a composable under `src/composables/` or next to the component."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/answer-types/timeline/timelineDrag.ts",
+   "line": 201,
+   "explanation": "Thresholds and timings are inline numbers: the pull-aside distance (80, 0.3, 24), the scroll edge zone and step (96, 10, 30ms), the 800ms settle timeout and the spring constants. CLAUDE.md asks for no magic numbers.",
+   "fix": "Name them as constants next to `TAP_DISTANCE`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`useTimelinePostPlacementFocus` now focuses the bonus container instead of its first input or button. Its only caller is TimelinePlayerAnswer, which gives the container `tabindex=\"-1\"`, so focus still lands.",
+   "file": "src/components/music-quiz/answer-types/timeline/TimelinePlayerAnswer.vue",
+   "line": 235
+  },
+  {
+   "fact": "TimelineDisplay itself is unchanged. Its other callers (the audience view and the presenter body) never used the `selectable` mode the player view dropped.",
+   "file": "src/components/music-quiz/answer-types/timeline/TimelineAudienceAnswer.vue",
+   "line": 33
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/components/music-quiz/TimelinePlayerFocus.test.ts",
+   "why": "Read through the diff hunks and the tail of the file. A few unchanged setup lines between the hunks (around lines 60 to 80) were not read in repo/."
+  }
+ ],
+ "summary": "The drag, tap and keyboard placement with Lock in looks correct, including landing before lock, cancelling and round resets. Only minor points remain: TimelineDisplay's selectable mode is now dead code with duplicated label logic, TimelineDragPlace.vue is over the size limit, and timelineDrag.ts uses unnamed numbers.",
+ "request_id": "frontend-3550-issue-7426446204",
+ "seconds": 318.674867953,
+ "credits": 116.09768
+}
