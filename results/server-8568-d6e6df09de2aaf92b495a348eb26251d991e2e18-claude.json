@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d6e6df09de2aaf92b495a348eb26251d991e2e18",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "While the proxy is off, the shared sessions get no middleware because `session_middlewares` returns an empty tuple when no base URL is set, so `mass.http_session` and `http_session_no_ssl` behave as before.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 77
+  },
+  {
+   "fact": "`provider_proxy` is created first in `_load_core_controllers`. Nothing in `start()` before that point (config, zeroconf, manifests, storage) reads the shared sessions.",
+   "file": "music_assistant/mass.py",
+   "line": 1567
+  },
+  {
+   "fact": "The one bare `object.__new__(MusicAssistant)` fixture that reads `http_session` now sets `provider_proxy`. The sonos, sonos_s1 and core bare instances never read the sessions or replace them with mocks. The other instances go through `start()` or `_load_core_controllers()`.",
+   "file": "tests/providers/feiniu_music/test_http_session.py",
+   "line": 125
+  },
+  {
+   "fact": "Adding `provider_proxy` to the diagnostics sections is safe. The collector uses `getattr` with a None default and skips controllers that don't override `get_diagnostics`.",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 338
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. Both earlier points are fixed: the proxy breaker now records success only after the answer is classified, with tests for 5xx answers without X-Cache, and the feiniu fixture sets `provider_proxy`. The other review's points are also handled in the current code, and no DB schema bump is needed.",
+ "request_id": "server-8568-issue-7426101695",
+ "seconds": 218.296979933,
+ "credits": 117.21034
+}
