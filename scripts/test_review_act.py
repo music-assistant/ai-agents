@@ -1,0 +1,613 @@
+"""Tests for review_act.py: what the act job of review.yml decides, saves and posts. Run: python -m pytest scripts/test_review_act.py"""
+
+import base64
+import copy
+import json
+import re
+import sys
+import urllib.error
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import poll_replies as pr  # noqa: E402
+import respond_gather  # noqa: E402
+import responses  # noqa: E402
+import review_act  # noqa: E402
+import review_gather  # noqa: E402
+import review_judge  # noqa: E402
+import review_results  # noqa: E402
+import sandbox_check  # noqa: E402
+from fake_github import FakeGitHub, comment  # noqa: E402
+
+TRIAGE = "music-assistant/pr-triage"
+KEY = "server#1"
+H, NEW, OLD = "a" * 40, "b" * 40, "c" * 40
+RID = "server-1-issue-5"
+NOTE = pr.WRITER_NOTE
+TOKENS = {"bot": "bot", "state": "state"}
+BOT = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+P = "music_assistant/providers/demo/a.py"
+DIFF = f"diff --git a/{P} b/{P}\n--- a/{P}\n+++ b/{P}\n@@ -1,2 +1,4 @@\n one\n+two\n+three\n four\n"
+GROK = {"severity": "minor", "file": P, "line": 2, "explanation": "A nit."}
+SAGE = {**GROK, "principle": "Keep it simple.", "citation_url": "https://music-assistant.github.io/pr-triage/simple.md"}
+CLAUDE = {"findings": [{**GROK, "fix": None}], "earlier": [], "blast_radius": [], "unread": [], "summary": "Fine."}
+POLLER = f"POST repos/{TRIAGE}/actions/workflows/reply-poller.yml/dispatches"
+
+
+class Fake(FakeGitHub):
+    """fake_github with what act also needs: gpt-results, and reviews that can be posted."""
+
+    def __init__(self):
+        super().__init__()
+        self.results = {}  # "results/...json": its value on gpt-results
+        self.result_puts = []
+
+    def api(self, method, path, token, body=None, accept=None, raw=False, errors="strict"):
+        path = re.sub(r"^https://api.github.com/", "", path)
+        route, _, query = path.partition("?")
+        if route.startswith(f"repos/{TRIAGE}/contents/results/"):
+            self.calls.append(f"{method} {path}")
+            name = route.split("/contents/", 1)[1]
+            if method == "GET":
+                assert query == "ref=gpt-results"
+                there = self.results.get(name)
+                return None if there is None else {"sha": f"sha-{name}", "content": base64.b64encode(json.dumps(there).encode()).decode()}
+            assert method == "PUT" and body["branch"] == "gpt-results"
+            if body.get("sha") != (f"sha-{name}" if name in self.results else None):
+                raise RuntimeError("PUT") from urllib.error.HTTPError(path, 422, "no", {}, None)
+            self.results[name] = json.loads(base64.b64decode(body["content"]))
+            self.result_puts.append(name)
+            return {"content": {"sha": f"sha-{name}"}}
+        if method == "POST" and (match := re.fullmatch(rf"repos/{pr.ORG}/([\w-]+)/pulls/(\d+)/reviews", route)):
+            self.calls.append(f"{method} {path}")
+            if any(f"{method} {path}".startswith(prefix) for prefix in self.broken):
+                raise RuntimeError(f"{method} {path}: broken in the test")
+            return self.review_posted(match.group(1), int(match.group(2)), body)
+        return super().api(method, path, token, body, accept, raw, errors)
+
+    def review_posted(self, repo, number, body):
+        self._next_id += 1
+        state = {"APPROVE": "APPROVED", "COMMENT": "COMMENTED"}[body["event"]]
+        item = {"id": self._next_id, "body": body["body"], "user": dict(BOT), "state": state, "commit_id": body["commit_id"],
+                "submitted_at": self.now.isoformat(), "html_url": f"https://github.com/{pr.ORG}/{repo}/pull/{number}#pullrequestreview-{self._next_id}"}
+        self.reviews.setdefault(f"{repo}#{number}", []).append(item)
+        for c in body.get("comments", []):
+            self._next_id += 1
+            inline = comment(self._next_id, repo, number, c["body"], kind="review", minutes_ago=0)
+            inline.update(user=dict(BOT), path=c["path"], line=c["line"], commit_id=body["commit_id"], original_commit_id=body["commit_id"],
+                          pull_request_review_id=item["id"])
+            self.add(inline)
+        self.posted.append((f"repos/{pr.ORG}/{repo}/pulls/{number}/reviews", body))
+        return {"id": item["id"], "html_url": item["html_url"]}
+
+
+@pytest.fixture
+def gh(monkeypatch):
+    """server#1 by carol on head H, one provider's file changed, with her `@Bot-MArley review` (issue-5)."""
+    monkeypatch.setenv("GITHUB_REPOSITORY", TRIAGE)
+    for name, model in (("GPT_MODEL", "grok-x"), ("SAGE_MODEL", "sage-x"), ("REVIEW_MODEL", "opus-x"), ("WRITER_MODEL", "opus-w")):
+        monkeypatch.setenv(name, model)
+    monkeypatch.setattr(respond_gather, "WAITS", (0, 0))
+    gh = Fake()
+    gh.prs[KEY].update(number=1, title="A title", body="A fix.", user={"login": "carol", "id": 7, "type": "User"}, draft=False,
+                       author_association="CONTRIBUTOR", additions=10, deletions=2, mergeable=True,
+                       base={"ref": "dev", "repo": {"name": "server"}}, head={"sha": H})
+    gh.files[KEY] = [P]
+    gh.diffs[KEY] = DIFF
+    gh.add(comment(5, "server", 1, "@Bot-MArley review", login="carol", minutes_ago=30))
+    for target in (pr, review_results):
+        monkeypatch.setattr(target, "api", gh.api)
+    monkeypatch.setattr(pr, "notify", gh.take)
+    monkeypatch.setattr(pr, "clock", lambda: gh.now)
+    monkeypatch.setattr(responses.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(review_results.time, "sleep", lambda seconds: None)
+    return gh
+
+
+def asked(action="review", head=H, cid=5, by="carol", attempt=1, **more):
+    request = {"repo": "server", "pr": 1, "action": action, "head_sha": head, "requested_by": by,
+               "comments": [{"kind": "issue", "id": cid, "thread": None, "by": by}]}
+    return {**request, "request_id": f"server-1-issue-{cid}", "attempt": attempt, "last": False, **more}
+
+
+def ok(answer):
+    return {"status": "ok", "answer": answer, "seconds": 3.0, "credits": 2.0}
+
+
+RESULTS = {"grok": ok([GROK]), "sage": ok([SAGE]), "claude": ok(CLAUDE)}
+
+
+JUDGE_REVIEW = "Thanks @carol! A short review."
+
+
+def judged(rid, results, *decided, review=JUDGE_REVIEW, inline=(), points=(), hardware=None, verdict="almost-ready"):
+    """The judge's answer for these leg results: decided is (severity or None for rejected, line, reason) per decision, which share
+    the findings' IDs between them."""
+    letters = review_judge.letters_of(rid)
+    ids = review_judge.finding_ids(results, letters)
+    decided = decided or (("minor", 2, "A nit."),)
+    decisions = [{"ids": ids[i::len(decided)], "decision": "rejected" if severity is None else "confirmed", "severity": severity,
+                  "reason": reason, "file": P, "line": line} for i, (severity, line, reason) in enumerate(decided)]
+    return {"decisions": decisions, "spec": [], "human_points": list(points), "hardware": hardware or {"needed": False, "evidence": []},
+            "vendored": [], "verdict": verdict, "review": review, "inline": list(inline), "memory_candidates": [], "summary": "Short."}
+
+
+def artifact(*decided, rid=RID, results=None, head=H, judge=None, mode="full", review=JUDGE_REVIEW, inline=(), **more):
+    """The handed-over files: every leg and the judge ok unless results or judge say otherwise (judge False: no judge.json); more goes into
+    gathered.json."""
+    judging = {"review": review, "inline": inline}
+    results = RESULTS if results is None else results
+    gathered = {"head": head, "merged": True, "conflicts": [], "mode": mode, "reason": "no earlier full review", "lines": 12, "limits": {},
+                "sage_standards": True, "comments": [{"id": "issue-5", "role": "author"}], "rule_names": [], "reused": {}, "forced_out": []}
+    gathered.update(more)
+    files = {"gathered.json": gathered, "letters.json": review_judge.letters_of(rid),
+             **{f"{leg}.json": result for leg, result in results.items() if result is not None}}
+    if judge is not False:
+        merged = review_judge.with_handed_over({leg: results.get(leg) for leg in RESULTS}, gathered)
+        files["judge.json"] = ok(judge if judge is not None else judged(rid, merged, *decided, **judging))
+    return files
+
+
+def act(gh, files=None, request=None):
+    return review_act.act(request or asked(), artifact() if files is None else files, TOKENS)
+
+
+def entry(gh, rid=RID):
+    return responses.find(gh.responses.get("server-1", []), rid)
+
+
+def bot_reviews(gh):
+    return [r for r in gh.reviews.get(KEY, []) if r["user"]["id"] == pr.BOT_ID]
+
+
+def issue_posts(gh):
+    return [c for c in gh.comments["server"] if c["user"]["id"] == pr.BOT_ID]
+
+
+def routine_review(gh, body, state="COMMENTED", head=H):
+    """A review the hourly routine posted on this head: no marker."""
+    gh.reviews.setdefault(KEY, []).append({"id": 4000 + len(gh.reviews.get(KEY, [])), "body": f"> [!NOTE]\n> Posted.\n\n{body}", "user": dict(BOT),
+                                           "state": state, "commit_id": head, "submitted_at": (gh.now.replace(year=2020)).isoformat(),
+                                           "html_url": "https://github.com/music-assistant/server/pull/1#pullrequestreview-4000"})
+
+
+def approvable(gh):
+    """Everything an approval needs on server#1: the review finds only a minor point, and every leg is ok."""
+    return artifact(("minor", 2, "A nit."))
+
+
+# ---- the ten of the brief ----
+
+def test_a_run_started_again_after_posting_posts_nothing_twice(gh):
+    files = artifact(("problem", 2, "Nothing guards it."), inline=[{"file": P, "line": 2, "body": "[PROBLEM] Nothing guards it.", "suggestion": None}])
+    assert act(gh, files) == "done"
+    url = bot_reviews(gh)[0]["html_url"]
+    # It died after posting: the entry still says posting and nothing recorded the post
+    log = gh.responses["server-1"]
+    log[-1].update(outcome="posting", posted=[])
+    del gh.results[f"results/server-1-{H}-posted.json"]
+    calls = len(gh.posted)
+    assert act(gh, files, asked(attempt=2)) == "done"
+    assert len(gh.posted) == calls and len(bot_reviews(gh)) == 1 and not issue_posts(gh)
+    assert entry(gh)["posted"] == [url] and entry(gh)["outcome"] == "done"
+    assert gh.results[f"results/server-1-{H}-posted.json"] == {"url": url, "head_sha": H, "request_id": RID}
+
+
+@pytest.mark.parametrize("gathered", [H, NEW], ids=["review-of-the-old-head", "router-saw-the-old-head"])
+def test_a_moved_head_posts_nothing_and_saves_for_the_old_head(gh, gathered):
+    gh.prs[KEY]["head"]["sha"] = NEW
+    files = artifact(("problem", 2, "Nothing guards it."), head=gathered)
+    assert act(gh, files) == "moved"
+    assert gh.posted == [] and not bot_reviews(gh)
+    assert entry(gh)["outcome"] == "moved" and entry(gh)["head_sha"] == gathered and entry(gh)["posted"] == []
+    assert {f"results/server-1-{gathered}{suffix}.json" for suffix in ("", "-sage", "-claude", "-judge")} == set(gh.results)
+    assert POLLER in gh.calls
+
+
+@pytest.mark.parametrize("live, gathered", [(NEW, H), (NEW, NEW)], ids=["pushed-after-the-review", "pushed-before-the-review"])
+def test_an_approve_on_a_moved_head_is_not_carried_over(gh, live, gathered):
+    request = approve_request(gh)
+    gh.prs[KEY]["head"]["sha"] = live
+    assert act(gh, artifact(("minor", 2, "A nit."), head=gathered), request) == "moved"
+    assert not bot_reviews(gh) and gh.posted == []
+    assert entry(gh)["outcome"] == "moved"
+
+
+def test_a_head_the_routine_reviewed_gets_only_new_findings_as_a_follow_up(gh):
+    routine_review(gh, f"[PROBLEM] `{P}:2`: Nothing guards it.")
+    files = artifact(("problem", 2, "Nothing guards it."), ("critical", 3, "It crashes on start."), review="Thanks @carol! The whole review again.")
+    assert act(gh, files) == "done"
+    (followup,) = [r for r in bot_reviews(gh) if "marley" in r["body"]]
+    text = followup["body"]
+    assert text.startswith(NOTE + "\n\n") and text.endswith(pr.marker(RID, H, "followup-1"))
+    assert "It crashes on start." in text and "Nothing guards it." not in text and "The whole review again." not in text
+    assert followup["state"] == "COMMENTED" and followup["commit_id"] == H
+    (inline,) = [c for c in gh.review_comments["server"] if c.get("pull_request_review_id") == followup["id"]]
+    assert (inline["path"], inline["line"]) == (P, 3) and "It crashes on start." in inline["body"]
+    assert entry(gh)["posted"] == [followup["html_url"]]
+
+
+def test_a_third_follow_up_on_a_head_is_not_posted(gh):
+    routine_review(gh, "The review.")
+    routine_review(gh, "A follow-up.")
+    routine_review(gh, "Another.")
+    assert review_act.followups_on(H, gh.reviews[KEY], []) == 2
+    files = artifact(("critical", 3, "It crashes on start."))
+    assert act(gh, files) == "done"
+    assert len(bot_reviews(gh)) == 3
+    (link,) = issue_posts(gh)
+    assert link["body"].endswith(pr.marker(RID, H, "link")) and "pullrequestreview-4000" in link["body"]
+
+
+def test_a_muted_pr_saves_and_posts_nothing(gh):
+    gh.state["muted"] = [KEY]
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    assert gh.posted == [] and not bot_reviews(gh)
+    assert f"results/server-1-{H}-judge.json" in gh.results and f"results/server-1-{H}-posted.json" not in gh.results
+    assert entry(gh)["outcome"] == "done" and entry(gh)["posted"] == []
+    assert POLLER not in gh.calls
+
+
+def test_a_pr_muted_while_act_runs_gets_nothing(gh):
+    gh.when(f"repos/{pr.ORG}/server/pulls/1/files", lambda: gh.state.update(muted=[KEY]))
+    assert act(gh) == "done"
+    assert gh.posted == []
+
+
+def test_a_token_shaped_text_stops_the_post_and_tells_discord(gh):
+    token = sandbox_check.token_samples()["other"].decode()
+    files = artifact(("problem", 2, "Nothing guards it."), review=f"Thanks @carol! Use {token} here.")
+    assert act(gh, files) == "incomplete"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert gh.discord == ["Bot-MArley: a review was refused and not posted (token): https://github.com/music-assistant/server/pull/1"]
+    assert entry(gh)["outcome"] == "incomplete" and entry(gh)["posted"] == []
+    assert f"results/server-1-{H}-posted.json" not in gh.results
+
+
+def test_a_refusal_discord_doesnt_take_leaves_the_entry_posting(gh):
+    gh.discord_down = True
+    token = sandbox_check.token_samples()["other"].decode()
+    with pytest.raises(RuntimeError):
+        act(gh, artifact(("problem", 2, "Nothing guards it."), review=f"Use {token}."))
+    assert gh.posted == [] and entry(gh)["outcome"] == "posting"
+
+
+LINE = f"{NOTE}\n\n@carol I couldn't finish the review of this commit yet. It will be tried again.\n\n{pr.marker(RID, H, 'line')}"
+
+
+def test_no_leg_ok_posts_one_fixed_line_once_per_request_and_head(gh):
+    crashed = {leg: {"status": "crash"} for leg in RESULTS}
+    files = artifact(results=crashed, judge=False)
+    assert act(gh, files) == "incomplete"
+    assert [c["body"] for c in issue_posts(gh)] == [LINE]
+    assert act(gh, files, asked(attempt=2)) == "incomplete"
+    assert [c["body"] for c in issue_posts(gh)] == [LINE] and not bot_reviews(gh)
+    assert entry(gh)["legs"] == dict.fromkeys(review_judge.LEGS, "crash") and entry(gh)["judge"] == "no-run"
+    assert POLLER in gh.calls
+
+
+def test_a_judge_that_failed_posts_the_fixed_line_without_its_text(gh, monkeypatch):
+    called = []
+    monkeypatch.setattr(review_act.review_decide, "body", lambda kind, *rest: called.append(kind))
+    files = artifact()
+    files["judge.json"] = {"status": "timeout", "answer": {"review": "Secret words."}}
+    assert act(gh, files) == "incomplete"
+    assert [c["body"] for c in issue_posts(gh)] == [LINE] and called == []
+    assert entry(gh)["judge"] == "timeout" and entry(gh)["verdict"] is None
+
+
+def test_the_entry_names_the_full_head_for_the_next_incremental_review(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    log = gh.responses["server-1"]
+    assert review_gather.last_review(log, None)["full_head"] == H
+    found = entry(gh)
+    assert found["review"] == {"full_head": H, "mode": "full"}
+    assert found["still_open"] == [f"[problem] {P}:2: Nothing guards it."]
+    assert review_gather.last_review(log, None)["open"] == found["still_open"]
+    assert set(found) == {"request_id", "attempt", "time", "action", "requested_by", "head_sha", "comments", "legs", "judge", "review", "still_open",
+                          "verdict", "posted", "outcome", "memory"}
+    assert found["legs"] == {"claude": "ok", "grok": "ok", "sage": "ok"} and found["judge"] == "ok" and found["comments"] == ["issue-5"]
+    assert found["verdict"] == "almost-ready" and found["memory"] == []
+
+
+def test_an_incremental_review_keeps_the_earlier_full_head(gh):
+    gh.responses["server-1"] = [{"request_id": "server-1-issue-2", "action": "review", "time": "2026-01-01T00:00:00Z",
+                                 "review": {"full_head": OLD, "mode": "full"}, "still_open": [], "outcome": "done"}]
+    assert act(gh, artifact(mode="incremental")) == "done"
+    assert entry(gh)["review"] == {"full_head": OLD, "mode": "incremental"}
+    assert review_gather.last_review(gh.responses["server-1"], None)["full_head"] == OLD
+
+
+def test_an_incomplete_review_doesnt_count_as_the_full_head(gh):
+    files = artifact(results={**RESULTS, "sage": {"status": "timeout"}})
+    assert act(gh, files) == "incomplete"
+    assert entry(gh)["review"] == {"full_head": None, "mode": "full"}
+    text = bot_reviews(gh)[0]["body"]
+    assert "Some checks are still running" in text and bot_reviews(gh)[0]["state"] == "COMMENTED"
+
+
+def test_a_skip_is_never_recorded_as_a_post(gh):
+    routine_review(gh, "Looks good.", state="APPROVED")
+    assert act(gh, approvable(gh)) == "done"
+    assert len(bot_reviews(gh)) == 1 and gh.posted == []
+    assert entry(gh)["posted"] == [] and f"results/server-1-{H}-posted.json" not in gh.results
+
+
+def test_the_posted_file_is_written_once(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    first = bot_reviews(gh)[0]["html_url"]
+    gh.add(comment(6, "server", 1, "@Bot-MArley review again", login="carol", minutes_ago=1))
+    rid = "server-1-issue-6"
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), rid=rid), asked("review_again", cid=6)) == "done"
+    assert len(bot_reviews(gh)) == 2 and entry(gh, rid)["posted"] == [bot_reviews(gh)[1]["html_url"]]
+    assert gh.results[f"results/server-1-{H}-posted.json"] == {"url": first, "head_sha": H, "request_id": RID}
+
+
+# ---- the rest of act ----
+
+def test_a_review_posts_the_judges_text_with_its_inline_comments(gh):
+    files = artifact(("critical", 3, "It crashes on start."), ("problem", 9, "Not in the diff."),
+                     inline=[{"file": P, "line": 2, "body": "[PROBLEM] Here.", "suggestion": None}], review="Thanks @carol! See below.")
+    assert act(gh, files) == "done"
+    (review,) = bot_reviews(gh)
+    assert review["body"].startswith(f"{NOTE}\n\nThanks @carol! See below.") and review["body"].endswith(pr.marker(RID, H, "review"))
+    placed = {(c["path"], c["line"]) for c in gh.review_comments["server"] if c.get("pull_request_review_id") == review["id"]}
+    assert placed == {(P, 2), (P, 3)}
+    assert gh.results[f"results/server-1-{H}-posted.json"] == {"url": review["html_url"], "head_sha": H, "request_id": RID}
+    assert entry(gh)["verdict"] == "not-ready-yet" and entry(gh)["posted"] == [review["html_url"]]
+    assert POLLER not in gh.calls
+
+
+def test_the_results_are_saved_with_their_models_and_the_request(gh):
+    assert act(gh) == "done"
+    saved = gh.results
+    assert saved[f"results/server-1-{H}.json"]["model"] == "grok-x" and saved[f"results/server-1-{H}-sage.json"]["model"] == "sage-x"
+    assert saved[f"results/server-1-{H}-claude.json"]["model"] == "opus-x" and saved[f"results/server-1-{H}-judge.json"]["model"] == "opus-w"
+    assert {value["request_id"] for value in saved.values() if "model" in value} == {RID}
+
+
+def test_a_reused_or_forced_out_leg_isnt_saved_again(gh):
+    reused = {"status": "ok", "seconds": 0, "credits": 0, "answer": [GROK], "reused": True}
+    files = artifact(results={"grok": None, "sage": None, "claude": RESULTS["claude"]}, reused={"grok": reused}, forced_out=["sage"])
+    act(gh, files)
+    assert f"results/server-1-{H}-claude.json" in gh.results
+    assert f"results/server-1-{H}.json" not in gh.result_puts and f"results/server-1-{H}-sage.json" not in gh.result_puts
+    assert entry(gh)["legs"] == {"claude": "ok", "grok": "ok", "sage": "forced-out"}
+
+
+def test_a_forced_out_the_box_wrote_is_a_crash(gh):
+    files = artifact(results={**RESULTS, "grok": {"status": "forced-out"}})
+    act(gh, files)
+    assert entry(gh)["legs"]["grok"] == "crash"
+    files = artifact(results={**RESULTS, "grok": {"status": "forced-out"}}, forced_out=["grok"])
+    act(gh, files, asked(attempt=2))
+    assert entry(gh)["legs"]["grok"] == "forced-out"
+
+
+def test_a_forced_out_judge_is_a_crash(gh):
+    files = artifact()
+    files["judge.json"] = {"status": "forced-out"}
+    assert act(gh, files) == "incomplete"
+    assert entry(gh)["judge"] == "crash" and [c["body"] for c in issue_posts(gh)] == [LINE]
+
+
+def test_an_approval_needs_everything(gh):
+    assert act(gh, approvable(gh)) == "done"
+    (approval,) = bot_reviews(gh)
+    assert approval["state"] == "APPROVED" and approval["commit_id"] == H and approval["body"].endswith(pr.marker(RID, H, "approval"))
+    assert entry(gh)["verdict"] == "ready-to-merge"
+
+
+def blocked_by_changes(gh, files):
+    gh.reviews[KEY] = [{"id": 1, "user": {"login": "alice", "id": 2, "type": "User"}, "state": "CHANGES_REQUESTED", "commit_id": OLD,
+                        "submitted_at": "2026-01-01T00:00:00Z", "body": "No."}]
+    return files
+
+
+def blocked_by_point(gh, files):
+    gh.add(comment(8, "server", 1, "Please add a test.", login="dave", minutes_ago=20))
+    point = {"point": "Add a test.", "raised_by": ["issue-8"], "settled_by": [], "status": "addressed"}
+    files["judge.json"]["answer"]["human_points"] = [point]
+    files["gathered.json"]["comments"].append({"id": "issue-8", "role": "other"})
+    return files
+
+
+def blocked_by_hardware(gh, files):
+    gh.add(comment(8, "server", 1, "I tried it on my speaker.", login="dave", minutes_ago=20))
+    files["judge.json"]["answer"]["hardware"] = {"needed": True, "evidence": ["issue-8"]}
+    files["gathered.json"]["comments"].append({"id": "issue-8", "role": "other"})
+    return files
+
+
+def blocked_by_rules(gh, files):
+    gh.files[KEY] = [P, "music_assistant/controllers/players.py"]
+    return files
+
+
+def blocked_by_a_leg(gh, files):
+    files["claude.json"] = {"status": "timeout"}
+    files["judge.json"]["answer"] = judged(RID, {**RESULTS, "claude": None}, ("minor", 2, "A nit."))
+    return files
+
+
+@pytest.mark.parametrize("block", [blocked_by_changes, blocked_by_point, blocked_by_hardware, blocked_by_rules, blocked_by_a_leg])
+def test_anything_that_blocks_an_approval_gets_a_review_instead(gh, block):
+    files = block(gh, copy.deepcopy(approvable(gh)))
+    act(gh, files)
+    (review,) = bot_reviews(gh)
+    assert review["state"] == "COMMENTED" and review["body"].endswith(pr.marker(RID, H, "review"))
+
+
+def test_a_hardware_test_confirmed_by_someone_else_is_noted_for_a_maintainer(gh):
+    act(gh, blocked_by_hardware(gh, copy.deepcopy(approvable(gh))))
+    assert entry(gh)["notes"] == [review_act.HARDWARE_NOT_AUTHORS]
+
+
+def test_a_hardware_test_the_author_confirmed_allows_the_approval(gh):
+    files = copy.deepcopy(approvable(gh))
+    files["judge.json"]["answer"]["hardware"] = {"needed": True, "evidence": ["issue-5"]}
+    assert act(gh, files) == "done"
+    assert bot_reviews(gh)[0]["state"] == "APPROVED" and "notes" not in entry(gh)
+
+
+def test_a_waived_point_never_hides_a_confirmed_critical(gh):
+    gh.add(comment(8, "server", 1, "Fine by me.", login="alice", minutes_ago=5))
+    files = artifact(("critical", 3, "It crashes on start."))
+    files["judge.json"]["answer"]["human_points"] = [{"point": "It crashes.", "raised_by": ["issue-5"], "settled_by": ["issue-8"], "status": "waived"}]
+    files["gathered.json"]["comments"].append({"id": "issue-8", "role": "maintainer"})
+    act(gh, files)
+    assert entry(gh)["verdict"] == "not-ready-yet" and entry(gh)["still_open"] == [f"[critical] {P}:3: It crashes on start."]
+    (review,) = bot_reviews(gh)
+    assert any(c["line"] == 3 for c in gh.review_comments["server"] if c.get("pull_request_review_id") == review["id"])
+
+
+def approve_request(gh):
+    """carol, a server admin, asks for the approval of her own PR."""
+    gh.admin("carol")
+    gh.comments["server"][0].update(body="@Bot-MArley approve", issue_url="https://api.github.com/repos/music-assistant/server/issues/1")
+    return asked("approve")
+
+
+def test_an_approve_request_names_who_asked_and_lifts_the_scope_rules(gh):
+    request = approve_request(gh)
+    gh.files[KEY] = ["music_assistant/controllers/players.py"]
+    assert act(gh, approvable(gh), request) == "done"
+    (approval,) = bot_reviews(gh)
+    assert approval["state"] == "APPROVED" and "Approved at @carol's request." in approval["body"]
+
+
+def test_an_approve_the_rules_refuse_gets_one_line_with_the_rule(gh):
+    request = approve_request(gh)
+    routine_review(gh, "The review.")
+    gh.files[KEY] = [{"filename": "requirements_all.txt", "status": "modified"}]
+    assert act(gh, approvable(gh), request) == "done"
+    (line,) = issue_posts(gh)
+    assert line["body"] == (f"{NOTE}\n\n@carol I can't approve this commit: requirements_all.txt changes: a dependency change needs a maintainer's "
+                            f"approval.\n\n{pr.marker(RID, H, 'approval-refused')}")
+    assert len(bot_reviews(gh)) == 1
+    # Started again: the line is there, and it is no review of the head
+    assert act(gh, approvable(gh), {**request, "attempt": 2}) == "done"
+    assert len(issue_posts(gh)) == 1 and f"results/server-1-{H}-posted.json" not in gh.results
+
+
+def test_an_approve_waiting_for_a_leg_says_so_once(gh):
+    request = approve_request(gh)
+    routine_review(gh, "The review.")
+    files = blocked_by_a_leg(gh, copy.deepcopy(approvable(gh)))
+    assert act(gh, files, request) == "incomplete"
+    assert act(gh, files, {**request, "attempt": 2}) == "incomplete"
+    (line,) = issue_posts(gh)
+    assert line["body"] == (f"{NOTE}\n\n@carol The approval waits for the rest of the review's checks.\n\n"
+                            f"{pr.marker(RID, H, 'approval-waits')}")
+
+
+def test_a_reviewed_head_with_nothing_new_gets_a_line_linking_the_review(gh):
+    routine_review(gh, f"[PROBLEM] `{P}:2`: Nothing guards it.")
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    (line,) = issue_posts(gh)
+    assert line["body"] == (f"{NOTE}\n\n@carol I have nothing to add to my review of this commit: "
+                            f"https://github.com/music-assistant/server/pull/1#pullrequestreview-4000\n\n{pr.marker(RID, H, 'link')}")
+    assert f"results/server-1-{H}-posted.json" not in gh.results
+
+
+def test_review_again_posts_a_whole_review_on_a_reviewed_head(gh):
+    routine_review(gh, "The review.")
+    gh.add(comment(6, "server", 1, "@Bot-MArley review again", login="carol", minutes_ago=1))
+    files = artifact(("problem", 2, "Nothing guards it."), rid="server-1-issue-6", review="Thanks @carol! All of it.")
+    assert act(gh, files, asked("review_again", cid=6)) == "done"
+    assert "All of it." in bot_reviews(gh)[1]["body"]
+
+
+def test_a_closed_pr_is_told_and_posts_no_review(gh):
+    gh.prs[KEY].update(state="closed", merged_at="2026-01-01T00:00:00Z")
+    assert act(gh) == "done"
+    assert not bot_reviews(gh)
+    (told,) = issue_posts(gh)
+    assert "This PR was merged before I got to your `review`" in told["body"]
+    assert f"results/server-1-{H}-judge.json" in gh.results
+
+
+def test_a_failed_post_tells_discord_and_leaves_the_entry_posting(gh):
+    gh.broken.add("POST repos/music-assistant/server/pulls/1/reviews")
+    with pytest.raises(RuntimeError):
+        act(gh)
+    assert entry(gh)["outcome"] == "posting"
+    assert gh.discord == ["Bot-MArley: a review couldn't be posted: https://github.com/music-assistant/server/pull/1"]
+
+
+def test_a_head_that_moves_while_act_runs_posts_nothing(gh):
+    gh.when(f"repos/{pr.ORG}/server/pulls/1/files", lambda: gh.prs[KEY]["head"].update(sha=NEW))
+    assert act(gh) == "moved"
+    assert gh.posted == []
+
+
+def test_a_mention_of_a_bot_or_a_stranger_is_removed(gh):
+    act(gh, artifact(review="Thanks @carol! Ask @copilot or @mallory."))
+    text = bot_reviews(gh)[0]["body"]
+    assert "@carol" in text and "@copilot" not in text and "@mallory" not in text
+
+
+# ---- inputs ----
+
+BAD = [{"repo": "nope"}, {"pr": 0}, {"pr": "1"}, {"head_sha": "x" * 40}, {"head_sha": H.upper()}, {"action": "push"}, {"request_id": "server-1-issue-6"},
+       {"attempt": 0}, {"attempt": "1"}, {"last": "false"}, {"comments": []}, {"requested_by": "dave"}]
+
+
+@pytest.mark.parametrize("bad", BAD, ids=range(len(BAD)))
+def test_a_bad_input_raises_before_any_token_is_used(gh, bad):
+    with pytest.raises(RuntimeError):
+        review_act.act({**asked(), **bad}, artifact(), TOKENS)
+    assert gh.calls == []
+
+
+def env_of(**more):
+    request = {k: v for k, v in asked().items() if k not in ("request_id", "attempt", "last")}
+    return {"REPO": "server", "PR": "1", "REQUEST_ID": RID, "ATTEMPT": "1", "ACTION": "review", "HEAD_SHA": H, "LAST": "false",
+            "REQUEST": base64.b64encode(json.dumps(request).encode()).decode(), "ANSWER": "", "BOT_TOKEN": "bot", "STATE_TOKEN": "state",
+            "REVIEWS_BY": "github", **more}
+
+
+@pytest.mark.parametrize("more", [{"ACTION": "approve"}, {"HEAD_SHA": NEW}, {"REVIEWS_BY": "shadow"}, {"REVIEWS_BY": ""}, {"LAST": "maybe"},
+                                  {"REQUEST_ID": "server-1-issue-6"}], ids=range(6))
+def test_main_refuses_inputs_that_dont_agree_before_any_token_is_used(gh, monkeypatch, capsys, more):
+    for name, value in env_of(**more).items():
+        monkeypatch.setenv(name, value)
+    assert review_act.main() == 1
+    assert gh.calls == [] and capsys.readouterr().out == "act failed: RuntimeError\n"
+
+
+def test_main_runs_act_without_an_artifact(gh, monkeypatch, capsys):
+    for name, value in env_of().items():
+        monkeypatch.setenv(name, value)
+    assert review_act.main() == 0
+    assert capsys.readouterr().out == "incomplete\n"
+    assert [c["body"] for c in issue_posts(gh)] == [LINE]
+
+
+# ---- what act reads of GitHub ----
+
+def marked(rid=RID, head=H, part="review"):
+    return f"{NOTE}\n\nText.\n\n{pr.marker(rid, head, part)}"
+
+
+def test_bot_posts_reads_only_the_bots_markers_of_this_request_and_head():
+    def item(body, user=BOT, url="u"):
+        return {"body": body, "user": dict(user), "html_url": url}
+
+    reviews = [item(marked(), url="r1"), item(marked(part="approval"), user={"login": "mallory", "id": 9}, url="x")]
+    issue = [item(marked(part="line"), url="l1"), item(marked(rid="server-1-issue-6", part="line"), url="x"),
+             item(marked(head=NEW, part="link"), url="x"), item(f"Text.\n\n{pr.marker(RID, H, 'link')}", url="x")]
+    assert review_act.bot_posts(RID, H, reviews, issue, []) == {"review": "r1", "line": "l1"}
+
+
+def test_followups_count_the_routines_and_any_requests_on_this_head():
+    def review(part=None, state="COMMENTED", head=H, at="2026-01-01T00:00:0{}Z", n=0):
+        body = marked(rid=f"server-1-issue-{n + 10}", part=part) if part else "> [!NOTE]\n> Posted.\n\nText."
+        return {"body": body, "user": dict(BOT), "state": state, "commit_id": head, "submitted_at": at.format(n), "html_url": "u"}
+
+    reviews = [review("review", n=0), review("followup-1", n=1), review(None, n=2), review("review", n=3), review("approval", "APPROVED", n=4),
+               review("followup-2", head=NEW, n=5)]
+    assert review_act.followups_on(H, reviews, []) == 2

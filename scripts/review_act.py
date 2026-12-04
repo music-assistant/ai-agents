@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Decide what a live review may post, save its results and the request's entry, and post it as Bot-MArley. No model runs here.
+
+Everything in the artifact can be what the PR asked a model for: it is checked again, and only cleaned text is posted. The PR,
+its people and reviews and the bot's own posts are read from GitHub. A post ends with a marker of the request, the head and the
+part, so a run started again after posting posts nothing twice.
+
+Environment:
+  REPO, PR, REQUEST_ID, ATTEMPT, ACTION, HEAD_SHA, LAST, REQUEST   the dispatch's inputs
+  ANSWER              the downloaded artifact's folder, or empty when there is none
+  BOT_TOKEN           Bot-MArley's token, to read and post
+  STATE_TOKEN         token with contents:write and actions:write on this repo
+  GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
+  REVIEWS_BY          "github"; anything else posts nothing
+  GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
+  ALARM_WEBHOOK_URL   Discord webhook (optional)
+"""
+import os
+import re
+import sys
+from pathlib import Path
+
+# With -I a script doesn't find the modules beside it
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+import poll_replies as pr  # noqa: E402
+import post_checked  # noqa: E402
+import respond_gather as rg  # noqa: E402
+import responses  # noqa: E402
+import review_decide  # noqa: E402
+import review_gather  # noqa: E402
+import review_judge  # noqa: E402
+import review_results  # noqa: E402
+import review_save  # noqa: E402
+from clean_text import Refused, clean  # noqa: E402
+from requests_state import pr_of, request_id  # noqa: E402
+from respond_act import is_muted, short, start_poller  # noqa: E402
+from respond_answer import comment_id  # noqa: E402
+
+NOTE = pr.WRITER_NOTE
+MODELS = {"grok": "GPT_MODEL", "sage": "SAGE_MODEL", "claude": "REVIEW_MODEL", "judge": "WRITER_MODEL"}
+LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*")
+MARKED = re.compile(r"<!-- marley (\S+) ([0-9a-f]{40}) (\S+) -->")
+LOCKFILE = re.compile(r"(?:^|/)(?:[^/]*\.lock|package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml)")
+# The fixed lines, which hold no word of a model
+LINE = "I couldn't finish the review of this commit yet. It will be tried again."
+LINK = "I have nothing to add to my review of this commit: {url}"
+WAITS = "The approval waits for the rest of the review's checks."
+REFUSED_APPROVAL = "I can't approve this commit: {why}."
+ADDS = "This adds to the earlier review of this commit."
+ON_REQUEST = "Approved at @{login}'s request."
+NOT_READY = "the review doesn't find it ready to merge"
+OPEN_POINT = "a point in the conversation is still open"
+NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
+CHANGES = "a maintainer asked for changes"
+HARDWARE_NOT_AUTHORS = "The hardware test was confirmed only by someone other than the author: a maintainer decides whether it counts."
+# Discord's reasons
+TEXT_REFUSED = "a review was refused and not posted ({word})"
+NOT_POSTED = "a review couldn't be posted"
+
+
+def act(request, files, tokens):
+    """Decide, save and post. Returns the outcome: done, incomplete or moved.
+
+    Raises RuntimeError when something can't be read, saved or posted. The entry then says `posting` or wasn't saved, and a
+    second run posts only what isn't there."""
+    check(request)
+    bot, state, triage = tokens["bot"], tokens["state"], os.environ["GITHUB_REPOSITORY"]
+    repo, number, rid, action = request["repo"], request["pr"], request["request_id"], request["action"]
+    base, told = f"repos/{pr.ORG}/{repo}", {}
+
+    def save():
+        responses.save(rg.api, triage, repo, number, entry, state)
+
+    def end(outcome, **more):
+        complete = outcome == "done" and legs_ok == 3 and judge_ok and mode == "full"
+        entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
+        save()
+        if outcome != "done":
+            start_poller(triage, state)
+        return outcome
+
+    def tell(reason):
+        """Discord hears of a reason once a run, with the PR's address and nothing else. False if it didn't take it."""
+        if reason not in told:
+            told[reason] = pr.notify(f"Bot-MArley: {reason}: https://github.com/{pr.ORG}/{repo}/pull/{number}")
+        return told[reason]
+
+    def refused(word):
+        """Nothing of a refused text is posted or recorded, and Discord gets only the word."""
+        if not tell(TEXT_REFUSED.format(word=word)):
+            raise RuntimeError("Discord didn't take what was refused")
+        return end("incomplete")
+
+    # 1. What GitHub and the state hold
+    talk = rg.load_talk(request, bot, whole=True)
+    pull, author = talk["pull"], rg.login_of(talk["pull"]["user"])
+    log = responses.read(rg.api, triage, repo, number, state)
+    muted = is_muted(pr_of(request), triage, state)
+    gathered = files.get("gathered.json") if isinstance(files.get("gathered.json"), dict) else {}
+    mode = gathered.get("mode") if gathered.get("mode") in ("full", "incremental") else None
+    last = review_gather.last_review([e for e in log if isinstance(e, dict) and e.get("request_id") != rid],
+                                     review_gather.state_entry(triage, repo, number, state))
+    earlier = last["full_head"] if last else None
+
+    # 2. The head: the router's, the one reviewed and the PR's must be one
+    head = gathered.get("head") if rg.is_sha(gathered.get("head")) else request["head_sha"]
+    moved = not pull["head"]["sha"] == request["head_sha"] == head
+
+    # 3. Every file checked again; a leg forced out only where gather says so, and the judge never
+    raw = review_judge.with_handed_over({leg: files.get(f"{leg}.json") for leg in review_judge.LEGS}, gathered)
+    legs = {leg: review_save.leg_result(leg, raw[leg]) for leg in review_judge.LEGS}
+    if not review_judge.sage_standards(gathered) and legs["sage"]["status"] not in ("no-run", "forced-out"):
+        legs["sage"] = {"status": "failed", "error": "no standards", "seconds": legs["sage"]["seconds"], "credits": legs["sage"]["credits"]}
+    judge = review_save.judge_result(files, gathered, raw, review_judge.letters_of(rid))
+    if judge["status"] == "forced-out":
+        judge = {**judge, "status": "crash", "error": None}
+    statuses = {leg: result["status"] for leg, result in legs.items()}
+    legs_ok, judge_ok = sum(status == "ok" for status in statuses.values()), judge["status"] == "ok"
+
+    # 4. The results of what ran in this run's sandbox, for the head reviewed
+    handed = review_judge.handed_over(gathered)
+    for part, result in [*legs.items(), ("judge", judge)]:
+        if part not in handed and result["status"] != "no-run":
+            saved = review_results.to_saved(part, result, head, os.environ.get(MODELS[part], ""), rid)
+            review_results.save(triage, review_results.result_path(repo, number, head, part), saved, state)
+
+    # 5. What the judge's answer comes to, by the rules, in the entry
+    answer = judge["answer"] if judge_ok else None
+    findings, points, hardware, changes, verdict, notes = [], [], False, False, None, []
+    if answer:
+        team = rg.again(pr.team_list, triage, state)
+        findings = review_decide.confirmed(answer)
+        points = review_decide.verify_points(answer["human_points"], talk, team, author)
+        hardware = review_decide.hardware_ok(answer, talk, pull)
+        changes = review_decide.maintainer_changes_requested(talk, team)
+        verdict = review_decide.verdict(answer, findings, points, legs_ok, pull, read_all(legs["claude"], answer), hardware,
+                                        changes_requested=changes)
+        if not hardware and others_hardware(answer, talk, author):
+            notes.append(HARDWARE_NOT_AUTHORS)
+    entry = {"request_id": rid, "attempt": request["attempt"], "time": now(), "action": action, "requested_by": request["requested_by"],
+             "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
+             "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],
+             "outcome": "posting", "memory": [], **({"notes": notes} if notes else {})}
+    save()
+    if pull["state"] != "open":
+        if not muted:
+            pr.tell_closed(bot, request, pull, lambda intro, url: pr.notify_list(intro, [url]))
+        return end("done")
+
+    # 6. What to post, by what the bot has on this head, from any request or the routine
+    reviews, issue, inline = talk["reviews"], talk["issue"], talk["review"]
+    mine = bot_posts(rid, head, reviews, issue, inline)
+    on_head = sorted((r for r in reviews if reviewed_on(r, head)), key=lambda r: pr.parse_time(r["submitted_at"]))
+    followups = followups_on(head, reviews, issue)
+    new = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head)]
+    who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
+    people = {author} | ({request["requested_by"]} if action == "approve" else set())
+    asked_line = ON_REQUEST.format(login=request["requested_by"]) if action == "approve" else ""
+    why, approval, flags = [], None, {}
+    if answer and not (muted or moved):
+        approval = approval_inputs(request, pull, statuses, bot)
+        posted = review_results.read(triage, review_results.result_path(repo, number, head, "posted"), state) is not None
+        flags = {"live": True, "by_act": True, "posted": posted, "claude": {"status": statuses["claude"]}}
+        why = blockers(verdict, points, hardware, changes, post_checked.approval_problems(*approval, asked_line, **flags))
+    approvable = bool(answer) and not why
+    plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), action, new, followups, approvable, muted, moved)
+    kind, outcome = plan["kind"], plan["outcome"]
+    if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
+        kind = "approval-refused" if legs_ok == 3 else "approval-waits"
+    if kind == "link" and any(is_review(part) for part in mine):
+        kind = "nothing"  # this request's own review is its answer
+    part = f"followup-{followups + 1}" if kind == "followup" else kind
+
+    # 7. A part this request posted before is there
+    if kind == "nothing" or part in mine:
+        ours = [url for name, url in mine.items() if is_review(name)]
+        if ours:
+            review_results.save(triage, review_results.result_path(repo, number, head, "posted"), {"url": ours[0], "head_sha": head, "request_id": rid},
+                                state, once=True)
+        return end(outcome, posted=list(mine.values()))
+
+    # 8. Posted only on the PR as it is now
+    pull = rg.api("GET", f"{base}/pulls/{number}", bot)
+    if pull is None or pull["state"] != "open" or is_muted(pr_of(request), triage, state):
+        return end("done", posted=list(mine.values()))
+    if pull["head"]["sha"] != head:
+        return end("moved", posted=list(mine.values()))
+    try:
+        review = {"event": "COMMENT", "commit_id": head, "comments": []}
+        if kind in ("review", "approval"):
+            placed, rest = review_decide.place_inline(answer["inline"], findings, diff_of(repo, number, bot), people)
+            extra = [*rest, *([""] if rest else []), asked_line] if kind == "approval" and asked_line else rest
+            review.update(event="APPROVE" if kind == "approval" else "COMMENT", comments=placed,
+                          body=review_decide.body(kind, answer, findings, extra, legs_ok, people, rid, head, part))
+        elif kind == "followup":
+            placed, _ = review_decide.place_inline([], new, diff_of(repo, number, bot), people)
+            text = "\n".join([" ".join([*(f"@{login}" for login in who if login == author), ADDS]), "",
+                              *(f"- [{f['severity'].upper()}] `{place_of(f)}`: {f['reason']}" for f in new)])
+            review.update(comments=placed, body=review_decide.body("followup", {**answer, "review": text}, new, [], legs_ok, people, rid, head, part))
+        else:
+            line = {"line": LINE, "link": LINK.format(url=on_head[0]["html_url"] if on_head else ""), "approval-waits": WAITS,
+                    "approval-refused": REFUSED_APPROVAL.format(why=clean("; ".join(why), people) if why else NOT_READY)}[kind]
+            text = " ".join([*(f"@{login}" for login in who), line])
+            review = {"event": "REPLY", "commit_id": head, "body": f"{NOTE}\n\n{text}\n\n{pr.marker(rid, head, part)}"}
+    except Refused as err:
+        return refused(str(err))
+    problems = post_checked.request_problems(review, head, "", False)
+    if kind == "approval":
+        problems += post_checked.approval_problems(pull, *approval[1:], review["body"], **flags)
+    if problems:
+        return refused("rules")
+
+    # 9. The post, its record, and the outcome
+    try:
+        result = post_checked.post(review, repo, number, head, "", False, kind == "followup" or action == "review_again", bot)
+    except Exception:
+        tell(NOT_POSTED)
+        raise
+    if result["skipped"]:
+        # GitHub has this head's review or approval from elsewhere: a review has to be looked at again, an approval is there
+        return end("done" if kind == "approval" else "incomplete", posted=list(mine.values()))
+    url = result["posted"]
+    if is_review(part):
+        review_results.save(triage, review_results.result_path(repo, number, head, "posted"), {"url": url, "head_sha": head, "request_id": rid},
+                            state, once=True)
+    return end(outcome, posted=[*mine.values(), url])
+
+
+def check(request):
+    """Raises RuntimeError unless the request is as the router sends it, whatever ran before act: act holds the bot's token."""
+    try:
+        comments = request["comments"]
+        right = (request["repo"] in pr.REPOS and rg.is_id(request["pr"]) and rg.is_sha(request["head_sha"])
+                 and request["action"] in review_gather.REQUEST_ACTIONS and comments
+                 and all(c["kind"] in ("issue", "review") and rg.is_id(c["id"]) and LOGIN.fullmatch(c["by"]) for c in comments)
+                 and request["requested_by"] in [c["by"] for c in comments] and request["request_id"] == request_id(request)
+                 and type(request["attempt"]) is int and 0 < request["attempt"] < 10 ** 9 and type(request["last"]) is bool)
+    except (KeyError, TypeError, AttributeError):
+        right = False
+    if not right:
+        raise RuntimeError("the request isn't valid")
+
+
+def now():
+    return pr.clock().strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def marked(item, head):
+    """(request ID, part) of a post by Bot-MArley whose last line is the marker for this head, or None."""
+    text = (item.get("body") or "").replace("\r\n", "\n").strip()
+    found = MARKED.fullmatch(text.rsplit("\n", 1)[-1])
+    if (item.get("user") or {}).get("id") != pr.BOT_ID or not text.startswith(f"{NOTE}\n\n") or not found or found[2] != head:
+        return None
+    return found[1], found[3]
+
+
+def is_review(part):
+    """Whether a part of a request is a review of the head, which gives it its -posted file, and not a line."""
+    return part in ("review", "approval") or part.startswith("followup-")
+
+
+def bot_posts(rid, head, reviews, issue_comments, review_comments):
+    """{part: link} of this request's posts on this head, by their markers, by Bot-MArley (user 344840164) alone."""
+    found = {}
+    for item in [*reviews, *issue_comments, *review_comments]:
+        mark = marked(item, head)
+        if mark and mark[0] == rid:
+            found.setdefault(mark[1], item["html_url"])
+    return found
+
+
+def reviewed_on(review, head):
+    """Whether a review is Bot-MArley's of this head: a comment or an approval, from any request or the routine."""
+    return ((review.get("user") or {}).get("id") == pr.BOT_ID and review.get("commit_id") == head and bool(review.get("submitted_at"))
+            and review.get("state") in ("COMMENTED", "APPROVED"))
+
+
+def followups_on(head, reviews, issue_comments):
+    """The follow-ups on this head, from any request: Bot-MArley's comment reviews after its first review of the head, but for a
+    whole review that a `review again` posted."""
+    ours = sorted((r for r in reviews if reviewed_on(r, head)), key=lambda r: pr.parse_time(r["submitted_at"]))
+    count = 0
+    for review in ours[1:]:
+        mark = marked(review, head)
+        if review["state"] == "COMMENTED" and (mark is None or mark[1].startswith("followup-")):
+            count += 1
+    return count + sum(1 for c in issue_comments if (mark := marked(c, head)) and mark[1].startswith("followup-"))
+
+
+def on_pr(finding, on_head, review_comments, head):
+    """Whether Bot-MArley already raised a finding on this head: an inline comment on its line, or its place in a review's text."""
+    path, line = finding["file"], finding["line"]
+    for c in review_comments:
+        if ((c.get("user") or {}).get("id") == pr.BOT_ID and head in (c.get("commit_id"), c.get("original_commit_id")) and c.get("path") == path
+                and line is not None and line in (c.get("line"), c.get("original_line"))):
+            return True
+    return any(place_of(finding) in (r.get("body") or "") for r in on_head)
+
+
+def place_of(finding):
+    return f"{finding['file']}:{finding['line']}" if finding["line"] else finding["file"]
+
+
+def read_all(claude, answer):
+    """Whether Claude's leg read everything but lockfiles and what the judge found vendored."""
+    if claude["status"] != "ok":
+        return False
+    vendored = set(answer["vendored"])
+    return all(item["file"] in vendored or LOCKFILE.search(item["file"]) for item in claude["answer"]["unread"])
+
+
+def others_hardware(answer, talk, author):
+    """Whether the judge named a comment as the hardware test's confirmation that isn't the author's."""
+    names = {f"{kind}-{item['id']}": item for kind, key in (("issue", "issue"), ("review", "review"), ("pullreview", "reviews")) for item in talk[key]}
+    return any(name in names and rg.login_of(names[name].get("user")).lower() != author.lower() for name in answer["hardware"]["evidence"])
+
+
+def blockers(verdict, points, hardware, changes, problems):
+    """What keeps the head from an approval, in fixed words and approval_problems' own."""
+    why = [] if verdict == "ready-to-merge" else [NOT_READY]
+    why += [OPEN_POINT] if any(point["status"] == "open" for point in points) else []
+    why += [] if hardware else [NO_HARDWARE]
+    why += [CHANGES] if changes else []
+    return why + problems
+
+
+def approval_inputs(request, pull, statuses, token):
+    """approval_problems' arguments up to the body, read from GitHub: an approve request is the requester's own comment."""
+    repo, number = request["repo"], request["pr"]
+    files = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/files", token)))
+    asked, comment, permission = {}, {}, {}
+    if request["action"] == "approve":
+        mine = [c for c in request["comments"] if c["by"] == request["requested_by"]][-1]
+        asked = {"by": request["requested_by"]}
+        where = "pulls" if mine["kind"] == "review" else "issues"
+        comment = rg.api("GET", f"repos/{pr.ORG}/{repo}/{where}/comments/{mine['id']}", token) or {}
+        permission = rg.api("GET", f"repos/{pr.ORG}/server/collaborators/{asked['by']}/permission", token) or {}
+    legs = {leg: {"status": statuses[leg]} for leg in ("grok", "sage")}
+    return pull, files, legs, asked, comment, permission
+
+
+def open_lines(findings):
+    """The confirmed criticals and problems, as review_gather.open_findings writes them, each one short clean line."""
+    lines = []
+    for f in findings:
+        if f["severity"] in ("critical", "problem"):
+            lines.append(short(f"[{f['severity']}] {f['file']}:{f['line']}: {f['reason']}") or f"[{f['severity']}] (a finding that can't be recorded)")
+    return lines
+
+
+def person(login, pull):
+    """Whether a login may be mentioned in a fixed line: a person's, never a bot's."""
+    is_author = login == rg.login_of(pull["user"])
+    return bool(LOGIN.fullmatch(login)) and not (is_author and pr.is_bot(pull["user"])) and not login.lower().startswith(("copilot", "dependabot"))
+
+
+def diff_of(repo, number, token):
+    return rg.fetch_diff(repo, number, token)[0]
+
+
+def main():
+    try:
+        env = os.environ
+        if env.get("REVIEWS_BY") != "github":
+            raise RuntimeError("REVIEWS_BY isn't github")
+        request = rg.load_request(env, actions=review_gather.REQUEST_ACTIONS)
+        if env["ACTION"] != request["action"] or env["HEAD_SHA"] != request["head_sha"]:
+            raise RuntimeError("the dispatch's inputs aren't its request's")
+        print(act(request, review_save.files_of(env["ANSWER"]), {"bot": env["BOT_TOKEN"], "state": env["STATE_TOKEN"]}))
+    except Exception as err:
+        # Its own words may hold what the models wrote
+        print(f"act failed: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
