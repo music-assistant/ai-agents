@@ -1,0 +1,142 @@
+{
+ "repo": "frontend",
+ "pr": 3531,
+ "head": "a585e89f5c5e85ef33c15a7728c995858b052395",
+ "request_id": "frontend-3531-issue-7415345582",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47369444105,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 62,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796399495,
+ "seconds": {
+  "setup": 31,
+  "gather": 8,
+  "legs": 245,
+  "judge": 51,
+  "checks": 21
+ },
+ "letters": {
+  "A": "sage",
+  "B": "grok",
+  "C": "claude"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 49.78360265500001,
+   "credits": 19.9155,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "tests/components/ItemsListing.test.ts",
+      "line": 934,
+      "explanation": "Changing `toEqual` to `toMatchObject` lets the test accept the new prop, but it no longer checks that ItemsListing passes its list element as `area` on desktop. If that wiring were removed, the bar would quietly go back to centring on the window and this test would still pass.",
+      "fix": "Assert the prop directly, e.g. `expect(bar.props('area')).toBe(listing.find('section').element)`, keeping the strict check on the other props."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "ListingSelectionBar is only used in ItemsListing, and the new `area` prop is optional. Without it, the style falls back to `left: 0px; right: 0px`, which matches the removed `inset-x-0` class, so phones and any other use keep the old full-width placement.",
+      "file": "src/components/ListingSelectionBar.vue",
+      "line": 92
+     },
+     {
+      "fact": "ItemsListing passes `sectionEl` only when not on the mobile layout. The bar sits inside that section, so the element exists whenever the bar renders.",
+      "file": "src/components/ItemsListing.vue",
+      "line": 477
+     }
+    ],
+    "unread": [],
+    "summary": "The change centres the selection bar on the list area by reading the list's position on screen and the window width, and phones keep the full-width placement. The only point is a minor one: a loosened test no longer checks that the list is passed to the bar."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 219.31244472699998,
+   "credits": 62.127,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "src/components/ItemsListing.vue",
+     "line": 477,
+     "explanation": "Centering is skipped whenever store.mobileLayout is set, but that flag is also true for tablets. A wide tablet still keeps the desktop sidebar (SidebarProvider deliberately does not use mobileLayout for that), so the bar stays centered on the window and sits left of the list."
+    }
+   ]
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 74.64571252299999,
+   "credits": 33.49386,
+   "answer": [
+    {
+     "severity": "minor",
+     "file": "tests/components/ItemsListing.test.ts",
+     "line": 934,
+     "explanation": "The test changed from an exact `toEqual` to `toMatchObject` so it no longer checks the new `area` prop. Nothing now checks that ItemsListing passes its section on desktop and `undefined` on mobile, and that choice is the main change this PR makes to ItemsListing. Assert `area` for both layouts instead of loosening the check.",
+     "principle": "MUST ship Vitest unit tests with new behavior, covering edge cases; an existing test edited to pass against new behavior should not drop coverage of that behavior.",
+     "citation_url": "https://github.com/music-assistant/frontend/pull/2005#discussion_r3516350399"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 28.710864045999983,
+  "credits": 17.95424,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "B1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "store.mobileLayout is true for any tablet user agent (IS_TABLET_UA, store.ts:99-104), but SidebarProvider measures the screen instead, so a wide tablet keeps the desktop sidebar while ItemsListing passes no area. The bar then stays centred on the window, the same offset this PR fixes.",
+     "file": "src/components/ItemsListing.vue",
+     "line": 477
+    },
+    {
+     "ids": [
+      "A1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "Changing the test to toMatchObject means nothing checks that ItemsListing passes its section as area on desktop. The new ListingSelectionBar test covers placement only once an area is given.",
+     "file": "tests/components/ItemsListing.test.ts",
+     "line": 934
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "not-ready-yet",
+   "review": "Thanks @stvncode! This PR centres the multi-select bar over the list it acts on, not the whole window. It tracks the list's bounds while the bar is open and keeps the full-width placement on phones. The approach is tidy and the new bar test covers both placements. One case still shows the old offset.\n\n**Requested changes**\n\n1. [PROBLEM] `src/components/ItemsListing.vue:477` decides whether to pass the list with `store.mobileLayout`. That flag is true for every tablet user agent (`src/plugins/store.ts:99`). `SidebarProvider` measures the screen instead (`src/components/ui/sidebar/SidebarProvider.vue:37-45`), so a wide tablet keeps the sidebar but gets no area, and the bar stays centred on the window, left of the list. Base the choice on whether the sidebar is shown, for example the same phone-sized/forced check the sidebar uses, rather than `mobileLayout`.",
+   "inline": [
+    {
+     "file": "src/components/ItemsListing.vue",
+     "line": 477,
+     "body": "[PROBLEM] `store.mobileLayout` is also true on any tablet, but a wide tablet keeps the desktop sidebar (`SidebarProvider` measures the screen instead). There the bar still centres on the window and sits left of the list. Use the same condition the sidebar uses to decide whether to pass the list.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "Centring works on desktop, but wide tablets that keep the sidebar still get the bar centred on the window. The listing test was also loosened (minor)."
+  }
+ },
+ "memory_candidates": []
+}
