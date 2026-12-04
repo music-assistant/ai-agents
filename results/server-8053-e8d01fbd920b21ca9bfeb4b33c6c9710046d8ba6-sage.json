@@ -1,0 +1,194 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "e8d01fbd920b21ca9bfeb4b33c6c9710046d8ba6",
+  "findings": [
+    {
+      "severity": "problem",
+      "file": "music_assistant/controllers/player_queues/controller.py",
+      "line": 1197,
+      "explanation": "The new branch sets `halted_by_command` on an active queue that is not playing, such as an IDLE queue. The `except` block below only rolls back the `pauses_playback` case, so a failed pause leaves this flag stuck. This also goes against the stop handler, which deliberately does not halt an idle queue. The flag drives end-of-queue detection and reservations in the playback tracker, so a shared controller is changed to support one AirPlay feature.",
+      "principle": "Fix a problem at its root cause and in the location that owns it, not with a change to a broadly shared component that has a wide blast radius.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1635,
+      "explanation": "The AirPlay provider decides whether to resume a queue by reading queue-controller internals (`halted_by_command`, `session_id`, `queue.state`/`ended`/`active`). It then calls `player_queues.resume` on its own. Resuming a queue after the player's stream is lost is generic queue/player logic and belongs in the controller, not in one provider.",
+      "principle": "Providers must not read or mutate queue state directly. Shared player logic belongs in its controller, and provider-specific quirks stay inside the provider.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/player.py",
+      "line": 1525,
+      "explanation": "When `cliairplay` dies, the PR restarts playback automatically instead of fixing why the RAOP control or media channel fails. It also adds three overlapping limits: 5 backoff attempts, a 30s repeat guard and a cap of 3 resumes per 10 minutes. The PR description does not mention the 3-per-10-minutes cap.",
+      "principle": "Fix problems at their root cause rather than with a restart workaround, and prefer the simplest solution that works.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+      "severity": "problem",
+      "file": "music_assistant/providers/airplay/README.md",
+      "line": 853,
+      "explanation": "The AirPlay README describes how the provider recovers from stream loss (group re-join only), but it is not updated for the new automatic resume of solo speakers, including its guards and limits.",
+      "principle": "A change that makes a provider's README wrong or incomplete must update it in the same PR.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 1334,
+      "explanation": "`_starting` is never set in `__init__` and is read with `getattr(self, \"_starting\", False)`. This hidden session-wide flag also stops `cancel_recovery()` from running for any client that late-joins while a start is in progress, which makes the cancellation rules harder to follow.",
+      "principle": "Prefer the simplest solution that works, and keep code simple and maintainable by humans.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+    },
+    {
+      "severity": "minor",
+      "file": "music_assistant/providers/airplay/stream_session.py",
+      "line": 224,
+      "explanation": "Splitting the `_member_start_step(...)` call arguments onto separate lines is formatting churn that has nothing to do with this fix.",
+      "principle": "Keep pull requests small and single-purpose. Avoid unrelated changes.",
+      "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 62360160000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 30
+      },
+      "cache_read": {
+        "tokenCount": 767983
+      },
+      "cache_write": {
+        "tokenCount": 66321
+      },
+      "output": {
+        "tokenCount": 6914
+      }
+    },
+    "totalApiDurationMs": 66175,
+    "sessionStartTime": "2026-12-04T08:44:23.436Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 14,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 834334,
+          "outputTokens": 6914,
+          "cacheReadTokens": 767983,
+          "cacheWriteTokens": 66321,
+          "reasoningTokens": 3240
+        },
+        "cacheExpiresAt": "2026-12-04T08:50:21.232Z",
+        "totalNanoAiu": 62360160000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 30
+          },
+          "cache_read": {
+            "tokenCount": 767983
+          },
+          "cache_write": {
+            "tokenCount": 66321
+          },
+          "output": {
+            "tokenCount": 6914
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 66175,
+        "totalNanoAiu": 62360160000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 14,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 834334,
+              "outputTokens": 6914,
+              "cacheReadTokens": 767983,
+              "cacheWriteTokens": 66321,
+              "reasoningTokens": 3240
+            },
+            "totalNanoAiu": 62360160000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 30
+              },
+              "cache_read": {
+                "tokenCount": 767983
+              },
+              "cache_write": {
+                "tokenCount": 66321
+              },
+              "output": {
+                "tokenCount": 6914
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 14,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 834334,
+            "outputTokens": 6914,
+            "cacheReadTokens": 767983,
+            "cacheWriteTokens": 66321,
+            "reasoningTokens": 3240
+          },
+          "totalNanoAiu": 62360160000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 30
+            },
+            "cache_read": {
+              "tokenCount": 767983
+            },
+            "cache_write": {
+              "tokenCount": 66321
+            },
+            "output": {
+              "tokenCount": 6914
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 85763,
+    "lastCallOutputTokens": 1325
+  }
+}
