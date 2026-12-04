@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3cc588ba407c5c3e9587f4f6de44e9cc59354207",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The fade-in is only cleared when a GET request with a requested format settles a file or HLS delivery. By then the stream details are already resolved, and no audio has been encoded yet. Probes and callers that pass no format (pauses_in_place, serves_in_parts, stream_url_serves_as_file) never change it.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1119
+  },
+  {
+   "fact": "The afade filter reads streamdetails.fade_in each time an item stream starts. A source picked again in _get_audio_buffer carries over the fade_in value it already has. So every part encoded after the delivery is settled has no fade.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2304
+  },
+  {
+   "fact": "_can_be_served_in_parts is only reached through _can_deliver from item_delivery. Dropping its fade_in check only changes which delivery is picked, and the stream path (flow mode, AirPlay, Sendspin) still keeps the fade-in.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4793
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/streams/test_file_stream_route.py",
+   "why": "Large test file: only the changed hunks and the test setup they use were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "why": "Large test file: only the changed hunks were read."
+  },
+  {
+   "file": "music_assistant/controllers/streams/README.md",
+   "why": "Large doc: only the changed paragraphs were read and checked against the code."
+  },
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "Very large file: item_delivery, its callers, _serve_hls, the item route and _can_be_served_in_parts were read, not the whole file."
+  }
+ ],
+ "summary": "A resumed track now goes out as a file or HLS stream without the fade-in, and the fade is only cleared on the request that settles the delivery. No problems found, and no schema change is involved.",
+ "request_id": "server-8558-issue-7424401868",
+ "seconds": 41.264509868999994,
+ "credits": 28.90388
+}
