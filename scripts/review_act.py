@@ -46,7 +46,7 @@ LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*")
 MARKED = re.compile(r"<!-- marley (\S+) ([0-9a-f]{40}) (\S+) -->")
 LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "poetry.lock", "uv.lock", "pdm.lock",
              "Pipfile.lock", "Cargo.lock", "Gemfile.lock", "composer.lock", "flake.lock"}
-OPEN_LINE = re.compile(r"\[(?:critical|problem)\] (.+?:(?:\d+|None)): ")
+OPEN_LINE = re.compile(r"\[(critical|problem)\] (.+?:(?:\d+|None)): ")
 MAX_LISTED = 10  # findings in one follow-up
 MAX_REASONS = 5  # in an approve request's refusal
 # The fixed lines, which hold no word of a model
@@ -62,6 +62,7 @@ NOT_MERGED = "it doesn't merge cleanly onto the base branch yet"
 OPEN_POINT = "a point in the conversation is still open"
 NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
 CHANGES = "a maintainer asked for changes"
+SAID_OPEN = "my review of this commit raised a critical or a problem that no maintainer waived"
 VENDORED = "it adds vendored or minified code"
 NOT_HERE = "dependency bumps and PRs outside server are approved by the hourly review"
 HARDWARE_NOT_AUTHORS = "The hardware test was confirmed only by someone other than the author: a maintainer decides whether it counts."
@@ -185,6 +186,8 @@ def act(request, files, tokens):
         ours = repo == "server" and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
         why = blockers(verdict, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                        post_checked.approval_problems(*approval, asked_line, **flags))
+        # TRIAGE.md step 6: what act posted on this head stays until a Team member waives it, whatever this run's judge kept
+        why += [SAID_OPEN] if said_on(head, log, items, waived_on(points, inline, head)) else []
     approvable = bool(answer) and not why
     # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
     planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
@@ -372,10 +375,20 @@ def key_of(finding):
     return f"{finding['file']}:{finding['line']}"
 
 
-def said_on(head, log, items):
-    """The places of the criticals and problems that act's posts on this head listed, by every request."""
-    return {key for e in log if isinstance(e, dict) and e.get("head_sha") == head
-            for lines in said_of(e, head, items).values() for key in keys_of(lines)}
+def said_on(head, log, items, waived=None):
+    """The places of the criticals and problems that act's posts on this head listed, by every request. With waived, the places of the
+    problems a Team member waived are left out: a critical never is."""
+    return {found[2] for e in log if isinstance(e, dict) and e.get("head_sha") == head
+            for lines in said_of(e, head, items).values() for line in lines
+            if (found := OPEN_LINE.match(line)) and (waived is None or found[1] == "critical" or found[2] not in waived)}
+
+
+def waived_on(points, review_comments, head):
+    """The places of Bot-MArley's inline comments on this head that a point verify_points kept as waived was raised by."""
+    comments = {f"review-{c['id']}": c for c in review_comments if (c.get("user") or {}).get("id") == pr.BOT_ID
+                and head in (c.get("commit_id"), c.get("original_commit_id"))}
+    return {f"{c.get('path')}:{c.get('line') or c.get('original_line')}" for point in points if point["status"] == "waived"
+            for name in point["raised_by"] if (c := comments.get(name))}
 
 
 def said_of(entry, head, items):
@@ -396,7 +409,7 @@ def said_of(entry, head, items):
 
 
 def keys_of(lines):
-    return {found[1] for line in lines if (found := OPEN_LINE.match(line))}
+    return {found[2] for line in lines if (found := OPEN_LINE.match(line))}
 
 
 def followup_text(mentions, new):

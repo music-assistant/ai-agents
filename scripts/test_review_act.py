@@ -1096,3 +1096,52 @@ def test_a_critical_the_judge_gave_no_inline_gets_a_tagged_one(gh):
     (review,) = bot_reviews(gh)
     (inline,) = [c for c in gh.review_comments["server"] if c.get("pull_request_review_id") == review["id"]]
     assert (inline["line"], inline["body"]) == (3, "[CRITICAL] It crashes on start.")
+
+
+# ---- independent review fixes ----
+
+def test_a_retry_doesnt_approve_a_head_its_own_partial_review_listed_a_problem_on(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}})) == "incomplete"
+    # Every leg ok now, and the judge rejects the problem it confirmed before: the code is the same
+    assert act(gh, artifact(("minor", 2, "A nit.")), asked(attempt=2)) == "done"
+    assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED"]
+
+
+def second_request(gh, *decided, points=(), names=()):
+    """alice's `@Bot-MArley review` (issue-9) on the same head, which reuses every leg and runs only the judge again."""
+    gh.add(comment(9, "server", 1, "@Bot-MArley review", login="alice", minutes_ago=1))
+    request = asked(cid=9, by="alice")
+    reused = {leg: {**result, "reused": True} for leg, result in RESULTS.items()}
+    files = artifact(*decided, rid=request["request_id"], results=dict.fromkeys(RESULTS), reused=reused)
+    files["judge.json"]["answer"]["human_points"] = list(points)
+    files["gathered.json"]["comments"] += [{"id": "issue-9", "role": "maintainer"}, *({"id": name, "role": "other"} for name in names)]
+    return act(gh, files, request)
+
+
+def test_a_second_request_with_reused_legs_doesnt_approve_after_a_posted_problem(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    assert second_request(gh, ("minor", 2, "A nit.")) == "done"
+    assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED"]
+
+
+def waived_inline(gh, severity):
+    """act's review with an inline comment on P:2 at this severity, and alice's reply that it doesn't apply; (the judge's point, its names)."""
+    tag = f"[{severity.upper()}] Nothing guards it."
+    files = artifact((severity, 2, "Nothing guards it."), inline=[{"file": P, "line": 2, "body": tag, "suggestion": None}] if severity == "problem" else ())
+    assert act(gh, files) == "done"
+    (raised,) = [c for c in gh.review_comments["server"] if c["user"]["id"] == pr.BOT_ID]
+    gh.add(comment(20, "server", 1, "That can't happen here, fine as it is.", login="alice", minutes_ago=-1, kind="review", reply_to=raised["id"]))
+    names = [f"review-{raised['id']}", "review-20"]
+    return {"point": "Nothing guards it.", "raised_by": names[:1], "settled_by": names[1:], "status": "waived"}, names
+
+
+def test_a_problem_a_team_member_waived_doesnt_hold_the_approval_back(gh):
+    point, names = waived_inline(gh, "problem")
+    assert second_request(gh, ("minor", 2, "A nit."), points=[point], names=names) == "done"
+    assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED", "APPROVED"]
+
+
+def test_a_critical_is_never_waived_for_an_approval(gh):
+    point, names = waived_inline(gh, "critical")
+    assert second_request(gh, ("minor", 2, "A nit."), points=[point], names=names) == "done"
+    assert [r["state"] for r in bot_reviews(gh)] == ["COMMENTED"]
