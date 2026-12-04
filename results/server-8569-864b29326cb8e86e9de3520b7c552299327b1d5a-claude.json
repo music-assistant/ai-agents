@@ -1,10 +1,77 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "864b29326cb8e86e9de3520b7c552299327b1d5a",
- "error": "timeout",
- "findings": [],
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 95,
+   "explanation": "The watchdog takes one stack sample, between 0.4 and 0.5 s after the heartbeat was due, and blames that callback for the whole delay. The delay can also come from earlier callbacks in the same loop iteration. If a long callback from one provider ends just before the sample, the warning names another provider whose short callback happened to be running, and tells users to report the stall to that provider's maintainer.",
+   "fix": "Before recording a stall, confirm the culprit, for example by taking a second sample and requiring both to show the same running callback. Otherwise, word the message as a likely location instead of a certain one."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 105,
+   "explanation": "The watchdog thread needs the GIL to take its sample. When a callback ends in one long C call that keeps the GIL, such as parsing a large JSON response, the heartbeat runs before the thread wakes up. Because `_due` has already moved on, no sample matches, and the stall is neither logged nor counted in the diagnostics.",
+   "fix": "When an overdue heartbeat has no matching sample, still count it under an unknown location so the diagnostics show the lag."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 190,
+   "explanation": "The private helper `_find_stall_site` has a multi-line docstring with a parameter list that explains how it walks the stack. The guidelines want a one-line docstring for private helpers, with internals in comments.",
+   "fix": "Cut it to one line and move the explanation of the order it checks frames into a comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`stop()` returns early when the watchdog never started, so the call added to `MusicAssistant.stop()` is safe after a startup that failed before reaching `RUNNING`.",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 78
+  },
+  {
+   "fact": "The watchdog starts only after all controllers, including diagnostics, are set up, and it stops before the diagnostics controller clears its sections. Registering and unregistering its section therefore always reaches a live controller.",
+   "file": "music_assistant/mass.py",
+   "line": 471
+  },
+  {
+   "fact": "The scenario harness patches out `LoopWatchdog.start`, so scenarios on the simulated clock never run the real-time thread.",
+   "file": "tests/scenarios/harness.py",
+   "line": 1252
+  },
+  {
+   "fact": "No code outside the test reads the diagnostics `schema_version`. Raising it to 10 for the new section follows the rule that this report carries its own version, and `schema.json` shows no DB schema change.",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 50
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/mass.py",
+   "why": "Large file. Only the import, `__init__`, `start`, `stop` and `get_provider_manifest` sections were read."
+  },
+  {
+   "file": "tests/scenarios/harness.py",
+   "why": "Large file. Only the changed hunks were read."
+  },
+  {
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "why": "Only lines 1-175 were read: the constant, `register_section` and the start of `_build_report`."
+  },
+  {
+   "file": "tests/core/test_diagnostics.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/scenarios/README.md",
+   "why": "Only the changed hunk was read."
+  }
+ ],
+ "summary": "The watchdog is light and well tested, and its lifecycle is wired safely into server start and stop. I found only minor points: a stall can be blamed on the wrong provider, stalls that end in a long C call holding the GIL go uncounted, and one private docstring is too long.",
  "request_id": "server-8569-issue-7424399766",
- "seconds": 600.074401399,
- "credits": null
+ "seconds": 284.06795736000004,
+ "credits": 81.46214
 }
