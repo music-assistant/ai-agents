@@ -256,6 +256,8 @@ def test_a_third_follow_up_on_a_head_is_not_posted(gh):
     assert len(bot_reviews(gh)) == 3
     (link,) = issue_posts(gh)
     assert link["body"].endswith(pr.marker(RID, H, "link")) and "pullrequestreview-4000" in link["body"]
+    # A new critical is held back: the line never says there is nothing to add
+    assert "nothing to add" not in link["body"] and "had all its follow-ups" in link["body"]
 
 
 def test_a_muted_pr_saves_and_posts_nothing(gh):
@@ -1174,3 +1176,19 @@ def test_a_refusal_other_than_a_token_posts_the_fixed_line_once(gh):
     assert f"results/server-1-{H}-posted.json" not in gh.results
     assert act(gh, files, asked(attempt=2)) == "incomplete"
     assert [c["body"] for c in issue_posts(gh)] == [LINE] and not bot_reviews(gh)
+
+
+def test_the_last_attempts_line_doesnt_say_it_will_be_tried_again(gh):
+    crashed = {leg: {"status": "crash"} for leg in RESULTS}
+    assert act(gh, artifact(results=crashed, judge=False), asked(last=True)) == "incomplete"
+    assert [c["body"] for c in issue_posts(gh)] == [f"{NOTE}\n\n@carol I couldn't finish the review of this commit.\n\n{pr.marker(RID, H, 'line')}"]
+
+
+def test_a_link_line_is_posted_when_the_approvals_reasons_cant_be_cleaned(gh, monkeypatch):
+    def refuses(text, people):
+        raise review_act.Refused("code")
+    monkeypatch.setattr(review_act, "clean", refuses)
+    routine_review(gh, f"[PROBLEM] `{P}:2`: Nothing guards it.")
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+    (line,) = issue_posts(gh)
+    assert "I have nothing to add to my review of this commit" in line["body"] and line["body"].endswith(pr.marker(RID, H, "link"))

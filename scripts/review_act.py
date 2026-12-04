@@ -51,7 +51,9 @@ MAX_LISTED = 10  # findings in one follow-up
 MAX_REASONS = 5  # in an approve request's refusal
 # The fixed lines, which hold no word of a model
 LINE = "I couldn't finish the review of this commit yet. It will be tried again."
+LAST_LINE = "I couldn't finish the review of this commit."
 LINK = "I have nothing to add to my review of this commit: {url}"
+FOLLOWUPS_USED = "My review of this commit has had all its follow-ups, so I'm not adding to it here: {url}"
 WAITS = "The approval waits for the rest of the review's checks."
 REFUSED_APPROVAL = "I can't approve this commit: {why}."
 ADDS = "This adds to the earlier review of this commit."
@@ -109,7 +111,7 @@ def act(request, files, tokens):
             raise RuntimeError("Discord didn't take what was refused")
         if word == "token" or mine:
             return end("incomplete", posted=list(mine.values()))
-        return end("incomplete", posted=[send(reply("line", LINE))["posted"]])
+        return end("incomplete", posted=[send(reply("line", unfinished))["posted"]])
 
     def reply(part, line):
         """A fixed line in the PR's conversation, to the author and whoever asked."""
@@ -192,6 +194,7 @@ def act(request, files, tokens):
     fresh = any(status == "ok" and leg not in handed for leg, status in statuses.items())
     new = [f for f in findings if fresh and f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
     who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
+    unfinished = LAST_LINE if request["last"] else LINE
     people = {author} | ({request["requested_by"]} if action == "approve" else set())
     asked_line = ON_REQUEST.format(login=request["requested_by"]) if action == "approve" else ""
     why, approval, flags = [], None, {}
@@ -243,10 +246,15 @@ def act(request, files, tokens):
             text, listed = followup_text([f"@{login}" for login in who if login == author], new)
             placed, _ = review_decide.place_inline([], listed, diff_of(repo, number, bot), people)
             review.update(comments=placed, body=review_decide.body("followup", {**answer, "review": text}, listed, [], legs_ok, people, rid, head, part))
+        elif kind == "line":
+            review = reply(part, unfinished)
+        elif kind == "link":
+            # With new findings left, the head's follow-ups are used up: there is more, which isn't posted here
+            review = reply(part, (FOLLOWUPS_USED if new else LINK).format(url=on_head[0]["html_url"] if on_head else ""))
+        elif kind == "approval-waits":
+            review = reply(part, WAITS)
         else:
-            line = {"line": LINE, "link": LINK.format(url=on_head[0]["html_url"] if on_head else ""), "approval-waits": WAITS,
-                    "approval-refused": REFUSED_APPROVAL.format(why=clean(reasons_of(why), people) if why else NOT_READY)}[kind]
-            review = reply(part, line)
+            review = reply(part, REFUSED_APPROVAL.format(why=clean(reasons_of(why), people) if why else NOT_READY))
     except Refused as err:
         return refused(str(err))
     problems = post_checked.request_problems(review, head, "", False)
