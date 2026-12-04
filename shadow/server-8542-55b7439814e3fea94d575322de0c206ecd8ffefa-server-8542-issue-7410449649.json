@@ -1,0 +1,130 @@
+{
+ "repo": "server",
+ "pr": 8542,
+ "head": "55b7439814e3fea94d575322de0c206ecd8ffefa",
+ "request_id": "server-8542-issue-7410449649",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327687253,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 279,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384583,
+ "seconds": {
+  "setup": 44,
+  "gather": 14,
+  "legs": 141,
+  "judge": 42,
+  "checks": 32
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 86.01610900899999,
+   "credits": 40.78928,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 3990,
+      "explanation": "The new private helpers `_part_audio_input` and `_player_encode` have multi-line docstrings with parameter lists. The team guidelines ask for one-line docstrings on private methods, although the private methods around them follow the same longer style.",
+      "fix": "Shorten both docstrings to one line, or leave them to match the file's existing style."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "`_player_encode` passes the same arguments to `get_player_output_plan` and `get_ffmpeg_stream` that each route passed before. `encode_format or output_format` keeps the flow route's output format, and HLS gets `pacing_args=[]`, which `FFMpeg` turns into the same empty list as the old `None`.",
+      "file": "music_assistant/helpers/ffmpeg.py",
+      "line": 124
+     },
+     {
+      "fact": "`_encode_live` is private, and its only callers are the three live HLS encoders in this file, which were all updated to the new signature. `get_player_output_plan` and `get_ffmpeg_stream` themselves are unchanged, so the provider callers (snapcast, sendspin, airplay, msx_bridge, universal_group) are not affected.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 3886
+     },
+     {
+      "fact": "In the flow route, `_active_output_streams += 1` now runs after `_player_encode` is created. It still comes before the `try`/`finally` that lowers it again, so the count stays balanced. If `get_player_output_plan` raises, the count is now never raised at all, so nothing leaks.",
+      "file": "music_assistant/controllers/streams/controller.py",
+      "line": 2023
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant/controllers/streams/controller.py",
+      "why": "Over 4,000 lines. I read the diff in full and every changed method with its surrounding code (flow route, `_encode_file`, `_encode_hls`, the live HLS encoders and the new helpers), but not the whole file."
+     },
+     {
+      "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+      "why": "The only change adds method names to the list of bound methods. I read the diff only."
+     },
+     {
+      "file": "tests/controllers/streams/test_file_stream_route.py",
+      "why": "The only change adds method names to the list of bound methods. I read the diff and the lines that mock the output plan."
+     },
+     {
+      "file": "tests/controllers/streams/test_hls_route.py",
+      "why": "The only change adds method names to the list of bound methods. I read the diff only."
+     }
+    ],
+    "summary": "A clean refactor that keeps behavior the same: each route still sends the same output plan, filters, pacing and encoder arguments to ffmpeg, and HLS still states that its segments do the pacing. One optional docstring point; no schema numbers are affected."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 107.72598627599999,
+   "credits": 58.1608,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 114.99474349299999,
+   "credits": 63.68766,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 20.546821588,
+  "credits": 15.211,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The team guidelines ask for one-line docstrings on private methods. These two helpers have parameter lists, but so do the private methods around them, so the point is optional style only.",
+     "file": "music_assistant/controllers/streams/controller.py",
+     "line": 3990
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR moves code that several stream routes repeated into two helpers in the streams controller. One reads the audio of an item served in parts, for the file and HLS routes. The other builds the player's output plan and the ffmpeg encode, for the flow, file, HLS and live HLS routes. Each route still passes its own pacing. The helpers get the same arguments the routes passed before, and the active-stream count stays balanced in the flow route. The refactor looks clean and shouldn't change how anything plays.\n\nThis code streams audio to real players. It still needs a quick playback test on a real device for the flow, file and HLS routes, since nothing in the PR confirms one yet.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A clean refactor that puts the player encode in one helper, with no blocking issues. It still needs a playback test on real hardware."
+  }
+ },
+ "memory_candidates": []
+}
