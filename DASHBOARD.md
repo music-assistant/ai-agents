@@ -753,11 +753,11 @@ Repo music-assistant/local-audio-addon, PR #69 (docker-compose.standalone.yml). 
 
 <details><summary><b>mobile-app#1458</b> Prepare smartphone app for watch connection · L · almost ready · needs maintainer attention</summary>
 
-_Entry written in the 22:45 UTC, Dec 3 run._
+_Entry written in the 22:45 UTC, Dec 3 run; human reviews updated in the 01:22 UTC, Dec 4 run._
 
-The PR lets the phone hand its server address and token to a Wear OS watch app through the Data Layer (`watch-contract` module, `WatchConfigPublisher`, `WearDataLayerLink`). The last reviewed head was force-pushed away, so this was a full review of 5b84adb plus the docs-only delta to 98da0d6. Every blocker from formatBCE and the earlier review is fixed; the missing docs were fixed in the last push. No confirmed critical or problem findings remain. Waiting for formatBCE to re-check their changes request. GPT/Sage ran on 5b84adb (docs-only delta not rerun).
+The PR lets the phone hand its server address and token to a Wear OS watch app through the Data Layer (`watch-contract` module, `WatchConfigPublisher`, `WearDataLayerLink`). The last reviewed head was force-pushed away, so this was a full review of 5b84adb plus the docs-only delta to 98da0d6. Every blocker from formatBCE and the earlier review is fixed; the missing docs were fixed in the last push. No confirmed critical or problem findings remain. formatBCE has re-checked and left one [PROBLEM] (the race below) and a KDoc nit; waiting on the author. GPT/Sage ran on 5b84adb (docs-only delta not rerun).
 
-**Human reviews:** formatBCE: changes requested on 1e80863 (twice); every point is now addressed in code, waiting on their re-check. Dec 2 comment asked the author whether to proceed with fixes; the author has since pushed them. Bot-MArley [review](https://github.com/music-assistant/mobile-app/pull/1458#pullrequestreview-6180112887).
+**Human reviews:** formatBCE: changes requested on 1e80863; their [Dec 3 23:48 comment](https://github.com/music-assistant/mobile-app/pull/1458#issuecomment-7396015237) on 98da0d6 says all earlier points are in and leaves one open: `[PROBLEM]` the stale `Configured` race in `WearDataLayerLink.sendWhenWatchAppInstalled` (same point as the minor below; a maintainer rates it a problem, so it blocks) with a suggested `when` fix, plus a nit about the dangling `[WatchConnectivityLink]` KDoc link. Waiting on the author. Bot-MArley [review](https://github.com/music-assistant/mobile-app/pull/1458#pullrequestreview-6180112887).
 
 **Spec (#1440, a feature request, not a backlog item):** watch app, queue and player switching are not part of this preparatory PR (n/a); the phone-to-watch handover is met for Wear OS, not for watchOS (moved out).
 
@@ -2143,6 +2143,24 @@ _Entry written in the 23:45 UTC, Dec 3 run._
 - Claude (incremental, bab6547 to 68c0d40; the PR's own diff lost the two Bluesound test fixtures after dev's #8514): no findings. Blast radius checked: `controllers/config/players.py:1332`, `streams/audio.py:6225`, `sendspin/player.py:194`; every provider with `GAPLESS_PLAYBACK` also has `ENQUEUE`, so the setting is never stuck greyed out.
 - GPT: ok, no findings.
 - OHF-Sage: ok, one minor (the override removal is unrelated cleanup, `mpd/player.py:128`); not confirmed as a problem, behavior identical.
+</details>
+
+<details><summary><b>server#8518</b> Run the pre-commit hooks in a worktree's own virtualenv · S · ready to merge · needs maintainer attention</summary>
+
+_Entry written in the 01:22 UTC, Dec 4 run._
+
+`scripts/run-in-env.sh` now runs the hooks in a git worktree's own `.venv` once `scripts/setup.sh` has set it up (checked by `mypy` being present), and falls back to the main checkout's `.venv` otherwise. Syncing stays off in both cases. One file, 12 added and 10 removed lines. No findings from any reviewer; CI is green. Bot-MArley approved it at marcelveldt's `@Bot-MArley approve` request; a maintainer merges it (`@Bot-MArley merge` queues it).
+
+**Human reviews:** none open, none addressed. The author is a Team member.
+
+**Spec:** no backlog item linked.
+
+**Feedback:** the responder reviewed this head in full and [approved it](https://github.com/music-assistant/server/pull/8518#pullrequestreview-6181435713) at 01:06 UTC, so no second post from this run.
+
+**Team only:**
+- Responder review (Claude), GPT and OHF-Sage: no findings on `6ba17fc`. Copilot: approval recommended, no open issues.
+- Blast radius: only developers who commit from a worktree call this script; the `UV_PROJECT_ENVIRONMENT` override is still respected.
+- Hardware test: not needed. Schema numbers: none.
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
