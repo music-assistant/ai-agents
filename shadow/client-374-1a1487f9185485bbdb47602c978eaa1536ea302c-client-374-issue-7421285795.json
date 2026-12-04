@@ -1,0 +1,143 @@
+{
+ "repo": "client",
+ "pr": 374,
+ "head": "1a1487f9185485bbdb47602c978eaa1536ea302c",
+ "request_id": "client-374-issue-7421285795",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47405075235,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 211,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796411289,
+ "seconds": {
+  "setup": 30,
+  "gather": 8,
+  "legs": 246,
+  "judge": 54,
+  "checks": 18
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 49.191003093000006,
+   "credits": 23.86144,
+   "answer": {
+    "findings": [
+     {
+      "severity": "problem",
+      "file": "music_assistant_client/client.py",
+      "line": 551,
+      "explanation": "The manifest refresh runs as a background task, but subscribers to the same PROVIDERS_UPDATED event are notified right away at lines 557-566. A subscriber that reacts to a newly installed provider by calling get_provider_manifest(domain) still gets the KeyError this PR is meant to fix, because the refresh has not finished yet.",
+      "fix": "Notify subscribers of this event only after the refresh is done, for example by doing the notification from the refresh coroutine. Otherwise, make get_provider_manifest return None for unknown domains and document it."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "Nothing in the package calls Metadata.update_metadata, so the new `| None` return type only affects external callers. Before this change, those callers crashed in media_from_dict whenever the server returned None.",
+      "file": "music_assistant_client/metadata.py",
+      "line": 39
+     },
+     {
+      "fact": "Initial state loading still fills the manifest cache by awaiting the same fetch as before, now through _fetch_provider_manifests, so behavior at connect is unchanged.",
+      "file": "music_assistant_client/client.py",
+      "line": 459
+     }
+    ],
+    "unread": [],
+    "summary": "Both fixes are small and tested. One problem remains: PROVIDERS_UPDATED subscribers are notified before the manifest refresh finishes, so they can still hit the KeyError for a newly installed provider."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 222.247798268,
+   "credits": 35.1882,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 52.25095037300001,
+   "credits": 27.50396,
+   "answer": [
+    {
+     "severity": "problem",
+     "file": "music_assistant_client/client.py",
+     "line": 551,
+     "explanation": "The manifest refresh runs as a separate background task, but the same PROVIDERS_UPDATED event is passed to subscribers straight away in the loop below. A subscriber that reacts to the new provider by calling `get_provider_manifest(domain)` will usually run before the refresh finishes and still get the `KeyError` this PR is meant to fix. Await the refresh before dispatching this event, or dispatch it from the refresh's completion.",
+     "principle": "MUST fix a problem at its root cause and correct owning location, not with a workaround that leaves the failure reachable.",
+     "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+    },
+    {
+     "severity": "minor",
+     "file": "music_assistant_client/client.py",
+     "line": 547,
+     "explanation": "A PROVIDERS_UPDATED event that brings a new domain while a refresh is already running is skipped, and nothing checks again once that refresh finishes. If the running request was answered before the new provider was registered, its manifest stays missing until some later providers event arrives.",
+     "principle": "MUST never silently swallow anomalous data; don't collapse it into a silent default.",
+     "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+    }
+   ]
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 32.28639684399997,
+  "credits": 18.4831,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1",
+      "C1"
+     ],
+     "decision": "confirmed",
+     "severity": "problem",
+     "reason": "The refresh is only scheduled at line 551. Subscribers are then dispatched at once (lines 556-566) and run before the providers/manifests reply can arrive. A subscriber that reacts to the new provider by calling get_provider_manifest (line 161, still a plain dict lookup) still gets a KeyError.",
+     "file": "music_assistant_client/client.py",
+     "line": 551
+    },
+    {
+     "ids": [
+      "C2"
+     ],
+     "decision": "rejected",
+     "severity": null,
+     "reason": "This needs a second provider with a new domain to be installed within the single round trip of a running refresh. That's unlikely in normal use, and the next PROVIDERS_UPDATED event checks again for missing domains.",
+     "file": "music_assistant_client/client.py",
+     "line": 548
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "not-ready-yet",
+   "review": "Thanks @marcelveldt! This PR makes `update_metadata` return None when the server answers None for an item that was removed from the library. It also fetches the provider manifests again when a provider with an unknown domain shows up at runtime. Both fixes are small and well tested. The metadata change looks good. The manifest refresh still leaves the original failure reachable for the callers most likely to hit it.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant_client/client.py:551`: the manifest refresh is started as a background task, but the same `PROVIDERS_UPDATED` event goes to subscribers right away. Those subscribers run before the `providers/manifests` reply comes back. A subscriber that reacts to a newly installed provider by calling `get_provider_manifest(domain)` still gets the `KeyError` this PR sets out to fix. Notify subscribers only after the refresh is done, for example by awaiting the refresh in a task that then dispatches the event. A test that checks a subscriber can look up the new manifest would cover it.",
+   "inline": [
+    {
+     "file": "music_assistant_client/client.py",
+     "line": 551,
+     "body": "[PROBLEM] This only schedules the refresh. The loop below sends this event to subscribers straight away, so a subscriber that reacts to the new provider with `get_provider_manifest(domain)` runs before the manifests arrive and still gets a `KeyError`. Notify subscribers of this event only after the refresh has finished.",
+     "suggestion": null
+    }
+   ],
+   "memory_candidates": [],
+   "summary": "One problem: subscribers are notified of PROVIDERS_UPDATED before the manifest refresh finishes, so the KeyError can still happen. The metadata fix looks good."
+  }
+ },
+ "memory_candidates": []
+}
