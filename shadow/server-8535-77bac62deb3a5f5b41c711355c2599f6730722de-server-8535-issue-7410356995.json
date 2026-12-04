@@ -1,0 +1,89 @@
+{
+ "repo": "server",
+ "pr": 8535,
+ "head": "77bac62deb3a5f5b41c711355c2599f6730722de",
+ "request_id": "server-8535-issue-7410356995",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47327122190,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 55,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796384353,
+ "seconds": {
+  "setup": 34,
+  "gather": 17,
+  "legs": 198,
+  "judge": 48,
+  "checks": 27
+ },
+ "letters": {
+  "A": "grok",
+  "B": "claude",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 66.742357725,
+   "credits": 40.45564,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The only caller of hold_seconds is HlsStream.segment, which uses the returned hold as a deadline, so the type change of _sent from a set to a dict stays inside this class.",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 419
+     },
+     {
+      "fact": "A first request for a segment gets the same hold as before: (len(_sent)+1) before insert equals len(_sent) after insert, and first_request + allowed_at - now equals allowed_at - (now - first_request). Only repeated requests for a segment still in its hold change, and they now wait out what is left of it.",
+      "file": "music_assistant/controllers/streams/hls_stream.py",
+      "line": 387
+     }
+    ],
+    "unread": [],
+    "summary": "The change closes the gap where asking for a held segment again skipped its hold. First requests are paced exactly as before, the README and docstring match the code, and the new tests cover asking again during and after the hold; no issues found."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 173.95668338299998,
+   "credits": 22.1446,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 44.987384269,
+   "credits": 32.77384,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 25.614438356999983,
+  "credits": 16.14586,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": true,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This closes a gap in HLS pacing: a repeated request for a segment that was still held used to be answered at once. Now each segment remembers when it may go out, and any request for it waits until then. A first request is held exactly as long as before, so a player that simply waits for its segments is paced the same way. The new tests cover a segment asked for again both during and after its hold, and the README and docstring match the new behaviour. Since this changes how audio is streamed to players, a quick check on a real device would be good.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "No findings and no linked spec. The pacing fix is correct and tested, but no one has confirmed a test on a real device yet."
+  }
+ },
+ "memory_candidates": []
+}
