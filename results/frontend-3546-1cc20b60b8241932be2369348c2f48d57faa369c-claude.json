@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1cc20b60b8241932be2369348c2f48d57faa369c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/music-quiz/MusicQuizListenControl.vue",
+   "line": 99,
+   "explanation": "The remembered answer uses its own unversioned sessionStorage key inside the component. The quiz's other stored participant data lives in `src/helpers/music_quiz.ts`, which versions it, ties it to the game and clears it when the player leaves. These answers are never cleared and sit outside that pattern.",
+   "fix": "Move the store and read functions next to the landing-seen helpers in `src/helpers/music_quiz.ts` and clear the answer with the other participant keys."
+  },
+  {
+   "severity": "minor",
+   "file": "src/translations/en.json",
+   "line": 2245,
+   "explanation": "The question and its confirm button say \"this phone\", but Remote players can also join from a tablet or a laptop, where the wording is wrong.",
+   "fix": "Say \"this device\", as the existing `listen_in_remote` string does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `#guest-header-actions` Teleport target exists only in GuestLayout. The safe part is that MusicQuizPlayerView is routed only as a child of the `/guest` layout (`guest-quiz`); `/music-quiz/play` only redirects to `/guest`. So the deferred Teleport always finds its target.",
+   "file": "src/plugins/router.ts",
+   "line": 82
+  },
+  {
+   "fact": "The `actions` slot and Separator are gone from MusicQuizPlayerHeader. Its only user is MusicQuizPlayerView, which no longer fills that slot.",
+   "file": "src/views/MusicQuizPlayerView.vue",
+   "line": 109
+  },
+  {
+   "fact": "The new `webPlayer.audio_ready` flag is read only by useMusicQuizListenReady. SendspinPlayer is mounted once, in App.vue, and resets the flag when it unmounts, so no other caller depends on it.",
+   "file": "src/composables/music-quiz/useMusicQuizListenReady.ts",
+   "line": 17
+  },
+  {
+   "fact": "`requestAutoEnable` on ListenIn now has no app caller, but the component and its tests are unchanged. PartyListenIn still uses ListenIn without it, so party listen-in is unaffected.",
+   "file": "src/components/party/PartyListenIn.vue",
+   "line": 2
+  },
+  {
+   "fact": "The GuestLayout right-hand column becomes a flex row. Its only other child is the avatar dropdown, and the new target uses `display: contents`, so other guest pages look the same.",
+   "file": "src/layouts/GuestLayout.vue",
+   "line": 17
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/translations/en.json",
+   "why": "Large translation file; only the added keys and their surroundings were read."
+  },
+  {
+   "file": "src/components/SendspinPlayer.vue",
+   "why": "Only the connect and unmount sections around the change were read."
+  },
+  {
+   "file": "tests/views/MusicQuizPlayerView.test.ts",
+   "why": "Large test file; only the changed hunks were read."
+  }
+ ],
+ "summary": "The prompt, the top-bar toggle and the connect wait fit together, and the earlier test point is fixed. Only two minor points are left: where the answer is stored, and the \"phone\" wording.",
+ "request_id": "frontend-3546-issue-7425755488",
+ "seconds": 451.997997618,
+ "credits": 157.83478
+}
