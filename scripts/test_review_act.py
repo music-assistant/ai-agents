@@ -18,7 +18,9 @@ import responses  # noqa: E402
 import review_act  # noqa: E402
 import review_gather  # noqa: E402
 import review_judge  # noqa: E402
+import propose_memory  # noqa: E402
 import review_results  # noqa: E402
+import review_save  # noqa: E402
 import sandbox_check  # noqa: E402
 from fake_github import FakeGitHub, comment  # noqa: E402
 
@@ -44,6 +46,8 @@ class Fake(FakeGitHub):
         super().__init__()
         self.results = {}  # "results/...json": its value on gpt-results
         self.result_puts = []
+        self.memory_runs = []  # the statuses of propose-memory.yml's runs
+        self.proposed = []  # (token, inputs) of each dispatch of propose-memory.yml
 
     def api(self, method, path, token, body=None, accept=None, raw=False, errors="strict"):
         path = re.sub(r"^https://api.github.com/", "", path)
@@ -61,6 +65,18 @@ class Fake(FakeGitHub):
             self.results[name] = json.loads(base64.b64decode(body["content"]))
             self.result_puts.append(name)
             return {"content": {"sha": f"sha-{name}"}}
+        if route == f"repos/{TRIAGE}/actions/workflows/propose-memory.yml/runs":
+            self.calls.append(f"{method} {path}")
+            if any(f"{method} {path}".startswith(prefix) for prefix in self.broken):
+                raise RuntimeError(f"{method} {path}: broken in the test")
+            return {"workflow_runs": [{"status": status} for status in self.memory_runs]}
+        if route == f"repos/{TRIAGE}/actions/workflows/propose-memory.yml/dispatches":
+            self.calls.append(f"{method} {path}")
+            if any(f"{method} {path}".startswith(prefix) for prefix in self.broken):
+                raise RuntimeError(f"{method} {path}: broken in the test")
+            assert body["ref"] == "main"
+            self.proposed.append((token, body["inputs"]))
+            return {}
         if method == "POST" and (match := re.fullmatch(rf"repos/{pr.ORG}/([\w-]+)/pulls/(\d+)/reviews", route)):
             self.calls.append(f"{method} {path}")
             if any(f"{method} {path}".startswith(prefix) for prefix in self.broken):
@@ -799,3 +815,135 @@ def test_a_crash_after_a_follow_up_counts_only_what_it_listed(gh):
 def test_an_approve_refusal_lists_a_few_reasons_and_counts_the_rest():
     assert review_act.reasons_of(["a", "b"]) == "a; b"
     assert review_act.reasons_of([str(n) for n in range(8)]) == "0; 1; 2; 3; 4; and 3 more"
+
+
+# ---- memory proposals ----
+
+CANDIDATES = [{"comment": "issue-5", "name": "keep-providers-small", "description": "Keep each provider to one module.", "strength": "prefer",
+               "body": "A provider lives in one module.", "why": "Small ones are easier to review.", "reason": "A lead said it."},
+              {"comment": "review-6", "name": "no-print-calls", "description": "Log, never print.", "strength": "must",
+               "body": "Use the logger.", "why": "Prints are lost.", "reason": "Said twice."}]
+
+
+class FakeDecide:
+    """What propose_memory.GitHub is to decide(): it knows the comment, refuses the names in `taken`, and only reads."""
+
+    taken = ()
+
+    def __init__(self, repo, bot_token, state_token, memory_dir="memory"):
+        self.calls = []
+
+    def comment(self, citation):
+        return {"user": {"login": "marvinschenkel"}, "body": "A rule."}
+
+    def team(self):
+        return {"marvinschenkel"}
+
+    def prs_for(self, branch):
+        return [{"number": 3}] if any(name in branch for name in self.taken) else []
+
+    def branch_exists(self, branch):
+        return False
+
+    def entry_exists(self, name):
+        return False
+
+    def open_proposals(self):
+        return 0
+
+
+@pytest.fixture
+def mem(gh, monkeypatch):
+    """gh, with decide() reading from FakeDecide, and a files() that hands over the candidates as the judge's."""
+    FakeDecide.taken = ()
+    monkeypatch.setattr(propose_memory, "GitHub", FakeDecide)
+    monkeypatch.setattr(propose_memory, "comment_problems", lambda citation, comment, team: [])
+    gh.candidates = CANDIDATES
+
+    def files(candidates=None):
+        files = artifact(comments=[{"id": "issue-5", "role": "lead"}, {"id": "review-6", "role": "maintainer"}])
+        files["judge.json"]["answer"]["memory_candidates"] = CANDIDATES if candidates is None else candidates
+        return files
+    gh.files_with = files
+    return gh
+
+
+def test_one_candidate_is_proposed_per_run(mem):
+    assert act(mem, mem.files_with()) == "done"
+    assert len(mem.proposed) == 1
+    token, inputs = mem.proposed[0]
+    assert token == "bot"
+    assert base64.b64decode(inputs["entry"]).decode() == review_save.memory_entry(CANDIDATES[0], "server", 1, now_of(mem))
+    assert inputs["reason"] == "A lead said it."
+    assert entry(mem)["memory"] == ["keep-providers-small"]
+
+
+def now_of(gh):
+    return gh.now.strftime("%Y-%m-%d")
+
+
+def test_a_candidate_decide_refuses_is_skipped(mem):
+    FakeDecide.taken = ("comment-5",)
+    assert act(mem, mem.files_with()) == "done"
+    assert [base64.b64decode(i["entry"]).decode().splitlines()[1] for _, i in mem.proposed] == ["name: no-print-calls"]
+    assert entry(mem)["memory"] == ["no-print-calls"]
+
+
+def test_every_candidate_refused_proposes_nothing(mem):
+    FakeDecide.taken = ("comment-5", "comment-6")
+    assert act(mem, mem.files_with()) == "done"
+    assert mem.proposed == [] and entry(mem)["memory"] == []
+
+
+def test_nothing_is_proposed_unless_done_with_the_judge_ok(mem):
+    files = mem.files_with()
+    del files["judge.json"]
+    assert act(mem, files) == "incomplete"
+    assert mem.proposed == [] and entry(mem)["memory"] == []
+    mem.prs["server#1"]["head"] = {"sha": NEW}
+    assert act(mem, mem.files_with(), asked(attempt=2)) == "moved"
+    assert mem.proposed == []
+    assert not any("propose-memory" in call for call in mem.calls)
+
+
+def test_a_failed_dispatch_doesnt_change_the_outcome(mem, capsys):
+    mem.broken.add(f"POST repos/{TRIAGE}/actions/workflows/propose-memory.yml/dispatches")
+    assert act(mem, mem.files_with()) == "done"
+    assert mem.proposed == [] and entry(mem)["memory"] == []
+    assert "A lead said it." not in capsys.readouterr().out
+
+
+def test_a_failed_listing_doesnt_change_the_outcome(mem):
+    mem.broken.add(f"GET repos/{TRIAGE}/actions/workflows/propose-memory.yml/runs")
+    assert act(mem, mem.files_with()) == "done"
+    assert mem.proposed == [] and entry(mem)["memory"] == []
+
+
+@pytest.mark.parametrize("status", ["queued", "waiting", "pending", "requested"])
+def test_a_waiting_proposal_is_never_displaced(mem, status):
+    mem.memory_runs = ["completed", status]
+    assert act(mem, mem.files_with()) == "done"
+    assert mem.proposed == [] and entry(mem)["memory"] == []
+
+
+def test_a_proposal_in_progress_doesnt_stop_another(mem):
+    mem.memory_runs = ["in_progress", "completed"]
+    assert act(mem, mem.files_with()) == "done"
+    assert len(mem.proposed) == 1
+
+
+def test_a_reason_that_cant_be_cleaned_skips_its_candidate(mem):
+    first = {**CANDIDATES[0], "reason": "Said so. <!-- marley:x -->"}
+    assert act(mem, mem.files_with([first, CANDIDATES[1]])) == "done"
+    assert entry(mem)["memory"] == ["no-print-calls"]
+
+
+def test_a_reason_goes_out_without_mentions(mem):
+    first = {**CANDIDATES[0], "reason": "As @bob and @carol said."}
+    assert act(mem, mem.files_with([first])) == "done"
+    assert "@bob" not in mem.proposed[0][1]["reason"]
+
+
+def test_without_candidates_nothing_is_asked_of_github(mem):
+    assert act(mem, mem.files_with([])) == "done"
+    assert not any("propose-memory" in call for call in mem.calls)

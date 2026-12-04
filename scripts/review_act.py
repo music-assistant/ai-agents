@@ -15,6 +15,7 @@ Environment:
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """
+import base64
 import os
 import re
 import sys
@@ -25,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import poll_replies as pr  # noqa: E402
 import post_checked  # noqa: E402
+import propose_memory  # noqa: E402
 import respond_gather as rg  # noqa: E402
 import responses  # noqa: E402
 import review_decide  # noqa: E402
@@ -65,6 +67,7 @@ HARDWARE_NOT_AUTHORS = "The hardware test was confirmed only by someone other th
 # Discord's reasons
 TEXT_REFUSED = "a review was refused and not posted ({word})"
 NOT_POSTED = "a review couldn't be posted"
+WAITING = ("queued", "waiting", "pending", "requested")  # a run of propose-memory.yml that a new dispatch would displace
 
 
 def act(request, files, tokens):
@@ -82,6 +85,8 @@ def act(request, files, tokens):
 
     def end(outcome, **more):
         complete = outcome == "done" and legs_ok == 3 and judge_ok and mode == "full"
+        if outcome == "done" and judge_ok:
+            more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
         save()
         if outcome != "done":
@@ -241,6 +246,37 @@ def act(request, files, tokens):
         review_results.save(triage, review_results.result_path(repo, number, head, "posted"), {"url": url, "head_sha": head, "request_id": rid},
                             state, once=True)
     return end(outcome, posted=[*mine.values(), url])
+
+
+def propose(candidates, request, today, tokens):
+    """The names of the memory candidates dispatched to propose-memory.yml: the first that decide() takes, so at most one. Never raises.
+
+    GitHub keeps one waiting run per concurrency group, so a dispatch would displace a run already waiting: then nothing is sent.
+    Only the bot's token dispatches, so that the actor is Bot-MArley. What goes wrong is logged without any model's words."""
+    if not candidates:
+        return []
+    triage = os.environ["GITHUB_REPOSITORY"]
+    try:
+        if any(run["status"] in WAITING for run in pr.list_runs(tokens["state"], "propose-memory.yml")):
+            pr.log("no memory proposal: another is waiting to run")
+            return []
+        github = propose_memory.GitHub(triage, tokens["bot"], tokens["state"])
+        for number, candidate in enumerate(candidates, 1):
+            try:
+                reason = clean(candidate["reason"], set())
+                text = review_save.memory_entry(candidate, request["repo"], request["pr"], today)
+                propose_memory.decide(base64.b64encode(text.encode()).decode(), reason, github)
+            except (Refused, propose_memory.Refused):
+                pr.log(f"memory candidate {number} wasn't proposed: refused")
+                continue
+            inputs = {"entry": base64.b64encode(text.encode()).decode(), "reason": reason}
+            if pr.api("POST", f"repos/{triage}/actions/workflows/propose-memory.yml/dispatches", tokens["bot"], {"ref": "main", "inputs": inputs}) is None:
+                pr.log("no memory proposal: the dispatch wasn't found")
+                return []
+            return [candidate["name"]]
+    except Exception as err:
+        pr.log(f"no memory proposal: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())
+    return []
 
 
 def check(request):
