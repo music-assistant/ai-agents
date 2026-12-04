@@ -1,0 +1,134 @@
+{
+ "repo": "client",
+ "pr": 375,
+ "head": "f77346d3db0a3e360a795eddd945c53c57c55c3e",
+ "request_id": "client-375-issue-7421364368",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47405089101,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 562,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796411293,
+ "seconds": {
+  "setup": 32,
+  "gather": 6,
+  "legs": 319,
+  "judge": 77,
+  "checks": 23
+ },
+ "letters": {
+  "A": "claude",
+  "B": "sage",
+  "C": "grok"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 116.38281325499999,
+   "credits": 47.84232,
+   "answer": {
+    "findings": [
+     {
+      "severity": "minor",
+      "file": "pyproject.toml",
+      "line": 10,
+      "explanation": "The PR uses `SharedPlayback` from `music_assistant_models.enums` for the first time, and `tests/test_command_gates.py` imports it at runtime. The models pin stays at `1.1.257`. Reading the repository can't confirm that this release has `SharedPlayback`. If it doesn't, the new test module fails at import.",
+      "fix": "Confirm that `music_assistant_models` 1.1.257 has `SharedPlayback`, or raise the pin to the release that added it."
+     }
+    ],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "`get_track_by_name` now returns the server's track instead of None. Its only callers in `players.py` (lines 362 and 388) sit in the fallback for servers below schema 27, after the early return at line 331. On those servers the method still uses the client-side search, because `library_only` defaults to False. So no caller depended on the old None result.",
+      "file": "music_assistant_client/players.py",
+      "line": 331
+     },
+     {
+      "fact": "The new `uris` and `hide_played` parameters are added before the keyword-only `user`, after all existing positional parameters. Existing positional and keyword calls bind as they did before.",
+      "file": "music_assistant_client/music.py",
+      "line": 900
+     },
+     {
+      "fact": "`API_SCHEMA_VERSION` is used only in the connect-time check against the server's `min_supported_schema_version`. It doesn't gate any feature.",
+      "file": "music_assistant_client/client.py",
+      "line": 280
+     }
+    ],
+    "unread": [
+     {
+      "file": "music_assistant_client/music.py",
+      "why": "A large file. Only the changed methods and their helpers were read, not the whole file."
+     },
+     {
+      "file": "music_assistant_client/player_queues.py",
+      "why": "Only the require_schema lines and the changed `play_media` and `add_to_playlist` sections were read, not the whole file."
+     },
+     {
+      "file": "music_assistant_client/players.py",
+      "why": "Only lines 330 to 425 were read; the new `skip` method was seen in the diff, but the rest of the file wasn't read."
+     },
+     {
+      "file": "music_assistant_client/config.py",
+      "why": "Only lines 1 to 200, which hold every change, were read."
+     },
+     {
+      "file": "tests/test_listing_contract.py",
+      "why": "Only its one-line hunk was read."
+     }
+    ],
+    "summary": "Each new command and option is gated on its schema only when it's used. The `get_track_by_name` return fix and the new parameters don't break existing callers. One minor point: it's unconfirmed whether the pinned models release has `SharedPlayback`."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 294.64849987499997,
+   "credits": 106.8252,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 84.47823390500001,
+   "credits": 51.45266,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 55.246319966000044,
+  "credits": 27.53136,
+  "answer": {
+   "decisions": [
+    {
+     "ids": [
+      "A1"
+     ],
+     "decision": "confirmed",
+     "severity": "minor",
+     "reason": "The pin stays at 1.1.257 while the new test imports SharedPlayback at runtime (config.py imports it only for type checking). Whether that release has it can't be checked from the repo; CI would fail at import if it doesn't. Worth checking, not blocking.",
+     "file": "pyproject.toml",
+     "line": 10
+    }
+   ],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR adds client support for the server's newer commands and options: player skip, the currently playing track, adding a queue to a playlist, live sources, and new options on play_media, playlist edits, recommendations, track lookup and provider configs and sharing. It also moves the client contract to schema 130. Each new command, and each new option once it is used, is checked against the server schema it needs, the same way existing options already work. `get_track_by_name` now returns the server's track, and older servers below schema 27 keep the fallback.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "The PR adds client support for newer server commands and options, each checked against the server schema it needs. Nothing blocks it; the only finding is minor: check that the models pin includes SharedPlayback."
+  }
+ },
+ "memory_candidates": []
+}
