@@ -177,15 +177,16 @@ def note_writer(health, request, entry, now):
 
 def note_legs(health, request, entry, now):
     """Count what a review request's first run says about each leg. Returns what Discord has to be told, as a list of (intro, item).
-    A leg that was forced out says nothing; any other status than ok is a failure."""
+    A leg that was forced out or reused from an earlier run says nothing; any other status than ok is a failure."""
     outcome, key = current_outcome(request, entry), pr_of(request)
     legs = entry.get("legs") if entry else None
     if is_retry(request) or outcome is None or not isinstance(legs, dict):
         return []
     went_out, messages = [], []
+    reused = entry.get("reused") if isinstance(entry.get("reused"), list) else []
     for leg in LEGS:
         status = legs.get(leg)
-        if status == "forced-out":
+        if status == "forced-out" or leg in reused:
             continue
         state = health.setdefault("legs", {}).setdefault(leg, {})
         for name, default in (("failed", []), ("out_since", None), ("ok", []), ("lacking", [])):

@@ -395,6 +395,7 @@ def test_a_reused_or_forced_out_leg_isnt_saved_again(gh):
     assert f"results/server-1-{H}-claude.json" in gh.results
     assert f"results/server-1-{H}.json" not in gh.result_puts and f"results/server-1-{H}-sage.json" not in gh.result_puts
     assert entry(gh)["legs"] == {"claude": "ok", "grok": "ok", "sage": "forced-out"}
+    assert entry(gh)["reused"] == ["grok"]
 
 
 def test_a_forced_out_the_box_wrote_is_a_crash(gh):

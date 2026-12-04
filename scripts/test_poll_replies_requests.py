@@ -2439,6 +2439,17 @@ def test_a_forced_out_leg_never_counts():
     assert health["legs"]["grok"]["out_since"] and health["legs"]["grok"]["ok"] == []
 
 
+def test_a_reused_leg_never_counts():
+    health = {}
+    legs_of(health, 1, leg_entry(grok="exit"))
+    # A reused ok comes from an earlier run: it doesn't come between two failures, or bring a leg back
+    assert legs_of(health, 2, {**leg_entry(), "reused": ["grok"]}) == []
+    assert legs_of(health, 3, leg_entry(grok="exit")) == [(rules.LEG_OUT[0].format(leg="grok"), rules.LEG_OUT[1])]
+    for number in (4, 5, 6):
+        assert legs_of(health, number, {**leg_entry(), "reused": ["grok"]}) == []
+    assert health["legs"]["grok"]["out_since"] and health["legs"]["grok"]["ok"] == []
+
+
 def test_back_says_how_long_and_how_many_heads():
     health = {}
     legs_of(health, 1, leg_entry(sage="exit"))
