@@ -1081,3 +1081,11 @@ def test_a_memory_text_that_cant_be_cleaned_skips_its_candidate(mem):
     assert act(mem, mem.files_with([first, CANDIDATES[1]])) == "done"
     assert [base64.b64decode(i["entry"]).decode().splitlines()[1] for _, i in mem.proposed] == ["name: no-print-calls"]
     assert entry(mem)["memory"] == ["no-print-calls"]
+
+
+def test_a_token_shaped_inline_comment_stops_the_post_and_tells_discord(gh):
+    token = sandbox_check.token_samples()["other"].decode()
+    files = artifact(("problem", 2, "Nothing guards it."), inline=[{"file": P, "line": 2, "body": f"[PROBLEM] Use {token} here.", "suggestion": None}])
+    assert act(gh, files) == "incomplete"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert gh.discord == ["Bot-MArley: a review was refused and not posted (token): https://github.com/music-assistant/server/pull/1"]

@@ -11,6 +11,7 @@ sys.path.insert(0, str(HERE))
 import clean_text  # noqa: E402
 import review_answer  # noqa: E402
 import poll_replies as pr  # noqa: E402
+import sandbox_check  # noqa: E402
 from review_decide import _new_side, body, confirmed, hardware_ok, maintainer_changes_requested, place_inline, plan, verdict, verify_points  # noqa: E402
 
 RID = "server-1234-issue-99"
@@ -279,6 +280,14 @@ def test_a_suggestion_that_breaks_out_of_its_fence_is_cleaned_or_refused():
     placed, rest = place_inline([{"file": "a.py", "line": 2, "body": "Try it.", "suggestion": breaking}], [], DIFF)
     posted = "\n".join([c["body"] for c in placed] + rest)
     assert "evil.example" not in posted and not re.search(r"(?<!\\)@someone", posted)
+
+
+def test_a_token_shaped_inline_comment_refuses_and_other_refusals_drop_the_comment():
+    token = sandbox_check.token_samples()["other"].decode()
+    with pytest.raises(clean_text.Refused, match="^token$"):
+        place_inline([{"file": "a.py", "line": 2, "body": f"Use {token}.", "suggestion": None}], [], DIFF)
+    placed, rest = place_inline([{"file": "a.py", "line": 2, "body": "Long. " * 1000, "suggestion": None}], [], DIFF)
+    assert placed == [] and rest == []
 
 
 def test_a_confirmed_critical_in_the_diff_gets_an_inline_comment_once():

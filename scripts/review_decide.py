@@ -149,7 +149,7 @@ def _new_side(diff):
 
 def place_inline(inline, findings, diff, people=()):
     """(the review API's comments, the lines for the body). A comment goes inline only on a line of the diff's new side; each confirmed critical
-    is added, once, when its line is there. A text that can't be cleaned is left out."""
+    is added, once, when its line is there. A text that can't be cleaned is left out, but a token's shape raises clean_text.Refused."""
     shown, placed, rest, taken = _new_side(diff), [], [], set()
     wanted = [(c["file"], c["line"], c["body"], c.get("suggestion")) for c in inline]
     wanted += [(f["file"], f["line"], f["reason"], None) for f in findings if f["severity"] == "critical"]
@@ -159,7 +159,9 @@ def place_inline(inline, findings, diff, people=()):
             if suggestion is not None:
                 text += f"\n\n```suggestion\n{suggestion}\n```"
             text = clean_text.clean(text, people)
-        except clean_text.Refused:
+        except clean_text.Refused as err:
+            if str(err) == "token":
+                raise
             continue
         if line in shown.get(path, ()):
             if (path, line) not in taken:
