@@ -1,0 +1,94 @@
+{
+ "repo": "server",
+ "pr": 8562,
+ "head": "ce784aeb37f00c43559b070c9f6a336f54ae2e42",
+ "request_id": "server-8562-issue-7422746150",
+ "attempt": 1,
+ "action": "review",
+ "run_id": 47414606719,
+ "mode": "full",
+ "mode_reason": "no earlier full review",
+ "lines": 74,
+ "limits": {
+  "leg_seconds": 600,
+  "judge_seconds": 300,
+  "leg_credits": 600,
+  "judge_credits": 150
+ },
+ "started_at": 1796414599,
+ "seconds": {
+  "setup": 36,
+  "gather": 15,
+  "legs": 110,
+  "judge": 38,
+  "checks": 29
+ },
+ "letters": {
+  "A": "claude",
+  "B": "grok",
+  "C": "sage"
+ },
+ "legs": {
+  "claude": {
+   "status": "ok",
+   "seconds": 55.52998184100001,
+   "credits": 28.74144,
+   "answer": {
+    "findings": [],
+    "earlier": [],
+    "blast_radius": [
+     {
+      "fact": "The change stays inside the TuneIn provider. Only `__get_data` stopped adding the username. The presets request in `get_library_radios` now passes it explicitly, so the favourites sync and the `get_radio` fallback (which runs through `get_library_radios`) still send it.",
+      "file": "music_assistant/providers/tunein/__init__.py",
+      "line": 177
+     },
+     {
+      "fact": "Without `ssl=False`, the request uses the default `mass.http_session`, which is created with `verify_ssl=True`. TuneIn's https endpoint therefore gets a normal certificate check. Absolute http URLs returned by TuneIn are unaffected.",
+      "file": "music_assistant/mass.py",
+      "line": 564
+     },
+     {
+      "fact": "Absolute URLs (browse sub-levels and preset folders) never got the username from `__get_data` before this change either, because it was only added in the relative-endpoint branch. Those requests behave as before.",
+      "file": "music_assistant/providers/tunein/__init__.py",
+      "line": 557
+     }
+    ],
+    "unread": [],
+    "summary": "The username is now sent only with the presets request, TuneIn's certificate is now checked, and new tests cover both. I found no problems and no schema-number changes are needed."
+   }
+  },
+  "grok": {
+   "status": "ok",
+   "seconds": 83.49899046300001,
+   "credits": 34.492,
+   "answer": []
+  },
+  "sage": {
+   "status": "ok",
+   "seconds": 43.257022754999994,
+   "credits": 32.34016,
+   "answer": []
+  }
+ },
+ "judge": {
+  "status": "ok",
+  "seconds": 18.25939299000001,
+  "credits": 13.1687,
+  "answer": {
+   "decisions": [],
+   "spec": [],
+   "human_points": [],
+   "hardware": {
+    "needed": false,
+    "evidence": []
+   },
+   "vendored": [],
+   "verdict": "almost-ready",
+   "review": "Thanks @marcelveldt! This PR stops the TuneIn provider from adding the TuneIn username to every request. The username now goes only with the favourites (presets) request, and requests to TuneIn's HTTPS endpoint get the normal certificate check. Station details, stream lookup, search, trending and browse requests go out without the username, and new tests check the parameters each request sends. The change stays inside the TuneIn provider, and the `get_radio` fallback still gets the username because it goes through `get_library_radios`.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+   "inline": [],
+   "memory_candidates": [],
+   "summary": "A small, well-tested TuneIn change that sends the username only with the presets request and turns the TLS certificate check back on. No problems found."
+  }
+ },
+ "memory_candidates": []
+}
