@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d1eee84bc9e7ddb649c1783fd48de8f5b31364b5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1113,
+   "explanation": "External-session detection depends on the SDK's private `_player_properties` dict, read with `getattr`. A wiim library update can rename or reshape it and break the feature. The test at tests/providers/wiim/test_player.py:2209 only checks a private annotation. Expose `vendor` and the title fields in the library, or query the status through a public SDK call.",
+   "principle": "Don't reach into another library's private attributes, because the code breaks when that library changes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 28,
+   "explanation": "The map only matches a vendor of exactly `amazon`. The PR's own tests say the device reports `Amazon Music` and expect it to resolve to `external`, so the new `Amazon Music` source is probably never chosen by vendor. This contradicts the README and the PR description, which list Amazon Music as a recognised service.",
+   "principle": "Fix the problem at its root and keep the docs accurate: the vendor mapping must match the vendor strings the device actually reports.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 50,
+   "explanation": "`DEFAULT_OWN_HOSTS` is never used. `WiimPlayer._own_stream_hosts` builds its own host set and leaves out `::1`. The `resources.tidal.com` entry is also redundant because the substring check for `tidal.com` already matches it.",
+   "principle": "Prefer the simplest solution that works and avoid speculative or dead code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 375,
+   "explanation": "Passing `preferred_source` from `play_media` and `select_source` fixes a separate bug: a stale input such as HDMI still being reported after switching back to the queue. The PR description doesn't mention this fix, and it belongs in its own PR.",
+   "principle": "Keep pull requests small and single-purpose.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1105,
+   "explanation": "Private-method docstrings here (`_polled_player_status`, and `_current_media_for` with its parameter list) run to several lines and describe the SDK's internals. Docstrings should be one line and say what the method returns for its caller.",
+   "principle": "Docstrings serve the caller, not internals; private-method docstrings stay to one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8233-push-d1eee84bc9e7",
+ "seconds": 406.81827643400004,
+ "credits": 140.69534
+}
