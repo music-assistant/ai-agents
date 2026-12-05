@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b6f4ca8476fd680dbb8caaa85e50a046ad947adf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/socket_server.py",
+   "line": 241,
+   "explanation": "The Snapcast control socket still sets the resolver to compute_image_id. It keeps handing out proxy ids for images whose local source is disabled or not loaded, which the imageproxy can't serve. control.py at line 307 already skips the cover when proxy_id is empty, so the new resolver would also work here.",
+   "fix": "Use self.mass.metadata.get_image_proxy_id here as well."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new gate makes the same check that serving makes. get_image_proxy_id uses mass.get_provider(provider) for non-URL paths, which is the lookup _fetch_source_image uses. Both fall back to another instance of a streaming provider's domain in the same way, so an id is only dropped when the proxy would fail to resolve the image through its provider.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 505
+  },
+  {
+   "fact": "compute_image_id itself is unchanged. get_image_url and the palette, thumbnail and Snapcast paths keep the old behavior. Only the three outbound serialization points switch to the new resolver.",
+   "file": "music_assistant/controllers/metadata/images.py",
+   "line": 283
+  },
+  {
+   "fact": "The one internal reader of proxy_id already handles a missing value. Snapcast's control script only builds the URL when proxy_id is truthy.",
+   "file": "music_assistant/providers/snapcast/control.py",
+   "line": 307
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/metadata/images.py",
+   "why": "Read lines 90-300, and searched the rest. The PR only changes lines 147-162."
+  },
+  {
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "why": "Large file. Only the changed resolver line and the code around it were read."
+  },
+  {
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "why": "Only the two changed serialization methods were read."
+  },
+  {
+   "file": "tests/controllers/metadata/test_image_proxy.py",
+   "why": "Read the new test from the diff, plus the imports and fixture helpers. The other existing tests were not read."
+  }
+ ],
+ "summary": "A small, correct change that stops giving proxy ids to local images whose source can't serve them. It updates the README and adds a focused test. One minor point: Snapcast's control socket still uses the old resolver.",
+ "request_id": "server-8613-issue-7440653562",
+ "seconds": 138.285768315,
+ "credits": 54.85508
+}
