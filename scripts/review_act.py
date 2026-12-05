@@ -165,8 +165,11 @@ def act(request, files, tokens):
     handed = review_judge.handed_over(gathered)
     for part, result in [*legs.items(), ("judge", judge)]:
         if part not in handed and result["status"] != "no-run":
+            path = review_results.result_path(repo, number, head, part)
+            if refreshed and part == "judge" and not judge_ok and (review_results.read(triage, path, state) or {}).get("status") == "ok":
+                continue  # a refresh whose judge failed leaves the head's saved ok judge result as it is
             saved = review_results.to_saved(part, result, head, os.environ.get(MODELS[part], ""), rid)
-            review_results.save(triage, review_results.result_path(repo, number, head, part), saved, state)
+            review_results.save(triage, path, saved, state)
 
     # 5. What the judge's answer comes to, by the rules, in the entry
     answer = judge["answer"] if judge_ok else None

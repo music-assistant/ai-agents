@@ -1549,3 +1549,30 @@ def test_refresh_on_closed_pr_is_quiet(gh):
     assert act(gh, artifact(rid=REFRESH_RID), refreshed()) == "done"
     assert gh.posted == [] and not issue_posts(gh) and gh.discord == []
     assert GATE not in gh.calls and POLLER not in gh.calls
+
+
+JUDGE_PATH = f"results/server-1-{H}-judge.json"
+SAVED_JUDGE = {"status": "ok", "model": "m", "head_sha": H, "answer": {"saved": True}}
+
+
+def failed_judge(rid):
+    files = artifact(rid=rid)
+    files["judge.json"] = {"status": "timeout"}
+    return files
+
+
+def test_a_refresh_with_a_failed_judge_keeps_the_saved_ok_judge(gh):
+    gh.results[JUDGE_PATH] = dict(SAVED_JUDGE)
+    assert act(gh, failed_judge(REFRESH_RID), refreshed()) == "incomplete"
+    assert gh.results[JUDGE_PATH] == SAVED_JUDGE
+
+
+def test_a_refresh_with_a_failed_judge_and_none_saved_saves_the_failed_one(gh):
+    assert act(gh, failed_judge(REFRESH_RID), refreshed()) == "incomplete"
+    assert gh.results[JUDGE_PATH]["status"] == "failed" and gh.results[JUDGE_PATH]["error"] == "timeout"
+
+
+def test_a_push_with_a_failed_judge_replaces_the_saved_ok_judge(gh):
+    gh.results[JUDGE_PATH] = dict(SAVED_JUDGE)
+    assert act(gh, failed_judge(PUSH_RID), pushed()) == "incomplete"
+    assert gh.results[JUDGE_PATH]["status"] == "failed"
