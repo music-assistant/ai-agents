@@ -10,7 +10,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The ramp does restart on every item, natural track changes included. But each track's tail is held back out of that track's own source buffer, so a per-track restart is what lets later track changes fade too. The Sendspin README describes it per track ('for the first 5 minutes it streams that track'), and it only applies on crossfading queues for realtime tracks. Only the PR description's 'start, skip or seek' wording is loose.",
+    "reason": "This is true in flow mode: a flow stream calls `_produce_item_chunks` once, with the start item, so `_leaves_source_room_for_fade` is decided only once. A flow queue that starts on a Spotify or YouTube Music track still gets the hold and the ramp. Only a mixed queue that starts on a buffered source misses the shorter lead for a later just-in-time track, and that is the old behaviour, so nothing regresses. It is a gap in what the fix covers, not a defect.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 1327
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is true for continuous (flow) playback: `_produce_item_chunks` runs once for the flow stream, and `realtime_since_us` comes from the first item only. A queue that starts with a realtime track still ramps from the session start. Only mixed queues that start with a non-realtime item miss the fix, and that case gets the same 30 s read-ahead as before. So the gap is incomplete coverage, not a regression.",
+    "reason": "The per-track restart is on purpose and is documented. The Sendspin README says the 5 s hold runs \"for the first 5 minutes it streams that track\", and in per-item mode each track's just-in-time source starts with no audio banked, so the hold has to restart for every fade. The cut lead now only applies to tracks on crossfading queues, which the earlier review thread settled. What is left is wording: the PR description says the ramp restarts on a start, skip or seek, but it restarts on every track.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 1327
    }
@@ -28,7 +28,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Move the crossfade hold-back check out of the provider instead of reading queue state and AudioBuffer internals.",
+    "point": "The provider rebuilt the streams controller's crossfade hold-back rule from queue state and AudioBuffer internals. That rule should be a `mass.streams` method.",
     "raised_by": [
      "pullreview-6203541713",
      "review-4811360598"
@@ -39,7 +39,7 @@
     "status": "addressed"
    },
    {
-    "point": "Apply the shorter read-ahead only when the queue crossfades.",
+    "point": "The shorter read-ahead applied to every just-in-time item, even on queues that don't crossfade.",
     "raised_by": [
      "pullreview-6204210005",
      "review-4811861271",
@@ -52,24 +52,16 @@
     "status": "addressed"
    },
    {
-    "point": "Only apply the hold and ramp to tracks, not radio or live sources.",
+    "point": "Radio and live sources, which are always realtime, got the shorter lead with no fade to gain. Only tracks should get it.",
     "raised_by": [
      "pullreview-6204802683",
      "review-4812363941"
     ],
     "settled_by": [
-     "review-4812667328"
+     "review-4812667328",
+     "review-4812680998"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "Sendspin is a player provider, so the realtime path needs a test on a real device; the lab runs used local files only.",
-    "raised_by": [
-     "pullreview-6203738986",
-     "pullreview-6204802683"
-    ],
-    "settled_by": [],
-    "status": "open"
    }
   ],
   "hardware": {
@@ -78,12 +70,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nThis PR brings back crossfades for the first songs from Spotify and YouTube Music on Sendspin players. On a queue that crossfades, a Sendspin player now reads only 5 seconds ahead of a track from a just-in-time source at first. After 5 minutes that lead grows evenly to the usual 30 seconds over the next 10 minutes. The last request is fixed: only tracks get the hold and the ramp now, so radio and live sources read ahead as before. The change stays inside the Sendspin provider and has focused tests.\n\n**Requested changes**\n\nNo code changes are needed; this looks good. Sendspin is a player provider, so it still needs a test on a real device. The lab runs played local files only, so they never used the Spotify/YouTube Music path this PR changes. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nThis PR brings back crossfades for the first songs from Spotify and YouTube Music on Sendspin players. On a queue that crossfades, a Sendspin player now reads only 5 seconds ahead of a track from a just-in-time source for the first 5 minutes. After that the lead grows evenly to the usual 30 seconds over the next 10 minutes. Other sources, radio and live streams, and queues without crossfade read ahead 30 seconds as before. The change stays inside the Sendspin provider and has focused tests. One small note: the lead starts over on every track, not just on a start, skip or seek as the description says. The README describes this correctly.\n\n**Requested changes**\n\nNo code changes are needed; this looks good. Sendspin is a player provider, so it still needs a test on a real device. The lab runs played local files only, so they never used the Spotify/YouTube Music path this PR changes. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No code changes are needed: the earlier requests are fixed, and two small gaps in the read-ahead ramp count as minor. A test on a real device with a Spotify or YouTube Music source is still needed."
+  "summary": "No confirmed problems: both findings are minor. The earlier requested changes are fixed, and the PR still needs a test on a real device with a just-in-time source."
  },
- "request_id": "server-8596-issue-7443171656",
- "seconds": 140.79380404899996,
- "credits": 63.51794
+ "request_id": "server-8596-push-68969140c10c",
+ "seconds": 110.039718653,
+ "credits": 54.84978
 }
