@@ -387,8 +387,8 @@ def follow_pushes(gate, triage_repo, token, live):
 
 def start_pushes(gate, work, heads, state, token, save, untold):
     """Drop the pending pushes of PRs that closed, became drafts or moved on, ask for a push of each new head that state.json
-    hasn't reviewed, give up on those pending for 24 hours (into untold, for Discord), and start the pending ones, oldest first,
-    within the pace. Each is saved as started before its dispatch."""
+    hasn't reviewed, give up on those pending for 24 hours (into untold, for Discord), and start the pending ones within the pace:
+    first attempts before retries, each oldest first. Each is saved as started before its dispatch."""
     def current(request):
         pr = heads.get(rules.pr_of(request))
         return bool(pr) and not pr["draft"] and pr["head"] == request["head_sha"]
@@ -410,7 +410,7 @@ def start_pushes(gate, work, heads, state, token, save, untold):
             log(f"{rid} ended: gave-up (pending for 24 hours)")
     save(gate)
     pending = sorted(((rid, r) for rid, r in gate["pushes"].items() if r["status"] == "pending"),
-                     key=lambda item: parse_time(item[1]["queued_at"]))
+                     key=lambda item: (rules.is_retry(item[1]), parse_time(item[1]["queued_at"])))
     refused = 0  # in a row
     for rid, request in pending:
         if refused == poll_replies.MAX_REFUSALS:

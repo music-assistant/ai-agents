@@ -10,6 +10,7 @@ import requests_state as rules
 PUSH_REASONS = ("not reviewed yet", "new commit", "base branch merged in")  # the reasons the routine hands to Actions
 MAX_STARTS_PER_HOUR = 15
 MAX_RUNNING = 5
+MAX_RETRIES_PER_HOUR = 5  # so an outage can't use up what new heads need
 PR_GAP = timedelta(hours=1)  # between the first attempts of one PR
 ENDED_KEPT = 100
 ENDED_FOR = timedelta(hours=48)
@@ -38,12 +39,14 @@ def drop_pending(gate, keep):
 
 
 def held(request, gate, now):
-    """Whether a limit keeps a push from starting now. Retries don't count toward the PR's hour, but do toward the other two."""
+    """Whether a limit keeps a push from starting now. Retries don't count toward the PR's hour, but do toward the others, and have
+    an hourly limit of their own."""
     recent = [s for s in gate["starts"] if datetime.fromisoformat(s["time"]) > now - timedelta(hours=1)]
     first_attempt = not rules.is_retry(request)
     return (bool(request.get("retry_at")) and datetime.fromisoformat(request["retry_at"]) > now
             or len(recent) >= MAX_STARTS_PER_HOUR
             or sum(r["status"] == "started" for r in gate["pushes"].values()) >= MAX_RUNNING
+            or not first_attempt and sum(s["retry"] for s in recent) >= MAX_RETRIES_PER_HOUR
             or first_attempt and any(s["key"] == rules.pr_of(request) and not s["retry"]
                                      and datetime.fromisoformat(s["time"]) > now - PR_GAP for s in gate["starts"]))
 

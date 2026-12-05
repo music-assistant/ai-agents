@@ -119,6 +119,17 @@ def test_a_retry_counts_toward_the_fifteen():
     assert push.held(gate_request(99), gate, NOW)
 
 
+def test_the_sixth_retry_in_an_hour_waits():
+    gate = new_gate()
+    gate["starts"] = [{"key": f"server#{n}", "time": (NOW - timedelta(minutes=n)).isoformat(), "retry": True} for n in range(1, 5)]
+    retry, first = gate_request(99), gate_request(98)
+    retry["tries"] = 1
+    assert not push.held(retry, gate, NOW)
+    gate["starts"].append({"key": "server#50", "time": (NOW - timedelta(minutes=30)).isoformat(), "retry": True})
+    assert push.held(retry, gate, NOW) and not push.held(first, gate, NOW)
+    assert not push.held(retry, gate, NOW + timedelta(minutes=31))  # the oldest has left the hour
+
+
 def test_a_retry_at_in_the_future_holds():
     request = gate_request(7)
     request["retry_at"] = (NOW + timedelta(minutes=10)).isoformat()

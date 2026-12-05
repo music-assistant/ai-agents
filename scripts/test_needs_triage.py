@@ -424,6 +424,21 @@ def test_a_burst_starts_five_at_once(monkeypatch):
     assert sorted(r["status"] for r in gate.gh.gate["pushes"].values()) == ["pending"] * 2 + ["started"] * 5
 
 
+def test_a_new_head_starts_before_an_older_due_retry(monkeypatch):
+    gate = Gate()
+    pending = with_pushes()
+    retry = pq.want(pending, "server", 1, HEAD, gate.gh.now - timedelta(hours=2))
+    pending["pushes"][retry].update(attempt=1, tries=1)
+    # One start is left in the hour
+    pending["starts"] = [{"key": f"server#{n}", "time": (gate.gh.now - timedelta(minutes=10)).isoformat(), "retry": False} for n in range(50, 64)]
+    gate.gh.gate, gate.gh.gate_sha = pending, "g0"
+    gate.nodes.append(new_commit(2))
+    gate.state["prs"]["server#2"] = {"reviewed_head_sha": OLD}
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert [d["request_id"] for d in gate.gh.review_dispatched] == [rules.push_id("server", 2, HEAD)]
+    assert gate.gh.gate["pushes"][retry]["status"] == "pending"
+
+
 def test_a_refused_dispatch_leaves_the_push_pending(monkeypatch):
     gate = Gate()
     gate.gh.refused["POST " + DISPATCHES] = 422
