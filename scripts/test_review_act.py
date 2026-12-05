@@ -1490,3 +1490,62 @@ def test_start_gate_sends_the_push_event_and_never_raises(monkeypatch, capsys):
     monkeypatch.setattr(pr, "api", lambda *args, **kwargs: None)
     review_act.start_gate(TRIAGE, "state")
     assert "gate" in capsys.readouterr().out
+
+
+# ---- refreshes: judged again with the saved legs, nothing posted ----
+
+REFRESH_RID = f"server-1-refresh-{H[:12]}-2612051815"
+
+
+def refreshed(head=H, attempt=1):
+    """The gate's refresh request for this head: nobody asked."""
+    return {"repo": "server", "pr": 1, "action": "refresh", "head_sha": head, "requested_by": "", "comments": [],
+            "request_id": f"server-1-refresh-{head[:12]}-2612051815", "attempt": attempt, "last": False}
+
+
+def refresh_files(mem, *decided, **more):
+    files = artifact(*decided, rid=REFRESH_RID, comments=[{"id": "issue-5", "role": "lead"}, {"id": "review-6", "role": "maintainer"}], **more)
+    files["judge.json"]["answer"]["memory_candidates"] = CANDIDATES
+    return files
+
+
+def test_a_refresh_is_a_valid_request_only_without_comments_or_requester():
+    refresh = refreshed()
+    review_act.check(refresh)
+    for bad in ({"comments": asked()["comments"]}, {"requested_by": "carol"}):
+        with pytest.raises(RuntimeError, match="^the request isn't valid$"):
+            review_act.check({**refresh, **bad})
+
+
+def test_refresh_posts_nothing(mem):
+    files = refresh_files(mem, ("problem", 2, "Nothing guards it."), ("critical", 3, "It crashes on start."))
+    assert act(mem, files, refreshed()) == "done"
+    assert mem.posted == [] and not bot_reviews(mem) and not issue_posts(mem)
+    found = entry(mem, REFRESH_RID)
+    assert found["action"] == "refresh" and found["outcome"] == "done" and found["posted"] == [] and found["blocked"]
+    assert found["memory"] == [] and mem.proposed == []
+    assert GATE not in mem.calls and POLLER not in mem.calls and mem.discord == []
+    assert f"results/server-1-{H}-judge.json" in mem.results
+
+
+def test_refresh_on_moved_head_ends_moved(gh):
+    gh.prs[KEY]["head"]["sha"] = NEW
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), rid=REFRESH_RID), refreshed()) == "moved"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert entry(gh, REFRESH_RID)["outcome"] == "moved" and GATE not in gh.calls and POLLER not in gh.calls
+
+
+def test_refresh_with_failed_judge_is_incomplete(gh):
+    files = artifact(rid=REFRESH_RID)
+    files["judge.json"] = {"status": "timeout"}
+    assert act(gh, files, refreshed()) == "incomplete"
+    assert gh.posted == [] and not issue_posts(gh) and gh.discord == []
+    assert entry(gh, REFRESH_RID)["outcome"] == "incomplete"
+    assert GATE not in gh.calls and POLLER not in gh.calls
+
+
+def test_refresh_on_closed_pr_is_quiet(gh):
+    gh.prs[KEY].update(state="closed", merged_at="2026-01-01T00:00:00Z")
+    assert act(gh, artifact(rid=REFRESH_RID), refreshed()) == "done"
+    assert gh.posted == [] and not issue_posts(gh) and gh.discord == []
+    assert GATE not in gh.calls and POLLER not in gh.calls

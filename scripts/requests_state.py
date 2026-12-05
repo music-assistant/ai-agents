@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 ACTIONS = ("reply", "recheck")  # what respond.yml answers; the stronger one last
 REVIEW_ACTIONS = ("review", "review_again")  # what review.yml answers, the stronger one last
 PUSH = ("push",)  # review.yml too: the review of a new head that the gate starts, with no comment and no requester
+REFRESH = ("refresh",)  # review.yml too: a judgement again of the saved legs that posts nothing, with no comment and no requester
 BOUND = ("approve",)  # review.yml too, but for one commit: it is never joined by another comment, and never retried after a move
 STRENGTH = ("reply", "recheck", "approve", "review", "review_again")  # which action a wake-up keeps when it takes a request
 MAX_STARTS_PER_HOUR = 60
@@ -43,7 +44,13 @@ def push_id(repo, pr, head):
     return f"{repo}-{pr}-push-{head[:12]}"
 
 
+def refresh_id(repo, pr, head, at):
+    return f"{repo}-{pr}-refresh-{head[:12]}-{at:%y%m%d%H%M}"
+
+
 def request_id(request):
+    if request["action"] == "refresh":
+        return request["request_id"]
     if request["action"] == "push":
         return push_id(request["repo"], request["pr"], request["head_sha"])
     first = request["comments"][0]
@@ -55,7 +62,7 @@ def pr_of(request):
 
 
 def workflow_of(request):
-    return "review.yml" if request.get("action") in REVIEW_ACTIONS + BOUND + PUSH else "respond.yml"
+    return "review.yml" if request.get("action") in REVIEW_ACTIONS + BOUND + PUSH + REFRESH else "respond.yml"
 
 
 def add_comment(requests, repo, pr, action, comment, login, head, now, author_review=False):

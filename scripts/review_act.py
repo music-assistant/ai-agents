@@ -90,6 +90,7 @@ def act(request, files, tokens):
     bot, state, triage = tokens["bot"], tokens["state"], os.environ["GITHUB_REPOSITORY"]
     repo, number, rid, action = request["repo"], request["pr"], request["request_id"], request["action"]
     base, told, push = f"repos/{pr.ORG}/{repo}", {}, action == "push"
+    refreshed = action == "refresh"
 
     def save():
         responses.save(rg.api, triage, repo, number, entry, state)
@@ -103,7 +104,7 @@ def act(request, files, tokens):
         save()
         if push:
             start_gate(triage, state)
-        elif outcome != "done":
+        elif outcome != "done" and not refreshed:
             start_poller(triage, state)
         return outcome
 
@@ -118,7 +119,7 @@ def act(request, files, tokens):
         with no answer on this head gets the fixed line; a push never does."""
         if not tell(TEXT_REFUSED.format(word=word)):
             raise RuntimeError("Discord didn't take what was refused")
-        if word == "token" or mine or push:
+        if word == "token" or mine or push or refreshed:
             return end("incomplete", posted=list(mine.values()))
         return end("incomplete", posted=[send(reply("line", unfinished))["posted"]])
 
@@ -195,7 +196,7 @@ def act(request, files, tokens):
              **({"reused": reused} if reused else {}), **({"errors": errors} if errors else {})}
     save()
     if pull["state"] != "open":
-        if not muted:
+        if not muted and not refreshed:
             pr.tell_closed(bot, request, pull, lambda intro, url: pr.notify_list(intro, [url]))
         return end("done", quiet=True)
 
@@ -240,6 +241,8 @@ def act(request, files, tokens):
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
     approvable = bool(answer) and not why
+    if refreshed:
+        return end("moved" if moved else "done" if judge_ok else "incomplete", quiet=True)
     if push:
         reviewed_by_us = any(is_review(part) for part in mine)
         plan = review_decide.push_plan(legs_ok, judge_ok, bool(on_head) and not reviewed_by_us, reviewed_by_us, base_only, new, followups, approvable,
@@ -364,7 +367,7 @@ def check(request):
         right = (request["repo"] in pr.REPOS and rg.is_id(request["pr"]) and rg.is_sha(request["head_sha"])
                  and request["action"] in review_gather.REQUEST_ACTIONS
                  and all(c["kind"] in ("issue", "review") and rg.is_id(c["id"]) and LOGIN.fullmatch(c["by"]) for c in comments)
-                 and (request["requested_by"] == "" and comments == [] if request["action"] == "push"
+                 and (request["requested_by"] == "" and comments == [] if request["action"] in ("push", "refresh")
                       else comments and request["requested_by"] in [c["by"] for c in comments]) and request["request_id"] == request_id(request)
                  and type(request["attempt"]) is int and 0 < request["attempt"] < 10 ** 9 and type(request["last"]) is bool)
     except (KeyError, TypeError, AttributeError):

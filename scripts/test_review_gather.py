@@ -758,7 +758,7 @@ def test_only_review_requests_are_gathered(command, action, capsys):
 
 
 def test_an_approve_is_gathered_like_a_review(command, box):
-    assert review_gather.REQUEST_ACTIONS == (*review_gather.ACTIONS, "approve", "push") and command(request=asked("approve")) == 0
+    assert review_gather.REQUEST_ACTIONS == (*review_gather.ACTIONS, "approve", "push", "refresh") and command(request=asked("approve")) == 0
     assert read(box, "mode.md").startswith("# Full review\n\nno earlier full review.\n")
 
 
@@ -769,3 +769,25 @@ def test_an_approve_doesnt_count_as_a_review_in_the_log():
 def test_a_review_again_is_understood(command, box):
     assert command(request=asked("review_again")) == 0
     assert read(box, "mode.md").startswith("# Full review\n\nno earlier full review.\n")
+
+
+def refreshed(**more):
+    request = {"repo": "server", "pr": 1, "action": "refresh", "head_sha": "a" * 40, "requested_by": "", "comments": [],
+               "request_id": "server-1-refresh-aaaaaaaaaaaa-2612051815", **more}
+    return {**request, "attempt": 1}
+
+
+def test_a_refresh_is_gathered_like_a_push_and_counts_in_the_log(box, gh, origin):
+    assert review_gather.REQUEST_ACTIONS == (*review_gather.ACTIONS, "approve", "push", "refresh")
+    env = {**dispatched(refreshed()), "LAST": "false"}
+    assert respond_gather.load_request(env, review_gather.REQUEST_ACTIONS, last=False)["action"] == "refresh"
+    for bad in (dispatched(refreshed(requested_by="alice")), dispatched(refreshed(comments=[{"kind": "issue", "id": 5, "thread": None, "by": "alice"}]))):
+        with pytest.raises(RuntimeError, match="^the request isn't valid$"):
+            respond_gather.load_request({**bad, "LAST": "false"}, review_gather.REQUEST_ACTIONS, last=False)
+    log = [{"action": "refresh", "time": "2026-12-05T10:00:00Z", "review": {"full_head": "b" * 40}, "still_open": []}]
+    assert review_gather.last_review(log, None)["full_head"] == "b" * 40
+
+
+def test_a_refresh_is_never_base_only(box, gh, origin):
+    base_merged_in(gh, origin)
+    assert gather(box, refreshed())["base_only"] is False
