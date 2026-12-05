@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d1eee84bc9e7ddb649c1783fd48de8f5b31364b5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 703,
+   "explanation": "Vendor detection stays off while `_ma_stream_uri` is set, and only `_sync_position` (once the device reports our URI) or `stop` clears it. If the device never reports the stream, for example because it failed to load it, a later Tidal Connect session still shows as the MA queue and its PLAYING report is suppressed. I could not confirm from the code alone whether the device always reports a URI it was handed.",
+   "fix": "Also end the pending state after a bounded time since `_ma_stream_sent`, or when the polled status shows a vendor session with a newer timestamp."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 819,
+   "explanation": "On an idle player the guard depends on the vendor from the last HTTP poll, and that poll runs only every 30 s while idle. A Tidal Connect session started from idle can stay suppressed as a false ack, and show as idle, for up to about 30 s.",
+   "fix": "When the guard suppresses PLAYING with no URI and no vendor, schedule a one-off `_refresh_device_status`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 50,
+   "explanation": "`DEFAULT_OWN_HOSTS` is never used. `_own_stream_hosts` in player.py builds its own set, which leaves out `::1`.",
+   "fix": "Drop the constant, or build `_own_stream_hosts` from it."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/constants.py",
+   "line": 130,
+   "explanation": "The new `EXTERNAL_SOURCES` dict has the same name as the core `music_assistant.constants.EXTERNAL_SOURCES` set but a different meaning. The README text about takeovers names the core one, so readers can confuse the two.",
+   "fix": "Rename it, for example to `SERVICE_SOURCES`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1104,
+   "explanation": "The private helpers `_polled_player_status` and `_current_media_for` have multi-line docstrings. One explains internals, the other lists parameters, which the project's style for private methods advises against.",
+   "fix": "Use one-line docstrings and keep the explanation in a short inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All behavior changes are inside music_assistant/providers/wiim. The new constants and `resolve_active_source` are imported only by wiim/player.py and its tests. The changed `_resolve_playback_state` signature has no caller outside WiimPlayer.",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 706
+  },
+  {
+   "fact": "Core counts a reported source as a takeover only when it is in core EXTERNAL_SOURCES or, for a trusting player, on its source list. The new services and `external` are added to the source list, so a Tidal Connect session ends the MA source as intended.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 920
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/wiim/README.md",
+   "why": "Read the changed sections (lines 1-30 and 100-230) only; the rest is unrelated to this diff."
+  },
+  {
+   "file": "tests/providers/wiim/test_player.py",
+   "why": "Read the added and changed hunks only, not the whole pre-existing test file."
+  }
+ ],
+ "summary": "The external-session resolution is small, well tested and settles the earlier points. What remains are minor points: the pending-handover state has no fallback if the device never reports our stream, an idle player can detect a session late, and some cleanup.",
+ "request_id": "server-8233-push-d1eee84bc9e7",
+ "seconds": 368.161301943,
+ "credits": 132.8044
+}
