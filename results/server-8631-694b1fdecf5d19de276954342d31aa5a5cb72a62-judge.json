@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "694b1fdecf5d19de276954342d31aa5a5cb72a62",
+ "answer": {
+  "decisions": [],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Check the change on a real device before merging, since this code serves audio to players.",
+    "raised_by": [
+     "pullreview-6204752331"
+    ],
+    "settled_by": [
+     "issue-7443430824",
+     "issue-7443476115"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Optionally send a HEAD request to a Spotify Connect live source on a device to cover the live source probe, which was not tested on hardware.",
+    "raised_by": [
+     "issue-7443476115"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7443430824"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This is the first step in splitting up the long queue item stream route. The checks for the queue, the playback session and the player now run in one shared step, and the continuous stream route uses that step too. Answering a HEAD probe of a live source queue item is now a separate step that builds its headers with the shared live source helper. New tests pin the 404 reasons and the probe headers. The checks run in the same order and give the same 404 reasons as before. Both routes keep their logging decorator, and the probe headers are built the same way, so behaviour looks unchanged.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "A refactor that keeps behaviour the same and has no confirmed issues. It was tested on real speakers, but the live source probe was not tried on a device."
+ },
+ "request_id": "server-8631-issue-7443973139",
+ "seconds": 21.73814481399998,
+ "credits": 13.22752
+}
