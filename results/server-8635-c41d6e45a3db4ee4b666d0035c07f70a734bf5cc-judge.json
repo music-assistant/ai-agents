@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c41d6e45a3db4ee4b666d0035c07f70a734bf5cc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The seven click-action entries are gone, but nothing in the core migrations drops their stored values from the global player_queues config. The project standard is to clear removed config keys in a core migration step, as `_migrate_drop_smart_shuffle_optimize_smart_fades` already does for another removed queue setting.",
+    "file": "music_assistant/controllers/player_queues/config.py",
+    "line": 266
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The `click_actions` category key and constant are unchanged, but the category now only holds the two album and playlist play actions. This is naming only, and the frontend still uses the key.",
+    "file": "music_assistant/controllers/player_queues/config.py",
+    "line": 95
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This removes the seven server-wide \"Clicking a \u2026\" settings, so each user now picks what a click does in their own profile through the companion frontend PR. It renames the section that's left to \"Album and playlist tracks\" and updates the README, strings and tests. The change is clean, and nothing else in the server still refers to the removed constants. One thing is missing.\n\n**Requested changes**\n\n1. [PROBLEM] The removed `default_click_action_*` keys stay in every install's stored `player_queues` core config, because no migration drops them. Our standard is to clear removed config keys in a core step in `music_assistant/controllers/config/migrations.py`, tagged `# TODO: remove after 2.NN release` and tested in `tests/controllers/config/`, like `_migrate_drop_smart_shuffle_optimize_smart_fades` (removed entries were in `music_assistant/controllers/player_queues/config.py` around line 266).",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/config.py",
+    "line": 266,
+    "body": "[PROBLEM] With the seven click-action entries gone, their stored values (`default_click_action_artist`, `_album`, `_track`, `_genre`, `_radio`, `_podcast_episode`, `_playlist`) stay in the core `player_queues` config of every install that changed one. Please add a step in `controllers/config/migrations.py` that drops them, following `_migrate_drop_smart_shuffle_optimize_smart_fades`. Tag it with `# TODO: remove after 2.NN release` and add a test.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The click-action settings are removed cleanly, but no core migration drops their stored values from existing installs."
+ },
+ "request_id": "server-8635-issue-7444605664",
+ "seconds": 30.921806839,
+ "credits": 24.30696
+}
