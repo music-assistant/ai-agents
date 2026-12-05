@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "46b58ca09d4fa388f86c94397a6aa9934ad9434e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1162,
+   "explanation": "The queue transport commands (play, pause, play_pause, next, previous) still don't check for an announcement. Snapcast client buttons (providers/snapcast/control.py:113-121) and Squeezelite fwd/rew (providers/squeezelite/player.py:542-544) call these commands directly, so pressing them during a clip still moves the queue or starts music once it ends. That is the bug this PR fixes.",
+   "fix": "Add the same announcement check to these queue commands, skipping it for the task that holds the playback lock, or send these device buttons through the guarded players/cmd/* commands."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "Queue-level transport commands (player_queues/play, pause, play_pause, next, previous) have no announcement check, so Snapcast, Squeezelite and Plex buttons get past the guard.",
+   "status": "still-open",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1162
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "ignored_while_announcing defaults to False, so only the five decorated players/cmd/* commands behave differently. Every other handle_player_command user keeps its old behavior.",
+   "file": "music_assistant/controllers/players/helpers.py",
+   "line": 88
+  },
+  {
+   "fact": "The internal restore call cmd_play(prev_group) checks only the group and its owner. The announcement flag is set on the announcing member, not on prev_group, so the restore is not dropped.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1117
+  },
+  {
+   "fact": "The announcement flag is cleared in the finally block of _run_announcement, so commands work again once the clip ends.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 421
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/players/test_player_controller.py",
+   "why": "Very large file. Only the changed hunks were read."
+  },
+  {
+   "file": "tests/controllers/players/test_player_grouping.py",
+   "why": "Very large file. Only the changed hunks were read."
+  },
+  {
+   "file": "music_assistant/controllers/players/playback.py",
+   "why": "Only the decorated commands in the diff were read, not the whole file."
+  },
+  {
+   "file": "music_assistant/controllers/players/README.md",
+   "why": "Only the changed section was read."
+  }
+ ],
+ "summary": "The guard on the players/cmd/* transport commands is clean and well tested. The earlier point is still open: the player_queues transport commands used by Snapcast and Squeezelite buttons don't check for an announcement.",
+ "request_id": "server-8643-issue-7445884116",
+ "seconds": 58.65280660600001,
+ "credits": 34.30138
+}
