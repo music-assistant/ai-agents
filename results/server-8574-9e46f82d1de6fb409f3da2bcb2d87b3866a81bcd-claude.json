@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9e46f82d1de6fb409f3da2bcb2d87b3866a81bcd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1151,
+   "explanation": "The new private method `_native_route_takes_volume` has a multi-line docstring with a parameter list that describes how it decides. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Use a one-line docstring and move the static-volume and ownership reasoning into the inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed `_set_announcement_volume` was only called from the native route. The fallback path still sets and restores the volume through `_unmute_and_set_announcement_volume`, which this PR leaves unchanged.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1109
+  },
+  {
+   "fact": "`announce_output_supports_volume` is only called by `get_default_announcement_volume_strategy`. That method feeds the config entry default (`config/players.py:1410`) and `get_announcement_volume`, so the change only moves the default to 'none' for routes that now drop the level.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 269
+  },
+  {
+   "fact": "AirPlay (`airplay/player.py:476`) and Sendspin (`sendspin/player.py:1552`) report APPLIES_VOLUME, which still returns True first, so their behavior is unchanged.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1161
+  },
+  {
+   "fact": "Sonos only adds VOLUME_SET when the speaker has no fixed volume, so the new VOLUME_SET check reliably detects a Port with a fixed line-out.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 497
+  },
+  {
+   "fact": "Other native announcers (hass_players, snapcast, yandex_station, samsung_wam, bose_soundtouch) report VOLUME_SET and normally use their own native volume control. `_output_owns_volume` returns True for those, so they still get the level.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1180
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/players/test_player_controller_announcements.py",
+   "why": "Large file: only the changed hunks and the classes around them (lines 240-420 and 620-870) were read."
+  },
+  {
+   "file": "music_assistant/controllers/players/README.md",
+   "why": "Large file: only the Sleep Timer, Announcements and Audio Sources section around the changed paragraph was read."
+  }
+ ],
+ "summary": "The native announcement route no longer changes the player's volume control. The default strategy and the ignored-level logging now match the route, and both earlier points stay settled. One optional docstring point; it still needs a test on real hardware before merge.",
+ "request_id": "server-8574-issue-7436616928",
+ "seconds": 126.696273801,
+ "credits": 77.2232
+}
