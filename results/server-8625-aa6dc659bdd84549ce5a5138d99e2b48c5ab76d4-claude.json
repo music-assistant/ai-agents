@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa6dc659bdd84549ce5a5138d99e2b48c5ab76d4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 145,
+   "explanation": "`_first_broadcast_start` no longer has any callers in the code or tests, because `get_episode_chapters` now reads the start date through `_audio_player_mode` directly.",
+   "fix": "Remove `_first_broadcast_start`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/api_client.py",
+   "line": 548,
+   "explanation": "The new private helpers `_aggregator_media` and `_audio_duration` have multi-line docstrings with parameter lists. The `_audio_duration` docstring also repeats its inline comment about letting transient failures raise. The team style keeps private-method docstrings to one line.",
+   "fix": "Give each helper a one-line docstring and keep only one note about errors being raised."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the vrt_max provider. The new `player_token` parameter of `get_episode_chapters` defaults to None, so its only production caller, `_fetch_chapters`, and the existing test mocks keep working.",
+   "file": "music_assistant/providers/vrt_max/provider.py",
+   "line": 706
+  },
+  {
+   "fact": "`resolve_ondemand_hls` now calls `_aggregator_media`, which makes the same request, checks errors the same way and returns a dict. The only change is that the request now goes through the client's throttler.",
+   "file": "music_assistant/providers/vrt_max/api_client.py",
+   "line": 524
+  }
+ ],
+ "unread": [],
+ "summary": "The fix for caching unaligned tracklists is in place: transient failures now raise and are retried, and a refused account falls back to the unaligned tracklist. Only two minor cleanup points remain: a parser helper with no callers left, and long docstrings on the new private methods.",
+ "request_id": "server-8625-push-aa6dc659bdd8",
+ "seconds": 85.728903204,
+ "credits": 47.50712
+}
