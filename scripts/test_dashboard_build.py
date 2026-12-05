@@ -137,7 +137,7 @@ def routine_entry(**over):
 @pytest.fixture
 def gh(monkeypatch):
     """server#1 by carol on head H, an empty routine state on main and no dashboard-shadow branch yet."""
-    for name, value in (("TRIAGE_BY", "shadow"), ("PUSHES_BY", "github"), ("REVIEWS_BY", "github"), ("TRIAGE_REPO", TRIAGE),
+    for name, value in (("TRIAGE_BY", "shadow"), ("PUSHES_BY", "github"), ("REVIEWS_BY", "github"), ("GITHUB_REPOSITORY", TRIAGE),
                         ("BOT_TOKEN", "bot"), ("STATE_TOKEN", "state")):
         monkeypatch.setenv(name, value)
     monkeypatch.delenv("DRY_RUN", raising=False)

@@ -9,7 +9,7 @@ Environment:
   TRIAGE_BY, PUSHES_BY, REVIEWS_BY  `shadow`, `github` and `github`; with anything else the run does nothing
   BOT_TOKEN       reads the monitored repositories
   STATE_TOKEN     reads pr-triage and writes its dashboard-shadow branch
-  TRIAGE_REPO     music-assistant/pr-triage
+  GITHUB_REPOSITORY  music-assistant/pr-triage, set by Actions
   DRY_RUN=1       build everything, write nothing
 """
 
@@ -182,7 +182,7 @@ def main(argv):
     if pr.triage_by() != "shadow" or pr.pushes_by() != "github" or pr.reviews_by() != "github":
         log("the dashboard shadow is off: it runs only with TRIAGE_BY=shadow and PUSHES_BY and REVIEWS_BY both github")
         return 0
-    triage, token, bot = os.environ["TRIAGE_REPO"], os.environ["STATE_TOKEN"], os.environ["BOT_TOKEN"]
+    triage, token, bot = os.environ["GITHUB_REPOSITORY"], os.environ["STATE_TOKEN"], os.environ["BOT_TOKEN"]
     now = pr.clock()
     listed, failed = open_pulls(bot)
     shas = response_shas(triage, token)

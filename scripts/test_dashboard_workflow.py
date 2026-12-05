@@ -1,5 +1,6 @@
 """Tests for dashboard.yml: its triggers, permissions, switch and what the build is told. Run: python -m pytest scripts/test_dashboard_workflow.py"""
 
+import re
 import sys
 from pathlib import Path
 
@@ -31,7 +32,7 @@ def test_concurrency_group():
 
 
 def test_runs_only_in_shadow():
-    assert "vars.TRIAGE_BY == 'shadow'" in JOB["if"]
+    assert JOB["if"] == "vars.TRIAGE_BY == 'shadow'"
     assert JOB["timeout-minutes"] == 10
 
 
@@ -48,3 +49,11 @@ def test_env_names_match_gate():
     assert set(env) == {"TRIAGE_BY", "PUSHES_BY", "REVIEWS_BY", "BOT_TOKEN", "STATE_TOKEN"}
     for name, value in env.items():
         assert gate_env[name] == value
+
+
+def test_every_required_env_var_is_provided():
+    source = (HERE / "dashboard_build.py").read_text(encoding="utf-8")
+    required = set(re.findall(r'os\.environ\[\s*"(\w+)"\s*\]', source))
+    assert required
+    provided = set(BUILD["env"]) | {"GITHUB_REPOSITORY"}  # Actions sets GITHUB_REPOSITORY itself
+    assert required <= provided, required - provided
