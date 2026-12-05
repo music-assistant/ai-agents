@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f9e897075db3a01b37ee45af3ca22633aa3c5ce6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "AGENTS.md",
+   "line": 25,
+   "explanation": "The usage-policy text still says an artist's albums stop at 100 releases. After this PR, someone scrolling past them gets the next releases a page at a time. The rule only holds per user action now, and contributors reading it may think the new paging breaks the policy.",
+   "fix": "Change the wording to say each user action fetches at most about 100 releases. Scrolling on loads the next page, bounded by MAX_LISTING_EXTENSIONS."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_provider_artist_albums now returns a Listing instead of a list. Its only production caller wraps it in _cached_item_listing, which accepts both a Listing and a plain sequence, so the test mocks that return lists still work.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3630
+  },
+  {
+   "fact": "The base MusicProvider.get_artist_albums_page returns get_artist_albums as the only page with no next token. Every provider except Deezer keeps its old behavior.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 738
+  },
+  {
+   "fact": "Extension only runs for a provider artist, with offset above 0, a limit, and release date newest first. Every server-side caller (enrichment, media resolver, msx_bridge, artist matching) passes no offset, so it still gets the first 100.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 524
+  },
+  {
+   "fact": "Deezer's get_artist_albums and get_artist_topalbums still return the first page through the cached get_artist_albums_page. Audiobook authors still call _get_artist_releases without a token.",
+   "file": "music_assistant/providers/deezer/media.py",
+   "line": 717
+  },
+  {
+   "fact": "use_cache can rebuild the new tuple[list[Album], str | None] return value, because parse_value handles fixed-length tuples position by position.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 369
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/music/media/base.py",
+   "why": "Large file; I read only the listing helpers around the change (lines 3580-3700)."
+  },
+  {
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "why": "Large file; I read the API registration, albums() and get_provider_artist_albums, not the whole file."
+  },
+  {
+   "file": "music_assistant/providers/deezer/media.py",
+   "why": "Large file; I read the changed artist-albums methods and _get_artist_releases from the diff and the code, not the whole file."
+  },
+  {
+   "file": "music_assistant/models/music_provider.py",
+   "why": "Large file; I read only the changed constant and the new get_artist_albums_page method."
+  },
+  {
+   "file": "music_assistant/providers/deezer/provider.py",
+   "why": "I read only the changed hunk, a one-line delegation."
+  },
+  {
+   "file": "tests/providers/deezer/test_audiobook_authors.py",
+   "why": "I read only the changed hunks."
+  },
+  {
+   "file": "tests/providers/jellyfin/test_init.py",
+   "why": "I read only the changed hunk."
+  }
+ ],
+ "summary": "Paging is capped per request, goes through the provider cache and throttling, and leaves server-side callers and other providers on the first 100 releases. One minor point: the usage-policy text in AGENTS.md is now out of date.",
+ "request_id": "server-8634-issue-7443648559",
+ "seconds": 228.43260080999997,
+ "credits": 86.41704
+}
