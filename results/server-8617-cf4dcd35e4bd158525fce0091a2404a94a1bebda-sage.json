@@ -1,154 +1,18 @@
 {
-  "status": "ok",
-  "model": "claude-opus-5.5",
-  "head_sha": "cf4dcd35e4bd158525fce0091a2404a94a1bebda",
-  "findings": [
-    {
-      "severity": "minor",
-      "file": "music_assistant/models/music_provider.py",
-      "line": 2493,
-      "explanation": "`_sync_provider_images` and the new `replace_provider_images` helper repeat the check that `_playlist_with_provider_details` in this file already does: it uses the same `(self.instance_id, self.domain)` set, keeps image types the provider doesn't list, and compares the provider's own images. The playlist path could call the new helper too, leaving only the different placement of the provider's images, so the two versions don't drift apart.",
-      "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
-    }
-  ],
-  "usage": {
-    "totalPremiumRequestCost": 15,
-    "totalUserRequests": 1,
-    "totalNanoAiu": 60372160000,
-    "aiCreditsStatus": "complete",
-    "tokenDetails": {
-      "input": {
-        "tokenCount": 28
-      },
-      "cache_read": {
-        "tokenCount": 530573
-      },
-      "cache_write": {
-        "tokenCount": 59803
-      },
-      "output": {
-        "tokenCount": 9924
-      }
-    },
-    "totalApiDurationMs": 99237,
-    "sessionStartTime": "2026-12-05T15:45:01.914Z",
-    "codeChanges": {
-      "linesAdded": 0,
-      "linesRemoved": 0,
-      "filesModifiedCount": 0,
-      "filesModified": []
-    },
-    "modelMetrics": {
-      "claude-opus-5.5": {
-        "requests": {
-          "count": 13,
-          "cost": 15
-        },
-        "usage": {
-          "inputTokens": 590404,
-          "outputTokens": 9924,
-          "cacheReadTokens": 530573,
-          "cacheWriteTokens": 59803,
-          "reasoningTokens": 6849
-        },
-        "cacheExpiresAt": "2026-12-05T15:51:28.636Z",
-        "totalNanoAiu": 60372160000,
-        "aiCreditsStatus": "complete",
-        "tokenDetails": {
-          "input": {
-            "tokenCount": 28
-          },
-          "cache_read": {
-            "tokenCount": 530573
-          },
-          "cache_write": {
-            "tokenCount": 59803
-          },
-          "output": {
-            "tokenCount": 9924
-          }
-        }
-      }
-    },
-    "agentMetrics": {
-      "main": {
-        "totalApiDurationMs": 99237,
-        "totalNanoAiu": 60372160000,
-        "modelMetrics": {
-          "claude-opus-5.5": {
-            "requests": {
-              "count": 13,
-              "cost": 15
-            },
-            "usage": {
-              "inputTokens": 590404,
-              "outputTokens": 9924,
-              "cacheReadTokens": 530573,
-              "cacheWriteTokens": 59803,
-              "reasoningTokens": 6849
-            },
-            "totalNanoAiu": 60372160000,
-            "tokenDetails": {
-              "input": {
-                "tokenCount": 28
-              },
-              "cache_read": {
-                "tokenCount": 530573
-              },
-              "cache_write": {
-                "tokenCount": 59803
-              },
-              "output": {
-                "tokenCount": 9924
-              }
-            }
-          }
-        }
-      }
-    },
-    "providerModelMetrics": [
-      {
-        "provider": {
-          "id": "copilot",
-          "label": "GitHub Copilot",
-          "kind": "copilot"
-        },
-        "modelId": "claude-opus-5.5",
-        "metrics": {
-          "requests": {
-            "count": 13,
-            "cost": 15
-          },
-          "usage": {
-            "inputTokens": 590404,
-            "outputTokens": 9924,
-            "cacheReadTokens": 530573,
-            "cacheWriteTokens": 59803,
-            "reasoningTokens": 6849
-          },
-          "totalNanoAiu": 60372160000,
-          "aiCreditsStatus": "complete",
-          "tokenDetails": {
-            "input": {
-              "tokenCount": 28
-            },
-            "cache_read": {
-              "tokenCount": 530573
-            },
-            "cache_write": {
-              "tokenCount": 59803
-            },
-            "output": {
-              "tokenCount": 9924
-            }
-          }
-        },
-        "modelDisplayName": "Claude Opus 5.5"
-      }
-    ],
-    "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 62765,
-    "lastCallOutputTokens": 1346
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cf4dcd35e4bd158525fce0091a2404a94a1bebda",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/images.py",
+   "line": 180,
+   "explanation": "The new `replace_provider_images` helper copies the swap logic that `_playlist_with_provider_details` in music_provider.py already has: own providers, provider image types, keep other images, compare and rebuild. The two copies now order images differently, so there are two versions of the same rule to keep in sync. Playlists should use the new helper too, with only the placement differing.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
   }
+ ],
+ "request_id": "server-8617-issue-7440645309",
+ "seconds": 170.628821904,
+ "credits": 70.58082
 }
