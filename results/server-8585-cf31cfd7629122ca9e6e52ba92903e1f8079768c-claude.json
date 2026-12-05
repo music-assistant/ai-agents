@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cf31cfd7629122ca9e6e52ba92903e1f8079768c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 748,
+   "explanation": "On a launch timeout, the bridge is removed without first failing the pending cast-ready future, unlike the refused-launch and AudioContext paths. In practice play_media and set_members usually still get a clear error, because their own 30-second waits started earlier and normally run out first, so the risk is small.",
+   "fix": "Call self._resolve_cast_app_ready(PlayerCommandFailed(...)) before scheduling _stop_offering_sendspin(), as the refused-launch path does."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 740,
+   "explanation": "One 30-second launch timeout disables Sendspin on the device for good. A working speaker that misses one launch reply, for example during a Wi-Fi hiccup the socket doesn't notice, loses its opt-in Sendspin output until the user removes the player.",
+   "fix": "Consider marking the device unsupported only after repeated timeouts, or only on a receiver refusal."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_wait_for_cast_app is private to SendspinPlayer and play_media is its only caller. The change only makes a launch that already failed raise instead of returning silently, and a cancelled future (stop or newer play) still returns False.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 1798
+  },
+  {
+   "fact": "All other changes are inside the chromecast and sendspin providers. _stop_offering_sendspin keeps the AudioContext path's order: resolve the future first, then re-evaluate the bridge.",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 536
+  }
+ ],
+ "unread": [],
+ "summary": "The change is sound and well tested. A refused or unanswered launch now stops offering Sendspin, while a cancelled launch or a dropped connection doesn't count. Two optional points remain: the timeout path doesn't fail the pending future first, and one timeout disables Sendspin for good.",
+ "request_id": "server-8585-issue-7440333208",
+ "seconds": 179.77537507,
+ "credits": 72.75032
+}
