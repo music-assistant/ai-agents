@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "717494df7d31a37671c3885b818b2688d8fc071d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 136,
+   "explanation": "The vendor check now runs before the empty-URI fallback that kept the queue while the device loads the stream. The code says Music Assistant playing Tidal also reports vendor Tidal. So when the device briefly reports no URI between tracks, or while a new stream loads, a leftover vendor makes the player report `tidal`. Because `trusts_reported_source` is set, core counts that as a takeover and the queue shows as inactive until the next poll.",
+   "fix": "Only use the vendor when the queue holds no current item, or when no Music Assistant stream was handed over recently (`_ma_stream_sent`/`_ma_stream_uri`). Add a test for an empty URI with a leftover vendor while the queue has an item."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1094,
+   "explanation": "Vendor and title come from the SDK's private `_player_properties`. If a `wiim` bump renames it, this silently returns `{}` and external sessions fall back to the old stale-queue behaviour with no error. The maintainer asked for this data to come from the library's poll.",
+   "fix": "Expose `vendor` (and the hex title fields) in the `wiim` library and read them there, or at least log once when the attribute is missing."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 37,
+   "explanation": "The maintainer asked for two rules: vendor maps to a service, and a stream Music Assistant doesn't serve is external. The URL-fragment table, the `airplay`/`spotify` vendor entries and the unused `DEFAULT_OWN_HOSTS` add complexity beyond that, and `resources.tidal.com` duplicates `tidal.com`.",
+   "fix": "Drop `HOST_FRAGMENTS_TO_SOURCE_ID` and `DEFAULT_OWN_HOSTS`, and keep only the vendor map plus the `SOURCE_EXTERNAL` fallback."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 748,
+   "explanation": "The new private methods `_current_media_for` and `_polled_player_status` have multi-line docstrings with parameter lists or details about internals. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten them to one line and move any needed context into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [],
+ "unread": [],
+ "summary": "Provider-only change that reports Tidal Connect and similar sessions as external sources. A leftover vendor can override the queue while the device briefly reports no URI, and the data comes from a private SDK attribute.",
+ "request_id": "server-8233-push-717494df7d31",
+ "seconds": 287.03132084900005,
+ "credits": 110.46002
+}
