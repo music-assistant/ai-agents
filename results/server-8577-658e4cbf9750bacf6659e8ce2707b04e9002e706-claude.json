@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "658e4cbf9750bacf6659e8ce2707b04e9002e706",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/helpers/ssl.py",
+   "line": 385,
+   "explanation": "The private helper's docstring runs to several lines and has a parameter list. The team's guidelines ask for a one-line docstring on private methods.",
+   "fix": "Reduce it to one line, for example \"Restore the PEM line layout of content that lost its line breaks.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_ssl_content's only callers are create_server_ssl_context and verify_ssl_certificate, both in ssl.py. The new branch runs only for raw content with no newline, which never loaded as PEM before. Absolute paths return earlier, and content without a PEM block comes back unchanged.",
+   "file": "music_assistant/controllers/webserver/helpers/ssl.py",
+   "line": 61
+  }
+ ],
+ "unread": [],
+ "summary": "The fix rebuilds the PEM line layout only for single-line PEM content, so paths and multi-line content behave as before, and the tests cover both kinds of pasted input. One minor docstring style point; no schema bump is needed.",
+ "request_id": "server-8577-issue-7429006015",
+ "seconds": 37.559367928,
+ "credits": 20.80046
+}
