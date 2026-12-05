@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7e3556f716b55a40d2a4790c33851ad448806098",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/TapAction.kt",
+   "line": 35,
+   "explanation": "A track tapped on an album or playlist page now sends the container URI with `start_item` and no `option`. The server then uses the default enqueue option for albums or playlists. If that default is \"add\" or \"next\", the container is queued after the current item instead of playing from the tapped track. Play from here needs an explicit REPLACE (or PLAY), as the long-press PlayFromHere action still sends.",
+   "principle": "A play_media call that relies on start_item must pass an explicit queue option. Without one, the server applies the user's default for the container type, which can be add or next.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r4226439945"
+  },
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
+   "line": 28,
+   "explanation": "Coalescing treats a request with no option as one that starts playback, because it assumes the server default is play or replace. Admins can set the default enqueue option to add or next, so a new tap can wrongly discard a waiting request that would only have queued an item. The comment states this as fact, which is also wrong.",
+   "principle": "The server's default enqueue option is a per-media-type admin setting. Clients must not assume it is play or replace.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r4226439945"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt",
+   "line": 62,
+   "explanation": "The leading button now shows \"Play\" and leaves the queue option to the server, but its content description is still `cd_play_now` (\"Play now\"). The dropdown has a separate \"Play now\" entry that replaces the queue, so screen readers announce two different actions with the same name.",
+   "principle": "Comments and labels must describe the current behaviour, not the old one.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "mobile-app-1488-issue-7444912049",
+ "seconds": 244.23841902600003,
+ "credits": 173.18536
+}
