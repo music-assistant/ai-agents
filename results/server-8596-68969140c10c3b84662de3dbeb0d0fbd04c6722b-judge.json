@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "68969140c10c3b84662de3dbeb0d0fbd04c6722b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The ramp does restart on every item, natural track changes included. But each track's tail is held back out of that track's own source buffer, so a per-track restart is what lets later track changes fade too. The Sendspin README describes it per track ('for the first 5 minutes it streams that track'), and it only applies on crossfading queues for realtime tracks. Only the PR description's 'start, skip or seek' wording is loose.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1327
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "This is true for continuous (flow) playback: `_produce_item_chunks` runs once for the flow stream, and `realtime_since_us` comes from the first item only. A queue that starts with a realtime track still ramps from the session start. Only mixed queues that start with a non-realtime item miss the fix, and that case gets the same 30 s read-ahead as before. So the gap is incomplete coverage, not a regression.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1327
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Move the crossfade hold-back check out of the provider instead of reading queue state and AudioBuffer internals.",
+    "raised_by": [
+     "pullreview-6203541713",
+     "review-4811360598"
+    ],
+    "settled_by": [
+     "pullreview-6203738986"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply the shorter read-ahead only when the queue crossfades.",
+    "raised_by": [
+     "pullreview-6204210005",
+     "review-4811861271",
+     "pullreview-6204571845"
+    ],
+    "settled_by": [
+     "review-4812293328",
+     "review-4812309303"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only apply the hold and ramp to tracks, not radio or live sources.",
+    "raised_by": [
+     "pullreview-6204802683",
+     "review-4812363941"
+    ],
+    "settled_by": [
+     "review-4812667328"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Sendspin is a player provider, so the realtime path needs a test on a real device; the lab runs used local files only.",
+    "raised_by": [
+     "pullreview-6203738986",
+     "pullreview-6204802683"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nThis PR brings back crossfades for the first songs from Spotify and YouTube Music on Sendspin players. On a queue that crossfades, a Sendspin player now reads only 5 seconds ahead of a track from a just-in-time source at first. After 5 minutes that lead grows evenly to the usual 30 seconds over the next 10 minutes. The last request is fixed: only tracks get the hold and the ramp now, so radio and live sources read ahead as before. The change stays inside the Sendspin provider and has focused tests.\n\n**Requested changes**\n\nNo code changes are needed; this looks good. Sendspin is a player provider, so it still needs a test on a real device. The lab runs played local files only, so they never used the Spotify/YouTube Music path this PR changes. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "No code changes are needed: the earlier requests are fixed, and two small gaps in the read-ahead ramp count as minor. A test on a real device with a Spotify or YouTube Music source is still needed."
+ },
+ "request_id": "server-8596-issue-7443171656",
+ "seconds": 140.79380404899996,
+ "credits": 63.51794
+}
