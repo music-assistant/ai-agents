@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa8c9398cb020e5ecbb27efdd073261af27e4df9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/views/MusicQuizPlayerView.test.ts",
+   "line": 101,
+   "explanation": "The new no-winner check is tested only on the dashboard. The player-view mock always returns `hasMusicQuizWinner: () => false` and its `celebrate` is never asserted, and `MusicQuizStages.test.ts` doesn't assert `celebrate` either. A regression on the phone or host present screen would go unnoticed.",
+   "fix": "Add one test each to the player view and the present stage: one finale where someone scored, which should celebrate, and one where everyone has 0 points, which should not."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No shared code changes: `hasMusicQuizWinner` already exists and is unchanged. The PR only adds it as a condition to the confetti watchers in two views and one component.",
+   "file": "src/helpers/music_quiz.ts",
+   "line": 207
+  },
+  {
+   "fact": "On the dashboard, the confetti now uses the same `hasFinalePodium` check that already hides the podium, so the confetti and the podium stay in step.",
+   "file": "src/views/MusicQuizDashboardStageView.vue",
+   "line": 331
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct bugfix. All three finale screens now skip the confetti when nobody scored, using the same winner check as the podium. The only point is optional: the player view and host present screen have no tests for the new condition.",
+ "request_id": "frontend-3574-issue-7445792094",
+ "seconds": 40.957555989,
+ "credits": 34.52266
+}
