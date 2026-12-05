@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dfe74f62d585016ec77d75378ce60ce787fc5f23",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Any ClientResponseError, including 5xx/429, raises at once without a retry. The PR does this on purpose, but retrying transient CDN statuses would be a cheap improvement. It is optional.",
+    "file": "music_assistant/providers/tidal/streaming.py",
+    "line": 265
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This sends Tidal DASH segment fetches through the stream server instead of having ffmpeg fetch them from the CDN directly. Each segment is downloaded in full, and dropped connections, timeouts and cut responses are retried up to 3 times. A segment that still fails logs a warning without the CDN URL. The served manifest now has only the two segment URLs swapped in its text, which avoids the `ns0:` namespace prefix problem. The change stays inside the Tidal provider, and the segment route only accepts the manifest's own init and numbered segments.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "Tidal DASH segments are now fetched through the stream server with retries. No blocking issues were found; one optional point is that CDN 5xx/429 errors could also be retried."
+ },
+ "request_id": "server-8493-issue-7429331182",
+ "seconds": 20.34201908099999,
+ "credits": 14.33416
+}
