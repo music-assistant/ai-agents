@@ -95,12 +95,13 @@ def per_model(entry, answer, legs):
 
 
 def fenced(text, info=""):
+    text = re.sub(r"(?m)^(?=<details|### Per PR)", " ", text)  # dashboard.parse is blind to fences: a leading space stops a line starting an entry
     ticks = "`" * max(3, max((len(run) for run in re.findall(r"`+", text)), default=0) + 1)
     return f"{ticks}{info}\n{text}\n{ticks}"
 
 
 def line_of(d):
-    return f"{where(d['file'], d['line'])}: {d['reason']}"
+    return cell_text(f"{where(d['file'], d['line'])}: {d['reason']}")
 
 
 def ready_to_post(minors):
