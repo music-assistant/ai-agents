@@ -47,6 +47,11 @@ MARKED = re.compile(r"<!-- marley (\S+) ([0-9a-f]{40}) (\S+) -->")
 LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "poetry.lock", "uv.lock", "pdm.lock",
              "Pipfile.lock", "Cargo.lock", "Gemfile.lock", "composer.lock", "flake.lock"}
 OPEN_LINE = re.compile(r"\[(critical|problem)\] (.+?:(?:\d+|None)): ")
+# A finding line of a post: its severity tag first, after at most a list marker and a `place`: ("- [CRITICAL] `a.py:3`: ...", "1. [PROBLEM] ...")
+FINDING_LINE = re.compile(r"[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:`[^`\n]+`:[ \t]*)?\[(CRITICAL|PROBLEM)\]")
+# The files a finding line names: `path`, `path:line`, or a bare path:line
+NAMED = re.compile(r"`([^`\s]+?)(?::(?:\d+|None))?`|(?<![\w./-])([\w-][\w./-]*):\d+")
+RANK = {"problem": 1, "critical": 2}
 MAX_LISTED = 10  # findings in one follow-up
 MAX_REASONS = 5  # in an approve request's refusal
 # The fixed lines, which hold no word of a model
@@ -203,10 +208,9 @@ def act(request, files, tokens):
     held = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
     base_only = push and gathered.get("base_only") is True
     if base_only:
-        # Only the base was merged in: what act listed, or Bot-MArley raised inline or in a review's text (the routine's), on any head isn't new
-        listed_before = set().union(*(said_on(h, log, items) for h in {e.get("head_sha") for e in log if isinstance(e, dict)}))
-        bot_reviews = [r for r in reviews if (r.get("user") or {}).get("id") == pr.BOT_ID and (r.get("body") or "").strip()]
-        held = [f for f in held if key_of(f) not in listed_before and not inline_on_any_head(f, inline) and not on_pr(f, bot_reviews, [], head)]
+        # Only the base was merged in, which can move the PR's lines: a file an earlier head's findings listed at this severity or higher has nothing new
+        listed_before = listed_files(log, items, reviews, inline)
+        held = [f for f in held if listed_before.get(f["file"], 0) < RANK[f["severity"]]]
     new = held if fresh else []
     # A push has nobody who asked, and mentions nobody, as the hourly routine doesn't
     who = [] if push else [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
@@ -426,11 +430,26 @@ def on_pr(finding, on_head, review_comments, head):
     return any(place.search(r.get("body") or "") for r in on_head)
 
 
-def inline_on_any_head(finding, review_comments):
-    """Whether Bot-MArley has an inline comment on a finding's line, on this head or an earlier one."""
-    return finding["line"] is not None and any(
-        (c.get("user") or {}).get("id") == pr.BOT_ID and c.get("path") == finding["file"] and finding["line"] in (c.get("line"), c.get("original_line"))
-        for c in review_comments)
+def listed_files(log, items, reviews, review_comments):
+    """{file: the RANK of the highest severity} of the criticals and problems Bot-MArley listed on any head, from finding records only: act's
+    said lines, its tagged inline comments, and the finding lines of its submitted reviews (the routine's too)."""
+    records = []
+    for e in log:
+        if isinstance(e, dict):
+            records += [(m[1], m[2].rsplit(":", 1)[0]) for lines in said_of(e, e.get("head_sha"), items).values() for line in lines
+                        if (m := OPEN_LINE.match(line))]
+    for c in review_comments:
+        if (c.get("user") or {}).get("id") == pr.BOT_ID and (tag := FINDING_LINE.match(c.get("body") or "")):
+            records.append((tag[1], c.get("path")))
+    for r in reviews:
+        if reviewed_on(r, r.get("commit_id")):
+            records += [(tag[1], named[1] or named[2]) for line in (r.get("body") or "").splitlines() if (tag := FINDING_LINE.match(line))
+                        for named in NAMED.finditer(line)]
+    found = {}
+    for severity, path in records:
+        if isinstance(path, str):
+            found[path] = max(found.get(path, 0), RANK[severity.lower()])
+    return found
 
 
 def place_of(finding):

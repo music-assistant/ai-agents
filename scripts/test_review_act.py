@@ -1347,6 +1347,64 @@ def test_a_base_only_push_whose_finding_the_routine_listed_in_a_review_on_an_ear
     assert entry(gh, PUSH_RID)["outcome"] == "done"
 
 
+def listed_in_acts_log(gh):
+    reviewed_before(gh, ("problem", 25, "Nothing guards it."))
+
+
+def listed_inline(gh):
+    raised = comment(70, "server", 1, "[PROBLEM] Nothing guards it.", kind="review")
+    raised.update(user=dict(BOT), path=P, line=25, original_line=25, commit_id=OLD, original_commit_id=OLD)
+    gh.add(raised)
+
+
+def listed_in_a_routine_review(gh):
+    routine_review(gh, f"Requested changes:\n\n1. [PROBLEM] Nothing guards it ([`{P}:25`](https://github.com/music-assistant/server/pull/1)).",
+                   head=OLD)
+
+
+def base_only_followups(gh, *decided):
+    """The base-only push's posts on H, after it ran with these findings."""
+    assert act(gh, push_files(*decided, base_only=True), pushed()) == "done"
+    return [r for r in bot_reviews(gh) if r["commit_id"] == H]
+
+
+@pytest.mark.parametrize("listed", [listed_in_acts_log, listed_inline, listed_in_a_routine_review])
+def test_a_base_only_push_whose_finding_moved_lines_in_a_file_listed_before_posts_nothing(gh, listed):
+    listed(gh)
+    assert base_only_followups(gh, ("problem", 2, "Nothing guards it.")) == [] and not issue_posts(gh)
+
+
+def test_a_base_only_push_with_a_finding_in_a_file_no_earlier_head_listed_posts_its_follow_up(gh):
+    listed_in_a_routine_review(gh)
+    other = "music_assistant/providers/demo/b.py"
+    files = push_files(("problem", 2, "Nothing guards it."), ("problem", 7, "It never closes."), base_only=True)
+    files["judge.json"]["answer"]["decisions"][1]["file"] = other
+    assert act(gh, files, pushed()) == "done"
+    (followup,) = [r for r in bot_reviews(gh) if r["commit_id"] == H]
+    assert followup["body"].startswith(f"{NOTE}\n\n{review_act.BASE_ADDS}\n")
+    assert f"`{other}:7`" in followup["body"] and "Nothing guards it" not in followup["body"]
+
+
+def test_a_place_a_bot_review_mentions_only_in_prose_isnt_listed(gh):
+    routine_review(gh, f"Thanks! I read `{P}:2` and {P}:2 closely: it looks fine.", head=OLD)
+    (followup,) = base_only_followups(gh, ("problem", 2, "Nothing guards it."))
+    assert "Nothing guards it." in followup["body"]
+
+
+def test_a_bot_review_that_was_never_submitted_lists_nothing(gh):
+    routine_review(gh, f"[PROBLEM] `{P}:2`: Nothing guards it.", head=OLD)
+    gh.reviews[KEY][-1].update(state="PENDING", submitted_at=None)
+    (followup,) = base_only_followups(gh, ("problem", 2, "Nothing guards it."))
+    assert "Nothing guards it." in followup["body"]
+
+
+@pytest.mark.parametrize("listed", [listed_in_acts_log, listed_inline, listed_in_a_routine_review])
+def test_an_earlier_problem_in_the_file_doesnt_hide_a_new_critical(gh, listed):
+    listed(gh)
+    (followup,) = base_only_followups(gh, ("critical", 3, "It crashes on start."))
+    assert "It crashes on start." in followup["body"]
+
+
 def test_a_base_only_push_is_never_approved(gh):
     posted = reviewed_before(gh, ("problem", 2, "Nothing guards it."))
     assert act(gh, push_files(("minor", 2, "A nit."), base_only=True), pushed()) == "done"
