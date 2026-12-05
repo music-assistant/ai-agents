@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ace9b9eecfbf3370c3d5534f3ed3e06b6e77367a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Raw audio streams without an output protocol still get the plain track stream: `_item_audio_input` only uses the smart fade stream when a player is given, which matches the old `protocol_player is not None` check in `get_stream`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3960
+  },
+  {
+   "fact": "Dropping the `standard_crossfade_duration` parameter is safe. `_item_audio_input` now reads the same setting itself through `get_standard_crossfade_duration(self.mass)`, and its three callers (lines 1535, 2285 and 3530) are all in this file and were updated.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3970
+  },
+  {
+   "fact": "`_item_mix_mode` returns `crossfade_mode` when crossfade is on or a fade-in is pending, and None otherwise. That is the same as every inline condition it replaces.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 5117
+  },
+  {
+   "fact": "In `get_stream`, `consumer_connected` now defaults to None, which is also the default of `get_queue_item_stream` and `get_queue_item_stream_with_smartfade`. Leaving it out behaves as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1892
+  },
+  {
+   "fact": "The tests that bind the real `_item_audio_input` method use a mocked `mass`, and the route already read the crossfade duration from it before. Reading it inside the helper changes nothing for them.",
+   "file": "tests/controllers/streams/test_dropped_item_source.py",
+   "line": 119
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "A very large file. The changed hunks, the three callers of `_item_audio_input`, `get_stream`, `_serve_hls`, `_serve_live_item` and `_item_mix_mode` were read; the rest was not read in full."
+  }
+ ],
+ "summary": "No issues found. The refactor puts the rule for mixing a track with its neighbours in one helper and sends raw audio streams through the same code as the HTTP route, with the same behaviour as before.",
+ "request_id": "server-8624-issue-7441521373",
+ "seconds": 85.582909869,
+ "credits": 46.39308
+}
