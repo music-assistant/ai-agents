@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa40b89637e9469caa3f5b48dfea35cf9bef658c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/MusicQuizDashboardStageView.vue",
+   "line": 337,
+   "explanation": "The podium is `aria-hidden`, and the finale list now leaves out the top three. With more than three players, a screen reader no longer gets the 2nd and 3rd places or the top scores, which the old full leaderboard gave it.",
+   "fix": "Add a screen-reader-only list of the podium players, or drop `aria-hidden` from the podium and give it accessible text."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`singleRow` is a new optional prop that defaults to false. Its only other callers, MusicQuizSessionPanels and MusicQuizPresentStage, don't pass it, so their awards grid is unchanged.",
+   "file": "src/components/music-quiz/MusicQuizGameAwards.vue",
+   "line": 54
+  },
+  {
+   "fact": "The podium and the finale list both read `leaderboardRows` in the same order. The podium takes the first three rows and the list starts at `PODIUM_SIZE`, so with ties every player appears exactly once.",
+   "file": "src/views/MusicQuizDashboardStageView.vue",
+   "line": 336
+  }
+ ],
+ "unread": [],
+ "summary": "The two-column finale is sound: rows are split cleanly between the podium and the list, the new prop doesn't affect other callers, the string is added to en.json only, and there's a focused test. One optional accessibility point.",
+ "request_id": "frontend-3570-issue-7444856897",
+ "seconds": 45.944236223999994,
+ "credits": 25.6651
+}
