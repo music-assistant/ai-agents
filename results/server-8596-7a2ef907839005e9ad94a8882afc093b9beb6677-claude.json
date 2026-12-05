@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a2ef907839005e9ad94a8882afc093b9beb6677",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2188,
+   "explanation": "The docstring of the private method `_source_short_of_crossfade` runs over several lines and lists its parameter. The team's guidelines ask for one-line docstrings on private methods.",
+   "fix": "Use a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the sendspin provider. The new wait is called only from the session's own producer loop, so no shared code changes behavior. It also returns False, so the old read-ahead applies, unless the track is a realtime TRACK whose buffer has not reached EOF and whose queue crossfades.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1366
+  },
+  {
+   "fact": "The `_play_out` refactor into `_lead_us()` computes the same remaining lead as before, from the anchor or from `produced_us` before the first commit, so its existing callers behave as before.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1307
+  },
+  {
+   "fact": "`AudioBuffer.seconds_ahead` and `eof` are read-only properties, so polling them changes nothing in the shared buffer.",
+   "file": "music_assistant/controllers/streams/audio_buffer.py",
+   "line": 277
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "why": "The 2,837-line file was not read whole. The producer loop (lines 1180-1480), the new helper and its neighbors (lines 2160-2230) and every hunk were read."
+  },
+  {
+   "file": "tests/providers/sendspin/test_per_track_playback.py",
+   "why": "Only the one-line mock change in the diff was read. It adds `index_in_buffer` to the queue mock and loosens no assertion."
+  },
+  {
+   "file": "tests/providers/sendspin/test_realtime_crossfade_bank.py",
+   "why": "Not opened in `repo/`. It is a new file, and its whole content was read in `pr.diff`."
+  }
+ ],
+ "summary": "On crossfading queues, a Sendspin session now reads ahead of a just-in-time source (Spotify on its Soloist backend, YouTube Music) only while that source keeps a crossfade ahead, with a 5-second minimum lead. The change stays in the provider and has tests and a README update; the only finding is an optional docstring point, and no schema numbers change.",
+ "request_id": "server-8596-issue-7439205440",
+ "seconds": 77.69899758700001,
+ "credits": 36.54046
+}
