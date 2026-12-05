@@ -192,3 +192,30 @@ def test_superseded_approval_doesnt_count():
     assert status(reviews=[changes, approved, changes])[0] == WAIT
     assert "maintainer approved" in build([entry()], reviews=[approved, comment])["badges"]
     assert status(reviews=[approved, comment]) == (ATTN, "2026-12-05T01:00:00Z")
+
+
+def test_draft_with_reporter_reply_needs_attention():
+    reply = {"created_at": "2026-12-05T03:00:00Z"}
+    assert status(p=pull(draft=True), reply=reply) == (ATTN, "2026-12-05T03:00:00Z")
+    previous = {"status": ATTN, "attention_since": "2026-11-20T00:00:00Z"}
+    assert status(p=pull(draft=True), reply=reply, previous=previous) == (ATTN, "2026-11-20T00:00:00Z")
+
+
+def test_team_author_reply_after_another_maintainer_needs_attention():
+    reviews = [{"user": {"login": "OzGav"}, "state": "COMMENTED", "submitted_at": "2026-12-04T10:00:00Z"}]
+    p = pull(user={"login": "kahrendt"})
+    assert status(p=p, reviews=reviews, comments=[said("kahrendt", "2026-12-04T12:00:00Z")]) == (ATTN, "2026-12-04T12:00:00Z")
+
+
+def test_logins_match_without_case():
+    p = pull(user={"login": "Dev"})
+    reviews = [{"user": {"login": "marvinschenkel"}, "state": "APPROVED", "commit_id": HEAD, "submitted_at": "2026-12-05T01:00:00Z"},
+               {"user": {"login": "bot-marley"}, "state": "APPROVED", "submitted_at": "2026-12-04T10:00:00Z"}]
+    out = ps.entry_of(KEY, p, reviews, [entry()], None, None, POLLER, gate(), ["MarvinSchenkel"], NOW, [said("DEV", "2026-12-04T09:00:00Z")], None, {}, [])
+    assert "maintainer approved" in out["badges"] and out["status"] == ATTN and out["auto_approved_at"] == "2026-12-04T10:00:00Z"
+
+
+def test_future_commit_dates_are_ignored():
+    reviews = [{"user": {"login": "Bot-MArley"}, "state": "COMMENTED", "submitted_at": "2026-12-04T10:00:00Z"}]
+    commits = [{"commit": {"committer": {"date": "2026-12-06T00:00:00Z"}}}]
+    assert status(reviews=reviews, commits=commits) == (WAIT, None)

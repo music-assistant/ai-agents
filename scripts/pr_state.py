@@ -23,13 +23,14 @@ def size_of(pull):
     return next((name for limit, name in SIZES if lines < limit), "XL")
 
 
-def login_of(review):
-    return (review.get("user") or {}).get("login")
+def login_of(item):
+    """The login of a review or comment, lowercased: logins match without regard to case."""
+    return ((item.get("user") or {}).get("login") or "").lower()
 
 
 def auto_approved_at(reviews):
     """When the bot last approved the PR, on any head; None if it never did."""
-    times = [r["submitted_at"] for r in reviews if login_of(r) == BOT and r.get("state") == "APPROVED" and r.get("submitted_at")]
+    times = [r["submitted_at"] for r in reviews if login_of(r) == BOT.lower() and r.get("state") == "APPROVED" and r.get("submitted_at")]
     return max(times, default=None)
 
 
@@ -47,7 +48,7 @@ def spec_of(judge):
 
 def team_approvals(reviews, head, team):
     """The approvals of the head that still stand: each Team member's latest review on it that isn't a comment, if it is APPROVED."""
-    latest = {}
+    latest, team = {}, {name.lower() for name in team}
     for r in sorted(reviews, key=lambda r: r.get("submitted_at") or ""):
         if r.get("commit_id") == head and login_of(r) in team and r.get("state") != "COMMENTED":
             latest[login_of(r)] = r
@@ -58,29 +59,31 @@ def when(iso):
     return datetime.fromisoformat(iso.replace("Z", "+00:00"))
 
 
-def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previous, commits=()):
+def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previous, commits=(), now=None):
     """(status, attention_since) by the routine's rules (TRIAGE.md step 8). `previous` is last run's built entry, or {}.
-    `comments` are the PR's issue comments, `commits` GitHub's PR commits."""
+    `comments` are the PR's issue comments, `commits` GitHub's PR commits; a commit dated after `now` is ignored, as its date is the
+    author's to set. A draft needs attention only for a reporter's reply."""
+    kept = previous.get("attention_since") if previous.get("status") == "needs maintainer attention" else None
     if pull.get("draft"):
-        return "draft", None
-    author = pull["user"]["login"]
+        if reporter_reply is None:
+            return "draft", None
+        return "needs maintainer attention", kept or reporter_reply["created_at"]
+    author, bot, team = pull["user"]["login"].lower(), bot.lower(), {name.lower() for name in team}
     events = [r["submitted_at"] for r in team_approvals(reviews, entry["head_sha"], team) if r.get("submitted_at")]
     if entry["verdict"] == "ready to merge" and entry.get("reviewed_at"):
         events.append(entry["reviewed_at"])
     if reporter_reply is not None:
         events.append(reporter_reply["created_at"])
-    ours = [t for t, who in ((r.get("submitted_at"), login_of(r)) for r in reviews) if t and (who in team or who == bot)]
-    ours += [c["created_at"] for c in comments if login_of(c) in (*team, bot)]
+    ours = [t for t, who in ((r.get("submitted_at"), login_of(r)) for r in reviews) if t and (who in (*team, bot) and who != author)]
+    ours += [c["created_at"] for c in comments if login_of(c) in (*team, bot) and login_of(c) != author]
     theirs = [r["submitted_at"] for r in reviews if login_of(r) == author and r.get("submitted_at")]
     theirs += [c["created_at"] for c in comments if login_of(c) == author]
-    theirs += [c["commit"]["committer"]["date"] for c in commits]
+    theirs += [d for d in (c["commit"]["committer"]["date"] for c in commits) if now is None or when(d) <= now]
     if ours and theirs and when(max(theirs, key=when)) > when(max(ours, key=when)):
         events.append(max(theirs, key=when))
     if not events:
         return "waiting for author", None
-    if previous.get("status") == "needs maintainer attention" and previous.get("attention_since"):
-        return "needs maintainer attention", previous["attention_since"]
-    return "needs maintainer attention", min(events, key=when)
+    return "needs maintainer attention", kept or min(events, key=when)
 
 
 def badges_of(key, head, entry, log, reviews, judge, poller, gate, team, association):
@@ -103,7 +106,7 @@ def badges_of(key, head, entry, log, reviews, judge, poller, gate, team, associa
 
 
 def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now, comments=(), reporter_reply=None, previous=None, commits=()):
-    """The state entry of the PR: what the routine's `state.json` holds for it, minus status and attention_since."""
+    """The state entry of the PR: what the routine's `state.json` holds for it, with its status and attention_since."""
     repo, number = key.split("#")
     head = pull["head"]["sha"]
     entry = current(log, head)
@@ -137,5 +140,5 @@ def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now, co
         "request_id": entry.get("request_id") if entry else None,
         "reviewed_at": entry.get("time") if entry else None,
     }
-    built["status"], built["attention_since"] = status_of(built, pull, reviews, comments, reporter_reply, team, BOT, previous or {}, commits)
+    built["status"], built["attention_since"] = status_of(built, pull, reviews, comments, reporter_reply, team, BOT, previous or {}, commits, now)
     return built
