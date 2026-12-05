@@ -311,6 +311,72 @@ def test_with_the_switch_off_a_running_push_keeps_its_pr_out_until_it_ends(monke
     assert [(e["outcome"], e["judge"]) for e in gate.gh.gate["ended"]] == [("done", "ok")]
 
 
+GATE_SAVE = "PUT repos/music-assistant/pr-triage/contents/gate.json"
+GAVE_UP_LINE = f"{nt.GAVE_UP_PUSH} https://github.com/music-assistant/server/pull/1"
+
+
+def give_up_due(monkeypatch):
+    """A gate whose push the next run gives up on: incomplete twice, the second time a day after it was queued."""
+    gate = Gate()
+    gate.run(monkeypatch, event="repository_dispatch")
+    gate.end_push("incomplete", judge="crash")
+    gate.gh.later(60)
+    gate.run(monkeypatch, event="repository_dispatch")
+    gate.end_push("incomplete", judge="crash")
+    gate.gh.later(24 * 60)
+    return gate
+
+
+def test_a_push_that_github_keeps_refusing_is_given_up_after_24_hours(monkeypatch):
+    gate = Gate()
+    gate.gh.refused["POST " + DISPATCHES] = 422
+    gate.run(monkeypatch, event="repository_dispatch")
+    for _ in range(24):
+        assert gate.gh.gate["pushes"][RID]["status"] == "pending" and gate.gh.discord == []
+        gate.gh.later(61)
+        gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.discord == [GAVE_UP_LINE] and gate.gh.gate["pushes"] == {}
+    assert [e["outcome"] for e in gate.gh.gate["ended"]] == ["gave-up"] and gate.gh.posted == []
+    gate.run(monkeypatch)
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["review failed on Actions"]}]
+    assert gate.gh.discord == [GAVE_UP_LINE]
+
+
+def test_a_give_up_is_told_once_and_only_after_it_was_saved(monkeypatch):
+    gate = give_up_due(monkeypatch)
+    gate.gh.broken.add(GATE_SAVE)
+    with pytest.raises(RuntimeError):
+        gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.discord == []
+    gate.gh.broken.clear()
+    gate.gh.broken.add("repos/music-assistant/pr-triage/contents/CLAUDE.md")  # the run dies after following
+    with pytest.raises(RuntimeError):
+        gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.discord == [GAVE_UP_LINE] and gate.gh.gate["pushes"] == {}
+    gate.gh.broken.clear()
+    gate.run(monkeypatch)
+    assert gate.gh.discord == [GAVE_UP_LINE]
+
+
+def test_a_failing_save_while_starting_pushes_still_wakes_the_routine(monkeypatch, capsys):
+    gate = Gate()
+    gate.nodes.append(pr(number=2, comments=said(gate.gh.now - timedelta(minutes=10))))
+    gate.state["prs"]["server#2"] = {"reviewed_head_sha": "h2"}
+    gate.gh.fail_first.add(GATE_SAVE)
+    gate.run(monkeypatch)
+    assert gate.gh.review_dispatched == [] and "warning: starting pushes failed" in capsys.readouterr().out
+    assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": "server#2", "reasons": ["new comment"]}]}]
+    assert gate.gh.gate["fired_at"] == gate.gh.now.isoformat()
+
+
+def test_a_failing_save_after_following_still_wakes_the_routine_and_tells_after_the_next_save(monkeypatch):
+    gate = give_up_due(monkeypatch)
+    gate.gh.fail_first.add(GATE_SAVE)
+    gate.run(monkeypatch)
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["review failed on Actions"]}]
+    assert gate.gh.discord == [GAVE_UP_LINE] and [e["outcome"] for e in gate.gh.gate["ended"]] == ["gave-up"]
+
+
 def test_a_forged_wake_with_nothing_new_starts_nothing(monkeypatch):
     gate = Gate()
     gate.state["prs"][KEY]["reviewed_head_sha"] = HEAD

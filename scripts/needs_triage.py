@@ -385,9 +385,10 @@ def follow_pushes(gate, triage_repo, token, live):
     return gave_up
 
 
-def start_pushes(gate, work, heads, state, token, save):
+def start_pushes(gate, work, heads, state, token, save, untold):
     """Drop the pending pushes of PRs that closed, became drafts or moved on, ask for a push of each new head that state.json
-    hasn't reviewed, and start the pending ones, oldest first, within the pace. Each is saved as started before its dispatch."""
+    hasn't reviewed, give up on those pending for 24 hours (into untold, for Discord), and start the pending ones, oldest first,
+    within the pace. Each is saved as started before its dispatch."""
     def current(request):
         pr = heads.get(rules.pr_of(request))
         return bool(pr) and not pr["draft"] and pr["head"] == request["head_sha"]
@@ -402,6 +403,12 @@ def start_pushes(gate, work, heads, state, token, save):
         repo, number = key.split("#")
         if rid := pushes.want(gate, repo, int(number), pr["head"], NOW):
             log(f"queued {rid}")
+    for rid, request in list(gate["pushes"].items()):
+        if request["status"] == "pending" and parse_time(request["queued_at"]) < NOW - poll_replies.PENDING_TTL:
+            pushes.end(gate, rid, "gave-up", None, NOW)
+            untold.append(pr_url(request))
+            log(f"{rid} ended: gave-up (pending for 24 hours)")
+    save(gate)
     pending = sorted(((rid, r) for rid, r in gate["pushes"].items() if r["status"] == "pending"),
                      key=lambda item: parse_time(item[1]["queued_at"]))
     refused = 0  # in a row
@@ -483,19 +490,26 @@ def main():
             gate.setdefault(key, kind())
         gate["starts"] = [s for s in gate["starts"] if parse_time(s["time"]) > NOW - 2 * pushes.PR_GAP]
     saved = {"sha": gate_sha, "text": json.dumps(gate, sort_keys=True)}
+    untold = []  # the PRs given up on, told once the gate state that ends them is saved
 
     def save(gate):
         text = json.dumps(gate, sort_keys=True)
         if text != saved["text"]:
             saved.update(sha=save_gate(triage_repo, state_token, gate, saved["sha"]), text=text)
+        if untold:
+            poll_replies.notify_list(GAVE_UP_PUSH, untold)
+            untold.clear()
 
     clear_alarm(triage_repo, state_token, gate, last_run)
     if "pushes" in gate:
-        if gave_up := follow_pushes(gate, triage_repo, state_token, live):
-            poll_replies.notify_list(GAVE_UP_PUSH, gave_up)
+        untold += follow_pushes(gate, triage_repo, state_token, live)
         if not live:  # started ones run to their end, but nothing starts again
             for rid in pushes.drop_pending(gate, lambda request: False):
                 log(f"dropping {rid}: pushes aren't reviewed on Actions")
+        try:
+            save(gate)  # before Discord is told of a give-up, so that a later failure can't tell it twice
+        except Exception as err:  # the routine's hourly wake-up never waits on the pushes; the end of the run saves again
+            log(f"warning: couldn't save the pushes: {err}")
     if routine and last_fired and last_fired > last_run and NOW - last_fired < RUN_GRACE:
         log(f"a run fired at {gate['fired_at']} hasn't saved its state yet; not firing again")
         routine = False
@@ -504,7 +518,10 @@ def main():
         since_of = (lambda key: pushes.cutoff(gate, key, last_run)) if "cutoffs" in gate else None
         work, heads = find_work(state, poller or {}, bot_token, team, since_of)
         if live:
-            start_pushes(gate, work, heads, state, state_token, save)
+            try:
+                start_pushes(gate, work, heads, state, state_token, save, untold)
+            except Exception as err:  # the routine's hourly wake-up never waits on the pushes
+                log(f"warning: starting pushes failed: {err}")
         if routine:
             gate = wake_routine(triage_repo, state_token, state, gate, routine_work(gate, work, heads, state, last_run, live), last_run)
     save(gate)
