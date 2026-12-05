@@ -1,0 +1,87 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9b90597715a140d53222fc451fbd1acf450cd013",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_leaves_source_room_for_fade` checks only `is_realtime` and the crossfade mode. Radio and live sources are always marked realtime (streams/audio.py:4524), but the streams controller only fades tracks (`_fades_into_next_item`, controller.py:4837). So radio, live sources and realtime podcast episodes on a crossfading queue get a 5 s lead and no fade in return.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2188
+   },
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The per-item restart was already raised in two earlier reviews. The lead then gated the ramp on crossfading queues and accepted the restart as part of the design. What's left is that the description says 'start, skip or seek' while the restart happens on every item. That's a wording point.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1327
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper has a docstring of several lines with a parameter list. The guidelines ask for one line.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 3031
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The provider should not read queue state or AudioBuffer internals directly. Move the check into a `mass.streams` method.",
+    "raised_by": [
+     "pullreview-6203541713",
+     "review-4811360598"
+    ],
+    "settled_by": [
+     "pullreview-6203738986"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Apply the shorter read-ahead only when the queue crossfades.",
+    "raised_by": [
+     "pullreview-6204210005",
+     "review-4811861271",
+     "pullreview-6204571845"
+    ],
+    "settled_by": [
+     "review-4812293328"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nThis PR brings back crossfades for the first songs from Spotify and YouTube Music on Sendspin players. On a queue that crossfades, the session reads only 5 seconds ahead of a just-in-time source at first, then ramps to 30 seconds. The earlier request is fixed: the shorter read-ahead now only applies when the queue crossfades. The change stays inside the Sendspin provider and has focused tests. One small gap is left. Sendspin is a player provider, so this also needs a test on a real device. The lab runs played local files only, so they never used the realtime path this PR changes.\n\n**Requested changes**\n\n1. [PROBLEM] `_leaves_source_room_for_fade` (`music_assistant/providers/sendspin/playback.py:2188`) doesn't check that the item is a track. Radio and live sources are always marked realtime, but the streams controller only fades tracks (`_fades_into_next_item`). So a radio station or realtime podcast episode on a crossfading queue loses most of its stall margin for the first minutes and gains no fade. Please also require `streamdetails.media_type == MediaType.TRACK`, matching the controller.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2188,
+    "body": "[PROBLEM] The streams controller only fades tracks (`_fades_into_next_item`), but radio and live sources are always realtime. They get the 5 s lead here with no fade to wait for. Please also return False when `streamdetails.media_type != MediaType.TRACK`. Note that the test stubs would need a `media_type` too.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The earlier crossfade-gating request is fixed. One problem is left: non-track realtime items such as radio still get the reduced read-ahead. A test on a real device is still needed."
+ },
+ "request_id": "server-8596-issue-7442221598",
+ "seconds": 77.72119375200003,
+ "credits": 36.98824
+}
