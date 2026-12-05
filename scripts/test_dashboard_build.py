@@ -300,6 +300,15 @@ def test_main_files_on_a_new_branch_are_not_a_previous_run(gh, left_over):
     assert not gh.shadow("DASHBOARD.md").startswith("Routine summary.")
 
 
+def test_compare_md_is_written_with_the_routines_differences(gh):
+    reviewed(gh, 1)
+    routine(gh, {"server#1": routine_entry(size="XL")})
+    assert build.main([]) == 0
+    text = gh.shadow("COMPARE.md")
+    assert text.startswith("# Compare, ") and "| server#1 | size | XL |" in text
+    assert [path for path, _ in gh.puts].index(f"repos/{TRIAGE}/contents/COMPARE.md") < len(gh.puts) - 1
+
+
 def test_state_json_is_written_last(gh):
     reviewed(gh, 1)
     assert build.main([]) == 0
@@ -349,7 +358,7 @@ def test_never_writes_main(gh):
     assert build.main([]) == 0
     assert build.main([]) == 0
     assert gh.puts and all(body.get("branch") == SHADOW for _, body in gh.puts)
-    assert {path.rsplit("/", 1)[-1] for path, _ in gh.puts} == {"state.json", "DASHBOARD.md", "cache.json"}
+    assert {path.rsplit("/", 1)[-1] for path, _ in gh.puts} == {"state.json", "DASHBOARD.md", "cache.json", "COMPARE.md"}
     assert gh.texts[("main", "state.json")] == main_state
     assert not [c for c in writes(gh) if not c.startswith(f"PUT repos/{TRIAGE}/contents/") and c != f"POST repos/{TRIAGE}/git/refs"]
 

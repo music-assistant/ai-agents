@@ -22,6 +22,7 @@ from types import SimpleNamespace
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dashboard  # noqa: E402
+import dashboard_compare  # noqa: E402
 import dashboard_entry  # noqa: E402
 import dashboard_summary  # noqa: E402
 import needs_triage  # noqa: E402
@@ -241,7 +242,7 @@ def main(argv):
     if len(text.encode()) > dashboard.LIMIT:
         log("warning: DASHBOARD.md is over 450 KB")
     files = {"DASHBOARD.md": text, "cache.json": json.dumps({key: built[key] for key in keys}, indent=1, ensure_ascii=False)}
-    # Task 9 adds COMPARE.md to files here.
+    files["COMPARE.md"] = dashboard_compare.compare(routine, state["prs"], now, {key for key, item in built.items() if item["carried"]})
     files["state.json"] = json.dumps(state, indent=1, ensure_ascii=False)  # last: a failed write before it keeps last_run_at
     if os.environ.get("DRY_RUN") == "1":
         log(f"[dry run] would write {', '.join(files)} to {BRANCH}")
