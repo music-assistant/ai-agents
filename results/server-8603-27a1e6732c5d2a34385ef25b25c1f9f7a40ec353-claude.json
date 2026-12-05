@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "27a1e6732c5d2a34385ef25b25c1f9f7a40ec353",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description describes a user-facing bug fix (crossfades ending up shorter than set), but the ticked box is 'Maintenance / chore'. The derived label will leave the fix out of the bug fix section of the release notes.",
+   "fix": "Tick 'Bugfix' instead of 'Maintenance / chore'."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new helper tail_release_sizes is only called from the two tail-release loops in audio.py and the new unit test, so no other caller depends on it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 463
+  },
+  {
+   "fact": "The flow stream used to release whole seconds while the buffer was above hold_target, so the held tail could end up below the window. It now stops at exactly hold_target. hold_target is frame-aligned by tail_hold_target, so the slice taken at end of track (crossfade_buffer[-crossfade_buffer_size:]) is now the full window.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3466
+  },
+  {
+   "fact": "With hold_target 0, a partial frame can now stay in crossfade_buffer. The end-of-track branches still flush the whole buffer, either as the fade tail plus the remaining bytes or plainly, so no audio is lost.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3528
+  },
+  {
+   "fact": "The per-item smartfade stream path keeps the same behavior: the old inline loop and the helper compute the same frame-aligned excess and release it in slices of at most one second.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2519
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "A very large file (over 5,400 lines). Only the changed hunks and the surrounding flow-stream and tail-hold code were read, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_crossfade_transition.py",
+   "why": "Only the diff, the imports, the constants and the helper names were read, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_realtime_sources.py",
+   "why": "Only the diff was read, not the whole file."
+  }
+ ],
+ "summary": "A correct, focused fix: the continuous stream now holds back exactly the crossfade window through one shared release helper, and tests cover it. The only point is the label: the PR is ticked as maintenance although it is a user-facing bug fix.",
+ "request_id": "server-8603-issue-7440120656",
+ "seconds": 69.12353227199999,
+ "credits": 31.6747
+}
