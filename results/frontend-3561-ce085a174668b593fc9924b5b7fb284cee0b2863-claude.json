@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ce085a174668b593fc9924b5b7fb284cee0b2863",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2586,
+   "explanation": "The automatic reload of an empty listing also runs on playlist pages. When an empty, non-dynamic playlist gets an update, `onUpdate` already calls `loadTracksQuietly(true)` (PlaylistDetails.vue:306). The automatic reload then calls `loadPlaylistTracks` with `refresh` set, which calls `loadTracks(true)` again (PlaylistDetails.vue:314-316), so the service is asked for the playlist twice per update.",
+   "fix": "Skip the automatic reload when `refreshOnParentUpdate` is set, or limit it to library listings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `options` parameter of `setUserPreference` is optional and only passed through, so every existing caller behaves as before.",
+   "file": "src/composables/userPreferences.ts",
+   "line": 34
+  },
+  {
+   "fact": "`setMenuItemHidden` now returns a boolean instead of nothing. Its only other caller ignores the result.",
+   "file": "src/components/navigation/NavMain.vue",
+   "line": 84
+  },
+  {
+   "fact": "`MenuItem.disabled` is gone from the type, from `getMenuItems` and from both places that read it (AppSidebar, CommandCenter). A search of `src/` finds no other reader of a menu item's `disabled`.",
+   "file": "src/components/CommandCenter.vue",
+   "line": 865
+  },
+  {
+   "fact": "`store.libraryPodcastsCount` and `store.libraryAudiobooksCount` are still loaded and still used for the totals on the Podcasts and Audiobooks pages, so removing the menu greying leaves no stale reader.",
+   "file": "src/App.vue",
+   "line": 427
+  },
+  {
+   "fact": "An update that arrives during a load is queued, because `loadData` sets `pendingRefresh` and `runQueuedLoads` replays it. The automatic reload of an empty listing therefore can't lose a second update.",
+   "file": "src/composables/useItemsListing.ts",
+   "line": 177
+  },
+  {
+   "fact": "Besides the library pages, only PlaylistDetails and PodcastDetails pass `update-available`. For podcasts, the automatic reload reads the episodes again without forcing the service to refresh them.",
+   "file": "src/views/PodcastDetails.vue",
+   "line": 161
+  }
+ ],
+ "unread": [],
+ "summary": "The empty-state help, the removed menu greying and the reporting of failed hide saves look correct, and the rest of the code that relies on the changed parts still works. One minor point: an update to an empty playlist now fetches that playlist from the service twice.",
+ "request_id": "frontend-3561-issue-7441724118",
+ "seconds": 351.570351304,
+ "credits": 165.47736
+}
