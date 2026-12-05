@@ -1,0 +1,38 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1da46cd397af8666e424c9341b8a2a58a12cbda4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Removing SpotifyProvider.hint_next_item is safe because the base MusicProvider.hint_next_item is a no-op. The core callers in stream_feeder.py (lines 126 and 218) now fall back to it, and the queue prepares the next item through track_fully_buffered once the single-track run frees the slot.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1201
+  },
+  {
+   "fact": "SoloistClient.wait_until_ready gains a poll_interval parameter whose default is the old _ENDPOINT_POLL_INTERVAL. The other caller, the Spotify Connect soloist backend, passes no arguments and keeps its old behaviour.",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 824
+  },
+  {
+   "fact": "SpotifyPlaybackBackend.feed_next and SoloistBackend.run_active are removed, and holds_account replaces run_active. The only caller of either was SpotifyProvider, which now uses holds_account; no other code in repo/ references them.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1206
+  }
+ ],
+ "unread": [
+  {
+   "file": "pr.diff",
+   "why": "The removed side of the large soloist.py hunk and the rewritten test_soloist_backend.py were only spot-checked. The merged soloist.py, provider.py, base.py, runtime.py, README.md and test_backends.py / test_playing_elsewhere.py changes were read in full."
+  },
+  {
+   "file": "tests/providers/spotify/test_soloist_backend.py",
+   "why": "Not read in full: the tests were rewritten along with the backend, and only the changed helpers and imports were checked."
+  }
+ ],
+ "summary": "Spotify playback through Soloist goes back to one run per item. The backend, README and tests are consistent, and removing the Spotify hint hook leaves the core on its no-op default. No problems found. No schema constants change.",
+ "request_id": "server-8622-issue-7445368337",
+ "seconds": 181.6814756,
+ "credits": 87.49464
+}
