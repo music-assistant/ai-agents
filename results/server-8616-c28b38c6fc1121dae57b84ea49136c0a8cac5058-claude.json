@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c28b38c6fc1121dae57b84ea49136c0a8cac5058",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "KeptStreamKey keeps the four fields in the same order as FileKey, and every key is built by position. So `release`, which now matches `key.owner_id`, still compares the field that `release_file_streams` passes the queue id for. Callers include player_queues/controller.py:3215 and player_queues/stream_feeder.py:546.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1232
+  },
+  {
+   "fact": "Nothing in repo/ still uses FileKey, FileStreams, KeptItemStream, MAX_FILES_PER_PLAYER, MAX_MIXED_FILES_PER_PLAYER, `._files`, `key.queue_id` or `key.queue_item_id`. The moved limits keep their values of 3 and 2.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 19
+  },
+  {
+   "fact": "kept_streams.py imports file_stream.py, and file_stream.py does not import kept_streams.py, so the move adds no import cycle.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 12
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "Over 5,000 lines. I read the changed hunks, the imports, release_file_streams and every use of the kept-stream registries, not the whole file."
+  },
+  {
+   "file": "music_assistant/controllers/streams/file_stream.py",
+   "why": "The diff only removes code from it. I checked its imports and that nothing it still holds uses the removed names, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream.py",
+   "why": "Only renames in the diff. I read the hunks, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+   "why": "Only renames in the diff. I read the hunks, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_route.py",
+   "why": "Only renames in the diff. I read the hunks, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "why": "Only renames in the diff. I read the hunks, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_live_hls_route.py",
+   "why": "Only renames in the diff. I read the hunks, not the whole file."
+  }
+ ],
+ "summary": "This moves the list of kept streams into kept_streams.py and renames it, its key and its limits. The moved code matches the old code apart from the names, and nothing still uses the old ones. The README and tests use the new names, and I found no problems.",
+ "request_id": "server-8616-issue-7443972635",
+ "seconds": 43.802231877999986,
+ "credits": 28.56318
+}
