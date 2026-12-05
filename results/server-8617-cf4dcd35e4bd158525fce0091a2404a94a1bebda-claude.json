@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cf4dcd35e4bd158525fce0091a2404a94a1bebda",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LibraryItemSyncDetails gained a required `images` field. Every place that builds it, or a subclass of it, now passes `images`: the base, track, podcast and audiobook parsers and every test fixture. No caller is left that would fail with a TypeError.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3889
+  },
+  {
+   "fact": "The sync-details query only gains one column, read with json_extract. A NULL metadata value comes back as NULL and is parsed as an empty list, so the existing extra columns from the track, podcast and audiobook overrides are unaffected.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 1107
+  },
+  {
+   "fact": "The new image swap only runs from the generic album and track sync loops. It reads the stored metadata fresh before writing, so a stale snapshot taken before update_item_in_library cannot drop images. When the provider lists no images, nothing is changed.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2059
+  }
+ ],
+ "unread": [],
+ "summary": "The album and track sync now swaps a provider's changed images in place and keeps images from other providers and of other types. No issues found: every constructor and test was updated for the new field, no schema bump is needed, and the README documents the change.",
+ "request_id": "server-8617-issue-7440645309",
+ "seconds": 191.133172687,
+ "credits": 71.08246
+}
