@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a0f58d17c66afaec62ae7bed57bbe72ca4a79d23",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new guard is only on players/cmd/*. The queue-level play, pause, play_pause, next and previous commands have no announcement check. Snapcast's control script calls them, and so do Squeezelite's fwd/rew buttons (squeezelite/player.py:542-544) and Plex. So a button press can still move the queue or start music during a clip.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1162
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "ATTR_ANNOUNCEMENT_IN_PROGRESS is set in _run_announcement only after the group/player lock is taken and the TTS is built (announcements.py:182-193, 325). A press in that window passes the check and then waits on the lock. The window is narrow, so this is a nice-to-have.",
+    "file": "music_assistant/controllers/players/helpers.py",
+    "line": 170
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new tests set the flag before the command arrives. None covers a press before the flag is set, which is optional extra coverage.",
+    "file": "tests/controllers/players/test_player_controller.py",
+    "line": 2911
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR drops play, pause, play/pause, next and previous commands while the player or its playback owner is announcing. The task that restores playback after the clip is still allowed through. The decorator approach is clean, the flag defaults to off, and the tests cover groups, volume/stop and the restore path well. One gap remains: the guard only covers the `players/cmd/*` entry points, so some device buttons still get through.\n\n**Requested changes**\n\n1. [PROBLEM] The queue-level transport commands (`player_queues/play`, `pause`, `play_pause`, `next`, `previous` in `music_assistant/controllers/player_queues/controller.py:1162-1300`) have no announcement check. Snapcast client buttons go through these (`music_assistant/providers/snapcast/control.py:113-121`), and so do Squeezelite fwd/rew (`music_assistant/providers/squeezelite/player.py:542-544`) and Plex next/previous. On those players, a press during a clip still moves the queue or starts music after it, which is the bug this PR fixes. Please add the same guard on these queue commands, or send these buttons through the guarded `players/cmd/*` commands.\n\nThis changes how physical players react to their buttons. Please also test it on a real device (for example a grouped player and a Snapcast or Squeezelite client) before merging.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "The guard works for players/cmd/* but misses the queue-level transport commands that Snapcast, Squeezelite and Plex buttons use. One problem is open, and a test on real hardware is still needed."
+ },
+ "request_id": "server-8643-issue-7445718218",
+ "seconds": 60.36239362700002,
+ "credits": 36.32368
+}
