@@ -6,32 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "A1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "When the engine loads or is paused, silent reads go through `_without_padding`, which keeps only the bytes after the last whole frame (`raw[len(raw) // _FRAME_BYTES * _FRAME_BYTES:]`). So the padding is dropped, not delivered, and a pause stalls the stream.",
-    "file": "music_assistant/providers/spotify/backends/soloist.py",
-    "line": 1453
-   },
-   {
-    "ids": [
-     "A2"
-    ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "`_observe_item` marks the item over, adds the end marker and starts teardown. The consumer stops at that marker, so later chunks are never yielded. A leak needs a full cushion when the item ends, and it lasts only until `discard_run` stops the reader: at most a short moment of audio.",
-    "file": "music_assistant/providers/spotify/backends/soloist.py",
-    "line": 1651
-   },
-   {
-    "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "After the Spotify override is removed, only the base no-op `hint_next_item` is left. The core still schedules the hint and loads the next item's details, and the streams README still describes it. This is leftover code with no user, not a bug.",
+    "reason": "Spotify's override is gone and no provider implements hint_next_item any more, yet the queue, streams core and README still drive and describe the hint path. It is harmless dead machinery, a cleanup only.",
     "file": "music_assistant/controllers/player_queues/stream_feeder.py",
     "line": 181
    },
@@ -41,9 +21,29 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_item_audio`, `_without_padding` and `_observe_item` have multi-line docstrings with `:param:` lists. The guidelines ask for one-line docstrings on private methods.",
+    "reason": "The private methods _item_audio and _without_padding have multi-line docstrings with :param: lists, which the review guidelines flag as minor.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
-    "line": 1413
+    "line": 1417
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "`raw[len(raw) // _FRAME_BYTES * _FRAME_BYTES :]` drops every whole frame of silent padding and keeps only a part-frame remainder that preserves the frame grid. Padding during a pause or while buffering is dropped, not delivered.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 1453
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When the engine moves to another track, _observe_item calls _mark_done, which queues the end marker before any later capture, so the consumer stops at that marker. Later audio can only slip in if the cushion was full at that moment, and only until discard_run tears the run down. That is a narrow edge case.",
+    "file": "music_assistant/providers/spotify/backends/soloist.py",
+    "line": 1651
    }
   ],
   "spec": [],
@@ -54,12 +54,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This gives every Spotify track played through Soloist its own client run again. A seek or restart reuses the running client, tracks end at the length Spotify reports, and \"Next\" in the Spotify app ends the track. That lets the PR drop the handling for lining up the next track, cutting the recording at track ends, the account's crossfade setting and its own Spotify queue. The new flow is simpler and easier to follow.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This gives every Spotify track played through Soloist its own client run again: each track, skip and jump starts a fresh run, and a seek or restart reuses the running client. Tracks end at the exact length Spotify reports, and the volume set from the Spotify app is put back. It removes the old handling for lining up the next track, cutting the recording at track ends, and working around the account's crossfade setting and its Spotify queue. The new flow is simpler and easier to follow. I checked the padding handling and what happens when the engine moves on to another track, and both hold up.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Simpler one-run-per-track Spotify playback with no critical or problem findings. Only minor cleanups remain."
+  "summary": "No confirmed problems: the silent-padding concern was rejected, and the rest are minor cleanups (the unused next-item hint path and long private docstrings)."
  },
- "request_id": "server-8622-issue-7447854196",
- "seconds": 81.83616831499998,
- "credits": 33.27508
+ "request_id": "server-8622-push-991f66d79af1",
+ "seconds": 79.76589557099999,
+ "credits": 35.88894
 }
