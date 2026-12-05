@@ -274,7 +274,7 @@ def test_the_box_holds_these_files_and_no_git(box, origin, gh):
     gathered = gather(box)
     assert gathered == {"reused": {}, "forced_out": [], "head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
                         "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "lead"}], "rule_names": [],
-                        "base_only": False}
+                        "base_only": False, "schema": {}}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
     sandbox_check.check_plain(box)
@@ -422,6 +422,27 @@ def test_schema_json_has_the_merged_and_the_base_numbers(box, origin, gh):
     gh.contents[("server", "music_assistant/constants.py", "dev")] = "API_SCHEMA_VERSION = 8\n"
     gather(box)
     assert json.loads(read(box, "schema.json")) == {"API_SCHEMA_VERSION@music_assistant/constants.py": {"base": 8, "merged": 7}}
+
+
+def test_gather_saves_changed_schema_numbers(box, origin, gh):
+    constants = "music_assistant/constants.py"
+    files = {constants: "API_SCHEMA_VERSION = 101\nDB_SCHEMA_VERSION = 5\n"}
+    git(origin.folder, "checkout", "-q", "pr")
+    origin.head = origin.commit(files)
+    git(origin.folder, "checkout", "-q", "dev")
+    origin.ref("head", origin.head)
+    origin.merged(origin.head)
+    gh.prs[KEY]["head"]["sha"] = origin.head
+    gh.files[KEY] = [constants]
+    gh.contents[("server", constants, "dev")] = "API_SCHEMA_VERSION = 100\nDB_SCHEMA_VERSION = 5\n"
+    assert gather(box)["schema"] == {f"API_SCHEMA_VERSION@{constants}": 101}
+
+
+def test_gather_of_a_frontend_pr_has_no_schema(box, gh, origin):
+    import shutil
+    shutil.copytree(origin.folder, origin.folder.parent / "frontend.git")
+    gh.prs["frontend#1"] = gh.prs[KEY]
+    assert "schema" not in review_gather.gather({**asked(), "repo": "frontend"}, box, "read")
 
 
 def schema_files(gh, origin, files):

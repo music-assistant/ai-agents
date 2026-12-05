@@ -190,6 +190,8 @@ def act(request, files, tokens):
              "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
              "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],
              "said": said_of(before, head, items) if before and before.get("head_sha") == head else {}, "outcome": "posting", "memory": [], **({"notes": notes} if notes else {}),
+             "read_all": read_all(legs["claude"]), **({"schema": schema_of(gathered)} if "schema" in gathered else {}),
+             **({"hardware": {"needed": answer["hardware"]["needed"], "ok": hardware}, "open_points": open_points_of(points, talk, team)} if answer else {}),
              **({"reused": reused} if reused else {}), **({"errors": errors} if errors else {})}
     save()
     if pull["state"] != "open":
@@ -228,6 +230,7 @@ def act(request, files, tokens):
                        post_checked.approval_problems(*approval, asked_line, **flags))
         # TRIAGE.md step 6: what act posted on this head stays until a Team member waives it, whatever this run's judge kept
         why += [SAID_OPEN] if said_on(head, log, items, waived_on(points, inline, head)) else []
+        entry["blocked"] = why
         if legs_ok < 3:
             # For Discord: whether the missing legs alone keep the approval back, with everything else as it is
             whole = review_decide.verdict(answer, findings, points, 3, pull, statuses["claude"] != "ok" or read_all(legs["claude"]), hardware,
@@ -528,8 +531,30 @@ def read_all(claude):
 
 def others_hardware(answer, talk, author):
     """Whether the judge named a comment as the hardware test's confirmation that isn't the author's."""
-    names = {f"{kind}-{item['id']}": item for kind, key in (("issue", "issue"), ("review", "review"), ("pullreview", "reviews")) for item in talk[key]}
+    names = named_items(talk)
     return any(name in names and rg.login_of(names[name].get("user")).lower() != author.lower() for name in answer["hardware"]["evidence"])
+
+
+def schema_of(gathered):
+    """gather's changed schema numbers, as far as they are {name: int}."""
+    found = gathered["schema"]
+    return {key: value for key, value in found.items() if isinstance(key, str) and type(value) is int} if isinstance(found, dict) else {}
+
+
+def named_items(talk):
+    """The conversation by the judge's names for its items: issue-N, review-N and pullreview-N."""
+    return {f"{kind}-{item['id']}": item for kind, key in (("issue", "issue"), ("review", "review"), ("pullreview", "reviews")) for item in talk[key]}
+
+
+def open_points_of(points, talk, team):
+    """The points still open after verify_points, with who raised each and whether one of them is Team."""
+    names, team = named_items(talk), {name.lower() for name in team}
+    found = []
+    for point in points:
+        if point["status"] == "open":
+            logins = [rg.login_of(names[name].get("user")) for name in point["raised_by"] if name in names]
+            found.append({"point": point["point"], "raised_by": logins, "team": any(login.lower() in team for login in logins)})
+    return found
 
 
 def blockers(verdict, merges, points, hardware, changes, vendored, ours, problems):

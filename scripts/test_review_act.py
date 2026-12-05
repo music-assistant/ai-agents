@@ -326,7 +326,7 @@ def test_the_entry_names_the_full_head_for_the_next_incremental_review(gh):
     assert found["still_open"] == [f"[problem] {P}:2: Nothing guards it."]
     assert review_gather.last_review(log, None)["open"] == found["still_open"]
     assert set(found) == {"request_id", "attempt", "time", "action", "requested_by", "head_sha", "comments", "legs", "judge", "review", "still_open",
-                          "verdict", "posted", "said", "outcome", "memory"}
+                          "verdict", "posted", "said", "outcome", "memory", "read_all", "hardware", "open_points", "blocked"}
     assert found["said"] == {"review": found["still_open"]}
     assert found["legs"] == {"claude": "ok", "grok": "ok", "sage": "ok"} and found["judge"] == "ok" and found["comments"] == ["issue-5"]
     assert found["verdict"] == "almost-ready" and found["memory"] == []
@@ -515,6 +515,30 @@ def test_a_waived_point_never_hides_a_confirmed_critical(gh):
     assert entry(gh)["verdict"] == "not-ready-yet" and entry(gh)["still_open"] == [f"[critical] {P}:3: It crashes on start."]
     (review,) = bot_reviews(gh)
     assert any(c["line"] == 3 for c in gh.review_comments["server"] if c.get("pull_request_review_id") == review["id"])
+
+
+def test_act_entry_has_dashboard_fields(gh):
+    gh.add(comment(8, "server", 1, "Please add a test.", login="alice", minutes_ago=20))
+    gh.add(comment(9, "server", 1, "Please rename it.", login="dave", minutes_ago=20))
+    gh.add(comment(10, "server", 1, "Renamed.", login="carol", minutes_ago=10))
+    files = artifact(("minor", 2, "A nit."), schema={"API_SCHEMA_VERSION@music_assistant/constants.py": 101})
+    files["judge.json"]["answer"]["human_points"] = [
+        {"point": "Add a test.", "raised_by": ["issue-8"], "settled_by": [], "status": "open"},
+        {"point": "Rename it.", "raised_by": ["issue-9"], "settled_by": ["issue-10"], "status": "addressed"}]
+    files["judge.json"]["answer"]["hardware"] = {"needed": True, "evidence": ["issue-5"]}
+    files["gathered.json"]["comments"] += [{"id": "issue-8", "role": "maintainer"}, {"id": "issue-9", "role": "other"}, {"id": "issue-10", "role": "author"}]
+    act(gh, files)
+    saved = entry(gh)
+    assert saved["open_points"] == [{"point": "Add a test.", "raised_by": ["alice"], "team": True}]
+    assert saved["hardware"] == {"needed": True, "ok": True} and saved["read_all"] is True
+    assert saved["schema"] == {"API_SCHEMA_VERSION@music_assistant/constants.py": 101}
+    assert review_act.OPEN_POINT in saved["blocked"] and review_act.NO_HARDWARE not in saved["blocked"]
+
+
+def test_act_entry_without_judge_has_no_points(gh):
+    act(gh, artifact(results={leg: {"status": "crash"} for leg in RESULTS}, judge=False))
+    saved = entry(gh)
+    assert "open_points" not in saved and "hardware" not in saved and "blocked" not in saved and "read_all" in saved and "schema" not in saved
 
 
 def approve_request(gh):

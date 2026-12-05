@@ -99,6 +99,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     diff, about = rg.fetch_diff(repo, number, token)
     put(box, "pr.diff", diff)
     put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team, leads))
+    schema = {}
     if repo == "server":
         paths = sorted({key.split("@", 1)[1] for key in schema_numbers(box / "repo", {})})
         files = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/files", token)))
@@ -108,7 +109,9 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
         changed = [path for path in paths if path in status and status[path] != "added"]
         on_base |= {path: text_at(repo, path, base, token) for path in changed[:MAX_SCHEMA_FILES]}
         cut = {"cut": {"why": SCHEMA_CUT, "paths": changed[MAX_SCHEMA_FILES:]}} if len(changed) > MAX_SCHEMA_FILES else {}
-        put(box, "schema.json", json.dumps({**cut, **schema_numbers(box / "repo", on_base)}, indent=1))
+        numbers = schema_numbers(box / "repo", on_base)
+        put(box, "schema.json", json.dumps({**cut, **numbers}, indent=1))
+        schema = {key: found["merged"] for key, found in numbers.items() if found["merged"] is not None and found["merged"] != found["base"]}
     earlier = last_review(responses.read(rg.api, triage, repo, number, token), state_entry(triage, repo, number, token))
     change = None
     if earlier and earlier["full_head"] and request["action"] != "review_again":
@@ -123,6 +126,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
             "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
             # What the judge's answer is checked against, kept where no sandbox can change it
             "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced),
+            **({"schema": schema} if repo == "server" else {}),
             # A push whose own patches are those of the last full review: only the base was merged in
             "base_only": request["action"] == "push" and change is not None and not change["own"]}
 
