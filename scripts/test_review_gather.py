@@ -637,6 +637,27 @@ def dispatched(request=None, **more):
             "REQUEST": base64.b64encode(json.dumps(told).encode()).decode(), **MODELS, **more}
 
 
+def pushed(**more):
+    request = {"repo": "server", "pr": 1, "action": "push", "head_sha": "a" * 40, "requested_by": "", "comments": [], **more}
+    return {**request, "request_id": requests_state.request_id(request), "attempt": 1}
+
+
+def test_load_request_takes_a_push_only_without_comments_or_requester():
+    env = {**dispatched(pushed()), "LAST": "false"}
+    assert env["REQUEST_ID"] == "server-1-push-aaaaaaaaaaaa"
+    assert respond_gather.load_request(env, review_gather.REQUEST_ACTIONS, last=False)["action"] == "push"
+    comment_ = [{"kind": "issue", "id": 5, "thread": None, "by": "alice"}]
+    for bad in (dispatched(pushed(comments=comment_, requested_by="alice")), dispatched(pushed(comments=comment_)), dispatched(pushed(requested_by="alice")),
+                {**env, "REQUEST_ID": "server-1-push-bbbbbbbbbbbb"}):
+        with pytest.raises(RuntimeError, match="^the request isn't valid$"):
+            respond_gather.load_request({**bad, "LAST": "false"}, review_gather.REQUEST_ACTIONS, last=False)
+
+
+def test_last_review_counts_a_push_entry():
+    log = [{"action": "push", "time": "2026-12-05T10:00:00Z", "review": {"full_head": "b" * 40}, "still_open": []}]
+    assert review_gather.last_review(log, None)["full_head"] == "b" * 40
+
+
 @pytest.fixture
 def command(box, gh, tmp_path, monkeypatch):
     def run(**more):
@@ -673,7 +694,7 @@ def test_only_review_requests_are_gathered(command, action, capsys):
 
 
 def test_an_approve_is_gathered_like_a_review(command, box):
-    assert review_gather.REQUEST_ACTIONS == (*review_gather.ACTIONS, "approve") and command(request=asked("approve")) == 0
+    assert review_gather.REQUEST_ACTIONS == (*review_gather.ACTIONS, "approve", "push") and command(request=asked("approve")) == 0
     assert read(box, "mode.md").startswith("# Full review\n\nno earlier full review.\n")
 
 

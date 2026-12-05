@@ -120,7 +120,9 @@ def load_request(env, actions=ACTIONS, last=True):
         right = (request["repo"] in pr.REPOS and request["repo"] == env["REPO"] and is_id(request["pr"]) and str(request["pr"]) == env["PR"]
                  and request["action"] in actions and is_sha(request["head_sha"])
                  and all(c["kind"] in ("issue", "review") and is_id(c["id"]) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", c["by"]) for c in comments)
-                 and len({comment_id(c) for c in comments}) == len(comments) and request["requested_by"] in [c["by"] for c in comments]
+                 and len({comment_id(c) for c in comments}) == len(comments)
+                 and (request["requested_by"] == "" and comments == [] if request["action"] == "push"
+                      else request["requested_by"] in [c["by"] for c in comments])
                  and request_id(request) == env["REQUEST_ID"] and re.fullmatch(r"[1-9][0-9]{0,8}", env["ATTEMPT"])
                  and (not last or env["LAST"] in ("true", "false")))
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):

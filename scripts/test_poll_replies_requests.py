@@ -2051,6 +2051,12 @@ def test_the_workflow_of_a_request():
     assert rules.REVIEW_ACTIONS == ("review", "review_again") and rules.BOUND == ("approve",)
 
 
+def test_a_push_has_its_own_id_and_workflow():
+    request = {"repo": "server", "pr": 7, "action": "push", "head_sha": "a" * 40, "requested_by": "", "comments": []}
+    assert rules.request_id(request) == "server-7-push-aaaaaaaaaaaa" == rules.push_id("server", 7, "a" * 40)
+    assert rules.workflow_of(request) == "review.yml" and rules.PUSH == ("push",)
+
+
 def test_a_comment_joins_only_a_waiting_request_of_its_workflow_and_never_an_approve():
     requests = {}
 

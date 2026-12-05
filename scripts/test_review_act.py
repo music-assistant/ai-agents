@@ -1216,6 +1216,16 @@ def test_a_login_with_an_underscore_is_a_valid_request():
     review_act.check(asked(by="carol_corp"))
 
 
+def test_a_push_is_a_valid_request_only_without_comments_or_requester():
+    push = {**asked(action="push", by="", comments=[]), "request_id": f"server-1-push-{H[:12]}"}
+    review_act.check(push)
+    for bad in ({"comments": asked()["comments"]}, {"requested_by": "carol"}, {"request_id": "server-1-push-bbbbbbbbbbbb"}):
+        with pytest.raises(RuntimeError, match="^the request isn't valid$"):
+            review_act.check({**push, **bad})
+    with pytest.raises(RuntimeError, match="^the request isn't valid$"):
+        review_act.check({**asked(by="", comments=[]), "requested_by": ""})
+
+
 # ---- independent re-review fixes ----
 
 def test_a_waived_minor_inline_doesnt_waive_a_problem_at_its_place(gh):

@@ -331,9 +331,10 @@ def check(request):
     try:
         comments = request["comments"]
         right = (request["repo"] in pr.REPOS and rg.is_id(request["pr"]) and rg.is_sha(request["head_sha"])
-                 and request["action"] in review_gather.REQUEST_ACTIONS and comments
+                 and request["action"] in review_gather.REQUEST_ACTIONS
                  and all(c["kind"] in ("issue", "review") and rg.is_id(c["id"]) and LOGIN.fullmatch(c["by"]) for c in comments)
-                 and request["requested_by"] in [c["by"] for c in comments] and request["request_id"] == request_id(request)
+                 and (request["requested_by"] == "" and comments == [] if request["action"] == "push"
+                      else comments and request["requested_by"] in [c["by"] for c in comments]) and request["request_id"] == request_id(request)
                  and type(request["attempt"]) is int and 0 < request["attempt"] < 10 ** 9 and type(request["last"]) is bool)
     except (KeyError, TypeError, AttributeError):
         right = False

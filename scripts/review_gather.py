@@ -41,7 +41,7 @@ from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 ACTIONS = ("review", "review_again")
 # What a request may ask for: an approval gets the same gathering, and counts in no review log
-REQUEST_ACTIONS = ACTIONS + ("approve",)
+REQUEST_ACTIONS = ACTIONS + ("approve", "push")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
                     "model.txt")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
@@ -237,7 +237,7 @@ def last_review(log, entry):
         incomplete = entry.get("review_incomplete") is True or bool(entry.get("skipped_files"))
         records.append((entry.get("last_run_reviewed"), {"full_head": full.get("head"), "conflicts": conflicts, "open": open_findings(entry.get("findings")),
                                                          "incomplete": incomplete}))
-    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS]
+    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS + ("push",)]
     if reviews:
         latest = reviews[-1]
         review = latest.get("review") if isinstance(latest.get("review"), dict) else {}

@@ -22,9 +22,9 @@ on:
         description: "What was asked for"
         required: true
         type: choice
-        options: [review, review_again, approve]
+        options: [review, review_again, approve, push]
       request_id:
-        description: "{repo}-{pr}-{issue or review}-{comment ID}"
+        description: "{repo}-{pr}-{issue or review}-{comment ID}, or {repo}-{pr}-push-{12 hex of the head}"
         required: true
         type: string
       attempt:
@@ -115,8 +115,10 @@ jobs:
           [[ $SHADOW =~ ^(true|false)$ ]] || refuse "shadow must be true or false"
           case "$REPO" in server|frontend|models|client|home-assistant-addon|aioslimproto|aiosonos|support|mobile-app|desktop-app|local-audio-addon) ;; *) refuse "unknown repo" ;; esac
           [[ $PR =~ ^[1-9][0-9]*$ ]] || refuse "pr must be a number"
-          [[ $ACTION =~ ^(review|review_again|approve)$ ]] || refuse "action must be review or review_again or approve"
-          [[ $REQUEST_ID =~ ^"$REPO-$PR"-(issue|review)-[1-9][0-9]*$ ]] || refuse "request_id must be one of this PR"
+          [[ $ACTION =~ ^(review|review_again|approve|push)$ ]] || refuse "action must be review or review_again or approve or push"
+          [[ $REQUEST_ID =~ ^"$REPO-$PR"-((issue|review)-[1-9][0-9]*|push-[0-9a-f]{12})$ ]] || refuse "request_id must be one of this PR"
+          [[ $ACTION != push || $REQUEST_ID == "$REPO-$PR-push-${HEAD_SHA:0:12}" ]] || refuse "a push's request_id must name its head"
+          [[ $ACTION != push || $SHADOW == false ]] || refuse "a push is never a shadow"
           [[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
           [[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
           [[ $HEAD_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "head_sha must be 40 hex digits"
