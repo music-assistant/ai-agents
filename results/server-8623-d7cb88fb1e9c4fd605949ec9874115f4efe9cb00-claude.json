@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d7cb88fb1e9c4fd605949ec9874115f4efe9cb00",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "StreamsAudio keeps get_hls_substream as a delegating method, so the BBC Sounds provider and the audio buffer still work through mass.streams.audio.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 974
+  },
+  {
+   "fact": "StreamsAudio keeps get_reconnecting_radio_stream as a delegating method. It now returns the RadioStreams generator, and the chained Ogg reader still iterates it with async for.",
+   "file": "music_assistant/controllers/streams/ogg_handler.py",
+   "line": 425
+  },
+  {
+   "fact": "STREAMDETAILS_HLS_START_SECONDS_KEY keeps the value \"hls_start_seconds\" in streams constants. Both providers that read it now import it from there, so nothing imports it from audio.py anymore.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 382
+  },
+  {
+   "fact": "In repo/, no code or test calls a moved method or patches a moved module attribute on StreamsAudio or audio.py. Every remaining patch goes through audio._radio or the radio module, including the PLAYLIST_READ_TIMEOUT patch.",
+   "file": "tests/controllers/streams/test_resolve_radio_stream.py",
+   "line": 210
+  },
+  {
+   "fact": "RadioStreams gets the StreamsAudio logger and the mass instance, so log output and HTTP sessions are the same as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 766
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "Over 5,000 lines. I read every changed hunk, the code around each call site that changed, and the __init__ that wires RadioStreams, but not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_get_media_stream.py",
+   "why": "Large test file. I read only the changed hunks, which just repoint patches to audio._radio."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_reconnect.py",
+   "why": "I read the changed hunks and a search of the whole file, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_resolve_radio_stream.py",
+   "why": "I read the changed hunks and a search of the whole file, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_hls_substream.py",
+   "why": "I read the changed hunks and the setup helpers, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_metadata_callback_guard.py",
+   "why": "I read only the changed hunks, which are one-line renames."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_stream_title.py",
+   "why": "I read only the changed hunks, which are one-line renames."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_stream_url_image.py",
+   "why": "I read only the changed hunks, which are one-line renames."
+  },
+  {
+   "file": "tests/controllers/streams/test_ogg_handler.py",
+   "why": "I read only the changed hunks, which are one-line renames."
+  },
+  {
+   "file": "tests/providers/radioparadise/test_radioparadise.py",
+   "why": "I read only the changed hunks, which are one-line renames."
+  },
+  {
+   "file": "tests/providers/ard_audiothek/test_now_playing.py",
+   "why": "I read only the changed hunk, which moves an import."
+  }
+ ],
+ "summary": "The radio code moves unchanged from audio.py into RadioStreams, and the delegating methods and the moved constant keep every caller working. The earlier test point is fixed, and I found no new problems.",
+ "request_id": "server-8623-push-d7cb88fb1e9c",
+ "seconds": 96.26349818999999,
+ "credits": 85.3123
+}
