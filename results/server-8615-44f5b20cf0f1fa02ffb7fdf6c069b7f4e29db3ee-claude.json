@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "44f5b20cf0f1fa02ffb7fdf6c069b7f4e29db3ee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2718,
+   "explanation": "The new private helper `_select_audio_source` has a multi-line docstring that lists its parameters and describes internals (when to release). The team's style asks private methods to have a one-line docstring.",
+   "fix": "Shorten it to one line and move the release note into an inline comment if it is still needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The route still sends the plugin the same values on select and release. It passes the owner (`session.player_id`) as the player and calls the same release helper with the same token and `served` flag as before, so nothing changes for plugins.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1766
+  },
+  {
+   "fact": "The direct audio path still sends the plugin the consumer as the player and the owner as the owner. It turns a plugin's RuntimeError into AudioSourceRefusedError as before, so the callers in AirPlay, Sendspin, groups and the MSX bridge see the same exception.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2733
+  },
+  {
+   "fact": "In the route, only the select step can raise AudioSourceRefusedError, so a plugin refusal still returns a 404 and nothing else changes into one.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1794
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "A very large file, so I read only the changed functions and their helpers (lines 1740-1860, 2325-2360 and 2650-2860), not the whole file."
+  }
+ ],
+ "summary": "A clean refactor: selecting and releasing a live source now goes through shared helpers, and both paths behave as before. The new tests check the ids and token the plugin gets on select and release; the only point is an optional docstring style fix.",
+ "request_id": "server-8615-issue-7440615716",
+ "seconds": 72.537049114,
+ "credits": 37.71766
+}
