@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "af7a6bd21c10b49f5f76437cb9f326147ea9c15b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1162,
+   "explanation": "The level is now passed to the announcing output even when another control handles the player's volume. `get_announcement_volume` works the level out from `player.volume_level`, which is that other control's level (for example a receiver at 20), and then the clip plays at that number on the speaker's own scale. For example, a Sonos with variable volume left at 100 behind a receiver plays a percentual clip at 37, or at most 75, so the announcement is far quieter than the music. The old comment warned about this, and the reworked tests for 'sibling', 'ha_volume' and 'native' now assert this behavior.",
+   "fix": "Keep the old ownership check in `_native_route_takes_volume`, so an output that doesn't handle the player's volume gets None and defaults to 'none'. Or work the level out from the announcing output's own volume_level."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_output_owns_volume` and `_set_announcement_volume` were removed. Nothing else in repo/ calls them. The only caller outside the controller that depends on the changed `announce_output_supports_volume` result is the config default for the announcement volume strategy, which should now show 'none' for these players.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1410
+  },
+  {
+   "fact": "The `PLAYER_CONTROL_NATIVE` import was dropped. Nothing else in announcements.py uses it, and the tests import it on their own.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 21
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier point is addressed: a fixed or missing volume now defaults to 'none', and an ignored level is logged at info. One problem remains: when another control handles the player's volume, the level is worked out from that control's volume but applied on the speaker's own volume, so the announcement can be much quieter or louder than intended.",
+ "request_id": "server-8574-issue-7429176449",
+ "seconds": 203.92949760699997,
+ "credits": 85.52156
+}
