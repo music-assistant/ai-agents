@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c349973a99b154a580195877ba1590eac85dbb34",
+ "answer": {
+  "decisions": [],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The announcement test never ran the ffmpeg branch because both parametrized formats matched ANNOUNCEMENT_PCM_FORMAT.",
+    "raised_by": [
+     "pullreview-6188402304",
+     "review-4799393679"
+    ],
+    "settled_by": [
+     "review-4799421902",
+     "issue-7410733365"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "AudioSourceStream._iter_pcm read get_audio_source_stream without closing it, so the source was released while its stream was still open.",
+    "raised_by": [
+     "pullreview-6198071142"
+    ],
+    "settled_by": [
+     "issue-7428379548",
+     "pullreview-6199036466"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "The early close stopped at the first layer; inner reads (_iter_audio_source_pcm, realtime_pcm_pacer, get_media_stream, queue-item path) also needed aclosing.",
+    "raised_by": [
+     "pullreview-6199036466",
+     "review-4807850477"
+    ],
+    "settled_by": [
+     "review-4810610390",
+     "review-4810624410"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7437208788"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR closes the stream behind a live audio source (such as Spotify Connect or AirPlay Receiver), and behind an announcement, as soon as the player stops reading. Each layer now closes the generator it reads, down to the provider's stream and the resampling ffmpeg, so `on_source_unselected` runs only after the whole chain is closed. The earlier requested changes are all fixed, the new tests run through the real chain, and the change was tested on real speakers.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "Each layer of the live-source and announcement streams now closes the stream it reads, and the earlier requested changes are fixed. There are no new findings, and the change was tested on real hardware."
+ },
+ "request_id": "server-8545-issue-7437208788",
+ "seconds": 31.785120198000016,
+ "credits": 22.84828
+}
