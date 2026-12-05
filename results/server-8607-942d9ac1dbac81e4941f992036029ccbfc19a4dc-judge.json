@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "942d9ac1dbac81e4941f992036029ccbfc19a4dc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Once the proxy is active and its budget is used up, the controller raises RateLimited with a wait of at least 60s (DEFAULT_RETRY_AFTER). This route spends a shared key, so the error isn't handled locally. throttle_with_retries then arms a cooldown on the Apple client's shared class-level throttler. That cooldown is 60\u201366s on the retry path, or the full Retry-After when it is longer, so it goes past MAX_WAIT_TIME. Library requests and playback license requests (streaming.py:187) then fail. Nothing in the merged code prevents this. It stays dormant only while PROXY_BASE_URL is empty, and the description itself makes this route depend on #8606.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 448
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds an `applemusic` route to the provider proxy. Apple Music catalog requests under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` go through the proxy. Library, station, playback, license and token-check requests stay direct. The route only takes effect once a proxy address is set. The routing is tight, the tests build requests the way the real client does, and the README is updated. One thing needs care before this lands.\n\n**Requested changes**\n\n1. [PROBLEM] The safeguard from #8606 isn't in this code yet (`music_assistant/controllers/provider_proxy/routes.py:57`). With the proxy on and its budget used up, every catalog request gets `RateLimited` with a wait of at least 60s. `throttle_with_retries` then puts a cooldown longer than `MAX_WAIT_TIME` on the Apple client's shared throttler (`music_assistant/helpers/throttle_retry.py:423`/`448`). That also blocks the account's library requests and playback license requests (`music_assistant/providers/apple_music/streaming.py:187`). Please merge #8606 first, or rebase onto it, so this route never lands without that handling.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/provider_proxy/routes.py",
+    "line": 57,
+    "body": "[PROBLEM] Without #8606, a used-up proxy budget raises `RateLimited` (60s or more) for catalog requests. `throttle_with_retries` then turns that into a cooldown on the Apple client's shared throttler, which also blocks library and playback license requests. Please make sure this only lands after #8606.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The route is narrow and well tested. One problem: it depends on #8606, whose handling isn't in this code yet, so a used-up proxy budget would block the account's own Apple Music requests."
+ },
+ "request_id": "server-8607-issue-7440424164",
+ "seconds": 43.95243296799998,
+ "credits": 27.58762
+}
