@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dcb2001b4bfb45d0b29ad5c32baa917c188442dc",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The retry helper now keeps the rate limit message for any last error that carries a rate limit key, not only for a RateLimited. Cooldowns are still set only for a RateLimited, so existing RateLimited callers behave as before.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 461
+  },
+  {
+   "fact": "Only lrclib.net and webservice.fanart.tv go through the proxy. LRCLIB's _get_data runs under throttle_with_retries, which catches ResourceTemporarilyUnavailable at line 417, so the new error is still retried or turned into a RetriesExhausted with the rate limit message.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 43
+  },
+  {
+   "fact": "fanart.tv catches no RateLimited around its request. Its callers in metadata enrichment treat ResourceTemporarilyUnavailable as a temporary error, so the subclass is handled just as RateLimited was.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 96
+  },
+  {
+   "fact": "The throttler gate still raises a real RateLimited (_raise_on_cooldown), so the except RateLimited at line 456 still sees only cooldowns from the gate.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 456
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "why": "Read in two ranges that together cover the whole file; listed only because it was too large for one read."
+  },
+  {
+   "file": "tests/controllers/provider_proxy/test_middleware.py",
+   "why": "Only the diff hunks and the file header were read, not the whole file."
+  },
+  {
+   "file": "tests/helpers/test_throttle_retry.py",
+   "why": "Only the diff hunk was read, not the whole file."
+  },
+  {
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "why": "Only the diff hunk was read, not the whole file."
+  }
+ ],
+ "summary": "No new issues. The earlier point is fixed: a short budget wait on the last attempt now keeps the rate limit message (throttle_retry.py:461), and a test covers it. No schema numbers change, and none are needed.",
+ "request_id": "server-8606-issue-7440614505",
+ "seconds": 81.69871353800002,
+ "credits": 49.43408
+}
