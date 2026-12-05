@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e1b19e0a95ade15576332b4ed7f9fa2001776818",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 748,
+   "explanation": "On a launch timeout, the bridge is removed without first failing the pending cast-ready future, unlike the refused-launch and AudioContext paths. Removing the bridge cancels that future, so `play_media` and `set_members` can get a bare `CancelledError` instead of a `PlayerCommandFailed` saying why. Which error the user sees depends on whether this 30s timeout or the 30s ready timeout fires first.",
+   "principle": "MUST never silently swallow errors: call `_resolve_cast_app_ready(PlayerCommandFailed(...))` before `_stop_offering_sendspin()`, as the other paths do.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  }
+ ],
+ "request_id": "server-8585-issue-7429799990",
+ "seconds": 182.324003408,
+ "credits": 80.8067
+}
