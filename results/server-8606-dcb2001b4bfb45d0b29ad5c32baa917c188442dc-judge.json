@@ -5,31 +5,19 @@
  "answer": {
   "decisions": [],
   "spec": [],
-  "human_points": [
-   {
-    "point": "A short budget wait on the last attempt ended in a plain RetriesExhausted that lost the rate limit message; carry it over for any error with the rate limit key and add a test.",
-    "raised_by": [
-     "pullreview-6203953753",
-     "review-4811712387"
-    ],
-    "settled_by": [
-     "review-4811742106"
-    ],
-    "status": "addressed"
-   }
-  ],
+  "human_points": [],
   "hardware": {
    "needed": false,
    "evidence": []
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When the proxy budget is used up, the proxy now raises `ProxyBudgetUsedUpError`. This is a `ResourceTemporarilyUnavailable` that shows the user the rate limit message, but it is not a `RateLimited`. So the budget wait holds back only the requests the proxy would serve, and the provider's throttler sets no cooldown for its other calls. The README describes the wait as it now works.\n\nThe earlier requested change is fixed. `throttle_with_retries` now keeps the rate limit message whenever the last error carries the rate limit key (`music_assistant/helpers/throttle_retry.py:461`). New tests cover a short budget wait and the retry helper on its own.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When this server's share of the provider proxy is used up, the proxy now raises a temporary-unavailable error that keeps the rate limit message, instead of a `RateLimited`. The wait then holds back only the requests the proxy would serve, and the provider's throttle stays free for its other calls. The earlier point about short budget waits losing the rate limit message is fixed: `throttle_with_retries` now keeps the message whenever the last error carries the rate limit key (`music_assistant/helpers/throttle_retry.py:461`), and tests cover it. The README matches the new behaviour.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No findings; the earlier rate-limit message issue is fixed and tested. No hardware test needed."
+  "summary": "No issues found; the earlier rate-limit-message point is fixed and the change looks good."
  },
- "request_id": "server-8606-issue-7440614505",
- "seconds": 21.266297209000015,
- "credits": 18.58572
+ "request_id": "server-8606-issue-7440880888",
+ "seconds": 18.432001247000002,
+ "credits": 13.67372
 }
