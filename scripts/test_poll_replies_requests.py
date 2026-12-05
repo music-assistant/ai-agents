@@ -2671,39 +2671,31 @@ def test_alarms_parse_no_mentions(monkeypatch):
     assert not any("@" in body["content"] for body in sent_)
 
 
-# --- the legs' health from the pushes the gate ended ---------------------------------------------
+# --- the legs' health from the push attempts the gate followed ------------------------------------
 
 def push_request(number, head="a" * 40, tries=0, moved=0):
     return {"repo": "server", "pr": number, "action": "push", "head_sha": head, "requested_by": "", "comments": [], "status": "started",
             "attempt": 1, "queued_at": pr.NOW.isoformat(), "started_at": pr.NOW.isoformat(), "moved": moved, "tries": tries}
 
 
-def ended_push(number, minutes=0, outcome="done", **more):
-    return {"request": push_request(number, **more), "time": (pr.NOW + timedelta(minutes=minutes)).isoformat(), "outcome": outcome, "judge": "ok"}
+def push_attempt(number, minutes=0, tries=0, moved=0, **entry):
+    """A push attempt as the gate keeps it: the request as it ran, the fields of its entry, and when the gate followed it."""
+    request = push_request(number, tries=tries, moved=moved)
+    return {"request": request, "entry": {k: v for k, v in leg_entry(**entry).items() if k != "request_id"},
+            "time": (pr.NOW + timedelta(minutes=minutes)).isoformat()}
 
 
-def entry_of(request, entry):
-    return {**entry, "request_id": rules.request_id(request), "attempt": request["attempt"]}
-
-
-def push_entries(*entries):
-    """A read_entry that answers from the entries given, by request ID."""
-    by_id = {rules.request_id(request): entry_of(request, entry) for request, entry in entries}
-    return lambda request: by_id.get(rules.request_id(request))
-
-
-def follow(health, ended, *entries, minutes=0):
-    return pr.follow_pushes(health, ended, push_entries(*entries), pr.NOW + timedelta(minutes=minutes))
+def follow(health, attempts, minutes=0):
+    return pr.follow_pushes(health, attempts, pr.NOW + timedelta(minutes=minutes))
 
 
 def test_the_first_poll_counts_no_old_pushes():
     health = {}
-    old = [ended_push(1, -30), ended_push(2, -20)]
-    entries = [(p["request"], leg_entry(sage="exit")) for p in old]
-    assert follow(health, old, *entries) == []
+    old = [push_attempt(1, -30, sage="exit"), push_attempt(2, -20, sage="exit")]
+    assert follow(health, old) == []
     assert health["pushes_seen"] == pr.NOW.isoformat()
     assert "legs" not in health
-    assert follow(health, old, *entries) == []  # still counts none of them
+    assert follow(health, old) == []  # still counts none of them
     assert "legs" not in health
 
 
@@ -2711,95 +2703,64 @@ def test_a_failed_push_and_a_failed_request_on_different_prs_put_a_leg_out():
     health = {}
     follow(health, [])
     legs_of(health, 1, leg_entry(sage="exit"))  # a review request on server#1
-    push = ended_push(2, 1)
-    assert follow(health, [push], (push["request"], leg_entry(sage="timeout")), minutes=2) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    assert follow(health, [push_attempt(2, 1, sage="timeout")], minutes=2) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
     assert health["legs"]["sage"]["out_since"]
 
 
 def test_a_push_retry_changes_nothing():
     health = {}
     follow(health, [])
-    ended = [ended_push(1, 1, tries=1), ended_push(2, 2, tries=1), ended_push(3, 3, moved=1)]
-    entries = [(p["request"], leg_entry(sage="exit", posted=["u"])) for p in ended]
-    assert follow(health, ended, *entries, minutes=5) == []
+    attempts = [push_attempt(1, 1, tries=1, sage="exit", posted=["u"]), push_attempt(2, 2, tries=1, sage="exit", posted=["u"]),
+                push_attempt(3, 3, moved=1, sage="exit", posted=["u"])]
+    assert follow(health, attempts, minutes=5) == []
     assert "legs" not in health  # as for a review request's retry; what it posted without is still told, as a request's is
     assert sorted(health["posted_without"]) == ["server#1", "server#2", "server#3"]
 
 
-def test_an_ended_push_already_read_is_not_counted_twice():
+def test_a_lost_attempt_says_nothing():
     health = {}
     follow(health, [])
-    first, second = ended_push(1, 1), ended_push(2, 2)
-    entries = [(p["request"], leg_entry(sage="exit")) for p in (first, second)]
-    assert follow(health, [first], entries[0], minutes=3) == []
-    assert follow(health, [first, second], *entries, minutes=3) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    lost = [dict(push_attempt(n, n), entry=None) for n in (1, 2)]
+    assert follow(health, lost, minutes=3) == [] and "legs" not in health and health["pushes_seen"] == lost[1]["time"]
+
+
+def test_an_attempt_already_counted_is_not_counted_twice():
+    health = {}
+    follow(health, [])
+    first, second = push_attempt(1, 1, sage="exit"), push_attempt(2, 2, sage="exit")
+    assert follow(health, [first], minutes=3) == []
+    assert follow(health, [first, second], minutes=3) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
     assert health["pushes_seen"] == second["time"]
-    assert follow(health, [first, second], *entries, minutes=4) == []
+    assert follow(health, [first, second], minutes=4) == []
     assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"]
 
 
 def test_pushes_are_counted_in_time_order():
     health = {}
     follow(health, [])
-    late, early = ended_push(2, 2), ended_push(1, 1)
-    entries = [(p["request"], leg_entry(sage="exit")) for p in (late, early)]
-    follow(health, [late, early], *entries, minutes=3)
+    follow(health, [push_attempt(2, 2, sage="exit"), push_attempt(1, 1, sage="exit")], minutes=3)
     assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"]
 
 
 def test_a_push_posted_without_a_leg_joins_the_hourly_message():
     health = {}
     follow(health, [])
-    push = ended_push(4, 1)
-    follow(health, [push], (push["request"], leg_entry(claude="exit", posted=["u"])), minutes=2)
+    follow(health, [push_attempt(4, 1, claude="exit", posted=["u"])], minutes=2)
     assert rules.due_posted_without(health, pr.NOW + timedelta(minutes=3)) == [("Bot-MArley posted a review without Claude (exited with an error)", "server#4")]
 
 
-def test_a_push_whose_entry_cant_be_read_is_counted_at_the_next_poll():
+def test_an_attempt_that_cant_be_counted_keeps_pushes_seen_before_its_group():
     health = {}
     follow(health, [])
-    first, second = ended_push(1, 1), ended_push(2, 2)
-    entries = [(p["request"], leg_entry(sage="exit")) for p in (first, second)]
-    read = push_entries(*entries)
-
-    def failing(request):
-        if request["pr"] == 2:
-            raise RuntimeError("down")
-        return read(request)
-
-    assert pr.follow_pushes(health, [first, second], failing, pr.NOW + timedelta(minutes=3)) == []
-    assert health["pushes_seen"] == first["time"]
-    assert len(pr.follow_pushes(health, [first, second], read, pr.NOW + timedelta(minutes=4))) == 1
+    a, b, c = push_attempt(1, 1, sage="exit"), push_attempt(2, 2, sage="exit"), push_attempt(3, 2, sage="exit")
+    del b["request"]["repo"]
+    with pytest.raises(KeyError):
+        follow(health, [a, b, c], minutes=3)
+    assert health["pushes_seen"] == a["time"]
 
 
-def test_pushes_ended_at_the_same_time_are_read_whole_after_a_failed_read():
-    health = {}
-    follow(health, [])
-    a, b, c = ended_push(1, 1), ended_push(2, 1), ended_push(3, 2)
-    entries = [(p["request"], leg_entry(sage="exit")) for p in (a, b, c)]
-    read, failing = push_entries(*entries), {"left": 1}
-
-    def flaky(request):
-        if request["pr"] == 2 and failing["left"]:
-            failing["left"] -= 1
-            raise RuntimeError("down")
-        return read(request)
-
-    before = health["pushes_seen"]
-    assert pr.follow_pushes(health, [a, b, c], flaky, pr.NOW + timedelta(minutes=3)) == []
-    assert health["pushes_seen"] == before and health["legs"]["sage"]["failed"] == ["server#1"]
-    told = pr.follow_pushes(health, [a, b, c], flaky, pr.NOW + timedelta(minutes=4))
-    assert told == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]  # B was counted, A not twice
-    assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"] and health["legs"]["sage"]["lacking"] == ["server#1", "server#2", "server#3"] and health["pushes_seen"] == c["time"]
-
-
-def gate_with(gh, *pushes):
-    gh.gate, gh.gate_sha = {"ended": list(pushes)}, "g1"
-
-
-def put_entry(gh, push, **entry):
-    request = push["request"]
-    gh.responses.setdefault(f"{request['repo']}-{request['pr']}", []).append(entry_of(request, {"outcome": "done", **leg_entry(**entry)}))
+def gate_with(gh, *attempts):
+    gh.gate, gh.gate_sha = {"attempts": list(attempts)}, "g1"
 
 
 def test_a_missing_gate_json_is_a_log_line_and_nothing_else(gh, monkeypatch, capsys):
@@ -2813,7 +2774,7 @@ def test_a_gate_json_that_cant_be_read_does_not_stop_the_poll(gh, monkeypatch, c
     poll(gh, monkeypatch)
     assert "couldn't" in capsys.readouterr().out and gh.state["last_seen"] == pr.NOW.isoformat()
     gh.broken.add("GET repos/music-assistant/pr-triage/contents/gate.json")
-    gh.gate = {"ended": []}
+    gh.gate = {"attempts": []}
     poll(gh, monkeypatch, minutes=5)
     assert gh.discord == []
 
@@ -2823,11 +2784,10 @@ def test_a_push_and_a_request_that_failed_send_one_message_through_the_poll(gh, 
     poll(gh, monkeypatch)
     assert gh.state["health"]["pushes_seen"] == pr.NOW.isoformat()
     leg_ended(gh, monkeypatch, 11, 1, sage="exit")
-    push = ended_push(2, 8)
-    gh.gate["ended"].append(push)
-    put_entry(gh, push, sage="exit")
+    attempt = push_attempt(2, 8, sage="exit")
+    gh.gate["attempts"].append(attempt)
     poll(gh, monkeypatch, minutes=5)
     assert gh.discord == [LEG_OUT.format(leg="sage")]
     poll(gh, monkeypatch, minutes=5)
     assert gh.discord == [LEG_OUT.format(leg="sage")]  # told once
-    assert gh.state["health"]["pushes_seen"] == push["time"]
+    assert gh.state["health"]["pushes_seen"] == attempt["time"]

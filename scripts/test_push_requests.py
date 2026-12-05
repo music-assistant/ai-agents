@@ -13,7 +13,7 @@ HEAD_A, HEAD_B = "a" * 40, "b" * 40
 
 
 def new_gate():
-    return {"pushes": {}, "starts": [], "ended": [], "cutoffs": {}}
+    return {"pushes": {}, "starts": [], "ended": [], "cutoffs": {}, "attempts": []}
 
 
 def start(gate, rid, at=NOW):
@@ -200,6 +200,30 @@ def test_ended_keeps_100_and_48_hours():
     assert all(e["request"]["pr"] != 1 for e in gate["ended"])
     assert gate["ended"][-1]["request"]["pr"] == 104
     assert gate["ended"][0]["request"]["pr"] == 5
+
+
+def test_an_attempt_keeps_the_request_as_it_ran_and_what_the_router_reads_of_its_entry():
+    gate = new_gate()
+    request = gate_request(7)
+    request.update(status="started", attempt=1, started_at=NOW.isoformat())
+    read = {"attempt": 1, "outcome": "incomplete", "legs": {"grok": "ok", "sage": "exit", "claude": "ok"}, "reused": [], "judge": "ok",
+            "posted": ["u"], "errors": {"sage": "boom"}, "approval_held": True}
+    push.attempted(gate, request, {**read, "request_id": "server-7-push-x", "writer": "ok", "said": ["a finding"]}, NOW)
+    ran = dict(request)
+    request.update(status="pending", tries=1)
+    push.attempted(gate, request, None, NOW + timedelta(minutes=5))
+    assert gate["attempts"] == [{"request": ran, "entry": read, "time": NOW.isoformat()},
+                                {"request": request, "entry": None, "time": (NOW + timedelta(minutes=5)).isoformat()}]
+    assert gate["attempts"][0]["request"]["tries"] == 0
+
+
+def test_attempts_keep_100_and_48_hours():
+    gate = new_gate()
+    push.attempted(gate, gate_request(1), None, NOW)
+    now = NOW + timedelta(hours=49)
+    for n in range(2, 105):
+        push.attempted(gate, gate_request(n), None, now)
+    assert [a["request"]["pr"] for a in gate["attempts"]] == list(range(5, 105))
 
 
 def test_ended_for_finds_the_head_of_the_pr():

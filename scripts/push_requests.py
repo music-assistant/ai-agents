@@ -1,7 +1,7 @@
 """Push requests: the reviews of new heads that the gate starts on Actions, and when each may start, end or be given up.
 
 Only rules, no GitHub: everything here works on the gate's state, a dict with `pushes` {id: request}, `starts` [{key, time, retry}],
-`ended` [{request, time, outcome, judge}] and `cutoffs` {key: iso}. Times in it are ISO strings.
+`ended` [{request, time, outcome, judge}], `attempts` [{request, entry, time}] and `cutoffs` {key: iso}. Times in it are ISO strings.
 """
 from datetime import datetime, timedelta
 
@@ -14,6 +14,7 @@ MAX_RETRIES_PER_HOUR = 5  # so an outage can't use up what new heads need
 PR_GAP = timedelta(hours=1)  # between the first attempts of one PR
 ENDED_KEPT = 100
 ENDED_FOR = timedelta(hours=48)
+ATTEMPT_FIELDS = ("attempt", "outcome", "legs", "reused", "judge", "posted", "errors", "approval_held")  # what the router reads of an entry
 
 
 def want(gate, repo, pr, head, now):
@@ -63,9 +64,19 @@ def step(request, entry, run, now):
 def end(gate, rid, outcome, judge, now):
     """Move a push into `ended`, keeping the last ENDED_KEPT and those from within ENDED_FOR."""
     request = gate["pushes"].pop(rid)
-    gate["ended"].append({"request": request, "time": now.isoformat(), "outcome": outcome, "judge": judge})
-    recent = [e for e in gate["ended"] if datetime.fromisoformat(e["time"]) > now - ENDED_FOR]
-    gate["ended"] = recent[-ENDED_KEPT:]
+    gate["ended"] = recent(gate["ended"] + [{"request": request, "time": now.isoformat(), "outcome": outcome, "judge": judge}], now)
+
+
+def attempted(gate, request, entry, now):
+    """Keep a finished attempt of a push for the router's legs' health, in `attempts`, trimmed like `ended`: the request as it ran,
+    and the fields the router reads of its entry, as a retry can replace that entry before the router reads it."""
+    kept = None if entry is None else {k: entry[k] for k in ATTEMPT_FIELDS if k in entry}
+    gate["attempts"] = recent(gate["attempts"] + [{"request": dict(request), "entry": kept, "time": now.isoformat()}], now)
+
+
+def recent(items, now):
+    """The last ENDED_KEPT of items, from within ENDED_FOR."""
+    return [i for i in items if datetime.fromisoformat(i["time"]) > now - ENDED_FOR][-ENDED_KEPT:]
 
 
 def ended_for(gate, key, head):

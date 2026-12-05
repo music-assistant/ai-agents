@@ -107,6 +107,7 @@ import poll_replies as poll  # noqa: E402
 import push_requests as pq  # noqa: E402
 import requests_state as rules  # noqa: E402
 from fake_github import FakeGitHub  # noqa: E402
+from fake_github import comment as fake_comment  # noqa: E402
 
 KEY, OLD, HEAD = "server#1", "a" * 40, "b" * 40
 RID = rules.push_id("server", 1, HEAD)
@@ -447,7 +448,50 @@ def test_a_refused_dispatch_leaves_the_push_pending(monkeypatch):
     assert push["status"] == "pending" and push["attempt"] == 1
 
 
+def router(gate, monkeypatch, minutes=0):
+    """One poll of the router on the gate's FakeGitHub, with the switches of the gate's last run."""
+    monkeypatch.setenv("COMMANDS_BY", "github")
+    gate.gh.later(minutes)
+    gate.gh.run(monkeypatch)
+
+
+def ended_with_legs(gate, rid, number, outcome, **legs):
+    gate.gh.end_run(rid, outcome)
+    gate.gh.responses[f"server-{number}"][-1].update(legs={"grok": "ok", "sage": "ok", "claude": "ok", **legs}, judge="ok")
+
+
+def test_a_pushs_failed_first_attempt_counts_in_the_legs_health_when_it_is_retried(monkeypatch):
+    gate = Gate()
+    gate.gh.prs["server#2"] = dict(gate.gh.prs["server#1"], number=2)
+    gate.run(monkeypatch, event="repository_dispatch")
+    router(gate, monkeypatch)
+    ended_with_legs(gate, RID, 1, "incomplete", sage="exit")
+    gate.gh.later(5)
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert [d["attempt"] for d in gate.gh.review_dispatched] == ["1", "2"] and gate.gh.gate["pushes"][RID]["tries"] == 1
+    assert [(a["request"]["attempt"], a["request"]["tries"], a["entry"]["legs"]["sage"]) for a in gate.gh.gate["attempts"]] == [(1, 0, "exit")]
+    # A review request's first attempt on another PR fails the same leg
+    gate.gh.admin("alice")
+    asked = fake_comment(7, "server", 2, "@Bot-MArley review")
+    asked["created_at"] = asked["updated_at"] = (gate.gh.now - timedelta(minutes=1)).isoformat()
+    gate.gh.add(asked)
+    router(gate, monkeypatch, minutes=1)
+    ended_with_legs(gate, "server-2-issue-7", 2, "done", sage="timeout")
+    router(gate, monkeypatch, minutes=5)
+    out = f"{rules.LEG_OUT[0].format(leg='sage')} {rules.LEG_OUT[1]}"
+    assert gate.gh.discord == [out]
+    # The push's retry fails another leg: a retry says nothing about the legs
+    legs = copy.deepcopy(gate.gh.state["health"]["legs"])
+    ended_with_legs(gate, RID, 1, "incomplete", grok="exit")
+    gate.gh.later(5)
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.gate["pushes"][RID]["status"] == "pending" and len(gate.gh.gate["attempts"]) == 2
+    router(gate, monkeypatch, minutes=5)
+    assert gate.gh.state["health"]["legs"] == legs and gate.gh.discord == [out]
+
+
 def test_after_wake_keeps_the_pushes():
-    kept = with_pushes(pushes={RID: {"status": "started"}}, starts=[{"key": KEY}], ended=[{"outcome": "done"}], cutoffs={KEY: "t"})
+    kept = with_pushes(pushes={RID: {"status": "started"}}, starts=[{"key": KEY}], ended=[{"outcome": "done"}], cutoffs={KEY: "t"},
+                       attempts=[{"time": "t"}])
     gate = nt.after_wake({**kept, "fired_at": None, "misses": 0, "alarm_at": "a"}, RUN, True, 1, False)
     assert {k: gate[k] for k in kept} == kept and gate["alarm_at"] == "a"

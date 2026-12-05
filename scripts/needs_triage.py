@@ -45,7 +45,7 @@ RUN_GRACE = timedelta(minutes=75)  # a fired run that hasn't saved state yet is 
 ALARM_AFTER = 2  # wake-ups in a row that never led to a saved state before the gate raises the alarm
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
-PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict}  # the gate's state of the pushes, kept across wake-ups
+PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list}  # the pushes' state, kept across wake-ups
 GAVE_UP_PUSH = "Bot-MArley couldn't finish these reviews on Actions within 24 hours:"
 
 PRS_QUERY = """
@@ -340,7 +340,7 @@ def pr_url(request):
 
 def follow_pushes(gate, triage_repo, token, live):
     """End the started pushes that are finished, and make pending again those to start once more; with the switch off (not live)
-    those end too, as they are. Returns the PRs given up on."""
+    those end too, as they are. Each finished attempt goes into `attempts`, for the router. Returns the PRs given up on."""
     started = [(rid, r) for rid, r in gate["pushes"].items() if r["status"] == "started"]
     if not started:
         return []
@@ -368,6 +368,7 @@ def follow_pushes(gate, triage_repo, token, live):
             if not too_old:
                 continue
             step = "give-up"
+        pushes.attempted(gate, request, entry, NOW)
         outcome = rules.current_outcome(request, entry)
         judge = entry.get("judge") if outcome else None
         if step == "again" and live:

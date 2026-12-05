@@ -628,33 +628,27 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
         del requests[rid]
 
 
-def follow_pushes(health, ended, read_entry, now):
-    """Count the pushes the gate has ended since the last poll in the legs' health, as follow_requests does for review requests.
-    ended: gate.json's list of {"request", "time", "outcome", "judge"}. read_entry(request): that push's entry in responses/, or None.
-    Returns what Discord has to be told, as (intro, item). The first time, nothing old is counted: it starts from the newest push."""
+def follow_pushes(health, attempts, now):
+    """Count the push attempts the gate has followed since the last poll in the legs' health, as follow_requests does for review requests.
+    attempts: gate.json's list of {"request", "entry", "time"}: the request as it ran, and the fields of its entry. Returns what Discord
+    has to be told, as (intro, item). The first time, nothing old is counted: it starts from the newest attempt."""
     seen = health.get("pushes_seen")
     if not seen:
-        health["pushes_seen"] = max([parse_time(e["time"]) for e in ended] + [now]).isoformat()
+        health["pushes_seen"] = max([parse_time(a["time"]) for a in attempts] + [now]).isoformat()
         return []
-    messages, times = [], sorted({e["time"] for e in ended if parse_time(e["time"]) > parse_time(seen)}, key=parse_time)
+    messages, times = [], sorted({a["time"] for a in attempts if parse_time(a["time"]) > parse_time(seen)}, key=parse_time)
     for time in times:
-        # The gate stamps the pushes of one run alike, so pushes_seen moves past a time only when every push with it is read; a group
-        # cut short is read again whole, which counts a key twice to no effect
-        for item in (e for e in ended if e["time"] == time):
-            request = item["request"]
-            try:
-                entry = read_entry(request)
-            except Exception as err:
-                log(f"warning: couldn't read the entry of {request_id(request)}: {err}")
-                return messages  # it and the later ones are counted at the next poll
-            messages += note_legs(health, request, entry, now)
-            note_posted_without(health, request, entry)
+        # The gate stamps the attempts of one run alike, so pushes_seen moves past a time only when every attempt with it is counted;
+        # a group cut short is counted again whole, which counts a key twice to no effect
+        for item in (a for a in attempts if a["time"] == time):
+            messages += note_legs(health, item["request"], item["entry"], now)
+            note_posted_without(health, item["request"], item["entry"])
         health["pushes_seen"] = time
     return messages
 
 
-def gate_ended(repo, token):
-    """The pushes the gate has ended, from gate.json on gate-state; None when it isn't there yet or can't be read."""
+def gate_attempts(repo, token):
+    """The push attempts the gate has followed, from gate.json on gate-state; None when it isn't there yet or can't be read."""
     try:
         meta = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token)
         if not meta:
@@ -663,10 +657,10 @@ def gate_ended(repo, token):
         raw = meta["content"] and base64.b64decode(meta["content"])
         if not raw:  # a file over 1 MB comes back without its content
             raw = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token, accept="application/vnd.github.raw", raw=True).encode()
-        ended = json.loads(raw).get("ended", [])
-        return ended if isinstance(ended, list) else None
+        attempts = json.loads(raw).get("attempts", [])
+        return attempts if isinstance(attempts, list) else None
     except Exception as err:
-        log(f"warning: couldn't read the pushes the gate ended: {err}")
+        log(f"warning: couldn't read the push attempts the gate followed: {err}")
         return None
 
 
@@ -1085,13 +1079,12 @@ def main():
     state["starts"] = [s for s in state["starts"] if parse_time(s["time"]) > NOW - timedelta(hours=2)]
     had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
     follow_requests(store, muted, pr_info, bot_token, deadline, report)
-    if (ended := gate_ended(triage_repo, state_token)) is not None:
+    if (attempts := gate_attempts(triage_repo, state_token)) is not None:
         try:
-            for message in follow_pushes(state["health"], ended, lambda r: responses.find(
-                    responses.read(api, triage_repo, r["repo"], r["pr"], state_token), request_id(r)), NOW):
+            for message in follow_pushes(state["health"], attempts, NOW):
                 report(*message)
         except Exception as err:  # a malformed gate.json must not stop the poll
-            log(f"warning: couldn't count the pushes the gate ended: {err}")
+            log(f"warning: couldn't count the push attempts the gate followed: {err}")
     live = {workflow for workflow, by in (("respond.yml", mode), ("review.yml", reviews_by())) if by == "github"}
     hand_over(requests, state["pending"], live)
     if live:
