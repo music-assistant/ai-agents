@@ -6,34 +6,34 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "Later samples of the same run and module only update `last_seen`, so the site comes from the first sample. Samples are 100 ms apart, so this only matters when a callback spends a while at one line and then blocks at another. Even then the provider is still named correctly, and only the location hint is off. Also, repeats are keyed by location, so a later hold first seen at the real spot would still log a warning.",
+    "reason": "Later samples of the same callback and module only update `last_seen`, so `held.site` keeps the first sampled location. The provider or module is still named correctly, and the location only matters when a callback spends a sampled amount of time at one line before blocking at another. It is a diagnostic precision issue, not a functional one.",
     "file": "music_assistant/helpers/loop_watchdog.py",
     "line": 105
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Server code is keyed by its innermost `music_assistant` module, so a hold breaks when samples switch between, say, a controller and `helpers.*`, and a long server hold can go unreported. This only affects server code: provider holds are keyed by the provider package. It also errs toward reporting nothing rather than blaming the wrong module, so it is minor.",
+    "reason": "For server code, the site module is the innermost `music_assistant` frame. A hold whose samples alternate between a controller and helper modules resets `held` and can go unreported. This only causes missed reports for core code, and the PR keys core code by module on purpose.",
     "file": "music_assistant/helpers/loop_watchdog.py",
     "line": 103
    },
    {
     "ids": [
-     "A1",
-     "A2",
-     "C3"
+     "A3",
+     "C1",
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`_find_callback` and `_find_stall_site` have multi-line docstrings, one with a parameter list. The guidelines count private docstrings longer than one line as a minor style point.",
+    "reason": "`_find_callback` and `_find_stall_site` are private but have multi-line docstrings with parameter lists, and `_find_stall_site` and the class docstring describe internals. The guidelines flag this as minor.",
     "file": "music_assistant/helpers/loop_watchdog.py",
     "line": 207
    }
@@ -46,12 +46,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds a light, sampling-based watchdog for the event loop. When one callback holds the loop for more than half a second, it logs which provider or server module held it, for how long and where. It also counts these stalls per provider or module in the diagnostics report, with the report's version raised to match. The watchdog only blames a callback when it alone held the loop, it starts and stops cleanly around the server's lifecycle, and it is turned off in the simulated-clock scenarios. The earlier attribution points in this thread have been fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds a light, sampling-based watchdog for the event loop. When one callback holds the loop for more than half a second, it logs which provider or server module held it, for how long and where. It also counts these stalls per provider or module in the diagnostics report, and raises the report's version to match. The watchdog starts and stops cleanly around the server's lifecycle and is turned off in the simulated-clock scenarios. Overall it looks solid.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No requested changes. The remaining points are minor: the reported location comes from the first sample, server-module holds can be split up, and some private docstrings run longer than one line."
+  "summary": "Only minor points remain: the reported location keeps the first sample, short holes in core-module tracking, and long private docstrings. Nothing blocks the PR."
  },
- "request_id": "server-8569-issue-7427960458",
- "seconds": 29.80930634699996,
- "credits": 18.37078
+ "request_id": "server-8569-issue-7428267929",
+ "seconds": 40.458317769000004,
+ "credits": 22.30168
 }
