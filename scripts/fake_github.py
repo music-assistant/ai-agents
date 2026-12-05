@@ -70,6 +70,7 @@ class FakeGitHub:
         self.compares = {}  # (repo, "base...head"): the files of that comparison; one not there answers 404
         self.backlog = {}  # number: {"issue": the backlog issue, "comments": its comments}
         self.state_json = {}  # the branch: the text of state.json on it
+        self.gate, self.gate_sha, self.gate_saves = None, None, 0  # gate.json on gate-state, as the gate saved it
         self.elsewhere = {}  # a path outside the org, such as chrisuthe/ohf-sage's: its answer
         self.diffs = {}  # "repo#number": the PR's diff
         self.contents = {}  # (repo, path, branch): a file's text
@@ -185,7 +186,10 @@ class FakeGitHub:
         if rest == "contents/CLAUDE.md":
             return CLAUDE if raw else {"content": base64.b64encode(CLAUDE.encode()).decode()}
         if rest == "contents/state.json" and method == "GET":
-            return self.state_json.get(query.removeprefix("ref="))
+            text = self.state_json.get(query.removeprefix("ref="))
+            return text if raw or text is None else {"content": base64.b64encode(text.encode()).decode(), "sha": "m0"}
+        if rest == "contents/gate.json":
+            return self._gate(method, body)
         if match := re.fullmatch(r"contents/(responses|drafts)/([\w-]+)\.json", rest):
             return self._entries(method, match.group(1), match.group(2), body, query)
         if rest == "actions/workflows/review.yml/dispatches":
@@ -212,6 +216,17 @@ class FakeGitHub:
                 raise RuntimeError("timed out after the state was saved")
             return {"content": {"sha": self.sha}}
         return {"content": base64.b64encode(json.dumps(self.state).encode()).decode(), "sha": self.sha}
+
+    def _gate(self, method, body):
+        """GET or PUT of gate.json on gate-state: its own content and sha, None until it is first saved."""
+        if method == "GET":
+            return None if self.gate is None else {"content": base64.b64encode(json.dumps(self.gate).encode()).decode(), "sha": self.gate_sha}
+        if body.get("sha") != (None if self.gate is None else self.gate_sha):
+            raise RuntimeError("sha conflict") from urllib.error.HTTPError("gate.json", 409, "Conflict", {}, None)
+        self.gate = json.loads(base64.b64decode(body["content"]))
+        self.gate_saves += 1
+        self.gate_sha = f"g{self.gate_saves}"
+        return {"content": {"sha": self.gate_sha}}
 
     def _respond(self, what, body, query):
         """POST a dispatch of respond.yml, or GET its runs."""

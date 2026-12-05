@@ -1,5 +1,6 @@
 # Every hour, check whether any PR needs triage (scripts/needs_triage.py) and wake the pr-review routine only if one does,
 # or once a day regardless. A quiet hour then starts no Claude session. Without the TRIAGE_FIRE_* secrets it only logs.
+# With the PUSHES_BY and REVIEWS_BY variables both `github`, it also starts and follows review.yml for each new head.
 
 name: Triage gate
 
@@ -16,12 +17,18 @@ on:
         description: "Wake the triage run even if nothing changed"
         type: boolean
         default: false
+  # Sent after a push, by review.yml's act and server's relay. Anyone holding the app's key can send it, so it only means
+  # "look at the pushes now": its payload is never read, and it never wakes the routine.
+  repository_dispatch:
+    types: [bot-push]
 
 permissions: {}
 
+# One run at a time, so two can't start the same push. Every run waits its turn: a push event can't cancel the hourly run.
 concurrency:
   group: triage-gate
   cancel-in-progress: false
+  queue: max
 
 jobs:
   gate:
@@ -31,6 +38,7 @@ jobs:
     permissions:
       contents: write
       issues: write
+      actions: write  # to start review.yml and see its runs
     steps:
       - name: Check out the scripts
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
@@ -41,6 +49,9 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
           STATE_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PUSHES_BY: ${{ vars.PUSHES_BY }}
+          REVIEWS_BY: ${{ vars.REVIEWS_BY }}
           TRIAGE_FIRE_URL: ${{ secrets.TRIAGE_FIRE_URL }}
           TRIAGE_FIRE_TOKEN: ${{ secrets.TRIAGE_FIRE_TOKEN }}
           ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}

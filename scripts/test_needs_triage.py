@@ -93,3 +93,246 @@ def test_alarm_fields_survive_a_wake_up_and_clear_after_a_saved_run():
     cleared = dict(gate)
     assert nt.clear_alarm("music-assistant/pr-triage", "t", cleared, later) is True
     assert "alarm_at" not in cleared and cleared["misses"] == 0
+
+
+# --- the gate's run, with pushes on Actions -------------------------------------------------------
+
+import copy  # noqa: E402
+import json  # noqa: E402
+from datetime import timedelta  # noqa: E402
+
+import pytest  # noqa: E402
+
+import poll_replies as poll  # noqa: E402
+import push_requests as pq  # noqa: E402
+import requests_state as rules  # noqa: E402
+from fake_github import FakeGitHub  # noqa: E402
+
+KEY, OLD, HEAD = "server#1", "a" * 40, "b" * 40
+RID = rules.push_id("server", 1, HEAD)
+DISPATCHES = "repos/music-assistant/pr-triage/actions/workflows/review.yml/dispatches"
+
+
+def new_commit(number=1, **kw):
+    return pr(number=number, headRefOid=HEAD, commits={"nodes": [commit(OLD), commit(HEAD)]}, **kw)
+
+
+def said(at, author=PERSON):
+    return {"nodes": [{"createdAt": at.isoformat(), "author": author}]}
+
+
+class Gate:
+    """The gate's run on a FakeGitHub: state.json on main, the open PRs of server, and the run's event and switches."""
+
+    def __init__(self):
+        self.gh = FakeGitHub()
+        self.nodes = [new_commit()]
+        self.state = {"last_run_at": (self.gh.now - timedelta(hours=2)).isoformat(), "prs": {KEY: {"reviewed_head_sha": OLD}}}
+
+    def run(self, monkeypatch, event="schedule", pushes="github", reviews="github"):
+        gh = self.gh
+        gh.state_json["main"] = json.dumps(self.state)
+        env = {"GITHUB_REPOSITORY": gh.triage_repo, "STATE_TOKEN": "state", "BOT_TOKEN": "bot", "EVENT": event, "PUSHES_BY": pushes,
+               "REVIEWS_BY": reviews, "FORCE": None}
+        for name, value in env.items():
+            if value is None:
+                monkeypatch.delenv(name, raising=False)
+            else:
+                monkeypatch.setenv(name, value)
+        for module in (nt, poll):
+            monkeypatch.setattr(module, "NOW", gh.now)
+            monkeypatch.setattr(module, "api", gh.api)
+            monkeypatch.setattr(module, "notify", gh.take)
+        monkeypatch.setattr(poll, "clock", lambda: gh.now)
+        monkeypatch.setattr(nt, "fire", gh.wake)
+        monkeypatch.setattr(nt, "open_prs", lambda repo, token: copy.deepcopy(self.nodes) if repo == "server" else [])
+        nt.main()
+
+    def end_push(self, outcome, judge="ok"):
+        self.gh.end_run(RID, outcome)
+        self.gh.responses["server-1"][-1]["judge"] = judge
+
+
+def with_pushes(**kw):
+    gate = {"pushes": {}, "starts": [], "ended": [], "cutoffs": {}}
+    gate.update(kw)
+    return gate
+
+
+def test_find_work_keeps_its_old_call_and_counts_activity_from_each_prs_cutoff(monkeypatch):
+    nodes = [new_commit(1), pr(number=2, comments=said(SINCE - timedelta(minutes=30))), pr(number=3, isDraft=True)]
+    monkeypatch.setattr(nt, "open_prs", lambda repo, token: copy.deepcopy(nodes) if repo == "server" else [])
+    state = {"last_run_at": SINCE.isoformat(), "prs": {f"server#{n}": {"reviewed_head_sha": "h2"} for n in (2, 3)}}
+    work, heads = nt.find_work(state, {}, "t", set())
+    assert work == {KEY: ["not reviewed yet"]}
+    assert heads == {KEY: {"head": HEAD, "draft": False}, "server#2": {"head": "h2", "draft": False}, "server#3": {"head": "h2", "draft": True}}
+    earlier = {"server#2": SINCE - timedelta(hours=1)}
+    work, _ = nt.find_work(state, {}, "t", set(), lambda key: earlier.get(key, SINCE))
+    assert work == {KEY: ["not reviewed yet"], "server#2": ["new comment"]}
+
+
+def test_a_new_commit_starts_a_push_and_stays_out_of_the_routines_payload(monkeypatch):
+    gate = Gate()
+    gate.nodes.append(pr(number=2, headRefOid=HEAD, comments=said(gate.gh.now - timedelta(minutes=10))))
+    gate.state["prs"]["server#2"] = {"reviewed_head_sha": HEAD}
+    seen = []
+    gate.gh.when(DISPATCHES, lambda: seen.append(copy.deepcopy(gate.gh.gate)))
+    gate.run(monkeypatch)
+    sent = gate.gh.review_dispatched
+    assert [{k: d[k] for k in ("repo", "pr", "action", "request_id", "attempt", "last", "head_sha", "shadow")} for d in sent] == [
+        {"repo": "server", "pr": "1", "action": "push", "request_id": RID, "attempt": "1", "last": "false", "head_sha": HEAD, "shadow": "false"}]
+    assert sent[0]["request"] == {"repo": "server", "pr": 1, "action": "push", "head_sha": HEAD, "requested_by": "", "comments": []}
+    assert seen[0]["pushes"][RID]["status"] == "started" and seen[0]["pushes"][RID]["attempt"] == 1  # saved before the dispatch
+    assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": "server#2", "reasons": ["new comment"]}]}]
+    saved = gate.gh.gate
+    assert saved["pushes"][RID]["status"] == "started" and saved["cutoffs"] == {KEY: gate.state["last_run_at"]}
+    assert saved["starts"] == [{"key": KEY, "time": gate.gh.now.isoformat(), "retry": False}]
+
+
+@pytest.mark.parametrize("event, fires", [("repository_dispatch", False), ("schedule", True), ("workflow_dispatch", True), (None, False)])
+def test_only_the_schedule_or_a_person_wakes_the_routine(monkeypatch, event, fires):
+    gate = Gate()
+    gate.state["last_run_at"] = (gate.gh.now - timedelta(hours=25)).isoformat()  # the daily run is due
+    gate.nodes.append(pr(number=2, comments=said(gate.gh.now - timedelta(minutes=10))))
+    gate.state["prs"]["server#2"] = {"reviewed_head_sha": "h2"}
+    gate.run(monkeypatch, event=event)
+    assert [d["request_id"] for d in gate.gh.review_dispatched] == [RID]
+    assert bool(gate.gh.fired) is fires
+
+
+def test_a_routine_still_running_skips_only_the_routines_part(monkeypatch):
+    gate = Gate()
+    fired_at = (gate.gh.now - timedelta(minutes=10)).isoformat()
+    gate.gh.gate, gate.gh.gate_sha = {"fired_at": fired_at, "prs": 1, "daily": False, "misses": 0}, "g0"
+    gate.nodes.append(pr(number=2, comments=said(gate.gh.now - timedelta(minutes=5))))
+    gate.state["prs"]["server#2"] = {"reviewed_head_sha": "h2"}
+    gate.run(monkeypatch)
+    assert gate.gh.fired == [] and [d["request_id"] for d in gate.gh.review_dispatched] == [RID]
+    assert gate.gh.gate["fired_at"] == fired_at and gate.gh.gate["pushes"][RID]["status"] == "started"
+
+
+def test_an_ended_push_hands_the_pr_back_with_the_activity_since_its_cutoff(monkeypatch):
+    gate = Gate()
+    gate.nodes[0]["comments"] = said(gate.gh.now - timedelta(minutes=30))
+    gate.run(monkeypatch)
+    assert gate.gh.fired == [] and gate.gh.gate["cutoffs"] == {KEY: gate.state["last_run_at"]}
+    gate.gh.later(5)
+    gate.state["last_run_at"] = gate.gh.now.isoformat()  # the routine ran for something else, after the comment
+    gate.end_push("done")
+    gate.gh.later(60)
+    gate.gh.fire_works = False
+    gate.run(monkeypatch)
+    assert gate.gh.fire_tries == 1 and KEY in gate.gh.gate["cutoffs"]  # a failed wake-up keeps it
+    assert [(e["outcome"], e["judge"]) for e in gate.gh.gate["ended"]] == [("done", "ok")] and gate.gh.gate["pushes"] == {}
+    gate.gh.fire_works = True
+    gate.gh.later(60)
+    gate.run(monkeypatch)
+    assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False,
+                              "prs": [{"key": KEY, "reasons": ["new comment", "reviewed on Actions"]}]}]
+    assert gate.gh.gate["cutoffs"] == {} and len(gate.gh.review_dispatched) == 1
+
+
+def test_a_push_given_up_after_24_hours_is_told_on_discord_and_handed_back(monkeypatch):
+    gate = Gate()
+    gate.run(monkeypatch, event="repository_dispatch")
+    gate.end_push("incomplete", judge="crash")
+    gate.gh.later(60)
+    gate.run(monkeypatch, event="repository_dispatch")  # the first retry starts at once
+    assert [d["attempt"] for d in gate.gh.review_dispatched] == ["1", "2"]
+    assert gate.gh.gate["starts"][-1]["retry"] is True
+    gate.end_push("incomplete", judge="crash")
+    gate.gh.later(24 * 60)
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.discord == [f"{nt.GAVE_UP_PUSH} https://github.com/music-assistant/server/pull/1"]
+    assert gate.gh.posted == [] and not [c for c in gate.gh.calls if c.startswith("POST repos/music-assistant/server/")]
+    assert gate.gh.fired == [] and len(gate.gh.review_dispatched) == 2
+    assert [e["outcome"] for e in gate.gh.gate["ended"]] == ["gave-up"]
+    gate.run(monkeypatch)
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["review failed on Actions"]}]
+    assert len(gate.gh.discord) == 1 and len(gate.gh.review_dispatched) == 2
+
+
+def test_an_incomplete_run_is_retried_hourly_after_the_first_retry(monkeypatch):
+    gate = Gate()
+    gate.run(monkeypatch, event="repository_dispatch")
+    for _ in range(2):
+        gate.end_push("incomplete", judge="crash")
+        gate.gh.later(10)
+        gate.run(monkeypatch, event="repository_dispatch")
+    assert [d["attempt"] for d in gate.gh.review_dispatched] == ["1", "2"]
+    push = gate.gh.gate["pushes"][RID]
+    assert push["status"] == "pending" and push["tries"] == 2 and push["retry_at"] == (gate.gh.now + rules.REVIEW_GAP).isoformat()
+    gate.gh.later(61)
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert [d["attempt"] for d in gate.gh.review_dispatched] == ["1", "2", "3"] and "retry_at" not in gate.gh.gate["pushes"][RID]
+
+
+@pytest.mark.parametrize("pushes, reviews", [(None, "github"), ("github", "claude"), ("shadow", "github"), ("github", None)])
+def test_with_the_switch_off_the_gate_is_todays_and_drops_its_pending_pushes(monkeypatch, capsys, pushes, reviews):
+    today = Gate()
+    today.run(monkeypatch, pushes=pushes, reviews=reviews)
+    assert today.gh.fired == [{"since": today.state["last_run_at"], "daily": False, "prs": [{"key": KEY, "reasons": ["new commit"]}]}]
+    assert today.gh.review_dispatched == [] and set(today.gh.gate) == {"fired_at", "prs", "daily", "misses"}
+    assert not [c for c in today.gh.calls if "actions/workflows" in c or "responses/" in c]
+    gate = Gate()
+    pending = with_pushes()
+    rid = pq.want(pending, "server", 1, HEAD, gate.gh.now - timedelta(minutes=5))
+    gate.gh.gate, gate.gh.gate_sha = pending, "g0"
+    capsys.readouterr()
+    gate.run(monkeypatch, pushes=pushes, reviews=reviews)
+    assert gate.gh.fired == today.gh.fired and gate.gh.review_dispatched == []
+    assert gate.gh.gate["pushes"] == {} and f"dropping {rid}" in capsys.readouterr().out
+
+
+def test_with_the_switch_off_a_started_push_is_followed_to_its_end_and_nothing_starts(monkeypatch):
+    gate = Gate()
+    gate.run(monkeypatch, event="repository_dispatch")
+    gate.end_push("incomplete", judge="crash")
+    gate.gh.later(60)
+    gate.run(monkeypatch, pushes=None)
+    assert len(gate.gh.review_dispatched) == 1 and gate.gh.gate["pushes"] == {}  # its retry was dropped
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["new commit"]}]
+
+
+def test_a_forged_wake_with_nothing_new_starts_nothing(monkeypatch):
+    gate = Gate()
+    gate.state["prs"][KEY]["reviewed_head_sha"] = HEAD
+    gate.nodes[0]["comments"] = said(gate.gh.now - timedelta(minutes=5))
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.review_dispatched == [] and gate.gh.fired == [] and gate.gh.gate is None
+
+
+def test_pending_pushes_of_closed_draft_or_moved_prs_go(monkeypatch):
+    gate = Gate()
+    pending = with_pushes()
+    for number in (1, 2, 3):
+        pq.want(pending, "server", number, OLD, gate.gh.now - timedelta(hours=2))
+    gate.gh.gate, gate.gh.gate_sha = pending, "g0"
+    gate.nodes = [pr(number=1, headRefOid=OLD, isDraft=True), new_commit(2)]  # 3 is closed; 2 moved on
+    gate.state["prs"] = {}
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert [d["request_id"] for d in gate.gh.review_dispatched] == [rules.push_id("server", 2, HEAD)]
+    assert list(gate.gh.gate["pushes"]) == [rules.push_id("server", 2, HEAD)]
+
+
+def test_a_burst_starts_five_at_once(monkeypatch):
+    gate = Gate()
+    gate.nodes = [new_commit(n) for n in range(1, 8)]
+    gate.state["prs"] = {f"server#{n}": {"reviewed_head_sha": OLD} for n in range(1, 8)}
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert len(gate.gh.review_dispatched) == pq.MAX_RUNNING
+    assert sorted(r["status"] for r in gate.gh.gate["pushes"].values()) == ["pending"] * 2 + ["started"] * 5
+
+
+def test_a_refused_dispatch_leaves_the_push_pending(monkeypatch):
+    gate = Gate()
+    gate.gh.refused["POST " + DISPATCHES] = 422
+    gate.run(monkeypatch, event="repository_dispatch")
+    push = gate.gh.gate["pushes"][RID]
+    assert push["status"] == "pending" and push["attempt"] == 1
+
+
+def test_after_wake_keeps_the_pushes():
+    kept = with_pushes(pushes={RID: {"status": "started"}}, starts=[{"key": KEY}], ended=[{"outcome": "done"}], cutoffs={KEY: "t"})
+    gate = nt.after_wake({**kept, "fired_at": None, "misses": 0, "alarm_at": "a"}, RUN, True, 1, False)
+    assert {k: gate[k] for k in kept} == kept and gate["alarm_at"] == "a"

@@ -5,9 +5,15 @@ Mirrors "Which PRs to review" and "Reporter replies on team PRs" in TRIAGE.md, a
 a quiet hour then costs no Claude session at all. Once a day the routine runs anyway, for the SLA flags,
 the auto approved column and pruning.
 
+With PUSHES_BY and REVIEWS_BY both `github`, the gate also reviews new heads on Actions: it starts review.yml with action `push`
+for each, follows it through its retries for 24 hours, keeps those PRs from the routine while a push is in flight, and hands
+them back afterwards. A `bot-push` event wakes it for that alone: only the schedule or a person wakes the routine.
+
 Environment:
   BOT_TOKEN            reads the monitored repositories (Bot-MArley's token)
-  STATE_TOKEN          reads and writes pr-triage (state.json on main, poller.json, gate.json on gate-state)
+  STATE_TOKEN          reads and writes pr-triage (state.json on main, poller.json, gate.json on gate-state), starts review.yml
+  EVENT                what started the run; only schedule or workflow_dispatch may wake the routine
+  PUSHES_BY, REVIEWS_BY  `github` both: pushes are reviewed on Actions
   GITHUB_REPOSITORY    music-assistant/pr-triage
   TRIAGE_FIRE_URL      the pr-review routine's API trigger URL (without it, nothing is fired: a dry run)
   TRIAGE_FIRE_TOKEN    its token
@@ -26,6 +32,10 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import poll_replies  # noqa: E402
+import push_requests as pushes  # noqa: E402
+import requests_state as rules  # noqa: E402
+import responses  # noqa: E402
 from poll_replies import BOT_ID, ORG, REPOS, api, notify, paged, parse_time, team_list  # noqa: E402
 
 NOW = datetime.now(timezone.utc)
@@ -35,6 +45,8 @@ RUN_GRACE = timedelta(minutes=75)  # a fired run that hasn't saved state yet is 
 ALARM_AFTER = 2  # wake-ups in a row that never led to a saved state before the gate raises the alarm
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
+PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict}  # the gate's state of the pushes, kept across wake-ups
+GAVE_UP_PUSH = "Bot-MArley couldn't finish these reviews on Actions within 24 hours:"
 
 PRS_QUERY = """
 query($owner: String!, $name: String!, $cursor: String) {
@@ -205,14 +217,18 @@ def read_json(repo, path, ref, token):
     return json.loads(raw), meta["sha"]
 
 
-def find_work(state, poller, bot_token, team):
-    since = parse_time(state["last_run_at"])
+def find_work(state, poller, bot_token, team, since_of=None):
+    """(work, heads): the reasons of each open PR that needs a look, and {key: {"head", "draft"}} of every open PR.
+    since_of(key): the time from which a PR's activity counts; last_run_at without it."""
+    last_run = parse_time(state["last_run_at"])
+    since_of = since_of or (lambda key: last_run)
     prs = state.get("prs", {})
-    work = {}
+    work, heads = {}, {}
     for repo in REPOS:
         for pr in open_prs(repo, bot_token):
             key = f"{repo}#{pr['number']}"
-            entry = prs.get(key)
+            heads[key] = {"head": pr["headRefOid"], "draft": pr["isDraft"]}
+            entry, since = prs.get(key), since_of(key)
             reasons = []
             if not pr["isDraft"]:
                 reasons += state_reasons(key, pr, entry)
@@ -223,7 +239,7 @@ def find_work(state, poller, bot_token, team):
                 reasons += reporter_reasons(pr, entry, bot_token, since)
             if reasons:
                 work[key] = sorted(set(reasons))
-    return work
+    return work, heads
 
 
 def fire(payload):
@@ -249,8 +265,9 @@ def fire(payload):
 
 
 def save_gate(repo, token, gate, sha):
+    """Save gate.json; returns its new sha."""
     if DRY:
-        return
+        return sha
     if not sha and not api("GET", f"repos/{repo}/branches/{GATE_BRANCH}", token):
         main = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
         api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{GATE_BRANCH}", "sha": main})
@@ -258,7 +275,7 @@ def save_gate(repo, token, gate, sha):
             "content": base64.b64encode(json.dumps(gate, indent=1).encode()).decode()}
     if sha:
         body["sha"] = sha
-    api("PUT", f"repos/{repo}/contents/{GATE_PATH}", token, body)
+    return ((api("PUT", f"repos/{repo}/contents/{GATE_PATH}", token, body) or {}).get("content") or {}).get("sha")
 
 
 def missed(gate, last_run):
@@ -269,7 +286,7 @@ def missed(gate, last_run):
 def after_wake(gate, last_run, woke, prs, daily):
     """The gate state after a wake-up attempt. A failed wake-up, or one after a run that never saved its state,
     adds to `misses`; anything else resets it."""
-    new = {key: value for key, value in gate.items() if key.startswith("alarm_")}
+    new = {key: value for key, value in gate.items() if key.startswith("alarm_") or key in PUSH_KEYS}
     new.update({"fired_at": NOW.isoformat() if woke else gate.get("fired_at"), "prs": prs, "daily": daily,
                 "misses": gate.get("misses", 0) + 1 if missed(gate, last_run) or not woke else 0})
     return new
@@ -312,6 +329,141 @@ def clear_alarm(repo, token, gate, last_run):
     return True
 
 
+def pushes_by():
+    value = os.environ.get("PUSHES_BY")
+    return value if value in ("shadow", "github") else "claude"
+
+
+def pr_url(request):
+    return f"https://github.com/{ORG}/{request['repo']}/pull/{request['pr']}"
+
+
+def follow_pushes(gate, triage_repo, token):
+    """End the started pushes that are finished, and make pending again those to start once more. Returns the PRs given up on."""
+    started = [(rid, r) for rid, r in gate["pushes"].items() if r["status"] == "started"]
+    if not started:
+        return []
+    try:
+        # Before any entry is read, so the entry of a run listed as ended is final
+        runs = poll_replies.list_runs(token, "review.yml")
+    except Exception as err:
+        log(f"warning: couldn't list the runs of review.yml: {err}")
+        runs = None
+    gave_up = []
+    for rid, request in started:
+        entry, step = None, "wait"
+        too_old = parse_time(request["started_at"]) < NOW - poll_replies.PENDING_TTL
+        if runs is not None or too_old:
+            try:
+                entry = responses.find(responses.read(api, triage_repo, request["repo"], request["pr"], token), rid)
+                run = "queued" if runs is None else poll_replies.run_of(rid, request["attempt"], runs, poll_replies.TITLES["review.yml"])
+                if run is None and poll_replies.beyond_listing(request, runs):
+                    run = "queued"  # not known to be gone; the 24-hour rule ends it
+                step = pushes.step(request, entry, run, NOW)
+            except Exception as err:
+                log(f"warning: couldn't look at {rid}: {err}")
+                runs = None  # the rest waits for the next run
+        if step == "wait":
+            if not too_old:
+                continue
+            step = "give-up"
+        outcome = rules.current_outcome(request, entry)
+        judge = entry.get("judge") if outcome else None
+        if step == "again":
+            if outcome == "incomplete" and (retry_at := rules.failure_step(request, NOW)[1]):
+                request["retry_at"] = retry_at.isoformat()
+            request["tries"] += 1
+            request["status"] = "pending"
+            log(f"{rid} is to start again")
+            continue
+        if step == "give-up":
+            outcome = "gave-up"
+            gave_up.append(pr_url(request))
+        pushes.end(gate, rid, outcome, judge, NOW)
+        log(f"{rid} ended: {outcome or 'no answer'}")
+    return gave_up
+
+
+def start_pushes(gate, work, heads, state, token, save):
+    """Drop the pending pushes of PRs that closed, became drafts or moved on, ask for a push of each new head that state.json
+    hasn't reviewed, and start the pending ones, oldest first, within the pace. Each is saved as started before its dispatch."""
+    def current(request):
+        pr = heads.get(rules.pr_of(request))
+        return bool(pr) and not pr["draft"] and pr["head"] == request["head_sha"]
+
+    for rid in pushes.drop_pending(gate, current):
+        log(f"dropping {rid}: its PR closed, is a draft or has another head")
+    reviewed = state.get("prs", {})
+    for key, reasons in sorted(work.items()):
+        pr = heads[key]
+        if pr["draft"] or not set(reasons) & set(pushes.PUSH_REASONS) or (reviewed.get(key) or {}).get("reviewed_head_sha") == pr["head"]:
+            continue
+        repo, number = key.split("#")
+        if rid := pushes.want(gate, repo, int(number), pr["head"], NOW):
+            log(f"queued {rid}")
+    pending = sorted(((rid, r) for rid, r in gate["pushes"].items() if r["status"] == "pending"),
+                     key=lambda item: parse_time(item[1]["queued_at"]))
+    refused = 0  # in a row
+    for rid, request in pending:
+        if refused == poll_replies.MAX_REFUSALS:
+            break  # the next run tries the rest
+        if pushes.held(request, gate, NOW):
+            log(f"rate limit: keeping {rid} pending")
+            continue
+        # A run that dies from here on leaves a started push without a run, which the next runs see
+        request.update(status="started", attempt=request["attempt"] + 1, started_at=NOW.isoformat())
+        request.pop("retry_at", None)
+        gate["starts"].append({"key": rules.pr_of(request), "time": NOW.isoformat(), "retry": rules.is_retry(request)})
+        save(gate)
+        if poll_replies.start(request, False, token):
+            refused = 0
+        else:
+            refused += 1
+            request["status"] = "pending"
+            save(gate)
+
+
+def routine_work(gate, work, heads, state, last_run):
+    """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and a PR whose head
+    a push ended on, and that state.json hasn't reviewed, with what came of it in place of the reasons that went to Actions."""
+    if "pushes" not in gate:
+        return work
+    pushes.release(gate, [key for key in gate["cutoffs"] if key not in heads])  # closed PRs
+    flying = {rules.pr_of(r) for r in gate["pushes"].values()}
+    for key in sorted(flying & set(heads)):
+        work.pop(key, None)
+        pushes.keep_cutoff(gate, key, last_run)
+    reviewed = state.get("prs", {})
+    for key, reasons in work.items():
+        ended = pushes.ended_for(gate, key, heads[key]["head"])
+        reason = ended and pushes.routine_reason(ended)
+        if reason and (reviewed.get(key) or {}).get("reviewed_head_sha") != heads[key]["head"]:
+            work[key] = sorted({r for r in reasons if r not in pushes.PUSH_REASONS} | {reason})
+    return work
+
+
+def wake_routine(triage_repo, state_token, state, gate, work, last_run):
+    """Wake the routine if there is work, or the daily run is due; returns the gate state after it."""
+    daily = NOW - last_run >= DAILY
+    log(f"last run {state['last_run_at']}; {len(work)} PR(s) need triage" + ("; daily run due" if daily else ""))
+    for key, reasons in work.items():
+        log(f"  {key}: {', '.join(reasons)}")
+    if not work and not daily and os.environ.get("FORCE") != "1":
+        log("nothing to do: not waking the triage run")
+        return gate
+    payload = {"since": state["last_run_at"], "daily": daily,
+               "prs": [{"key": k, "reasons": r} for k, r in sorted(work.items())]}
+    woke = fire(payload)
+    if woke and "cutoffs" in gate:
+        pushes.release(gate, work)
+    gate = after_wake(gate, last_run, woke, len(work), daily)
+    if gate["misses"]:
+        log(f"{gate['misses']} wake-up(s) in a row without a saved state")
+    if gate["misses"] >= ALARM_AFTER and "alarm_at" not in gate:
+        raise_alarm(triage_repo, state_token, gate, last_run)
+    return gate
+
+
 def main():
     triage_repo = os.environ["GITHUB_REPOSITORY"]
     state_token, bot_token = os.environ["STATE_TOKEN"], os.environ["BOT_TOKEN"]
@@ -321,32 +473,38 @@ def main():
     gate = gate or {}
     last_run = parse_time(state["last_run_at"])
     last_fired = parse_time(gate["fired_at"]) if gate.get("fired_at") else None
-    cleared = clear_alarm(triage_repo, state_token, gate, last_run)
+    live = pushes_by() == "github" and poll_replies.reviews_by() == "github"
+    routine = os.environ.get("EVENT") in ("schedule", "workflow_dispatch")
+    if live or any(key in gate for key in PUSH_KEYS):
+        for key, kind in PUSH_KEYS.items():
+            gate.setdefault(key, kind())
+        gate["starts"] = [s for s in gate["starts"] if parse_time(s["time"]) > NOW - 2 * pushes.PR_GAP]
+    saved = {"sha": gate_sha, "text": json.dumps(gate, sort_keys=True)}
 
-    if last_fired and last_fired > last_run and NOW - last_fired < RUN_GRACE:
+    def save(gate):
+        text = json.dumps(gate, sort_keys=True)
+        if text != saved["text"]:
+            saved.update(sha=save_gate(triage_repo, state_token, gate, saved["sha"]), text=text)
+
+    clear_alarm(triage_repo, state_token, gate, last_run)
+    if "pushes" in gate:
+        if gave_up := follow_pushes(gate, triage_repo, state_token):
+            poll_replies.notify_list(GAVE_UP_PUSH, gave_up)
+        if not live:  # started ones are followed to their end, but nothing starts again
+            for rid in pushes.drop_pending(gate, lambda request: False):
+                log(f"dropping {rid}: pushes aren't reviewed on Actions")
+    if routine and last_fired and last_fired > last_run and NOW - last_fired < RUN_GRACE:
         log(f"a run fired at {gate['fired_at']} hasn't saved its state yet; not firing again")
-        if cleared:
-            save_gate(triage_repo, state_token, gate, gate_sha)
-        return
-    team = team_list(triage_repo, state_token)
-    work = find_work(state, poller or {}, bot_token, team)
-    daily = NOW - last_run >= DAILY
-    log(f"last run {state['last_run_at']}; {len(work)} PR(s) need triage" + ("; daily run due" if daily else ""))
-    for key, reasons in work.items():
-        log(f"  {key}: {', '.join(reasons)}")
-    if not work and not daily and os.environ.get("FORCE") != "1":
-        log("nothing to do: not waking the triage run")
-        if cleared:
-            save_gate(triage_repo, state_token, gate, gate_sha)
-        return
-    payload = {"since": state["last_run_at"], "daily": daily,
-               "prs": [{"key": k, "reasons": r} for k, r in sorted(work.items())]}
-    gate = after_wake(gate, last_run, fire(payload), len(work), daily)
-    if gate["misses"]:
-        log(f"{gate['misses']} wake-up(s) in a row without a saved state")
-    if gate["misses"] >= ALARM_AFTER and "alarm_at" not in gate:
-        raise_alarm(triage_repo, state_token, gate, last_run)
-    save_gate(triage_repo, state_token, gate, gate_sha)
+        routine = False
+    if live or routine:
+        team = team_list(triage_repo, state_token)
+        since_of = (lambda key: pushes.cutoff(gate, key, last_run)) if "cutoffs" in gate else None
+        work, heads = find_work(state, poller or {}, bot_token, team, since_of)
+        if live:
+            start_pushes(gate, work, heads, state, state_token, save)
+        if routine:
+            gate = wake_routine(triage_repo, state_token, state, gate, routine_work(gate, work, heads, state, last_run), last_run)
+    save(gate)
 
 
 if __name__ == "__main__":
