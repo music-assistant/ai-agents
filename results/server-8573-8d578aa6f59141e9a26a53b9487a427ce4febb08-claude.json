@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8d578aa6f59141e9a26a53b9487a427ce4febb08",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/music_quiz/quiz_types/guess_the_song.py",
+   "line": 235,
+   "explanation": "The private `_get_search_distractors` now has a multi-line docstring with `:param:` and `:return:` lines. The team guidelines ask for one-line docstrings on private methods, and the other private helpers in this file use one line.",
+   "fix": "Use one line, e.g. \"Return search hits split into same-artist hits and all other hits.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the music_quiz provider. The tuple now returned by `_get_search_distractors` has one caller, `_gather_distractors`, which unpacks both lists.",
+   "file": "music_assistant/providers/music_quiz/quiz_types/guess_the_song.py",
+   "line": 205
+  },
+  {
+   "fact": "The edited expectation in test_sources.py is consistent with the new order and doesn't hide a regression. The helper there gives each track its own artist, so the search hit lands in the unrelated list and the source-pool track now comes first.",
+   "file": "tests/providers/music_quiz/test_sources.py",
+   "line": 47
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/music_quiz/test_guess_the_song.py",
+   "why": "Read lines 1-300, which cover every changed test; the rest has unrelated AI and hard-mode tests."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_sources.py",
+   "why": "Read the changed test and the _track helper only; the rest is untouched source-pool tests."
+  }
+ ],
+ "summary": "A focused fix: search hits that don't share an artist with the answer now come after the game's own sources, and the changed tests match the new order. Only one minor docstring point.",
+ "request_id": "server-8573-issue-7428072906",
+ "seconds": 55.31324505399999,
+ "credits": 31.40656
+}
