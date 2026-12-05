@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cf31cfd7629122ca9e6e52ba92903e1f8079768c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The earlier review on e1b19e0 already raised this as a problem, and the code hasn't changed. The timeout path still schedules _stop_offering_sendspin() without first failing the cast-ready future. stop() then cancels the future, so set_members gets a bare CancelledError. play_media can also return silently when the regroup bumps the generation. Usually play_media's own 30-second wait runs out first, so this keeps problem severity and isn't critical.",
+    "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+    "line": 748
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "When the connection drops, the pending launch fails with no launch error, and the PR doesn't count that case. So the timeout path only runs when the receiver stays connected and still never answers the launch, which is the broken-firmware case the PR targets. Sendspin over Cast is opt-in, and removing the player resets the marker. The cited discussion isn't a rule in the shared memory.",
+    "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+    "line": 748
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "On a launch timeout, fail the pending cast-ready future with PlayerCommandFailed before removing the bridge, so the waiting command gets a clear error.",
+    "raised_by": [
+     "pullreview-6199681347",
+     "review-4808385317"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7440333208"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR stops offering Sendspin on a Cast speaker that refuses the Sendspin Cast App launch or never answers it. Cancelled launches and dropped connections don't count, and removing the player lets it try again. The approach is sound and the tests cover the refused, silent, cancelled and dropped cases. The change was also tested on a real Nest Hub. One change from the earlier review is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the earlier review: when the launch times out, the bridge is removed without first failing the pending cast-ready future (`music_assistant/providers/chromecast/sendspin_bridge.py:748`). Removing the bridge cancels that future, so a waiting `set_members` gets a bare `CancelledError`, and `play_media` can sometimes return without any error. Call `_resolve_cast_app_ready(PlayerCommandFailed(...))` before scheduling `_stop_offering_sendspin()`, as the refused-launch path does.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "The earlier problem is still open: on a launch timeout the bridge is removed without failing the cast-ready future first. Nothing else needs a change, and the change was tested on a real Cast device."
+ },
+ "request_id": "server-8585-issue-7440333208",
+ "seconds": 70.248479487,
+ "credits": 35.25468
+}
