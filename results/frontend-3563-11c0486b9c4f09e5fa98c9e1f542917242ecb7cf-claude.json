@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "11c0486b9c4f09e5fa98c9e1f542917242ecb7cf",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/music_quiz_sources.ts",
+   "line": 79,
+   "explanation": "The new pure helper `getMusicQuizSourceHeadline` has no colocated test. `repo-standards.md` asks for a `src/helpers/foo.test.ts` next to each helper, and there is no `music_quiz_sources.test.ts`. `getRoundResultCount` did get its test in `music_quiz_stats.test.ts`.",
+   "fix": "Add `src/helpers/music_quiz_sources.test.ts` covering no sources, one source and several sources."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `compact`, `subtitle` and `liveStatus` props of `MusicQuizSessionHeader` default to off or empty. The only other caller, the present stage, passes none of them and so keeps the original card layout and its `role=status` phase badge.",
+   "file": "src/components/music-quiz/MusicQuizPresentStage.vue",
+   "line": 6
+  },
+  {
+   "fact": "`MusicQuizSessionPanels`, which now also holds the lobby playback line and the podium, has one caller: the host dashboard. So the playback summary moved from the deleted host panel still shows only on the host's lobby.",
+   "file": "src/views/MusicQuizDashboardView.vue",
+   "line": 186
+  },
+  {
+   "fact": "The `hostPanel` adapter removed from the game registry and the deleted `MusicQuizHostPanel` have no remaining references in `src/`. The only consumer was the dashboard, which now renders `MusicQuizHostControlStrip`.",
+   "file": "src/views/MusicQuizDashboardView.vue",
+   "line": 148
+  },
+  {
+   "fact": "`getRoundResultCount` filters players by `active_from_round` and reads `last_answer` the same way the existing `getMusicQuizRoundScoreLabel` does. It doesn't assume anything new about server data.",
+   "file": "src/helpers/music_quiz.ts",
+   "line": 235
+  },
+  {
+   "fact": "`MusicTimelineHostRound` renders nothing while players answer. Its 'Listen closely' block was the only content `MusicTimelineRound` shows in the answering phase, and the strip says the song is hidden instead.",
+   "file": "src/components/music-quiz/game-types/music-timeline/MusicTimelineRound.vue",
+   "line": 13
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/translations/en.json",
+   "why": "Large translation file; only the changed hunks and the keys the new code uses were checked."
+  },
+  {
+   "file": "src/components/music-quiz/game_types.ts",
+   "why": "Only the diff hunks were read (removed imports and `hostPanel` entries)."
+  },
+  {
+   "file": "src/components/music-quiz/adapter_contracts.ts",
+   "why": "Only the diff hunk was read (a type removed)."
+  },
+  {
+   "file": "tests/components/music-quiz/HintTextAdapters.test.ts, MusicQuizStages.test.ts, MusicTimelineAdapters.test.ts, TriviaAdapters.test.ts, registry.test.ts, MusicQuizSessionHeader.test.ts, tests/views/MusicQuizDashboardHostActions.test.ts, tests/views/MusicQuizDashboardView.test.ts",
+   "why": "Modified test files; only their diff hunks were read, not the whole files."
+  }
+ ],
+ "summary": "The compact header and control strip replace the host panel cleanly: every removed adapter and panel reference is gone, and the remaining callers are unaffected. The only point is a minor one: the new source-headline helper has no colocated test.",
+ "request_id": "frontend-3563-issue-7443493643",
+ "seconds": 115.705734662,
+ "credits": 76.1668
+}
