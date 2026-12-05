@@ -1279,13 +1279,13 @@ Dependabot bump that puts the `+cpu` local version into `pyproject.toml:46` and 
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/7489">server#7489</a> Show the group's now-playing metadata on bridged AirPlay players (M, almost ready, waiting for author)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/7489">server#7489</a> Show the group's now-playing metadata on bridged AirPlay players (M, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 01:44 UTC, Dec 5 run._
+_Entry written in the 10:43 UTC, Dec 5 run._
 
 **Summary:** by malkstar. Maintainers rewrote the fix: a Sendspin bridge stream (no session) now sends the group's current media as its now-playing metadata. Both earlier problems are fixed. No new critical or problem. Only hardware testing of the current code is missing.
 
-**Human reviews:** marcelveldt (Team) replied "fixed" on both earlier threads; Copilot's description comment was declined by him. No open points.
+**Human reviews:** marcelveldt (Team) **approved the current head b011247** (Dec 5 10:40 UTC): maintainer approved, ready to merge once the hardware question is settled. He replied "fixed" on both earlier threads. No open points.
 
 **Hardware test:** needed (AirPlay), not confirmed for the current code: [asked once](https://github.com/music-assistant/server/pull/7489) (first-time contributor; body only has the ticked checkbox; an earlier LG webOS test was of replaced code).
 
@@ -2042,11 +2042,11 @@ _Entry written in the 22:43 UTC, Dec 4 run._
 
 <details><summary><a href="https://github.com/music-assistant/server/pull/8557">server#8557</a> Make the descriptions of ten more providers translatable (M, ready to merge, needs maintainer attention)</summary>
 
-_Entry written in the 17:43 UTC, Dec 4 run._
+_Entry written in the 10:43 UTC, Dec 5 run._
 
 **Summary:** adds `manifest.description` to `strings.json` for ten providers (two new `strings.json` files) and rebuilds `en.json`. Each text matches its `manifest.json` word for word, keys follow other providers, and `en.json` is byte-identical to what the build produces. No criticals or problems; GPT and Sage ran with no findings. A review with no requested changes was posted. Not auto-approved: first-time contributor and ten providers, so a maintainer approves and merges.
 
-**Human reviews:** none.
+**Human reviews:** OzGav (Team) **approved the current head ed77601** (Dec 5 10:40 UTC): maintainer approved, ready to merge. No open points.
 
 **Review per model (team only):** Claude: nothing. Minor, not posted: `filesystem_cloud`, `music247e` and `sendspin_lights` still have no `strings.json` (follow-up, not a defect). GPT ok, none. Sage ok, none.
 </details>
@@ -2158,9 +2158,9 @@ _Entry written in the 08:43 UTC, Dec 5 run._
 
 </details>
 
-<details><summary><a href="https://github.com/music-assistant/server/pull/8590">server#8590</a> Clear stale Chromecast playback after reconnect (S, almost ready, waiting for author)</summary>
+<details><summary><a href="https://github.com/music-assistant/server/pull/8590">server#8590</a> Clear stale Chromecast playback after reconnect (S, almost ready, needs maintainer attention)</summary>
 
-_Entry written in the 09:43 UTC, Dec 5 run._
+_Entry written in the 10:43 UTC, Dec 5 run._
 
 By @StartupBros (first-time contributor), head `a9ca716` (CI green). In `_handle_cast_status` (`player.py:816-829`) a standalone Chromecast whose receiver reports no app or the backdrop is reset to idle when it still shows an external app as its source. The code reads correct and has a parametrized test for the no-app, backdrop, still-playing, superseded and group-member cases. No critical or problem findings.
 
@@ -2178,6 +2178,9 @@ Ready-to-post comment:
 ```
 Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real Chromecast? If so, please say what you tested. If you have one, the Music Assistant DEV SERVER app is an easy way to try this PR: stop your Music Assistant app, install the DEV app, set its server_repo option to pr-8590 and start it (see its README: https://github.com/music-assistant/home-assistant-addon/blob/main/music_assistant_dev/README.md).
 ```
+
+**Needs a maintainer:** the draft-and-reply for the missing hardware test was refused twice by `post-review.yml` (run 47510987587: the PR body says only that the patch "has not been tested on hardware", which the workflow does not accept as "not tested on real hardware"). Nothing was posted on the PR. Please either ask the author for a real-Chromecast test or draft the PR by hand.
+
 </details>
 
 <details><summary><a href="https://github.com/music-assistant/support/pull/6929">support#6929</a> Bump actions/setup-python from 7.0.0 to 7.1.0 (S, auto approved)</summary>
