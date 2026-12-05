@@ -1,0 +1,92 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1a5c70b21fc4ceae9cf4b58a2b7085442e61d58b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "StreamsAudio keeps get_hls_substream and get_reconnecting_radio_stream and hands both off to RadioStreams, so audio_buffer.py, ogg_handler.py and the bbc_sounds provider keep calling them on mass.streams.audio unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 974
+  },
+  {
+   "fact": "Callers outside the streams controller called only the two methods that stayed on StreamsAudio, so moving the others is safe; the Ogg reader is one such caller.",
+   "file": "music_assistant/controllers/streams/ogg_handler.py",
+   "line": 425
+  },
+  {
+   "fact": "STREAMDETAILS_HLS_START_SECONDS_KEY keeps its value 'hls_start_seconds' in the streams constants, and both providers that read it now import it from there.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 397
+  },
+  {
+   "fact": "A search of repo/ finds no remaining reference to the moved private names (_parse_icy_metadata, _connect_radio_stream, _get_hls_radio_start, _resolve_radio_stream_details and the others) on StreamsAudio; audio.py now reaches them only through self._radio.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5028
+  },
+  {
+   "fact": "RadioStreams gets the same mass and StreamsAudio's own logger, so HTTP sessions, cache, metadata calls and log output stay as they were.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 778
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "About 5,400 lines after the PR. Only the changed hunks in pr.diff were read, plus searches of the whole file for the moved names; the rest of the file was not read in full."
+  },
+  {
+   "file": "tests/controllers/streams/test_get_media_stream.py",
+   "why": "Large test file. Only the changed hunks and searches of the whole file were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_reconnect.py",
+   "why": "Only the changed hunks and searches of the whole file were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_resolve_radio_stream.py",
+   "why": "Only the changed hunks and searches of the whole file were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_hls_substream.py",
+   "why": "Only the changed hunks and searches of the whole file were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_metadata_callback_guard.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_stream_title.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_icy_stream_url_image.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_ogg_handler.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/providers/ard_audiothek/test_now_playing.py",
+   "why": "Only the changed import hunk was read."
+  },
+  {
+   "file": "tests/providers/radioparadise/test_radioparadise.py",
+   "why": "Only the changed hunk was read."
+  },
+  {
+   "file": "music_assistant/providers/ard_audiothek/__init__.py",
+   "why": "Only the changed import hunk was read, plus a search for the moved key."
+  },
+  {
+   "file": "music_assistant/providers/bbc_sounds/now_playing.py",
+   "why": "Only the changed import hunk was read, plus a search for the moved key."
+  }
+ ],
+ "summary": "A clean move of the radio station code into RadioStreams in radio.py, with no change in behaviour. The two methods other code calls stay on StreamsAudio and hand off to RadioStreams, and no caller anywhere in the repository is left pointing at a moved name.",
+ "request_id": "server-8623-issue-7443850198",
+ "seconds": 85.440414027,
+ "credits": 75.5803
+}
