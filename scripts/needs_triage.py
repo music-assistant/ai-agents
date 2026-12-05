@@ -338,8 +338,9 @@ def pr_url(request):
     return f"https://github.com/{ORG}/{request['repo']}/pull/{request['pr']}"
 
 
-def follow_pushes(gate, triage_repo, token):
-    """End the started pushes that are finished, and make pending again those to start once more. Returns the PRs given up on."""
+def follow_pushes(gate, triage_repo, token, live):
+    """End the started pushes that are finished, and make pending again those to start once more; with the switch off (not live)
+    those end too, as they are. Returns the PRs given up on."""
     started = [(rid, r) for rid, r in gate["pushes"].items() if r["status"] == "started"]
     if not started:
         return []
@@ -369,7 +370,7 @@ def follow_pushes(gate, triage_repo, token):
             step = "give-up"
         outcome = rules.current_outcome(request, entry)
         judge = entry.get("judge") if outcome else None
-        if step == "again":
+        if step == "again" and live:
             if outcome == "incomplete" and (retry_at := rules.failure_step(request, NOW)[1]):
                 request["retry_at"] = retry_at.isoformat()
             request["tries"] += 1
@@ -423,9 +424,9 @@ def start_pushes(gate, work, heads, state, token, save):
             save(gate)
 
 
-def routine_work(gate, work, heads, state, last_run):
-    """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and a PR whose head
-    a push ended on, and that state.json hasn't reviewed, with what came of it in place of the reasons that went to Actions."""
+def routine_work(gate, work, heads, state, last_run, live):
+    """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and, while live, a PR
+    whose head a push ended on, and that state.json hasn't reviewed, with what came of it in place of the reasons that went to Actions."""
     if "pushes" not in gate:
         return work
     pushes.release(gate, [key for key in gate["cutoffs"] if key not in heads])  # closed PRs
@@ -433,6 +434,8 @@ def routine_work(gate, work, heads, state, last_run):
     for key in sorted(flying & set(heads)):
         work.pop(key, None)
         pushes.keep_cutoff(gate, key, last_run)
+    if not live:  # the routine's own rules see to a head that Actions reviewed
+        return work
     reviewed = state.get("prs", {})
     for key, reasons in work.items():
         ended = pushes.ended_for(gate, key, heads[key]["head"])
@@ -488,9 +491,9 @@ def main():
 
     clear_alarm(triage_repo, state_token, gate, last_run)
     if "pushes" in gate:
-        if gave_up := follow_pushes(gate, triage_repo, state_token):
+        if gave_up := follow_pushes(gate, triage_repo, state_token, live):
             poll_replies.notify_list(GAVE_UP_PUSH, gave_up)
-        if not live:  # started ones are followed to their end, but nothing starts again
+        if not live:  # started ones run to their end, but nothing starts again
             for rid in pushes.drop_pending(gate, lambda request: False):
                 log(f"dropping {rid}: pushes aren't reviewed on Actions")
     if routine and last_fired and last_fired > last_run and NOW - last_fired < RUN_GRACE:
@@ -503,7 +506,7 @@ def main():
         if live:
             start_pushes(gate, work, heads, state, state_token, save)
         if routine:
-            gate = wake_routine(triage_repo, state_token, state, gate, routine_work(gate, work, heads, state, last_run), last_run)
+            gate = wake_routine(triage_repo, state_token, state, gate, routine_work(gate, work, heads, state, last_run, live), last_run)
     save(gate)
 
 

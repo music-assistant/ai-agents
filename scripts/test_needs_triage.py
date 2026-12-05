@@ -284,14 +284,31 @@ def test_with_the_switch_off_the_gate_is_todays_and_drops_its_pending_pushes(mon
     assert gate.gh.gate["pushes"] == {} and f"dropping {rid}" in capsys.readouterr().out
 
 
-def test_with_the_switch_off_a_started_push_is_followed_to_its_end_and_nothing_starts(monkeypatch):
+def test_with_the_switch_off_a_started_push_that_would_retry_ends_and_the_pr_goes_back_with_todays_reasons(monkeypatch):
     gate = Gate()
     gate.run(monkeypatch, event="repository_dispatch")
     gate.end_push("incomplete", judge="crash")
     gate.gh.later(60)
+    gate.run(monkeypatch, event="repository_dispatch", pushes=None)
+    assert len(gate.gh.review_dispatched) == 1 and gate.gh.gate["pushes"] == {}
+    assert [(e["outcome"], e["judge"], e["request"]["attempt"]) for e in gate.gh.gate["ended"]] == [("incomplete", "crash", 1)]
+    gate.gh.later(60)
     gate.run(monkeypatch, pushes=None)
-    assert len(gate.gh.review_dispatched) == 1 and gate.gh.gate["pushes"] == {}  # its retry was dropped
-    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["new commit"]}]
+    assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": KEY, "reasons": ["new commit"]}]}]
+    assert len(gate.gh.review_dispatched) == 1
+
+
+def test_with_the_switch_off_a_running_push_keeps_its_pr_out_until_it_ends(monkeypatch):
+    gate = Gate()
+    gate.run(monkeypatch, event="repository_dispatch")
+    gate.gh.later(10)
+    gate.run(monkeypatch, pushes=None)
+    assert gate.gh.fired == [] and gate.gh.gate["pushes"][RID]["status"] == "started"
+    gate.end_push("done", judge="ok")
+    gate.gh.later(60)
+    gate.run(monkeypatch, pushes=None)
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["new commit"]}]  # not "reviewed on Actions": the routine's own rules
+    assert [(e["outcome"], e["judge"]) for e in gate.gh.gate["ended"]] == [("done", "ok")]
 
 
 def test_a_forged_wake_with_nothing_new_starts_nothing(monkeypatch):
