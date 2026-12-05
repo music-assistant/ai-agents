@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6f1abc0534e1fa28571ce3de41ffd59315f9e632",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 152,
+   "explanation": "The PR says older Squeezebox models only report FLAC once aioslimproto#639 ships, but the pin is still aioslimproto==3.6.10. Until it is bumped, a Squeezebox 2/3, Transporter or Boom user who picked FLAC (which played before) is silently switched to MP3, because FLAC is now offered only when `supported_codecs` lists `flc`.",
+   "fix": "Merge this with the aioslimproto pin bump in manifest.json and requirements_all.txt, or hold it until that release is out."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 153,
+   "explanation": "If a Logitech-firmware client reports none of pcm, flc or mp3, for example an empty list from an older HELO, `playable_formats` is empty and `output_codec` falls back to FLAC, which the first Squeezebox can't play. The aioslimproto source isn't in the repo, so this can't be confirmed by reading.",
+   "fix": "When none of the known codecs is reported, fall back to MP3."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/constants.py",
+   "line": 31,
+   "explanation": "The set leaves out other non-squeezelite device types such as softsqueeze, softsqueeze3 and softboom. Those keep the WAV default and full WAV rates, even if they read the format the same way.",
+   "fix": "Check how these types handle the strm format, and add them if they behave like the hardware."
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR has 'Maintenance / chore' ticked, but it fixes wrong-speed and noise playback on real hardware. The release notes would list it in the wrong section.",
+   "fix": "Tick 'Bugfix' instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only overrides provider-level properties. The shared `PlayerProtocol.output_codec` already falls back to the default level when a stored level is no longer offered, so no stored config breaks.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 509
+  },
+  {
+   "fact": "`get_output_format` reads the per-codec pairs via `get_supported_sample_rates(content_type)`, so WAV to Logitech firmware is held to 44.1 kHz/16 bit while FLAC and MP3 keep every rate.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6604
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "why": "Large file. Only the parts that read playable formats, codecs and device types were read."
+  },
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "Large shared file. Only the callers of `get_supported_sample_rates` were read."
+  }
+ ],
+ "summary": "The change does what the PR describes and has good tests. Its main risk is merging before the aioslimproto pin bump: older Squeezeboxes set to FLAC would silently drop to MP3.",
+ "request_id": "server-8576-issue-7428671898",
+ "seconds": 302.56585259300005,
+ "credits": 103.47174
+}
