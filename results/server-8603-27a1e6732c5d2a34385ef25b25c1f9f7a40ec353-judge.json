@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The description describes a user-facing fix: crossfades came out up to a second shorter than set. The ticked box is still 'Maintenance / chore', so the release notes will list this under the wrong label. This only affects labelling, not code.",
+    "reason": "The description describes a user-facing fix: crossfades came out shorter than the set time. But the ticked box is 'Maintenance / chore', so the derived label leaves it out of the bug fix section of the release notes. This doesn't affect the code.",
     "file": "pr.md",
     "line": null
    }
@@ -19,16 +19,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7443430068"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes crossfades on players that get one continuous stream, such as AirPlay and Snapcast. Before, the end of a track was released in whole seconds, so the fade could end up shorter than the crossfade time. The flow stream now releases whole frames down to exactly the crossfade window. A shared `tail_release_sizes` helper now does this for both the flow stream and the per-track stream. A track length that isn't a whole number of seconds is tested with several chunk sizes. The per-track path behaves as before, and the frame-aligned target means the fade-out slice is the full window.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. This changes how audio is streamed to physical players, so it still needs a test on real hardware (AirPlay or Snapcast with crossfade on) before merge.",
+  "review": "Thanks @marcelveldt! This fixes crossfades on players that get one continuous stream, such as AirPlay and Snapcast. Before, the held end of a track was released in whole seconds, so the fade could come out shorter than the set crossfade time. The flow stream now releases whole frames down to exactly the crossfade window. It shares a `tail_release_sizes` helper with the per-track stream, which behaves as before. New tests use track lengths that aren't a whole number of seconds, with several chunk sizes. The change has been tested on real AirPlay speakers.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "The fix is correct, and tests cover tracks that aren't a whole number of seconds long. The only finding is minor (the wrong change-type box is ticked), and a test on real hardware is still needed."
+  "summary": "A clean fix with tests. It was tested on real AirPlay hardware, and only a minor labelling point remains: the 'Bugfix' box should be ticked."
  },
- "request_id": "server-8603-issue-7440120656",
- "seconds": 24.990424085,
- "credits": 17.28904
+ "request_id": "server-8603-push-27a1e6732c5d",
+ "seconds": 21.068784360999985,
+ "credits": 14.05656
 }
