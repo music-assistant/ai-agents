@@ -1381,6 +1381,7 @@ def test_what_is_left_of_a_tokens_calls_is_from_its_last_response(monkeypatch):
 
 def test_a_poll_logs_what_is_left_of_the_bots_calls_once(gh, monkeypatch, capsys):
     monkeypatch.setattr(pr, "CALLS_LEFT", {"bot": "4321", "state": "900"}, raising=False)
+    gh.gate, gh.gate_sha = {"ended": []}, "g1"  # without one, the poll logs that it is missing
     gh.run(monkeypatch)
     assert capsys.readouterr().out == "API calls left this hour: 4321\n"
 

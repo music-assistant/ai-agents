@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 ACTIONS = ("reply", "recheck")  # what respond.yml answers; the stronger one last
 REVIEW_ACTIONS = ("review", "review_again")  # what review.yml answers, the stronger one last
+PUSH = ("push",)  # review.yml too: the review of a new head that the gate starts, with no comment and no requester
 BOUND = ("approve",)  # review.yml too, but for one commit: it is never joined by another comment, and never retried after a move
 STRENGTH = ("reply", "recheck", "approve", "review", "review_again")  # which action a wake-up keeps when it takes a request
 MAX_STARTS_PER_HOUR = 60
@@ -38,7 +39,13 @@ POSTED_WITHOUT_EVERY = timedelta(hours=1)
 APPROVE_MOVED_LINE = "The PR changed after you asked me to approve it. Please ask again for the new commit."
 
 
+def push_id(repo, pr, head):
+    return f"{repo}-{pr}-push-{head[:12]}"
+
+
 def request_id(request):
+    if request["action"] == "push":
+        return push_id(request["repo"], request["pr"], request["head_sha"])
     first = request["comments"][0]
     return f"{request['repo']}-{request['pr']}-{first['kind']}-{first['id']}"
 
@@ -48,7 +55,7 @@ def pr_of(request):
 
 
 def workflow_of(request):
-    return "review.yml" if request.get("action") in REVIEW_ACTIONS + BOUND else "respond.yml"
+    return "review.yml" if request.get("action") in REVIEW_ACTIONS + BOUND + PUSH else "respond.yml"
 
 
 def add_comment(requests, repo, pr, action, comment, login, head, now, author_review=False):

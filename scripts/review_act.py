@@ -47,6 +47,11 @@ MARKED = re.compile(r"<!-- marley (\S+) ([0-9a-f]{40}) (\S+) -->")
 LOCKFILES = {"package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml", "yarn.lock", "bun.lock", "poetry.lock", "uv.lock", "pdm.lock",
              "Pipfile.lock", "Cargo.lock", "Gemfile.lock", "composer.lock", "flake.lock"}
 OPEN_LINE = re.compile(r"\[(critical|problem)\] (.+?:(?:\d+|None)): ")
+# A finding line of a post: its severity tag first, after at most a list marker and a `place`: ("- [CRITICAL] `a.py:3`: ...", "1. [PROBLEM] ...")
+FINDING_LINE = re.compile(r"[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:`[^`\n]+`:[ \t]*)?\[(CRITICAL|PROBLEM)\]")
+# The files a finding line names: `path`, `path:line`, or a bare path:line
+NAMED = re.compile(r"`([^`\s]+?)(?::(?:\d+|None))?`|(?<![\w./-])([\w-][\w./-]*):\d+")
+RANK = {"problem": 1, "critical": 2}
 MAX_LISTED = 10  # findings in one follow-up
 MAX_REASONS = 5  # in an approve request's refusal
 # The fixed lines, which hold no word of a model
@@ -58,6 +63,7 @@ NOTHING_FRESH = "The review's checks weren't run again for this commit, so I'm n
 WAITS = "The approval waits for the rest of the review's checks."
 REFUSED_APPROVAL = "I can't approve this commit: {why}."
 ADDS = "This adds to the earlier review of this commit."
+BASE_ADDS = "This adds to my earlier review of this PR, now that the base branch is merged in."
 MORE = "{count} more weren't listed here for length."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
@@ -83,7 +89,7 @@ def act(request, files, tokens):
     check(request)
     bot, state, triage = tokens["bot"], tokens["state"], os.environ["GITHUB_REPOSITORY"]
     repo, number, rid, action = request["repo"], request["pr"], request["request_id"], request["action"]
-    base, told = f"repos/{pr.ORG}/{repo}", {}
+    base, told, push = f"repos/{pr.ORG}/{repo}", {}, action == "push"
 
     def save():
         responses.save(rg.api, triage, repo, number, entry, state)
@@ -95,7 +101,9 @@ def act(request, files, tokens):
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
         save()
-        if outcome != "done":
+        if push:
+            start_gate(triage, state)
+        elif outcome != "done":
             start_poller(triage, state)
         return outcome
 
@@ -107,10 +115,10 @@ def act(request, files, tokens):
 
     def refused(word):
         """Nothing of a refused text is posted or recorded, and Discord gets only the word. Unless it held a token's shape, a request
-        with no answer on this head gets the fixed line."""
+        with no answer on this head gets the fixed line; a push never does."""
         if not tell(TEXT_REFUSED.format(word=word)):
             raise RuntimeError("Discord didn't take what was refused")
-        if word == "token" or mine:
+        if word == "token" or mine or push:
             return end("incomplete", posted=list(mine.values()))
         return end("incomplete", posted=[send(reply("line", unfinished))["posted"]])
 
@@ -198,8 +206,14 @@ def act(request, files, tokens):
     # Only a leg that ran in this run brings something new: with none, the judge has only looked at the same findings again
     fresh = any(status == "ok" and leg not in handed for leg, status in statuses.items())
     held = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
+    base_only = push and gathered.get("base_only") is True
+    if base_only:
+        # Only the base was merged in, which can move the PR's lines: a file an earlier head's findings listed at this severity or higher has nothing new
+        listed_before = listed_files(log, items, reviews, inline)
+        held = [f for f in held if listed_before.get(f["file"], 0) < RANK[f["severity"]]]
     new = held if fresh else []
-    who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
+    # A push has nobody who asked, and mentions nobody, as the hourly routine doesn't
+    who = [] if push else [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
     unfinished = LAST_LINE if request["last"] else LINE
     people = {author} | ({request["requested_by"]} if action == "approve" else set())
     asked_line = ON_REQUEST.format(login=request["requested_by"]) if action == "approve" else ""
@@ -223,9 +237,14 @@ def act(request, files, tokens):
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
     approvable = bool(answer) and not why
-    # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
-    planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
-    plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
+    if push:
+        reviewed_by_us = any(is_review(part) for part in mine)
+        plan = review_decide.push_plan(legs_ok, judge_ok, bool(on_head) and not reviewed_by_us, reviewed_by_us, base_only, new, followups, approvable,
+                                       muted, moved, bool(pull.get("draft")))
+    else:
+        # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
+        planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
+        plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
     kind, outcome = plan["kind"], plan["outcome"]
     if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
         kind = "approval-refused" if legs_ok == 3 else "approval-waits"
@@ -257,7 +276,7 @@ def act(request, files, tokens):
             review.update(event="APPROVE" if kind == "approval" else "COMMENT", comments=placed,
                           body=review_decide.body(kind, answer, findings, extra, legs_ok, people, rid, head, part))
         elif kind == "followup":
-            text, listed = followup_text([f"@{login}" for login in who if login == author], new)
+            text, listed = followup_text([f"@{login}" for login in who if login == author], new, BASE_ADDS if base_only else ADDS)
             placed, _ = review_decide.place_inline([], listed, diff_of(repo, number, bot), people)
             review.update(comments=placed, body=review_decide.body("followup", {**answer, "review": text}, listed, [], legs_ok, people, rid, head, part))
         elif kind == "line":
@@ -326,14 +345,24 @@ def propose(candidates, request, today, tokens):
     return []
 
 
+def start_gate(triage, token):
+    """Wakes the gate, which owns a push's retries and the next head. Never raises."""
+    try:
+        if pr.api("POST", f"repos/{triage}/dispatches", token, {"event_type": "bot-push"}) is None:
+            pr.log("warning: the gate wasn't found")
+    except RuntimeError:
+        pr.log("warning: the gate couldn't be woken; its schedule follows")
+
+
 def check(request):
     """Raises RuntimeError unless the request is as the router sends it, whatever ran before act: act holds the bot's token."""
     try:
         comments = request["comments"]
         right = (request["repo"] in pr.REPOS and rg.is_id(request["pr"]) and rg.is_sha(request["head_sha"])
-                 and request["action"] in review_gather.REQUEST_ACTIONS and comments
+                 and request["action"] in review_gather.REQUEST_ACTIONS
                  and all(c["kind"] in ("issue", "review") and rg.is_id(c["id"]) and LOGIN.fullmatch(c["by"]) for c in comments)
-                 and request["requested_by"] in [c["by"] for c in comments] and request["request_id"] == request_id(request)
+                 and (request["requested_by"] == "" and comments == [] if request["action"] == "push"
+                      else comments and request["requested_by"] in [c["by"] for c in comments]) and request["request_id"] == request_id(request)
                  and type(request["attempt"]) is int and 0 < request["attempt"] < 10 ** 9 and type(request["last"]) is bool)
     except (KeyError, TypeError, AttributeError):
         right = False
@@ -401,6 +430,28 @@ def on_pr(finding, on_head, review_comments, head):
     return any(place.search(r.get("body") or "") for r in on_head)
 
 
+def listed_files(log, items, reviews, review_comments):
+    """{file: the RANK of the highest severity} of the criticals and problems Bot-MArley listed on any head, from finding records only: act's
+    said lines, its tagged inline comments, and the finding lines of its submitted reviews (the routine's too)."""
+    records = []
+    for e in log:
+        if isinstance(e, dict):
+            records += [(m[1], m[2].rsplit(":", 1)[0]) for lines in said_of(e, e.get("head_sha"), items).values() for line in lines
+                        if (m := OPEN_LINE.match(line))]
+    for c in review_comments:
+        if (c.get("user") or {}).get("id") == pr.BOT_ID and (tag := FINDING_LINE.match(c.get("body") or "")):
+            records.append((tag[1], c.get("path")))
+    for r in reviews:
+        if reviewed_on(r, r.get("commit_id")):
+            records += [(tag[1], named[1] or named[2]) for line in (r.get("body") or "").splitlines() if (tag := FINDING_LINE.match(line))
+                        for named in NAMED.finditer(line)]
+    found = {}
+    for severity, path in records:
+        if isinstance(path, str):
+            found[path] = max(found.get(path, 0), RANK[severity.lower()])
+    return found
+
+
 def place_of(finding):
     return f"{finding['file']}:{finding['line']}" if finding["line"] else finding["file"]
 
@@ -448,10 +499,10 @@ def keys_of(lines):
     return {found[2] for line in lines if (found := OPEN_LINE.match(line))}
 
 
-def followup_text(mentions, new):
+def followup_text(mentions, new, intro=ADDS):
     """(a follow-up's text, the findings it lists): criticals first, as many as fit in the judge's length, at most MAX_LISTED, and how
     many more there are."""
-    lines, listed = [" ".join([*mentions, ADDS]), ""], []
+    lines, listed = [" ".join([*mentions, intro]), ""], []
     new = sorted(new, key=lambda f: f["severity"] != "critical")
     for f in new[:MAX_LISTED]:
         line = f"- [{f['severity'].upper()}] `{place_of(f)}`: {f['reason']}"

@@ -1881,6 +1881,7 @@ def test_the_workflow_passes_the_mode_and_may_start_workflows():
     step, = [s for s in job["steps"] if "run" in s]
     assert step["run"].strip() == "python3 scripts/poll_replies.py" and step["env"]["COMMANDS_BY"] == "${{ vars.COMMANDS_BY }}"
     assert step["env"]["REVIEWS_BY"] == "${{ vars.REVIEWS_BY }}"
+    assert step["env"]["PUSHES_BY"] == "${{ vars.PUSHES_BY }}"
     assert step["env"]["STATE_TOKEN"] == "${{ github.token }}"
     checkout, = [s for s in job["steps"] if "uses" in s]
     assert checkout["with"] == {"sparse-checkout": "scripts", "persist-credentials": False}
@@ -2049,6 +2050,12 @@ def test_the_workflow_of_a_request():
     assert [rules.workflow_of({"action": a}) for a in ("reply", "recheck", "review", "review_again", "approve")] == [
         "respond.yml", "respond.yml", "review.yml", "review.yml", "review.yml"]
     assert rules.REVIEW_ACTIONS == ("review", "review_again") and rules.BOUND == ("approve",)
+
+
+def test_a_push_has_its_own_id_and_workflow():
+    request = {"repo": "server", "pr": 7, "action": "push", "head_sha": "a" * 40, "requested_by": "", "comments": []}
+    assert rules.request_id(request) == "server-7-push-aaaaaaaaaaaa" == rules.push_id("server", 7, "a" * 40)
+    assert rules.workflow_of(request) == "review.yml" and rules.PUSH == ("push",)
 
 
 def test_a_comment_joins_only_a_waiting_request_of_its_workflow_and_never_an_approve():
@@ -2663,3 +2670,147 @@ def test_alarms_parse_no_mentions(monkeypatch):
     assert len(sent_) == len(messages) + 1
     assert all(body["allowed_mentions"] == {"parse": []} for body in sent_)
     assert not any("@" in body["content"] for body in sent_)
+
+
+# --- the legs' health from the push attempts the gate followed ------------------------------------
+
+def push_request(number, head="a" * 40, tries=0, moved=0):
+    return {"repo": "server", "pr": number, "action": "push", "head_sha": head, "requested_by": "", "comments": [], "status": "started",
+            "attempt": 1, "queued_at": pr.NOW.isoformat(), "started_at": pr.NOW.isoformat(), "moved": moved, "tries": tries}
+
+
+def push_attempt(number, minutes=0, tries=0, moved=0, **entry):
+    """A push attempt as the gate keeps it: the request as it ran, the fields of its entry, and when the gate followed it."""
+    request = push_request(number, tries=tries, moved=moved)
+    return {"request": request, "entry": {k: v for k, v in leg_entry(**entry).items() if k != "request_id"},
+            "time": (pr.NOW + timedelta(minutes=minutes)).isoformat()}
+
+
+def follow(health, attempts, minutes=0):
+    return pr.follow_pushes(health, attempts, pr.NOW + timedelta(minutes=minutes))
+
+
+def test_the_first_poll_counts_no_old_pushes():
+    health = {}
+    old = [push_attempt(1, -30, sage="exit"), push_attempt(2, -20, sage="exit")]
+    assert follow(health, old) == []
+    assert health["pushes_seen"] == pr.NOW.isoformat()
+    assert "legs" not in health
+    assert follow(health, old) == []  # still counts none of them
+    assert "legs" not in health
+
+
+def test_a_failed_push_and_a_failed_request_on_different_prs_put_a_leg_out():
+    health = {}
+    follow(health, [])
+    legs_of(health, 1, leg_entry(sage="exit"))  # a review request on server#1
+    assert follow(health, [push_attempt(2, 1, sage="timeout")], minutes=2) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    assert health["legs"]["sage"]["out_since"]
+
+
+def test_a_push_retry_changes_nothing():
+    health = {}
+    follow(health, [])
+    attempts = [push_attempt(1, 1, tries=1, sage="exit", posted=["u"]), push_attempt(2, 2, tries=1, sage="exit", posted=["u"]),
+                push_attempt(3, 3, moved=1, sage="exit", posted=["u"])]
+    assert follow(health, attempts, minutes=5) == []
+    assert "legs" not in health  # as for a review request's retry; what it posted without is still told, as a request's is
+    assert sorted(health["posted_without"]) == ["server#1", "server#2", "server#3"]
+
+
+def test_a_lost_attempt_says_nothing():
+    health = {}
+    follow(health, [])
+    lost = [dict(push_attempt(n, n), entry=None) for n in (1, 2)]
+    assert follow(health, lost, minutes=3) == [] and "legs" not in health and health["pushes_seen"] == lost[1]["time"]
+
+
+def test_an_attempt_already_counted_is_not_counted_twice():
+    health = {}
+    follow(health, [])
+    first, second = push_attempt(1, 1, sage="exit"), push_attempt(2, 2, sage="exit")
+    assert follow(health, [first], minutes=3) == []
+    assert follow(health, [first, second], minutes=3) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    assert health["pushes_seen"] == second["time"]
+    assert follow(health, [first, second], minutes=4) == []
+    assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"]
+
+
+def test_pushes_are_counted_in_time_order():
+    health = {}
+    follow(health, [])
+    follow(health, [push_attempt(2, 2, sage="exit"), push_attempt(1, 1, sage="exit")], minutes=3)
+    assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"]
+
+
+def test_a_push_posted_without_a_leg_joins_the_hourly_message():
+    health = {}
+    follow(health, [])
+    follow(health, [push_attempt(4, 1, claude="exit", posted=["u"])], minutes=2)
+    assert rules.due_posted_without(health, pr.NOW + timedelta(minutes=3)) == [("Bot-MArley posted a review without Claude (exited with an error)", "server#4")]
+
+
+def test_an_attempt_that_cant_be_counted_keeps_pushes_seen_before_its_group():
+    health = {}
+    follow(health, [])
+    a, b, c = push_attempt(1, 1, sage="exit"), push_attempt(2, 2, sage="exit"), push_attempt(3, 2, sage="exit")
+    del b["request"]["repo"]
+    with pytest.raises(KeyError):
+        follow(health, [a, b, c], minutes=3)
+    assert health["pushes_seen"] == a["time"]
+
+
+def gate_with(gh, *attempts):
+    gh.gate, gh.gate_sha = {"attempts": list(attempts)}, "g1"
+
+
+def pushes_on(monkeypatch):
+    monkeypatch.setenv("PUSHES_BY", "github")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+
+
+@pytest.mark.parametrize("pushes, reviews", [(None, "github"), ("github", "claude"), ("shadow", "github"), ("github", None)])
+def test_with_the_switch_off_gate_json_is_not_read(gh, monkeypatch, pushes, reviews):
+    for name, value in (("PUSHES_BY", pushes), ("REVIEWS_BY", reviews)):
+        if value is None:
+            monkeypatch.delenv(name, raising=False)
+        else:
+            monkeypatch.setenv(name, value)
+    gh.state["health"] = {"pushes_seen": pr.NOW.isoformat()}
+    gate_with(gh, push_attempt(1, 1, sage="exit"), push_attempt(2, 2, sage="exit"))
+    gh.run(monkeypatch)
+    assert not [c for c in gh.calls if "gate.json" in c]
+    assert gh.state["health"]["pushes_seen"] == pr.NOW.isoformat() and "legs" not in gh.state["health"]
+
+
+def test_a_missing_gate_json_is_a_log_line_and_nothing_else(gh, monkeypatch, capsys):
+    pushes_on(monkeypatch)
+    poll(gh, monkeypatch)
+    assert gh.discord == [] and "pushes_seen" not in gh.state["health"]
+    assert "no gate.json on gate-state yet" in capsys.readouterr().out
+
+
+def test_a_gate_json_that_cant_be_read_does_not_stop_the_poll(gh, monkeypatch, capsys):
+    gh.gate, gh.gate_sha = "not a gate", "g1"
+    pushes_on(monkeypatch)
+    poll(gh, monkeypatch)
+    assert "couldn't" in capsys.readouterr().out and gh.state["last_seen"] == pr.NOW.isoformat()
+    gh.broken.add("GET repos/music-assistant/pr-triage/contents/gate.json")
+    gh.gate = {"attempts": []}
+    poll(gh, monkeypatch, minutes=5)
+    assert gh.discord == []
+
+
+def test_a_push_and_a_request_that_failed_send_one_message_through_the_poll(gh, monkeypatch):
+    gate_with(gh)
+    pushes_on(monkeypatch)
+    poll(gh, monkeypatch)
+    assert gh.state["health"]["pushes_seen"] == pr.NOW.isoformat()
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit")
+    attempt = push_attempt(2, 8, sage="exit")
+    gh.gate["attempts"].append(attempt)
+    poll(gh, monkeypatch, minutes=5)
+    assert gh.discord == [LEG_OUT.format(leg="sage")]
+    poll(gh, monkeypatch, minutes=5)
+    assert gh.discord == [LEG_OUT.format(leg="sage")]  # told once
+    assert gh.state["health"]["pushes_seen"] == attempt["time"]

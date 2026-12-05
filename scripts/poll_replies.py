@@ -19,6 +19,8 @@ Environment:
   REVIEWS_BY             who answers reviews and approvals: claude (the responder; also when unset or anything else), shadow (the responder,
                          and a review is also dispatched to review.yml, which saves its review and posts nothing) or github (review.yml, as
                          requests like those of respond.yml)
+  PUSHES_BY              github, with REVIEWS_BY github too: the gate reviews new heads on Actions, and their attempts count in the legs'
+                         health (read from gate.json); anything else: they don't
   DRY_RUN=1              print what would happen, change nothing
   POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
 """
@@ -494,6 +496,11 @@ def reviews_by():
     return value if value in ("shadow", "github") else "claude"
 
 
+def pushes_by():
+    value = os.environ.get("PUSHES_BY")
+    return value if value in ("shadow", "github") else "claude"
+
+
 TITLES = {"respond.yml": "Respond", "review.yml": "Review"}  # what a run of each is called until its request ID
 
 
@@ -626,6 +633,42 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
             store.state["author_reviews"].append({"key": pr_of(request), "head_sha": request["head_sha"], "time": NOW.isoformat()})
         log(f"{rid} ended: {outcome or 'no answer'}")
         del requests[rid]
+
+
+def follow_pushes(health, attempts, now):
+    """Count the push attempts the gate has followed since the last poll in the legs' health, as follow_requests does for review requests.
+    attempts: gate.json's list of {"request", "entry", "time"}: the request as it ran, and the fields of its entry. Returns what Discord
+    has to be told, as (intro, item). The first time, nothing old is counted: it starts from the newest attempt."""
+    seen = health.get("pushes_seen")
+    if not seen:
+        health["pushes_seen"] = max([parse_time(a["time"]) for a in attempts] + [now]).isoformat()
+        return []
+    messages, times = [], sorted({a["time"] for a in attempts if parse_time(a["time"]) > parse_time(seen)}, key=parse_time)
+    for time in times:
+        # The gate stamps the attempts of one run alike, so pushes_seen moves past a time only when every attempt with it is counted;
+        # a group cut short is counted again whole, which counts a key twice to no effect
+        for item in (a for a in attempts if a["time"] == time):
+            messages += note_legs(health, item["request"], item["entry"], now)
+            note_posted_without(health, item["request"], item["entry"])
+        health["pushes_seen"] = time
+    return messages
+
+
+def gate_attempts(repo, token):
+    """The push attempts the gate has followed, from gate.json on gate-state; None when it isn't there yet or can't be read."""
+    try:
+        meta = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token)
+        if not meta:
+            log("no gate.json on gate-state yet; no pushes to count")
+            return None
+        raw = meta["content"] and base64.b64decode(meta["content"])
+        if not raw:  # a file over 1 MB comes back without its content
+            raw = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token, accept="application/vnd.github.raw", raw=True).encode()
+        attempts = json.loads(raw).get("attempts", [])
+        return attempts if isinstance(attempts, list) else None
+    except Exception as err:
+        log(f"warning: couldn't read the push attempts the gate followed: {err}")
+        return None
 
 
 def give_up_request(token, request, outcome, pr_info, report):
@@ -1043,6 +1086,13 @@ def main():
     state["starts"] = [s for s in state["starts"] if parse_time(s["time"]) > NOW - timedelta(hours=2)]
     had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
     follow_requests(store, muted, pr_info, bot_token, deadline, report)
+    pushes_live = pushes_by() == "github" and reviews_by() == "github"
+    if pushes_live and (attempts := gate_attempts(triage_repo, state_token)) is not None:
+        try:
+            for message in follow_pushes(state["health"], attempts, NOW):
+                report(*message)
+        except Exception as err:  # a malformed gate.json must not stop the poll
+            log(f"warning: couldn't count the push attempts the gate followed: {err}")
     live = {workflow for workflow, by in (("respond.yml", mode), ("review.yml", reviews_by())) if by == "github"}
     hand_over(requests, state["pending"], live)
     if live:

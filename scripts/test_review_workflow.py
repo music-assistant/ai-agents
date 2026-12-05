@@ -52,8 +52,11 @@ done
 [[ $SHADOW =~ ^(true|false)$ ]] || refuse "shadow must be true or false"
 case "$REPO" in REPOS) ;; *) refuse "unknown repo" ;; esac
 [[ $PR =~ ^[1-9][0-9]*$ ]] || refuse "pr must be a number"
-[[ $ACTION =~ ^(review|review_again|approve)$ ]] || refuse "action must be review or review_again or approve"
-[[ $REQUEST_ID =~ ^"$REPO-$PR"-(issue|review)-[1-9][0-9]*$ ]] || refuse "request_id must be one of this PR"
+[[ $ACTION =~ ^(review|review_again|approve|push)$ ]] || refuse "action must be review or review_again or approve or push"
+[[ $REQUEST_ID =~ ^"$REPO-$PR"-((issue|review)-[1-9][0-9]*|push-[0-9a-f]{12})$ ]] || refuse "request_id must be one of this PR"
+[[ $ACTION != push || $REQUEST_ID == "$REPO-$PR-push-${HEAD_SHA:0:12}" ]] || refuse "a push's request_id must name its head"
+[[ $ACTION != push || $SHADOW == false ]] || refuse "a push is never a shadow"
+[[ $ACTION == push || $REQUEST_ID != "$REPO-$PR-push-"* ]] || refuse "only a push has a push's request_id"
 [[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
 [[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
 [[ $HEAD_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "head_sha must be 40 hex digits"
@@ -780,11 +783,26 @@ def test_shadow_false_is_accepted(tmp_path):
     assert done.returncode == 0 and done.stdout == done.stderr == ""
 
 
+PUSH = {"ACTION": "push", "SHADOW": "false", "REQUEST_ID": "server-1234-push-0123456789ab"}
+
+
 @linux
-def test_push_is_still_refused(tmp_path):
+def test_a_push_is_accepted_for_its_own_head_and_never_in_shadow(tmp_path):
     assert set(flow()[True]) == {"workflow_dispatch"}
-    done = check(tmp_path, {**GOOD, "ACTION": "push"})
-    assert done.returncode == 1 and done.stdout == "::error::action must be review or review_again or approve\n"
+    assert flow()[True]["workflow_dispatch"]["inputs"]["action"]["options"] == ["review", "review_again", "approve", "push"]
+    assert check(tmp_path, {**GOOD, **PUSH}).returncode == 0
+    for n, (change, said) in enumerate((({"SHADOW": "true"}, "a push is never a shadow"), ({"REQUEST_ID": "server-1234-push-aaaaaaaaaaaa"}, "a push's request_id must name its head"),
+                                         ({"REQUEST_ID": "server-1234-push-0123456789"}, "request_id must be one of this PR"))):
+        (tmp_path / str(n)).mkdir()
+        done = check(tmp_path / str(n), {**GOOD, **PUSH, **change})
+        assert done.returncode == 1 and done.stdout == f"::error::{said}" + chr(10)
+
+
+@linux
+@pytest.mark.parametrize("action", ["review", "review_again", "approve"])
+def test_only_a_push_has_a_push_request_id(tmp_path, action):
+    done = check(tmp_path, {**GOOD, "ACTION": action, "REQUEST_ID": "server-1234-push-0123456789ab"})
+    assert done.returncode == 1 and done.stdout == "::error::only a push has a push's request_id" + chr(10)
 
 
 @linux
@@ -805,7 +823,7 @@ BAD = [
                   "0123456789abcdef0123456789abcdef01234567\n", "g123456789abcdef0123456789abcdef01234567"]),
     ("REPO", ["Server", "pr-triage", "", "server|frontend", "*"]),
     ("PR", ["0", "01234", "-1", "", "1234 ", "12345", "$(id)"]),
-    ("ACTION", ["push", "reply", "", "review ", "Review", "review\n", "review|approve"]),
+    ("ACTION", ["reply", "", "review ", "Review", "review\n", "review|approve"]),
     ("REQUEST_ID", ["server-1234-issue-0", "server-1234-pullreview-9", "server-1235-issue-99", "server-1234-issue-99\n", ""]),
     ("ATTEMPT", ["0", "01", "", "x", "1234567890"]),
     ("REQUEST", ["", "{}", "a b", "YWFh\n", "$(id)"]),

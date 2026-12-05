@@ -1,5 +1,6 @@
 """Tests for review_decide.py: what a live review may post. Run: python -m pytest scripts/test_review_decide.py"""
 
+import itertools
 import re
 import sys
 from pathlib import Path
@@ -12,7 +13,7 @@ import clean_text  # noqa: E402
 import review_answer  # noqa: E402
 import poll_replies as pr  # noqa: E402
 import sandbox_check  # noqa: E402
-from review_decide import _new_side, body, confirmed, hardware_ok, maintainer_changes_requested, place_inline, plan, verdict, verify_points  # noqa: E402
+from review_decide import _new_side, body, confirmed, hardware_ok, maintainer_changes_requested, place_inline, plan, push_plan, verdict, verify_points  # noqa: E402
 
 RID = "server-1234-issue-99"
 H = "a" * 40
@@ -354,6 +355,49 @@ def test_one_leg_out_posts_findings_says_checks_are_running_and_never_approves()
 
 def test_a_third_follow_up_on_a_head_posts_nothing():
     assert plan(3, True, True, "review", [F], 2, False, False, False)["kind"] == "link"
+
+
+# --- push_plan ------------------------------------------------------------------------------------
+
+def pushed(**more):
+    return {"legs_ok": 3, "judge_ok": True, "reviewed_by_other": False, "reviewed_by_us": False, "base_only": False, "new": [], "followups": 0,
+            "approvable": False, "muted": False, "moved": False, "draft": False, **more}
+
+
+PUSH_TABLE = [
+    (pushed(muted=True, moved=True, draft=True, new=[F]), "nothing", "done"),
+    (pushed(moved=True, draft=True, legs_ok=0), "nothing", "moved"),
+    (pushed(draft=True, legs_ok=0, new=[F], approvable=True), "nothing", "done"),
+    (pushed(legs_ok=0, new=[F]), "nothing", "incomplete"),
+    (pushed(judge_ok=False, reviewed_by_other=True), "nothing", "incomplete"),
+    (pushed(reviewed_by_other=True, new=[F], approvable=True), "nothing", "done"),
+    (pushed(reviewed_by_other=True, legs_ok=1, new=[F]), "nothing", "done"),
+    (pushed(reviewed_by_us=True, new=[F]), "followup", "done"),
+    (pushed(reviewed_by_us=True, new=[F], followups=1, legs_ok=2), "followup", "incomplete"),
+    (pushed(base_only=True, new=[F]), "followup", "done"),
+    (pushed(base_only=True, new=[F], legs_ok=1), "followup", "incomplete"),
+    (pushed(reviewed_by_us=True, new=[F], followups=2), "nothing", "done"),
+    (pushed(reviewed_by_us=True, approvable=True), "nothing", "done"),
+    (pushed(reviewed_by_us=True, legs_ok=2), "nothing", "incomplete"),
+    (pushed(base_only=True, approvable=True), "nothing", "done"),
+    (pushed(base_only=True, new=[F], followups=2, legs_ok=2), "nothing", "incomplete"),
+    (pushed(approvable=True), "approval", "done"),
+    (pushed(approvable=True, legs_ok=2), "review", "incomplete"),
+    (pushed(new=[F]), "review", "done"),
+    (pushed(legs_ok=1, new=[F]), "review", "incomplete"),
+]
+
+
+@pytest.mark.parametrize("args, kind, outcome", PUSH_TABLE, ids=range(len(PUSH_TABLE)))
+def test_push_plan(args, kind, outcome):
+    assert push_plan(**args) == {"kind": kind, "outcome": outcome}
+
+
+def test_a_push_never_gets_a_fixed_line():
+    for values in itertools.product((0, 1, 3), *[(False, True)] * 9, (0, 2)):
+        legs_ok, judge_ok, other, us, base_only, new, approvable, muted, moved, draft, followups = values
+        decided = push_plan(legs_ok, judge_ok, other, us, base_only, [F] if new else [], followups, approvable, muted, moved, draft)
+        assert decided["kind"] in ("nothing", "followup", "review", "approval")
 
 
 # --- body -----------------------------------------------------------------------------------------

@@ -41,7 +41,7 @@ from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 ACTIONS = ("review", "review_again")
 # What a request may ask for: an approval gets the same gathering, and counts in no review log
-REQUEST_ACTIONS = ACTIONS + ("approve",)
+REQUEST_ACTIONS = ACTIONS + ("approve", "push")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
                     "model.txt")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
@@ -122,7 +122,9 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     return {"head": head, "merged": merged, "conflicts": conflicts, "mode": mode, "reason": reason, "lines": lines,
             "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
             # What the judge's answer is checked against, kept where no sandbox can change it
-            "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced)}
+            "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced),
+            # A push whose own patches are those of the last full review: only the base was merged in
+            "base_only": request["action"] == "push" and change is not None and not change["own"]}
 
 
 def reusable_legs(triage, repo, number, head, request, token, forced):
@@ -237,7 +239,7 @@ def last_review(log, entry):
         incomplete = entry.get("review_incomplete") is True or bool(entry.get("skipped_files"))
         records.append((entry.get("last_run_reviewed"), {"full_head": full.get("head"), "conflicts": conflicts, "open": open_findings(entry.get("findings")),
                                                          "incomplete": incomplete}))
-    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS]
+    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS + ("push",)]
     if reviews:
         latest = reviews[-1]
         review = latest.get("review") if isinstance(latest.get("review"), dict) else {}
@@ -274,7 +276,7 @@ def open_findings(findings):
 
 def delta(repo, base, old_head, head, token):
     """What changed in the PR's own change since old_head, by GitHub's compare (TRIAGE.md step 3): the PR's files whose
-    patch against the base differs, or that the base changed since old_head (merged in or not); delta.diff, which is
+    patch against the base differs ("own"), or that the base changed since old_head (merged in or not); delta.diff, which is
     old_head...head for those files; its lines, in all and per file ("changed"); the files the PR touched at old_head with
     their lines then ("before"); and whether a comparison listed so many files that some may be missing ("cut"). None when
     old_head is gone."""
@@ -287,13 +289,13 @@ def delta(repo, base, old_head, head, token):
     if now is None:
         raise RuntimeError("the PR's head can't be compared")
     before, after = patches(then), patches(now)
-    files = {path for path in before.keys() | after.keys() if before.get(path) != after.get(path)}
-    files |= after.keys() & {f["filename"] for f in ahead["files"]}
+    own = {path for path in before.keys() | after.keys() if before.get(path) != after.get(path)}
+    files = own | (after.keys() & {f["filename"] for f in ahead["files"]})
     changes = [f for f in since["files"] if f["filename"] in files]
     diff = "".join(f"diff --git a/{f.get('previous_filename') or f['filename']} b/{f['filename']}\n{f.get('patch') or '(no patch: binary or too large)'}\n"
                    for f in changes)
     changed = {f["filename"]: size(f) for f in changes}
-    return {"files": sorted(files), "diff": diff, "lines": sum(changed.values()), "changed": changed,
+    return {"files": sorted(files), "own": sorted(own), "diff": diff, "lines": sum(changed.values()), "changed": changed,
             "before": {f["filename"]: size(f) for f in then["files"]}, "cut": any(len(c["files"]) >= MAX_FILES for c in (then, since, now, ahead))}
 
 
