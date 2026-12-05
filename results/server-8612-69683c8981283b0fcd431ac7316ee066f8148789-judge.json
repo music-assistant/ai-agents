@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "69683c8981283b0fcd431ac7316ee066f8148789",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The upgrade still happens: at playback, a library track whose chosen copy is below the upgrade quality triggers a one-time search of the streaming services for a better copy (`_search_better_copy`). Skipping streaming copies at migration only moves that search to the first play, within a set time limit. The code comment is slightly imprecise when an upgrade quality is set, but nothing breaks.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4483
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The early stop counted streaming matches, so a track with no local copy stopped after the first streaming match. Only stop after a non-streaming match, and add a test with two streaming providers and no local match.",
+    "raised_by": [
+     "pullreview-6204055676",
+     "review-4811767766"
+    ],
+    "settled_by": [
+     "review-4811806306"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! With \"Prefer local\" set, playlist migration into Music Assistant now searches local sources first. It skips the streaming services for a song that already has, or gets, a local match. Without that mode nothing changes. The earlier requested change is fixed: the search now stops only after a non-streaming match, and a test covers two streaming services with no local copy (`music_assistant/controllers/music/media/tracks.py:1769`). With \"Upgrade copies below\" set, playback still searches the streaming services for a better copy, so nothing is lost there.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "The earlier critical early-stop bug is fixed and tested, and no open problems remain. The one remaining point is minor: when an upgrade quality is set, the better-copy search moves from migration to the first play."
+ },
+ "request_id": "server-8612-issue-7440791601",
+ "seconds": 34.473037507000015,
+ "credits": 22.08548
+}
