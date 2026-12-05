@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a0f58d17c66afaec62ae7bed57bbe72ca4a79d23",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/snapcast/control.py",
+   "line": 113,
+   "explanation": "The guard only covers `players/cmd/*`. Snapcast client buttons send `player_queues/next`, `previous`, `play`, `pause` and `play_pause`. Those commands (player_queues/controller.py:1162-1300) have no announcement check, so pressing next on a Snapcast client during an announcement still moves the queue, and play still starts music when the clip ends.",
+   "fix": "Put the same announcement check on the `player_queues` transport commands, or route Snapcast control through `players/cmd/*`."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/helpers.py",
+   "line": 170,
+   "explanation": "The flag is checked once, before the command waits for any lock. `ATTR_ANNOUNCEMENT_IN_PROGRESS` is only set after the announcement takes the lock and renders its TTS (announcements.py:182-193, 325). A play pressed in that gap passes the check, waits on `_playback_owner_locks` in `cmd_play`, then resumes the queue after the clip. That is the bug this PR fixes, for a player that was paused or idle before.",
+   "fix": "Check the flag again in `cmd_play` once the lock is held, or set the flag before the TTS render."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/players/test_player_controller.py",
+   "line": 2918,
+   "explanation": "The tests only cover a command that arrives after the flag is set. Nothing covers a play that arrives while the announcement holds the lock but has not set the flag yet.",
+   "fix": null
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`ignored_while_announcing` defaults to False, so every other command using `handle_player_command` (stop, resume, volume, seek and others) behaves as before.",
+   "file": "music_assistant/controllers/players/helpers.py",
+   "line": 88
+  },
+  {
+   "fact": "The only internal `cmd_play` call during an announcement is the restore of a group without set_members. It runs in the task that took `get_group_and_player_lock`, so `holds_player_lock` exempts it. The other restore paths call `_handle_cmd_resume` directly.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1117
+  },
+  {
+   "fact": "Provider callers of `cmd_play`, `cmd_pause`, `cmd_next_track` and `cmd_previous_track` (airplay, sendspin, yandex, plex, msx_bridge, squeezelite bridge) forward device buttons. Dropping them during a clip is the intended behavior, and the early return raises no error they would have to handle.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 243
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/players/test_player_controller.py",
+   "why": "Very large file: I read the added test class and the helpers it uses (lines 221, 321, 350, 366), not the whole file."
+  },
+  {
+   "file": "music_assistant/controllers/players/README.md",
+   "why": "Large file: I read only the changed announcement section from the diff."
+  },
+  {
+   "file": "music_assistant/controllers/players/playback.py",
+   "why": "I read lines 60-420, which hold every changed decorator, not the rest of the file."
+  }
+ ],
+ "summary": "The guard works for `players/cmd/*`, and the restore task is correctly exempt. But `player_queues` transport commands (used by Snapcast control) skip it, and a play that arrives before the flag is set can still start music after the clip.",
+ "request_id": "server-8643-issue-7445718218",
+ "seconds": 225.572764423,
+ "credits": 90.20574
+}
