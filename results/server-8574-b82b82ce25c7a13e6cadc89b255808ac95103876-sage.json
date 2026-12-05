@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b82b82ce25c7a13e6cadc89b255808ac95103876",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 725,
+   "explanation": "The README says these players adjust no volume for announcements \"by default\", which suggests a user can turn it on. They can't: `_play_native_announcement` drops every level for this route, including a strategy the user picked and an explicit `volume_level`. The README should say the level is always ignored here.",
+   "principle": "A change that makes a controller README wrong or incomplete updates it in the same PR, and the README describes the design as it is now.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 736,
+   "explanation": "The comment says the level \"is not applied through the player's volume control instead\". That describes the old behaviour this PR removed, not what the code does now. One line saying why the level is dropped would be enough.",
+   "principle": "Comment only complex blocks and describe the current behaviour, never the change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1151,
+   "explanation": "The docstring of the new private `_native_route_takes_volume` explains how it decides (static volume, fixed line-out) and lists its parameters. A private method needs only a one-line docstring.",
+   "principle": "Write caller-facing docstrings that say what a method does, not how it works; private-method docstrings stay to one line without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR ticks \"Maintenance / chore\", but it changes behaviour users can hear: it fixes the TV getting loud, and explicit announcement levels on these players are now ignored. The label drives the release notes, so this should be marked as a bugfix (or a breaking change).",
+   "principle": "Tick the type-of-change box in the PR template that matches the change; CI and the release notes use it to label and place the change.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  }
+ ],
+ "request_id": "server-8574-issue-7429577972",
+ "seconds": 232.041574328,
+ "credits": 96.2469
+}
