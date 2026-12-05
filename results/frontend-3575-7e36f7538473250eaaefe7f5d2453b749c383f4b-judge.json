@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7e36f7538473250eaaefe7f5d2453b749c383f4b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR is a bugfix that changes finale behaviour in two ways: it hides the awards below 600px height when rows are listed, and it turns off the leaderboard's inner scroll below md. The view's test file has no case for either. The frontend standard asks for regression coverage with every bug fix. Both the class binding and the `scrollable` prop can be tested by stubbing matchMedia.",
+    "file": "src/views/MusicQuizDashboardStageView.vue",
+    "line": 225
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "At md width and above, the finale still uses the non-scrolling TV layout. A landscape phone about 390px tall could therefore clip the podium, which is about 280px tall. This was already the case before the PR, and the change doesn't make it worse. The dashboard is mainly a TV view, and the PR's phone fix targets portrait. It's a nice-to-have, not a regression.",
+    "file": "src/views/MusicQuizDashboardStageView.vue",
+    "line": 190
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @stvncode! This fixes the Music Quiz finale on 960x540 TV browsers and on phones. Below 600px height, it hides the game stats when players are listed under the podium. Below `md`, the whole finale scrolls as one page instead of scrolling inside the leaderboard card. Plain `justify-center` stays on TVs so older Cast receivers still center the finale. The layout changes are small and well-scoped, and the screenshots show the fix. One thing is missing.\n\n**Requested changes**\n\n1. [PROBLEM] There are no regression tests for this bugfix (`src/views/MusicQuizDashboardStageView.vue:213` and `:225`). `tests/views/MusicQuizDashboardStageView.test.ts` doesn't cover either new behaviour. Please add focused cases:\n   - the `[@media(max-height:600px)]:hidden` class is on the awards only when `finaleLeaderboardRows` is not empty;\n   - the leaderboard's `scrollable` prop is false below `md`. Stub `matchMedia` for this and restore it afterwards.\n\n   The project standard asks for [regression coverage with every bug fix](https://github.com/music-assistant/frontend/pull/2041#discussion_r3556742779).",
+  "inline": [
+   {
+    "file": "src/views/MusicQuizDashboardStageView.vue",
+    "line": 225,
+    "body": "[PROBLEM] No test covers this new phone behaviour or the awards hiding at line 213. Please add a finale test with `matchMedia` stubbed to a phone width that asserts `scrollable` is false, and restore the stub afterwards. Add a second test checking that the max-height hidden class appears on the awards only when rows are listed under the podium.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The layout fix for 960x540 TVs and phones looks sound, but the bugfix has no regression tests."
+ },
+ "request_id": "frontend-3575-issue-7445854694",
+ "seconds": 53.368657189999965,
+ "credits": 29.41718
+}
