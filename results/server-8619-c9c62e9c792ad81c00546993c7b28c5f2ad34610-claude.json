@@ -1,0 +1,43 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c9c62e9c792ad81c00546993c7b28c5f2ad34610",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No caller still uses the old name mask_sources_in_ffmpeg_log. Every use in audio.py and ffmpeg.py now calls mask_ffmpeg_log, which is only used to build log lines and AudioError text.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 512
+  },
+  {
+   "fact": "The command line is still masked from the second argument onward, as with the old self._args[1:]: pairwise yields each argument from index 1 together with the one before it. Only the logged text changes, not the arguments passed to the process.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 196
+  },
+  {
+   "fact": "Both places that pass secrets go through the FFMpeg class and are covered: -decryption_key in the stream controller and Apple Music live radio, and the Cookie in nicovideo's -headers.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6170
+  },
+  {
+   "fact": "No schema constant changes and the PR adds no API command or migration, so no schema bump is needed.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "Very large file. Only the changed hunks, the import and the FFMpeg setup around line 5500 were read."
+  },
+  {
+   "file": "tests/helpers/test_ffmpeg.py",
+   "why": "Very large test file. Only the added tests and imports in the diff were read."
+  }
+ ],
+ "summary": "No issues found. The decryption key and the -headers values are masked in the logged command line, and ffmpeg's echo of the key and its Cookie and Authorization header values are masked in its relayed log lines and in error text. All callers of the renamed function are updated.",
+ "request_id": "server-8619-issue-7440768772",
+ "seconds": 77.100817552,
+ "credits": 36.31876
+}
