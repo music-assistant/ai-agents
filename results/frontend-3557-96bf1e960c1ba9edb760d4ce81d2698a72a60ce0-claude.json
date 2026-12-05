@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "96bf1e960c1ba9edb760d4ce81d2698a72a60ce0",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/helpers/utils.ts",
+   "line": 368,
+   "explanation": "A disabled or removed provider is also missing from `api.providers`, just like another user's private source, and server images carry a `proxy_id`. A stale local cover of a removed filesystem provider now counts as usable and wins over the next working image, so the item shows a broken cover instead of falling back.",
+   "fix": "Don't infer 'another user's source' from absence alone. Have the server mark or filter these images, or check the provider against something that tells unshared apart from removed."
+  },
+  {
+   "severity": "problem",
+   "file": "tests/components/PartyResultItem.test.ts",
+   "line": 126,
+   "explanation": "The existing 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`. With `filesystem--gone` and its `proxy_id`, it would now fail. The edit hides the removed-provider regression above, and the `utils.test.ts` case for a provider that is no longer loaded only passes because its fixture has no `proxy_id`.",
+   "fix": "Keep a removed-provider case with a `proxy_id` in both test files and make it pass."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/utils.ts",
+   "line": 352,
+   "explanation": "The `imageIsUsable` docstring still says only an available provider makes a provider-relative image usable, which no longer matches the new proxy branch.",
+   "fix": "Update the docstring and keep the inline comment to one line."
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description still has a TODO for the screenshot. The repository standards ask for before and after screenshots when a change is visible in the UI.",
+   "fix": "Add the queue screenshots."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`imageIsUsable` is private and only `getMediaItemImage` calls it. But `getMediaItemImage` feeds every thumbnail, and `MediaItemThumb` has no load-error fallback, so a wrongly accepted image shows as a broken cover everywhere.",
+   "file": "src/components/MediaItemThumb.vue",
+   "line": 86
+  },
+  {
+   "fact": "`getProvider` returns undefined for any instance missing from `api.providers`, which `fetchProviders` and `PROVIDERS_UPDATED` rebuild from the server's loaded providers, so absent ones include removed or disabled providers.",
+   "file": "src/plugins/api/index.ts",
+   "line": 3746
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/helpers/utils.ts",
+   "why": "Read only lines 300-460, which hold the changed function and its callers in this file. The rest is unrelated helpers."
+  }
+ ],
+ "summary": "The fix also accepts images from removed or disabled providers, which then show as broken covers, and an edited test hides this. There are two smaller points on the docstring and the missing screenshot.",
+ "request_id": "frontend-3557-issue-7439103339",
+ "seconds": 67.42431709999998,
+ "credits": 29.39918
+}
