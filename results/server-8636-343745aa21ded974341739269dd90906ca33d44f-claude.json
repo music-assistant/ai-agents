@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "343745aa21ded974341739269dd90906ca33d44f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is limited to the music_quiz provider and its tests. Moving MusicQuizFastestAnswer from stats.py to models.py breaks nothing: no other code imports it from stats.py.",
+   "file": "music_assistant/providers/music_quiz/stats.py",
+   "line": 10
+  },
+  {
+   "fact": "Every reveal goes through _do_reveal, which stores fastest and result right after reveal_round. That covers the timer, the completed-round and the expiry paths, so a revealed round always has both values set.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1082
+  },
+  {
+   "fact": "The new round fields default to None. Rounds only live in memory and are never saved, so with forbid_extra_keys no existing data or migration is affected, and no schema number changes.",
+   "file": "music_assistant/providers/music_quiz/models.py",
+   "line": 499
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "why": "Very large file. Read the module docstring, _do_reveal, _expire_inactive_players, _public_round, _player_state, _round_outcomes and _game_stats, not the whole file."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_plugin.py",
+   "why": "Very large test file. Read only the changed hunks from pr.diff."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_models.py",
+   "why": "Read only the changed hunk from pr.diff."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_stats.py",
+   "why": "Read only the changed hunks from pr.diff."
+  }
+ ],
+ "summary": "The PR now works out the round's fastest answer and correct/total result once at the reveal and stores them on the round, so a player leaving afterwards no longer changes them. Tests and the API docstring are updated, and I found no problems.",
+ "request_id": "server-8636-issue-7444626944",
+ "seconds": 61.85303381,
+ "credits": 34.79966
+}
