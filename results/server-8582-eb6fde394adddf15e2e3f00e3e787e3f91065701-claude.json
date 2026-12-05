@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eb6fde394adddf15e2e3f00e3e787e3f91065701",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/hass_players/player.py",
+   "line": 412,
+   "explanation": "When a DLNA entity pauses external playback, the player keeps PAUSE, but the External source still sets `can_play_pause` from the entity's current features, so it becomes False. Pressing play then raises 'does not support play/pause' in `_handle_cmd_play` (playback.py line 995), so the same bug remains for external playback.",
+   "fix": "Set `source.can_play_pause` from `PlayerFeature.PAUSE in self._attr_supported_features`, so the source matches the player's kept pause."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the hass_players provider. Pausing and unpausing a queue only reads `PlayerFeature.PAUSE` on that player, and that check now passes while the entity is paused.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 1021
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix for queue playback on HA entities that drop pause while paused, with focused tests. One minor point: the External source still loses play/pause, so the same bug remains for external playback.",
+ "request_id": "server-8582-issue-7429501409",
+ "seconds": 55.928659415,
+ "credits": 30.05488
+}
