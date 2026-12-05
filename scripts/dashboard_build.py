@@ -225,7 +225,7 @@ def main(argv):
     team_hash = hashlib.sha256(",".join(sorted(name.lower() for name in run.team)).encode()).hexdigest()[:12]
 
     built = {key: item for key, item in cache.items() if key.partition("#")[0] in failed}
-    floored, broken = False, 0
+    floored = False
     for key, pull in sorted(listed.items(), key=lambda item: dashboard.sort_key(item[0])):
         head, old = pull["head"]["sha"], cache.get(key)
         fingerprint = fingerprint_of(key, pull, shas, poller, gate, team_hash)
@@ -254,7 +254,6 @@ def main(argv):
         try:
             item, replies, reminders = fetch(key, run, (old or {}).get("entry"))
         except Exception as err:  # one PR's failure never takes it, or the others, off the dashboard
-            broken += 1
             if old:
                 log(f"warning: couldn't rebuild {key}, so it keeps its entry and block from the last run: {err}")
                 built[key] = old
@@ -264,7 +263,7 @@ def main(argv):
         built[key] = {"fingerprint": fingerprint, **item}
         run.replies += replies
         run.reminders += reminders
-    if cold and listed and broken == len(listed):
+    if cold and listed and not built:  # every PR failed or waited under the floor: an empty dashboard serves nobody
         raise RuntimeError("no PR could be built, and there is no cache to keep them from")
     log(f"{len(built)} open PRs, {sum(item['carried'] for item in built.values())} of them carried over from the routine")
 

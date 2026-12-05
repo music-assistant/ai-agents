@@ -415,6 +415,17 @@ def test_fetching_stops_under_the_floor_of_state_token_calls_and_keeps_the_cache
     assert len(re.findall(r"warning: .*299", out)) == 1
 
 
+def test_a_cold_run_under_the_floor_before_any_pr_is_built_writes_nothing(gh, monkeypatch, capsys):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {"state": "120"})  # the live pushes used github.token up already
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 1)
+    reviewed(gh, 2)
+    with pytest.raises(RuntimeError):
+        build.main([])
+    assert writes(gh) == [] and SHADOW not in gh.branches
+    assert not any("pulls/1/reviews" in c or "pulls/2/reviews" in c for c in gh.calls)
+
+
 def test_the_run_logs_the_calls_left_of_both_tokens(gh, monkeypatch, capsys):
     monkeypatch.setattr(pr, "CALLS_LEFT", {"state": "812", "bot": "4321"})
     assert build.main([]) == 0
