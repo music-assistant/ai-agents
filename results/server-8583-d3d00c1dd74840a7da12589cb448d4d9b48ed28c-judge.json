@@ -7,12 +7,14 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Asks whether it would help to test this PR on a dev server by choosing the PR build (pr-xxxx) for the server repository.",
+    "point": "Asked whether it would help to test this with a pr-xxxx build in the DEV server.",
     "raised_by": [
      "issue-7435823335"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7438702408"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -23,12 +25,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nThis PR helps DLNA players that don't send an event when their state changes. After play, pause or stop, including \"Replace Pause with Stop\", the player's state is now read again about 1 and 5 seconds later. This is the same way it already works after a skip or seek. When new media starts, `play_media` drops any pending reads so the player doesn't briefly show as idle. The timers use per-player task IDs, so the change stays inside this player, and new tests cover each command. The test on a real WiiM Pro with its events dropped shows the state now updates in about 1 second.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nThis PR reads a DLNA player's state back about 1 and 5 seconds after play, pause and stop, including \"Replace Pause with Stop\". That fixes renderers that send no state events. `play_media` calls off any pending read-backs after its own internal stop, so a player that is starting new media isn't shown as idle. The timers use per-player task IDs, so the change stays inside this player. New tests cover each command and the cancel when new media starts. The real-device test on a WiiM Pro, with transport events dropped, shows the expected behaviour.\n\nNo changes are needed. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No findings and no linked spec. The DLNA read-back change looks good, and the author tested it on a real WiiM Pro."
+  "summary": "Clean DLNA fix that reads the state back after play, pause and stop, with tests and a real-device check by the author. No findings and no open points."
  },
- "request_id": "server-8583-issue-7438541407",
- "seconds": 18.765565858000002,
- "credits": 12.34722
+ "request_id": "server-8583-issue-7438702408",
+ "seconds": 22.094907036999984,
+ "credits": 15.09628
 }
