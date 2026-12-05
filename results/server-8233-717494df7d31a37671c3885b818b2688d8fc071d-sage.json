@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "717494df7d31a37671c3885b818b2688d8fc071d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1094,
+   "explanation": "`_polled_player_status` reads the private `_player_properties` attribute of the `wiim` SDK. A future release of the pinned library can rename or reshape that cache without notice, and source detection would then fail silently because the code falls back to an empty dict. Ask the SDK to expose `vendor` and the raw status fields publicly, or contribute that change, and use the public API.",
+   "principle": "Don't reach into a third-party library's private attributes; they break when the library changes.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 136,
+   "explanation": "The vendor is checked before the queue fallback, and it comes from a poll that can be up to a polling interval old. Right after `play_media`, while the URI is still empty, a stale `vendor=Tidal` left over from the previous Tidal Connect session makes the next event report `tidal`. With `trusts_reported_source` set, core treats that as a takeover of the queue the user just started. Ignore the vendor when no URI is loaded, the queue has a current item and our stream was handed over recently. Otherwise, refresh the status before trusting the vendor.",
+   "principle": "Correctness: the change must not break existing behaviour (bugs and broken functionality must be fixed before merge).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 123,
+   "explanation": "Before this change, a play mode that was not Network and not a known input (including `None`) set the active source to `None`. It now falls through to the URI, vendor and queue checks. A device on an unmapped mode can therefore report `unknown`, which counts as a takeover because it is on the trusted source list, or it can claim the MA queue when the queue holds an item. Return `None` for a non-Network play mode the code doesn't recognise, as the old code did.",
+   "principle": "Correctness: the change must not break existing behaviour (bugs and broken functionality must be fixed before merge).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 50,
+   "explanation": "`DEFAULT_OWN_HOSTS` is never used. `WiimPlayer._own_stream_hosts` builds its own host set, which also leaves out `::1`, so the two lists already differ. Remove the constant, or have the player use it.",
+   "principle": "Prefer the simplest solution that works; keep code simple and maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 37,
+   "explanation": "The host-fragment fallback matches substrings anywhere in the URI, not just in the hostname. The `resources.tidal.com` entry is redundant because `tidal.com` already matches it. Vendor detection is the stated mechanism, so this speculative fallback adds complexity without a demonstrated need.",
+   "principle": "Prefer the simplest solution that works; avoid speculative flexibility.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1087,
+   "explanation": "The docstring of the private `_polled_player_status` runs to several lines and explains SDK internals rather than what the method returns. A private method should have a one-line docstring.",
+   "principle": "Docstrings are caller-facing and describe what a method does, not its internals; private-method docstrings stay to one line.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8233-push-717494df7d31",
+ "seconds": 397.287480884,
+ "credits": 155.58752
+}
