@@ -1,0 +1,102 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e17cfd3666c29489a2130c3038ab5df1a59d37e8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt",
+   "line": 62,
+   "explanation": "The leading button now shows \"Play\" and sends no queue option, but screen readers still announce it as \"Play now\" (`cd_play_now`). \"Play now\" is also the name of the dropdown entry that replaces the queue, so screen-reader users hear the wrong action.",
+   "fix": "Use a content description that matches \"Play\", or drop the override and let the visible text label the button."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
+   "line": 28,
+   "explanation": "A request with no option is always treated as starting playback, so it replaces a waiting play. An admin can set a type's default queue option on the server to add or next, and then a quick second tap drops the first queued item instead of adding both.",
+   "fix": "Treat a null option as not starting playback, or note in the comment that a non-playing server default is not supported."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": null,
+   "explanation": "The removed keys (`action_customize`, `clickctx_*`, `default_click_dialog_title`, `menu_default_label`) are still in the translated `values-*/strings.xml` files, which now hold unused strings.",
+   "fix": "Remove them from the translations too, or let the translation sync drop them."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`PlayRequest.option` is now nullable. Every play request goes through `PlayDispatcher.toRequest`, and `Request.Library.play` leaves `option` out when it is null. The car, deep-link and local dispatch callers still pass a non-null `QueueOption`, so their requests are unchanged.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayDispatcher.kt",
+   "line": 121
+  },
+  {
+   "fact": "`ItemDetailsViewModel.onPlayClick` passes `mode.option` straight through, and `fromHereInParent` still resolves the parent and `startItem`. A tap that plays from here with a null option still plays the album or playlist from the tapped track.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 740
+  },
+  {
+   "fact": "`ClickContext` now only has ALBUM, PLAYLIST and PODCAST, so `context != null` gives the same \"Play from here\" result as the old `FROM_HERE_CONTEXTS` check.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/ItemActionResolver.kt",
+   "line": 129
+  },
+  {
+   "fact": "Every radio and podcast-episode list now passes `navigateToItem`, so when the server setting says \"browse\", a tap opens the item instead of falling back to the menu.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/MediaItemWithMenu.kt",
+   "line": 118
+  },
+  {
+   "fact": "The settings are fetched again on every reconnect, because `updateAccess` runs on each connection path and the stored settings reset to the defaults when the session clears.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1771
+  }
+ ],
+ "unread": [
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/HomeScreen.kt",
+   "why": "Only the diff was read. The change is a re-indent after the wrapper was removed."
+  },
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/MainNavRoot.kt",
+   "why": "Only the diff hunks were read."
+  },
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsScreen.kt",
+   "why": "Only the diff hunks and the item-row code around them were read."
+  },
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/settings/SettingsRepository.kt",
+   "why": "Only the diff hunks were read."
+  },
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/search/SearchScreen.kt",
+   "why": "Only the diff hunks and the parts found by search were read."
+  },
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/PlayableItemWithMenu.kt",
+   "why": "Read in part, around the changed tap logic and the item wrappers."
+  },
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/BrowseScreen.kt",
+   "why": "Only the diff was read. The change is a re-indent after the wrapper was removed."
+  },
+  {
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/library/ItemListContent.kt",
+   "why": "Only the diff was read. The change is a re-indent after the wrapper was removed."
+  },
+  {
+   "file": "docs/app-documentation/screenshots/",
+   "why": "Deleted binary images."
+  },
+  {
+   "file": "androidApp/src/test, composeApp/src/commonTest",
+   "why": "Read only through the diff, not as whole files."
+  }
+ ],
+ "summary": "The app now follows the server's Tap & play settings, and the change hangs together: a null queue option flows cleanly to `play_media`, and older servers or guests fall back to the defaults. There are three minor points: the \"Play\" button is still announced as \"Play now\", plays without an option always coalesce as playback starts, and the removed strings remain in the translations.",
+ "request_id": "mobile-app-1488-issue-7441373430",
+ "seconds": 310.942146905,
+ "credits": 175.99134
+}
