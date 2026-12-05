@@ -1,0 +1,178 @@
+{
+  "status": "ok",
+  "model": "claude-opus-5.5",
+  "head_sha": "c728b72f3044dc0c881c7bea5f59bf15dda045e1",
+  "findings": [
+    {
+      "severity": "critical",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+      "line": 62,
+      "explanation": "The row's 'View all' target is always `ItemList.ArtistTracks(artist.itemId)`, which sends a `library` request. For a provider (non-library) artist the row is filled from the provider mappings (lines 140-141), but 'View all' sends the provider item id to the library, so it opens an empty or failing list. The row's requests should come from the same ItemList it navigates to, for example a per-mapping list for provider artists, as `ArtistTopTracks`/`ArtistAlbums` already do.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same logic, here `ItemList.toRequests()`. Broken functionality is a critical finding.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "problem",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+      "line": 141,
+      "explanation": "For a non-library artist, the server answers `artist_tracks` with the provider's top-tracks listing. So every provider-artist page view sends a second top-tracks request to each streaming provider and shows the same tracks twice. The PR's motivation (local files) only applies to library artists, so this row could be limited to library artists.",
+      "principle": "Keep load on music services minimal: don't send redundant provider requests for one user action.",
+      "citation_url": "https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+      "line": 138,
+      "explanation": "The library request is built by hand and duplicates what `ItemList.ArtistTracks(...).toRequests()` already produces, so the two can drift apart.",
+      "principle": "Prefer reusing existing shared helpers over reimplementing the same thing.",
+      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+    },
+    {
+      "severity": "minor",
+      "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/artist/ArtistDetailsViewModel.kt",
+      "line": 134,
+      "explanation": "This inline comment repeats the property docstring at lines 56-59 almost word for word. Neither explains anything the code doesn't already show to a caller.",
+      "principle": "Comment only complex blocks; docstrings should be caller-facing and concise.",
+      "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+    }
+  ],
+  "usage": {
+    "totalPremiumRequestCost": 15,
+    "totalUserRequests": 1,
+    "totalNanoAiu": 39173760000,
+    "aiCreditsStatus": "complete",
+    "tokenDetails": {
+      "input": {
+        "tokenCount": 30
+      },
+      "cache_read": {
+        "tokenCount": 347413
+      },
+      "cache_write": {
+        "tokenCount": 39227
+      },
+      "output": {
+        "tokenCount": 6300
+      }
+    },
+    "totalApiDurationMs": 58026,
+    "sessionStartTime": "2026-12-05T00:53:57.794Z",
+    "codeChanges": {
+      "linesAdded": 0,
+      "linesRemoved": 0,
+      "filesModifiedCount": 0,
+      "filesModified": []
+    },
+    "modelMetrics": {
+      "claude-opus-5.5": {
+        "requests": {
+          "count": 14,
+          "cost": 15
+        },
+        "usage": {
+          "inputTokens": 386670,
+          "outputTokens": 6300,
+          "cacheReadTokens": 347413,
+          "cacheWriteTokens": 39227,
+          "reasoningTokens": 2553
+        },
+        "cacheExpiresAt": "2026-12-05T00:59:44.558Z",
+        "totalNanoAiu": 39173760000,
+        "aiCreditsStatus": "complete",
+        "tokenDetails": {
+          "input": {
+            "tokenCount": 30
+          },
+          "cache_read": {
+            "tokenCount": 347413
+          },
+          "cache_write": {
+            "tokenCount": 39227
+          },
+          "output": {
+            "tokenCount": 6300
+          }
+        }
+      }
+    },
+    "agentMetrics": {
+      "main": {
+        "totalApiDurationMs": 58026,
+        "totalNanoAiu": 39173760000,
+        "modelMetrics": {
+          "claude-opus-5.5": {
+            "requests": {
+              "count": 14,
+              "cost": 15
+            },
+            "usage": {
+              "inputTokens": 386670,
+              "outputTokens": 6300,
+              "cacheReadTokens": 347413,
+              "cacheWriteTokens": 39227,
+              "reasoningTokens": 2553
+            },
+            "totalNanoAiu": 39173760000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 30
+              },
+              "cache_read": {
+                "tokenCount": 347413
+              },
+              "cache_write": {
+                "tokenCount": 39227
+              },
+              "output": {
+                "tokenCount": 6300
+              }
+            }
+          }
+        }
+      }
+    },
+    "providerModelMetrics": [
+      {
+        "provider": {
+          "id": "copilot",
+          "label": "GitHub Copilot",
+          "kind": "copilot"
+        },
+        "modelId": "claude-opus-5.5",
+        "metrics": {
+          "requests": {
+            "count": 14,
+            "cost": 15
+          },
+          "usage": {
+            "inputTokens": 386670,
+            "outputTokens": 6300,
+            "cacheReadTokens": 347413,
+            "cacheWriteTokens": 39227,
+            "reasoningTokens": 2553
+          },
+          "totalNanoAiu": 39173760000,
+          "aiCreditsStatus": "complete",
+          "tokenDetails": {
+            "input": {
+              "tokenCount": 30
+            },
+            "cache_read": {
+              "tokenCount": 347413
+            },
+            "cache_write": {
+              "tokenCount": 39227
+            },
+            "output": {
+              "tokenCount": 6300
+            }
+          }
+        },
+        "modelDisplayName": "Claude Opus 5.5"
+      }
+    ],
+    "currentModel": "claude-opus-5.5",
+    "lastCallInputTokens": 42189,
+    "lastCallOutputTokens": 1439
+  }
+}
