@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "942d9ac1dbac81e4941f992036029ccbfc19a4dc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 56,
+   "explanation": "The safeguard from #8606 that the description depends on is not in the merged code. Once the proxy is on and its budget runs out, the controller raises RateLimited (wait of at least 60s) for every catalog request. `throttle_with_retries` then calls `set_cooldown` on the Apple client's shared class-level throttler (api_client.py:141). That cooldown also stops library requests and playback license requests (streaming.py:187) whenever it lasts longer than MAX_WAIT_TIME.",
+   "fix": "Merge #8606 first, or rebase on it so the merged code has its handling before this route lands."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new route only matches GET requests to api.music.apple.com under /v1/catalog/ that carry no Music-User-Token. The Apple client sends that header on every request outside the catalog, so library, rating and station requests stay direct.",
+   "file": "music_assistant/providers/apple_music/api_client.py",
+   "line": 383
+  },
+  {
+   "fact": "The README warns about providers that read resp.url or request_info on routed answers. No Apple Music file reads either one, so getting the proxy's URL back changes nothing for the provider.",
+   "file": "music_assistant/providers/apple_music/api_client.py",
+   "line": 166
+  },
+  {
+   "fact": "The check of the user's own developer token calls /v1/test. That is outside /v1/catalog/, so it still asks Apple directly.",
+   "file": "music_assistant/providers/apple_music/setup_flow.py",
+   "line": 128
+  },
+  {
+   "fact": "The route only acts once a proxy address is set, and PROXY_BASE_URL is empty.",
+   "file": "music_assistant/controllers/provider_proxy/constants.py",
+   "line": 14
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "why": "Not changed by the PR. Only the request handling, refusal and budget parts were read."
+  }
+ ],
+ "summary": "The Apple Music catalog route is set up correctly and stays off while no proxy address is set. One problem: it relies on #8606, which is not in the merged code, so a used-up proxy budget would hold back the account's library and playback requests.",
+ "request_id": "server-8607-issue-7440424164",
+ "seconds": 121.86463008899999,
+ "credits": 57.5755
+}
