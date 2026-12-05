@@ -8,21 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "Tracks reached only through album-track import don't get the new image swap. In practice the providers whose image paths change (OpenSubsonic/Navidrome, Plex, Jellyfin) list all tracks in get_library_tracks, and the swap runs there (music_provider.py:2313). So only a narrow set of providers can hit this. It is a small gap in coverage, not a likely failure.",
+    "reason": "_playlist_with_provider_details repeats the own-provider/type filtering that the new replace_provider_images helper does, with a different image order. This is a maintainability point only; behaviour is correct.",
     "file": "music_assistant/models/music_provider.py",
-    "line": 1561
+    "line": 2500
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "_playlist_with_provider_details does its own version of the swap that replace_provider_images now does, and puts the images in a different order (provider images first, not in place). That leaves two copies of the same rule to keep in step. This is upkeep cost, not a bug.",
+    "reason": "import_album_tracks does not call _sync_provider_images, so tracks that only come in through album-track import keep only adding images. This path only runs when the album-track import option is on (off by default) or when an album is added by hand. The Navidrome case in the description lists every track through get_library_tracks, so the track sync loop covers it. It is a small gap in coverage, not a regression.",
     "file": "music_assistant/models/music_provider.py",
-    "line": 2500
+    "line": 1561
    }
   ],
   "spec": [],
@@ -33,12 +33,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR fixes albums and tracks that keep showing a cover that no longer loads after a provider changes its image path, for example after a Navidrome rescan. The library sync now compares the provider's own album and track images with the ones it lists now and swaps changed ones in place. Images from other providers, and image types the provider doesn't list, are kept. The swap reads the stored metadata again before it writes, does nothing when the provider lists no images, and has tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR fixes albums and tracks that keep a dead cover after a provider changes its image path, for example after a Navidrome rescan. The library sync now compares the provider's own album and track images with the ones it lists now and swaps changed ones in place. Images from other providers, and image types the provider doesn't list, stay. Before it writes, the swap reads the stored metadata again. When the provider lists no images, it changes nothing. The change has focused tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "The album and track image swap is correct and has tests. Only minor points came up, and nothing needs to change."
+  "summary": "The album and track image swap during library sync is correct and tested. Only minor points remain: a duplicated helper and the album-track import path not being covered."
  },
- "request_id": "server-8617-issue-7440645309",
- "seconds": 38.537193409,
- "credits": 26.35392
+ "request_id": "server-8617-issue-7440661865",
+ "seconds": 45.87831203499999,
+ "credits": 23.91398
 }
