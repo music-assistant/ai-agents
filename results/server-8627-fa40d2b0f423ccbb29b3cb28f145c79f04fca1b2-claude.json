@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fa40d2b0f423ccbb29b3cb28f145c79f04fca1b2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 244,
+   "explanation": "Each word in the query must now equal a whole word of the station name. Before, the code checked whether the query appeared anywhere in the name. So partial searches that used to work now find nothing, for example \"Klar\", \"stu\" or \"klara cont\" for Klara Continuo, which matters most when results update as the user types.",
+   "fix": "Match each word as the start of a station word. For example, require every synonym form of the word to be the start of some token, so whole names, prefixes and synonyms all still match."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 205,
+   "explanation": "The `\"mnm\": (\"mnm\",)` entry maps the word to itself, so it changes nothing in either function.",
+   "fix": "Drop the entry."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/providers/vrt_max/test_browse_search.py",
+   "line": 103,
+   "explanation": "\"radio\" is now ignored as a broadcaster word, so searching \"radio\" matches every station, Klara and StuBru included. This test still passes only because the first five entries in STATIONS happen to be Radio stations. Its docstring no longer describes the behavior.",
+   "fix": "Update the test to the new behavior, or search a term that tests word matching."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change is limited to the vrt_max provider. The old substring check was only used in VrtMaxProvider.search, and that is the only caller of station_matches_query.",
+   "file": "music_assistant/providers/vrt_max/provider.py",
+   "line": 175
+  }
+ ],
+ "unread": [],
+ "summary": "Word-by-word matching with synonyms fixes searches by the names other directories use, but partial queries no longer match, which is a regression from the old substring search. Two optional points: a synonym entry that does nothing and a test that now passes by luck.",
+ "request_id": "server-8627-push-fa40d2b0f423",
+ "seconds": 187.87517522399997,
+ "credits": 58.06816
+}
