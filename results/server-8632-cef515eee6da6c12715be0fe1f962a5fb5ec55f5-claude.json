@@ -1,0 +1,36 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cef515eee6da6c12715be0fe1f962a5fb5ec55f5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4058,
+   "explanation": "The docstring of the new private method `_prepare_volume_normalization` has several lines and a parameter list. The team guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line, for example: \"Return the filter params, gain stage and gain correction for a queue item stream.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The normalization block moved without changes into a new private method. `get_queue_item_stream` is its only caller, and it passes the same `streamdetails`, buffer, seek position and loudness estimate the inline code used. The method returns `filter_params`, which the speed and fade-in steps then append to as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2039
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "About 6,000 lines. Only the changed hunks, the whole of `get_queue_item_stream` (lines 1882\u20132200) and the methods next to the new one were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_automatic_normalization.py",
+   "why": "Only the harness, the first test and the new tests were read. The rest of the existing tests were not."
+  }
+ ],
+ "summary": "The volume normalization set-up moves unchanged into its own method, with the same behaviour and new tests. The only point is a minor one: the new private method's docstring is longer than the team's one-line style.",
+ "request_id": "server-8632-issue-7442800719",
+ "seconds": 50.51400361000002,
+ "credits": 29.96036
+}
