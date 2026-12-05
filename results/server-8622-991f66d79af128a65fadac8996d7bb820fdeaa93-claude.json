@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "991f66d79af128a65fadac8996d7bb820fdeaa93",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 181,
+   "explanation": "No provider overrides `hint_next_item` any more, because Spotify's override was its only implementer. The core still schedules a hint task and loads the next item's details for every realtime single-slot item, only to call the base no-op. The streams README (step 5) still describes the hint as working.",
+   "fix": "Remove the `hint_next_item` path from the queue, the streams core and `MusicProvider`, and update the streams README, here or in a follow-up."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/backends/soloist.py",
+   "line": 1417,
+   "explanation": "Several new private methods, such as `_item_audio`, `_without_padding` and `_observe_item`, have multi-line docstrings with `:param:` lists. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten these to one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping `SpotifyProvider.hint_next_item` falls back to the base no-op, so the core's hint calls in `stream_feeder.py` and `audio.py` still work without error.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1201
+  },
+  {
+   "fact": "`run_active` was renamed to `holds_account`, and its only caller is the provider's `playing_elsewhere`, which this PR updates.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1206
+  },
+  {
+   "fact": "`feed_next` is gone from the backend base class. Nothing in `repo/` calls it any more.",
+   "file": "music_assistant/providers/spotify/backends/base.py",
+   "line": null
+  },
+  {
+   "fact": "The new `poll_interval` parameter of `wait_until_ready` keeps the old interval as its default, so the existing Spotify Connect caller behaves as before.",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 824
+  }
+ ],
+ "unread": [
+  {
+   "file": "pr.diff",
+   "why": "Lines 292\u20132965, the `soloist.py` hunk, were not read line by line: the merged `soloist.py` was read in full instead, so the removed old implementation was only checked through its callers."
+  }
+ ],
+ "summary": "Each Spotify track now plays in its own Soloist run. The flow is simpler, the removed APIs have no other callers and the schema numbers are unchanged. There are two minor points: the core's now-unused next-item hint path, and long docstrings on private methods.",
+ "request_id": "server-8622-issue-7447079191",
+ "seconds": 152.09544128399997,
+ "credits": 133.238
+}
