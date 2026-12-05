@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "69c3f6c1ec8aa7475536ba3e8be8676b117809bc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/control_player.py",
+   "line": 1378,
+   "explanation": "The private method `_refuse_reused_mrp_credentials` has a multi-line docstring with a parameter list. The review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line, e.g. \"Stop reusing the streaming pairing a HomeView refused for its MRP tunnel.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All code changes are inside music_assistant/providers/airplay/. The new HomeView branches are gated on `_is_homeview`, which needs an Apple manufacturer and 'homeview' in the model, so HomePod, Apple TV and third-party paths behave as before.",
+   "file": "music_assistant/providers/airplay/control_player.py",
+   "line": 979
+  },
+  {
+   "fact": "The stored streaming credentials are only read and converted, never cleared on refusal, so streaming through the --auth argument in stream.py is unaffected.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1360
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/airplay/control_player.py",
+   "why": "Read the changed areas and the connection, volume and power paths (lines 200-400 and 540-1050); the other parts, including the changed hunk at lines 1375-1393, were read only in the diff."
+  },
+  {
+   "file": "tests/providers/airplay/test_control_player.py",
+   "why": "Only the added tests in the diff were read; the rest of this large file was not."
+  },
+  {
+   "file": "tests/providers/airplay/test_helpers.py",
+   "why": "Only the added tests in the diff were read."
+  },
+  {
+   "file": "tests/providers/airplay/test_setup_flow.py",
+   "why": "Only the added test and the FAKE_AP2_CREDS constant were read."
+  },
+  {
+   "file": "music_assistant/providers/airplay/helpers.py",
+   "why": "Only the changed hunks and the matching model and HomePod helpers were read."
+  },
+  {
+   "file": "music_assistant/providers/airplay/README.md",
+   "why": "Only the changed sections were read."
+  }
+ ],
+ "summary": "The HomeView control connection reuses the streaming pairing cleanly. It drops a refused pairing once without deleting the streaming credentials, and it is covered by tests. The only point is an optional docstring cleanup on one private method.",
+ "request_id": "server-8593-issue-7437558379",
+ "seconds": 47.54304901600001,
+ "credits": 33.04344
+}
