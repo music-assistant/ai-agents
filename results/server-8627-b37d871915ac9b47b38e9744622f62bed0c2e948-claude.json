@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b37d871915ac9b47b38e9744622f62bed0c2e948",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 206,
+   "explanation": "The `\"mnm\": (\"mnm\",)` entry maps a word to itself, so it changes no search result and only adds to the synonym table.",
+   "fix": "Drop the `mnm` entry."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 245,
+   "explanation": "The four-line comment inside `matches` explains what one or two lines would. The repository's standards ask for short comments only where the code needs them.",
+   "fix": "Cut it to one line, e.g. \"prefix match on the name or its synonyms, so half-typed queries still work\"."
+  }
+ ],
+ "earlier": [
+  {
+   "point": "Partial-word search no longer works: each query word had to equal a whole token, so \"klar\", \"stu\" and \"klara cont\" found nothing.",
+   "status": "fixed",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 249
+  },
+  {
+   "point": "A query of only broadcaster words matched every station, so \"VRT\" dropped VRT NWS from the first five results.",
+   "status": "fixed",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 241
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the vrt_max provider. `station_matches_query` is used only by that provider's own radio search, so no shared code changes.",
+   "file": "music_assistant/providers/vrt_max/provider.py",
+   "line": 175
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier problems are fixed: half-typed words match from the start of a word again, and a query of only broadcaster words falls back to the old substring check. Only two optional tidy-ups remain.",
+ "request_id": "server-8627-push-b37d871915ac",
+ "seconds": 43.19491133000001,
+ "credits": 26.33284
+}
