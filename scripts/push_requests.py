@@ -1,0 +1,91 @@
+"""Push requests: the reviews of new heads that the gate starts on Actions, and when each may start, end or be given up.
+
+Only rules, no GitHub: everything here works on the gate's state, a dict with `pushes` {id: request}, `starts` [{key, time, retry}],
+`ended` [{request, time, outcome, judge}] and `cutoffs` {key: iso}. Times in it are ISO strings.
+"""
+from datetime import datetime, timedelta
+
+import requests_state as rules
+
+PUSH_REASONS = ("not reviewed yet", "new commit", "base branch merged in")  # the reasons the routine hands to Actions
+MAX_STARTS_PER_HOUR = 15
+MAX_RUNNING = 5
+PR_GAP = timedelta(hours=1)  # between the first attempts of one PR
+ENDED_KEPT = 100
+ENDED_FOR = timedelta(hours=48)
+
+
+def want(gate, repo, pr, head, now):
+    """Add a pending push for a head that has none, in any state, and return its ID. A pending push of the PR for another head goes."""
+    key = f"{repo}#{pr}"
+    if any(r["head_sha"] == head for r in (*gate["pushes"].values(), *(e["request"] for e in gate["ended"])) if rules.pr_of(r) == key):
+        return None
+    for rid, request in list(gate["pushes"].items()):
+        if rules.pr_of(request) == key and request["status"] == "pending":
+            del gate["pushes"][rid]
+    rid = rules.push_id(repo, pr, head)
+    gate["pushes"][rid] = {"repo": repo, "pr": pr, "action": "push", "head_sha": head, "requested_by": "", "comments": [],
+                           "status": "pending", "attempt": 0, "queued_at": now.isoformat(), "started_at": None, "moved": 0, "tries": 0}
+    return rid
+
+
+def drop_pending(gate, keep):
+    """Remove the pending pushes that keep refuses; returns their IDs. Started pushes stay."""
+    dropped = [rid for rid, r in gate["pushes"].items() if r["status"] == "pending" and not keep(r)]
+    for rid in dropped:
+        del gate["pushes"][rid]
+    return dropped
+
+
+def held(request, gate, now):
+    """Whether a limit keeps a push from starting now. Retries don't count toward the PR's hour, but do toward the other two."""
+    recent = [s for s in gate["starts"] if datetime.fromisoformat(s["time"]) > now - timedelta(hours=1)]
+    first_attempt = not rules.is_retry(request)
+    return (bool(request.get("retry_at")) and datetime.fromisoformat(request["retry_at"]) > now
+            or len(recent) >= MAX_STARTS_PER_HOUR
+            or sum(r["status"] == "started" for r in gate["pushes"].values()) >= MAX_RUNNING
+            or first_attempt and any(s["key"] == rules.pr_of(request) and not s["retry"]
+                                     and datetime.fromisoformat(s["time"]) > now - PR_GAP for s in gate["starts"]))
+
+
+def step(request, entry, run, now):
+    """What follows for a started push: the router's step, except that a moved push ends, as the new head gets its own."""
+    if rules.current_outcome(request, entry) == "moved":
+        return "end"
+    return rules.next_step(request, entry, run, now)
+
+
+def end(gate, rid, outcome, judge, now):
+    """Move a push into `ended`, keeping the last ENDED_KEPT and those from within ENDED_FOR."""
+    request = gate["pushes"].pop(rid)
+    gate["ended"].append({"request": request, "time": now.isoformat(), "outcome": outcome, "judge": judge})
+    recent = [e for e in gate["ended"] if datetime.fromisoformat(e["time"]) > now - ENDED_FOR]
+    gate["ended"] = recent[-ENDED_KEPT:]
+
+
+def ended_for(gate, key, head):
+    """The `ended` entry of the PR's push for a head, if there is one."""
+    return next((e for e in gate["ended"] if rules.pr_of(e["request"]) == key and e["request"]["head_sha"] == head), None)
+
+
+def routine_reason(ended):
+    """What the routine is told about a head whose push ended: None for a moved one, which has a newer push."""
+    if ended["outcome"] == "moved":
+        return None
+    return "reviewed on Actions" if ended["judge"] == "ok" and ended["outcome"] != "gave-up" else "review failed on Actions"
+
+
+def cutoff(gate, key, last_run):
+    """The PR's kept cutoff for the activity the routine counts, or last_run."""
+    kept = gate["cutoffs"].get(key)
+    return datetime.fromisoformat(kept) if kept else last_run
+
+
+def keep_cutoff(gate, key, last_run):
+    """Keep last_run as the PR's cutoff, unless one is kept already."""
+    gate["cutoffs"].setdefault(key, last_run.isoformat())
+
+
+def release(gate, keys):
+    for key in keys:
+        gate["cutoffs"].pop(key, None)
