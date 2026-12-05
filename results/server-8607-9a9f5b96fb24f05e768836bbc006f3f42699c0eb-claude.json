@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
+ "findings": [],
+ "earlier": [
+  {
+   "point": "Without #8606, a used-up proxy budget raises RateLimited for Apple Music catalog requests, and throttle_with_retries turns that into a cooldown on the client's shared throttler that also blocks library and playback license requests.",
+   "status": "fixed",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 136
+  }
+ ],
+ "blast_radius": [
+  {
+   "fact": "The new route matches only GET requests without a body or Range header to api.music.apple.com under /v1/catalog/ that carry no Music-User-Token. The client adds that token to every non-catalog endpoint, so library, rating, station and play-asset requests stay direct.",
+   "file": "music_assistant/providers/apple_music/api_client.py",
+   "line": 410
+  },
+  {
+   "fact": "A used-up budget now raises ProxyBudgetUsedUpError, a ResourceTemporarilyUnavailable but not a RateLimited. throttle_with_retries sets a cooldown only for RateLimited, so the Apple client's shared throttler is never held back for its direct requests.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 422
+  },
+  {
+   "fact": "The setup flow checks the developer token at /v1/test, which is outside the /v1/catalog/ prefix, so that check stays direct.",
+   "file": "music_assistant/providers/apple_music/setup_flow.py",
+   "line": 128
+  },
+  {
+   "fact": "PROXY_BASE_URL is empty, so the controller adds no middleware and nothing is routed until an address is set.",
+   "file": "music_assistant/controllers/provider_proxy/constants.py",
+   "line": 14
+  }
+ ],
+ "unread": [],
+ "summary": "The branch now includes #8606: a used-up proxy budget raises ProxyBudgetUsedUpError, which sets no cooldown on the Apple Music throttler, so the earlier point is fixed. The route is narrow, the tests build requests the way the client does, the README matches the code, and no new problems were found.",
+ "request_id": "server-8607-issue-7442207458",
+ "seconds": 61.70582184000001,
+ "credits": 43.61994
+}
