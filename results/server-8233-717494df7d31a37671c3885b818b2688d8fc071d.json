@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "717494df7d31a37671c3885b818b2688d8fc071d",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 807,
+   "explanation": "A Tidal/Qobuz Connect session is network playback with an empty URI, but this guard still treats PLAYING with no URI in network mode as a false ack and leaves the previous state. The player can stay IDLE or PAUSED while that session is actually playing, so the new source never shows as active playback."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 141,
+   "explanation": "A non-empty vendor that is not in the exact map (for example \"Amazon Music\" or \"DLNA\") with no URI falls through to the MA queue whenever the queue still has an item. That is the stale-queue bug this change is meant to fix; an unrecognized vendor should be the external source."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1105,
+   "explanation": "Hex that is not valid UTF-8 raises UnicodeDecodeError, which this suppress does not catch. That exception aborts _update_ma_state_from_sdk_cache before update_state, so one bad Title/Artist field drops the whole poll update."
+  }
+ ],
+ "request_id": "server-8233-push-717494df7d31",
+ "seconds": 174.955374391,
+ "credits": 67.2962
+}
