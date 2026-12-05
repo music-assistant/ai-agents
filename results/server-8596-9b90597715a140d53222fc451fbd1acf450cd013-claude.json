@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9b90597715a140d53222fc451fbd1acf450cd013",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1327,
+   "explanation": "The hold restarts with every queue item, including natural track changes, not only after a start, skip or seek as the PR description says. On a crossfading queue of typical 3\u20134 minute Spotify or YouTube Music tracks, a remote player therefore stays near a 5-second lead for the whole session; reading alone can't tell whether the source is already ahead at a natural track change.",
+   "fix": "Keep the ramp running across natural track changes in one session, or say in the README and description that the lead stays short for every item."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 3031,
+   "explanation": "`_realtime_send_ahead_us` is a private helper, but its docstring has several lines and a parameter list. The team's guidelines ask for one-line docstrings on private functions.",
+   "fix": "Use a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Sendspin provider. The new behavior only runs when `_leaves_source_room_for_fade` is true, meaning a realtime item on a queue whose crossfade mode is not DISABLED. All other items read ahead 30 seconds as before.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2185
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "why": "Over 3,000 lines. Only the producer loop (lines 1150\u20131480), the stream-details helpers (lines 2160\u20132200) and the changed hunks were read in full."
+  },
+  {
+   "file": "tests/providers/sendspin/test_per_track_playback.py",
+   "why": "A large test file. Only the changed hunk, which adds `is_realtime=False` to a stub, was read."
+  },
+  {
+   "file": "tests/providers/sendspin/test_stream_start_queue.py",
+   "why": "The new test imports its helpers from here, but it is not a changed file and was not read."
+  }
+ ],
+ "summary": "The earlier point is fixed: the shorter read-ahead now applies only on queues that crossfade. Two minor points remain, and Sendspin still needs a test on a real device with a Spotify or YouTube Music source.",
+ "request_id": "server-8596-issue-7442221598",
+ "seconds": 49.02914545399999,
+ "credits": 30.13436
+}
