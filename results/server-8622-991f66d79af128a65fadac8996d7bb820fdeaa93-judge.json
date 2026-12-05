@@ -6,44 +6,44 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "`raw[len(raw) // _FRAME_BYTES * _FRAME_BYTES:]` keeps only the partial frame left at the end of the read, which is shorter than one frame. The whole silent padding frames are dropped while the engine loads or is paused, so a pause stalls the stream instead of adding silence.",
+    "reason": "When the engine loads or is paused, silent reads go through `_without_padding`, which keeps only the bytes after the last whole frame (`raw[len(raw) // _FRAME_BYTES * _FRAME_BYTES:]`). So the padding is dropped, not delivered, and a pause stalls the stream.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
     "line": 1453
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "When the engine moves on, `_observe_item` sets `_item_over`, marks the delivery done and schedules `discard_run` right away. Chunks queued after the end marker are never read. The next track's audio can leak only if the cushion was full, so the marker was not queued, and only in the short time before teardown.",
+    "reason": "`_observe_item` marks the item over, adds the end marker and starts teardown. The consumer stops at that marker, so later chunks are never yielded. A leak needs a full cushion when the item ends, and it lasts only until `discard_run` stops the reader: at most a short moment of audio.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
     "line": 1651
    },
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Only the base no-op `MusicProvider.hint_next_item` is left, but the queue still loads the next item and schedules the hint for it. This leftover code is harmless and can be cleaned up in a follow-up.",
+    "reason": "After the Spotify override is removed, only the base no-op `hint_next_item` is left. The core still schedules the hint and loads the next item's details, and the streams README still describes it. This is leftover code with no user, not a bug.",
     "file": "music_assistant/controllers/player_queues/stream_feeder.py",
     "line": 181
    },
    {
     "ids": [
-     "A2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The guidelines ask for one-line docstrings on private methods. `_item_audio`, `_without_padding` and `_observe_item` have multi-line docstrings with parameter lists.",
+    "reason": "`_item_audio`, `_without_padding` and `_observe_item` have multi-line docstrings with `:param:` lists. The guidelines ask for one-line docstrings on private methods.",
     "file": "music_assistant/providers/spotify/backends/soloist.py",
-    "line": 1414
+    "line": 1413
    }
   ],
   "spec": [],
@@ -54,12 +54,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This gives every Spotify track played through Soloist its own client run again. Each track, skip and jump starts a fresh run, and a seek or restart reuses the running client. Tracks end at the length Spotify reports, and \"Next\" in the Spotify app ends the track. The PR also removes the handling for lining up the next track, cutting the recording at track ends, the account's crossfade setting and its own Spotify queue. The new flow is simpler and easier to follow, and I checked how the padding and track-end handling behave.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This gives every Spotify track played through Soloist its own client run again. A seek or restart reuses the running client, tracks end at the length Spotify reports, and \"Next\" in the Spotify app ends the track. That lets the PR drop the handling for lining up the next track, cutting the recording at track ends, the account's crossfade setting and its own Spotify queue. The new flow is simpler and easier to follow.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Nothing needs changing. The critical padding finding was disproved, and the rest are minor cleanups: the leftover hint path, the length of private-method docstrings and a short possible audio leak after 'Next' in the Spotify app."
+  "summary": "Simpler one-run-per-track Spotify playback with no critical or problem findings. Only minor cleanups remain."
  },
- "request_id": "server-8622-issue-7447079191",
- "seconds": 73.855103569,
- "credits": 32.05008
+ "request_id": "server-8622-issue-7447854196",
+ "seconds": 81.83616831499998,
+ "credits": 33.27508
 }
