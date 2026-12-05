@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8871f6812217a9baade64ade829972b10748c092",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is inside music_assistant/providers/music_quiz and tests; the new abstract answer_outcomes on QuizAnswerType is implemented by all three subclasses (multiple_choice, timeline, hint_text), so no answer type fails to instantiate.",
+   "file": "music_assistant/providers/music_quiz/answer_types/base.py",
+   "line": 152
+  },
+  {
+   "fact": "Stats are only built once the game is finished, and finish_game is only reachable from the reveal phase, so every round in game.rounds has been revealed. This means timeline results exist for every placement when answer_outcomes reads them.",
+   "file": "music_assistant/providers/music_quiz/game.py",
+   "line": 190
+  },
+  {
+   "fact": "Hint-text answer_outcomes raises when audio_started_at is unset, but open_round always sets it right after start_round with no await in between, so state broadcasts cannot hit that error.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 1025
+  },
+  {
+   "fact": "Players' public stats and awards are only added in the finished phase, and the round's fastest answer only once the round is revealed. Both use player names, not the private player_id, so no answer data or credential leaks before reveal.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 2479
+  },
+  {
+   "fact": "No API_SCHEMA_VERSION bump is needed: the new fields are in the Music Quiz provider event payload, which only the bundled frontend uses (https://github.com/music-assistant/server/pull/6816#discussion_r4235399158). schema.json shows no constant changed.",
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "line": 53
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/music_quiz/__init__.py",
+   "why": "About 2,600 lines. Read the module docstring, the state builders (lines 2380-2603) and the reveal, finish and broadcast paths it calls; the rest of the file is unchanged."
+  },
+  {
+   "file": "music_assistant/providers/music_quiz/answer_types/timeline.py",
+   "why": "Read lines 150-360 (submit, remove_player, reveal, answer_outcomes); the remaining parts are unchanged serialization and bonus helpers."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_plugin.py",
+   "why": "Very large existing test file; only the changed hunks were read."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_timeline.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_hint_text.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/providers/music_quiz/test_multiple_choice.py",
+   "why": "Only the changed hunks were read."
+  }
+ ],
+ "summary": "The Music Quiz stats and awards are computed from server-held round data, only sent after reveal or once the game is finished, and every answer type implements the new hook. No issues found.",
+ "request_id": "server-8589-issue-7434618708",
+ "seconds": 139.53169637,
+ "credits": 73.31086
+}
