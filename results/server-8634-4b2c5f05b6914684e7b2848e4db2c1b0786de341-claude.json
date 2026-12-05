@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4b2c5f05b6914684e7b2848e4db2c1b0786de341",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_provider_artist_albums now returns a Listing instead of a list; its only production caller hands it to _cached_item_listing, which accepts either a Listing or a plain list, so existing callers and test mocks that still return lists keep working.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 3630
+  },
+  {
+   "fact": "The base MusicProvider.get_artist_albums_page returns get_artist_albums as the only page with no next token, so every provider that does not override it behaves as before and is never extended.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 738
+  },
+  {
+   "fact": "Extension only runs for offset > 0, a set limit, release-date newest-first order and a provider that overrides the page method; every server-side caller of artists.albums uses offset 0 (media_resolver, enrichment, match references, msx_bridge, filesystem_local), so none loads extra pages.",
+   "file": "music_assistant/controllers/music/media/artists.py",
+   "line": 534
+  },
+  {
+   "fact": "apply_listing's new presorted parameter defaults to False, so every other caller keeps its in-memory sort.",
+   "file": "music_assistant/controllers/music/listing.py",
+   "line": 128
+  },
+  {
+   "fact": "use_cache rebuilds the Deezer page result from its return annotation, and parse_value handles fixed-length tuples, so a cached tuple[list[Album], str | None] comes back typed.",
+   "file": "music_assistant/helpers/api.py",
+   "line": 369
+  }
+ ],
+ "unread": [],
+ "summary": "Deezer can now load an artist's older releases a page at a time when someone scrolls past the newest 100, sorted newest first. Each request loads at most 2 more pages, through the provider cache, and other providers, sort orders and the app's own calls behave as before. No schema version changes and no issues found.",
+ "request_id": "server-8634-push-1659a7e4a1ff",
+ "seconds": 200.66799006399992,
+ "credits": 90.2594
+}
