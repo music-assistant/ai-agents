@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c73cafc50608b07e86338fe8c37b700f2ad1c605",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared-code change adds a new method, `StreamsAudio.source_short_of_crossfade`. No existing parameters, branches, defaults or return values change. Its only caller is the Sendspin producer loop, and the method returns False for any queue, item, source or crossfade setting it doesn't handle.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3795
+  },
+  {
+   "fact": "The method matches the controller's own hold-back rule: `tail_hold_target` holds no tail back until the source's buffer reaches eof. So waiting only while the source is not at eof and less than a standard crossfade ahead is consistent with when the fade can use the tail.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 454
+  },
+  {
+   "fact": "The Sendspin wait can't stall playback. It stops as soon as the session's lead falls to the larger of 5 seconds and the players' required lead (`_announcement_lead_us`), so the players always keep at least the lead they need.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1318
+  },
+  {
+   "fact": "For a flow stream, the item is looked up by `queue.index_in_buffer`, which is an int index or None. `get_item` accepts an int index and returns None for None, so the method then returns False and the session reads on.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2617
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "About 7,000 lines. Read the new method, the hold-back and crossfade-selection helpers it mirrors, and the flow-stream crossfade setup, not the whole file."
+  },
+  {
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "why": "Very large. Read the producer, lead and announcement-lead code around the change and the streamdetails helpers, not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_realtime_sources.py",
+   "why": "Large. Read the added tests from the diff and the imports and helpers they use, not the whole file."
+  },
+  {
+   "file": "tests/providers/sendspin/test_dsp_channel_alignment.py",
+   "why": "Only one line changes, a mock return value. Read that from the diff, not the whole file."
+  },
+  {
+   "file": "tests/providers/sendspin/test_per_track_playback.py",
+   "why": "Only one line changes, a mock return value. Read that from the diff, not the whole file."
+  }
+ ],
+ "summary": "No findings. The earlier design point is fixed: the hold-back check is now a `mass.streams.audio` method instead of logic inside the provider. The Sendspin wait is limited by the players' required lead, and both READMEs are updated.",
+ "request_id": "server-8596-issue-7439829065",
+ "seconds": 86.49549669399998,
+ "credits": 46.9268
+}
