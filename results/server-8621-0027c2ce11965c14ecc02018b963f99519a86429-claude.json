@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0027c2ce11965c14ecc02018b963f99519a86429",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".github/workflows/bot-relay.yml",
+   "line": 3,
+   "explanation": "The header comment still says the workflow only tells pr-triage that someone may have written to Bot-MArley. It now also wakes the gate when a PR is opened or gets new commits.",
+   "fix": "Add one line to the header about the new push wake-up (`bot-push`)."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The existing `wake` job only acts on `workflow_run` runs whose event is `pull_request_review_comment`. The new `PR event` runs have the event `pull_request`, so they never reach `wake`, and `wake` behaves as before.",
+   "file": ".github/workflows/bot-relay.yml",
+   "line": 23
+  },
+  {
+   "fact": "The new job matches the run by its file path and by the action at the start of the run name, the same way the `init` job in `dependency-security-report.yml` already does. `pr-event.yml` sets the run name to start with the action.",
+   "file": ".github/workflows/pr-event.yml",
+   "line": 9
+  }
+ ],
+ "unread": [],
+ "summary": "A small CI change that wakes the pr-triage gate on PR pushes. It follows the existing workflow_run patterns and only sends an event type, so a forged run name can only cause one extra check. One minor point: the header comment is out of date.",
+ "request_id": "server-8621-issue-7440986596",
+ "seconds": 38.15794793799999,
+ "credits": 18.5828
+}
