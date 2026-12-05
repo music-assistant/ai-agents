@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "529b4a24b8f2dd1af8bc71a401eb3792dcf458c4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The core on dev now covers both cases. `cmd_play` resumes the queue for a player that isn't paused or is paused on a lost stream (playback.py:118-125). The streams controller restarts the queue when a player re-requests the stream with a Range header (streams/controller.py:1909-1921). So the `play()` override and the remote PLAY detection (1.5 s re-read, `_resume_after_remote_play`) repeat what the core does, and they can resume the queue a second time. This is the same change the lead asked for in issue-7443461216.",
+    "file": "music_assistant/providers/bose_soundtouch/player.py",
+    "line": 749
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Re-test remote PAUSE \u2192 PLAY on a 2.11 beta now that dev is merged in. If it works without them, drop the `play()` override and the remote PLAY detection, and keep the UPnP stop and the NEXT/PREV forwarding.",
+    "raised_by": [
+     "issue-7443461216"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maprolim! This makes Music Assistant streams work better on SoundTouch speakers. `stop()` now ends the stream with a UPnP Stop, a play resumes the queue, a remote PLAY after a pause restarts the queue stream, and the remote's NEXT/PREV presses are forwarded to the queue. Thanks also for measuring the speaker's behaviour on real hardware.\n\nSince the last review, `dev` (now merged in) handles two of these cases in the core: a play on a player whose pause the core holds resumes the queue, and a Range re-request restarts the queue at its position. Please follow up on the lead's request on this PR. Re-test remote PAUSE \u2192 PLAY on a 2.11 beta and, if it works, drop the `play()` override and the remote PLAY detection. Keep the UPnP stop and the NEXT/PREV forwarding. Apart from that request, there are no further changes to ask for, and a maintainer will take it from there once it's done.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "The `play()` override and the remote PLAY detection now repeat what the core on dev does. The lead's request to re-test and drop them is still open."
+ },
+ "request_id": "server-8469-push-529b4a24b8f2",
+ "seconds": 39.713764271999935,
+ "credits": 22.74748
+}
