@@ -1,0 +1,43 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ae918b38e44e426792e1fcc6511f8284a9227d16",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1328,
+   "explanation": "This is still open from the last review. The 5-second read-ahead starts for every realtime item, even on queues that don't crossfade. The comment at line 92 and both READMEs say a tail is only held back for a crossfade. Without one, a remote player has a smaller buffer against network stalls and gains nothing. Because `realtime_since_us` resets for each item, a normal track of under 5 minutes stays at a 5-second lead for the whole listening session.",
+   "fix": "Set `realtime_since_us` only when the queue crossfades this item, using a `mass.streams` helper. The earlier revision did this."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/README.md",
+   "line": 305,
+   "explanation": "The PR description says the ramp starts over at a start, skip or seek. The code and this README restart it for every item, including normal track changes, so users never see the 'grows to 30 seconds' the description promises unless a track is long. One line here is also much longer than the lines around it.",
+   "fix": "Make the description and the README match the per-item behaviour, or keep the ramp running across items in the same session. Rewrap the long line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only code change is inside the Sendspin provider's `_produce_item_chunks` and a new module-level helper. The streams controller README change is documentation only, so no shared code or callers outside the provider are affected.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1327
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "why": "A file of about 3,000 lines. I read the changed hunks, the producer and play-out logic around them, the streamdetails and start-mix helpers, and `_announcement_lead_us`, but not the rest."
+  },
+  {
+   "file": "tests/providers/sendspin/test_per_track_playback.py",
+   "why": "A large existing test file. I read only the changed hunk, which adds `is_realtime=False` to a stub."
+  }
+ ],
+ "summary": "The send-ahead ramp is simple and has tests, but it still applies to realtime items on queues that don't crossfade, and it restarts for every item. No schema changes are involved. Sendspin is a player provider, so this still needs a test on a real device with Spotify or YouTube Music.",
+ "request_id": "server-8596-issue-7441834965",
+ "seconds": 126.13601090899999,
+ "credits": 49.3745
+}
