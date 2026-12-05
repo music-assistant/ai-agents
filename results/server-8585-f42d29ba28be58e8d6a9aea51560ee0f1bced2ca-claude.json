@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f42d29ba28be58e8d6a9aea51560ee0f1bced2ca",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 727,
+   "explanation": "Any refusal other than CANCELLED, including CAST_INIT_TIMEOUT, and any single 30-second timeout permanently marks the device as unable to run Sendspin. A working speaker can also return CAST_INIT_TIMEOUT once, for example when the receiver page loads slowly, and the only way back is to remove the player, which also drops its config.",
+   "fix": "Consider marking the device only after two failed launches in a row, or after a failure on a speaker that has never run the app successfully."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The changed code is all under providers/. The new check in _wait_for_cast_app only adds a failed (not cancelled) future as a reason to report the failure. A stop, regroup or newer play still cancels the future through _abort_pending_cast_start or reset_cast_app_ready, so those cases still return silently.",
+   "file": "music_assistant/providers/sendspin/player.py",
+   "line": 2676
+  },
+  {
+   "fact": "_handle_fatal_audio_error keeps its order: it fails the waiting command, then records the marker and re-evaluates the bridge. It now does the last two steps through the shared _stop_offering_sendspin.",
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "line": 542
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sendspin/player.py",
+   "why": "A very large file. Only the parts around _wait_for_cast_app, play_media, the group-change handlers and _abort_pending_cast_start were read."
+  },
+  {
+   "file": "music_assistant/providers/chromecast/sendspin_bridge.py",
+   "why": "Read from line 290 to line 1000, which covers every changed hunk. The module header and the bridge-manager code after line 1000 were not read in full."
+  },
+  {
+   "file": "tests/providers/chromecast/test_sendspin_bridge_manager.py",
+   "why": "Only the changed test around line 600 was read."
+  },
+  {
+   "file": "tests/providers/sendspin/test_play_media_cast_launch.py",
+   "why": "Only the added test in the diff was read."
+  }
+ ],
+ "summary": "The earlier point is fixed: a timed-out launch now fails the waiting command before the bridge is removed. One optional point remains: a single failed launch disables Sendspin on the device for good.",
+ "request_id": "server-8585-issue-7440549727",
+ "seconds": 183.15922699100003,
+ "credits": 66.36818
+}
