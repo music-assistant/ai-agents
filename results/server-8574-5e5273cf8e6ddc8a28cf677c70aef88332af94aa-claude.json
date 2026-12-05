@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5e5273cf8e6ddc8a28cf677c70aef88332af94aa",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 275,
+   "explanation": "Default strategy and UI still assume volume works. `announce_output_supports_volume` only checks `SUPPORTS_VOLUME`, so a Sonos whose volume is handled by a Home Assistant receiver still defaults to a relative or percentual strategy and shows announcement volume settings. Those settings, and an explicit `volume_level` passed to `play_announcement`, are now dropped on the native route with only a debug log.",
+   "fix": "Have `announce_output_supports_volume` also require that the announcing output owns the volume or reports `APPLIES_VOLUME`, so the default becomes 'none'. Log at info or warning when an explicit `volume_level` is ignored."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 738,
+   "explanation": "The fallback path still raises the receiver. When the native route lacks `SUPPORTS_VOLUME` and a level is wanted, `_native_route_ignores_wanted_volume` sends the announcement to `_play_announcement`, which sets the volume through the same external control. Native and fallback announcements now treat a receiver control differently.",
+   "fix": "Decide whether the fallback should also leave a control that is not the player's own alone, and document the choice in the README."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/README.md",
+   "line": 721,
+   "explanation": "The PR ticks 'Maintenance / chore', but it changes how loud announcements are for users. The `maintenance` label keeps it out of the release notes as a fix.",
+   "fix": "Tick Bugfix or Enhancement instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing else uses the removed `_set_announcement_volume` or the dropped volume restore. `_play_native_announcement` is only called from `_run_announcement`, so the change stays on the native announcement path.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 427
+  },
+  {
+   "fact": "The fallback path keeps its own volume set and restore through `prev_volumes` in `_prepare_for_announcement` and `_restore_after_announcement`, which this PR does not touch.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1053
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and sound, but it leaves volume defaults and settings that now do nothing for players whose volume is handled by another device. No schema bump is needed.",
+ "request_id": "server-8574-issue-7428284793",
+ "seconds": 89.89064642899999,
+ "credits": 50.5554
+}
