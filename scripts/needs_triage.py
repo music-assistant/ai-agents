@@ -433,8 +433,9 @@ def start_pushes(gate, work, heads, state, token, save, untold):
 
 def routine_work(gate, work, heads, state, last_run, live):
     """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and, while live, a PR
-    whose head a push ended on, or waits to start again on after posting (wake_routine ends it), and that state.json hasn't reviewed,
-    with what came of it in place of the reasons that went to Actions and the retries of the routine's own review."""
+    whose head a push ended on, or waits to start again on after posting (ended once a wake-up hands the PR back), and that
+    state.json hasn't reviewed, with what came of it in place of the reasons that went to Actions and the retries of the routine's
+    own review."""
     if "pushes" not in gate:
         return work
     pushes.release(gate, [key for key in gate["cutoffs"] if key not in heads])  # closed PRs
