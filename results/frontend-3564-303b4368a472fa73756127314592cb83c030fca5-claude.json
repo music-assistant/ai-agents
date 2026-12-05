@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "303b4368a472fa73756127314592cb83c030fca5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only ArtistListing passes the new defaultSortBy prop, for the albums and singles listings. Every other listing gets the same fallback as before: the first sort option, or the current sortBy when there are no options.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1487
+  },
+  {
+   "fact": "The sortBy restore now runs after the provider filter is restored. Nothing between its old and new place reads params.sortBy, so moving it changes only which provider the default can depend on.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2451
+  },
+  {
+   "fact": "followDefaultSort does nothing while a sortBy is saved. Without a saved sortBy, a listing without the prop was already on the first-option default, so the reset when the provider changes keeps the same value there.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1496
+  },
+  {
+   "fact": "normalizeSortBy falls back to the first sort option when release_date is not among the server's ARTIST_ALBUMS options, so the new default cannot put the listing on a sort the server doesn't offer.",
+   "file": "src/composables/useLibrarySorting.ts",
+   "line": 62
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/components/ItemsListing.vue",
+   "why": "A very large file. Only the changed regions and the code around them were read: props, the sort and provider-filter handlers, restoreSettings, the savedPrefs watcher and onMounted."
+  },
+  {
+   "file": "tests/components/ItemsListing.test.ts",
+   "why": "A large test file. Only the added tests in the diff and the mountSourceListing and sourceOptions helpers were read."
+  },
+  {
+   "file": "tests/views/ArtistListing.test.ts",
+   "why": "Only the hunks in the diff were read."
+  }
+ ],
+ "summary": "There are no findings. The new per-source default sort applies only to the artist's albums and singles listings, a sort the user saved is still kept, and every other listing keeps its old default.",
+ "request_id": "frontend-3564-push-303b4368a472",
+ "seconds": 92.3651238,
+ "credits": 45.49912
+}
