@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c33ae6fdc6163773a4379996ea7569a3986ef72f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2052,
+   "explanation": "Closing `get_audio_source_stream` doesn't reach the stream it reads from. It reads `_iter_audio_source_pcm` with a bare `async for`, and that function reads `get_media_stream` and `realtime_pcm_pacer` the same way, so the resampling ffmpeg process (for example for Snapcast or universal groups at 48 kHz) and the plugin's pipe are still closed by the loop's async-generator finalizer, possibly after `on_source_unselected` has run. The new tests mock `get_audio_source_stream`, so they don't catch this.",
+   "fix": "Wrap the inner iterations at audio.py:2052, 6445 and 6449 in `async with aclosing(...)` so the close reaches the end of the chain."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared behavior is that streams close as soon as their reader stops. The direct callers of `AnnouncementRender.get_stream` (AirPlay and Sendspin announcements) read the clip to the end, so an earlier close can't cut them short.",
+   "file": "music_assistant/providers/sendspin/announce.py",
+   "line": 373
+  },
+  {
+   "fact": "`_iter_pcm` still calls `self.aclose()` in its `finally`, after the `aclosing` block. The plugin is still told the source is released on every exit path, now after the source stream is closed.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 395
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "a very large file: only the changed methods and their callers were read"
+  },
+  {
+   "file": "tests/controllers/streams/test_audio_sources.py",
+   "why": "a large file: the new test classes and the helpers they use were read"
+  },
+  {
+   "file": "tests/controllers/streams/test_announcement_stream.py",
+   "why": "only the new test, its imports and its constants were read"
+  }
+ ],
+ "summary": "The changes are correct: the announcement stream and both live-source paths now close their stream before the plugin is told the source is released. One minor point: inside `get_audio_source_stream` the close stops one layer short, so the resampling ffmpeg process is still closed by the finalizer.",
+ "request_id": "server-8545-issue-7428379548",
+ "seconds": 97.90991155100002,
+ "credits": 48.39562
+}
