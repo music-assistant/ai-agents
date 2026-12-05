@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "af7a6bd21c10b49f5f76437cb9f326147ea9c15b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`get_announcement_volume` works out relative and percentual levels from `player.volume_level`. That is the level of whatever control handles the player's volume (a receiver, a sibling protocol or the native volume). `_native_route_takes_volume` no longer checks who owns that volume. Any output with SUPPORTS_VOLUME and VOLUME_SET, whose volume control isn't NONE, now gets that level on its own scale. For example, a variable-volume Sonos at 100 behind a receiver at 20 plays the clip far quieter than the music. The reworked parametrized test asserts this for the sibling, ha_volume and native cases.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 1162
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Line up the default strategy and the UI with the native route that drops the level, and log an ignored requested level at info or warning.",
+    "raised_by": [
+     "pullreview-6199015975",
+     "review-4807834872"
+    ],
+    "settled_by": [
+     "review-4808101810"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nThis stops native announcements from changing the player's volume control, so a receiver that is busy with the TV is no longer raised. A device with a static volume, or a player with no volume control, now defaults to no announcement volume, and an ignored level is logged at info. That settles the earlier point about the default strategy and logging. One problem is left: the level is now handed to an output that doesn't own the player's volume.\n\n**Requested changes**\n\n1. [PROBLEM] `_native_route_takes_volume` (`music_assistant/controllers/players/announcements.py:1162`) no longer checks who owns the player's volume. But `get_announcement_volume` still works relative and percentual levels out from `player.volume_level`, which is the level of the control that owns the volume (a receiver, a sibling protocol or the native volume). The announcing output then plays that number on its own scale. Example: a variable-volume Sonos at 100 behind a receiver at 20 plays the clip far quieter than the music. Either work the level out from the announcing output's own `volume_level`, or keep treating an output that doesn't own the volume as unable to take the level, so it defaults to 'none'. The parametrized test for sibling, ha_volume and native now asserts the current behaviour.\n\nThis changes how real devices play announcements, so a test on real hardware is still needed before merge, for example a Sonos with variable volume and a Sonos Port with a fixed line-out, each behind a receiver.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 1166,
+    "body": "[PROBLEM] This no longer checks whether this output owns the player's volume. `get_announcement_volume` works relative and percentual levels out from `player.volume_level`, which is the level of the owning control (a receiver, a sibling protocol or the native volume). The output then applies that number on its own scale. For example, a Sonos at 100 behind a receiver at 20 plays the clip far quieter than the music. Work the level out from this output's own volume, or return False when the output doesn't own the volume.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem remains: announcement levels are worked out on the scale of the control that owns the player's volume, but are now applied by an output that may not own it. The earlier point on the default strategy and logging is addressed, and a test on real hardware is still needed."
+ },
+ "request_id": "server-8574-issue-7429176449",
+ "seconds": 65.128786419,
+ "credits": 29.58496
+}
