@@ -3,7 +3,9 @@
 
 It reads the open PRs, each head's responses entry and saved results, poller.json, gate.json and the routine's state.json and
 DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow. It posts nothing and
-never writes main. A PR whose fingerprint (updated_at, head, responses file, muted) is unchanged keeps its cached entry and block.
+never writes main. A PR whose fingerprint (updated_at, head, responses file, muted, the heads of its approve and merge requests, its
+head's ended pushes, the Team) is unchanged keeps its cached entry and block, with only merge_conflict and behind read again from the PR,
+as a moved base branch leaves updated_at as it was; it is built again when its title, draft state or size changed.
 
 Environment:
   TRIAGE_BY, PUSHES_BY, REVIEWS_BY  `shadow`, `github` and `github`; with anything else the run does nothing
@@ -100,6 +102,18 @@ def unchanged(old, fingerprint, theirs, head):
     if old["entry"].get("support_issues"):
         return None  # a Team PR with support links: its reporter replies and reminders are looked at every run
     return "carry" if old["entry"].get("reviewed_head_sha") != head and routine_reviewed(theirs, head) else "keep"
+
+
+def kept(key, old, run):
+    """The cached item with its base fields read again, or None when its title, draft state or size changed, so that it is fetched again."""
+    repo, _, number = key.partition("#")
+    pull = pr.api("GET", f"repos/{pr.ORG}/{repo}/pulls/{number}", run.bot)
+    if not pull:
+        raise RuntimeError("GitHub didn't find the PR")
+    entry = old["entry"]
+    if (pull["title"], bool(pull.get("draft")), pr_state.size_of(pull)) != (entry["title"], entry["draft"], entry["size"]):
+        return None
+    return {**old, "entry": {**entry, **pr_state.base_fields(pull)}}
 
 
 def support_threads(key, author, links, run):
@@ -209,8 +223,14 @@ def main(argv):
         fingerprint = fingerprint_of(key, pull, shas, poller, gate, team_hash)
         step = unchanged(old, fingerprint, routine.get(key), head)
         if step == "keep":
-            built[key] = old
-            continue
+            try:
+                item = kept(key, old, run)
+            except Exception as err:
+                log(f"warning: couldn't read {key} again, so it keeps its entry from the last run as it is: {err}")
+                item = old
+            if item:
+                built[key] = item
+                continue
         if step == "carry":
             built[key] = {"fingerprint": fingerprint, **carried(key, routine[key], run.routine_blocks.get(key))}
             continue

@@ -23,6 +23,11 @@ def size_of(pull):
     return next((name for limit, name in SIZES if lines < limit), "XL")
 
 
+def base_fields(pull):
+    """The entry's fields that change when the base branch moves, which leaves the PR's updated_at as it was."""
+    return {"merge_conflict": pull.get("mergeable_state") == "dirty", "behind": pull.get("mergeable_state") == "behind"}
+
+
 def login_of(item):
     """The login of a review or comment, lowercased: logins match without regard to case."""
     return ((item.get("user") or {}).get("login") or "").lower()
@@ -127,8 +132,7 @@ def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now, co
         "review_incomplete": bool(entry) and (not entry.get("read_all") or legs.get("claude") != "ok"),
         "no_gpt_review": bool(entry) and legs.get("grok") != "ok",
         "no_sage_review": bool(entry) and legs.get("sage") != "ok",
-        "merge_conflict": pull.get("mergeable_state") == "dirty",
-        "behind": pull.get("mergeable_state") == "behind",
+        **base_fields(pull),
         "approval_blocked": "; ".join(blocked) if verdict == "ready-to-merge" and blocked else None,
         "schema": entry.get("schema") if entry else None,
         "auto_approved_at": auto_approved_at(reviews),

@@ -256,9 +256,39 @@ def test_unchanged_fingerprint_skips_fetch(gh):
     first = gh.shadow("cache.json")
     gh.calls.clear()
     assert build.main([]) == 0
-    assert not any("pulls/1/reviews" in c or "pulls/1?" in c or c.endswith("pulls/1") for c in gh.calls)
+    assert not any("pulls/1/" in c or "pulls/1?" in c for c in gh.calls)
+    assert gh.calls.count("GET repos/music-assistant/server/pulls/1") == 1  # only the PR itself, for what the base branch changes
     assert gh.shadow("cache.json") == first
     assert "server#1" in blocks(gh.shadow("DASHBOARD.md"))
+
+
+def test_a_kept_pr_shows_a_merge_conflict_the_base_branch_brought(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    assert "merge conflict" not in gh.shadow("DASHBOARD.md")
+    gh.prs["server#1"]["mergeable_state"] = "dirty"  # the base moved: GitHub leaves updated_at as it was
+    gh.calls.clear()
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["merge_conflict"] is True and entry["behind"] is False and gh.shadow("cache.json")["server#1"]["entry"] == entry
+    assert "server#1" in matrix_cell(gh.shadow("DASHBOARD.md"), "waiting for author", "almost ready")
+    assert re.search(r"server#1[^\n]*merge conflict", gh.shadow("DASHBOARD.md"))
+    assert not any("pulls/1/reviews" in c for c in gh.calls)
+    gh.prs["server#1"]["mergeable_state"] = "behind"
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["merge_conflict"] is False and entry["behind"] is True
+
+
+def test_a_kept_pr_whose_title_or_draft_state_changed_quietly_is_built_again(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    gh.prs["server#1"].update(title="PR 1 renamed", draft=True)
+    gh.calls.clear()
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["title"] == "PR 1 renamed" and entry["draft"] is True and entry["status"] == "draft"
+    assert "PR 1 renamed" in blocks(gh.shadow("DASHBOARD.md"))["server#1"] and any("pulls/1/reviews" in c for c in gh.calls)
 
 
 def test_reporter_reply_on_team_pr(gh):
