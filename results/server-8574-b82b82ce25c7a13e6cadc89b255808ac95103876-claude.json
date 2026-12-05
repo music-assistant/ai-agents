@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b82b82ce25c7a13e6cadc89b255808ac95103876",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 485,
+   "explanation": "An explicit `volume_level` now gets different results depending on the route. A route with SUPPORTS_VOLUME whose output doesn't own the volume, such as a Sonos behind a receiver, drops the level with an info log. A route without SUPPORTS_VOLUME still goes to the builtin path, which sets the player's volume control. That control can be the same kind of receiver this PR protects.",
+   "fix": "Decide whether the builtin path should also leave an external volume control alone. If not, add a line to the README saying that only routes without SUPPORTS_VOLUME still use it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed `_set_announcement_volume` and its volume restore had only one caller, `_play_native_announcement`. The builtin path keeps its own set and restore in `_unmute_and_set_announcement_volume`.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1109
+  },
+  {
+   "fact": "`announce_output_supports_volume` only feeds the default strategy, through `get_default_announcement_volume_strategy` (also the config entry default in config/players.py:1410). That default now matches whether the native route uses the level, so it can't default to a strategy that does nothing.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 288
+  },
+  {
+   "fact": "`_native_route_takes_volume` keeps the ownership check from `_output_owns_volume`. A level worked out from `player.volume_level` is therefore only passed to an output whose scale matches it. The routing check `_native_route_ignores_wanted_volume` is unchanged, so in-place and group routing stay the same.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1167
+  },
+  {
+   "fact": "Sonos only reports VOLUME_SET when the speaker doesn't have a fixed volume. A Sonos Port with a fixed line-out therefore defaults to 'none' and gets no level.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 497
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier point is fixed: an output that doesn't own the player's volume gets no level again and defaults to 'none'. Native announcements no longer change the player's volume control. One minor point is left: an explicit level is handled differently on routes that ignore it.",
+ "request_id": "server-8574-issue-7429577972",
+ "seconds": 146.640794057,
+ "credits": 70.05328
+}
