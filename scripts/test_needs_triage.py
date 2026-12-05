@@ -233,6 +233,17 @@ def test_an_ended_push_hands_the_pr_back_with_the_activity_since_its_cutoff(monk
     assert gate.gh.gate["cutoffs"] == {} and len(gate.gh.review_dispatched) == 1
 
 
+def test_a_pr_handed_back_drops_the_retries_of_the_routines_own_review(monkeypatch):
+    gate = Gate()
+    gate.state["prs"][KEY].update(review_incomplete=True, gpt={"status": "failed"}, no_sage_review=True, post_failed={"attempts": 1})
+    gate.nodes[0]["comments"] = said(gate.gh.now - timedelta(minutes=30))
+    gate.run(monkeypatch, event="repository_dispatch")
+    gate.end_push("done")
+    gate.gh.later(60)
+    gate.run(monkeypatch)
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["new comment", "reviewed on Actions"]}]
+
+
 def test_a_push_given_up_after_24_hours_is_told_on_discord_and_handed_back(monkeypatch):
     gate = Gate()
     gate.run(monkeypatch, event="repository_dispatch")

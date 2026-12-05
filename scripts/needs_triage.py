@@ -46,6 +46,8 @@ ALARM_AFTER = 2  # wake-ups in a row that never led to a saved state before the 
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
 PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list}  # the pushes' state, kept across wake-ups
+REVIEW_RETRIES = ("retry incomplete review", "gpt review failed", "sage review failed", "no gpt review", "no sage review",
+                  "retry failed post")  # state_reasons' retries of the routine's own review, of a head Actions has since taken
 GAVE_UP_PUSH = "Bot-MArley couldn't finish these reviews on Actions within 24 hours:"
 
 PRS_QUERY = """
@@ -437,7 +439,7 @@ def start_pushes(gate, work, heads, state, token, save, untold):
 def routine_work(gate, work, heads, state, last_run, live):
     """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and, while live, a PR
     whose head a push ended on, or waits to start again on after posting, and that state.json hasn't reviewed, with what came of it
-    in place of the reasons that went to Actions."""
+    in place of the reasons that went to Actions and the retries of the routine's own review."""
     if "pushes" not in gate:
         return work
     pushes.release(gate, [key for key in gate["cutoffs"] if key not in heads])  # closed PRs
@@ -451,7 +453,7 @@ def routine_work(gate, work, heads, state, last_run, live):
     for key, reasons in work.items():
         reason = pushes.handed_back(gate, key, heads[key]["head"])
         if reason and (reviewed.get(key) or {}).get("reviewed_head_sha") != heads[key]["head"]:
-            work[key] = sorted({r for r in reasons if r not in pushes.PUSH_REASONS} | {reason})
+            work[key] = sorted({r for r in reasons if r not in pushes.PUSH_REASONS + REVIEW_RETRIES} | {reason})
     return work
 
 
