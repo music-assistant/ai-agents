@@ -1881,6 +1881,7 @@ def test_the_workflow_passes_the_mode_and_may_start_workflows():
     step, = [s for s in job["steps"] if "run" in s]
     assert step["run"].strip() == "python3 scripts/poll_replies.py" and step["env"]["COMMANDS_BY"] == "${{ vars.COMMANDS_BY }}"
     assert step["env"]["REVIEWS_BY"] == "${{ vars.REVIEWS_BY }}"
+    assert step["env"]["PUSHES_BY"] == "${{ vars.PUSHES_BY }}"
     assert step["env"]["STATE_TOKEN"] == "${{ github.token }}"
     checkout, = [s for s in job["steps"] if "uses" in s]
     assert checkout["with"] == {"sparse-checkout": "scripts", "persist-credentials": False}
@@ -2763,7 +2764,27 @@ def gate_with(gh, *attempts):
     gh.gate, gh.gate_sha = {"attempts": list(attempts)}, "g1"
 
 
+def pushes_on(monkeypatch):
+    monkeypatch.setenv("PUSHES_BY", "github")
+    monkeypatch.setenv("REVIEWS_BY", "github")
+
+
+@pytest.mark.parametrize("pushes, reviews", [(None, "github"), ("github", "claude"), ("shadow", "github"), ("github", None)])
+def test_with_the_switch_off_gate_json_is_not_read(gh, monkeypatch, pushes, reviews):
+    for name, value in (("PUSHES_BY", pushes), ("REVIEWS_BY", reviews)):
+        if value is None:
+            monkeypatch.delenv(name, raising=False)
+        else:
+            monkeypatch.setenv(name, value)
+    gh.state["health"] = {"pushes_seen": pr.NOW.isoformat()}
+    gate_with(gh, push_attempt(1, 1, sage="exit"), push_attempt(2, 2, sage="exit"))
+    gh.run(monkeypatch)
+    assert not [c for c in gh.calls if "gate.json" in c]
+    assert gh.state["health"]["pushes_seen"] == pr.NOW.isoformat() and "legs" not in gh.state["health"]
+
+
 def test_a_missing_gate_json_is_a_log_line_and_nothing_else(gh, monkeypatch, capsys):
+    pushes_on(monkeypatch)
     poll(gh, monkeypatch)
     assert gh.discord == [] and "pushes_seen" not in gh.state["health"]
     assert "no gate.json on gate-state yet" in capsys.readouterr().out
@@ -2771,6 +2792,7 @@ def test_a_missing_gate_json_is_a_log_line_and_nothing_else(gh, monkeypatch, cap
 
 def test_a_gate_json_that_cant_be_read_does_not_stop_the_poll(gh, monkeypatch, capsys):
     gh.gate, gh.gate_sha = "not a gate", "g1"
+    pushes_on(monkeypatch)
     poll(gh, monkeypatch)
     assert "couldn't" in capsys.readouterr().out and gh.state["last_seen"] == pr.NOW.isoformat()
     gh.broken.add("GET repos/music-assistant/pr-triage/contents/gate.json")
@@ -2781,6 +2803,7 @@ def test_a_gate_json_that_cant_be_read_does_not_stop_the_poll(gh, monkeypatch, c
 
 def test_a_push_and_a_request_that_failed_send_one_message_through_the_poll(gh, monkeypatch):
     gate_with(gh)
+    pushes_on(monkeypatch)
     poll(gh, monkeypatch)
     assert gh.state["health"]["pushes_seen"] == pr.NOW.isoformat()
     leg_ended(gh, monkeypatch, 11, 1, sage="exit")

@@ -19,6 +19,8 @@ Environment:
   REVIEWS_BY             who answers reviews and approvals: claude (the responder; also when unset or anything else), shadow (the responder,
                          and a review is also dispatched to review.yml, which saves its review and posts nothing) or github (review.yml, as
                          requests like those of respond.yml)
+  PUSHES_BY              github, with REVIEWS_BY github too: the gate reviews new heads on Actions, and their attempts count in the legs'
+                         health (read from gate.json); anything else: they don't
   DRY_RUN=1              print what would happen, change nothing
   POLL_SINCE             ISO time to look back to instead of the saved one (for testing)
 """
@@ -491,6 +493,11 @@ def commands_by():
 
 def reviews_by():
     value = os.environ.get("REVIEWS_BY")
+    return value if value in ("shadow", "github") else "claude"
+
+
+def pushes_by():
+    value = os.environ.get("PUSHES_BY")
     return value if value in ("shadow", "github") else "claude"
 
 
@@ -1079,7 +1086,8 @@ def main():
     state["starts"] = [s for s in state["starts"] if parse_time(s["time"]) > NOW - timedelta(hours=2)]
     had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
     follow_requests(store, muted, pr_info, bot_token, deadline, report)
-    if (attempts := gate_attempts(triage_repo, state_token)) is not None:
+    pushes_live = pushes_by() == "github" and reviews_by() == "github"
+    if pushes_live and (attempts := gate_attempts(triage_repo, state_token)) is not None:
         try:
             for message in follow_pushes(state["health"], attempts, NOW):
                 report(*message)

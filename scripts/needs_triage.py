@@ -36,7 +36,7 @@ import poll_replies  # noqa: E402
 import push_requests as pushes  # noqa: E402
 import requests_state as rules  # noqa: E402
 import responses  # noqa: E402
-from poll_replies import BOT_ID, ORG, REPOS, api, notify, paged, parse_time, team_list  # noqa: E402
+from poll_replies import BOT_ID, ORG, REPOS, api, notify, paged, parse_time, pushes_by, team_list  # noqa: E402
 
 NOW = datetime.now(timezone.utc)
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -329,11 +329,6 @@ def clear_alarm(repo, token, gate, last_run):
         gate.pop(key, None)
     gate["misses"] = 0
     return True
-
-
-def pushes_by():
-    value = os.environ.get("PUSHES_BY")
-    return value if value in ("shadow", "github") else "claude"
 
 
 def pr_url(request):
