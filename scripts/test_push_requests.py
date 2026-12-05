@@ -262,6 +262,20 @@ def test_a_push_waiting_to_start_again_after_posting_is_handed_back_as_reviewed(
     assert push.handed_back(gate, "server#7", HEAD_A) == "review failed on Actions"
 
 
+def test_a_push_waiting_after_posting_ends_once_its_pr_is_handed_back_as_reviewed():
+    gate = new_gate()
+    rids = [push.want(gate, "server", n, HEAD_A, NOW) for n in (7, 8, 9)]
+    for rid, judge in zip(rids, ("ok", "ok", "crash")):
+        gate["pushes"][rid].update(attempt=2, tries=2, judge=judge)
+    request = gate["pushes"][rids[0]]
+    work = {"server#7": ["new comment", "reviewed on Actions"], "server#8": ["new comment"], "server#9": ["new comment"]}
+    assert push.end_handed_back(gate, work, NOW) == [rids[0]]
+    assert set(gate["pushes"]) == set(rids[1:])
+    assert gate["ended"] == [{"request": request, "time": NOW.isoformat(), "outcome": "incomplete", "judge": "ok"}]
+    assert push.handed_back(gate, "server#7", HEAD_A) == "reviewed on Actions"
+    assert push.want(gate, "server", 7, HEAD_A, NOW) is None
+
+
 def test_the_cutoff_is_kept_from_the_first_hold():
     gate = new_gate()
     first, later = NOW - timedelta(hours=3), NOW - timedelta(hours=1)

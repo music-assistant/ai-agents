@@ -93,7 +93,8 @@ def routine_reason(ended):
 
 
 def reviewed_pending(request):
-    """Whether a push waits to start again although its last attempt posted a review (its judge was ok): its PR needn't wait for it."""
+    """Whether a push waits to start again although its last attempt posted a review (its judge was ok): its PR needn't wait for it,
+    and the push ends once the PR is handed back."""
     return request["status"] == "pending" and request.get("judge") == "ok"
 
 
@@ -103,6 +104,14 @@ def handed_back(gate, key, head):
     waiting = next((r for r in gate["pushes"].values() if rules.pr_of(r) == key and r["head_sha"] == head and reviewed_pending(r)), None)
     ended = {"outcome": "incomplete", "judge": waiting["judge"]} if waiting else ended_for(gate, key, head)
     return ended and routine_reason(ended)
+
+
+def end_handed_back(gate, work, now):
+    """End the pushes that wait after posting and whose PR is in work as reviewed on Actions; returns their IDs."""
+    rids = [rid for rid, r in gate["pushes"].items() if reviewed_pending(r) and "reviewed on Actions" in work.get(rules.pr_of(r), ())]
+    for rid in rids:
+        end(gate, rid, "incomplete", "ok", now)
+    return rids
 
 
 def cutoff(gate, key, last_run):

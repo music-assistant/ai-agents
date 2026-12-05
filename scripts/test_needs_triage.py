@@ -374,13 +374,44 @@ def test_a_push_waiting_for_an_hourly_retry_after_posting_goes_to_the_routine_as
     gate = waiting_for_an_hourly_retry(monkeypatch, "ok")
     gate.run(monkeypatch)
     assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": KEY, "reasons": ["reviewed on Actions"]}]}]
-    assert gate.gh.gate["pushes"][RID]["status"] == "pending" and gate.gh.gate["cutoffs"] == {}
+    assert gate.gh.gate["pushes"] == {} and gate.gh.gate["cutoffs"] == {}
+    assert [(e["outcome"], e["judge"]) for e in gate.gh.gate["ended"]] == [("incomplete", "ok")]
     gate.state["prs"][KEY]["reviewed_head_sha"] = HEAD  # the routine took it
     gate.state["last_run_at"] = gate.gh.now.isoformat()
     for _ in range(3):
         gate.gh.later(60)
         gate.run(monkeypatch)
-    assert len(gate.gh.fired) == 1
+    assert len(gate.gh.fired) == 1 and len(gate.gh.review_dispatched) == 2
+
+
+def test_a_push_waiting_after_posting_stays_pending_when_waking_the_routine_fails(monkeypatch):
+    gate = waiting_for_an_hourly_retry(monkeypatch, "ok")
+    gate.gh.fire_works = False
+    gate.run(monkeypatch)
+    assert gate.gh.fire_tries == 1 and gate.gh.fired == []
+    assert gate.gh.gate["pushes"][RID]["status"] == "pending" and gate.gh.gate["ended"] == [] and KEY in gate.gh.gate["cutoffs"]
+
+
+def test_a_pr_whose_push_ended_on_hand_back_goes_back_again_until_the_routine_saves(monkeypatch):
+    gate = waiting_for_an_hourly_retry(monkeypatch, "ok")
+    gate.run(monkeypatch)
+    gate.gh.later(90)  # past RUN_GRACE, and state.json still hasn't the head
+    gate.run(monkeypatch)
+    assert [f["prs"] for f in gate.gh.fired] == [[{"key": KEY, "reasons": ["reviewed on Actions"]}]] * 2
+    assert gate.gh.gate["pushes"] == {} and len(gate.gh.gate["ended"]) == 1 and len(gate.gh.review_dispatched) == 2
+
+
+def test_a_wake_up_ends_only_the_pushes_handed_back_as_reviewed(monkeypatch, capsys):
+    monkeypatch.setattr(nt, "fire", lambda payload: True)
+    gate = with_pushes(attempts=[])
+    crashed, posted = pq.want(gate, "server", 1, HEAD, nt.NOW), pq.want(gate, "server", 2, HEAD, nt.NOW)
+    gate["pushes"][crashed].update(attempt=2, tries=2, judge="crash")
+    gate["pushes"][posted].update(attempt=2, tries=2, judge="ok")
+    work = {KEY: ["new comment"], "server#2": ["reviewed on Actions"]}
+    gate = nt.wake_routine("music-assistant/pr-triage", "t", {"last_run_at": RUN.isoformat()}, gate, work, RUN)
+    assert list(gate["pushes"]) == [crashed] and gate["pushes"][crashed]["status"] == "pending"
+    assert [(e["request"]["pr"], e["outcome"], e["judge"]) for e in gate["ended"]] == [(2, "incomplete", "ok")]
+    assert f"{posted} ended: incomplete" in capsys.readouterr().out
 
 
 def test_a_push_waiting_for_an_hourly_retry_without_a_posted_review_keeps_its_pr_held(monkeypatch):
