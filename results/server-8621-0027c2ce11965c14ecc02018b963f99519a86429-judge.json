@@ -1,0 +1,35 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0027c2ce11965c14ecc02018b963f99519a86429",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The header comment still says the workflow only tells pr-triage that someone may have written to Bot-MArley. It doesn't mention the new `push` job, which wakes the gate when a PR is opened or gets new commits. This only affects the docs.",
+    "file": ".github/workflows/bot-relay.yml",
+    "line": 3
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @chrisuthe! This adds a `push` job to `bot-relay.yml`. When a PR is opened, reopened, gets new commits or is marked ready for review, the job follows the `PR event` run and sends pr-triage only a `bot-push` dispatch. It matches the run by its workflow file path and checks the action at the start of the run name, as `pr-event.yml` sets it. Since the payload carries no data and the gate looks for new heads itself, a forged run name can only cause one extra look. The existing `wake` job still only acts on `pull_request_review_comment` runs, so it works as before.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "I found no blocking issues in this CI-only change. The only finding is minor: the workflow's header comment doesn't mention the new push wake-up."
+ },
+ "request_id": "server-8621-issue-7440986596",
+ "seconds": 19.031565433999987,
+ "credits": 13.86344
+}
