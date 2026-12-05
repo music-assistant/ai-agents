@@ -1,0 +1,167 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "717494df7d31a37671c3885b818b2688d8fc071d",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The vendor check comes before the empty-URI queue fallback, and the vendor comes from the SDK's last HTTP poll, which play_media can't clear. The first event after play_media (URI still empty, vendor left over from a Tidal Connect session) reports `tidal`. With `_attr_trusts_reported_source = True`, core counts that as a takeover (player_state.py:922). This brings back the stale-status problem that the earlier dropped-cache fix covered for mode.",
+    "file": "music_assistant/providers/wiim/sources.py",
+    "line": 136
+   },
+   {
+    "ids": [
+     "A2",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Vendor and title are read from the SDK's private `_player_properties` through getattr with a `{}` fallback. If the library renames it, detection quietly goes back to the stale-queue behaviour. The tests set the attribute on a MagicMock, so they would not catch that.",
+    "file": "music_assistant/providers/wiim/player.py",
+    "line": 1094
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "The existing guard returns None for PLAYING in Network mode with no URI, and that is exactly how the PR describes a Tidal Connect session. A session started while the player is idle keeps IDLE, and core then ignores the reported source (player_state.py:899-907). This limits the new feature but doesn't break existing behaviour, and the author's hardware test reports the source, so it is not critical.",
+    "file": "music_assistant/providers/wiim/player.py",
+    "line": 807
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The vendor lookup is an exact match on the lowercased string. A vendor that isn't in the map (for example \"Amazon Music\") with no URI falls through to the queue whenever it holds an item, which is the stale-queue bug this PR sets out to fix.",
+    "file": "music_assistant/providers/wiim/sources.py",
+    "line": 141
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "UnicodeDecodeError is a subclass of ValueError, so `contextlib.suppress(ValueError)` already catches it.",
+    "file": "music_assistant/providers/wiim/player.py",
+    "line": 1104
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The old None already made core fall back to the MA source (player_state.py:910). For a mode it doesn't recognise, the device now reports the queue in the same case and reports `unknown` only while it actually plays something else, which is accurate.",
+    "file": "music_assistant/providers/wiim/sources.py",
+    "line": 123
+   },
+   {
+    "ids": [
+     "A3",
+     "B4",
+     "B5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`DEFAULT_OWN_HOSTS` is unused, `resources.tidal.com` duplicates `tidal.com`, and the URL-fragment table goes beyond the two rules the lead asked for.",
+    "file": "music_assistant/providers/wiim/sources.py",
+    "line": 37
+   },
+   {
+    "ids": [
+     "A4",
+     "B6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_current_media_for` and `_polled_player_status` have multi-line docstrings with parameter lists or details of internals.",
+    "file": "music_assistant/providers/wiim/player.py",
+    "line": 1087
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "There is a merge conflict to resolve.",
+    "raised_by": [
+     "issue-7300887370"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Read mode and vendor from the player status the wiim library already polls, instead of a second getPlayerStatus call and an own mode table.",
+    "raised_by": [
+     "issue-7443562607"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Shrink the logic to two rules: vendor maps to a service, and a stream MA doesn't serve is external.",
+    "raised_by": [
+     "issue-7443562607"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Cached device status leaves the wrong source active right after MA starts playing; clear it in play_media, select_source and stop.",
+    "raised_by": [
+     "pullreview-6087030383",
+     "review-4718476429"
+    ],
+    "settled_by": [
+     "issue-7217951641",
+     "issue-7218043593"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @n-gras! This now covers only the external-session half: a Tidal Connect, Qobuz or similar session on a WiiM is reported as its service, using the vendor and track fields from the player status the SDK already polls, instead of a stale queue item. The resolver is small and well tested, and the hardware test on the Ultra is noted. A few cases still let the wrong source through, so some changes are needed.\n\n**Requested changes**\n\n1. [PROBLEM] A leftover vendor can take over the queue you just started (`music_assistant/providers/wiim/sources.py:136`). The vendor comes from the SDK's last HTTP poll, and `play_media` can't clear it. So the first event after starting a queue, with no URI loaded yet and `vendor=Tidal` left from a Tidal Connect session, reports `tidal`. Because the player trusts its reported source, core treats that as a takeover. Ignore the vendor while our stream was handed over recently (`_ma_stream_sent`) and the queue has an item, and add a test for that flow.\n2. [PROBLEM] An unrecognised vendor still falls back to the stale queue (`music_assistant/providers/wiim/sources.py:141`). The lookup is an exact match, so a vendor such as \"Amazon Music\" with no URI ends up on the MA queue whenever it holds an item. With no MA stream handed over, a non-empty vendor that isn't in the map should report the external source.\n3. [PROBLEM] The vendor and title fields are read from the SDK's private `_player_properties` (`music_assistant/providers/wiim/player.py:1094`). If a `wiim` bump renames it, detection quietly falls back to the old behaviour, and the mocked tests won't notice. Please get `vendor` and the title fields exposed by the library, or at least log once when the attribute is missing.\n4. [PROBLEM] The playback-state guard at `music_assistant/providers/wiim/player.py:807` treats PLAYING in Network mode with no URI as a false ack. That is exactly what a Tidal Connect session looks like. A session started while the player is idle stays IDLE, and core ignores the reported source of an idle player. Let the guard pass when the polled status names a vendor and no MA stream is pending.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/wiim/sources.py",
+    "line": 136,
+    "body": "[PROBLEM] The vendor comes from the SDK's last poll and can still be left over from a Tidal Connect session right after `play_media`. With no URI loaded yet, this reports `tidal`, and core treats it as a takeover of the queue that was just started. Skip the vendor while our stream was handed over recently and the queue has an item.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/wiim/sources.py",
+    "line": 141,
+    "body": "[PROBLEM] A non-empty vendor that isn't in the map (for example \"Amazon Music\") with no URI lands here and reports the stale queue item again. With no MA stream pending, report `SOURCE_EXTERNAL` instead.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/wiim/player.py",
+    "line": 1094,
+    "body": "[PROBLEM] `_player_properties` is private to the `wiim` SDK. If it gets renamed, this quietly returns `{}` and external sessions go back to showing the stale queue. Please get the fields exposed by the library, or at least log once when the attribute is missing.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Four problems: a leftover vendor can take over a freshly started queue, unrecognised vendors still fall back to the stale queue, vendor data is read from a private SDK attribute, and the playback-state guard can keep an external session idle. No spec is linked."
+ },
+ "request_id": "server-8233-push-717494df7d31",
+ "seconds": 255.36942419799993,
+ "credits": 86.3175
+}
