@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "df96bf529a43c065cf5dd9fe13457ce3052ea999",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 328,
+   "explanation": "The FLAC or Ogg format is only written when an item is parsed, or once by the migration. If a user later switches to librespot or a lower quality, the stored Spotify mappings keep claiming FLAC until each item is synced again. Until then, source selection keeps ranking Spotify as lossless and skips an upgrade to a real lossless source. I could not confirm by reading how quickly a library sync rewrites every stored mapping.",
+   "fix": "When the playback backend or audio quality changes, rewrite the stored track and album formats for that instance, or note in the README that they catch up on the next sync."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/README.md",
+   "line": 77,
+   "explanation": "The README describes only the stream's `audio_format` (FLAC 24-bit, which ranks as hi-res). It does not say that catalog tracks and albums are now listed as FLAC 16-bit for ranking, or that a migration stores that format.",
+   "fix": "Add a line explaining the listed catalog format, why it is 16-bit while the stream says 24-bit, and that it depends on Soloist at the lossless quality."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared-code change only adds a migration step, gated at prev_version <= 75 under a schema version bumped from 75 to 76, so it runs once on existing databases. It catches every exception, so it can never trigger a library reset.",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 1475
+  },
+  {
+   "fact": "The migration reads settings through `get_provider_setup_value` and `get_raw_provider_config_value`. Both read raw storage and need no loaded provider, and the config controller is set up before the music controller.",
+   "file": "music_assistant/controllers/config/providers.py",
+   "line": 659
+  },
+  {
+   "fact": "Parsed items overwrite the stored mapping of their own instance on update, so newly parsed Spotify tracks replace the old Ogg format.",
+   "file": "music_assistant/controllers/music/helpers.py",
+   "line": 355
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/spotify/provider.py",
+   "why": "large file; read only the changed property, the config entries, backend selection and `_soloist_configured`"
+  },
+  {
+   "file": "music_assistant/controllers/music/migrations.py",
+   "why": "very large file; read only the new step, its gate and its surroundings"
+  },
+  {
+   "file": "music_assistant/providers/spotify/parsers.py",
+   "why": "read only the album, track, episode and audiobook parsers"
+  },
+  {
+   "file": "music_assistant/controllers/music/constants.py",
+   "why": "read only the changed hunk in the diff"
+  },
+  {
+   "file": "tests/controllers/music/test_music_migrations.py",
+   "why": "large test file; read only the added tests in the diff"
+  },
+  {
+   "file": "tests/providers/spotify/test_backends.py",
+   "why": "read only the added tests in the diff"
+  }
+ ],
+ "summary": "The change ranks Spotify tracks as lossless when they play through Soloist at the lossless quality, and adds a migration gated under a correct DB schema bump (75 to 76). Two minor points: stored formats go stale when the backend or quality setting changes later, and the README doesn't explain the listed format.",
+ "request_id": "server-8595-issue-7439129299",
+ "seconds": 216.84215403899998,
+ "credits": 93.97774
+}
