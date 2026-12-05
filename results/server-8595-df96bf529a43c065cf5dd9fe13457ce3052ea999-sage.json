@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "df96bf529a43c065cf5dd9fe13457ce3052ea999",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/README.md",
+   "line": 78,
+   "explanation": "The README says Spotify's `audio_format` is FLAC 24-bit/44.1kHz on the lossless tier, which MA classifies as hi-res. The PR adds a second, catalogue-level format for track and album mappings: FLAC 16-bit, or Ogg 320 when not on soloist at lossless. The migration stores that format too. The README now leaves out the format that drives source selection.",
+   "principle": "A change that makes a controller or provider README wrong or incomplete must update it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/migrations.py",
+   "line": 2279,
+   "explanation": "The lossless FLAC 16-bit/44.1kHz `AudioFormat` is written out by hand twice: in `SpotifyProvider.catalog_audio_format` and again in the migration. If one copy changes, stored mappings and freshly parsed ones will stop matching. The migration's own docstring also explains internals (\"Never raises\u2026\") rather than telling the caller what the function does.",
+   "principle": "Prefer reusing or extracting duplicated logic over reimplementing it; docstrings should be caller-facing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8595-issue-7439129299",
+ "seconds": 136.82527252,
+ "credits": 67.86678
+}
