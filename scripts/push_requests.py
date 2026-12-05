@@ -85,10 +85,24 @@ def ended_for(gate, key, head):
 
 
 def routine_reason(ended):
-    """What the routine is told about a head whose push ended: None for a moved one, which has a newer push."""
+    """What the routine is told about a head whose push ended: None for a moved one, which has a newer push. A review is posted when
+    the judge of the last attempt was ok, even if the push was given up on."""
     if ended["outcome"] == "moved":
         return None
-    return "reviewed on Actions" if ended["judge"] == "ok" and ended["outcome"] != "gave-up" else "review failed on Actions"
+    return "reviewed on Actions" if ended["judge"] == "ok" else "review failed on Actions"
+
+
+def reviewed_pending(request):
+    """Whether a push waits to start again although its last attempt posted a review (its judge was ok): its PR needn't wait for it."""
+    return request["status"] == "pending" and request.get("judge") == "ok"
+
+
+def handed_back(gate, key, head):
+    """What the routine is told about the PR's head, by routine_reason: for a push that ended, and for one that waits to start again
+    after posting, as if it had ended now. None while Actions still has the head, or for a moved push."""
+    waiting = next((r for r in gate["pushes"].values() if rules.pr_of(r) == key and r["head_sha"] == head and reviewed_pending(r)), None)
+    ended = {"outcome": "incomplete", "judge": waiting["judge"]} if waiting else ended_for(gate, key, head)
+    return ended and routine_reason(ended)
 
 
 def cutoff(gate, key, last_run):

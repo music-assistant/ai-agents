@@ -333,16 +333,57 @@ GATE_SAVE = "PUT repos/music-assistant/pr-triage/contents/gate.json"
 GAVE_UP_LINE = f"{nt.GAVE_UP_PUSH} https://github.com/music-assistant/server/pull/1"
 
 
-def give_up_due(monkeypatch):
+def give_up_due(monkeypatch, judge="crash"):
     """A gate whose push the next run gives up on: incomplete twice, the second time a day after it was queued."""
     gate = Gate()
     gate.run(monkeypatch, event="repository_dispatch")
-    gate.end_push("incomplete", judge="crash")
+    gate.end_push("incomplete", judge=judge)
     gate.gh.later(60)
     gate.run(monkeypatch, event="repository_dispatch")
-    gate.end_push("incomplete", judge="crash")
+    gate.end_push("incomplete", judge=judge)
     gate.gh.later(24 * 60)
     return gate
+
+
+def waiting_for_an_hourly_retry(monkeypatch, judge):
+    """A gate whose push waits for its hourly retry: incomplete twice with this judge, and its PR held from the routine so far."""
+    gate = Gate()
+    gate.run(monkeypatch)
+    for _ in range(2):
+        gate.end_push("incomplete", judge=judge)
+        gate.gh.later(10)
+        gate.run(monkeypatch, event="repository_dispatch")
+    push = gate.gh.gate["pushes"][RID]
+    assert push["status"] == "pending" and push["retry_at"] and gate.gh.fired == [] and KEY in gate.gh.gate["cutoffs"]
+    gate.gh.later(10)
+    return gate
+
+
+def test_a_push_waiting_for_an_hourly_retry_after_posting_goes_to_the_routine_as_reviewed_once(monkeypatch):
+    gate = waiting_for_an_hourly_retry(monkeypatch, "ok")
+    gate.run(monkeypatch)
+    assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": KEY, "reasons": ["reviewed on Actions"]}]}]
+    assert gate.gh.gate["pushes"][RID]["status"] == "pending" and gate.gh.gate["cutoffs"] == {}
+    gate.state["prs"][KEY]["reviewed_head_sha"] = HEAD  # the routine took it
+    gate.state["last_run_at"] = gate.gh.now.isoformat()
+    for _ in range(3):
+        gate.gh.later(60)
+        gate.run(monkeypatch)
+    assert len(gate.gh.fired) == 1
+
+
+def test_a_push_waiting_for_an_hourly_retry_without_a_posted_review_keeps_its_pr_held(monkeypatch):
+    gate = waiting_for_an_hourly_retry(monkeypatch, "crash")
+    gate.run(monkeypatch)
+    assert gate.gh.fired == [] and KEY in gate.gh.gate["cutoffs"]
+
+
+def test_a_push_given_up_after_posting_goes_to_the_routine_as_reviewed(monkeypatch):
+    gate = give_up_due(monkeypatch, judge="ok")
+    gate.run(monkeypatch, event="repository_dispatch")
+    assert gate.gh.discord == [GAVE_UP_LINE] and [(e["outcome"], e["judge"]) for e in gate.gh.gate["ended"]] == [("gave-up", "ok")]
+    gate.run(monkeypatch)
+    assert gate.gh.fired[-1]["prs"] == [{"key": KEY, "reasons": ["reviewed on Actions"]}] and gate.gh.discord == [GAVE_UP_LINE]
 
 
 def test_a_push_that_github_keeps_refusing_is_given_up_after_24_hours(monkeypatch):

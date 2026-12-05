@@ -240,9 +240,26 @@ def test_routine_reason():
     assert push.routine_reason(ended("moved", "ok")) is None
     assert push.routine_reason(ended("done", "ok")) == "reviewed on Actions"
     assert push.routine_reason(ended("failed", "failed")) == "review failed on Actions"
-    assert push.routine_reason(ended("gave-up", "ok")) == "review failed on Actions"
+    assert push.routine_reason(ended("gave-up", "ok")) == "reviewed on Actions"  # its review was posted
+    assert push.routine_reason(ended("gave-up", None)) == "review failed on Actions"
     assert push.routine_reason(ended("done", None)) == "review failed on Actions"
     assert push.PUSH_REASONS == ("not reviewed yet", "new commit", "base branch merged in")
+
+
+def test_a_push_waiting_to_start_again_after_posting_is_handed_back_as_reviewed():
+    gate = new_gate()
+    rid = push.want(gate, "server", 7, HEAD_A, NOW)
+    request = gate["pushes"][rid]
+    assert push.handed_back(gate, "server#7", HEAD_A) is None and not push.reviewed_pending(request)
+    request.update(attempt=2, tries=2, judge="ok")
+    assert push.handed_back(gate, "server#7", HEAD_A) == "reviewed on Actions" and push.reviewed_pending(request)
+    assert push.handed_back(gate, "server#7", HEAD_B) is None and push.handed_back(gate, "server#8", HEAD_A) is None
+    request["status"] = "started"
+    assert push.handed_back(gate, "server#7", HEAD_A) is None and not push.reviewed_pending(request)
+    request.update(status="pending", judge="crash")
+    assert push.handed_back(gate, "server#7", HEAD_A) is None and not push.reviewed_pending(request)
+    push.end(gate, rid, "gave-up", "crash", NOW)
+    assert push.handed_back(gate, "server#7", HEAD_A) == "review failed on Actions"
 
 
 def test_the_cutoff_is_kept_from_the_first_hold():

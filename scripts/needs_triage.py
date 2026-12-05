@@ -370,7 +370,9 @@ def follow_pushes(gate, triage_repo, token, live):
             step = "give-up"
         pushes.attempted(gate, request, entry, NOW)
         outcome = rules.current_outcome(request, entry)
-        judge = entry.get("judge") if outcome else None
+        if outcome:  # a lost run leaves the judge of the attempt before
+            request["judge"] = entry.get("judge")
+        judge = request.get("judge")
         if step == "again" and live:
             if retry_at := rules.failure_step(request, NOW)[1]:
                 request["retry_at"] = retry_at.isoformat()
@@ -406,7 +408,7 @@ def start_pushes(gate, work, heads, state, token, save, untold):
             log(f"queued {rid}")
     for rid, request in list(gate["pushes"].items()):
         if request["status"] == "pending" and parse_time(request["queued_at"]) < NOW - poll_replies.PENDING_TTL:
-            pushes.end(gate, rid, "gave-up", None, NOW)
+            pushes.end(gate, rid, "gave-up", request.get("judge"), NOW)
             untold.append(pr_url(request))
             log(f"{rid} ended: gave-up (pending for 24 hours)")
     save(gate)
@@ -434,11 +436,12 @@ def start_pushes(gate, work, heads, state, token, save, untold):
 
 def routine_work(gate, work, heads, state, last_run, live):
     """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and, while live, a PR
-    whose head a push ended on, and that state.json hasn't reviewed, with what came of it in place of the reasons that went to Actions."""
+    whose head a push ended on, or waits to start again on after posting, and that state.json hasn't reviewed, with what came of it
+    in place of the reasons that went to Actions."""
     if "pushes" not in gate:
         return work
     pushes.release(gate, [key for key in gate["cutoffs"] if key not in heads])  # closed PRs
-    flying = {rules.pr_of(r) for r in gate["pushes"].values()}
+    flying = {rules.pr_of(r) for r in gate["pushes"].values() if not pushes.reviewed_pending(r)}
     for key in sorted(flying & set(heads)):
         work.pop(key, None)
         pushes.keep_cutoff(gate, key, last_run)
@@ -446,8 +449,7 @@ def routine_work(gate, work, heads, state, last_run, live):
         return work
     reviewed = state.get("prs", {})
     for key, reasons in work.items():
-        ended = pushes.ended_for(gate, key, heads[key]["head"])
-        reason = ended and pushes.routine_reason(ended)
+        reason = pushes.handed_back(gate, key, heads[key]["head"])
         if reason and (reviewed.get(key) or {}).get("reviewed_head_sha") != heads[key]["head"]:
             work[key] = sorted({r for r in reasons if r not in pushes.PUSH_REASONS} | {reason})
     return work
