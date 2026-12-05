@@ -52,11 +52,14 @@ done
 [[ $SHADOW =~ ^(true|false)$ ]] || refuse "shadow must be true or false"
 case "$REPO" in REPOS) ;; *) refuse "unknown repo" ;; esac
 [[ $PR =~ ^[1-9][0-9]*$ ]] || refuse "pr must be a number"
-[[ $ACTION =~ ^(review|review_again|approve|push)$ ]] || refuse "action must be review or review_again or approve or push"
-[[ $REQUEST_ID =~ ^"$REPO-$PR"-((issue|review)-[1-9][0-9]*|push-[0-9a-f]{12})$ ]] || refuse "request_id must be one of this PR"
+[[ $ACTION =~ ^(review|review_again|approve|push|refresh)$ ]] || refuse "action must be review or review_again or approve or push or refresh"
+[[ $REQUEST_ID =~ ^"$REPO-$PR"-((issue|review)-[1-9][0-9]*|push-[0-9a-f]{12}|refresh-[0-9a-f]{12}-[0-9]{10})$ ]] || refuse "request_id must be one of this PR"
 [[ $ACTION != push || $REQUEST_ID == "$REPO-$PR-push-${HEAD_SHA:0:12}" ]] || refuse "a push's request_id must name its head"
 [[ $ACTION != push || $SHADOW == false ]] || refuse "a push is never a shadow"
 [[ $ACTION == push || $REQUEST_ID != "$REPO-$PR-push-"* ]] || refuse "only a push has a push's request_id"
+[[ $ACTION != refresh || $REQUEST_ID == "$REPO-$PR-refresh-${HEAD_SHA:0:12}-"* ]] || refuse "a refresh's request_id must name its head"
+[[ $ACTION != refresh || $SHADOW == false ]] || refuse "a refresh is never a shadow"
+[[ $ACTION == refresh || $REQUEST_ID != "$REPO-$PR-refresh-"* ]] || refuse "only a refresh has a refresh's request_id"
 [[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
 [[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
 [[ $HEAD_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "head_sha must be 40 hex digits"
@@ -789,7 +792,7 @@ PUSH = {"ACTION": "push", "SHADOW": "false", "REQUEST_ID": "server-1234-push-012
 @linux
 def test_a_push_is_accepted_for_its_own_head_and_never_in_shadow(tmp_path):
     assert set(flow()[True]) == {"workflow_dispatch"}
-    assert flow()[True]["workflow_dispatch"]["inputs"]["action"]["options"] == ["review", "review_again", "approve", "push"]
+    assert flow()[True]["workflow_dispatch"]["inputs"]["action"]["options"] == ["review", "review_again", "approve", "push", "refresh"]
     assert check(tmp_path, {**GOOD, **PUSH}).returncode == 0
     for n, (change, said) in enumerate((({"SHADOW": "true"}, "a push is never a shadow"), ({"REQUEST_ID": "server-1234-push-aaaaaaaaaaaa"}, "a push's request_id must name its head"),
                                          ({"REQUEST_ID": "server-1234-push-0123456789"}, "request_id must be one of this PR"))):
@@ -1049,3 +1052,19 @@ def test_the_log_has_nothing_of_the_models(tmp_path, home, result):
 def test_the_results_are_read_only_after_the_last_search(tmp_path, home, outcome):
     lines = said(tmp_path, home, {"judge": '{"status": "ok", "seconds": 5, "credits": 5}'}, OUTCOMES=f"copy=success answer={outcome}")
     assert lines["judge"] == "none - -"
+
+
+REFRESH = {"ACTION": "refresh", "SHADOW": "false", "REQUEST_ID": "server-1234-refresh-0123456789ab-2612051815"}
+
+
+@linux
+def test_refresh_is_an_action(tmp_path):
+    assert flow()[True]["workflow_dispatch"]["inputs"]["action"]["options"] == ["review", "review_again", "approve", "push", "refresh"]
+    assert check(tmp_path, {**GOOD, **REFRESH}).returncode == 0
+    for n, (env, said) in enumerate((({**REFRESH, "REQUEST_ID": "server-1234-refresh-aaaaaaaaaaaa-2612051815"}, "a refresh's request_id must name its head"),
+                                     ({**REFRESH, "SHADOW": "true"}, "a refresh is never a shadow"),
+                                     ({"ACTION": "review", "REQUEST_ID": REFRESH["REQUEST_ID"]}, "only a refresh has a refresh's request_id"),
+                                     ({**REFRESH, "REQUEST_ID": "server-1234-refresh-0123456789ab-26120518"}, "request_id must be one of this PR"))):
+        (tmp_path / str(n)).mkdir()
+        done = check(tmp_path / str(n), {**GOOD, **env})
+        assert done.returncode == 1 and done.stdout == f"::error::{said}" + chr(10)

@@ -34,9 +34,11 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import poll_replies  # noqa: E402
 import push_requests as pushes  # noqa: E402
+import refresh_requests as refreshes  # noqa: E402
 import requests_state as rules  # noqa: E402
 import responses  # noqa: E402
-from poll_replies import BOT_ID, ORG, REPOS, api, notify, paged, parse_time, pushes_by, team_list  # noqa: E402
+import review_results  # noqa: E402
+from poll_replies import BOT_ID, ORG, REPOS, api, notify, paged, parse_time, pushes_by, team_list, triage_by  # noqa: E402
 
 NOW = datetime.now(timezone.utc)
 DRY = os.environ.get("DRY_RUN") == "1"
@@ -46,6 +48,7 @@ ALARM_AFTER = 2  # wake-ups in a row that never led to a saved state before the 
 NUMBER = re.compile(r"(\d+)\s*$")
 GATE_BRANCH, GATE_PATH = "gate-state", "gate.json"
 PUSH_KEYS = {"pushes": dict, "starts": list, "ended": list, "cutoffs": dict, "attempts": list}  # the pushes' state, kept across wake-ups
+REFRESH_KEYS = ("refreshes", "refreshes_ended")  # the refreshes' state, kept across wake-ups
 REVIEW_RETRIES = ("retry incomplete review", "gpt review failed", "sage review failed", "no gpt review", "no sage review",
                   "retry failed post")  # state_reasons' retries of the routine's own review, of a head Actions has since taken
 GAVE_UP_PUSH = "Bot-MArley couldn't finish these reviews on Actions within 24 hours:"
@@ -208,7 +211,8 @@ def reporter_reasons(pr, entry, token, since):
     return []
 
 
-def read_json(repo, path, ref, token):
+def read_text(repo, path, ref, token):
+    """(text, sha) of a file on a branch; (None, None) when it isn't there."""
     meta = api("GET", f"repos/{repo}/contents/{path}?ref={ref}", token)
     if not meta:
         return None, None
@@ -216,7 +220,12 @@ def read_json(repo, path, ref, token):
     if not raw:  # files over 1 MB come back without content
         raw = api("GET", f"repos/{repo}/contents/{path}?ref={ref}", token,
                   accept="application/vnd.github.raw", raw=True).encode()
-    return json.loads(raw), meta["sha"]
+    return raw.decode(), meta["sha"]
+
+
+def read_json(repo, path, ref, token):
+    text, sha = read_text(repo, path, ref, token)
+    return (None, None) if text is None else (json.loads(text), sha)
 
 
 def find_work(state, poller, bot_token, team, since_of=None):
@@ -266,18 +275,30 @@ def fire(payload):
     return False
 
 
+def ensure_branch(repo, token, branch):
+    """Make the branch from main's head, with main's files, if it isn't there; returns whether it was made."""
+    if api("GET", f"repos/{repo}/branches/{branch}", token):
+        return False
+    main = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
+    api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": main})
+    return True
+
+
+def write_text(repo, token, branch, path, text, sha, message):
+    """PUT a file on a branch, first made from main if it isn't there; returns the file's new sha. sha is the file's, None for a new one."""
+    if not sha:
+        ensure_branch(repo, token, branch)
+    body = {"message": message, "branch": branch, "content": base64.b64encode(text.encode()).decode()}
+    if sha:
+        body["sha"] = sha
+    return ((api("PUT", f"repos/{repo}/contents/{path}", token, body) or {}).get("content") or {}).get("sha")
+
+
 def save_gate(repo, token, gate, sha):
     """Save gate.json; returns its new sha."""
     if DRY:
         return sha
-    if not sha and not api("GET", f"repos/{repo}/branches/{GATE_BRANCH}", token):
-        main = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
-        api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{GATE_BRANCH}", "sha": main})
-    body = {"message": "Update gate state", "branch": GATE_BRANCH,
-            "content": base64.b64encode(json.dumps(gate, indent=1).encode()).decode()}
-    if sha:
-        body["sha"] = sha
-    return ((api("PUT", f"repos/{repo}/contents/{GATE_PATH}", token, body) or {}).get("content") or {}).get("sha")
+    return write_text(repo, token, GATE_BRANCH, GATE_PATH, json.dumps(gate, indent=1), sha, "Update gate state")
 
 
 def missed(gate, last_run):
@@ -288,7 +309,7 @@ def missed(gate, last_run):
 def after_wake(gate, last_run, woke, prs, daily):
     """The gate state after a wake-up attempt. A failed wake-up, or one after a run that never saved its state,
     adds to `misses`; anything else resets it."""
-    new = {key: value for key, value in gate.items() if key.startswith("alarm_") or key in PUSH_KEYS}
+    new = {key: value for key, value in gate.items() if key.startswith("alarm_") or key in PUSH_KEYS or key in REFRESH_KEYS}
     new.update({"fired_at": NOW.isoformat() if woke else gate.get("fired_at"), "prs": prs, "daily": daily,
                 "misses": gate.get("misses", 0) + 1 if missed(gate, last_run) or not woke else 0})
     return new
@@ -431,6 +452,52 @@ def start_pushes(gate, work, heads, state, token, save, untold):
             save(gate)
 
 
+def judge_saved(triage_repo, token):
+    """refresh_requests.want's judge_saved: whether gpt-results holds an ok judge of the PR's head; False when it can't be read."""
+    def saved(key, head):
+        repo, number = key.split("#")
+        try:
+            found, _ = read_json(triage_repo, review_results.result_path(repo, int(number), head, "judge"), review_results.BRANCH, token)
+        except Exception as err:
+            log(f"warning: couldn't read the saved judge of {key}: {type(err).__name__}")
+            return False
+        return isinstance(found, dict) and found.get("status") == "ok" and found.get("head_sha") == head
+    return saved
+
+
+def run_refreshes(gate, work, heads, triage_repo, token, save, since_of):
+    """Follow the started refreshes, drop and queue the pending ones for the PRs whose only news is talk, labels or a backlog edit, and
+    start those within the caps: after the pushes, which take the running slots first. A refresh never touches the routine's work."""
+    refreshes.prune(gate, NOW)
+    if any(r["status"] == "started" for r in gate.get("refreshes", {}).values()):
+        try:
+            runs = poll_replies.list_runs(token, "review.yml")
+        except Exception as err:
+            log(f"warning: couldn't list the runs of review.yml: {err}")
+            runs = None
+        before = set(gate["refreshes"])
+        refreshes.follow(gate, runs, lambda r: responses.read(api, triage_repo, r["repo"], r["pr"], token), NOW)
+        for rid in sorted(before - set(gate["refreshes"])):
+            log(f"{rid} ended: {gate['refreshes_ended'][rid]['outcome']}")
+    drafts = {key for key, pr in heads.items() if pr["draft"]}
+    for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW, since_of, judge_saved(triage_repo, token)):
+        log(f"queued {rid}")
+    save(gate)
+    refused = 0  # in a row
+    for rid in refreshes.start_order(gate, NOW):
+        if refused == poll_replies.MAX_REFUSALS:
+            break  # the next run tries the rest
+        request = gate["refreshes"][rid]
+        request.update(status="started", started_at=NOW.isoformat())
+        save(gate)  # before the dispatch, so that a run that dies leaves a started refresh the next runs see
+        if poll_replies.start(request, False, token):
+            refused = 0
+        else:
+            refused += 1
+            request.update(status="pending", started_at=None)
+            save(gate)
+
+
 def routine_work(gate, work, heads, state, last_run, live):
     """The routine's share of the work: no PR with a push in flight, whose activity cutoff is kept instead, and, while live, a PR
     whose head a push ended on, or waits to start again on after posting (ended once a wake-up hands the PR back), and that
@@ -488,6 +555,7 @@ def main():
     last_fired = parse_time(gate["fired_at"]) if gate.get("fired_at") else None
     live = pushes_by() == "github" and poll_replies.reviews_by() == "github"
     routine = os.environ.get("EVENT") in ("schedule", "workflow_dispatch")
+    refresh = live and routine and triage_by() == "shadow"  # unlike routine, not held back by a routine run in progress
     if live or any(key in gate for key in PUSH_KEYS):
         for key, kind in PUSH_KEYS.items():
             gate.setdefault(key, kind())
@@ -525,6 +593,11 @@ def main():
                 start_pushes(gate, work, heads, state, state_token, save, untold)
             except Exception as err:  # the routine's hourly wake-up never waits on the pushes
                 log(f"warning: starting pushes failed: {err}")
+        if refresh:
+            try:
+                run_refreshes(gate, work, heads, triage_repo, state_token, save, since_of or (lambda key: last_run))
+            except Exception as err:  # the routine's hourly wake-up never waits on the refreshes
+                log(f"warning: refreshing failed: {err}")
         if routine:
             gate = wake_routine(triage_repo, state_token, state, gate, routine_work(gate, work, heads, state, last_run, live), last_run)
     save(gate)

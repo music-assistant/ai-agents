@@ -501,6 +501,11 @@ def pushes_by():
     return value if value in ("shadow", "github") else "claude"
 
 
+def triage_by():
+    """Whether the dashboard shadow is on: only the exact value `shadow` turns it on."""
+    return "shadow" if os.environ.get("TRIAGE_BY") == "shadow" else "off"
+
+
 TITLES = {"respond.yml": "Respond", "review.yml": "Review"}  # what a run of each is called until its request ID
 
 

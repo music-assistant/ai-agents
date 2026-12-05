@@ -41,7 +41,7 @@ from sandbox_check import RemovalRefused, check_plain  # noqa: E402
 
 ACTIONS = ("review", "review_again")
 # What a request may ask for: an approval gets the same gathering, and counts in no review log
-REQUEST_ACTIONS = ACTIONS + ("approve", "push")
+REQUEST_ACTIONS = ACTIONS + ("approve", "push", "refresh")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
                     "model.txt")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
@@ -99,6 +99,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     diff, about = rg.fetch_diff(repo, number, token)
     put(box, "pr.diff", diff)
     put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team, leads))
+    schema = {}
     if repo == "server":
         paths = sorted({key.split("@", 1)[1] for key in schema_numbers(box / "repo", {})})
         files = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/files", token)))
@@ -108,7 +109,9 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
         changed = [path for path in paths if path in status and status[path] != "added"]
         on_base |= {path: text_at(repo, path, base, token) for path in changed[:MAX_SCHEMA_FILES]}
         cut = {"cut": {"why": SCHEMA_CUT, "paths": changed[MAX_SCHEMA_FILES:]}} if len(changed) > MAX_SCHEMA_FILES else {}
-        put(box, "schema.json", json.dumps({**cut, **schema_numbers(box / "repo", on_base)}, indent=1))
+        numbers = schema_numbers(box / "repo", on_base)
+        put(box, "schema.json", json.dumps({**cut, **numbers}, indent=1))
+        schema = {key: found["merged"] for key, found in numbers.items() if found["merged"] is not None and found["merged"] != found["base"]}
     earlier = last_review(responses.read(rg.api, triage, repo, number, token), state_entry(triage, repo, number, token))
     change = None
     if earlier and earlier["full_head"] and request["action"] != "review_again":
@@ -123,6 +126,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
             "limits": limits_of(lines, request["attempt"]), "sage_standards": bool(standards.strip()),
             # What the judge's answer is checked against, kept where no sandbox can change it
             "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced),
+            **({"schema": schema} if repo == "server" else {}),
             # A push whose own patches are those of the last full review: only the base was merged in
             "base_only": request["action"] == "push" and change is not None and not change["own"]}
 
@@ -239,7 +243,7 @@ def last_review(log, entry):
         incomplete = entry.get("review_incomplete") is True or bool(entry.get("skipped_files"))
         records.append((entry.get("last_run_reviewed"), {"full_head": full.get("head"), "conflicts": conflicts, "open": open_findings(entry.get("findings")),
                                                          "incomplete": incomplete}))
-    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS + ("push",)]
+    reviews = [e for e in log if isinstance(e, dict) and e.get("action") in ACTIONS + ("push", "refresh")]
     if reviews:
         latest = reviews[-1]
         review = latest.get("review") if isinstance(latest.get("review"), dict) else {}
@@ -420,7 +424,9 @@ def main():
         forced = forced_out(env.get("LEG_FORCE_OUT"), request["repo"], request["pr"])
         gathered = gather(request, box, env["READ_TOKEN"], env.get("SHADOW") == "true", forced)
         limits = gathered["limits"]
-        run = legs_run(env, limits["leg_seconds"], forced | gathered["reused"].keys())
+        # A refresh judges the saved ok legs again and runs none: a leg without one is left out, and nothing of it is saved
+        skip = {leg for leg, *_ in LEGS} if request["action"] == "refresh" else forced | gathered["reused"].keys()
+        run = legs_run(env, limits["leg_seconds"], skip)
         put(box, "legs.json", json.dumps({"run": run}, indent=1))
         put(box, "model.txt", env["WRITER_MODEL"])
         Path(env["GATHERED"]).write_text(json.dumps(gathered))

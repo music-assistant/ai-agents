@@ -326,7 +326,7 @@ def test_the_entry_names_the_full_head_for_the_next_incremental_review(gh):
     assert found["still_open"] == [f"[problem] {P}:2: Nothing guards it."]
     assert review_gather.last_review(log, None)["open"] == found["still_open"]
     assert set(found) == {"request_id", "attempt", "time", "action", "requested_by", "head_sha", "comments", "legs", "judge", "review", "still_open",
-                          "verdict", "posted", "said", "outcome", "memory"}
+                          "verdict", "posted", "said", "outcome", "memory", "read_all", "hardware", "open_points", "blocked"}
     assert found["said"] == {"review": found["still_open"]}
     assert found["legs"] == {"claude": "ok", "grok": "ok", "sage": "ok"} and found["judge"] == "ok" and found["comments"] == ["issue-5"]
     assert found["verdict"] == "almost-ready" and found["memory"] == []
@@ -515,6 +515,30 @@ def test_a_waived_point_never_hides_a_confirmed_critical(gh):
     assert entry(gh)["verdict"] == "not-ready-yet" and entry(gh)["still_open"] == [f"[critical] {P}:3: It crashes on start."]
     (review,) = bot_reviews(gh)
     assert any(c["line"] == 3 for c in gh.review_comments["server"] if c.get("pull_request_review_id") == review["id"])
+
+
+def test_act_entry_has_dashboard_fields(gh):
+    gh.add(comment(8, "server", 1, "Please add a test.", login="alice", minutes_ago=20))
+    gh.add(comment(9, "server", 1, "Please rename it.", login="dave", minutes_ago=20))
+    gh.add(comment(10, "server", 1, "Renamed.", login="carol", minutes_ago=10))
+    files = artifact(("minor", 2, "A nit."), schema={"API_SCHEMA_VERSION@music_assistant/constants.py": 101})
+    files["judge.json"]["answer"]["human_points"] = [
+        {"point": "Add a test.", "raised_by": ["issue-8"], "settled_by": [], "status": "open"},
+        {"point": "Rename it.", "raised_by": ["issue-9"], "settled_by": ["issue-10"], "status": "addressed"}]
+    files["judge.json"]["answer"]["hardware"] = {"needed": True, "evidence": ["issue-5"]}
+    files["gathered.json"]["comments"] += [{"id": "issue-8", "role": "maintainer"}, {"id": "issue-9", "role": "other"}, {"id": "issue-10", "role": "author"}]
+    act(gh, files)
+    saved = entry(gh)
+    assert saved["open_points"] == [{"point": "Add a test.", "raised_by": ["alice"], "team": True}]
+    assert saved["hardware"] == {"needed": True, "ok": True} and saved["read_all"] is True
+    assert saved["schema"] == {"API_SCHEMA_VERSION@music_assistant/constants.py": 101}
+    assert review_act.OPEN_POINT in saved["blocked"] and review_act.NO_HARDWARE not in saved["blocked"]
+
+
+def test_act_entry_without_judge_has_no_points(gh):
+    act(gh, artifact(results={leg: {"status": "crash"} for leg in RESULTS}, judge=False))
+    saved = entry(gh)
+    assert "open_points" not in saved and "hardware" not in saved and "blocked" not in saved and "read_all" in saved and "schema" not in saved
 
 
 def approve_request(gh):
@@ -1466,3 +1490,99 @@ def test_start_gate_sends_the_push_event_and_never_raises(monkeypatch, capsys):
     monkeypatch.setattr(pr, "api", lambda *args, **kwargs: None)
     review_act.start_gate(TRIAGE, "state")
     assert "gate" in capsys.readouterr().out
+
+
+# ---- refreshes: judged again with the saved legs, nothing posted ----
+
+REFRESH_RID = f"server-1-refresh-{H[:12]}-2612051815"
+
+
+def refreshed(head=H, attempt=1):
+    """The gate's refresh request for this head: nobody asked."""
+    return {"repo": "server", "pr": 1, "action": "refresh", "head_sha": head, "requested_by": "", "comments": [],
+            "request_id": f"server-1-refresh-{head[:12]}-2612051815", "attempt": attempt, "last": False}
+
+
+def refresh_files(mem, *decided, **more):
+    files = artifact(*decided, rid=REFRESH_RID, comments=[{"id": "issue-5", "role": "lead"}, {"id": "review-6", "role": "maintainer"}], **more)
+    files["judge.json"]["answer"]["memory_candidates"] = CANDIDATES
+    return files
+
+
+def test_a_refresh_is_a_valid_request_only_without_comments_or_requester():
+    refresh = refreshed()
+    review_act.check(refresh)
+    for bad in ({"comments": asked()["comments"]}, {"requested_by": "carol"}):
+        with pytest.raises(RuntimeError, match="^the request isn't valid$"):
+            review_act.check({**refresh, **bad})
+
+
+def test_refresh_posts_nothing(mem):
+    files = refresh_files(mem, ("problem", 2, "Nothing guards it."), ("critical", 3, "It crashes on start."))
+    assert act(mem, files, refreshed()) == "done"
+    assert mem.posted == [] and not bot_reviews(mem) and not issue_posts(mem)
+    found = entry(mem, REFRESH_RID)
+    assert found["action"] == "refresh" and found["outcome"] == "done" and found["posted"] == [] and found["blocked"]
+    assert found["memory"] == [] and mem.proposed == []
+    assert GATE not in mem.calls and POLLER not in mem.calls and mem.discord == []
+    assert f"results/server-1-{H}-judge.json" in mem.results
+
+
+def test_refresh_on_moved_head_ends_moved(gh):
+    gh.prs[KEY]["head"]["sha"] = NEW
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."), rid=REFRESH_RID), refreshed()) == "moved"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert entry(gh, REFRESH_RID)["outcome"] == "moved" and GATE not in gh.calls and POLLER not in gh.calls
+
+
+def test_refresh_with_failed_judge_is_incomplete(gh):
+    files = artifact(rid=REFRESH_RID)
+    files["judge.json"] = {"status": "timeout"}
+    assert act(gh, files, refreshed()) == "incomplete"
+    assert gh.posted == [] and not issue_posts(gh) and gh.discord == []
+    assert entry(gh, REFRESH_RID)["outcome"] == "incomplete"
+    assert GATE not in gh.calls and POLLER not in gh.calls
+
+
+def test_refresh_on_closed_pr_is_quiet(gh):
+    gh.prs[KEY].update(state="closed", merged_at="2026-01-01T00:00:00Z")
+    assert act(gh, artifact(rid=REFRESH_RID), refreshed()) == "done"
+    assert gh.posted == [] and not issue_posts(gh) and gh.discord == []
+    assert GATE not in gh.calls and POLLER not in gh.calls
+
+
+JUDGE_PATH = f"results/server-1-{H}-judge.json"
+SAVED_JUDGE = {"status": "ok", "model": "m", "head_sha": H, "answer": {"saved": True}}
+
+
+def failed_judge(rid):
+    files = artifact(rid=rid)
+    files["judge.json"] = {"status": "timeout"}
+    return files
+
+
+def test_a_refresh_with_a_failed_judge_keeps_the_saved_ok_judge(gh):
+    gh.results[JUDGE_PATH] = dict(SAVED_JUDGE)
+    assert act(gh, failed_judge(REFRESH_RID), refreshed()) == "incomplete"
+    assert gh.results[JUDGE_PATH] == SAVED_JUDGE
+
+
+def test_a_refresh_without_a_legs_result_saves_nothing_of_it(gh):
+    claude_path = f"results/server-1-{H}-claude.json"
+    gh.results[claude_path] = saved = {"status": "failed", "model": "m", "head_sha": H, "error": "timeout", "findings": []}
+    reused = {leg: {**RESULTS[leg], "reused": True} for leg in ("grok", "sage")}
+    files = artifact(("problem", 2, "Nothing guards it."), rid=REFRESH_RID, results={"grok": None, "sage": None, "claude": None}, reused=reused)
+    assert act(gh, files, refreshed()) == "done"
+    assert gh.results[claude_path] == saved and claude_path not in gh.result_puts
+    assert entry(gh, REFRESH_RID)["legs"] == {"claude": "no-run", "grok": "ok", "sage": "ok"} and gh.discord == []
+
+
+def test_a_refresh_with_a_failed_judge_and_none_saved_saves_the_failed_one(gh):
+    assert act(gh, failed_judge(REFRESH_RID), refreshed()) == "incomplete"
+    assert gh.results[JUDGE_PATH]["status"] == "failed" and gh.results[JUDGE_PATH]["error"] == "timeout"
+
+
+def test_a_push_with_a_failed_judge_replaces_the_saved_ok_judge(gh):
+    gh.results[JUDGE_PATH] = dict(SAVED_JUDGE)
+    assert act(gh, failed_judge(PUSH_RID), pushed()) == "incomplete"
+    assert gh.results[JUDGE_PATH]["status"] == "failed"

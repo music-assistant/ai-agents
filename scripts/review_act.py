@@ -90,6 +90,7 @@ def act(request, files, tokens):
     bot, state, triage = tokens["bot"], tokens["state"], os.environ["GITHUB_REPOSITORY"]
     repo, number, rid, action = request["repo"], request["pr"], request["request_id"], request["action"]
     base, told, push = f"repos/{pr.ORG}/{repo}", {}, action == "push"
+    refreshed = action == "refresh"
 
     def save():
         responses.save(rg.api, triage, repo, number, entry, state)
@@ -103,7 +104,7 @@ def act(request, files, tokens):
         save()
         if push:
             start_gate(triage, state)
-        elif outcome != "done":
+        elif outcome != "done" and not refreshed:
             start_poller(triage, state)
         return outcome
 
@@ -118,7 +119,7 @@ def act(request, files, tokens):
         with no answer on this head gets the fixed line; a push never does."""
         if not tell(TEXT_REFUSED.format(word=word)):
             raise RuntimeError("Discord didn't take what was refused")
-        if word == "token" or mine or push:
+        if word == "token" or mine or push or refreshed:
             return end("incomplete", posted=list(mine.values()))
         return end("incomplete", posted=[send(reply("line", unfinished))["posted"]])
 
@@ -164,8 +165,11 @@ def act(request, files, tokens):
     handed = review_judge.handed_over(gathered)
     for part, result in [*legs.items(), ("judge", judge)]:
         if part not in handed and result["status"] != "no-run":
+            path = review_results.result_path(repo, number, head, part)
+            if refreshed and part == "judge" and not judge_ok and (review_results.read(triage, path, state) or {}).get("status") == "ok":
+                continue  # a refresh whose judge failed leaves the head's saved ok judge result as it is
             saved = review_results.to_saved(part, result, head, os.environ.get(MODELS[part], ""), rid)
-            review_results.save(triage, review_results.result_path(repo, number, head, part), saved, state)
+            review_results.save(triage, path, saved, state)
 
     # 5. What the judge's answer comes to, by the rules, in the entry
     answer = judge["answer"] if judge_ok else None
@@ -190,10 +194,12 @@ def act(request, files, tokens):
              "head_sha": head, "comments": [comment_id(c) for c in request["comments"]], "legs": statuses, "judge": judge["status"],
              "review": {"full_head": earlier, "mode": mode}, "still_open": open_lines(findings), "verdict": verdict, "posted": [],
              "said": said_of(before, head, items) if before and before.get("head_sha") == head else {}, "outcome": "posting", "memory": [], **({"notes": notes} if notes else {}),
+             "read_all": read_all(legs["claude"]), **({"schema": schema_of(gathered)} if "schema" in gathered else {}),
+             **({"hardware": {"needed": answer["hardware"]["needed"], "ok": hardware}, "open_points": open_points_of(points, talk, team)} if answer else {}),
              **({"reused": reused} if reused else {}), **({"errors": errors} if errors else {})}
     save()
     if pull["state"] != "open":
-        if not muted:
+        if not muted and not refreshed:
             pr.tell_closed(bot, request, pull, lambda intro, url: pr.notify_list(intro, [url]))
         return end("done", quiet=True)
 
@@ -228,6 +234,7 @@ def act(request, files, tokens):
                        post_checked.approval_problems(*approval, asked_line, **flags))
         # TRIAGE.md step 6: what act posted on this head stays until a Team member waives it, whatever this run's judge kept
         why += [SAID_OPEN] if said_on(head, log, items, waived_on(points, inline, head)) else []
+        entry["blocked"] = why
         if legs_ok < 3:
             # For Discord: whether the missing legs alone keep the approval back, with everything else as it is
             whole = review_decide.verdict(answer, findings, points, 3, pull, statuses["claude"] != "ok" or read_all(legs["claude"]), hardware,
@@ -237,6 +244,8 @@ def act(request, files, tokens):
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
     approvable = bool(answer) and not why
+    if refreshed:
+        return end("moved" if moved else "done" if judge_ok else "incomplete", quiet=True)
     if push:
         reviewed_by_us = any(is_review(part) for part in mine)
         plan = review_decide.push_plan(legs_ok, judge_ok, bool(on_head) and not reviewed_by_us, reviewed_by_us, base_only, new, followups, approvable,
@@ -361,7 +370,7 @@ def check(request):
         right = (request["repo"] in pr.REPOS and rg.is_id(request["pr"]) and rg.is_sha(request["head_sha"])
                  and request["action"] in review_gather.REQUEST_ACTIONS
                  and all(c["kind"] in ("issue", "review") and rg.is_id(c["id"]) and LOGIN.fullmatch(c["by"]) for c in comments)
-                 and (request["requested_by"] == "" and comments == [] if request["action"] == "push"
+                 and (request["requested_by"] == "" and comments == [] if request["action"] in ("push", "refresh")
                       else comments and request["requested_by"] in [c["by"] for c in comments]) and request["request_id"] == request_id(request)
                  and type(request["attempt"]) is int and 0 < request["attempt"] < 10 ** 9 and type(request["last"]) is bool)
     except (KeyError, TypeError, AttributeError):
@@ -528,8 +537,30 @@ def read_all(claude):
 
 def others_hardware(answer, talk, author):
     """Whether the judge named a comment as the hardware test's confirmation that isn't the author's."""
-    names = {f"{kind}-{item['id']}": item for kind, key in (("issue", "issue"), ("review", "review"), ("pullreview", "reviews")) for item in talk[key]}
+    names = named_items(talk)
     return any(name in names and rg.login_of(names[name].get("user")).lower() != author.lower() for name in answer["hardware"]["evidence"])
+
+
+def schema_of(gathered):
+    """gather's changed schema numbers, as far as they are {name: int}."""
+    found = gathered["schema"]
+    return {key: value for key, value in found.items() if isinstance(key, str) and type(value) is int} if isinstance(found, dict) else {}
+
+
+def named_items(talk):
+    """The conversation by the judge's names for its items: issue-N, review-N and pullreview-N."""
+    return {f"{kind}-{item['id']}": item for kind, key in (("issue", "issue"), ("review", "review"), ("pullreview", "reviews")) for item in talk[key]}
+
+
+def open_points_of(points, talk, team):
+    """The points still open after verify_points, with who raised each and whether one of them is Team."""
+    names, team = named_items(talk), {name.lower() for name in team}
+    found = []
+    for point in points:
+        if point["status"] == "open":
+            logins = [rg.login_of(names[name].get("user")) for name in point["raised_by"] if name in names]
+            found.append({"point": point["point"], "raised_by": logins, "team": any(login.lower() in team for login in logins)})
+    return found
 
 
 def blockers(verdict, merges, points, hardware, changes, vendored, ours, problems):

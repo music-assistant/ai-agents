@@ -2058,6 +2058,14 @@ def test_a_push_has_its_own_id_and_workflow():
     assert rules.workflow_of(request) == "review.yml" and rules.PUSH == ("push",)
 
 
+def test_a_refresh_has_its_own_id_and_workflow():
+    from datetime import datetime
+    rid = rules.refresh_id("server", 7, "a" * 40, datetime(2026, 12, 5, 18, 15))
+    request = {"repo": "server", "pr": 7, "action": "refresh", "head_sha": "a" * 40, "requested_by": "", "comments": [], "request_id": rid}
+    assert rid == "server-7-refresh-aaaaaaaaaaaa-2612051815" == rules.request_id(request)
+    assert rules.workflow_of(request) == "review.yml" and rules.REFRESH == ("refresh",)
+
+
 def test_a_comment_joins_only_a_waiting_request_of_its_workflow_and_never_an_approve():
     requests = {}
 

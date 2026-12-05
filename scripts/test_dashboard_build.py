@@ -1,0 +1,451 @@
+"""Tests for dashboard_build.py: the shadow dashboard rebuilt from saved results. Run: python -m pytest scripts/test_dashboard_build.py"""
+
+import base64
+import copy
+import hashlib
+import json
+import re
+import sys
+import urllib.error
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import dashboard  # noqa: E402
+import dashboard_build as build  # noqa: E402
+import needs_triage  # noqa: E402
+import poll_replies as pr  # noqa: E402
+import review_results  # noqa: E402
+from fake_github import FakeGitHub, comment  # noqa: E402
+
+TRIAGE = "music-assistant/pr-triage"
+SHADOW = "dashboard-shadow"
+H, OLD = "a" * 40, "c" * 40
+URL = "https://github.com/music-assistant/server/pull/{}"
+ANSWER = {"decisions": [], "spec": [], "human_points": [], "summary": "Close."}
+ROUTINE_BLOCK = (f'<details><summary><a href="{URL.format(1)}">server#1</a> PR 1 (S, ready to merge)</summary>\n\n'
+                 "The routine's own words.\n\n</details>\n\n")
+
+
+def b64(text):
+    return base64.b64encode(text.encode()).decode()
+
+
+class Fake(FakeGitHub):
+    """fake_github with the open PRs listed, the responses tree, gpt-results and the files of pr-triage's branches."""
+
+    def __init__(self):
+        super().__init__()
+        self.prs = {}
+        self.results = {}  # "results/...json": its value on gpt-results
+        self.texts = {}  # (branch, path): a file's text on pr-triage
+        self.text_shas = {}
+        self.branches = {"main"}
+        self.puts = []  # the body of every PUT
+
+    def api(self, method, path, token, body=None, accept=None, raw=False, errors="strict"):
+        if method == "PUT":
+            self.puts.append((path, body))
+        return super().api(method, path, token, body, accept, raw, errors)
+
+    def _get(self, repo, rest):
+        if rest == "pulls":
+            return [copy.deepcopy(p) for key, p in sorted(self.prs.items()) if key.split("#")[0] == repo and p["state"] == "open"]
+        if match := re.fullmatch(r"pulls/(\d+)/commits", rest):
+            return [{"sha": c["sha"], "commit": {"message": "", "committer": {"date": c["date"]}}} for c in self.commits.get(f"{repo}#{match.group(1)}", [])]
+        return super()._get(repo, rest)
+
+    def _triage(self, method, rest, body, raw, query=""):
+        ref = query.removeprefix("ref=")
+        if rest == "git/trees/responses:responses":
+            return {"tree": [{"path": f"{key}.json", "type": "blob", "sha": self.shas.get(f"responses/{key}.json", "f0")} for key in self.responses],
+                    "truncated": False}
+        if rest.startswith("contents/results/"):
+            assert method == "GET" and ref == "gpt-results"
+            there = self.results.get(rest.removeprefix("contents/"))
+            return None if there is None else {"content": b64(json.dumps(there)), "sha": "r0"}
+        if rest == f"branches/{SHADOW}":
+            return {"name": SHADOW} if SHADOW in self.branches else None
+        if rest == "git/ref/heads/main":
+            return {"object": {"sha": "m" * 40}}
+        if rest == "git/refs":  # as GitHub: the new branch starts at main's commit, so it has main's files
+            branch = body["ref"].removeprefix("refs/heads/")
+            self.branches.add(branch)
+            for (on, path), text in list(self.texts.items()):
+                if on == "main":
+                    self.texts[(branch, path)] = text
+                    self.text_shas[(branch, path)] = self.text_shas.get((on, path), "t0")
+            return {}
+        if match := re.fullmatch(r"contents/(state\.json|DASHBOARD\.md|cache\.json|COMPARE\.md)", rest):
+            path = match.group(1)
+            if method == "GET":
+                text = self.texts.get((ref, path))
+                return text if raw or text is None else {"content": b64(text), "sha": self.text_shas.get((ref, path), "t0")}
+            branch = body["branch"]
+            assert branch in self.branches
+            there = (branch, path) in self.texts
+            if there and not body.get("sha"):  # as GitHub: a PUT without a sha for a file that exists
+                raise RuntimeError("422 invalid") from urllib.error.HTTPError(path, 422, "Unprocessable", {}, None)
+            if body.get("sha") != (self.text_shas.get((branch, path), "t0") if there else None):
+                raise RuntimeError("sha conflict") from urllib.error.HTTPError(path, 409, "Conflict", {}, None)
+            self.texts[(branch, path)] = base64.b64decode(body["content"]).decode()
+            self.text_shas[(branch, path)] = f"t{len(self.puts)}"
+            return {"content": {"sha": self.text_shas[(branch, path)]}}
+        return super()._triage(method, rest, body, raw, query)
+
+    def shadow(self, path):
+        text = self.texts.get((SHADOW, path))
+        return json.loads(text) if text is not None and path.endswith(".json") else text
+
+
+def pull(number, head=H, **over):
+    return {"number": number, "state": "open", "title": f"PR {number}", "body": "", "user": {"login": "carol", "type": "User"},
+            "draft": False, "head": {"sha": head}, "base": {"ref": "dev"}, "additions": 10, "deletions": 2, "mergeable_state": "clean",
+            "author_association": "CONTRIBUTOR", "updated_at": "2026-12-05T08:00:00Z", "html_url": URL.format(number), **over}
+
+
+def push_entry(number, head=H, **over):
+    return {"request_id": f"server-{number}-push-{head[:12]}", "attempt": 1, "action": "push", "head_sha": head, "read_all": True,
+            "legs": {"claude": "ok", "grok": "ok", "sage": "ok"}, "judge": "ok", "verdict": "almost-ready", "outcome": "done",
+            "time": "2026-12-05T07:00:00+00:00", "posted": [], "open_points": [], "hardware": {"needed": False, "ok": False}, **over}
+
+
+def reviewed(gh, number, head=H):
+    """An ok push entry for the head, with its judge and leg files on gpt-results."""
+    gh.responses[f"server-{number}"] = [push_entry(number, head)]
+    rid = push_entry(number, head)["request_id"]
+    gh.results[review_results.result_path("server", number, head, "judge")] = {"status": "ok", "head_sha": head, "answer": ANSWER, "request_id": rid}
+    gh.results[review_results.result_path("server", number, head, "claude")] = {
+        "status": "ok", "head_sha": head, "findings": [], "earlier": [], "blast_radius": [], "unread": [], "summary": "s", "request_id": rid}
+    for leg in ("grok", "sage"):
+        gh.results[review_results.result_path("server", number, head, leg)] = {"status": "ok", "head_sha": head, "findings": [], "request_id": rid}
+
+
+def routine(gh, prs, dashboard_text="Routine summary.\n\n### Per PR\n\n"):
+    gh.texts[("main", "state.json")] = json.dumps({"last_run_at": "2026-12-05T06:00:00+00:00", "prs": prs})
+    gh.texts[("main", "DASHBOARD.md")] = dashboard_text
+
+
+def routine_entry(**over):
+    return {"repo": "server", "number": 1, "title": "PR 1", "head_sha": H, "reviewed_head_sha": H, "size": "S",
+            "verdict": "ready to merge", "status": "needs maintainer attention", "attention_since": "2026-12-05T05:00:00+00:00", **over}
+
+
+@pytest.fixture
+def gh(monkeypatch):
+    """server#1 by carol on head H, an empty routine state on main and no dashboard-shadow branch yet."""
+    for name, value in (("TRIAGE_BY", "shadow"), ("PUSHES_BY", "github"), ("REVIEWS_BY", "github"), ("GITHUB_REPOSITORY", TRIAGE),
+                        ("BOT_TOKEN", "bot"), ("STATE_TOKEN", "state")):
+        monkeypatch.setenv(name, value)
+    monkeypatch.delenv("DRY_RUN", raising=False)
+    gh = Fake()
+    gh.prs["server#1"] = pull(1)
+    routine(gh, {})
+    for target in (pr, needs_triage, review_results):
+        monkeypatch.setattr(target, "api", gh.api)
+    monkeypatch.setattr(pr, "clock", lambda: gh.now)
+    return gh
+
+
+def matrix_cell(text, row, column):
+    line = next(line for line in text.splitlines() if line.startswith(f"| {row} |"))
+    return [cell.strip() for cell in line.strip("|").split("|")][1 + dashboard.COLUMNS.index(column)]
+
+
+def blocks(text):
+    return dict(dashboard.parse(text)[2])
+
+
+def writes(gh):
+    return [c for c in gh.calls if c.startswith(("PUT ", "POST ", "PATCH ", "DELETE "))]
+
+
+def test_off_unless_shadow(gh, monkeypatch):
+    monkeypatch.delenv("TRIAGE_BY")
+    assert build.main([]) == 0
+    assert writes(gh) == []
+    monkeypatch.setenv("TRIAGE_BY", "shadow")
+    monkeypatch.setenv("PUSHES_BY", "claude")
+    assert build.main([]) == 0
+    assert writes(gh) == []
+
+
+def test_builds_actions_reviewed_pr(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["verdict"] == "almost ready" and entry["status"] == "waiting for author" and entry["reviewed_head_sha"] == H
+    text = gh.shadow("DASHBOARD.md")
+    assert "server#1" in matrix_cell(text, "waiting for author", "almost ready")
+    assert blocks(text)["server#1"].startswith(f'<details><summary><a href="{URL.format(1)}">server#1</a> PR 1 (S, almost ready')
+    assert "Close." in blocks(text)["server#1"]
+    cached = gh.shadow("cache.json")["server#1"]
+    assert cached["carried"] is False and cached["entry"] == entry and cached["block"] == blocks(text)["server#1"]
+    team = hashlib.sha256(b"alice,bob").hexdigest()[:12]
+    assert cached["fingerprint"] == ["2026-12-05T08:00:00Z", H, "f0", False, None, None, [], team]
+
+
+def test_carries_over_routine_entry(gh):
+    routine(gh, {"server#1": routine_entry()}, "Routine summary.\n\n### Per PR\n\n" + ROUTINE_BLOCK)
+    assert build.main([]) == 0
+    summary, _, rest = ROUTINE_BLOCK.partition("\n")
+    assert blocks(gh.shadow("DASHBOARD.md"))["server#1"] == summary + "\n\n_Carried over from the hourly routine._\n" + rest
+    assert gh.shadow("state.json")["prs"]["server#1"] == routine_entry()
+    assert gh.shadow("cache.json")["server#1"]["carried"] is True
+    assert "server#1" in matrix_cell(gh.shadow("DASHBOARD.md"), "needs maintainer attention", "ready to merge")
+
+
+def test_old_head_results_are_not_current(gh):
+    reviewed(gh, 1, head=OLD)
+    routine(gh, {"server#1": routine_entry(head_sha=OLD, reviewed_head_sha=OLD)}, "Routine summary.\n\n### Per PR\n\n" + ROUTINE_BLOCK)
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["verdict"] is None and "not reviewed on this head" in entry["badges"]
+    text = gh.shadow("DASHBOARD.md")
+    placed = next(line for line in text.splitlines() if line.startswith("**Not placed**"))
+    assert "server#1" in placed and "not reviewed on this head" in placed
+    assert "The routine's own words." not in text
+    assert gh.shadow("cache.json")["server#1"]["carried"] is False
+
+
+def test_carry_over_keeps_legacy_shapes(gh):
+    approved = (gh.now - timedelta(days=2)).isoformat()
+    stub = {"repo": "server", "number": 9, "title": "Old", "size": "S", "auto_approved_at": approved, "closed": True}
+    legacy = routine_entry(hardware_test="asked", post_failed=None, behind="behind dev by 3")
+    routine(gh, {"server#1": legacy, "server#9": stub}, "Routine summary.\n\n### Per PR\n\n" + ROUTINE_BLOCK)
+    assert build.main([]) == 0
+    prs = gh.shadow("state.json")["prs"]
+    assert prs["server#1"] == legacy and prs["server#9"] == stub
+    assert "behind dev by 3" in gh.shadow("DASHBOARD.md")
+
+
+def test_failed_fetch_keeps_previous_entry(gh, capsys):
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 1)
+    reviewed(gh, 2)
+    assert build.main([]) == 0
+    before = gh.shadow("cache.json")["server#2"]
+    for number in (1, 2):
+        gh.prs[f"server#{number}"].update(title=f"PR {number} renamed", updated_at="2026-12-05T09:00:00Z")
+    gh.broken.add("repos/music-assistant/server/pulls/2/reviews")
+    assert build.main([]) == 0
+    prs, text = gh.shadow("state.json")["prs"], gh.shadow("DASHBOARD.md")
+    assert prs["server#1"]["title"] == "PR 1 renamed" and prs["server#2"] == before["entry"]
+    assert blocks(text)["server#2"] == before["block"] and "PR 1 renamed" in blocks(text)["server#1"]
+    assert gh.shadow("cache.json")["server#2"] == before
+    assert re.search(r"warning: .*server#2", capsys.readouterr().out)
+
+
+def test_failed_listing_keeps_the_repos_cached_prs(gh, capsys):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    before = gh.shadow("cache.json")["server#1"]
+    gh.broken.add("repos/music-assistant/server/pulls?")
+    assert build.main([]) == 0
+    assert gh.shadow("state.json")["prs"]["server#1"] == before["entry"]
+    assert blocks(gh.shadow("DASHBOARD.md"))["server#1"] == before["block"]
+    assert re.search(r"warning: .*server", capsys.readouterr().out)
+
+
+def test_unchanged_fingerprint_skips_fetch(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    first = gh.shadow("cache.json")
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert not any("pulls/1/" in c or "pulls/1?" in c for c in gh.calls)
+    assert gh.calls.count("GET repos/music-assistant/server/pulls/1") == 1  # only the PR itself, for what the base branch changes
+    assert gh.shadow("cache.json") == first
+    assert "server#1" in blocks(gh.shadow("DASHBOARD.md"))
+
+
+def test_a_kept_pr_shows_a_merge_conflict_the_base_branch_brought(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    assert "merge conflict" not in gh.shadow("DASHBOARD.md")
+    gh.prs["server#1"]["mergeable_state"] = "dirty"  # the base moved: GitHub leaves updated_at as it was
+    gh.calls.clear()
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["merge_conflict"] is True and entry["behind"] is False and gh.shadow("cache.json")["server#1"]["entry"] == entry
+    assert "server#1" in matrix_cell(gh.shadow("DASHBOARD.md"), "waiting for author", "almost ready")
+    assert re.search(r"server#1[^\n]*merge conflict", gh.shadow("DASHBOARD.md"))
+    assert not any("pulls/1/reviews" in c for c in gh.calls)
+    gh.prs["server#1"]["mergeable_state"] = "behind"
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["merge_conflict"] is False and entry["behind"] is True
+
+
+def test_a_kept_pr_whose_title_or_draft_state_changed_quietly_is_built_again(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    gh.prs["server#1"].update(title="PR 1 renamed", draft=True)
+    gh.calls.clear()
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["title"] == "PR 1 renamed" and entry["draft"] is True and entry["status"] == "draft"
+    assert "PR 1 renamed" in blocks(gh.shadow("DASHBOARD.md"))["server#1"] and any("pulls/1/reviews" in c for c in gh.calls)
+
+
+def test_reporter_reply_on_team_pr(gh):
+    gh.prs["server#1"].update(user={"login": "alice", "type": "User"}, body="Fixes music-assistant/support#5")
+    reviewed(gh, 1)
+    gh.add(comment(1, "support", 5, "Could you test the beta?", login="alice", minutes_ago=600))
+    gh.add(comment(2, "support", 5, "Works for me now.", login="dave", minutes_ago=30))
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["status"] == "needs maintainer attention" and entry["support_issues"] == [5]
+    assert "Reporter replied: [server#1]" in gh.shadow("DASHBOARD.md")
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert any("support/issues/5/comments" in c for c in gh.calls)  # a Team PR with support links is looked at every run
+
+
+def test_creates_branch_when_missing(gh):
+    assert build.main([]) == 0
+    assert f"POST repos/{TRIAGE}/git/refs" in gh.calls
+    assert SHADOW in gh.branches
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert f"POST repos/{TRIAGE}/git/refs" not in gh.calls
+
+
+@pytest.mark.parametrize("left_over", [False, True])
+def test_main_files_on_a_new_branch_are_not_a_previous_run(gh, left_over):
+    """A branch made from main holds main's state.json and DASHBOARD.md: on the first run (or after a first run that died before
+    writing) they are overwritten, never read as the shadow's last run."""
+    recent = (gh.now - timedelta(days=2)).isoformat()
+    routine(gh, {"server#8": {"repo": "server", "number": 8, "title": "Gone", "size": "S", "auto_approved_at": recent}})
+    if left_over:  # made by a run that died before its writes, and main's state.json has changed since
+        gh.branches.add(SHADOW)
+        gh.texts[(SHADOW, "state.json")], gh.text_shas[(SHADOW, "state.json")] = gh.texts[("main", "state.json")], "old"
+        gh.texts[(SHADOW, "DASHBOARD.md")] = gh.texts[("main", "DASHBOARD.md")]
+    assert build.main([]) == 0
+    state = gh.shadow("state.json")
+    assert state["last_run_at"] == gh.now.isoformat() and "server#8" not in state["prs"]
+    assert not gh.shadow("DASHBOARD.md").startswith("Routine summary.")
+
+
+def test_compare_md_is_written_with_the_routines_differences(gh):
+    reviewed(gh, 1)
+    routine(gh, {"server#1": routine_entry(size="XL")})
+    assert build.main([]) == 0
+    text = gh.shadow("COMPARE.md")
+    assert text.startswith("# Compare, ") and "| server#1 | size | XL |" in text
+    assert [path for path, _ in gh.puts].index(f"repos/{TRIAGE}/contents/COMPARE.md") < len(gh.puts) - 1
+
+
+def test_state_json_is_written_last(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    assert gh.puts[-1][0].endswith("contents/state.json")
+    before = gh.shadow("state.json")
+    gh.later(60)
+    gh.broken.add(f"PUT repos/{TRIAGE}/contents/cache.json")
+    with pytest.raises(RuntimeError):
+        build.main([])
+    assert gh.shadow("state.json") == before
+
+
+def test_unchanged_pr_is_rebuilt_when_an_approve_is_requested(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    gh.state["approve_requests"] = {"server#1": {"head_sha": H, "time": gh.now.isoformat()}}
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert any("pulls/1/reviews" in c for c in gh.calls)
+    assert "approve requested" in gh.shadow("state.json")["prs"]["server#1"]["badges"]
+
+
+def test_new_pr_that_fails_waits_for_the_next_run(gh, capsys):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 2)
+    gh.broken.add("repos/music-assistant/server/pulls/2/reviews")
+    assert build.main([]) == 0
+    assert "server#2" not in gh.shadow("state.json")["prs"] and "server#2" not in blocks(gh.shadow("DASHBOARD.md"))
+    assert "server#1" in gh.shadow("state.json")["prs"]
+    assert re.search(r"warning: .*server#2", capsys.readouterr().out)
+
+
+def test_failure_on_a_cold_cache_writes_nothing(gh):
+    reviewed(gh, 1)
+    gh.broken.add("repos/music-assistant/server/pulls/1/reviews")
+    with pytest.raises(RuntimeError):
+        build.main([])
+    assert writes(gh) == [] and SHADOW not in gh.branches
+
+
+def test_a_cold_run_where_one_pr_fails_writes_the_others(gh, capsys):
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 1)
+    reviewed(gh, 2)
+    gh.broken.add("repos/music-assistant/server/pulls/2/reviews")
+    assert build.main([]) == 0
+    prs = gh.shadow("state.json")["prs"]
+    assert "server#1" in prs and "server#2" not in prs and set(gh.shadow("cache.json")) == {"server#1"}
+    assert re.search(r"warning: .*server#2", capsys.readouterr().out)
+
+
+def test_fetching_stops_under_the_floor_of_state_token_calls_and_keeps_the_cached_entries(gh, monkeypatch, capsys):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {})
+    for number in (1, 2, 3):
+        gh.prs[f"server#{number}"] = pull(number)
+        reviewed(gh, number)
+    assert build.main([]) == 0
+    before = gh.shadow("cache.json")
+    for number in (1, 2, 3):
+        gh.prs[f"server#{number}"].update(title=f"PR {number} renamed", updated_at="2026-12-05T09:00:00Z")
+    gh.prs["server#4"] = pull(4)
+    reviewed(gh, 4)
+    gh.hooks.append(("repos/music-assistant/server/pulls/1/reviews", lambda: pr.CALLS_LEFT.update(state="299")))
+    capsys.readouterr()
+    gh.calls.clear()
+    assert build.main([]) == 0
+    prs, out =gh.shadow("state.json")["prs"], capsys.readouterr().out
+    assert prs["server#1"]["title"] == "PR 1 renamed"
+    assert prs["server#2"] == before["server#2"]["entry"] and prs["server#3"] == before["server#3"]["entry"] and "server#4" not in prs
+    assert gh.shadow("cache.json")["server#2"] == before["server#2"]
+    assert not any("pulls/2/reviews" in c or "pulls/3/reviews" in c or "pulls/4/reviews" in c for c in gh.calls)
+    assert len(re.findall(r"warning: .*299", out)) == 1
+
+
+def test_a_cold_run_under_the_floor_before_any_pr_is_built_writes_nothing(gh, monkeypatch, capsys):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {"state": "120"})  # the live pushes used github.token up already
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 1)
+    reviewed(gh, 2)
+    with pytest.raises(RuntimeError):
+        build.main([])
+    assert writes(gh) == [] and SHADOW not in gh.branches
+    assert not any("pulls/1/reviews" in c or "pulls/2/reviews" in c for c in gh.calls)
+
+
+def test_the_run_logs_the_calls_left_of_both_tokens(gh, monkeypatch, capsys):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {"state": "812", "bot": "4321"})
+    assert build.main([]) == 0
+    assert "API calls left this hour: STATE_TOKEN 812, BOT_TOKEN 4321" in capsys.readouterr().out.splitlines()[-1]
+
+
+def test_never_writes_main(gh):
+    reviewed(gh, 1)
+    routine(gh, {"server#1": routine_entry()})
+    main_state = gh.texts[("main", "state.json")]
+    assert build.main([]) == 0
+    assert build.main([]) == 0
+    assert gh.puts and all(body.get("branch") == SHADOW for _, body in gh.puts)
+    assert {path.rsplit("/", 1)[-1] for path, _ in gh.puts} == {"state.json", "DASHBOARD.md", "cache.json", "COMPARE.md"}
+    assert gh.texts[("main", "state.json")] == main_state
+    assert not [c for c in writes(gh) if not c.startswith(f"PUT repos/{TRIAGE}/contents/") and c != f"POST repos/{TRIAGE}/git/refs"]
+
+
+def test_dry_run_writes_nothing(gh, monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "1")
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    assert writes(gh) == []
