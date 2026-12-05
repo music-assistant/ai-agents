@@ -63,7 +63,7 @@ echo "checked=true" >> "$GITHUB_OUTPUT"
 FOLDERS_RUN = """mkdir -m 700 "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_JUDGE_HOME" "$BOT_JUDGE_OUT"
 echo "at=$EPOCHSECONDS" >> "$GITHUB_OUTPUT"
 """
-LIMITS_RUN = r"""[[ $LEG_MINUTES =~ ^(10|20|30)$ ]] || { echo "::error::the legs' minutes aren't one of the limits"; exit 1; }
+LIMITS_RUN = r"""[[ $LEG_MINUTES =~ ^(20|30)$ ]] || { echo "::error::the legs' minutes aren't one of the limits"; exit 1; }
 [[ $LEG_CREDITS =~ ^(600|2000)$ ]] || { echo "::error::the legs' credits aren't one of the limits"; exit 1; }
 {
   echo "agent_minutes=$((LEG_MINUTES + 2))"
@@ -252,7 +252,7 @@ def test_every_step_has_a_limit(job):
 
 
 def test_the_legs_limits_are_these():
-    assert LEGS_MINUTES == [10, 20, 30] and LEGS_CREDITS == [600, 2000]
+    assert LEGS_MINUTES == [20, 30] and LEGS_CREDITS == [600, 2000]
 
 
 @pytest.mark.parametrize("minutes", LEGS_MINUTES)
@@ -846,10 +846,10 @@ def test_the_limits_step_passes_the_limits_on(tmp_path, minutes, credits):
 
 
 @linux
-@pytest.mark.parametrize("name, value", [("LEG_MINUTES", v) for v in ("", "5", "010", "10 ", "10\n", "1e1", "$(id)", "100")]
+@pytest.mark.parametrize("name, value", [("LEG_MINUTES", v) for v in ("", "5", "10", "020", "20 ", "20\n", "2e1", "$(id)", "100")]
                          + [("LEG_CREDITS", v) for v in ("", "60", "6000", "600 ", "2000\n", "-600")])
 def test_the_limits_step_refuses_anything_else(tmp_path, name, value):
-    done = bash(step("review", "limits")["run"], tmp_path, **{"LEG_MINUTES": "10", "LEG_CREDITS": "600", name: value})
+    done = bash(step("review", "limits")["run"], tmp_path, **{"LEG_MINUTES": "20", "LEG_CREDITS": "600", name: value})
     assert done.returncode == 1 and re.fullmatch(r"::error::[A-Za-z0-9 _']+\n", done.stdout) and not (tmp_path / "output").exists()
 
 

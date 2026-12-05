@@ -47,7 +47,7 @@ TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.j
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 # (leg, its model's variable, its effort's variable, its prompt)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
-BIG = 1000  # lines from which a PR's legs get more time and credits
+BIG = 1000  # lines from which a PR's legs get more credits
 MAX_FILES = 300  # files GitHub lists in a comparison at most
 REWRITE_FLOOR = 20  # a file's delta lines below which it isn't a rewrite, however few lines the PR had changed in it
 # What a PR can make gather read on the shared token: backlog issues, pages of 100 comments of each, and schema files on base
@@ -357,7 +357,7 @@ def mode_text(mode, reason, earlier, change):
 def limits_of(lines, attempt):
     """The legs' and the judge's limits, by the PR's changed lines and the attempt."""
     big = lines >= BIG
-    minutes = 30 if attempt > 1 else 20 if big else 10
+    minutes = 30 if attempt > 1 else 20
     return {"leg_seconds": minutes * 60, "judge_seconds": 300, "leg_credits": 2000 if big else 600, "judge_credits": 150}
 
 
