@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "bc2d39c18274993f5da717c27b72ab847d34012a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 328,
+   "explanation": "Parsed tracks and albums now take their format from the audio quality and backend settings. The `@use_cache` results that hold them do not include those settings in their cache key or checksum (`get_track`/`get_album` keep entries for 30 days, `get_album_tracks` for a year). After a user changes the quality or backend, items served from the cache keep showing and ranking at the old format until they expire.",
+   "principle": "StreamDetails quality fields drive playback and must be accurate. Item metadata may be approximate, but cached results should not go stale when the format they depend on changes. Adding the quality and backend to the `cache_checksum` would fix it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/626#discussion_r1168251023"
+  }
+ ],
+ "request_id": "server-8595-issue-7444468689",
+ "seconds": 203.56587281000003,
+ "credits": 106.16504
+}
