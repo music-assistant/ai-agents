@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Several private methods in controller.py and client.py have multi-line docstrings with :raises: lists. The team's guidelines rate this as a minor style point only.",
+    "reason": "Several private methods (`_send_via_proxy`, `_check_usable`, `_wait_for_budget` and others) have multi-line docstrings with `:raises:` lists. The team's guidelines flag this as a minor style point.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 131
    }
@@ -19,7 +19,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The proxy-wide breaker was reset on every answer, so repeated proxy 5xx answers never opened it; record success only for good answers and add a test.",
+    "point": "The proxy-wide circuit breaker reset on every answer, so repeated 5xx answers without X-Cache never opened it.",
     "raised_by": [
      "review-4806112932"
     ],
@@ -30,7 +30,7 @@
     "status": "addressed"
    },
    {
-    "point": "The feiniu_music http_environment fixture builds a bare MusicAssistant without provider_proxy, so reading http_session would raise AttributeError.",
+    "point": "The feiniu_music test fixture builds a bare MusicAssistant without provider_proxy, so reading http_session raises AttributeError.",
     "raised_by": [
      "review-4806112941"
     ],
@@ -47,12 +47,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds a core `provider_proxy` controller, switched off for now. When it is on, it sends the catalog and metadata requests named in the routing table through the Music Assistant proxy. It falls back to the untouched direct request whenever the proxy can't help. It respects a used-up budget, skips a failing proxy for a while, and adds a diagnostics section, a README and tests. Nothing changes in production while the proxy address is empty. The earlier fixes still hold.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds a core `provider_proxy` controller, switched off for now. It sends the metadata requests named in the routing table through the Music Assistant proxy, and goes directly to the provider whenever the proxy can't help. It respects a used-up budget and adds circuit breakers, a diagnostics section, a README and tests. Nothing changes in production while the proxy address is empty. The earlier fixes still hold.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "The only point left is a minor one about the length of private-method docstrings. Nothing needs to change before merge, and no test on real hardware is needed."
+  "summary": "The only finding is a minor docstring style point, and there's no spec. The earlier requested changes are fixed, so it looks good."
  },
- "request_id": "server-8568-issue-7428878414",
- "seconds": 27.5402718,
- "credits": 26.07934
+ "request_id": "server-8568-issue-7428971643",
+ "seconds": 29.017178052999995,
+ "credits": 22.2311
 }
