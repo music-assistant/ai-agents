@@ -1,0 +1,107 @@
+"""Refresh requests: the judgements again that the gate starts on Actions for a PR whose only change is talk, labels or a backlog edit.
+
+Only rules, no GitHub: everything here works on the gate's state, which holds `refreshes` {id: request} and `refreshes_ended`
+{id: {repo, pr, head_sha, outcome, at, started_at}}, next to the pushes'. A refresh is never retried and posts nothing.
+"""
+import re
+from datetime import datetime, timedelta
+
+import poll_replies
+import push_requests as pushes
+import requests_state as rules
+import responses
+
+REFRESH_REASONS = ("new comment", "new review", "description edited", "title, labels or draft state changed")
+BACKLOG = re.compile(r"^backlog#\d+ changed$")
+MAX_REFRESHES_PER_HOUR = 10
+KEPT_FOR = timedelta(hours=24)  # a pending refresh waits this long to start, an ended one is remembered this long
+
+
+def wanted(reasons):
+    """Whether a PR's reasons are all ones a refresh answers."""
+    return bool(reasons) and all(r in REFRESH_REASONS or BACKLOG.match(r) for r in reasons)
+
+
+def want(gate, work, heads, drafts, now):
+    """Queue a refresh for each PR in work whose reasons are only talk, labels or a backlog edit; returns the IDs. A PR with a push
+    in flight gets none, and its pending refresh goes. At most one refresh of a PR is pending or started."""
+    refreshes = gate.setdefault("refreshes", {})
+    gate.setdefault("refreshes_ended", {})
+    pushing = {rules.pr_of(r) for r in gate.get("pushes", {}).values()}
+    for rid, request in list(refreshes.items()):
+        if request["status"] == "pending" and rules.pr_of(request) in pushing:
+            del refreshes[rid]
+    queued = []
+    for key in sorted(work):
+        if key in drafts or key in pushing or not wanted(work[key]):
+            continue
+        if any(rules.pr_of(r) == key for r in refreshes.values()):
+            continue
+        repo, number = key.split("#")
+        rid = rules.refresh_id(repo, int(number), heads[key], now)
+        if rid in refreshes or rid in gate["refreshes_ended"]:
+            continue
+        refreshes[rid] = {"repo": repo, "pr": int(number), "action": "refresh", "head_sha": heads[key], "request_id": rid,
+                          "requested_by": "", "comments": [], "status": "pending", "attempt": 1, "last": True,
+                          "queued_at": now.isoformat(), "started_at": None, "moved": 0, "tries": 0}
+        queued.append(rid)
+    return queued
+
+
+def running(gate):
+    return sum(r["status"] == "started" for r in gate.get("refreshes", {}).values())
+
+
+def start_order(gate, now):
+    """The pending refreshes that may start now, oldest first: within the running cap that they share with the pushes, and the hourly
+    limit counted from the refreshes' own start times."""
+    refreshes = gate.get("refreshes", {})
+    since = (now - timedelta(hours=1)).isoformat()
+    starts = [r.get("started_at") for r in (*refreshes.values(), *gate.get("refreshes_ended", {}).values())]
+    recent = sum(bool(s) and s > since for s in starts)
+    pushing = sum(r["status"] == "started" for r in gate.get("pushes", {}).values())
+    room = min(pushes.MAX_RUNNING - pushing - running(gate), MAX_REFRESHES_PER_HOUR - recent)
+    pending = sorted((r["queued_at"], rid) for rid, r in refreshes.items() if r["status"] == "pending")
+    return [rid for _, rid in pending[:max(room, 0)]]
+
+
+def end(gate, rid, outcome, now):
+    """Move a refresh into `refreshes_ended`."""
+    request = gate["refreshes"].pop(rid)
+    gate.setdefault("refreshes_ended", {})[rid] = {"repo": request["repo"], "pr": request["pr"], "head_sha": request["head_sha"],
+                                                   "outcome": outcome, "at": now.isoformat(), "started_at": request["started_at"]}
+
+
+def follow(gate, runs, entries_of, now):
+    """End the started refreshes that are finished: by the outcome of their entry in responses/, or as `lost` when their run is gone
+    or nothing came of them in 24 hours. runs: the listing of review.yml's runs, or None when it couldn't be read. entries_of(request):
+    the PR's responses log."""
+    for rid, request in list(gate.get("refreshes", {}).items()):
+        if request["status"] != "started":
+            continue
+        started = datetime.fromisoformat(request["started_at"])
+        try:
+            outcome = rules.current_outcome(request, responses.find(entries_of(request), rid))
+        except Exception:
+            continue  # the next run looks again
+        if outcome:
+            end(gate, rid, outcome, now)
+            continue
+        if now - started >= KEPT_FOR:
+            end(gate, rid, "lost", now)
+        elif runs is not None:
+            run = poll_replies.run_of(rid, request["attempt"], runs, poll_replies.TITLES["review.yml"])
+            if run is None and poll_replies.beyond_listing(request, runs):
+                run = "queued"  # not known to be gone; the 24-hour rule ends it
+            if run not in ("queued", "in_progress") and not (run is None and now - started < rules.LISTED_WITHIN):
+                end(gate, rid, "lost", now)
+
+
+def prune(gate, now):
+    """Drop the pending refreshes older than 24 hours and the ended ones older than that."""
+    for rid, request in list(gate.get("refreshes", {}).items()):
+        if request["status"] == "pending" and datetime.fromisoformat(request["queued_at"]) < now - KEPT_FOR:
+            del gate["refreshes"][rid]
+    for rid, ended in list(gate.get("refreshes_ended", {}).items()):
+        if datetime.fromisoformat(ended["at"]) < now - KEPT_FOR:
+            del gate["refreshes_ended"][rid]

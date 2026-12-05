@@ -36,3 +36,7 @@ def test_the_gate_is_told_the_event_and_both_switches():
     assert env["REVIEWS_BY"] == "${{ vars.REVIEWS_BY }}"
     assert env["STATE_TOKEN"] == "${{ github.token }}"  # starts review.yml as github-actions[bot], which it accepts
     assert JOB["steps"][-1]["run"] == "python3 scripts/needs_triage.py"
+
+
+def test_the_gate_is_told_whether_the_dashboard_shadow_is_on():
+    assert JOB["steps"][-1]["env"]["TRIAGE_BY"] == "${{ vars.TRIAGE_BY }}"

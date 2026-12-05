@@ -98,6 +98,7 @@ def test_alarm_fields_survive_a_wake_up_and_clear_after_a_saved_run():
 # --- the gate's run, with pushes on Actions -------------------------------------------------------
 
 import copy  # noqa: E402
+import re  # noqa: E402
 import json  # noqa: E402
 from datetime import timedelta  # noqa: E402
 
@@ -130,11 +131,11 @@ class Gate:
         self.nodes = [new_commit()]
         self.state = {"last_run_at": (self.gh.now - timedelta(hours=2)).isoformat(), "prs": {KEY: {"reviewed_head_sha": OLD}}}
 
-    def run(self, monkeypatch, event="schedule", pushes="github", reviews="github"):
+    def run(self, monkeypatch, event="schedule", pushes="github", reviews="github", triage=None):
         gh = self.gh
         gh.state_json["main"] = json.dumps(self.state)
         env = {"GITHUB_REPOSITORY": gh.triage_repo, "STATE_TOKEN": "state", "BOT_TOKEN": "bot", "EVENT": event, "PUSHES_BY": pushes,
-               "REVIEWS_BY": reviews, "FORCE": None}
+               "REVIEWS_BY": reviews, "TRIAGE_BY": triage, "FORCE": None}
         for name, value in env.items():
             if value is None:
                 monkeypatch.delenv(name, raising=False)
@@ -578,3 +579,62 @@ def test_after_wake_keeps_the_pushes():
                        attempts=[{"time": "t"}])
     gate = nt.after_wake({**kept, "fired_at": None, "misses": 0, "alarm_at": "a"}, RUN, True, 1, False)
     assert {k: gate[k] for k in kept} == kept and gate["alarm_at"] == "a"
+
+
+# --- refreshes: shadow only --------------------------------------------------------------------------
+
+def talk_gate():
+    gate = Gate()
+    gate.state["prs"][KEY] = {"reviewed_head_sha": HEAD}
+    gate.nodes = [pr(number=2, headRefOid="h2", comments=said(gate.gh.now - timedelta(minutes=10)))]
+    gate.state["prs"]["server#2"] = {"reviewed_head_sha": "h2"}
+    return gate
+
+
+@pytest.mark.parametrize("triage", [None, "github", "claude"])
+def test_refreshes_only_when_shadow(monkeypatch, triage):
+    gate = talk_gate()
+    gate.run(monkeypatch, triage=triage)
+    assert "refreshes" not in gate.gh.gate and "refreshes_ended" not in gate.gh.gate
+    assert gate.gh.review_dispatched == []
+
+
+def test_a_shadow_gate_queues_and_starts_a_refresh_for_talk(monkeypatch):
+    gate = talk_gate()
+    gate.run(monkeypatch, triage="shadow")
+    [sent] = gate.gh.review_dispatched
+    assert sent["action"] == "refresh" and sent["attempt"] == "1" and sent["head_sha"] == "h2" and sent["shadow"] == "false"
+    assert re.fullmatch(r"server-2-refresh-h2-\d{10}", sent["request_id"])
+    assert sent["request"] == {"repo": "server", "pr": 2, "action": "refresh", "head_sha": "h2", "requested_by": "", "comments": []}
+    saved = gate.gh.gate
+    [request] = saved["refreshes"].values()
+    assert request["status"] == "started" and request["request_id"] == sent["request_id"]
+    assert saved["starts"] == [] and saved["cutoffs"] == {} and saved["attempts"] == []  # the push machinery is untouched
+
+
+@pytest.mark.parametrize("event, pushes, reviews", [("repository_dispatch", "github", "github"), ("schedule", "shadow", "github"),
+                                                    ("schedule", "github", "claude")])
+def test_no_refresh_on_a_bot_push_or_while_the_gate_is_not_live(monkeypatch, event, pushes, reviews):
+    gate = talk_gate()
+    gate.run(monkeypatch, event=event, pushes=pushes, reviews=reviews, triage="shadow")
+    assert gate.gh.review_dispatched == [] and "refreshes" not in (gate.gh.gate or {})
+
+
+def test_refresh_keeps_pr_in_routine_work(monkeypatch):
+    gate = talk_gate()
+    gate.run(monkeypatch, triage="shadow")
+    assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": "server#2", "reasons": ["new comment"]}]}]
+    assert "refreshes" in gate.gh.gate  # kept across the wake-up
+    first = copy.deepcopy(gate.gh.gate)
+    gate.run(monkeypatch, triage="shadow")  # the started refresh keeps the PR in the payload and is not queued again
+    assert gate.gh.gate["refreshes"] == first["refreshes"] and len(gate.gh.review_dispatched) == 1
+    assert gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["new comment"]}]
+
+
+def test_a_refresh_that_ended_leaves_the_refreshes_ended(monkeypatch):
+    gate = talk_gate()
+    gate.run(monkeypatch, triage="shadow")
+    rid = gate.gh.review_dispatched[0]["request_id"]
+    gate.gh.end_run(rid, "done")
+    gate.run(monkeypatch, triage="shadow")
+    assert gate.gh.gate["refreshes_ended"][rid]["outcome"] == "done"
