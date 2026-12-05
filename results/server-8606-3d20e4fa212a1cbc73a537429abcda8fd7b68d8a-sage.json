@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3d20e4fa212a1cbc73a537429abcda8fd7b68d8a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 46,
+   "explanation": "`ProxyBudgetUsedUpError` is no longer a `RateLimited`, so `throttle_with_retries` only keeps the rate limit message when it gives up on a wait over 60 s. A shorter wait, such as the 60 s `DEFAULT_RETRY_AFTER` or what is left of a budget wait, can use up all retries, for example on LRCLIB background work (`low_priority_retry_attempts=1`). The call then ends in a plain `RetriesExhausted` without a rate limit key, so the class docstring's claim that 'the user sees the rate limit message' is wrong there, and `is_rate_limit_error` no longer sees a rate limit. Only the 120 s case is tested.",
+   "principle": "Review correctness and bugs. A change must keep what it promises on every path, and its new behaviour needs tests that cover its edge cases.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  }
+ ],
+ "request_id": "server-8606-issue-7440382963",
+ "seconds": 154.66706899,
+ "credits": 75.82926
+}
