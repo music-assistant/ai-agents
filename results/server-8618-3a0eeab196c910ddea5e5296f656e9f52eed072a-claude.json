@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3a0eeab196c910ddea5e5296f656e9f52eed072a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Replacing RateLimited with ProxyBudgetUsedUpError keeps rate-limit detection: is_rate_limit_error still matches it through its RateLimited translation key, so search and sync callers still treat a used-up budget as a rate limit.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 159
+  },
+  {
+   "fact": "throttle_with_retries wraps a ResourceTemporarilyUnavailable longer than MAX_WAIT_TIME in RetriesExhausted with the rate-limit key, so callers that catch RateLimited or RetriesExhausted, like provider search, still catch it.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 421
+  },
+  {
+   "fact": "No code catches RateLimited from the LRCLIB or fanart.tv lookups specifically. Metadata enrichment treats any ResourceTemporarilyUnavailable as temporary, and the new error is one.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 96
+  },
+  {
+   "fact": "on_shared_app defaults to False and only the Spotify global session sets it. Requests from other providers that carry Authorization, and requests from the custom Client ID session, still fail _is_routable and go direct.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 76
+  },
+  {
+   "fact": "The only Spotify caller that passes its own auth_info asks for 'me', which is not a routed path, so a foreign token never meets the shared-app route.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1366
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/spotify/provider.py",
+   "why": "large file; read the session setup, session selection and _create_session around the changed lines, not the whole file"
+  },
+  {
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "why": "read lines 100-340 (middleware, refusal and budget handling) and the diff hunks, not the setup and token code above"
+  },
+  {
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "why": "read only through the diff hunks and grep results"
+  },
+  {
+   "file": "tests/controllers/provider_proxy/conftest.py",
+   "why": "test helper, read only through its diff hunk"
+  },
+  {
+   "file": "tests/controllers/provider_proxy/test_middleware.py",
+   "why": "test file, read only through its diff hunks"
+  },
+  {
+   "file": "tests/controllers/provider_proxy/test_routes.py",
+   "why": "test file, read only through its diff hunks"
+  },
+  {
+   "file": "tests/controllers/provider_proxy/test_spotify.py",
+   "why": "new test file, read in full through the diff"
+  },
+  {
+   "file": "tests/providers/spotify/test_session.py",
+   "why": "test file, read only through its diff hunks"
+  }
+ ],
+ "summary": "No issues found. Only Spotify catalog lookups on Music Assistant's own app go through the proxy, without the user's login, and the new budget error keeps every caller's rate-limit handling.",
+ "request_id": "server-8618-issue-7440762384",
+ "seconds": 190.09645587600002,
+ "credits": 87.31048
+}
