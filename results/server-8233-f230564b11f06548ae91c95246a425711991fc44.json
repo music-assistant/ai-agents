@@ -1,0 +1,28 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "f230564b11f06548ae91c95246a425711991fc44",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 705,
+   "explanation": "`ma_stream_pending` is `_ma_stream_uri is not None`, but that field is only cleared in `_sync_position` when the device later reports that exact URI at a non-end position. If the speaker never does (Tidal Connect or another app takes over before the stream is acknowledged, or the only read is the known false end-of-track position), the leftover vendor is ignored for the rest of the session and the external session is still reported as the Music Assistant queue."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 819,
+   "explanation": "A non-empty `vendor` with no handover pending disables the false-PLAYING guard. The polled vendor is already known to linger after the previous session (including after Music Assistant itself plays Tidal), so the transient PLAYING-with-no-URI ack this guard exists for \u2014 group setup, track load \u2014 is reported as real playback on an external source, which core treats as a takeover."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/README.md",
+   "line": 98,
+   "explanation": "The Active Source section (and the false-start note) still say network playback is the queue or `unknown` and that a PLAYING report with no URI is always ignored. This change adds external service sources, vendor/URI resolution, and the handover exception, and the provider README is now wrong."
+  }
+ ],
+ "request_id": "server-8233-push-f230564b11f0",
+ "seconds": 187.51386436699997,
+ "credits": 48.723
+}
