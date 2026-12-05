@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Snapcast control-socket serializer still uses compute_image_id, so it hands out proxy ids for local images whose provider isn't loaded. control.py:307 already skips the cover when proxy_id is empty, so switching resolvers would be safe. The worst case is one unserved cover image, which is a nice-to-have fix and not a bug this PR introduces.",
+    "reason": "The Snapcast control-socket serializer still sets IMAGE_PROXY_ID_RESOLVER to compute_image_id, so it can still hand out proxy ids for local images whose provider is not loaded. It's an inconsistency only: control.py:307 builds the cover URL only when proxy_id is set, and the file is outside the diff.",
     "file": "music_assistant/providers/snapcast/socket_server.py",
     "line": 241
    }
@@ -24,12 +24,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR adds `get_image_proxy_id`, which leaves `proxy_id` empty for a local image whose provider isn't loaded or available. API replies and websocket events now use it, so the app can fall back to its default cover. URLs and data URIs still always get an id. The change is small and focused, a test covers the loaded, unavailable, not-loaded and remote cases, and the README note is updated to match.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR adds `get_image_proxy_id`, which leaves `proxy_id` empty for a local image whose provider isn't loaded or available. API replies and websocket events now use it, so the app can fall back to its default cover. Web URLs and data URIs always keep their id. The change is small and focused. A new test covers the loaded, unavailable, not-loaded and remote cases, and the README note now matches.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A small, well-tested fix with no requested changes. The only point found is minor: the Snapcast serializer still uses the old resolver."
+  "summary": "A small, well-tested fix that leaves proxy_id empty for images the server can't serve. The only finding is minor (the Snapcast serializer still uses the old resolver), so nothing is requested."
  },
- "request_id": "server-8613-issue-7440653562",
- "seconds": 17.972051437999994,
- "credits": 15.58958
+ "request_id": "server-8613-issue-7440708581",
+ "seconds": 19.776347357999995,
+ "credits": 15.10688
 }
