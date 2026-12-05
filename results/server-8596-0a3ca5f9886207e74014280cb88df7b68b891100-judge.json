@@ -1,0 +1,64 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0a3ca5f9886207e74014280cb88df7b68b891100",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "realtime_since_us is set for every is_realtime item, whatever the queue's crossfade setting. The comment at line 92 and both READMEs say the hold-back only happens on crossfading queues. On a queue without crossfade, the audio held on the server is lost cover for the player. The ramp restarts per item, so a typical Spotify/YTM track never gets close to 30 s of lead.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1327
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only applies in continuous (flow) mode. Sendspin defaults to the player queue (default_playback_method, player_protocol.py:597), where _produce_item_chunks runs per item and samples each item's own stream details. In flow mode the effect is limited to a ramp that ends within 10 minutes, or to the old behavior.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1327
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Move the crossfade hold-back check out of the Sendspin provider into a mass.streams method instead of reading queue state and AudioBuffer internals.",
+    "raised_by": [
+     "pullreview-6203541713",
+     "review-4811360598"
+    ],
+    "settled_by": [
+     "pullreview-6203738986"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt!\n\nThis PR brings back crossfades for the first songs from Spotify and YouTube Music on Sendspin players. The session now reads only 5 seconds ahead of such a source at first, and this grows to 30 seconds over 10 minutes. The new approach is simpler than the earlier version and has focused tests, but it no longer checks whether the queue crossfades. Sendspin is a player provider, so this also needs a test on a real device. The lab run played local files only, so it never used the Spotify/YouTube Music path this PR changes.\n\n**Requested changes**\n\n1. [PROBLEM] The shorter read-ahead starts for every just-in-time item, even on queues that don't crossfade (`music_assistant/providers/sendspin/playback.py:1327`). The comment at line 92 and both READMEs say the streams controller only holds a tail back on crossfading queues. Without crossfade, a remote player loses buffer against network stalls and gets nothing in return. Because the ramp restarts with each item, a normal-length track never gets near 30 seconds. Please apply the ramp only when the queue crossfades, as the previous revision did.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1327,
+    "body": "[PROBLEM] This starts the shorter read-ahead for every just-in-time item, even when the queue doesn't crossfade. Your comment at line 92 and both READMEs say a tail is only held back on crossfading queues. Without crossfade, the player loses buffer for no gain, and since the ramp restarts with each item, a normal-length track never gets near 30 s. Please only start the ramp when the queue crossfades.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: the shorter read-ahead also applies to queues without crossfade, which cuts a remote player's buffer for no gain. A real-device test is still needed."
+ },
+ "request_id": "server-8596-issue-7440739046",
+ "seconds": 173.59306704800008,
+ "credits": 71.89848
+}
