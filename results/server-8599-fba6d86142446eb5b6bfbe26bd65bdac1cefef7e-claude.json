@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fba6d86142446eb5b6bfbe26bd65bdac1cefef7e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_lookup` only redirects keys listed in `_references`. That map holds only keys whose `strings.json` value is a `[%key:...%]` reference, and those keys are left out of `en.json` and the locale files. Every other key resolves exactly as before, and a missing target falls through to the existing owner -> common candidates.",
+   "file": "music_assistant/controllers/translations/__init__.py",
+   "line": 241
+  },
+  {
+   "fact": "`build_translations_source()` keeps its signature and return value. The only callers of `_resolve_references` and the new tuple return are `main()` in the same script and the tests.",
+   "file": "scripts/build_translations.py",
+   "line": 58
+  },
+  {
+   "fact": "The new `references.json` ships with the package: MANIFEST.in grafts the whole `music_assistant` folder and `include-package-data` is true. A missing file loads as an empty map through `_load_flat`, so the server still starts without it.",
+   "file": "MANIFEST.in",
+   "line": 4
+  },
+  {
+   "fact": "The only callers of `load_provider_strings` and `unload_provider_strings` are in `mass.py`, and only for community providers. Their references are forced under `provider.<domain>.` and removed on unload, so they can't overwrite built-in references.",
+   "file": "music_assistant/mass.py",
+   "line": 1219
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The server now follows `[%key:...%]` references through a generated `references.json`, which ships with the package, and keys without a reference resolve as before. The schema numbers need no bump.",
+ "request_id": "server-8599-issue-7439710498",
+ "seconds": 89.43680908500005,
+ "credits": 55.55848
+}
