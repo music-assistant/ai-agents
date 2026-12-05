@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "34fcc17051223d5305b84a63c6d808eeb95a5b01",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`flow_mode` is now a plain property that reads `playback_method` each time. It keeps the same signature and return value, and it is still `@final`. Callers only read it. `Player.flow_mode` calls it through `resolve_output_protocol`, and the tests that patch it replace the whole property, so nothing relied on the old cached value.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1907
+  },
+  {
+   "fact": "`_CONFIG_CACHED_PROPS` now holds only `enabled`. `invalidate_cache` still keeps that key, and `set_config` still clears the whole cache, so no other config-derived value starts going stale.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 2022
+  },
+  {
+   "fact": "The sync group's `playback_methods` is not cached and reads `sync_leader` each time. Without the cached `flow_mode`, the group now follows a new leader straight away.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 210
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems. `flow_mode` is now worked out from the playback method each time it is read, so it no longer lags behind a change of features or of the sync leader. The two new tests cover both cases, and the PR changes no schema numbers.",
+ "request_id": "server-8543-issue-7428175680",
+ "seconds": 38.211313790000005,
+ "credits": 27.3335
+}
