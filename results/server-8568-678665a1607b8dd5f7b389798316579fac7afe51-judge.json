@@ -11,7 +11,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Private methods such as _send_via_proxy, _check_usable, _read and _wait_for_budget, and _registered_identity and _post in client.py, have multi-line docstrings with :raises: lists. The team's guidelines count that as a minor style point.",
+    "reason": "Several private methods in controller.py and client.py have multi-line docstrings with :raises: lists. The team's guidelines rate this as a minor style point only.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
     "line": 131
    }
@@ -19,7 +19,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The proxy-wide breaker was reset on every answer, so proxy 5xx answers without X-Cache never opened it; add a test.",
+    "point": "The proxy-wide breaker was reset on every answer, so repeated proxy 5xx answers never opened it; record success only for good answers and add a test.",
     "raised_by": [
      "review-4806112932"
     ],
@@ -30,7 +30,7 @@
     "status": "addressed"
    },
    {
-    "point": "The feiniu_music test fixture builds a bare MusicAssistant without provider_proxy, so http_session raises AttributeError.",
+    "point": "The feiniu_music http_environment fixture builds a bare MusicAssistant without provider_proxy, so reading http_session would raise AttributeError.",
     "raised_by": [
      "review-4806112941"
     ],
@@ -39,16 +39,6 @@
      "review-4806818958"
     ],
     "status": "addressed"
-   },
-   {
-    "point": "Body reads of proxied answers stay under PROXY_TIMEOUT instead of the caller's timeouts. This is deliberately left as is, and the README documents it.",
-    "raised_by": [
-     "review-4807008190"
-    ],
-    "settled_by": [
-     "review-4807008190"
-    ],
-    "status": "waived"
    }
   ],
   "hardware": {
@@ -57,12 +47,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds a core `provider_proxy` controller, switched off for now, that sends the metadata requests the routing table names through the Music Assistant proxy. It falls back to a direct request whenever the proxy can't help, respects a used-up budget, and adds breakers, a diagnostics section, a README and tests. Nothing changes in production while the proxy address is empty. The earlier fixes still hold: the breaker opens on repeated proxy failures, and the `feiniu_music` fixture sets `provider_proxy`. The follow-up fixes also look right: the longest budget wait is kept, and HEAD requests stay direct.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds a core `provider_proxy` controller, switched off for now. When it is on, it sends the catalog and metadata requests named in the routing table through the Music Assistant proxy. It falls back to the untouched direct request whenever the proxy can't help. It respects a used-up budget, skips a failing proxy for a while, and adds a diagnostics section, a README and tests. Nothing changes in production while the proxy address is empty. The earlier fixes still hold.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "The core proxy controller is switched off and looks sound. The only finding left is a minor docstring style point, so no changes are requested."
+  "summary": "The only point left is a minor one about the length of private-method docstrings. Nothing needs to change before merge, and no test on real hardware is needed."
  },
- "request_id": "server-8568-issue-7426595469",
- "seconds": 35.233181292999916,
- "credits": 25.61452
+ "request_id": "server-8568-issue-7428878414",
+ "seconds": 27.5402718,
+ "credits": 26.07934
 }
