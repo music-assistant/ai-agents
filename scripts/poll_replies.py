@@ -628,6 +628,45 @@ def follow_requests(store, muted, pr_info, bot_token, deadline, report):
         del requests[rid]
 
 
+def follow_pushes(health, ended, read_entry, now):
+    """Count the pushes the gate has ended since the last poll in the legs' health, as follow_requests does for review requests.
+    ended: gate.json's list of {"request", "time", "outcome", "judge"}. read_entry(request): that push's entry in responses/, or None.
+    Returns what Discord has to be told, as (intro, item). The first time, nothing old is counted: it starts from the newest push."""
+    seen = health.get("pushes_seen")
+    if not seen:
+        health["pushes_seen"] = max([parse_time(e["time"]) for e in ended] + [now]).isoformat()
+        return []
+    messages = []
+    for item in sorted((e for e in ended if parse_time(e["time"]) > parse_time(seen)), key=lambda e: parse_time(e["time"])):
+        request = item["request"]
+        try:
+            entry = read_entry(request)
+        except Exception as err:
+            log(f"warning: couldn't read the entry of {request_id(request)}: {err}")
+            break  # it and the later ones are counted at the next poll
+        messages += note_legs(health, request, entry, now)
+        note_posted_without(health, request, entry)
+        health["pushes_seen"] = item["time"]
+    return messages
+
+
+def gate_ended(repo, token):
+    """The pushes the gate has ended, from gate.json on gate-state; None when it isn't there yet or can't be read."""
+    try:
+        meta = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token)
+        if not meta:
+            log("no gate.json on gate-state yet; no pushes to count")
+            return None
+        raw = meta["content"] and base64.b64decode(meta["content"])
+        if not raw:  # a file over 1 MB comes back without its content
+            raw = api("GET", f"repos/{repo}/contents/gate.json?ref=gate-state", token, accept="application/vnd.github.raw", raw=True).encode()
+        ended = json.loads(raw).get("ended", [])
+        return ended if isinstance(ended, list) else None
+    except Exception as err:
+        log(f"warning: couldn't read the pushes the gate ended: {err}")
+        return None
+
+
 def give_up_request(token, request, outcome, pr_info, report):
     """Tell the PR, unless act has answered there or it's a reply on a PR that closed, and the maintainers, unless it's an approve the author
     pushed past, that a request won't be answered."""
@@ -1043,6 +1082,13 @@ def main():
     state["starts"] = [s for s in state["starts"] if parse_time(s["time"]) > NOW - timedelta(hours=2)]
     had_requests, deadline = bool(requests), clock() + REQUESTS_TIME
     follow_requests(store, muted, pr_info, bot_token, deadline, report)
+    if (ended := gate_ended(triage_repo, state_token)) is not None:
+        try:
+            for message in follow_pushes(state["health"], ended, lambda r: responses.find(
+                    responses.read(api, triage_repo, r["repo"], r["pr"], state_token), request_id(r)), NOW):
+                report(*message)
+        except Exception as err:  # a malformed gate.json must not stop the poll
+            log(f"warning: couldn't count the pushes the gate ended: {err}")
     live = {workflow for workflow, by in (("respond.yml", mode), ("review.yml", reviews_by())) if by == "github"}
     hand_over(requests, state["pending"], live)
     if live:

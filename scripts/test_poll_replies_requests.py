@@ -2669,3 +2669,144 @@ def test_alarms_parse_no_mentions(monkeypatch):
     assert len(sent_) == len(messages) + 1
     assert all(body["allowed_mentions"] == {"parse": []} for body in sent_)
     assert not any("@" in body["content"] for body in sent_)
+
+
+# --- the legs' health from the pushes the gate ended ---------------------------------------------
+
+def push_request(number, head="a" * 40, tries=0, moved=0):
+    return {"repo": "server", "pr": number, "action": "push", "head_sha": head, "requested_by": "", "comments": [], "status": "started",
+            "attempt": 1, "queued_at": pr.NOW.isoformat(), "started_at": pr.NOW.isoformat(), "moved": moved, "tries": tries}
+
+
+def ended_push(number, minutes=0, outcome="done", **more):
+    return {"request": push_request(number, **more), "time": (pr.NOW + timedelta(minutes=minutes)).isoformat(), "outcome": outcome, "judge": "ok"}
+
+
+def entry_of(request, entry):
+    return {**entry, "request_id": rules.request_id(request), "attempt": request["attempt"]}
+
+
+def push_entries(*entries):
+    """A read_entry that answers from the entries given, by request ID."""
+    by_id = {rules.request_id(request): entry_of(request, entry) for request, entry in entries}
+    return lambda request: by_id.get(rules.request_id(request))
+
+
+def follow(health, ended, *entries, minutes=0):
+    return pr.follow_pushes(health, ended, push_entries(*entries), pr.NOW + timedelta(minutes=minutes))
+
+
+def test_the_first_poll_counts_no_old_pushes():
+    health = {}
+    old = [ended_push(1, -30), ended_push(2, -20)]
+    entries = [(p["request"], leg_entry(sage="exit")) for p in old]
+    assert follow(health, old, *entries) == []
+    assert health["pushes_seen"] == pr.NOW.isoformat()
+    assert "legs" not in health
+    assert follow(health, old, *entries) == []  # still counts none of them
+    assert "legs" not in health
+
+
+def test_a_failed_push_and_a_failed_request_on_different_prs_put_a_leg_out():
+    health = {}
+    follow(health, [])
+    legs_of(health, 1, leg_entry(sage="exit"))  # a review request on server#1
+    push = ended_push(2, 1)
+    assert follow(health, [push], (push["request"], leg_entry(sage="timeout")), minutes=2) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    assert health["legs"]["sage"]["out_since"]
+
+
+def test_a_push_retry_changes_nothing():
+    health = {}
+    follow(health, [])
+    ended = [ended_push(1, 1, tries=1), ended_push(2, 2, tries=1), ended_push(3, 3, moved=1)]
+    entries = [(p["request"], leg_entry(sage="exit", posted=["u"])) for p in ended]
+    assert follow(health, ended, *entries, minutes=5) == []
+    assert "legs" not in health  # as for a review request's retry; what it posted without is still told, as a request's is
+    assert sorted(health["posted_without"]) == ["server#1", "server#2", "server#3"]
+
+
+def test_an_ended_push_already_read_is_not_counted_twice():
+    health = {}
+    follow(health, [])
+    first, second = ended_push(1, 1), ended_push(2, 2)
+    entries = [(p["request"], leg_entry(sage="exit")) for p in (first, second)]
+    assert follow(health, [first], entries[0], minutes=3) == []
+    assert follow(health, [first, second], *entries, minutes=3) == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]
+    assert health["pushes_seen"] == second["time"]
+    assert follow(health, [first, second], *entries, minutes=4) == []
+    assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"]
+
+
+def test_pushes_are_counted_in_time_order():
+    health = {}
+    follow(health, [])
+    late, early = ended_push(2, 2), ended_push(1, 1)
+    entries = [(p["request"], leg_entry(sage="exit")) for p in (late, early)]
+    follow(health, [late, early], *entries, minutes=3)
+    assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"]
+
+
+def test_a_push_posted_without_a_leg_joins_the_hourly_message():
+    health = {}
+    follow(health, [])
+    push = ended_push(4, 1)
+    follow(health, [push], (push["request"], leg_entry(claude="exit", posted=["u"])), minutes=2)
+    assert rules.due_posted_without(health, pr.NOW + timedelta(minutes=3)) == [("Bot-MArley posted a review without Claude (exited with an error)", "server#4")]
+
+
+def test_a_push_whose_entry_cant_be_read_is_counted_at_the_next_poll():
+    health = {}
+    follow(health, [])
+    first, second = ended_push(1, 1), ended_push(2, 2)
+    entries = [(p["request"], leg_entry(sage="exit")) for p in (first, second)]
+    read = push_entries(*entries)
+
+    def failing(request):
+        if request["pr"] == 2:
+            raise RuntimeError("down")
+        return read(request)
+
+    assert pr.follow_pushes(health, [first, second], failing, pr.NOW + timedelta(minutes=3)) == []
+    assert health["pushes_seen"] == first["time"]
+    assert len(pr.follow_pushes(health, [first, second], read, pr.NOW + timedelta(minutes=4))) == 1
+
+
+def gate_with(gh, *pushes):
+    gh.gate, gh.gate_sha = {"ended": list(pushes)}, "g1"
+
+
+def put_entry(gh, push, **entry):
+    request = push["request"]
+    gh.responses.setdefault(f"{request['repo']}-{request['pr']}", []).append(entry_of(request, {"outcome": "done", **leg_entry(**entry)}))
+
+
+def test_a_missing_gate_json_is_a_log_line_and_nothing_else(gh, monkeypatch, capsys):
+    poll(gh, monkeypatch)
+    assert gh.discord == [] and "pushes_seen" not in gh.state["health"]
+    assert "no gate.json on gate-state yet" in capsys.readouterr().out
+
+
+def test_a_gate_json_that_cant_be_read_does_not_stop_the_poll(gh, monkeypatch, capsys):
+    gh.gate, gh.gate_sha = "not a gate", "g1"
+    poll(gh, monkeypatch)
+    assert "couldn't" in capsys.readouterr().out and gh.state["last_seen"] == pr.NOW.isoformat()
+    gh.broken.add("GET repos/music-assistant/pr-triage/contents/gate.json")
+    gh.gate = {"ended": []}
+    poll(gh, monkeypatch, minutes=5)
+    assert gh.discord == []
+
+
+def test_a_push_and_a_request_that_failed_send_one_message_through_the_poll(gh, monkeypatch):
+    gate_with(gh)
+    poll(gh, monkeypatch)
+    assert gh.state["health"]["pushes_seen"] == pr.NOW.isoformat()
+    leg_ended(gh, monkeypatch, 11, 1, sage="exit")
+    push = ended_push(2, 8)
+    gh.gate["ended"].append(push)
+    put_entry(gh, push, sage="exit")
+    poll(gh, monkeypatch, minutes=5)
+    assert gh.discord == [LEG_OUT.format(leg="sage")]
+    poll(gh, monkeypatch, minutes=5)
+    assert gh.discord == [LEG_OUT.format(leg="sage")]  # told once
+    assert gh.state["health"]["pushes_seen"] == push["time"]
