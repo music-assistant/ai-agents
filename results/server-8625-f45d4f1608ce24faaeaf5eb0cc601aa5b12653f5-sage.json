@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f45d4f1608ce24faaeaf5eb0cc601aa5b12653f5",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/vrt_max/api_client.py",
+   "line": 558,
+   "explanation": "If the aggregator call fails, or the player token cannot be fetched (provider.py:699), the error is logged at debug level and the unaligned tracklist is returned. `_fetch_chapters` then caches that wrong timing for 6 hours. Before this PR, a transient failure raised out of the cached fetch so it was not cached and was retried next time.",
+   "principle": "Never silently swallow errors or collapse failures into None or a silent default; let a transient failure raise so the cached fetch is retried and wrong data is not cached.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 145,
+   "explanation": "`_first_broadcast_start` no longer has any caller: `api_client` stopped importing it and no test uses it. It was kept as a wrapper instead of being removed.",
+   "principle": "Avoid abstractions with no real consumer; remove dead code instead of keeping it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3386#discussion_r3103034197"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/api_client.py",
+   "line": 525,
+   "explanation": "The new private methods `_aggregator_media` and `_audio_duration` (line 549) have multi-line docstrings with `:param:` lists.",
+   "principle": "Private-method docstrings are one line, without parameter lists; docstrings speak to the caller.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/parsers.py",
+   "line": 211,
+   "explanation": "The `align_chapters_to_audio` docstring explains the internal reasoning (bulletin cut, how the difference becomes the shift) instead of what a caller gets back.",
+   "principle": "Write caller-facing docstrings that say what the method does, not its internals.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/vrt_max/api_client.py",
+   "line": 325,
+   "explanation": "The five-line comment about clamping a chapter's end could be one or two lines.",
+   "principle": "Comment only where needed, and keep comments short.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8625-push-f45d4f1608ce",
+ "seconds": 91.652857895,
+ "credits": 57.59084
+}
