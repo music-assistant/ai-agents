@@ -1,0 +1,89 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fa40d2b0f423ccbb29b3cb28f145c79f04fca1b2",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Each query word must now equal a whole name token (or its synonym set). Before, the code used a substring check, so \"klar\" found Klara and \"stu\" found StuBru. Partial and as-you-type queries now return nothing.",
+    "file": "music_assistant/providers/vrt_max/parsers.py",
+    "line": 243
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A query made only of noise words returns True for every station, and search keeps the first 5. \"VRT\" now returns Radio 1 and the Radio 2 stations and drops VRT NWS, the only station it used to find (constants.py:195 is last in STATIONS).",
+    "file": "music_assistant/providers/vrt_max/parsers.py",
+    "line": 239
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`[^0-9a-z]+` splits \"Belgi\u00eb\" into \"belgi\", which is not a noise word, so a query with that prefix matches no station.",
+    "file": "music_assistant/providers/vrt_max/parsers.py",
+    "line": 234
+   },
+   {
+    "ids": [
+     "A3",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The \"mnm\" entry maps the word to itself, so it has no effect in either function.",
+    "file": "music_assistant/providers/vrt_max/parsers.py",
+    "line": 205
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "\"radio\" is now a noise word, so it matches every station. The test passes only because the first five STATIONS entries are Radio stations, and its docstring is stale.",
+    "file": "tests/providers/vrt_max/test_browse_search.py",
+    "line": 103
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @bollewolle! This changes VRT MAX station search from a plain substring check to word-by-word matching. It ignores broadcaster words and adds a small synonym table, so names such as \"Studio Brussel Vuurland\" and \"VRT Radio 1\" now reach the right station. The idea is good and the new tests cover the alias cases. But two searches that worked before now break, and that needs fixing before merge.\n\n**Requested changes**\n\n1. [PROBLEM] Partial-word search no longer works (`music_assistant/providers/vrt_max/parsers.py:243`). Each query word must now equal a whole name token, so \"klar\", \"stu\" or \"klara cont\" find nothing. Those used to work, and they matter most when results update as you type. Match each word, or each of its synonym forms, as the start of a station token instead.\n2. [PROBLEM] A query made only of broadcaster words matches every station (`music_assistant/providers/vrt_max/parsers.py:239`). Search then keeps the first five, so \"VRT\" now returns Radio 1 and the Radio 2 stations and drops VRT NWS, the only station it used to find. For such queries, fall back to the old substring check on the name.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/vrt_max/parsers.py",
+    "line": 243,
+    "body": "[PROBLEM] Each query word must now equal a whole token, so partial queries that used to work (\"klar\", \"stu\", \"klara cont\") now find nothing. Match prefixes instead: require every form of each word (`_STATION_SYNONYMS.get(word) or (word,)`) to be the start of some token in `tokens`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/vrt_max/parsers.py",
+    "line": 239,
+    "body": "[PROBLEM] A query of only broadcaster words now matches every station, and search keeps the first five. So \"VRT\" no longer finds VRT NWS, which is last in `STATIONS`. Falling back to the old substring check keeps the earlier behaviour for these queries. Please update the comment above to match.",
+    "suggestion": "        return query.strip().lower() in name.lower()"
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Word-by-word station matching breaks partial-word searches, and a query of only broadcaster words (such as \"VRT\") now returns the wrong stations. Two problems to fix; there's no spec and no hardware test is needed."
+ },
+ "request_id": "server-8627-push-fa40d2b0f423",
+ "seconds": 55.69820678899998,
+ "credits": 24.10758
+}
