@@ -2772,6 +2772,27 @@ def test_a_push_whose_entry_cant_be_read_is_counted_at_the_next_poll():
     assert len(pr.follow_pushes(health, [first, second], read, pr.NOW + timedelta(minutes=4))) == 1
 
 
+def test_pushes_ended_at_the_same_time_are_read_whole_after_a_failed_read():
+    health = {}
+    follow(health, [])
+    a, b, c = ended_push(1, 1), ended_push(2, 1), ended_push(3, 2)
+    entries = [(p["request"], leg_entry(sage="exit")) for p in (a, b, c)]
+    read, failing = push_entries(*entries), {"left": 1}
+
+    def flaky(request):
+        if request["pr"] == 2 and failing["left"]:
+            failing["left"] -= 1
+            raise RuntimeError("down")
+        return read(request)
+
+    before = health["pushes_seen"]
+    assert pr.follow_pushes(health, [a, b, c], flaky, pr.NOW + timedelta(minutes=3)) == []
+    assert health["pushes_seen"] == before and health["legs"]["sage"]["failed"] == ["server#1"]
+    told = pr.follow_pushes(health, [a, b, c], flaky, pr.NOW + timedelta(minutes=4))
+    assert told == [(rules.LEG_OUT[0].format(leg="sage"), rules.LEG_OUT[1])]  # B was counted, A not twice
+    assert health["legs"]["sage"]["failed"] == ["server#1", "server#2"] and health["legs"]["sage"]["lacking"] == ["server#1", "server#2", "server#3"] and health["pushes_seen"] == c["time"]
+
+
 def gate_with(gh, *pushes):
     gh.gate, gh.gate_sha = {"ended": list(pushes)}, "g1"
 

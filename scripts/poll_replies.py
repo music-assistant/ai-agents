@@ -636,17 +636,20 @@ def follow_pushes(health, ended, read_entry, now):
     if not seen:
         health["pushes_seen"] = max([parse_time(e["time"]) for e in ended] + [now]).isoformat()
         return []
-    messages = []
-    for item in sorted((e for e in ended if parse_time(e["time"]) > parse_time(seen)), key=lambda e: parse_time(e["time"])):
-        request = item["request"]
-        try:
-            entry = read_entry(request)
-        except Exception as err:
-            log(f"warning: couldn't read the entry of {request_id(request)}: {err}")
-            break  # it and the later ones are counted at the next poll
-        messages += note_legs(health, request, entry, now)
-        note_posted_without(health, request, entry)
-        health["pushes_seen"] = item["time"]
+    messages, times = [], sorted({e["time"] for e in ended if parse_time(e["time"]) > parse_time(seen)}, key=parse_time)
+    for time in times:
+        # The gate stamps the pushes of one run alike, so pushes_seen moves past a time only when every push with it is read; a group
+        # cut short is read again whole, which counts a key twice to no effect
+        for item in (e for e in ended if e["time"] == time):
+            request = item["request"]
+            try:
+                entry = read_entry(request)
+            except Exception as err:
+                log(f"warning: couldn't read the entry of {request_id(request)}: {err}")
+                return messages  # it and the later ones are counted at the next poll
+            messages += note_legs(health, request, entry, now)
+            note_posted_without(health, request, entry)
+        health["pushes_seen"] = time
     return messages
 
 
