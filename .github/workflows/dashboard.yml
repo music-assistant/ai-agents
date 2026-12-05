@@ -1,0 +1,39 @@
+# Every hour, rebuild the dashboard onto the dashboard-shadow branch (scripts/dashboard_build.py).
+# It only runs while the TRIAGE_BY variable is `shadow`; otherwise the job is skipped.
+
+name: Dashboard
+
+on:
+  schedule:
+    - cron: "15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+# One build at a time, and a running build is never cancelled.
+concurrency:
+  group: dashboard
+  cancel-in-progress: false
+
+jobs:
+  dashboard:
+    name: Build the shadow dashboard
+    if: vars.TRIAGE_BY == 'shadow'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+
+      - name: Build the dashboard
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+          STATE_TOKEN: ${{ github.token }}
+          PUSHES_BY: ${{ vars.PUSHES_BY }}
+          REVIEWS_BY: ${{ vars.REVIEWS_BY }}
+          TRIAGE_BY: ${{ vars.TRIAGE_BY }}
+        run: python3 -I scripts/dashboard_build.py
