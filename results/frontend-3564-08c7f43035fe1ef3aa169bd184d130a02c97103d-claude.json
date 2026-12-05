@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "08c7f43035fe1ef3aa169bd184d130a02c97103d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "In the shared ItemsListing, the new defaultSortBy() helper is used only when the page passes a defaultSortBy prop. With no prop it falls back to the first sort option, which is the same default as before. Only ArtistListing passes the prop, so every other listing keeps its old default sort.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1486
+  },
+  {
+   "fact": "The block that picks the saved or default sort now runs after the provider filter is restored. None of the code it now runs after reads params.sortBy: the favourite, library, album-type and provider filters. The move only lets the default depend on the selected provider.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 2450
+  },
+  {
+   "fact": "followDefaultSort() does nothing once the user has saved a sort, and it never writes a preference itself. A sort the user picked is still saved only by changeSort, so saved sorts behave as before on every listing.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 1496
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/components/ItemsListing.vue",
+   "why": "A very large component, so I didn't read all of it. I read the props, the setup, the sort and provider-filter logic, restoreSettings, the watchers and onMounted. The template and unrelated helpers I only searched, for every use of sortBy and of the provider filter."
+  },
+  {
+   "file": "tests/components/ItemsListing.test.ts",
+   "why": "A large test file. I read the new tests and the mountSourceListing and sourceOptions helpers they use, not the rest of the file."
+  },
+  {
+   "file": "tests/views/ArtistListing.test.ts",
+   "why": "I read only the diff hunks: the mock's new prop and the new tests."
+  }
+ ],
+ "summary": "No findings. A music service's releases now open newest first, library listings keep their old default, and a sort the user saved still wins on every source. Every other ItemsListing keeps its old default sort because only ArtistListing passes the new prop.",
+ "request_id": "frontend-3564-issue-7443568470",
+ "seconds": 126.097061451,
+ "credits": 57.82532
+}
