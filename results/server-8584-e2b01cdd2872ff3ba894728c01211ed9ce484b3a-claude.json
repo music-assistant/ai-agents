@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e2b01cdd2872ff3ba894728c01211ed9ce484b3a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is under music_assistant/providers/ or tests/, so no shared-code caller depends on the old behavior. The new group stop only runs when the group no longer streams, and either the playback ended on an error rather than a cancel, or the leader moved to another group. The cancels for new media, a stop, a group stop and a failed cast-app start all keep the same group, so they still leave the group to their caller.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1839
+  },
+  {
+   "fact": "The local `group` is set only after setup, and a setup failure re-raises before the pipeline's finally block that uses it. A dynamic leader switch hands the session to a member of the same group, so the saved group is still the right one.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1126
+  },
+  {
+   "fact": "The new re-join check runs only for a group that still has clients. A group that stopped streaming makes the bridge leave the speaker idle, as already happens when the group is gone, and the README now says so.",
+   "file": "music_assistant/providers/airplay/sendspin_bridge.py",
+   "line": 911
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found: a Sendspin group whose playback failed, or whose leader left it, now stops and keeps its position, and a dropped AirPlay speaker re-joins only a group that still streams. The behavior is covered by focused tests, and the AirPlay README is updated to match.",
+ "request_id": "server-8584-issue-7429638874",
+ "seconds": 117.26296941200002,
+ "credits": 43.3385
+}
