@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "234913a153cff290a27c7b732fcf25b55104edd5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/track-table/trackTableColumns.ts",
+   "line": 105,
+   "explanation": "`visibleTrackColumns` now gets `showPlayColumn` instead of the touch state, but the parameter is still called `touch` and the docstring still says touch devices get a play column. Both now mislead anyone reading or calling it.",
+   "fix": "Rename the parameter to `showPlay` and update the docstring to say the play column shows when a row needs it."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/ListviewItem.vue",
+   "line": 466,
+   "explanation": "New tests cover `clickPlaysItem` and the play column, but none check that `ListviewItem` or `RowPlayButton` hide the touch button. None check that a tap that plays now passes the list's sort order on to `handlePlayBtnClick`.",
+   "fix": "Add a case to tests/components/RowPlayButton.test.ts with `clickPlaysItem` mocked, and one to tests/helpers/mediaItemClickActions.test.ts that checks the sort arguments are passed on."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new parameters of `handleMediaItemClick` are optional and come after `parentItem`. All other callers pass at most four arguments, and `DetailHeroGenres` forwards a three-argument `select` event, so their behavior doesn't change.",
+   "file": "src/components/details/DetailHeroGenresDialog.vue",
+   "line": 74
+  },
+  {
+   "fact": "`useTrackTableColumns` now needs a `rows` argument. Its only caller, ItemsListing.vue, passes `pagedItems`, and tests/components/ItemsListing.test.ts mocks the whole composable.",
+   "file": "src/components/ItemsListing.vue",
+   "line": 914
+  },
+  {
+   "fact": "`readClickSetting` moved to `clickActions.ts` without changes, and the remaining caller in `handlePlayBtnClick` imports it from there.",
+   "file": "src/helpers/media_item_actions.ts",
+   "line": 75
+  },
+  {
+   "fact": "`_clearCoreConfigValues` still clears the cache as before and also bumps `coreConfigVersion`. `disconnect` clears the cache without a bump, but `fetchState` bumps it on reconnect, so the cached click actions are read again.",
+   "file": "src/plugins/api/index.ts",
+   "line": 4526
+  },
+  {
+   "fact": "`RowPlayButton`'s new `item` prop is optional. Without it, the touch button shows as before, so the overlay uses and the other callers keep their behavior.",
+   "file": "src/components/RowPlayButton.vue",
+   "line": 66
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/components/ItemsListing.vue",
+   "why": "A large file. Only the `useTrackTableColumns` call, the `pagedItems` uses and the column handling were read."
+  },
+  {
+   "file": "src/plugins/api/index.ts",
+   "why": "A very large file. Only the core config cache, `saveCoreConfig`, `disconnect`, `fetchState` and the new helper were read."
+  },
+  {
+   "file": "src/components/ListviewItem.vue",
+   "why": "Only the touch button template, the `showPlay`/`showTouchPlay` computeds and the click handlers were read."
+  },
+  {
+   "file": "src/components/artist/ArtistTopTracksRow.vue",
+   "why": "Only the play button, `canPlay` and the click/play handlers were read."
+  },
+  {
+   "file": "src/components/details/MediaRowList.vue",
+   "why": "Only the play button, `canPlay` and the click/play handlers were read."
+  },
+  {
+   "file": "src/components/track-table/TrackTableRow.vue",
+   "why": "Lines 60 to 180 and the script's click, play and `showPlay` logic were read; the rest was not."
+  }
+ ],
+ "summary": "The change is consistent: the touch play button is hidden only where `handleMediaItemClick` would play the item anyway, and a tap now passes the same sort order as the play button. Two minor points: the `touch` parameter of `visibleTrackColumns` keeps its old name and docstring, and there are no tests for hiding the button or for the sort order on a tap.",
+ "request_id": "frontend-3554-issue-7433069604",
+ "seconds": 181.943694266,
+ "credits": 69.26432
+}
