@@ -1,162 +1,18 @@
 {
-  "status": "ok",
-  "model": "claude-opus-5.5",
-  "head_sha": "9e46f82d1de6fb409f3da2bcb2d87b3866a81bcd",
-  "findings": [
-    {
-      "severity": "problem",
-      "file": "music_assistant/controllers/players/announcements.py",
-      "line": 733,
-      "explanation": "The new check now drops the announcement volume, even an explicit `volume_level`, for native and sibling-protocol volume controls, and those belong to the speaker itself rather than a shared receiver. `_native_route_ignores_wanted_volume` (line 485) still only checks `SUPPORTS_VOLUME`, so these players never fall back to the builtin path, which could set and restore the level. Limit the change to player controls such as HA entities, or send these routes to the builtin path when a volume is requested.",
-      "principle": "Fix a problem at its root cause and at the place that owns it. The project's earlier decision is that a requested announcement volume goes to Music Assistant's own announcement handling when the native route can't apply it, so the volume is still applied.",
-      "citation_url": "https://github.com/music-assistant/support/issues/6616#issuecomment-5995915320"
-    },
-    {
-      "severity": "problem",
-      "file": "tests/controllers/players/test_player_controller_announcements.py",
-      "line": 714,
-      "explanation": "This PR removes `test_native_volume_is_applied_through_the_player` and rewrites the native/sibling cases to expect no volume at all. That hides a regression on players whose volume control is on the speaker itself, which is not the shared-receiver case the PR describes.",
-      "principle": "Add or update tests under `tests/` for new behaviour. A test changed only so it passes against the new behaviour can hide a regression.",
-      "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
-    }
-  ],
-  "usage": {
-    "totalPremiumRequestCost": 15,
-    "totalUserRequests": 1,
-    "totalNanoAiu": 53670100000,
-    "aiCreditsStatus": "complete",
-    "tokenDetails": {
-      "input": {
-        "tokenCount": 28
-      },
-      "cache_read": {
-        "tokenCount": 498245
-      },
-      "cache_write": {
-        "tokenCount": 59324
-      },
-      "output": {
-        "tokenCount": 7016
-      }
-    },
-    "totalApiDurationMs": 65944,
-    "sessionStartTime": "2026-12-05T10:44:18.065Z",
-    "codeChanges": {
-      "linesAdded": 0,
-      "linesRemoved": 0,
-      "filesModifiedCount": 0,
-      "filesModified": []
-    },
-    "modelMetrics": {
-      "claude-opus-5.5": {
-        "requests": {
-          "count": 13,
-          "cost": 15
-        },
-        "usage": {
-          "inputTokens": 557597,
-          "outputTokens": 7016,
-          "cacheReadTokens": 498245,
-          "cacheWriteTokens": 59324,
-          "reasoningTokens": 3402
-        },
-        "cacheExpiresAt": "2026-12-05T10:50:18.268Z",
-        "totalNanoAiu": 53670100000,
-        "aiCreditsStatus": "complete",
-        "tokenDetails": {
-          "input": {
-            "tokenCount": 28
-          },
-          "cache_read": {
-            "tokenCount": 498245
-          },
-          "cache_write": {
-            "tokenCount": 59324
-          },
-          "output": {
-            "tokenCount": 7016
-          }
-        }
-      }
-    },
-    "agentMetrics": {
-      "main": {
-        "totalApiDurationMs": 65944,
-        "totalNanoAiu": 53670100000,
-        "modelMetrics": {
-          "claude-opus-5.5": {
-            "requests": {
-              "count": 13,
-              "cost": 15
-            },
-            "usage": {
-              "inputTokens": 557597,
-              "outputTokens": 7016,
-              "cacheReadTokens": 498245,
-              "cacheWriteTokens": 59324,
-              "reasoningTokens": 3402
-            },
-            "totalNanoAiu": 53670100000,
-            "tokenDetails": {
-              "input": {
-                "tokenCount": 28
-              },
-              "cache_read": {
-                "tokenCount": 498245
-              },
-              "cache_write": {
-                "tokenCount": 59324
-              },
-              "output": {
-                "tokenCount": 7016
-              }
-            }
-          }
-        }
-      }
-    },
-    "providerModelMetrics": [
-      {
-        "provider": {
-          "id": "copilot",
-          "label": "GitHub Copilot",
-          "kind": "copilot"
-        },
-        "modelId": "claude-opus-5.5",
-        "metrics": {
-          "requests": {
-            "count": 13,
-            "cost": 15
-          },
-          "usage": {
-            "inputTokens": 557597,
-            "outputTokens": 7016,
-            "cacheReadTokens": 498245,
-            "cacheWriteTokens": 59324,
-            "reasoningTokens": 3402
-          },
-          "totalNanoAiu": 53670100000,
-          "aiCreditsStatus": "complete",
-          "tokenDetails": {
-            "input": {
-              "tokenCount": 28
-            },
-            "cache_read": {
-              "tokenCount": 498245
-            },
-            "cache_write": {
-              "tokenCount": 59324
-            },
-            "output": {
-              "tokenCount": 7016
-            }
-          }
-        },
-        "modelDisplayName": "Claude Opus 5.5"
-      }
-    ],
-    "currentModel": "claude-opus-5.5",
-    "lastCallInputTokens": 62286,
-    "lastCallOutputTokens": 764
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9e46f82d1de6fb409f3da2bcb2d87b3866a81bcd",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 736,
+   "explanation": "This comment says the level is \"not applied through the player's volume control instead\". That compares the code with what it used to do, which only makes sense next to the removed `_set_announcement_volume` path. It should say what happens now: the clip plays at the current level because that control may also serve other sources.",
+   "principle": "Write caller-facing docstrings. Comment only complex blocks, and describe how the code behaves now, never its change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
   }
+ ],
+ "request_id": "server-8574-issue-7436616928",
+ "seconds": 194.72903513199998,
+ "credits": 104.63684
 }
