@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f230564b11f06548ae91c95246a425711991fc44",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1113,
+   "explanation": "The source detection depends on `getattr(self.device, \"_player_properties\", None)`, a private attribute of the `wiim` SDK. The test at tests/providers/wiim/test_player.py:2207 only checks that the name still appears in `WiimDevice.__annotations__`. A library update that keeps the name but changes what it holds could break the detection without any warning. Get `vendor` exposed through the SDK's public API, or keep this behind a documented helper there.",
+   "principle": "Do not reach into a third-party library's private attributes, because that breaks when the library changes. This was a prior project decision.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4576#issuecomment-4886061463"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/README.md",
+   "line": 117,
+   "explanation": "The 'Active Source' section still says the source list is the inputs plus AirPlay, Spotify and Unknown, and that any other Network playback reports `unknown`. After this PR, active-source resolution uses the vendor and stream host, a handover in flight keeps the queue as the source, the list includes the Tidal/Qobuz/Amazon/Deezer/YouTube/SoundCloud/External sources, and track metadata can come from the polled status. The README now describes this wrongly, and `sources.py` is missing from the file layout.",
+   "principle": "A change that makes a provider's README wrong or incomplete must update it in the same PR.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 28,
+   "explanation": "`VENDOR_TO_SOURCE_ID` only matches the exact vendor `amazon`, so vendor `Amazon Music` resolves to `external`, and the new test checks for that. This conflicts with the `Amazon Music` source this PR adds and with the PR description, which says Amazon Music is recognised.",
+   "principle": "Keep the solution consistent and simple: a source the PR adds should be the one its vendor resolves to.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 50,
+   "explanation": "Nothing uses `DEFAULT_OWN_HOSTS`. `WiimPlayer._own_stream_hosts` builds its own different set (without `::1`). The URL-substring fallback table, where `resources.tidal.com` is already covered by `tidal.com`, and the `own_stream_uri` flag next to `is_own_stream` add more paths than the problem needs.",
+   "principle": "Prefer the simplest solution that works, and avoid dead code and overengineering.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1104,
+   "explanation": "The new private helpers have multi-line docstrings that describe internals: `_polled_player_status` explains SDK internals, and `_current_media_for` has a full parameter list. Private-method docstrings should be one line.",
+   "principle": "Docstrings are for the caller, not the internals. Private-method docstrings should be one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8233-push-f230564b11f0",
+ "seconds": 239.514781944,
+ "credits": 98.7951
+}
