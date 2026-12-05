@@ -1,7 +1,7 @@
 """Refresh requests: the judgements again that the gate starts on Actions for a PR whose only change is talk, labels or a backlog edit.
 
 Only rules, no GitHub: everything here works on the gate's state, which holds `refreshes` {id: request} and `refreshes_ended`
-{id: {repo, pr, head_sha, outcome, at, started_at}}, next to the pushes'. A refresh is never retried and posts nothing.
+{id: {repo, pr, head_sha, outcome, at, queued_at, started_at}}, next to the pushes'. A refresh is never retried and posts nothing.
 """
 import re
 from datetime import datetime, timedelta
@@ -22,9 +22,11 @@ def wanted(reasons):
     return bool(reasons) and all(r in REFRESH_REASONS or BACKLOG.match(r) for r in reasons)
 
 
-def want(gate, work, heads, drafts, now):
+def want(gate, work, heads, drafts, now, since_of):
     """Queue a refresh for each PR in work whose reasons are only talk, labels or a backlog edit; returns the IDs. A PR with a push
-    in flight gets none, and its pending refresh goes. At most one refresh of a PR is pending or started."""
+    in flight gets none, and its pending refresh goes. At most one refresh of a PR is pending or started, and none is queued again for
+    news that an earlier refresh of the same head was queued for: since_of(key) is the time from which the gate counted the PR's news,
+    so a refresh queued at or after it, in any state, already answers that news (a refresh is never retried)."""
     refreshes = gate.setdefault("refreshes", {})
     gate.setdefault("refreshes_ended", {})
     pushing = {rules.pr_of(r) for r in gate.get("pushes", {}).values()}
@@ -36,6 +38,9 @@ def want(gate, work, heads, drafts, now):
         if key in drafts or key in pushing or not wanted(work[key]):
             continue
         if any(rules.pr_of(r) == key for r in refreshes.values()):
+            continue
+        if any(rules.pr_of(r) == key and r["head_sha"] == heads[key] and datetime.fromisoformat(r["queued_at"]) >= since_of(key)
+               for r in (*refreshes.values(), *gate["refreshes_ended"].values())):
             continue
         repo, number = key.split("#")
         rid = rules.refresh_id(repo, int(number), heads[key], now)
@@ -69,7 +74,8 @@ def end(gate, rid, outcome, now):
     """Move a refresh into `refreshes_ended`."""
     request = gate["refreshes"].pop(rid)
     gate.setdefault("refreshes_ended", {})[rid] = {"repo": request["repo"], "pr": request["pr"], "head_sha": request["head_sha"],
-                                                   "outcome": outcome, "at": now.isoformat(), "started_at": request["started_at"]}
+                                                   "outcome": outcome, "at": now.isoformat(), "queued_at": request["queued_at"],
+                                                   "started_at": request["started_at"]}
 
 
 def follow(gate, runs, entries_of, now):

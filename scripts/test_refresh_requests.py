@@ -9,6 +9,7 @@ import refresh_requests as rr  # noqa: E402
 
 NOW = datetime(2026, 12, 5, 12, 0, tzinfo=timezone.utc)
 HEAD = "abc" + "0" * 37
+SINCE = lambda key: NOW - timedelta(minutes=5)  # noqa: E731
 
 
 def gate(**kw):
@@ -25,7 +26,7 @@ def refresh(key="server#1", status="pending", queued=NOW, **kw):
 
 def test_wants_refresh_for_talk_only():
     g = gate()
-    ids = rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW)
+    ids = rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE)
     assert len(ids) == 1 and __import__("re").fullmatch(r"server-1-refresh-abc[0-9a-f]{9}-\d{10}", ids[0])
     request = g["refreshes"][ids[0]]
     assert request["action"] == "refresh" and request["request_id"] == ids[0] and request["status"] == "pending"
@@ -34,23 +35,23 @@ def test_wants_refresh_for_talk_only():
 
 def test_no_refresh_with_push_reason():
     g = gate()
-    assert rr.want(g, {"server#1": ["new comment", "new commit"]}, {"server#1": HEAD}, set(), NOW) == []
+    assert rr.want(g, {"server#1": ["new comment", "new commit"]}, {"server#1": HEAD}, set(), NOW, SINCE) == []
     assert not g["refreshes"]
 
 
 def test_no_refresh_for_drafts():
-    assert rr.want(gate(), {"server#1": ["new comment"]}, {"server#1": HEAD}, {"server#1"}, NOW) == []
+    assert rr.want(gate(), {"server#1": ["new comment"]}, {"server#1": HEAD}, {"server#1"}, NOW, SINCE) == []
 
 
 def test_backlog_change_wants_refresh():
-    assert len(rr.want(gate(), {"server#1": ["backlog#206 changed"]}, {"server#1": HEAD}, set(), NOW)) == 1
+    assert len(rr.want(gate(), {"server#1": ["backlog#206 changed"]}, {"server#1": HEAD}, set(), NOW, SINCE)) == 1
 
 
 def test_one_pending_per_pr():
     g = gate()
     work, heads = {"server#1": ["new comment"]}, {"server#1": HEAD}
-    assert len(rr.want(g, work, heads, set(), NOW)) == 1
-    assert rr.want(g, work, heads, set(), NOW + timedelta(minutes=5)) == []
+    assert len(rr.want(g, work, heads, set(), NOW, SINCE)) == 1
+    assert rr.want(g, work, heads, set(), NOW + timedelta(minutes=5), SINCE) == []
     assert len(g["refreshes"]) == 1
 
 
@@ -58,7 +59,7 @@ def test_push_drops_pending_refresh():
     for status in ("pending", "started"):
         rid, request = refresh()
         g = gate(refreshes={rid: request}, refreshes_ended={}, pushes={"p": {"repo": "server", "pr": 1, "status": status}})
-        assert rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW) == []
+        assert rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE) == []
         assert g["refreshes"] == {} and g["refreshes_ended"] == {}
 
 
@@ -123,3 +124,14 @@ def test_prune_drops_old_pending():
         "b": {"repo": "server", "pr": 5, "head_sha": HEAD, "outcome": "done", "at": NOW.isoformat()}})
     rr.prune(g, NOW)
     assert set(g["refreshes"]) == {young[0], started[0]} and set(g["refreshes_ended"]) == {"b"}
+
+
+def test_an_ended_refresh_answers_the_news_it_was_queued_for_and_not_later_news():
+    work, heads = {"server#1": ["new comment"]}, {"server#1": HEAD}
+    ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "lost", "at": NOW.isoformat(), "queued_at": (NOW - timedelta(minutes=30)).isoformat(),
+                   "started_at": None}}
+    g = gate(refreshes_ended=dict(ended))
+    assert len(rr.want(g, work, heads, set(), NOW, lambda key: NOW - timedelta(minutes=10))) == 1  # the news came after it
+    g = gate(refreshes_ended=dict(ended))
+    assert rr.want(g, work, heads, set(), NOW, lambda key: NOW - timedelta(minutes=40)) == []  # the same news
+    assert rr.want(g, work, {"server#1": "d" * 40}, set(), NOW, lambda key: NOW - timedelta(minutes=40)) != []  # another head

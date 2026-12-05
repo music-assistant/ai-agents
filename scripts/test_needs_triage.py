@@ -636,5 +636,7 @@ def test_a_refresh_that_ended_leaves_the_refreshes_ended(monkeypatch):
     gate.run(monkeypatch, triage="shadow")
     rid = gate.gh.review_dispatched[0]["request_id"]
     gate.gh.end_run(rid, "done")
+    gate.gh.later(60)
     gate.run(monkeypatch, triage="shadow")
     assert gate.gh.gate["refreshes_ended"][rid]["outcome"] == "done"
+    assert len(gate.gh.review_dispatched) == 1  # the same news, which the routine hasn't saved yet, is not refreshed again

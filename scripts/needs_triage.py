@@ -433,7 +433,7 @@ def start_pushes(gate, work, heads, state, token, save, untold):
             save(gate)
 
 
-def run_refreshes(gate, work, heads, triage_repo, token, save):
+def run_refreshes(gate, work, heads, triage_repo, token, save, since_of):
     """Follow the started refreshes, drop and queue the pending ones for the PRs whose only news is talk, labels or a backlog edit, and
     start those within the caps: after the pushes, which take the running slots first. A refresh never touches the routine's work."""
     refreshes.prune(gate, NOW)
@@ -448,7 +448,7 @@ def run_refreshes(gate, work, heads, triage_repo, token, save):
         for rid in sorted(before - set(gate["refreshes"])):
             log(f"{rid} ended: {gate['refreshes_ended'][rid]['outcome']}")
     drafts = {key for key, pr in heads.items() if pr["draft"]}
-    for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW):
+    for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW, since_of):
         log(f"queued {rid}")
     save(gate)
     refused = 0  # in a row
@@ -563,7 +563,7 @@ def main():
                 log(f"warning: starting pushes failed: {err}")
         if refresh:
             try:
-                run_refreshes(gate, work, heads, triage_repo, state_token, save)
+                run_refreshes(gate, work, heads, triage_repo, state_token, save, since_of or (lambda key: last_run))
             except Exception as err:  # the routine's hourly wake-up never waits on the refreshes
                 log(f"warning: refreshing failed: {err}")
         if routine:
