@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "53fbc7c0d45dec0f8b7813d664e4e8c2b156cf39",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only user of PLAYLIST_CONTENT_TYPES is resolve_radio_stream. Making the tuple longer only sends `audio/mpegurl` and `application/x-mpegurl` responses down the existing playlist path. That path reads the body with a size cap and a timeout, and raises IsHLSPlaylist for HLS bodies, so the stream type becomes HLS. No other code depended on these types being streamed directly.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1073
+  },
+  {
+   "fact": "Content types are lowercased before they are compared, so the new lowercase entries also match mixed-case headers like `application/x-mpegURL`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1064
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/helpers/playlists.py",
+   "why": "Read lines 1-400, which hold the changed constants and the parsing used by the radio path. The rest is playlist generation and media-item building, which this diff doesn't touch."
+  }
+ ],
+ "summary": "Small, focused fix: the two extra m3u media types now go through the existing playlist path, where HLS bodies are detected by their tags and plain m3u files are unwrapped. The parametrized tests cover HLS and plain bodies under both new types. No findings.",
+ "request_id": "server-8575-issue-7428553271",
+ "seconds": 60.22946068300001,
+ "credits": 31.32444
+}
