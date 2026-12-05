@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3a0eeab196c910ddea5e5296f656e9f52eed072a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "ProxyBudgetUsedUpError is not a RateLimited. With the default 60s wait (DEFAULT_RETRY_AFTER), server_wait is not over MAX_WAIT_TIME (60), so throttle_with_retries retries up to 5 times, sleeping about 60s each time. When the attempts run out it raises a plain RetriesExhausted, because only a RateLimited last_error keeps its translation key. The user then waits minutes, loses the rate-limit message, and is_rate_limit_error returns false.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 461
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This lets the provider proxy answer catalog lookups (search, artists, albums, tracks) made on Music Assistant's own Spotify app, while the account's own data, playlists and custom Client IDs stay direct. It also replaces the `RateLimited` from a used-up proxy budget with a new `ProxyBudgetUsedUpError`, which holds back only proxied requests, and reads the proxy's generic error answer as a missing item. The routing and the shared-app check look sound, and the feature stays off until the proxy URL is set. One change is needed in how a used-up budget reaches the user.\n\n**Requested changes**\n\n1. [PROBLEM] `ProxyBudgetUsedUpError` (`music_assistant/controllers/provider_proxy/controller.py:46`) is not a `RateLimited`. When its wait is 60 seconds or less (the proxy's default `DEFAULT_RETRY_AFTER` when it sends no `Retry-After`), `throttle_with_retries` doesn't give up: it retries, sleeping about the wait each time. A user's Spotify search can then wait around four minutes. When the attempts run out, `music_assistant/helpers/throttle_retry.py:461-469` raises a plain `RetriesExhausted` without the rate-limit translation key, so the user sees a generic failure and `is_rate_limit_error` no longer treats it as a rate limit. Consider keeping the rate-limit key in that final raise for any `last_error` that carries it (for example via `is_rate_limit_error(last_error)`). Also consider letting a user request give up sooner on a used-up budget.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 46,
+    "body": "[PROBLEM] Because this is not a `RateLimited`, a wait of 60 seconds or less (the default without `Retry-After`) isn't treated as too long: `throttle_with_retries` retries about 5 times, sleeping about 60 seconds each time. When those attempts run out it raises a plain `RetriesExhausted` (`helpers/throttle_retry.py:461-469`) without the rate-limit key. A user search can hang for minutes and then fail with a generic error, and `is_rate_limit_error` won't see it as a rate limit. Keeping the rate-limit key on that final raise for any `last_error` that carries it would fix the message.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One confirmed problem: a used-up proxy budget with a wait of 60 seconds or less makes a user request retry for minutes and then lose the rate-limit message. There is no spec, no human points, and no hardware test is needed."
+ },
+ "request_id": "server-8618-issue-7440762384",
+ "seconds": 66.545338899,
+ "credits": 35.41692
+}
