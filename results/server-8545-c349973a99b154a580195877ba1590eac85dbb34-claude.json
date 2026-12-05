@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c349973a99b154a580195877ba1590eac85dbb34",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "realtime_pcm_pacer now closes the generator it is given. Its only production caller is _iter_audio_source_pcm, which passes it a source generator it never uses again. So closing that generator early can't break a caller that reads it afterwards.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 6193
+  },
+  {
+   "fact": "_wrap_with_audio_source_lifecycle closes `inner` inside the try. on_source_unselected stays in the finally, so the hook still runs every time, now after the inner stream has closed.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2831
+  },
+  {
+   "fact": "AudioSourceStream._iter_pcm closes get_audio_source_stream before its finally calls self.aclose(), which releases the source. The release itself is unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 375
+  },
+  {
+   "fact": "Callers of AnnouncementRender.get_stream (controller.py:2429, airplay/announce.py:526, sendspin/announce.py:373) only iterate it. Closing _read or the ffmpeg stream when the reader stops changes nothing they rely on.",
+   "file": "music_assistant/controllers/streams/announcements.py",
+   "line": 107
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "Very large file. Only the changed functions (get_audio_source_stream, the AUDIO_SOURCE branch of get_queue_item_stream, _iter_audio_source_pcm) and the code around them were read."
+  },
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "Very large file. Only AudioSourceStream and _wrap_with_audio_source_lifecycle were read."
+  },
+  {
+   "file": "music_assistant/helpers/audio.py",
+   "why": "Large file. Only realtime_pcm_pacer was read."
+  },
+  {
+   "file": "tests/controllers/streams/test_audio_sources.py",
+   "why": "Large test file. Only the added tests were read."
+  },
+  {
+   "file": "tests/controllers/streams/test_announcement_stream.py",
+   "why": "Only the added test and the imports were read."
+  },
+  {
+   "file": "tests/helpers/test_audio.py",
+   "why": "Only the added test was read."
+  }
+ ],
+ "summary": "Each layer of the live-source chain and the announcement stream now closes the stream it reads, so the provider's stream closes before the source is released. The new tests cover both the matching-format path and the ffmpeg path. I found no problems, the schema numbers are unchanged, and nothing in this PR needs a bump.",
+ "request_id": "server-8545-issue-7437208788",
+ "seconds": 42.834605763,
+ "credits": 36.29156
+}
