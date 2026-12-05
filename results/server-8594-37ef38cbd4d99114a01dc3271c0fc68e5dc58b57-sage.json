@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "37ef38cbd4d99114a01dc3271c0fc68e5dc58b57",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/tidal/media.py",
+   "line": 192,
+   "explanation": "The PR adds \"lyrics\" to the main track include and deletes the isolated `_get_lyrics` fallback. The vendored spec marks both `/tracks/{id}/relationships/lyrics` and `GET /lyrics/{id}` as `INTERNAL` access tier. If the API refuses this include for third-party clients, the whole `get_track` call becomes a `MediaNotFoundError`, where before only the lyrics were lost. The test that checked a failed lyrics lookup still returns the track was also removed.",
+   "principle": "Fix problems at their root and don't make optional enrichment break the main lookup. A change must not introduce broken functionality.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/media.py",
+   "line": 198,
+   "explanation": "The three-line comment above a simple attribute lookup mostly contrasts with the old approach (\"no extra API call is needed\") instead of explaining the current code. It can be cut or shortened to one line.",
+   "principle": "Comment only complex blocks and describe current behaviour, not change history.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8594-push-37ef38cbd4d9",
+ "seconds": 79.38950646199999,
+ "credits": 49.30692
+}
