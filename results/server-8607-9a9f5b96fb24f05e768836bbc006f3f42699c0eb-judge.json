@@ -7,9 +7,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make sure the Apple Music proxy route lands only after #8606. Otherwise a used-up proxy budget puts a cooldown on the Apple client's shared throttler and blocks library and playback license requests.",
+    "point": "Make sure the Apple Music catalog route only lands after #8606, so a used-up proxy budget can't put a cooldown on the Apple client's shared throttler.",
     "raised_by": [
-     "pullreview-6203947632",
      "review-4811708166"
     ],
     "settled_by": [
@@ -26,12 +25,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds an `applemusic` route to the provider proxy. Apple Music catalog GETs under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` now go through the proxy. Library, station, playback, license and token-check requests stay direct. Nothing is routed until a proxy address is set. The branch now includes #8606. A used-up budget raises `ProxyBudgetUsedUpError`, which is not a `RateLimited`, so the Apple client's shared throttler gets no cooldown and its other requests aren't held back.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This sends Apple Music catalog GETs under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` through the Music Assistant proxy. Library, station, playback, licence and token-check requests stay direct, and nothing is routed until a proxy address is set (`music_assistant/controllers/provider_proxy/constants.py:14`).\n\nThis review covers the changes since the last review. The earlier requested change is fixed: the branch now includes #8606, so a used-up budget raises `ProxyBudgetUsedUpError` (`music_assistant/controllers/provider_proxy/controller.py:46`), which is not a `RateLimited`. Because of that, `throttle_with_retries` sets no cooldown on the Apple client's shared throttler (`music_assistant/helpers/throttle_retry.py:422`).\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No issues found. The earlier #8606 point is fixed in the code, so this is almost ready."
+  "summary": "No new findings; the earlier point about #8606 is fixed and the Apple Music catalog proxy route looks good."
  },
- "request_id": "server-8607-issue-7444978272",
- "seconds": 17.053333999999992,
- "credits": 14.20754
+ "request_id": "server-8607-issue-7447927215",
+ "seconds": 23.78277903300001,
+ "credits": 16.45234
 }
