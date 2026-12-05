@@ -1,0 +1,36 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
+ "answer": {
+  "decisions": [],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The Apple Music proxy route must not land without #8606's handling of a used-up proxy budget, or a RateLimited cooldown on the shared throttler would block library and playback license requests.",
+    "raised_by": [
+     "pullreview-6203947632",
+     "review-4811708166"
+    ],
+    "settled_by": [
+     "review-4811713431",
+     "review-4812287162"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds an `applemusic` route to the provider proxy. Apple Music catalog GETs under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` now go through the proxy. Library, station, playback, license and token-check requests stay direct. Nothing is routed until a proxy address is set. The tests build requests the way the Apple Music client does, and the README is updated.\n\nThe point from the last review is fixed. The branch now includes #8606, so a used-up budget raises `ProxyBudgetUsedUpError` (`music_assistant/controllers/provider_proxy/controller.py:46`). That error is not a `RateLimited`, so `throttle_with_retries` sets no cooldown on the Apple client's shared throttler (`music_assistant/helpers/throttle_retry.py:422`). Library and playback license requests are no longer held back.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "No issues found. The earlier point about the #8606 safeguard is fixed: a used-up budget now raises ProxyBudgetUsedUpError, which puts no cooldown on the Apple client's shared throttler."
+ },
+ "request_id": "server-8607-issue-7442207458",
+ "seconds": 34.46435274200002,
+ "credits": 24.17566
+}
