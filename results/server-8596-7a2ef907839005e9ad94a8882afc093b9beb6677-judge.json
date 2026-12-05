@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a2ef907839005e9ad94a8882afc093b9beb6677",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new `_source_short_of_crossfade` looks up the queue's state (`flow_mode`, `index_in_buffer`), the queue item's stream details and the streams controller's internal `AudioBuffer` (`eof`, `seconds_ahead`). With these it rebuilds the streams controller's rule for how much of a track's end to hold back for the crossfade. This goes against the recorded standard that providers don't read queue state directly. If that rule ever changes in the controller, this copy will drift from it.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2202
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_leave_crossfade_to_source` polls every `_FADE_BANK_POLL_S`, while `AudioBuffer` already has a `_data_available` condition (audio_buffer.py:193). The poll is short and only runs on crossfading realtime tracks, so this is a nice-to-have.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 1330
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private method's docstring runs over several lines and lists a parameter, which the guidelines flag as minor.",
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2189
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nThis PR fixes missing crossfades on Sendspin players for the first songs from just-in-time sources such as Spotify and YouTube Music. Read-ahead is now limited to what the source keeps a crossfade beyond, with a 5 second minimum lead, and only on crossfading queues with realtime tracks. Everything else keeps its old behavior, and there is a focused new test. The approach is sound. One design point remains. Sendspin is a player provider, so this also needs a test on a real device, and the PR doesn't mention one yet.\n\n**Requested changes**\n\n1. [PROBLEM] `_source_short_of_crossfade` (`music_assistant/providers/sendspin/playback.py:2202`) reads the queue's state (`flow_mode`, `index_in_buffer`) and the streams controller's internal `AudioBuffer` (`eof`, `seconds_ahead`). It uses them to rebuild the controller's rule for how much of a track's end is held back for the crossfade. Under the [project's standard](https://github.com/music-assistant/server/pull/2283#discussion_r2249779942), providers don't read queue state directly. Please expose this as a method on `mass.streams`, for example one that says whether a queue's source is still short of its crossfade. The rule then stays in one place, and other push-based players can use it.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/playback.py",
+    "line": 2202,
+    "body": "[PROBLEM] This rebuilds the streams controller's crossfade hold-back rule from queue state and `AudioBuffer` internals. Under the project's standard, providers don't read queue state directly. Please move this check into a `mass.streams` method so the rule lives in one place: https://github.com/music-assistant/server/pull/2283#discussion_r2249779942",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The crossfade fix for Sendspin works as designed, but the provider reads queue state and stream-buffer internals that should sit behind a streams-controller method. Sendspin is a player provider, so it still needs a test on a real device."
+ },
+ "request_id": "server-8596-issue-7439205440",
+ "seconds": 50.18519081100004,
+ "credits": 25.71586
+}
