@@ -1,0 +1,33 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AUTOMATIC_VALUE_KEYS is used in only three places: the check for an unused player before an automatic merge, the copying of values when players merge, and _is_customised in the player-split migration. All three treat these keys as stored by the server rather than set by the user. The only code that writes stored_power and stored_muted is squeezelite, which also reads them back from its own protocol record, so skipping them in a merge or the 'used' check changes nothing else.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 638
+  },
+  {
+   "fact": "In the player-split migration, a wrapper with no protocols whose only values are stored power or mute now counts as not customised and is removed. This matches how stored_volume was already handled.",
+   "file": "music_assistant/controllers/config/player_split.py",
+   "line": 356
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "why": "Only the parts around the changed hunks were read (lines 600-625 and 915-1000). The changes there only touch comments and a docstring."
+  },
+  {
+   "file": "tests/controllers/players/test_merge.py",
+   "why": "Only lines 600-830 were read: the helpers and parametrized tests that the change touches."
+  }
+ ],
+ "summary": "Adds stored_power and stored_muted to AUTOMATIC_VALUE_KEYS, so a squeezelite player's saved power and mute no longer stop a duplicate from merging automatically. There are tests for both cases and no schema bump is needed; nothing to flag.",
+ "request_id": "server-8640-issue-7445114466",
+ "seconds": 58.18230079899999,
+ "credits": 30.80046
+}
