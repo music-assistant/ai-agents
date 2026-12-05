@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "63927eae1c9318d3092e03fc548dbffd1b6b015e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 5093,
+   "explanation": "The two new private helpers, `_resolve_queue_request` and `_serve_audio_source_item_head`, have multi-line docstrings with parameter lists. The team's review guidelines flag that for private functions, although other private helpers in this file do the same.",
+   "fix": "Shorten each docstring to one line, or keep it to match the file."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The refusal checks that moved into `_resolve_queue_request` run in the same order with the same reasons. Looking up `queue_data` by the URL's `queue_id` instead of `queue.queue_id` gives the same record, because `queue_data` and `get` both resolve legacy ids through `queue_data_or_none`.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 462
+  },
+  {
+   "fact": "The HEAD answer now builds its headers with the shared `_audio_source_headers`. That gives the same dict as the inline code it replaces: `DEFAULT_STREAM_HEADERS`, a cleaned `icy-name`, the realtime DLNA flags and the content type.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 234
+  },
+  {
+   "fact": "Both new helpers are private to the module. Their only callers are the item route and the flow route, which already sit behind `_log_not_found`, so 404s are still logged the same way.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1272
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "It is over 5,000 lines. I read the changed hunks, both routes around them, the new helpers and the shared header and logging helpers, but not the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_route.py",
+   "why": "Not changed by the PR. I only checked the rig setup and constants that the new tests import."
+  }
+ ],
+ "summary": "A refactor that moves the queue, session and player checks and the live-source HEAD answer into shared helpers without changing behaviour, with tests that pin the 404 reasons and probe headers. The only point is optional, about docstring style.",
+ "request_id": "server-8631-issue-7442225724",
+ "seconds": 57.71951153500001,
+ "credits": 31.6711
+}
