@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "529b4a24b8f2dd1af8bc71a401eb3792dcf458c4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/bose_soundtouch/player.py",
+   "line": 749,
+   "explanation": "On dev, the core now resumes the queue for a paused player whose stream was lost (playback.py line 117), and restarts the queue when the speaker asks for the stream again with a Range header (streams/controller.py line 1909). That duplicates the `play()` override and the remote PLAY detection. After a remote PLAY, both the core restart and `_resume_after_remote_play` can fire: if the core's `play_media` hasn't started within 1.5 s, the queue is resumed twice and playback is cut.",
+   "fix": "As the lead asked: re-test remote PAUSE \u2192 PLAY on a 2.11 beta. If it works, remove the `play()` override, the remote PLAY detection (`_remote_play_at`, `_resume_after_remote_play`, `REMOTE_RESUME_DELAY`, `COMMAND_SETTLE_TIME`) and their tests. Keep the UPnP stop and the NEXT/PREV forwarding."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only files under the bose_soundtouch provider and its tests change, so no shared code or other callers are affected.",
+   "file": "music_assistant/providers/bose_soundtouch/player.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The UPnP stop and the remote NEXT/PREV forwarding look good. The `play()` override and the remote PLAY detection now overlap with the core's pause handling and Range-based restart on dev, and can restart the queue twice, so they should be removed once a re-test confirms they aren't needed.",
+ "request_id": "server-8469-push-529b4a24b8f2",
+ "seconds": 74.000001536,
+ "credits": 45.9195
+}
