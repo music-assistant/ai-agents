@@ -1,0 +1,43 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "84793f5a32d41642a34c16993ae7551a27cc6a4d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The removed volume change on the player's volume control ran only in _play_native_announcement. The builtin media path still sets and restores the volume through _unmute_and_set_announcement_volume. So only the native route changes, and it now hands the level only to an output that owns the player's volume, has VOLUME_SET, or reports APPLIES_VOLUME.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1149
+  },
+  {
+   "fact": "Outside this file, announce_output_supports_volume is reached only through get_default_announcement_volume_strategy, which sets the config default. Sonos only adds VOLUME_SET when the speaker has no fixed volume, so a fixed line-out now defaults to 'none' and the config entry matches what the native route does.",
+   "file": "music_assistant/controllers/config/players.py",
+   "line": 1410
+  },
+  {
+   "fact": "AirPlay and Sendspin report APPLIES_VOLUME, so they still get the level whoever owns the volume, which matches the description.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 476
+  },
+  {
+   "fact": "_native_route_ignores_wanted_volume still checks only SUPPORTS_VOLUME, so routing between the native and builtin paths does not change. A SUPPORTS_VOLUME route that can't take the level now plays the clip at its current level, logged at info, as the PR intends.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 485
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/players/test_player_controller_announcements.py",
+   "why": "This 2,947-line file was read only in the changed regions with their surrounding helpers and classes (lines 270-360 and 630-870), not in full."
+  },
+  {
+   "file": "music_assistant/controllers/players/README.md",
+   "why": "Only the announcements section that changed (lines 700-740) was read, not the whole README."
+  }
+ ],
+ "summary": "Native announcements no longer change the player's volume control. A level now goes only to an output that owns the player's volume and can set it, or that mixes the clip in itself, and the default strategy follows the same check. No issues found; the README and tests are updated, and no schema bump is needed.",
+ "request_id": "server-8574-issue-7436812956",
+ "seconds": 160.089409453,
+ "credits": 85.5082
+}
