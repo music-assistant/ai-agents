@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a9fa702d6f94207d93c093050e540957fe5200e2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 652,
+   "explanation": "The README still says the config keys and their default values live in `constants.py`. With `CLICK_ACTION_DEFAULT_VALUE` removed, the click action defaults are now set in `config.py` (`_click_action_entries`).",
+   "fix": "Say that the click action defaults are set in `config.py`, or keep per-key default constants in `constants.py`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`CLICK_ACTION_DEFAULT_VALUE` had no references left anywhere in `repo/`, and the README says the server never reads the click action settings. Changing the defaults therefore only changes what clients get from the config schema.",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 652
+  },
+  {
+   "fact": "A new config entry needs no `API_SCHEMA_VERSION` bump: the comment above the constant lists only new commands, parameters, model fields and channel labels. No `DB_SCHEMA_VERSION` changed, and the PR adds no migration.",
+   "file": "music_assistant/constants.py",
+   "line": 66
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/translations/en.json",
+   "why": "A large generated translation file. Only the changed hunk and the grep hits for the new key were read."
+  },
+  {
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "why": "A long document. Only the Configuration section that the change touches was read."
+  },
+  {
+   "file": "music_assistant/controllers/player_queues/strings.json",
+   "why": "Only the config entries section around the change was read."
+  },
+  {
+   "file": "tests/controllers/player_queues/test_config_entries.py",
+   "why": "Lines 1\u2013200 were read, covering the changed test. The rest of the file is unrelated."
+  }
+ ],
+ "summary": "The PR makes tracks, radio stations and podcast episodes play by default when tapped, and adds a podcast episode click setting with tests and strings. The only point is a minor README line that no longer says where the click action defaults are set.",
+ "request_id": "server-8601-issue-7439963451",
+ "seconds": 55.280089989000004,
+ "credits": 38.90912
+}
