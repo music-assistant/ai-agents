@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "c33ae6fdc6163773a4379996ea7569a3986ef72f",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 376,
+   "explanation": "aclosing get_audio_source_stream does not close the source. That generator only async-fors _iter_audio_source_pcm (and that only async-fors the provider generator or get_media_stream), and an async for does not close its iterator, so the plugin stream and ffmpeg stay open until garbage collection, after on_source_unselected already ran. The new tests mock the immediate generator, so they never see this."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2838,
+   "explanation": "aclosing the wrapped queue-item stream still leaves the live source open: get_queue_item_stream async-fors get_audio_source_stream without aclosing it, so on_source_unselected runs while the provider stream and its ffmpeg process are still running. Close that nested generator (and the one under get_audio_source_stream) before the unselect hook."
+  }
+ ],
+ "request_id": "server-8545-issue-7428379548",
+ "seconds": 231.522237612,
+ "credits": 73.814
+}
