@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The poll on `live.ended` has no bound of its own. A regression would hang the test until the 120-second pytest timeout instead of failing fast, but normal runs are unaffected.",
+    "reason": "The poll `while not live.ended: await asyncio.sleep(0.02)` has no bound of its own. If it regressed, the test would hang until the runner timeout instead of failing quickly. It does not affect correctness.",
     "file": "tests/controllers/streams/test_live_hls_route.py",
     "line": 262
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with internal reasoning and a `:param:` list. The team's guidelines flag private-method docstrings longer than one line as a minor style point.",
+    "reason": "This private helper has a multi-line docstring that explains internals and lists a parameter. The guidelines flag that as a minor style point.",
     "file": "tests/controllers/streams/test_live_announcements.py",
     "line": 735
    }
@@ -33,12 +33,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR fixes stream tests that failed when the event loop stalled. Tests without socket, thread or ffmpeg work now run on the virtual clock and check exact timing values. A new `hold_loop_clock` helper holds the clock still until audio arrives or a hang-up is seen. The radio station test now waits for the live stream to end. The keepalive cancellation test now checks that its time guard did not fire. Only tests change, and existing callers of `virtual_loop_clock` don't use the value it now yields, so nothing else is affected.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the stream tests hold up when the event loop stalls. Tests without socket, thread or ffmpeg work now run on the virtual clock and check exact timing values. A new `hold_loop_clock` helper holds the clock still until audio arrives or a hang-up is seen. The radio station test now waits for the live stream to end, and the keepalive cancellation test now checks that its time guard did not fire. Only tests change, and existing callers of `virtual_loop_clock` don't use the value it now yields.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A tests-only PR that removes timing flakiness. Only two minor style points came up, so it looks good."
+  "summary": "This PR only changes tests. Two minor style and robustness points were confirmed and nothing blocks it."
  },
- "request_id": "server-8644-issue-7445744421",
- "seconds": 18.116968878999955,
- "credits": 14.376
+ "request_id": "server-8644-push-4b3f64c64a7b",
+ "seconds": 18.088908395999994,
+ "credits": 13.7967
 }
