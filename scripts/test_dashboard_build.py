@@ -381,6 +381,46 @@ def test_failure_on_a_cold_cache_writes_nothing(gh):
     assert writes(gh) == [] and SHADOW not in gh.branches
 
 
+def test_a_cold_run_where_one_pr_fails_writes_the_others(gh, capsys):
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 1)
+    reviewed(gh, 2)
+    gh.broken.add("repos/music-assistant/server/pulls/2/reviews")
+    assert build.main([]) == 0
+    prs = gh.shadow("state.json")["prs"]
+    assert "server#1" in prs and "server#2" not in prs and set(gh.shadow("cache.json")) == {"server#1"}
+    assert re.search(r"warning: .*server#2", capsys.readouterr().out)
+
+
+def test_fetching_stops_under_the_floor_of_state_token_calls_and_keeps_the_cached_entries(gh, monkeypatch, capsys):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {})
+    for number in (1, 2, 3):
+        gh.prs[f"server#{number}"] = pull(number)
+        reviewed(gh, number)
+    assert build.main([]) == 0
+    before = gh.shadow("cache.json")
+    for number in (1, 2, 3):
+        gh.prs[f"server#{number}"].update(title=f"PR {number} renamed", updated_at="2026-12-05T09:00:00Z")
+    gh.prs["server#4"] = pull(4)
+    reviewed(gh, 4)
+    gh.hooks.append(("repos/music-assistant/server/pulls/1/reviews", lambda: pr.CALLS_LEFT.update(state="299")))
+    capsys.readouterr()
+    gh.calls.clear()
+    assert build.main([]) == 0
+    prs, out =gh.shadow("state.json")["prs"], capsys.readouterr().out
+    assert prs["server#1"]["title"] == "PR 1 renamed"
+    assert prs["server#2"] == before["server#2"]["entry"] and prs["server#3"] == before["server#3"]["entry"] and "server#4" not in prs
+    assert gh.shadow("cache.json")["server#2"] == before["server#2"]
+    assert not any("pulls/2/reviews" in c or "pulls/3/reviews" in c or "pulls/4/reviews" in c for c in gh.calls)
+    assert len(re.findall(r"warning: .*299", out)) == 1
+
+
+def test_the_run_logs_the_calls_left_of_both_tokens(gh, monkeypatch, capsys):
+    monkeypatch.setattr(pr, "CALLS_LEFT", {"state": "812", "bot": "4321"})
+    assert build.main([]) == 0
+    assert "API calls left this hour: STATE_TOKEN 812, BOT_TOKEN 4321" in capsys.readouterr().out.splitlines()[-1]
+
+
 def test_never_writes_main(gh):
     reviewed(gh, 1)
     routine(gh, {"server#1": routine_entry()})

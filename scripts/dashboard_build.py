@@ -38,10 +38,17 @@ import state as state_file  # noqa: E402
 BRANCH = "dashboard-shadow"
 CARRIED = "_Carried over from the hourly routine._"
 NOT_REVIEWED = "not reviewed on this head"
+CALLS_FLOOR = 300  # STATE_TOKEN's calls left this hour under which no PR is fetched: the live pushes share them
 
 
 def log(msg):
     print(msg, flush=True)
+
+
+def calls_left(token):
+    """What GitHub last said is left of the token's hourly calls, or None before it said anything."""
+    left = pr.CALLS_LEFT.get(token)
+    return int(left) if left is not None else None
 
 
 def url_of(key):
@@ -218,6 +225,7 @@ def main(argv):
     team_hash = hashlib.sha256(",".join(sorted(name.lower() for name in run.team)).encode()).hexdigest()[:12]
 
     built = {key: item for key, item in cache.items() if key.partition("#")[0] in failed}
+    floored, broken = False, 0
     for key, pull in sorted(listed.items(), key=lambda item: dashboard.sort_key(item[0])):
         head, old = pull["head"]["sha"], cache.get(key)
         fingerprint = fingerprint_of(key, pull, shas, poller, gate, team_hash)
@@ -234,11 +242,19 @@ def main(argv):
         if step == "carry":
             built[key] = {"fingerprint": fingerprint, **carried(key, routine[key], run.routine_blocks.get(key))}
             continue
+        left = calls_left(token)
+        if floored or left is not None and left < CALLS_FLOOR:
+            if not floored:
+                log(f"warning: STATE_TOKEN has {left} API calls left this hour, under {CALLS_FLOOR}: the PRs still to build keep their entries "
+                    "from the last run, and those without one wait for the next run")
+            floored = True
+            if old:
+                built[key] = old
+            continue
         try:
             item, replies, reminders = fetch(key, run, (old or {}).get("entry"))
         except Exception as err:  # one PR's failure never takes it, or the others, off the dashboard
-            if cold:
-                raise
+            broken += 1
             if old:
                 log(f"warning: couldn't rebuild {key}, so it keeps its entry and block from the last run: {err}")
                 built[key] = old
@@ -248,6 +264,8 @@ def main(argv):
         built[key] = {"fingerprint": fingerprint, **item}
         run.replies += replies
         run.reminders += reminders
+    if cold and listed and broken == len(listed):
+        raise RuntimeError("no PR could be built, and there is no cache to keep them from")
     log(f"{len(built)} open PRs, {sum(item['carried'] for item in built.values())} of them carried over from the routine")
 
     prs = {key: entry for key, entry in routine.items() if isinstance(entry, dict) and entry.get("closed")}
@@ -266,12 +284,13 @@ def main(argv):
     files["state.json"] = json.dumps(state, indent=1, ensure_ascii=False)  # last: a failed write before it keeps last_run_at
     if os.environ.get("DRY_RUN") == "1":
         log(f"[dry run] would write {', '.join(files)} to {BRANCH}")
-        return 0
-    created = needs_triage.ensure_branch(triage, token, BRANCH)  # with main's files in it, so their shas are read again
-    known = {} if created else {"state.json": state_sha, "cache.json": cache_sha}
-    for path, content in files.items():
-        sha = known[path] if path in known else needs_triage.read_text(triage, path, BRANCH, token)[1]
-        needs_triage.write_text(triage, token, BRANCH, path, content, sha, f"Dashboard shadow run {now:%Y-%m-%d %H:%M} UTC")
+    else:
+        created = needs_triage.ensure_branch(triage, token, BRANCH)  # with main's files in it, so their shas are read again
+        known = {} if created else {"state.json": state_sha, "cache.json": cache_sha}
+        for path, content in files.items():
+            sha = known[path] if path in known else needs_triage.read_text(triage, path, BRANCH, token)[1]
+            needs_triage.write_text(triage, token, BRANCH, path, content, sha, f"Dashboard shadow run {now:%Y-%m-%d %H:%M} UTC")
+    log(f"API calls left this hour: STATE_TOKEN {calls_left(token)}, BOT_TOKEN {calls_left(bot)}")
     return 0
 
 
