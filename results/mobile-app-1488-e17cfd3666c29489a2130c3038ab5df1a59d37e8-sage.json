@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e17cfd3666c29489a2130c3038ab5df1a59d37e8",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
+   "line": 28,
+   "explanation": "This change treats a request with no `option` as one that starts playback, so a newer request replaces it while it waits. The server's default enqueue option for a media type can be set to `next` or `add`. With that setting, tapping several tracks quickly drops every waiting tap except the last, and those tracks are never added to the queue. That breaks the rule that `ADD` and `NEXT` are never replaced.",
+   "principle": "A request without an enqueue option uses the user's configured default for that media type, which can be 'play next' or 'add', so code must not assume it replaces the queue.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5868#discussion_r4226439945"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt",
+   "line": 62,
+   "explanation": "The leading button now shows **Play** and uses the server's default queue option, but its content description is still `cd_play_now` (\"Play now\"). That is the name of the dropdown entry that replaces the queue, so screen-reader users hear the wrong action.",
+   "principle": "Prefer the simplest solution that works and keeps the code simple and human-maintainable (the closest standard; here, the label should match what the button does).",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "mobile-app-1488-issue-7441373430",
+ "seconds": 147.48103561,
+ "credits": 119.12862
+}
