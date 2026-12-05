@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "241a55d49d142a09ba6e40aeadf371a769e9ec5c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The resolver is only swapped in four outbound serialization points. get_image_url and the imageproxy endpoint still call compute_image_id, so server-built proxy URLs and ids that are already registered resolve as before.",
+   "file": "music_assistant/controllers/metadata/images.py",
+   "line": 280
+  },
+  {
+   "fact": "get_image_proxy_id uses the same mass.get_provider lookup as the fetcher. An id is held back only for a local path whose provider the fetcher would also fail to resolve. Images from builtin, library and metadata providers either use URLs or belong to providers that are always loaded.",
+   "file": "music_assistant/helpers/images.py",
+   "line": 505
+  },
+  {
+   "fact": "The Snapcast control script already handles a missing proxy_id by leaving artUrl as None.",
+   "file": "music_assistant/providers/snapcast/control.py",
+   "line": 307
+  },
+  {
+   "fact": "The tests that still set compute_image_id as the resolver use it directly as a hashing check, not through the swapped call sites, so they are unaffected.",
+   "file": "tests/integration/test_library_summary_items.py",
+   "line": 83
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "why": "Large file. Only the changed _localized_json_response method and the code around it were read."
+  },
+  {
+   "file": "music_assistant/controllers/webserver/websocket_client.py",
+   "why": "Large file. Only the two changed send methods and the code around them were read."
+  },
+  {
+   "file": "tests/controllers/metadata/test_image_proxy.py",
+   "why": "Large test file. Only the header, helpers and the new test with the code around it were read."
+  }
+ ],
+ "summary": "The change only withholds proxy_id for local images whose provider is not loaded or not available, and it matches the image fetcher's own provider lookup. The README is updated and the new test covers the change. No issues found.",
+ "request_id": "server-8613-issue-7440588121",
+ "seconds": 199.159654517,
+ "credits": 88.24882
+}
