@@ -203,9 +203,10 @@ def act(request, files, tokens):
     held = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
     base_only = push and gathered.get("base_only") is True
     if base_only:
-        # Only the base was merged in: what act listed on any head, or Bot-MArley raised inline on any head, isn't new
+        # Only the base was merged in: what act listed, or Bot-MArley raised inline or in a review's text (the routine's), on any head isn't new
         listed_before = set().union(*(said_on(h, log, items) for h in {e.get("head_sha") for e in log if isinstance(e, dict)}))
-        held = [f for f in held if key_of(f) not in listed_before and not inline_on_any_head(f, inline)]
+        bot_reviews = [r for r in reviews if (r.get("user") or {}).get("id") == pr.BOT_ID and (r.get("body") or "").strip()]
+        held = [f for f in held if key_of(f) not in listed_before and not inline_on_any_head(f, inline) and not on_pr(f, bot_reviews, [], head)]
     new = held if fresh else []
     # A push has nobody who asked, and mentions nobody, as the hourly routine doesn't
     who = [] if push else [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]

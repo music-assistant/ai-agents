@@ -1339,6 +1339,14 @@ def test_a_base_only_push_whose_findings_were_all_listed_on_an_earlier_head_post
     assert entry(gh, PUSH_RID)["outcome"] == "done"
 
 
+def test_a_base_only_push_whose_finding_the_routine_listed_in_a_review_on_an_earlier_head_posts_nothing(gh):
+    routine_review(gh, f"[PROBLEM] `{P}:2`: Nothing guards it.", head=OLD)
+    files = push_files(("problem", 2, "Nothing guards it."), base_only=True)
+    assert act(gh, files, pushed()) == "done"
+    assert gh.posted == [] and not [r for r in bot_reviews(gh) if r["commit_id"] == H] and not issue_posts(gh)
+    assert entry(gh, PUSH_RID)["outcome"] == "done"
+
+
 def test_a_base_only_push_is_never_approved(gh):
     posted = reviewed_before(gh, ("problem", 2, "Nothing guards it."))
     assert act(gh, push_files(("minor", 2, "A nit."), base_only=True), pushed()) == "done"
