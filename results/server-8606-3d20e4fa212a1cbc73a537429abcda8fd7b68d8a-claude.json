@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3d20e4fa212a1cbc73a537429abcda8fd7b68d8a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new error keeps the rate limit translation key, so is_rate_limit_error still matches it. The metadata scan's per-provider pause and the search's rate limit handling still treat a used-up budget as a rate limit, even though it is no longer a RateLimited.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 159
+  },
+  {
+   "fact": "throttle_with_retries catches every ResourceTemporarilyUnavailable and sets a cooldown only for RateLimited. A budget wait now backs off or gives up on that one call (a wait over 60 seconds gives up at once), and _give_up still turns it into the rate limit message that names the wait.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 417
+  },
+  {
+   "fact": "Only the lrclib and fanart.tv hosts are routed through the proxy. lrclib's _get_data uses throttle_with_retries, and fanart.tv's _get_data lets ResourceTemporarilyUnavailable reach its callers, so neither relied on the error being a RateLimited.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 44
+  },
+  {
+   "fact": "No code outside the proxy controller and its tests catches RateLimited coming from a proxied request. The webserver's except RateLimited handles OAuth sign-in limits only.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 1374
+  }
+ ],
+ "unread": [],
+ "summary": "The used-up proxy budget now raises an error that holds back only the request the proxy would serve, so the provider's throttle is no longer blocked for its other calls. Rate limit detection and the user-facing message are unchanged, and the README and tests match the new behavior; I found nothing to fix.",
+ "request_id": "server-8606-issue-7440382963",
+ "seconds": 81.72024645900001,
+ "credits": 41.82698
+}
