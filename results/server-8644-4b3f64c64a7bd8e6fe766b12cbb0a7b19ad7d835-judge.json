@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The poll `while not live.ended: await asyncio.sleep(0.02)` has no bound of its own. If it regressed, the test would hang until the runner timeout instead of failing quickly. It does not affect correctness.",
+    "reason": "The poll on `live.ended` has no time limit of its own, so a regression would hang the test until the runner's timeout instead of failing quickly. It only affects how a failure shows up, not correctness.",
     "file": "tests/controllers/streams/test_live_hls_route.py",
     "line": 262
    },
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "This private helper has a multi-line docstring that explains internals and lists a parameter. The guidelines flag that as a minor style point.",
+    "reason": "The docstring on the private helper runs to several lines, has a parameter list and explains internals. The guidelines and repo standards ask for a short docstring that tells the caller what the helper does.",
     "file": "tests/controllers/streams/test_live_announcements.py",
     "line": 735
    }
@@ -33,12 +33,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes the stream tests hold up when the event loop stalls. Tests without socket, thread or ffmpeg work now run on the virtual clock and check exact timing values. A new `hold_loop_clock` helper holds the clock still until audio arrives or a hang-up is seen. The radio station test now waits for the live stream to end, and the keepalive cancellation test now checks that its time guard did not fire. Only tests change, and existing callers of `virtual_loop_clock` don't use the value it now yields.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR fixes stream tests that failed when the event loop stalled. Tests without socket, thread or ffmpeg work now run on the virtual clock and check exact timing values. A new `hold_loop_clock` helper holds the clock still until audio arrives or a hang-up is seen. The radio station test now waits for the live stream to end, and the keepalive cancellation test now checks that its time guard did not fire. Only tests change, and no existing caller of `virtual_loop_clock` uses the value it now yields.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "This PR only changes tests. Two minor style and robustness points were confirmed and nothing blocks it."
+  "summary": "This PR changes only tests, to make the stream tests hold up when the event loop stalls. There are only two minor findings, an unbounded poll and a long private-helper docstring, so no changes are requested."
  },
- "request_id": "server-8644-push-4b3f64c64a7b",
- "seconds": 18.088908395999994,
- "credits": 13.7967
+ "request_id": "server-8644-issue-7447839974",
+ "seconds": 17.367071726999995,
+ "credits": 13.7495
 }
