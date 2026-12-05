@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "46b58ca09d4fa388f86c94397a6aa9934ad9434e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "This was already requested in the last review and is still open. The PR doesn't touch the queue controller. `player_queues/play`, `pause`, `play_pause`, `next` and `previous` have no announcement check, and Snapcast client buttons call them directly (snapcast/control.py:113-121).",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1162
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description calls this a behaviour fix but ticks `maintenance`, so the change is labelled for the release notes as a chore rather than a bugfix. This affects only the label and release notes, not the code.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Add the announcement guard to the queue-level transport commands, or send device buttons (Snapcast, Squeezelite, Plex) through the guarded players/cmd/* commands.",
+    "raised_by": [
+     "pullreview-6206181792"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Test the change on a real device (a grouped player and a Snapcast or Squeezelite client) before merging.",
+    "raised_by": [
+     "pullreview-6206181792"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR drops play, pause, play/pause, next and previous commands sent to `players/cmd/*` while the player or its playback owner is announcing. The task that restores playback after the announcement is still let through. The decorator is clean, the flag is off by default, and the tests cover groups, volume/stop and the restore path. The gap from the last review is still there, though. Device buttons that go through the queue commands still get past the guard.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the last review: the queue-level transport commands (`player_queues/play`, `pause`, `play_pause`, `next`, `previous` in `music_assistant/controllers/player_queues/controller.py:1162-1300`) have no announcement check. Snapcast client buttons (`music_assistant/providers/snapcast/control.py:113-121`) and Squeezelite fwd/rew (`music_assistant/providers/squeezelite/player.py:542-544`) call these directly. On those players, a button press during an announcement can still move the queue or start music after it ends. Please add the same guard to these commands, or send these buttons through the guarded `players/cmd/*` commands.\n\nThis changes how physical players react to their buttons, so please also test it on a real device before merging.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "The earlier problem is still open: queue-level transport commands skip the new announcement guard, so device buttons can still move the queue during an announcement. No test on a real device has been reported yet."
+ },
+ "request_id": "server-8643-issue-7445884116",
+ "seconds": 31.32120346000005,
+ "credits": 17.74318
+}
