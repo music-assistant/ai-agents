@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "046f53826e3b26b988397a0ce7cf147a616ee84b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "ALLOWANCE_RATE and RUN_IN_SECONDS keep their values and comments in constants.py. No module or test in repo/ still gets them from file_stream: file_stream, hls_stream, mixed_track and test_file_stream all import them from constants.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 182
+  },
+  {
+   "fact": "source_length_is_known and source_length_is_pending move unchanged. Their only callers, in controller.py, now import them from source_length.py. No test patches them by their old file_stream path.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 148
+  },
+  {
+   "fact": "constants.py and source_length.py import nothing from file_stream, hls_stream or mixed_track, so the new imports create no import cycle.",
+   "file": "music_assistant/controllers/streams/source_length.py",
+   "line": 14
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "Very large file. I read the import block and every use of the moved functions, not the whole file."
+  },
+  {
+   "file": "music_assistant/controllers/streams/file_stream.py",
+   "why": "I read the module header and imports and searched for every use of the moved names, not the whole file."
+  },
+  {
+   "file": "music_assistant/controllers/streams/hls_stream.py",
+   "why": "Only the import change and the uses of the moved names were checked."
+  },
+  {
+   "file": "music_assistant/controllers/streams/mixed_track.py",
+   "why": "Only the import change and the uses of the moved names were checked."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream.py",
+   "why": "Only the imports and the changed test were read."
+  }
+ ],
+ "summary": "This moves two pacing constants and two source-length helpers with no change in behaviour. Every caller now imports them from their new modules, and no import cycle results. Nothing needs fixing.",
+ "request_id": "server-8602-issue-7440039118",
+ "seconds": 39.150370615,
+ "credits": 28.08122
+}
