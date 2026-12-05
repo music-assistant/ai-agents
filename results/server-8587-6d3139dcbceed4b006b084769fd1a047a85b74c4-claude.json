@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6d3139dcbceed4b006b084769fd1a047a85b74c4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "PROXY_BASE_URL is empty, so the new routes only take effect when a developer sets MASS_PROVIDER_PROXY_URL; on default installs no middleware is installed and requests go directly as before.",
+   "file": "music_assistant/controllers/provider_proxy/constants.py",
+   "line": 14
+  },
+  {
+   "fact": "The only runtime reader of ROUTES is the session middleware; the one test that relied on an empty table now patches ROUTES to () explicitly.",
+   "file": "tests/controllers/provider_proxy/test_switch.py",
+   "line": 48
+  },
+  {
+   "fact": "RateLimited, which the middleware raises for fanart.tv when the budget is used up, is a ResourceTemporarilyUnavailable, which metadata enrichment treats as temporary and retries later.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 96
+  },
+  {
+   "fact": "Radio artwork lookups through fanart.tv also catch ResourceTemporarilyUnavailable, so a budget limit there falls through to the next provider.",
+   "file": "music_assistant/controllers/metadata/radio.py",
+   "line": 206
+  },
+  {
+   "fact": "fanart.tv builds its URL as webservice.fanart.tv/v3/music/... and sends client_key only for a personal key, matching the route's path prefix and user credential header.",
+   "file": "music_assistant/providers/fanarttv/__init__.py",
+   "line": 196
+  },
+  {
+   "fact": "LRCLIB requests go to api_url + /get; only the default https://lrclib.net/api matches the route's host and /api/get path, so a custom address stays direct.",
+   "file": "music_assistant/providers/lrclib/__init__.py",
+   "line": 160
+  }
+ ],
+ "unread": [],
+ "summary": "Adds the LRCLIB and fanart.tv routes to the provider proxy table, which stays off by default; the routes match the URLs and headers the providers send, and callers already handle the budget error. No findings.",
+ "request_id": "server-8587-issue-7430366763",
+ "seconds": 131.184118016,
+ "credits": 64.26018
+}
