@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "da712fc1aea4601d12869d775c08d7fa91e5e729",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "frame_aligned_pcm_size works out bytes the same way as the inline code it replaces: int(pcm_sample_size * seconds), rounded down to whole frames. Every replaced size calculation therefore gives the same value.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 492
+  },
+  {
+   "fact": "held_tail_seconds keeps the old branches in the same order: a declared overlap is used exactly, or 0 when it is shorter than MIN_VOICE_OVER_DURATION; otherwise the mode's window, capped at int(duration/2), or 0 when it is shorter than MIN_CROSSFADE_DURATION. The per-track stream still handles DISABLED before calling it.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2497
+  },
+  {
+   "fact": "In the continuous stream, applied_mode is now set after build() and no longer before it. It still starts as DISABLED, and a build() that raises skips the mix path that reads applied_mode, so nothing reads it with a stale value.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3215
+  },
+  {
+   "fact": "frame_size and pcm_sample_size are still defined in both streams for their other uses (tail_hold_target, tail_release_sizes). The new helpers are module-level and are only called from audio.py and the new test.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3123
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "A very large file (about 6,000 lines). I read the new helpers and both changed stream functions around every hunk, not the whole file."
+  }
+ ],
+ "summary": "A pure refactor: each new helper gives the same result as the inline code it replaces in both queue streams, and the new tests cover the rules and the per-track stream's handling of a failed mix. No schema numbers change, and I found no issues.",
+ "request_id": "server-8628-issue-7441880539",
+ "seconds": 47.356067502,
+ "credits": 31.36956
+}
