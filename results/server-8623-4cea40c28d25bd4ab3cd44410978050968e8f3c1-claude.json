@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4cea40c28d25bd4ab3cd44410978050968e8f3c1",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_resolve_radio_stream.py",
+   "line": 154,
+   "explanation": "With the PR merged onto dev, test_m3u_content_type_is_read_as_a_playlist (added on dev) still patches `audio._connect_radio_stream` and calls `audio.resolve_radio_stream`. StreamsAudio no longer has either, so `monkeypatch.setattr` raises AttributeError and the test fails once this is merged.",
+   "fix": "Merge dev and point the test at `audio._radio` (`_connect_radio_stream` on line 154, `resolve_radio_stream` on line 156), like the other tests in this file."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "StreamsAudio keeps `get_hls_substream`, and it hands the call on to RadioStreams. So the bbc_sounds provider and audio_buffer, which call `mass.streams.audio.get_hls_substream`, still work, and tests that patch that method still take effect.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 974
+  },
+  {
+   "fact": "StreamsAudio keeps `get_reconnecting_radio_stream`, now a plain function that returns RadioStreams' generator. The Ogg reader calls `mass.streams.audio.get_reconnecting_radio_stream(url)` and iterates the result, so it works as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 966
+  },
+  {
+   "fact": "Nothing in music_assistant/ (providers included) called the removed StreamsAudio methods `resolve_radio_stream`, `get_icy_radio_stream`, `get_reconnecting_icy_radio_stream` or `get_shoutcast_stream`. The only caller left on the old names is the test in the finding.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 99
+  },
+  {
+   "fact": "STREAMDETAILS_HLS_START_SECONDS_KEY keeps its value \"hls_start_seconds\". Both providers that read it (ard_audiothek and bbc_sounds) now import it from the streams constants.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 382
+  }
+ ],
+ "unread": [],
+ "summary": "The radio code moves as is, and StreamsAudio keeps the radio methods providers still call. One problem: a test that came in from dev still uses the old StreamsAudio names and fails once merged.",
+ "request_id": "server-8623-issue-7441460980",
+ "seconds": 104.34319578499992,
+ "credits": 83.81596
+}
