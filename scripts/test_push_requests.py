@@ -160,6 +160,15 @@ def test_incomplete_is_retried_at_once_then_hourly_then_given_up_after_24_hours(
     assert push.step(request, entry, "completed", late) == "give-up"
 
 
+def test_a_lost_run_is_retried_like_incomplete():
+    request = gate_request(7)
+    request.update(status="started", attempt=2, started_at=NOW.isoformat(), tries=1)
+    for run in ("completed", None):
+        assert push.step(request, None, run, NOW + timedelta(minutes=5)) == "again"
+        assert push.step(request, {"attempt": 1, "outcome": "done"}, run, NOW + timedelta(minutes=5)) == "again"  # an older attempt's
+        assert push.step(request, None, run, NOW + timedelta(hours=23, minutes=30)) == "give-up"
+
+
 def test_ended_moves_the_request_out_of_pushes():
     gate = new_gate()
     rid = push.want(gate, "server", 7, HEAD_A, NOW)

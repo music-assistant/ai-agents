@@ -371,7 +371,7 @@ def follow_pushes(gate, triage_repo, token, live):
         outcome = rules.current_outcome(request, entry)
         judge = entry.get("judge") if outcome else None
         if step == "again" and live:
-            if outcome == "incomplete" and (retry_at := rules.failure_step(request, NOW)[1]):
+            if retry_at := rules.failure_step(request, NOW)[1]:
                 request["retry_at"] = retry_at.isoformat()
             request["tries"] += 1
             request["status"] = "pending"

@@ -49,10 +49,12 @@ def held(request, gate, now):
 
 
 def step(request, entry, run, now):
-    """What follows for a started push: the router's step, except that a moved push ends, as the new head gets its own."""
+    """What follows for a started push: the router's step, except that a moved push ends, as the new head gets its own, and a lost
+    run is tried again like an `incomplete` one, hourly until REVIEW_TIME."""
     if rules.current_outcome(request, entry) == "moved":
         return "end"
-    return rules.next_step(request, entry, run, now)
+    step = rules.next_step(request, entry, run, now)
+    return rules.failure_step(request, now)[0] if step in ("again", "give-up") else step
 
 
 def end(gate, rid, outcome, judge, now):

@@ -267,6 +267,23 @@ def test_an_incomplete_run_is_retried_hourly_after_the_first_retry(monkeypatch):
     assert [d["attempt"] for d in gate.gh.review_dispatched] == ["1", "2", "3"] and "retry_at" not in gate.gh.gate["pushes"][RID]
 
 
+def test_a_push_whose_runs_keep_getting_lost_is_retried_hourly_and_given_up_after_24_hours(monkeypatch):
+    gate = Gate()
+    queued = gate.gh.now
+    gate.run(monkeypatch, event="repository_dispatch")
+    for _ in range(100):
+        if gate.gh.gate["pushes"][RID]["status"] == "started":
+            gate.gh.end_run(RID)  # no entry: the run was lost
+        gate.gh.later(30)
+        gate.run(monkeypatch, event="repository_dispatch")
+        if gate.gh.discord:
+            break
+    assert gate.gh.now > queued + timedelta(hours=23)
+    assert gate.gh.discord == [f"{nt.GAVE_UP_PUSH} https://github.com/music-assistant/server/pull/1"] and gate.gh.gate["pushes"] == {}
+    starts = sorted(poll.parse_time(r["created_at"]) for r in gate.gh.review_runs)
+    assert len(starts) > 10 and all(b - a >= rules.REVIEW_GAP for a, b in zip(starts[1:], starts[2:]))  # hourly after the first retry
+
+
 @pytest.mark.parametrize("pushes, reviews", [(None, "github"), ("github", "claude"), ("shadow", "github"), ("github", None)])
 def test_with_the_switch_off_the_gate_is_todays_and_drops_its_pending_pushes(monkeypatch, capsys, pushes, reviews):
     today = Gate()
