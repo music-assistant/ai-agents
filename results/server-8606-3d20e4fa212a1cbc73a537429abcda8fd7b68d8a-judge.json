@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3d20e4fa212a1cbc73a537429abcda8fd7b68d8a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "throttle_with_retries keeps the rate limit translation only through _give_up (wait over 60 s) or when last_error is a RateLimited. A budget wait of 60 s or less on the last attempt (LRCLIB background work gets one attempt) now ends in a plain RetriesExhausted without a translation key. The user then loses the rate limit message, and is_rate_limit_error no longer matches, so the metadata scan's per-provider pause no longer applies. Only the 120 s path is tested.",
+    "file": "music_assistant/helpers/throttle_retry.py",
+    "line": 462
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! When the proxy budget is used up, this now raises `ProxyBudgetUsedUpError`, a `ResourceTemporarilyUnavailable` that carries the rate limit message, instead of `RateLimited`. The budget wait then holds back only the requests the proxy would serve, not the provider's other throttled calls. The approach is clean and the new test shows the provider's throttler stays free. One path still loses the rate limit message.\n\n**Requested changes**\n\n1. [PROBLEM] Since the new error is no longer a `RateLimited`, `throttle_with_retries` keeps the rate limit translation only when the wait is over 60 s, through `_give_up`. A budget wait of 60 s or less that uses up the last attempt ends in a plain `RetriesExhausted` with no translation key (`music_assistant/helpers/throttle_retry.py:462`). This is easy to hit with LRCLIB background work, which gets a single attempt, near the end of a budget wait. The user then doesn't see the rate limit message, and `is_rate_limit_error` stops matching, so the metadata scan's per-provider pause doesn't kick in. This breaks what the docstring at `controller.py:46` promises. Consider carrying the translation over when `last_error` has the rate limit translation key, for example by checking `is_rate_limit_error(last_error)`, and add a test with a short budget wait.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 46,
+    "body": "[PROBLEM] The user sees the rate limit message only when the wait is over 60 s. With a shorter budget wait on the last attempt (LRCLIB background work gets one attempt), `throttle_with_retries` raises a plain `RetriesExhausted` without a translation key (`helpers/throttle_retry.py:462`). That also makes `is_rate_limit_error` miss it. Please carry the translation over there for any error with the rate limit key, and add a test with a short wait.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: when a budget wait of 60 s or less uses up the last retry, the error loses its rate limit message and stops counting as a rate limit. Otherwise the change looks sound."
+ },
+ "request_id": "server-8606-issue-7440382963",
+ "seconds": 36.53303345299997,
+ "credits": 24.09912
+}
