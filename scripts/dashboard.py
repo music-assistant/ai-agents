@@ -174,10 +174,12 @@ def summary_of(top):
     return top[:found.start()] if found else top
 
 
-def with_matrix(summary):
-    with open(STATE, encoding="utf-8") as f:
-        prs = json.load(f)["prs"]
-    return summary.rstrip("\n") + "\n\n" + MATRIX_MARK + "\n\n" + matrix(prs, datetime.now(timezone.utc)) + "\n"
+def with_matrix(summary, prs=None, now=None):
+    """The top part: the summary, then the matrix built from `prs`, or from state.json's without them."""
+    if prs is None:
+        with open(STATE, encoding="utf-8") as f:
+            prs = json.load(f)["prs"]
+    return summary.rstrip("\n") + "\n\n" + MATRIX_MARK + "\n\n" + matrix(prs, now or datetime.now(timezone.utc)) + "\n"
 
 
 def read():

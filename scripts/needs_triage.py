@@ -210,7 +210,8 @@ def reporter_reasons(pr, entry, token, since):
     return []
 
 
-def read_json(repo, path, ref, token):
+def read_text(repo, path, ref, token):
+    """(text, sha) of a file on a branch; (None, None) when it isn't there."""
     meta = api("GET", f"repos/{repo}/contents/{path}?ref={ref}", token)
     if not meta:
         return None, None
@@ -218,7 +219,12 @@ def read_json(repo, path, ref, token):
     if not raw:  # files over 1 MB come back without content
         raw = api("GET", f"repos/{repo}/contents/{path}?ref={ref}", token,
                   accept="application/vnd.github.raw", raw=True).encode()
-    return json.loads(raw), meta["sha"]
+    return raw.decode(), meta["sha"]
+
+
+def read_json(repo, path, ref, token):
+    text, sha = read_text(repo, path, ref, token)
+    return (None, None) if text is None else (json.loads(text), sha)
 
 
 def find_work(state, poller, bot_token, team, since_of=None):
@@ -268,18 +274,22 @@ def fire(payload):
     return False
 
 
+def write_text(repo, token, branch, path, text, sha, message):
+    """PUT a file on a branch, first made from main if it isn't there; returns the file's new sha. sha is the file's, None for a new one."""
+    if not sha and not api("GET", f"repos/{repo}/branches/{branch}", token):
+        main = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
+        api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": main})
+    body = {"message": message, "branch": branch, "content": base64.b64encode(text.encode()).decode()}
+    if sha:
+        body["sha"] = sha
+    return ((api("PUT", f"repos/{repo}/contents/{path}", token, body) or {}).get("content") or {}).get("sha")
+
+
 def save_gate(repo, token, gate, sha):
     """Save gate.json; returns its new sha."""
     if DRY:
         return sha
-    if not sha and not api("GET", f"repos/{repo}/branches/{GATE_BRANCH}", token):
-        main = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
-        api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{GATE_BRANCH}", "sha": main})
-    body = {"message": "Update gate state", "branch": GATE_BRANCH,
-            "content": base64.b64encode(json.dumps(gate, indent=1).encode()).decode()}
-    if sha:
-        body["sha"] = sha
-    return ((api("PUT", f"repos/{repo}/contents/{GATE_PATH}", token, body) or {}).get("content") or {}).get("sha")
+    return write_text(repo, token, GATE_BRANCH, GATE_PATH, json.dumps(gate, indent=1), sha, "Update gate state")
 
 
 def missed(gate, last_run):

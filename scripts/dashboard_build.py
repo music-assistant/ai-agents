@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Rebuild state.json and DASHBOARD.md from the saved review results every hour, in shadow beside the hourly routine.
+
+It reads the open PRs, each head's responses entry and saved results, poller.json, gate.json and the routine's state.json and
+DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow. It posts nothing and
+never writes main. A PR whose fingerprint (updated_at, head, responses file, muted) is unchanged keeps its cached entry and block.
+
+Environment:
+  TRIAGE_BY, PUSHES_BY, REVIEWS_BY  `shadow`, `github` and `github`; with anything else the run does nothing
+  BOT_TOKEN       reads the monitored repositories
+  STATE_TOKEN     reads pr-triage and writes its dashboard-shadow branch
+  TRIAGE_REPO     music-assistant/pr-triage
+  DRY_RUN=1       build everything, write nothing
+"""
+
+import copy
+import json
+import os
+import sys
+from types import SimpleNamespace
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import dashboard  # noqa: E402
+import dashboard_entry  # noqa: E402
+import dashboard_summary  # noqa: E402
+import needs_triage  # noqa: E402
+import poll_replies as pr  # noqa: E402
+import pr_state  # noqa: E402
+import responses  # noqa: E402
+import review_judge  # noqa: E402
+import review_results  # noqa: E402
+import state as state_file  # noqa: E402
+
+BRANCH = "dashboard-shadow"
+CARRIED = "_Carried over from the hourly routine._"
+NOT_REVIEWED = "not reviewed on this head"
+
+
+def log(msg):
+    print(msg, flush=True)
+
+
+def url_of(key):
+    repo, _, number = key.partition("#")
+    return f"https://github.com/{pr.ORG}/{repo}/pull/{number}"
+
+
+def open_pulls(token):
+    """({key: listed pull} of every open PR, [the repos whose listing failed])."""
+    listed, failed = {}, []
+    for repo in pr.REPOS:
+        try:
+            listed.update({f"{repo}#{p['number']}": p for p in pr.paged(f"repos/{pr.ORG}/{repo}/pulls?state=open", token)})
+        except RuntimeError as err:
+            log(f"warning: couldn't list the open PRs of {repo}, so they keep their cached entries: {err}")
+            failed.append(repo)
+    return listed, failed
+
+
+def response_shas(triage, token):
+    """{"server-1.json": blob sha} of the responses folder, read from its tree: the contents API lists only 1,000 files."""
+    tree = pr.api("GET", f"repos/{triage}/git/trees/{responses.BRANCH}:responses", token) or {}
+    if tree.get("truncated"):
+        log("warning: the responses tree came back truncated")
+    return {item["path"]: item["sha"] for item in tree.get("tree", [])}
+
+
+def routine_reviewed(theirs, head):
+    return isinstance(theirs, dict) and not theirs.get("closed") and theirs.get("reviewed_head_sha") == head
+
+
+def carried(key, theirs, block):
+    """The routine's entry and block, copied as they are but for the line that says so."""
+    if block:
+        summary, _, rest = block.partition("\n")
+        block = f"{summary}\n\n{CARRIED}\n" + rest.rstrip("\n") + "\n\n"
+    else:
+        title = dashboard.cell_text(theirs.get("title") or "")
+        block = f'<details><summary><a href="{url_of(key)}">{key}</a> {title}</summary>\n\n{CARRIED}\n\n</details>\n\n'
+    return {"entry": copy.deepcopy(theirs), "block": block, "carried": True}
+
+
+def unchanged(old, fingerprint, theirs, head):
+    """For a PR fetched last run: "keep" its cached entry, "carry" the routine's afresh, or None to fetch it again."""
+    if not old or old["fingerprint"] != fingerprint:
+        return None
+    if old["carried"]:
+        return "carry" if routine_reviewed(theirs, head) else None
+    if old["entry"].get("support_issues"):
+        return None  # a Team PR with support links: its reporter replies and reminders are looked at every run
+    return "carry" if old["entry"].get("reviewed_head_sha") != head and routine_reviewed(theirs, head) else "keep"
+
+
+def support_threads(key, author, links, run):
+    """(the earliest reporter reply, [(key, issue, reply)], [(key, issue)] reminders) of a Team PR's support issues."""
+    first, replies, reminders = None, [], []
+    for issue in links:
+        thread = list(pr.paged(f"repos/{pr.ORG}/support/issues/{issue}/comments", run.bot))
+        if reply := dashboard_summary.reporter_reply(thread, author):
+            replies.append((key, issue, reply))
+            first = min(first or reply, reply, key=lambda c: pr_state.when(c["created_at"]))
+        if dashboard_summary.reminder_due(thread, author, run.now):
+            reminders.append((key, issue))
+    return first, replies, reminders
+
+
+def fetch(key, run, previous):
+    """(the PR's {"entry", "block", "carried"}, its reporter replies, its reminders), fetched afresh."""
+    repo, _, number = key.partition("#")
+    base = f"repos/{pr.ORG}/{repo}"
+    pull = pr.api("GET", f"{base}/pulls/{number}", run.bot)
+    if not pull:
+        raise RuntimeError("GitHub didn't find the PR")
+    head = pull["head"]["sha"]
+    log_ = responses.read(pr.api, run.triage, repo, number, run.token)
+    current = pr_state.current(log_, head)
+    if current is None and routine_reviewed(run.routine.get(key), head):
+        return carried(key, run.routine[key], run.routine_blocks.get(key)), [], []
+    reviews = list(pr.paged(f"{base}/pulls/{number}/reviews", run.bot))
+    comments = list(pr.paged(f"{base}/issues/{number}/comments", run.bot))
+    commits = list(pr.paged(f"{base}/pulls/{number}/commits", run.bot))
+    author = pull["user"]["login"]
+    links = dashboard_summary.support_links(pull, comments) if author.lower() in {name.lower() for name in run.team} else []
+    reply, replies, reminders = support_threads(key, author, links, run)
+    judge = posted = None
+    legs = {}
+    if current:
+        def read(part):
+            return review_results.read(run.triage, review_results.result_path(repo, number, head, part), run.token)
+        judge, posted, legs = read("judge"), read("posted"), {leg: read(leg) for leg in review_judge.LEGS}
+    entry = pr_state.entry_of(key, pull, reviews, log_, judge, posted, run.poller, run.gate, run.team, run.now, comments, reply,
+                              previous, commits)
+    entry["support_issues"] = links
+    if current is None:
+        entry["badges"].insert(0, NOT_REVIEWED)
+        block = (f"{dashboard_entry.summary_line(key, url_of(key), entry)}\n\n"
+                 f"_Not reviewed on this head ({head[:7]}) yet._\n\n</details>\n\n")
+        return {"entry": entry, "block": block, "carried": False}, replies, reminders
+    answer = judge.get("answer") if isinstance(judge, dict) and judge.get("status") == "ok" else None
+    if answer is None:
+        log(f"warning: {key}'s judge file for {head[:7]} isn't ok, so its block leaves out the findings")
+        answer = {"decisions": []}
+    return {"entry": entry, "block": dashboard_entry.block(key, url_of(key), entry, answer, legs, run.now), "carried": False}, replies, reminders
+
+
+def pairs(prs):
+    """The schema collisions as (key, other key) pairs, each once."""
+    return {tuple(sorted((key, other), key=dashboard.sort_key)) for key, others in dashboard.schema_collisions(prs).items() for other in others}
+
+
+def run_summary(run, last_run_at, previous, built, gate):
+    """The run summary: what changed since the last run, or everything on the first."""
+    since = dashboard.when(last_run_at)
+
+    def new(value):
+        found = dashboard.when(value)
+        return since is None or bool(found and found > since)
+
+    current = {key: item["entry"] for key, item in built.items()}
+    posted = [key for key, entry in current.items()
+              if not built[key]["carried"] and entry.get("posted") and entry["posted"] != (previous.get(key) or {}).get("posted")]
+    approvals = [key for key, entry in current.items() if entry.get("auto_approved_at") and new(entry["auto_approved_at"])]
+    replies = [(key, issue, reply) for key, issue, reply in run.replies if new(reply["created_at"])]
+    collisions = sorted(pairs(current) - pairs(previous), key=lambda pair: [dashboard.sort_key(key) for key in pair])
+    gave_up = sorted({f"{e['request']['repo']}#{e['request']['pr']}" for e in gate["ended"]
+                      if e.get("outcome") == "gave-up" and new(e.get("time"))}, key=dashboard.sort_key)
+    return dashboard_summary.summary(run.now, previous, current, posted, approvals, replies, run.reminders, collisions, gave_up)
+
+
+def main(argv):
+    if pr.triage_by() != "shadow" or pr.pushes_by() != "github" or pr.reviews_by() != "github":
+        log("the dashboard shadow is off: it runs only with TRIAGE_BY=shadow and PUSHES_BY and REVIEWS_BY both github")
+        return 0
+    triage, token, bot = os.environ["TRIAGE_REPO"], os.environ["STATE_TOKEN"], os.environ["BOT_TOKEN"]
+    now = pr.clock()
+    listed, failed = open_pulls(bot)
+    shas = response_shas(triage, token)
+    routine = (needs_triage.read_json(triage, "state.json", "main", token)[0] or {}).get("prs") or {}
+    _, _, routine_blocks = dashboard.parse(needs_triage.read_text(triage, "DASHBOARD.md", "main", token)[0] or "")
+    poller = needs_triage.read_json(triage, "poller.json", "poller-state", token)[0] or {}
+    gate = {"ended": [], **(needs_triage.read_json(triage, needs_triage.GATE_PATH, needs_triage.GATE_BRANCH, token)[0] or {})}
+    last, state_sha = needs_triage.read_json(triage, "state.json", BRANCH, token)
+    cache, cache_sha = needs_triage.read_json(triage, "cache.json", BRANCH, token)
+    if cache is None and failed:
+        raise RuntimeError(f"couldn't list the open PRs of {', '.join(failed)}, and there is no cache to keep them from")
+    cache = cache or {}
+    run = SimpleNamespace(triage=triage, token=token, bot=bot, now=now, routine=routine, routine_blocks=dict(routine_blocks),
+                          poller=poller, gate=gate, team=pr.team_list(triage, token), replies=[], reminders=[])
+
+    built = {key: item for key, item in cache.items() if key.partition("#")[0] in failed}
+    for key, pull in sorted(listed.items(), key=lambda item: dashboard.sort_key(item[0])):
+        head, old = pull["head"]["sha"], cache.get(key)
+        fingerprint = [pull["updated_at"], head, shas.get(f"{key.replace('#', '-')}.json"), key in poller.get("muted", [])]
+        step = unchanged(old, fingerprint, routine.get(key), head)
+        if step == "keep":
+            built[key] = old
+            continue
+        if step == "carry":
+            built[key] = {"fingerprint": fingerprint, **carried(key, routine[key], run.routine_blocks.get(key))}
+            continue
+        try:
+            item, replies, reminders = fetch(key, run, (old or {}).get("entry"))
+        except Exception as err:  # one PR's failure never takes it, or the others, off the dashboard
+            if not old:
+                raise
+            log(f"warning: couldn't rebuild {key}, so it keeps its entry and block from the last run: {err}")
+            built[key] = old
+            continue
+        built[key] = {"fingerprint": fingerprint, **item}
+        run.replies += replies
+        run.reminders += reminders
+    log(f"{len(built)} open PRs, {sum(item['carried'] for item in built.values())} of them carried over from the routine")
+
+    prs = {key: entry for key, entry in routine.items() if isinstance(entry, dict) and entry.get("closed")}
+    prs.update((last or {}).get("prs") or {})
+    prs.update({key: item["entry"] for key, item in built.items()})
+    state = {"last_run_at": now.isoformat(), "prs": prs}
+    state_file.prune(state, set(built), now)
+    previous = {key: item["entry"] for key, item in cache.items()}
+    top = dashboard.with_matrix(run_summary(run, (last or {}).get("last_run_at"), previous, built, gate), state["prs"], now)
+    keys = sorted(built, key=dashboard.sort_key)
+    text = dashboard.join(top, dashboard.MARKER + "\n\n", [(key, built[key]["block"]) for key in keys])
+    if len(text.encode()) > dashboard.LIMIT:
+        log("warning: DASHBOARD.md is over 450 KB")
+    files = {"state.json": json.dumps(state, indent=1, ensure_ascii=False), "DASHBOARD.md": text,
+             "cache.json": json.dumps({key: built[key] for key in keys}, indent=1, ensure_ascii=False)}
+    # Task 9 adds COMPARE.md to files here.
+    if os.environ.get("DRY_RUN") == "1":
+        log(f"[dry run] would write {', '.join(files)} to {BRANCH}")
+        return 0
+    known = {"state.json": state_sha, "cache.json": cache_sha}
+    for path, content in files.items():
+        sha = known[path] if path in known else needs_triage.read_text(triage, path, BRANCH, token)[1]
+        needs_triage.write_text(triage, token, BRANCH, path, content, sha, f"Dashboard shadow run {now:%Y-%m-%d %H:%M} UTC")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
