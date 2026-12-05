@@ -179,7 +179,7 @@ def test_a_comparison_of_300_files_may_have_left_some_out(compares):
 
 # ---- limits ------------------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("lines, attempt, minutes, credits", [(999, 1, 10, 600), (1000, 1, 20, 2000), (999, 2, 30, 600), (1000, 2, 30, 2000)])
+@pytest.mark.parametrize("lines, attempt, minutes, credits", [(999, 1, 20, 600), (1000, 1, 20, 2000), (999, 2, 30, 600), (1000, 2, 30, 2000)])
 def test_limits(lines, attempt, minutes, credits):
     assert review_gather.limits_of(lines, attempt) == {"leg_seconds": minutes * 60, "judge_seconds": 300, "leg_credits": credits, "judge_credits": 150}
 
