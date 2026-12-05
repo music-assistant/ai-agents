@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "96bf1e960c1ba9edb760d4ce81d2698a72a60ce0",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "src/helpers/utils.ts",
+   "line": 368,
+   "explanation": "This rule also matches providers that are unloaded, disabled or removed, because `getProvider` leaves those out of the map too. They now pass whenever `proxy_id` is set, and the server sets it on images as standard. So a provider-relative path that nothing can resolve any more now shows as a broken image instead of falling back to the next usable image or the media-type icon. The frontend cannot tell a provider the user may not see from one that is gone; the server needs to report that (for example as availability or `remotely_accessible`), rather than the frontend guessing from a missing entry.",
+   "principle": "Fix a problem at its root cause and in the place that owns it, not by changing a widely shared helper in a way that affects every caller. Logic that every API client needs belongs in the server.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/components/PartyResultItem.test.ts",
+   "line": 126,
+   "explanation": "The existing case changed from `filesystem--gone` (a provider that is no longer loaded) to `filesystem--offline`, because with the new rule a proxied cover from an unloaded provider is no longer skipped. Editing the test this way hides the regression above. The original case should stay, alongside the new one.",
+   "principle": "Treat a changed test as a warning sign: an existing test edited so it passes against new behaviour may be hiding a regression.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "src/helpers/utils.test.ts",
+   "line": 53,
+   "explanation": "The test 'skips a provider-relative image whose provider is no longer loaded' still passes only because its fixture has no `proxy_id`, which real server images do carry. The suite therefore misses that unloaded-provider images are now kept. Give the fixture a `proxy_id` so the test covers this case.",
+   "principle": "Tests should cover the behaviour a change affects and catch its edge cases.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "frontend-3557-issue-7439103339",
+ "seconds": 62.422656555,
+ "credits": 31.59692
+}
