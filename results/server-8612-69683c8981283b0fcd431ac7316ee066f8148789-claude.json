@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "69683c8981283b0fcd431ac7316ee066f8148789",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "line": 1394,
+   "explanation": "With Prefer local and an upgrade quality set (for example a local MP3 library with Tidal for lossless), playback ranks a better streaming copy ahead of a lossy local one (stream_sources.py:222-233). This change skips the streaming search once a local match exists, so no streaming copy is mapped, the upgrade never happens, and the comment saying a local copy always plays first is wrong in that setup.",
+   "fix": "Read the policy once and only skip when `policy.mode == StreamSourceMode.PREFER_LOCAL and policy.upgrade_below is None`. Add a test case for Prefer local with an upgrade quality."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`skip_streaming_after_local_match` defaults to False and the old loop runs unchanged when it is False. The other callers of `enrich_provider_mappings` (builtin provider, share_provider resolver) don't pass it, so their behavior doesn't change.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1137
+  },
+  {
+   "fact": "The early stop now only counts a non-streaming match or an existing local mapping, so tracks without a local copy still search every streaming provider. This fixes the critical point from the previous review.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1769
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "why": "Large file. Read the changed functions `enrich_provider_mappings` and `_query_provider_matches` in full, plus the match-selection helpers, but not the whole file."
+  },
+  {
+   "file": "music_assistant/controllers/music/media/playlists.py",
+   "why": "Large file. Read the imports and `_resolve_migration_track` in full, but not the whole file."
+  },
+  {
+   "file": "tests/controllers/music/test_playlist_migration.py",
+   "why": "Reviewed only the diff hunks, not the whole file."
+  },
+  {
+   "file": "tests/controllers/music/test_tracks.py",
+   "why": "Reviewed only the diff hunks, not the whole file."
+  }
+ ],
+ "summary": "The earlier critical point is fixed: streaming services are skipped only after a local match. One problem remains: with Prefer local and an upgrade quality set, skipping the streaming search removes the copies that playback would upgrade to.",
+ "request_id": "server-8612-issue-7440791601",
+ "seconds": 79.736775814,
+ "credits": 38.22974
+}
