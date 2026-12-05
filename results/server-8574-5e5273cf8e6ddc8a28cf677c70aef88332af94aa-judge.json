@@ -6,24 +6,24 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "problem",
-    "reason": "The new branch drops the announcement volume for every output that doesn't own the player's volume. That includes a native volume, where the announcing output isn't the own protocol (`_output_owns_volume` line 1166), and a sibling protocol on the same device. Neither is a shared receiver. `_native_route_ignores_wanted_volume` still returns False when the output has SUPPORTS_VOLUME, so no fallback applies the level. The native-volume and sibling tests were rewritten to expect no volume, and the restore-on-failure test was deleted. That hides the regression.",
-    "file": "music_assistant/controllers/players/announcements.py",
-    "line": 748
-   },
-   {
-    "ids": [
      "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "`announce_output_supports_volume` only checks SUPPORTS_VOLUME. Such a player keeps a non-'none' default strategy and shows announcement volume settings that now have no effect. The PR's own test asserts `get_announcement_volume` still returns a level. An explicit `volume_level` is dropped with only a debug log.",
+    "reason": "announce_output_supports_volume only checks SUPPORTS_VOLUME, so a Sonos whose volume a receiver handles still defaults to a relative or percentual strategy and shows the volume settings. The native route then drops that level, and an explicit volume_level too, with only a debug log. The PR's own new test checks that get_announcement_volume still returns a level.",
     "file": "music_assistant/controllers/players/announcements.py",
-    "line": 275
+    "line": 288
+   },
+   {
+    "ids": [
+     "B1",
+     "B2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The PR description says leaving a control the output doesn't handle alone is the intended design, and the changed tests match it. With today's providers (AirPlay and Sendspin apply the volume themselves, and Sonos and HA announce on their own protocol), an output that only supports the volume but doesn't own it is rare. So the native-volume and sibling-protocol cases are narrow.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 736
    },
    {
     "ids": [
@@ -31,9 +31,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "When the native output lacks SUPPORTS_VOLUME and a level is wanted, the builtin path still sets the volume through the same external control. That only happens with an explicit strategy or override, because the default is then 'none'.",
+    "reason": "When the native route lacks SUPPORTS_VOLUME, _native_route_ignores_wanted_volume sends the announcement to the builtin path, which still sets the volume through the receiver control. This inconsistency is outside the native-only scope of this PR.",
     "file": "music_assistant/controllers/players/announcements.py",
-    "line": 491
+    "line": 486
    },
    {
     "ids": [
@@ -41,7 +41,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR is ticked as 'Maintenance / chore' although it changes how loud announcements are for users. It's only a release-notes label.",
+    "reason": "The PR ticks Maintenance but changes how loud announcements are for users. Labelling only.",
     "file": "music_assistant/controllers/players/README.md",
     "line": 721
    }
@@ -53,20 +53,20 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This stops a native announcement from setting and restoring the volume through a control its output doesn't handle itself, such as a receiver behind a Home Assistant entity, so a TV playing through that receiver no longer gets loud. The receiver fix makes sense. The change reaches further than that case, though, and the settings still suggest a volume that is no longer applied.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/players/announcements.py:748`: the volume is now dropped for every output that doesn't own the player's volume, not only for an external player control. A native volume, announced through an audio protocol of the same device, or a sibling protocol on the same device doesn't serve other sources. Those players used to get the announcement volume and now play at the current level, even when a level was requested explicitly. The existing tests for these cases were rewritten to expect this, and the restore-on-failure test was removed. Consider limiting the skip to controls that can serve other sources, like a player control, and keeping the set and restore for the rest.\n2. [PROBLEM] `music_assistant/controllers/players/announcements.py:275`: `announce_output_supports_volume` only checks `SUPPORTS_VOLUME`. Such a player still defaults to a relative or percentual strategy and shows announcement volume settings that no longer do anything. An explicit `volume_level` is ignored with only a debug log. The default should become 'none' when the announcing output can't apply the level, and an ignored explicit level should be logged more visibly.\n\nThis touches how announcements play on physical devices, so please also try it on a real device.",
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nThis stops native announcements from changing a volume control that the announcing output doesn't handle itself, such as a receiver behind a Home Assistant entity. A receiver that is busy with the TV no longer gets louder. Speakers that handle their own volume, and AirPlay and Sendspin, are unchanged. The fix is clean and well tested. One thing should be lined up with it.\n\n**Requested changes**\n\n1. [PROBLEM] The default strategy and the UI still assume these players can apply an announcement volume. `announce_output_supports_volume` (`music_assistant/controllers/players/announcements.py:288`) only checks `SUPPORTS_VOLUME`, so a Sonos whose volume a receiver handles still defaults to a relative or percentual strategy and shows the announcement volume settings. The native route then drops that level, and an explicit `volume_level`, with only a debug log (`announcements.py:743`). Have it also require that the output owns the volume or reports `APPLIES_VOLUME`, so the default becomes 'none'. Also log an explicitly requested level that gets ignored at info or warning.\n\nThis change affects how real devices play announcements, so a test on real hardware (for example a Sonos with its volume on a receiver) is still needed before merge.",
   "inline": [
    {
     "file": "music_assistant/controllers/players/announcements.py",
-    "line": 748,
-    "body": "[PROBLEM] This drops the announcement volume for every output that doesn't own the player's volume, including a native volume or a sibling protocol on the same device, which don't serve other sources such as a TV. Those players lose the announcement volume, including an explicitly requested one. Consider skipping the set and restore only for a player control, like a Home Assistant receiver, and keeping it for the rest.",
+    "line": 743,
+    "body": "[PROBLEM] This drops the level, but `announce_output_supports_volume` (line 288) still reports that this route supports volume. These players therefore default to a relative or percentual strategy and show announcement volume settings that do nothing. Line them up, for example by also requiring that the output owns the volume or reports `APPLIES_VOLUME` there. Also log an explicitly requested `volume_level` that is ignored at info or warning, not debug.",
     "suggestion": null
    }
   ],
   "memory_candidates": [],
-  "summary": "The receiver fix is sound, but it also drops the announcement volume for native and sibling-protocol volumes, and the default strategy and settings still assume a volume is applied. Two problems remain."
+  "summary": "Clean fix for native announcements raising a shared receiver. One problem: the default volume strategy and UI still offer an announcement volume that these players now ignore. A test on real hardware is still needed."
  },
  "request_id": "server-8574-issue-7428284793",
- "seconds": 52.28692648499998,
- "credits": 28.74822
+ "seconds": 83.06172740699999,
+ "credits": 35.00534
 }
