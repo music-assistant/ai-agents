@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c41d6e45a3db4ee4b666d0035c07f70a734bf5cc",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 266,
+   "explanation": "The seven `default_click_action_*` entries are removed, but nothing deletes their stored values from the core `player_queues` config. Values without a config entry are kept on save, so every install that changed one of these settings keeps the dead keys in settings.json forever. Add a core step in `controllers/config/migrations.py` that drops them, tagged with a `# TODO: remove after 2.NN release` comment and covered by a test, as `_migrate_drop_smart_shuffle_optimize_smart_fades` does for another removed queue setting.",
+   "principle": "Clear or convert legacy stored config keys in a core migration step (`controllers/config/migrations.py`) so existing installs don't keep stale values. Config entries are live user data.",
+   "citation_url": "https://github.com/music-assistant/server/pull/5589#discussion_r4175662425"
+  }
+ ],
+ "request_id": "server-8635-issue-7444605664",
+ "seconds": 59.109139127999995,
+ "credits": 47.22488
+}
