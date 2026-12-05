@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0a3ca5f9886207e74014280cb88df7b68b891100",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1356,
+   "explanation": "The shorter lead is used for every item from a just-in-time source (Spotify, YouTube Music), even on queues that don't crossfade. On those queues nothing is held back for a fade, so players lose about 25 seconds of cover against network stalls at each track start for no gain. The comment at line 92 and the README section say it is for crossfading queues.",
+   "fix": "Use the ramp only when the session blends its items (for example `self._start_mixes[0]` or the queue's crossfade setting), or change the comment and README to say it applies to every queue."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The code change stays inside the Sendspin provider. The new wait runs only inside `_produce_item_chunks`, and only when the item's `is_realtime` is set. The only change outside the provider is a README paragraph, so no shared callers are affected and no schema constant needs a bump.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1326
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "why": "Over 3,000 lines. I read the constants, the producer functions (lines 1180\u20131470), the stream details helpers, `_announcement_lead_us`, `_takes_handovers` and the new helper, not the whole file."
+  },
+  {
+   "file": "music_assistant/providers/sendspin/README.md",
+   "why": "I read only the changed section."
+  },
+  {
+   "file": "music_assistant/controllers/streams/README.md",
+   "why": "I read only the changed Smart Fades paragraph."
+  },
+  {
+   "file": "tests/providers/sendspin/test_per_track_playback.py",
+   "why": "I read only the one-line change to the stream details stub."
+  }
+ ],
+ "summary": "The time-based ramp is a simple, contained fix for the missing crossfades, and it has focused tests. One minor point: it also shortens the lead on queues that don't crossfade. The lab run used local files only, so the realtime path still needs a test on a real device.",
+ "request_id": "server-8596-issue-7440739046",
+ "seconds": 123.02136751999996,
+ "credits": 48.02708
+}
