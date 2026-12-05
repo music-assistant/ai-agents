@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5e5273cf8e6ddc8a28cf677c70aef88332af94aa",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new branch drops the announcement volume for every output that doesn't own the player's volume. That includes a native volume, where the announcing output isn't the own protocol (`_output_owns_volume` line 1166), and a sibling protocol on the same device. Neither is a shared receiver. `_native_route_ignores_wanted_volume` still returns False when the output has SUPPORTS_VOLUME, so no fallback applies the level. The native-volume and sibling tests were rewritten to expect no volume, and the restore-on-failure test was deleted. That hides the regression.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 748
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`announce_output_supports_volume` only checks SUPPORTS_VOLUME. Such a player keeps a non-'none' default strategy and shows announcement volume settings that now have no effect. The PR's own test asserts `get_announcement_volume` still returns a level. An explicit `volume_level` is dropped with only a debug log.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 275
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "When the native output lacks SUPPORTS_VOLUME and a level is wanted, the builtin path still sets the volume through the same external control. That only happens with an explicit strategy or override, because the default is then 'none'.",
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 491
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The PR is ticked as 'Maintenance / chore' although it changes how loud announcements are for users. It's only a release-notes label.",
+    "file": "music_assistant/controllers/players/README.md",
+    "line": 721
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This stops a native announcement from setting and restoring the volume through a control its output doesn't handle itself, such as a receiver behind a Home Assistant entity, so a TV playing through that receiver no longer gets loud. The receiver fix makes sense. The change reaches further than that case, though, and the settings still suggest a volume that is no longer applied.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/players/announcements.py:748`: the volume is now dropped for every output that doesn't own the player's volume, not only for an external player control. A native volume, announced through an audio protocol of the same device, or a sibling protocol on the same device doesn't serve other sources. Those players used to get the announcement volume and now play at the current level, even when a level was requested explicitly. The existing tests for these cases were rewritten to expect this, and the restore-on-failure test was removed. Consider limiting the skip to controls that can serve other sources, like a player control, and keeping the set and restore for the rest.\n2. [PROBLEM] `music_assistant/controllers/players/announcements.py:275`: `announce_output_supports_volume` only checks `SUPPORTS_VOLUME`. Such a player still defaults to a relative or percentual strategy and shows announcement volume settings that no longer do anything. An explicit `volume_level` is ignored with only a debug log. The default should become 'none' when the announcing output can't apply the level, and an ignored explicit level should be logged more visibly.\n\nThis touches how announcements play on physical devices, so please also try it on a real device.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/announcements.py",
+    "line": 748,
+    "body": "[PROBLEM] This drops the announcement volume for every output that doesn't own the player's volume, including a native volume or a sibling protocol on the same device, which don't serve other sources such as a TV. Those players lose the announcement volume, including an explicitly requested one. Consider skipping the set and restore only for a player control, like a Home Assistant receiver, and keeping it for the rest.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The receiver fix is sound, but it also drops the announcement volume for native and sibling-protocol volumes, and the default strategy and settings still assume a volume is applied. Two problems remain."
+ },
+ "request_id": "server-8574-issue-7428284793",
+ "seconds": 52.28692648499998,
+ "credits": 28.74822
+}
