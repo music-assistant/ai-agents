@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5d9526854c781fcf010f388a5b9b8fa56b063038",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Once any match is in provider_matches the loop stops, including a match from a streaming provider. With no local copy, the first streaming match stops the search, so later streaming services are never searched. This goes against the docstring and the PR description, which say the search stops only after a local match.",
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1772
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Playback can still upgrade a low-quality copy: with upgrade_below set it searches the other streaming services once for a better copy (audio.py:4483-4491). The only effect is that the search moves to playback time, and the comment at playlists.py:1391 is a bit too absolute.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4483
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This speeds up playlist migration into Music Assistant when \"Prefer local\" is set. Local providers are now queried first, and streaming services are skipped for a track that already has, or gets, a local match. Without that mode nothing changes, and the new tests cover both modes. One fix is needed before this does what the description says.\n\n**Requested changes**\n\n1. [CRITICAL] The early stop in `_query_provider_matches` checks `provider_matches`, and that list also holds streaming matches (`music_assistant/controllers/music/media/tracks.py:1772`). For a track with no local copy, the first streaming service that matches stops the search, so the other streaming services are never searched. The migrated track keeps only one streaming copy and loses failover. Only stop after a match from a non-streaming provider, for example `any(not p.is_streaming_provider for p, _ in provider_matches)`. Please also add a test with two streaming providers and no local match.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/media/tracks.py",
+    "line": 1772,
+    "body": "[CRITICAL] `provider_matches` also holds streaming matches. With no local copy, the first streaming match stops the loop, so the other streaming services are never searched and only one streaming copy is kept. That goes against the docstring (\"when the track already has, or gets, a match on a non-streaming provider\"). Check only for non-streaming matches, e.g. `any(not p.is_streaming_provider for p, _ in provider_matches)`, and add a test with two streaming providers and no local match.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One critical bug: the early stop also fires after a streaming match, so with no local copy only one streaming copy is kept. There is no spec, and no hardware test is needed."
+ },
+ "request_id": "server-8612-issue-7440584275",
+ "seconds": 99.304804134,
+ "credits": 40.80182
+}
