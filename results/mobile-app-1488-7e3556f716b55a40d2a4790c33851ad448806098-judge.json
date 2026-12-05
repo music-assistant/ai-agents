@@ -1,0 +1,126 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7e3556f716b55a40d2a4790c33851ad448806098",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The project lead already waived this on the PR: the server only offers play or replace as the default queue option, so a request with no option always starts playback.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
+    "line": 28
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This relies on the same premise the lead waived: the default queue option can only be play or replace. With either one, a container sent with start_item plays from the tapped track. The waiting queue is not kept behind it.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/TapAction.kt",
+    "line": 35
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Scopes fail closed by design, and every other write gate in the app works the same way. The window before auth/scopes answers is short, and a failed auth/scopes call already hides most write actions for the session. A tap that opens the item instead of playing it is a mild, recoverable outcome.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/TapSettings.kt",
+    "line": 80
+   },
+   {
+    "ids": [
+     "A3",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The leading button shows \"Play\" and sends option null, but its content description is still cd_play_now (\"Play now\"), the same label as the replace entry in the dropdown.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt",
+    "line": 62
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "CONTRIBUTING.md says to edit only the English strings.xml and never a values-* file. Lokalise removes the deleted keys from the locale files.",
+    "file": "docs/CONTRIBUTING.md",
+    "line": 30
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Removing the per-device, per-context tap settings is a regression. If we go this way, should the app expose the settings?",
+    "raised_by": [
+     "issue-7441513414"
+    ],
+    "settled_by": [
+     "issue-7443508661"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Should the tap settings be per user instead of server-wide?",
+    "raised_by": [
+     "issue-7441877328"
+    ],
+    "settled_by": [
+     "issue-7442317544",
+     "issue-7443238777"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Some per-screen taps make sense: a track tapped in search or discovery and a track tapped on an album or playlist page do different things.",
+    "raised_by": [
+     "issue-7442296720"
+    ],
+    "settled_by": [
+     "issue-7443508661"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Coalescing treats a request with no queue option as one that starts playback, which can drop taps if the server default is add or next.",
+    "raised_by": [
+     "pullreview-6204431746",
+     "review-4812061697"
+    ],
+    "settled_by": [
+     "review-4812151623"
+    ],
+    "status": "waived"
+   },
+   {
+    "point": "After a tap setting is saved, the app should update its own copy so the change takes effect without reconnecting.",
+    "raised_by": [
+     "issue-7441921462"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This replaces the app's per-device tap table with a per-user choice saved in the server's user preferences (`click_action_<type>`), the same keys the web app uses. A new Settings \u2192 Tap screen sets it. A track tapped on an album or playlist page follows the server's Tap & play settings, and taps and the Play button leave the queue option to the server's default. The rework follows the per-user direction agreed in the discussion. Preferences are written with a read-modify-write, so other keys are kept, and the new behaviour is well covered by tests.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "No blocking issues. Two findings about the server's default queue option fall under the lead's earlier waiver. The rest are minor: the Play button's accessibility label, and taps opening items before the user's permissions load."
+ },
+ "request_id": "mobile-app-1488-issue-7444912049",
+ "seconds": 129.60405995899998,
+ "credits": 65.15436
+}
