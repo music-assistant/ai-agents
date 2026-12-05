@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e17cfd3666c29489a2130c3038ab5df1a59d37e8",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "A null option counts as starting playback, so a newer tap replaces a waiting one. When an admin sets a media type's server default to add or next, rapid taps (the normal way to build a queue with that setting) silently drop all but the last waiting request.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
+    "line": 28
+   },
+   {
+    "ids": [
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The leading button shows 'Play' and sends a null option, but its semantics still use cd_play_now ('Play now'), the name of the replace entry in the dropdown.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt",
+    "line": 62
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The removed keys are still in the values-* translation files. They are unused but harmless, and translation sync can drop them.",
+    "file": "composeApp/src/commonMain/composeResources/values-de/strings.xml",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes the app follow the server's Tap & play settings instead of its own per-device tap table. Taps now play or open items as the server says, tracks on album and playlist pages play from there or alone as the server says, and taps and the Play button leave the queue option to the server's default. Settings are read once per connection, with 2.11 defaults for older servers and guests. The direction is clean and well covered. One thing needs a look.\n\n**Requested changes**\n\n1. [PROBLEM] `composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt:28` treats a request with no queue option as one that starts playback, so a newer tap replaces it while it waits. The server's default queue option per media type can be set to add or next. With that setting, tapping several tracks quickly keeps only the last waiting one, and the others are never queued, which breaks the rule that add/next are never replaced. Treating a null option as not starting playback (or reading the server's default along with the tap settings) avoids losing taps.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
+    "line": 28,
+    "body": "[PROBLEM] The server's default queue option can be set to add or next for a media type. Then a null option doesn't start playback, and replacing the waiting request here drops taps that should have been queued. Treating null like ADD/NEXT (never replaced) is the safe choice.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: taps that leave the queue option to the server can be dropped during coalescing when the server's default is add or next. Everything else is minor."
+ },
+ "request_id": "mobile-app-1488-issue-7441373430",
+ "seconds": 58.26094186800003,
+ "credits": 28.26132
+}
