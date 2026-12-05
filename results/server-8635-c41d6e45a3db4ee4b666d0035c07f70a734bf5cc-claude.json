@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c41d6e45a3db4ee4b666d0035c07f70a734bf5cc",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 95,
+   "explanation": "The category key is still `click_actions` (`CATEGORY_CLICK_ACTIONS`), but it now only holds the album and playlist track play actions. The other-language translation files also still label it as click actions until translators update them.",
+   "fix": "Optionally rename the constant, or add a short comment saying the key is kept for frontend compatibility."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Outside the translation files, nothing in repo/ still refers to the removed CONF_DEFAULT_CLICK_ACTION_* or CLICK_ACTION_* constants. The only remaining Python matches are the unchanged CATEGORY_CLICK_ACTIONS category, which the two play-action entries still use.",
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "line": 284
+  },
+  {
+   "fact": "The server never read the click-action values (the README says so). Dropping them only affects clients, and the companion frontend PR moves that choice into each user's profile. Saved admin values are deliberately not carried over, as the description states.",
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "line": 650
+  },
+  {
+   "fact": "No schema constants change, and no API command or DB migration is added, so no version bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/strings.json",
+   "why": "Large file. Only the changed hunk was read."
+  },
+  {
+   "file": "music_assistant/controllers/player_queues/strings.json",
+   "why": "Only the removed hunk was read. The remaining entries were not changed."
+  },
+  {
+   "file": "music_assistant/translations/en.json",
+   "why": "Large generated file. Only the changed hunks were read."
+  },
+  {
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "why": "Large file. Only the changed sections and the surrounding config-entry section were read."
+  },
+  {
+   "file": "music_assistant/controllers/player_queues/config.py",
+   "why": "Lines 1\u2013300 were read, which cover every changed part. The rest of the file was not changed."
+  }
+ ],
+ "summary": "A clean removal of the unused server-wide click-action settings, with matching updates to the README, strings and tests. The only point is an optional one about the category key that is still named `click_actions`.",
+ "request_id": "server-8635-issue-7444605664",
+ "seconds": 60.10989069499999,
+ "credits": 38.63836
+}
