@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dfe74f62d585016ec77d75378ce60ce787fc5f23",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/tidal/streaming.py",
+   "line": 263,
+   "explanation": "Every HTTP error status from the CDN fails the segment on the first try, including a 503 or 429, so a short CDN overload still skips about 4 seconds of audio. The ffmpeg input args for direct HTTP streams do retry on these statuses (`-reconnect_on_http_error 5xx,429` in helpers/ffmpeg.py).",
+   "fix": "Treat 5xx and 429 as transient: only skip the retry when `err.status` is below 500 and not 429."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Tidal provider. The new `/tidal-dash/<hash>/*` route uses the stream server's existing prefix matching for routes registered with `/*`, so the shared webserver code is unchanged.",
+   "file": "music_assistant/helpers/webserver.py",
+   "line": 243
+  }
+ ],
+ "unread": [],
+ "summary": "Proxying the DASH segments through the stream server with bounded retries fits the issue and keeps CDN URLs and tokens out of the served manifest and logs. Only one optional point: HTTP 5xx and 429 from the CDN are not retried.",
+ "request_id": "server-8493-issue-7429331182",
+ "seconds": 173.473953842,
+ "credits": 66.70218
+}
