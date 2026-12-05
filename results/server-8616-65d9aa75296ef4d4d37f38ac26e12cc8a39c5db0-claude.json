@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "65d9aa75296ef4d4d37f38ac26e12cc8a39c5db0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No code in repo/ still refers to FileKey, FileStreams, KeptItemStream, MAX_FILES_PER_PLAYER, MAX_MIXED_FILES_PER_PLAYER or the key fields queue_id/queue_item_id. Every caller in the controller uses the new names, so removing the old ones from file_stream.py breaks nothing.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 138
+  },
+  {
+   "fact": "KeptStreams.get/add/release are copied unchanged and keep the same limits (3 streams, 2 mixes per player). Release matches on the renamed owner_id, which sits in the same place in the key as queue_id did, so release_file_streams works as before.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 99
+  },
+  {
+   "fact": "kept_streams.py imports file_stream, but file_stream does not import kept_streams, so the new module adds no import cycle.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 12
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/controller.py",
+   "why": "Very large file; I read the diff hunks and used grep for every use of the kept-stream registries, keys and limits, but did not read the whole file."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream.py",
+   "why": "Only the diff hunks were read; the changes are renames only."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_crossfade.py",
+   "why": "Only the diff hunks were read; the changes are renames only."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_route.py",
+   "why": "Only the diff hunks were read; the changes are renames only."
+  },
+  {
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "why": "Only the diff hunks were read; the changes are renames only."
+  },
+  {
+   "file": "tests/controllers/streams/test_live_hls_route.py",
+   "why": "Only the diff hunks were read; the changes are renames only."
+  }
+ ],
+ "summary": "This moves and renames the kept-stream list without changing behaviour. No old names are left in the repository, the README lists the new file and no schema numbers change. No findings.",
+ "request_id": "server-8616-issue-7440616102",
+ "seconds": 39.332381166999994,
+ "credits": 26.26284
+}
