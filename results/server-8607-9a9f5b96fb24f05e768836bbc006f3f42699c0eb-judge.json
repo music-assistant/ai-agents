@@ -7,13 +7,15 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Land this route only after #8606, so a used-up proxy budget doesn't put a cooldown on the Apple client's shared throttler.",
+    "point": "Make sure the Apple Music proxy route lands only after #8606. Otherwise a used-up proxy budget puts a cooldown on the Apple client's shared throttler and blocks library and playback license requests.",
     "raised_by": [
+     "pullreview-6203947632",
      "review-4811708166"
     ],
     "settled_by": [
      "review-4811713431",
-     "review-4812287162"
+     "review-4812287162",
+     "review-4812305389"
     ],
     "status": "addressed"
    }
@@ -24,12 +26,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds an `applemusic` route to the provider proxy. Apple Music catalog GET requests under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` now go through the proxy. Library, station, playback, licence and token-check requests still go directly to Apple. Nothing is routed until a proxy address is set (`PROXY_BASE_URL` is still empty). The tests build requests the way the Apple Music client does, and the README lists the new route.\n\nThe earlier point is still fixed. The branch includes #8606, so a used-up budget raises `ProxyBudgetUsedUpError` (`music_assistant/controllers/provider_proxy/controller.py:46`) instead of `RateLimited`. Because of that, `throttle_with_retries` sets no cooldown on the Apple client's shared throttler (`music_assistant/helpers/throttle_retry.py:422`).\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds an `applemusic` route to the provider proxy. Apple Music catalog GETs under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` now go through the proxy. Library, station, playback, license and token-check requests stay direct. Nothing is routed until a proxy address is set. The branch now includes #8606. A used-up budget raises `ProxyBudgetUsedUpError`, which is not a `RateLimited`, so the Apple client's shared throttler gets no cooldown and its other requests aren't held back.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No new findings. The earlier throttler-cooldown point is fixed now that the branch includes #8606, and the PR looks good."
+  "summary": "No issues found. The earlier #8606 point is fixed in the code, so this is almost ready."
  },
- "request_id": "server-8607-push-9a9f5b96fb24",
- "seconds": 17.699147143000005,
- "credits": 14.8158
+ "request_id": "server-8607-issue-7444978272",
+ "seconds": 17.053333999999992,
+ "credits": 14.20754
 }
