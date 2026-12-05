@@ -14,6 +14,7 @@ Environment:
 """
 
 import copy
+import hashlib
 import json
 import os
 import sys
@@ -63,6 +64,15 @@ def response_shas(triage, token):
     if tree.get("truncated"):
         log("warning: the responses tree came back truncated")
     return {item["path"]: item["sha"] for item in tree.get("tree", [])}
+
+
+def fingerprint_of(key, pull, shas, poller, gate, team_hash):
+    """What the PR's entry is built from beyond the PR itself: its responses file, its poller bits, its head's gate outcomes, the Team."""
+    head = pull["head"]["sha"]
+    requested = [(poller.get(f"{kind}_requests", {}).get(key) or {}).get("head_sha") for kind in ("approve", "merge")]
+    ended = sorted(str(e.get("outcome")) for e in gate["ended"]
+                   if f"{e['request']['repo']}#{e['request']['pr']}" == key and e["request"].get("head_sha") == head)
+    return [pull["updated_at"], head, shas.get(f"{key.replace('#', '-')}.json"), key in poller.get("muted", []), *requested, ended, team_hash]
 
 
 def routine_reviewed(theirs, head):
@@ -175,22 +185,27 @@ def main(argv):
     now = pr.clock()
     listed, failed = open_pulls(bot)
     shas = response_shas(triage, token)
-    routine = (needs_triage.read_json(triage, "state.json", "main", token)[0] or {}).get("prs") or {}
+    routine_state, main_sha = needs_triage.read_json(triage, "state.json", "main", token)
+    routine = (routine_state or {}).get("prs") or {}
     _, _, routine_blocks = dashboard.parse(needs_triage.read_text(triage, "DASHBOARD.md", "main", token)[0] or "")
     poller = needs_triage.read_json(triage, "poller.json", "poller-state", token)[0] or {}
     gate = {"ended": [], **(needs_triage.read_json(triage, needs_triage.GATE_PATH, needs_triage.GATE_BRANCH, token)[0] or {})}
     last, state_sha = needs_triage.read_json(triage, "state.json", BRANCH, token)
     cache, cache_sha = needs_triage.read_json(triage, "cache.json", BRANCH, token)
-    if cache is None and failed:
+    cold = cache is None
+    if cold or state_sha == main_sha:  # a branch made from main holds main's state.json until a shadow run has written its own
+        last = None
+    if cold and failed:
         raise RuntimeError(f"couldn't list the open PRs of {', '.join(failed)}, and there is no cache to keep them from")
     cache = cache or {}
     run = SimpleNamespace(triage=triage, token=token, bot=bot, now=now, routine=routine, routine_blocks=dict(routine_blocks),
                           poller=poller, gate=gate, team=pr.team_list(triage, token), replies=[], reminders=[])
+    team_hash = hashlib.sha256(",".join(sorted(name.lower() for name in run.team)).encode()).hexdigest()[:12]
 
     built = {key: item for key, item in cache.items() if key.partition("#")[0] in failed}
     for key, pull in sorted(listed.items(), key=lambda item: dashboard.sort_key(item[0])):
         head, old = pull["head"]["sha"], cache.get(key)
-        fingerprint = [pull["updated_at"], head, shas.get(f"{key.replace('#', '-')}.json"), key in poller.get("muted", [])]
+        fingerprint = fingerprint_of(key, pull, shas, poller, gate, team_hash)
         step = unchanged(old, fingerprint, routine.get(key), head)
         if step == "keep":
             built[key] = old
@@ -201,10 +216,13 @@ def main(argv):
         try:
             item, replies, reminders = fetch(key, run, (old or {}).get("entry"))
         except Exception as err:  # one PR's failure never takes it, or the others, off the dashboard
-            if not old:
+            if cold:
                 raise
-            log(f"warning: couldn't rebuild {key}, so it keeps its entry and block from the last run: {err}")
-            built[key] = old
+            if old:
+                log(f"warning: couldn't rebuild {key}, so it keeps its entry and block from the last run: {err}")
+                built[key] = old
+            else:
+                log(f"warning: couldn't build {key}, new since the last run, so it waits for the next run: {err}")
             continue
         built[key] = {"fingerprint": fingerprint, **item}
         run.replies += replies
@@ -222,13 +240,14 @@ def main(argv):
     text = dashboard.join(top, dashboard.MARKER + "\n\n", [(key, built[key]["block"]) for key in keys])
     if len(text.encode()) > dashboard.LIMIT:
         log("warning: DASHBOARD.md is over 450 KB")
-    files = {"state.json": json.dumps(state, indent=1, ensure_ascii=False), "DASHBOARD.md": text,
-             "cache.json": json.dumps({key: built[key] for key in keys}, indent=1, ensure_ascii=False)}
+    files = {"DASHBOARD.md": text, "cache.json": json.dumps({key: built[key] for key in keys}, indent=1, ensure_ascii=False)}
     # Task 9 adds COMPARE.md to files here.
+    files["state.json"] = json.dumps(state, indent=1, ensure_ascii=False)  # last: a failed write before it keeps last_run_at
     if os.environ.get("DRY_RUN") == "1":
         log(f"[dry run] would write {', '.join(files)} to {BRANCH}")
         return 0
-    known = {"state.json": state_sha, "cache.json": cache_sha}
+    created = needs_triage.ensure_branch(triage, token, BRANCH)  # with main's files in it, so their shas are read again
+    known = {} if created else {"state.json": state_sha, "cache.json": cache_sha}
     for path, content in files.items():
         sha = known[path] if path in known else needs_triage.read_text(triage, path, BRANCH, token)[1]
         needs_triage.write_text(triage, token, BRANCH, path, content, sha, f"Dashboard shadow run {now:%Y-%m-%d %H:%M} UTC")

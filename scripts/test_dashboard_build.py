@@ -2,6 +2,7 @@
 
 import base64
 import copy
+import hashlib
 import json
 import re
 import sys
@@ -70,8 +71,13 @@ class Fake(FakeGitHub):
             return {"name": SHADOW} if SHADOW in self.branches else None
         if rest == "git/ref/heads/main":
             return {"object": {"sha": "m" * 40}}
-        if rest == "git/refs":
-            self.branches.add(body["ref"].removeprefix("refs/heads/"))
+        if rest == "git/refs":  # as GitHub: the new branch starts at main's commit, so it has main's files
+            branch = body["ref"].removeprefix("refs/heads/")
+            self.branches.add(branch)
+            for (on, path), text in list(self.texts.items()):
+                if on == "main":
+                    self.texts[(branch, path)] = text
+                    self.text_shas[(branch, path)] = self.text_shas.get((on, path), "t0")
             return {}
         if match := re.fullmatch(r"contents/(state\.json|DASHBOARD\.md|cache\.json|COMPARE\.md)", rest):
             path = match.group(1)
@@ -80,7 +86,10 @@ class Fake(FakeGitHub):
                 return text if raw or text is None else {"content": b64(text), "sha": self.text_shas.get((ref, path), "t0")}
             branch = body["branch"]
             assert branch in self.branches
-            if body.get("sha") != (self.text_shas.get((branch, path), "t0") if (branch, path) in self.texts else None):
+            there = (branch, path) in self.texts
+            if there and not body.get("sha"):  # as GitHub: a PUT without a sha for a file that exists
+                raise RuntimeError("422 invalid") from urllib.error.HTTPError(path, 422, "Unprocessable", {}, None)
+            if body.get("sha") != (self.text_shas.get((branch, path), "t0") if there else None):
                 raise RuntimeError("sha conflict") from urllib.error.HTTPError(path, 409, "Conflict", {}, None)
             self.texts[(branch, path)] = base64.b64decode(body["content"]).decode()
             self.text_shas[(branch, path)] = f"t{len(self.puts)}"
@@ -175,7 +184,8 @@ def test_builds_actions_reviewed_pr(gh):
     assert "Close." in blocks(text)["server#1"]
     cached = gh.shadow("cache.json")["server#1"]
     assert cached["carried"] is False and cached["entry"] == entry and cached["block"] == blocks(text)["server#1"]
-    assert cached["fingerprint"] == ["2026-12-05T08:00:00Z", H, "f0", False]
+    team = hashlib.sha256(b"alice,bob").hexdigest()[:12]
+    assert cached["fingerprint"] == ["2026-12-05T08:00:00Z", H, "f0", False, None, None, [], team]
 
 
 def test_carries_over_routine_entry(gh):
@@ -272,6 +282,64 @@ def test_creates_branch_when_missing(gh):
     gh.calls.clear()
     assert build.main([]) == 0
     assert f"POST repos/{TRIAGE}/git/refs" not in gh.calls
+
+
+@pytest.mark.parametrize("left_over", [False, True])
+def test_main_files_on_a_new_branch_are_not_a_previous_run(gh, left_over):
+    """A branch made from main holds main's state.json and DASHBOARD.md: on the first run (or after a first run that died before
+    writing) they are overwritten, never read as the shadow's last run."""
+    recent = (gh.now - timedelta(days=2)).isoformat()
+    routine(gh, {"server#8": {"repo": "server", "number": 8, "title": "Gone", "size": "S", "auto_approved_at": recent}})
+    if left_over:  # made by a run that died before its writes, and main's state.json has changed since
+        gh.branches.add(SHADOW)
+        gh.texts[(SHADOW, "state.json")], gh.text_shas[(SHADOW, "state.json")] = gh.texts[("main", "state.json")], "old"
+        gh.texts[(SHADOW, "DASHBOARD.md")] = gh.texts[("main", "DASHBOARD.md")]
+    assert build.main([]) == 0
+    state = gh.shadow("state.json")
+    assert state["last_run_at"] == gh.now.isoformat() and "server#8" not in state["prs"]
+    assert not gh.shadow("DASHBOARD.md").startswith("Routine summary.")
+
+
+def test_state_json_is_written_last(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    assert gh.puts[-1][0].endswith("contents/state.json")
+    before = gh.shadow("state.json")
+    gh.later(60)
+    gh.broken.add(f"PUT repos/{TRIAGE}/contents/cache.json")
+    with pytest.raises(RuntimeError):
+        build.main([])
+    assert gh.shadow("state.json") == before
+
+
+def test_unchanged_pr_is_rebuilt_when_an_approve_is_requested(gh):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    gh.state["approve_requests"] = {"server#1": {"head_sha": H, "time": gh.now.isoformat()}}
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert any("pulls/1/reviews" in c for c in gh.calls)
+    assert "approve requested" in gh.shadow("state.json")["prs"]["server#1"]["badges"]
+
+
+def test_new_pr_that_fails_waits_for_the_next_run(gh, capsys):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    gh.prs["server#2"] = pull(2)
+    reviewed(gh, 2)
+    gh.broken.add("repos/music-assistant/server/pulls/2/reviews")
+    assert build.main([]) == 0
+    assert "server#2" not in gh.shadow("state.json")["prs"] and "server#2" not in blocks(gh.shadow("DASHBOARD.md"))
+    assert "server#1" in gh.shadow("state.json")["prs"]
+    assert re.search(r"warning: .*server#2", capsys.readouterr().out)
+
+
+def test_failure_on_a_cold_cache_writes_nothing(gh):
+    reviewed(gh, 1)
+    gh.broken.add("repos/music-assistant/server/pulls/1/reviews")
+    with pytest.raises(RuntimeError):
+        build.main([])
+    assert writes(gh) == [] and SHADOW not in gh.branches
 
 
 def test_never_writes_main(gh):

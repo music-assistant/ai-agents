@@ -274,11 +274,19 @@ def fire(payload):
     return False
 
 
+def ensure_branch(repo, token, branch):
+    """Make the branch from main's head, with main's files, if it isn't there; returns whether it was made."""
+    if api("GET", f"repos/{repo}/branches/{branch}", token):
+        return False
+    main = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
+    api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": main})
+    return True
+
+
 def write_text(repo, token, branch, path, text, sha, message):
     """PUT a file on a branch, first made from main if it isn't there; returns the file's new sha. sha is the file's, None for a new one."""
-    if not sha and not api("GET", f"repos/{repo}/branches/{branch}", token):
-        main = api("GET", f"repos/{repo}/git/ref/heads/main", token)["object"]["sha"]
-        api("POST", f"repos/{repo}/git/refs", token, {"ref": f"refs/heads/{branch}", "sha": main})
+    if not sha:
+        ensure_branch(repo, token, branch)
     body = {"message": message, "branch": branch, "content": base64.b64encode(text.encode()).decode()}
     if sha:
         body["sha"] = sha
