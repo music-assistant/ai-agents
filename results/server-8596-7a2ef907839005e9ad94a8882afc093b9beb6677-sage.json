@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a2ef907839005e9ad94a8882afc093b9beb6677",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 2202,
+   "explanation": "The Sendspin provider reads queue state (`index_in_buffer`, `flow_mode`) and the streams controller's internal `AudioBuffer` (`eof`, `seconds_ahead`) to recreate the controller's rule for how much of the end of a track it holds back for the crossfade. That rule is owned by the streams/queue controllers. Expose it as a controller method, for example `mass.streams` telling whether a queue's source is short of its fade bank, so the provider does not depend on buffer internals and other push-based players can use it.",
+   "principle": "Providers must not read queue state directly; keep shared streaming logic in its controller and coordinate through the controller API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 1330,
+   "explanation": "`_leave_crossfade_to_source` checks the source buffer every 0.5 s in a sleep loop. The `AudioBuffer` already signals new data through a condition, so the session could wait on that signal instead of polling.",
+   "principle": "Stay event-driven, and prefer existing wait mechanisms over hand-rolled sleep loops.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2810#discussion_r2620775575"
+  }
+ ],
+ "request_id": "server-8596-issue-7439205440",
+ "seconds": 154.61022432200002,
+ "credits": 72.56768
+}
