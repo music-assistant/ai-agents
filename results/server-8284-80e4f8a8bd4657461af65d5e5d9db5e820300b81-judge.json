@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "80e4f8a8bd4657461af65d5e5d9db5e820300b81",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The lead reviewed these tests and asked that they be kept with behaviour assertions instead of patched hooks, which the author did. They give end-to-end coverage of the late-record path through the real provider. This is not excess complexity in the shipped code.",
+    "file": "tests/providers/airplay/test_late_airplay_record.py",
+    "line": 124
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Fix the bug at the config entry: always add the streaming_mode entry with hidden=len(mode_options) < 2, remove the discovery hook, the on_protocol_config_change call and the README addition, and update the tests to assert behaviour.",
+    "raised_by": [
+     "pullreview-6119891601",
+     "review-4744990447"
+    ],
+    "settled_by": [
+     "issue-7441853660"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Leave the /info format probe for the late record out of this PR.",
+    "raised_by": [
+     "issue-7250743154"
+    ],
+    "settled_by": [
+     "pullreview-6119891601"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7338224950",
+    "issue-7352801938",
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @Kyzcreig! After a restart, a speaker set up from its RAOP record alone used to lose its saved streaming mode. Now the `streaming_mode` config entry is always returned, and it is hidden when there is nothing to choose, the same way `CONF_ENABLE_HIRES` is handled. So the saved value survives the registration parse and is used once the `_airplay` record arrives. `streaming_mode` still falls back to automatic until that record is stored. The change is small, matches what was asked for on the earlier version, and the JBL Bar 300 test was repeated on this version.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "A small, correct fix at the config entry, done as the lead asked, with a repeated hardware test. Nothing to change."
+ },
+ "request_id": "server-8284-push-80e4f8a8bd46",
+ "seconds": 26.08616065199999,
+ "credits": 19.78332
+}
