@@ -1,0 +1,93 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c33ae6fdc6163773a4379996ea7569a3986ef72f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "get_audio_source_stream reads _iter_audio_source_pcm with a bare async for (audio.py:2052). That function reads realtime_pcm_pacer and get_media_stream the same way (audio.py:6445, 6449), and get_queue_item_stream reads get_audio_source_stream bare too (audio.py:2139). Closing the outer generator leaves the plugin pipe and the resampling ffmpeg to the loop's async-generator finalizer, which runs as a separate task, so on_source_unselected can still run while they are open. This is not a regression, but it means the PR's main claim only holds for the outermost layer. The new tests mock that layer, so they don't catch it. It counts as a problem rather than critical.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 2052
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private static helper has a multi-line docstring with a :param: list and sits above the public tests. That is a style point only.",
+    "file": "tests/controllers/streams/test_audio_sources.py",
+    "line": 991
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Same docstring and ordering style point for _source_stream.",
+    "file": "tests/controllers/streams/test_audio_sources.py",
+    "line": 1045
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The announcement test never ran the ffmpeg branch; use an output format that differs from ANNOUNCEMENT_PCM_FORMAT.",
+    "raised_by": [
+     "pullreview-6188402304"
+    ],
+    "settled_by": [
+     "review-4799421902",
+     "issue-7410733365"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "AudioSourceStream._iter_pcm read get_audio_source_stream with a bare async for, so the source was released while its stream was still open.",
+    "raised_by": [
+     "pullreview-6198071142"
+    ],
+    "settled_by": [
+     "issue-7428379548"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm the change on a real device.",
+    "raised_by": [
+     "pullreview-6198071142"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR closes the stream behind a live audio source, and behind an announcement, as soon as the player stops reading. On both live-source paths, `on_source_unselected` now runs after the source's stream is closed. Both earlier requested changes are fixed: the announcement test now covers the ffmpeg branch, and `AudioSourceStream._iter_pcm` now closes its source stream before it releases the source. The announcement change looks correct. For live sources, though, the early close still stops at the first layer.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/controllers/streams/audio.py:2052`: `get_audio_source_stream` reads `_iter_audio_source_pcm` with a bare `async for`. In turn, `_iter_audio_source_pcm` reads `realtime_pcm_pacer` and `get_media_stream` the same way (`audio.py:6445`, `6449`), and `realtime_pcm_pacer` does the same with the provider's generator. `get_queue_item_stream` also reads `get_audio_source_stream` bare (`audio.py:2139`). An `async for` doesn't close the generator it reads. So the plugin's pipe and the resampling ffmpeg (for example for Snapcast or universal groups at 48 kHz) are still closed later, by the loop's async-generator finalizer, possibly after the plugin has been told the source is released. Wrapping these inner reads in `async with aclosing(...)` would carry the close down the whole chain. A test that doesn't mock `get_audio_source_stream` would cover it.\n\nThis changes how audio is streamed to physical players, so please also confirm it on a real device.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 376,
+    "body": "[PROBLEM] This closes `get_audio_source_stream`, but the close doesn't go any deeper. That generator reads `_iter_audio_source_pcm` with a bare `async for` (`audio.py:2052`), which reads `realtime_pcm_pacer` and `get_media_stream` the same way (`audio.py:6445`, `6449`). The plugin's pipe and the resampling ffmpeg are still left to the async-generator finalizer, possibly after `on_source_unselected`. Wrap those inner reads in `aclosing(...)` as well, and the bare read at `audio.py:2139` that the queue-item path uses.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: for live sources the early close stops at the outer generator, so the plugin pipe and ffmpeg can still outlive on_source_unselected. Both earlier requested changes are fixed; no real-device test has been confirmed yet."
+ },
+ "request_id": "server-8545-issue-7428379548",
+ "seconds": 81.106623877,
+ "credits": 37.06374
+}
