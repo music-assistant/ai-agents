@@ -3,6 +3,7 @@
 
 import os
 import sys
+from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import requests_state as rules  # noqa: E402
@@ -44,26 +45,64 @@ def spec_of(judge):
     return ((judge or {}).get("answer") or {}).get("spec") or []
 
 
-def badges_of(key, head, entry, log, reviews, judge, poller, gate, team, association, failed=None):
+def team_approvals(reviews, head, team):
+    """The approvals of the head that still stand: each Team member's latest review on it that isn't a comment, if it is APPROVED."""
+    latest = {}
+    for r in sorted(reviews, key=lambda r: r.get("submitted_at") or ""):
+        if r.get("commit_id") == head and login_of(r) in team and r.get("state") != "COMMENTED":
+            latest[login_of(r)] = r
+    return [r for r in latest.values() if r.get("state") == "APPROVED"]
+
+
+def when(iso):
+    return datetime.fromisoformat(iso.replace("Z", "+00:00"))
+
+
+def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previous, commits=()):
+    """(status, attention_since) by the routine's rules (TRIAGE.md step 8). `previous` is last run's built entry, or {}.
+    `comments` are the PR's issue comments, `commits` GitHub's PR commits."""
+    if pull.get("draft"):
+        return "draft", None
+    author = pull["user"]["login"]
+    events = [r["submitted_at"] for r in team_approvals(reviews, entry["head_sha"], team) if r.get("submitted_at")]
+    if entry["verdict"] == "ready to merge" and entry.get("reviewed_at"):
+        events.append(entry["reviewed_at"])
+    if reporter_reply is not None:
+        events.append(reporter_reply["created_at"])
+    ours = [t for t, who in ((r.get("submitted_at"), login_of(r)) for r in reviews) if t and (who in team or who == bot)]
+    ours += [c["created_at"] for c in comments if login_of(c) in (*team, bot)]
+    theirs = [r["submitted_at"] for r in reviews if login_of(r) == author and r.get("submitted_at")]
+    theirs += [c["created_at"] for c in comments if login_of(c) == author]
+    theirs += [c["commit"]["committer"]["date"] for c in commits]
+    if ours and theirs and when(max(theirs, key=when)) > when(max(ours, key=when)):
+        events.append(max(theirs, key=when))
+    if not events:
+        return "waiting for author", None
+    if previous.get("status") == "needs maintainer attention" and previous.get("attention_since"):
+        return "needs maintainer attention", previous["attention_since"]
+    return "needs maintainer attention", min(events, key=when)
+
+
+def badges_of(key, head, entry, log, reviews, judge, poller, gate, team, association):
     """The scripted badges, in a fixed order. dashboard.badges() adds its own (size, SLA, draft, behind, conflict, and so on)."""
     legs = (entry or {}).get("legs", {})
     spec = [row for row in spec_of(judge) if row.get("status") != "not-applicable"]
     found = [
-        ("review failed on Actions", review_failed(log, head, gate, key) if failed is None else failed),
+        ("review failed on Actions", review_failed(log, head, gate, key)),
         ("no GPT review", entry is not None and legs.get("grok") != "ok"),
         ("no Sage review", entry is not None and legs.get("sage") != "ok"),
         ("open maintainer point", any(p.get("team") for p in (entry or {}).get("open_points", []))),
-        ("maintainer approved", any(r.get("state") == "APPROVED" and r.get("commit_id") == head and login_of(r) in team for r in reviews)),
+        ("maintainer approved", bool(team_approvals(reviews, head, team))),
         ("muted", key in poller.get("muted", [])),
         ("approve requested", poller.get("approve_requests", {}).get(key, {}).get("head_sha") == head),
         ("merge requested", poller.get("merge_requests", {}).get(key, {}).get("head_sha") == head),
-        (f"spec {sum(row['status'] == 'met' for row in spec)}/{len(spec)}", bool(spec_of(judge))),
+        (f"spec {sum(row.get('status') == 'met' for row in spec)}/{len(spec)}", bool(spec_of(judge))),
         ("first-time contributor", association in FIRST_TIME_CONTRIBUTOR),
     ]
     return [name for name, on in found if on]
 
 
-def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now):
+def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now, comments=(), reporter_reply=None, previous=None, commits=()):
     """The state entry of the PR: what the routine's `state.json` holds for it, minus status and attention_since."""
     repo, number = key.split("#")
     head = pull["head"]["sha"]
@@ -71,7 +110,7 @@ def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now):
     verdict = entry.get("verdict") if entry else None
     legs = entry.get("legs", {}) if entry else {}
     blocked = entry.get("blocked", []) if entry else []
-    return {
+    built = {
         "repo": repo,
         "number": int(number),
         "title": pull["title"],
@@ -96,4 +135,7 @@ def entry_of(key, pull, reviews, log, judge, posted, poller, gate, team, now):
         "spec": spec_of(judge),
         "posted": posted.get("url") if posted and posted.get("head_sha") == head else None,
         "request_id": entry.get("request_id") if entry else None,
+        "reviewed_at": entry.get("time") if entry else None,
     }
+    built["status"], built["attention_since"] = status_of(built, pull, reviews, comments, reporter_reply, team, BOT, previous or {}, commits)
+    return built

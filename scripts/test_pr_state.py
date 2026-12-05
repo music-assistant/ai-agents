@@ -32,8 +32,9 @@ def gate(ended=()):
 POLLER = {"muted": [], "approve_requests": {}, "merge_requests": {}}
 
 
-def build(log, p=None, reviews=(), judge=None, posted=None, poller=POLLER, g=None):
-    return ps.entry_of(KEY, p or pull(), list(reviews), log, judge, posted, poller, g or gate(), TEAM, NOW)
+def build(log, p=None, reviews=(), judge=None, posted=None, poller=POLLER, g=None, comments=(), reply=None, previous=None, commits=()):
+    return ps.entry_of(KEY, p or pull(), list(reviews), log, judge, posted, poller, g or gate(), TEAM, NOW,
+                       list(comments), reply, previous or {}, list(commits))
 
 
 def test_latest_ok_entry_for_head_wins():
@@ -115,3 +116,79 @@ def test_posted_and_spec_and_optional_fields():
     assert out["posted"] == "u" and out["schema"] == {"x@y": 3} and out["spec"] == judge["answer"]["spec"]
     assert out["open_points"] == [] and out["hardware"] is None and out["request_id"] == "r1"
     assert build([entry()], posted={"url": "u", "head_sha": "c" * 40})["posted"] is None
+
+
+ATTN = "needs maintainer attention"
+WAIT = "waiting for author"
+
+
+def status(log=None, p=None, reviews=(), comments=(), reply=None, previous=None, commits=()):
+    out = build(log or [entry()], p, reviews, comments=comments, reply=reply, previous=previous, commits=commits)
+    return out["status"], out["attention_since"]
+
+
+def said(login, at):
+    return {"user": {"login": login}, "created_at": at}
+
+
+def test_status_draft():
+    reviews = [{"user": {"login": "kahrendt"}, "state": "APPROVED", "commit_id": HEAD, "submitted_at": "2026-12-05T01:00:00Z"}]
+    assert status(p=pull(draft=True), reviews=reviews) == ("draft", None)
+
+
+def test_team_approval_needs_attention():
+    reviews = [{"user": {"login": "kahrendt"}, "state": "APPROVED", "commit_id": HEAD, "submitted_at": "2026-12-05T01:00:00Z"}]
+    assert status(reviews=reviews) == (ATTN, "2026-12-05T01:00:00Z")
+
+
+def test_ready_needs_attention():
+    log = [entry(verdict="ready-to-merge", time="2026-12-04T09:00:00Z")]
+    assert status(log) == (ATTN, "2026-12-04T09:00:00Z")
+
+
+def test_reporter_reply_needs_attention():
+    assert status(reply={"created_at": "2026-12-05T03:00:00Z"}) == (ATTN, "2026-12-05T03:00:00Z")
+
+
+def test_author_answered_needs_attention():
+    reviews = [{"user": {"login": "Bot-MArley"}, "state": "COMMENTED", "submitted_at": "2026-12-04T10:00:00Z"}]
+    assert status(reviews=reviews, comments=[said("dev", "2026-12-04T12:00:00Z")]) == (ATTN, "2026-12-04T12:00:00Z")
+    commits = [{"commit": {"committer": {"date": "2026-12-04T13:00:00Z"}}}]
+    assert status(reviews=reviews, commits=commits) == (ATTN, "2026-12-04T13:00:00Z")
+    own_review = [*reviews, {"user": {"login": "dev"}, "state": "COMMENTED", "submitted_at": "2026-12-04T14:00:00Z"}]
+    assert status(reviews=own_review) == (ATTN, "2026-12-04T14:00:00Z")
+
+
+def test_bot_review_after_author_waits():
+    reviews = [{"user": {"login": "Bot-MArley"}, "state": "COMMENTED", "submitted_at": "2026-12-04T10:00:00Z"}]
+    assert status(reviews=reviews, comments=[said("dev", "2026-12-04T09:00:00Z")]) == (WAIT, None)
+    assert status(comments=[said("dev", "2026-12-04T09:00:00Z"), said("kahrendt", "2026-12-04T10:00:00Z")]) == (WAIT, None)
+    assert status() == (WAIT, None)  # no team or bot word at all
+    assert status(comments=[said("dev", "2026-12-04T09:00:00Z")]) == (WAIT, None)
+
+
+def test_attention_since_kept_while_status_holds():
+    previous = {"status": ATTN, "attention_since": "2026-11-20T00:00:00Z"}
+    assert status(reply={"created_at": "2026-12-05T03:00:00Z"}, previous=previous) == (ATTN, "2026-11-20T00:00:00Z")
+
+
+def test_attention_since_resets_after_waiting():
+    previous = {"status": WAIT, "attention_since": None}
+    assert status(reply={"created_at": "2026-12-05T03:00:00Z"}, previous=previous) == (ATTN, "2026-12-05T03:00:00Z")
+
+
+def test_attention_since_is_the_earliest_event():
+    log = [entry(verdict="ready-to-merge", time="2026-12-04T09:00:00Z")]
+    assert status(log, reply={"created_at": "2026-12-05T03:00:00Z"}) == (ATTN, "2026-12-04T09:00:00Z")
+
+
+def test_superseded_approval_doesnt_count():
+    def review(state, at):
+        return {"user": {"login": "kahrendt"}, "state": state, "commit_id": HEAD, "submitted_at": at}
+    approved = review("APPROVED", "2026-12-05T01:00:00Z")
+    changes = review("CHANGES_REQUESTED", "2026-12-05T02:00:00Z")
+    comment = review("COMMENTED", "2026-12-05T03:00:00Z")
+    assert "maintainer approved" not in build([entry()], reviews=[approved, changes])["badges"]
+    assert status(reviews=[changes, approved, changes])[0] == WAIT
+    assert "maintainer approved" in build([entry()], reviews=[approved, comment])["badges"]
+    assert status(reviews=[approved, comment]) == (ATTN, "2026-12-05T01:00:00Z")
