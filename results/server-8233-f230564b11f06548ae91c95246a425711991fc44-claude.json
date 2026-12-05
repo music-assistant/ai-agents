@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f230564b11f06548ae91c95246a425711991fc44",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/wiim/README.md",
+   "line": 115,
+   "explanation": "The README is now out of date. 'Active Source' still says Network-mode playback falls back to the queue or `unknown`, and that the source list holds only the inputs plus AirPlay, Spotify and Unknown. 'False start' (line 197) and the file structure (no `sources.py`) are also out of date. The repo standards require a change that makes a provider README wrong to update it in the same PR.",
+   "fix": "Describe the two rules: our own stream is the queue, and a vendor maps to a service or `external`. Add the new external sources, the pending-handover exception, the vendor exception to the false-start guard, and `sources.py` to the file list."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 703,
+   "explanation": "`ma_stream_pending` has no time limit. `_ma_stream_uri` is only cleared when `_sync_position` sees the device report our URL, or by `stop`. If the device never loads our stream (it fails to load, or Tidal Connect takes over during the handover), the vendor is ignored and a URI-less PLAYING report is suppressed until the next `stop`. It's unclear from reading how often the firmware does this.",
+   "fix": "Also bound the pending state by the handover time in `_ma_stream_sent`, or by a short timeout."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 28,
+   "explanation": "The vendor lookup is an exact match on `amazon`, but the tests use the vendor 'Amazon Music' and expect it to map to `external`. If the device reports that name, the new Amazon Music source can never be reached through the vendor.",
+   "fix": "Map the vendor names the firmware actually reports (for example `amazon music`), or match on the vendor's first word."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 37,
+   "explanation": "The ask was to cut this down to two rules (vendor to service, a stream we don't serve to external). It still has a URL host-fragment table, and `DEFAULT_OWN_HOSTS` (line 50) is never used: `_own_stream_hosts` in player.py builds its own set, without `::1`.",
+   "fix": "Drop `DEFAULT_OWN_HOSTS`, and the host-fragment fallback unless a device really reports such URLs."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1104,
+   "explanation": "The private `_polled_player_status` and `_current_media_for` have multi-line docstrings that explain internals or list parameters. The comments in `_polled_player_status` and above the playback guard are also long where one or two lines would do.",
+   "fix": "Use one-line docstrings and shorten the comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only touches the WiiM provider. The new source ids reach core only through `_reports_source_takeover`, which already counts any id on the player's own source list as a takeover for players that trust their reported source.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 916
+  },
+  {
+   "fact": "Our own stream is recognised by its host. `publish_ip` is the same address `base_url` is built from, so every stream URL Music Assistant hands the device resolves to the queue.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4592
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/wiim/test_player.py",
+   "why": "Large existing test file; only the changed parts in pr.diff were read, not the whole file."
+  }
+ ],
+ "summary": "The external-session detection looks right and the four points from the last review are fixed, but the provider README's Active Source section and file list are out of date. There are also a few minor points: the pending-handover state has no time limit, the Amazon vendor mapping, unused code, and long docstrings and comments.",
+ "request_id": "server-8233-push-f230564b11f0",
+ "seconds": 329.491464564,
+ "credits": 126.12762
+}
