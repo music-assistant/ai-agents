@@ -100,7 +100,8 @@ def test_points_spec_posted_and_minors():
     built = de.block("server#1", URL, given, answer([decision([letter_of("claude") + "1"], severity="minor", reason="nit")],
                      human_points=[{"point": "p", "raised_by": ["1"], "settled_by": ["2"], "status": "addressed"}]), legs, RUN_AT)
     assert "(M, almost ready, waiting for author, stale)" in built
-    assert "- Why? (raised by @a, @b)\n1 addressed." in built
+    assert "- Why? (raised by @a, @b)\n\n1 addressed." in built  # its own paragraph, not part of the last bullet
+    assert de.human_reviews(entry(), {"human_points": [{"status": "addressed"}]}) == "**Human reviews**\n\n1 addressed."
     assert r"| r1 | met | e\|1 |" in built
     assert "**Feedback posted:** https://x/y" in built
     assert "**Ready to post**\n\n```\na.py:3: nit\n```" in built

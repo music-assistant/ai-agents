@@ -73,3 +73,11 @@ def test_free_form_routine_entries_do_not_crash():
 def test_cells_are_escaped():
     text = cmp.compare({"server#1": entry(badges=["a|b <x>"])}, {"server#1": entry()}, NOW)
     assert r"a\|b &lt;x&gt;" in text
+
+
+def test_the_routines_draft_statuses_agree_with_draft():
+    for routine_status in ("draft (not reviewed)", "draft, not reviewed", "draft"):
+        text = cmp.compare({"server#1": entry(status=routine_status)}, {"server#1": entry(status="draft")}, NOW)
+        assert rows(text) == [] and "Statuses agreeing: 1, differing: 0" in text
+    text = cmp.compare({"server#1": entry(status="draft (not reviewed)")}, {"server#1": entry(status="waiting for author")}, NOW)
+    assert "| server#1 | status | draft (not reviewed) | waiting for author |" in rows(text)

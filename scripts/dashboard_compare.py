@@ -28,9 +28,15 @@ def same_time(theirs, ours):
     return theirs == ours
 
 
+def compared(item, field):
+    """The field's value as compared: every status starting with "draft" is "draft", as the routine words it in more than one way."""
+    value = item.get(field)
+    return "draft" if field == "status" and isinstance(value, str) and value.startswith("draft") else value
+
+
 def differences(theirs, ours):
     """[(field, routine cell, Actions cell)] for one PR."""
-    found = [(field, theirs.get(field), ours.get(field)) for field in FIELDS if theirs.get(field) != ours.get(field)]
+    found = [(field, theirs.get(field), ours.get(field)) for field in FIELDS if compared(theirs, field) != compared(ours, field)]
     if not same_time(theirs.get("attention_since"), ours.get("attention_since")):
         found.append(("attention_since", theirs.get("attention_since"), ours.get("attention_since")))
     only_theirs, only_ours = badge_set(theirs) - badge_set(ours), badge_set(ours) - badge_set(theirs)
@@ -48,7 +54,7 @@ def compare(routine, ours, run_at, carried=()):
     both = sorted((key for key in theirs if key in ours and isinstance(ours[key], dict)), key=dashboard.sort_key)
     judged = [key for key in both if key not in carried]
     verdicts = sum(theirs[key].get("verdict") == ours[key].get("verdict") for key in judged)
-    statuses = sum(theirs[key].get("status") == ours[key].get("status") for key in judged)
+    statuses = sum(compared(theirs[key], "status") == compared(ours[key], "status") for key in judged)
     table = [f"| {key} | {field} | {shown(a)} | {shown(b)} |" for key in judged for field, a, b in differences(theirs[key], ours[key])]
     only_routine = sorted((key for key in theirs if key not in ours), key=dashboard.sort_key)
     only_here = sorted((key for key in ours if key not in theirs and not (isinstance(routine.get(key), dict) and routine[key].get("closed"))),

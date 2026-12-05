@@ -43,7 +43,7 @@ def human_reviews(entry, answer):
     lines = [f"- {cell_text(p['point'])} (raised by {', '.join('@' + who for who in p['raised_by'])})" for p in entry.get("open_points", [])]
     addressed = sum(p["status"] == "addressed" for p in answer.get("human_points", []))
     if addressed:
-        lines.append(f"{addressed} addressed.")
+        lines += ["", f"{addressed} addressed."] if lines else [f"{addressed} addressed."]  # a paragraph of its own, not the last bullet's
     return "**Human reviews**\n\n" + "\n".join(lines) if lines else ""
 
 

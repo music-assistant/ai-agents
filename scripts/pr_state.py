@@ -66,8 +66,8 @@ def when(iso):
 
 def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previous, commits=(), now=None):
     """(status, attention_since) by the routine's rules (TRIAGE.md step 8). `previous` is last run's built entry, or {}.
-    `comments` are the PR's issue comments, `commits` GitHub's PR commits; a commit dated after `now` is ignored, as its date is the
-    author's to set. A draft needs attention only for a reporter's reply."""
+    `comments` are the PR's issue comments, `commits` GitHub's PR commits, of which only the author's own count; a commit dated after
+    `now` is ignored, as its date is the author's to set. A draft needs attention only for a reporter's reply."""
     kept = previous.get("attention_since") if previous.get("status") == "needs maintainer attention" else None
     if pull.get("draft"):
         if reporter_reply is None:
@@ -83,7 +83,8 @@ def status_of(entry, pull, reviews, comments, reporter_reply, team, bot, previou
     ours += [c["created_at"] for c in comments if login_of(c) in (*team, bot) and login_of(c) != author]
     theirs = [r["submitted_at"] for r in reviews if login_of(r) == author and r.get("submitted_at")]
     theirs += [c["created_at"] for c in comments if login_of(c) == author]
-    theirs += [d for d in (c["commit"]["committer"]["date"] for c in commits) if now is None or when(d) <= now]
+    own = [c for c in commits if ((c.get("author") or {}).get("login") or "").lower() == author]
+    theirs += [d for d in (c["commit"]["committer"]["date"] for c in own) if now is None or when(d) <= now]
     if ours and theirs and when(max(theirs, key=when)) > when(max(ours, key=when)):
         events.append(max(theirs, key=when))
     if not events:

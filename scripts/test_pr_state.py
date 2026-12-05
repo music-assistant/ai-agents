@@ -153,7 +153,7 @@ def test_reporter_reply_needs_attention():
 def test_author_answered_needs_attention():
     reviews = [{"user": {"login": "Bot-MArley"}, "state": "COMMENTED", "submitted_at": "2026-12-04T10:00:00Z"}]
     assert status(reviews=reviews, comments=[said("dev", "2026-12-04T12:00:00Z")]) == (ATTN, "2026-12-04T12:00:00Z")
-    commits = [{"commit": {"committer": {"date": "2026-12-04T13:00:00Z"}}}]
+    commits = [{"author": {"login": "dev"}, "commit": {"committer": {"date": "2026-12-04T13:00:00Z"}}}]
     assert status(reviews=reviews, commits=commits) == (ATTN, "2026-12-04T13:00:00Z")
     own_review = [*reviews, {"user": {"login": "dev"}, "state": "COMMENTED", "submitted_at": "2026-12-04T14:00:00Z"}]
     assert status(reviews=own_review) == (ATTN, "2026-12-04T14:00:00Z")
@@ -217,5 +217,15 @@ def test_logins_match_without_case():
 
 def test_future_commit_dates_are_ignored():
     reviews = [{"user": {"login": "Bot-MArley"}, "state": "COMMENTED", "submitted_at": "2026-12-04T10:00:00Z"}]
-    commits = [{"commit": {"committer": {"date": "2026-12-06T00:00:00Z"}}}]
+    commits = [{"author": {"login": "dev"}, "commit": {"committer": {"date": "2026-12-06T00:00:00Z"}}}]
     assert status(reviews=reviews, commits=commits) == (WAIT, None)
+
+
+def test_only_the_authors_own_commits_count_as_the_authors_answer():
+    reviews = [{"user": {"login": "Bot-MArley"}, "state": "COMMENTED", "submitted_at": "2026-12-04T10:00:00Z"}]
+
+    def pushed(author):
+        return [{"author": author, "commit": {"committer": {"date": "2026-12-04T13:00:00Z"}}}]
+    assert status(reviews=reviews, commits=pushed({"login": "DEV"})) == (ATTN, "2026-12-04T13:00:00Z")
+    assert status(reviews=reviews, commits=pushed({"login": "kahrendt"})) == (WAIT, None)  # a maintainer pushed to the PR
+    assert status(reviews=reviews, commits=pushed(None)) == (WAIT, None)  # GitHub knows no account for the commit
