@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "96bf1e960c1ba9edb760d4ce81d2698a72a60ce0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "`api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.",
+    "file": "src/helpers/utils.ts",
+    "line": 368
+   },
+   {
+    "ids": [
+     "A2",
+     "C2",
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.",
+    "file": "tests/components/PartyResultItem.test.ts",
+    "line": 126
+   },
+   {
+    "ids": [
+     "A3",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.",
+    "file": "src/helpers/utils.ts",
+    "line": 352
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.",
+    "file": "tests/components/PartyResultItem.test.ts",
+    "line": 14
+   },
+   {
+    "ids": [
+     "A4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR shows covers in a queue that another user started. It treats an image with a `proxy_id` whose provider isn't in the user's provider list as usable. The goal makes sense, but missing from the list also covers providers that are disabled or removed, so this brings back broken covers that the current code avoids.\n\n**Requested changes**\n\n1. [CRITICAL] `src/helpers/utils.ts:368`: `api.providers` only holds the providers the server has loaded, so disabled or removed providers are missing from it too. Their provider-relative images still carry a `proxy_id`, so they now count as usable and win over the next working image. The item then shows a broken cover, because `MediaItemThumb` has no load-error fallback. The frontend can't tell a source the user may not see from one that's gone. The server should mark these images (for example as `remotely_accessible`) or report that availability. Per CLAUDE.md, logic every client needs belongs in the server.\n2. [PROBLEM] `tests/components/PartyResultItem.test.ts:126`: the existing 'cannot be loaded' case was changed from `filesystem--gone` to `filesystem--offline`, which hides the regression above. In `src/helpers/utils.test.ts`, the 'skips a provider-relative image whose provider is no longer loaded' case only passes because its fixture has no `proxy_id`, while real server images carry one. Keep a removed-provider case with a `proxy_id` in both files and make it pass.",
+  "inline": [
+   {
+    "file": "src/helpers/utils.ts",
+    "line": 368,
+    "body": "[CRITICAL] Disabled or removed providers are also missing from `api.providers`, and their images still carry a `proxy_id`. Such a stale local cover now counts as usable, wins over the next working image and shows as broken, since thumbnails have no load-error fallback. Absence alone can't tell another user's source from one that's gone. The server should mark these images (for example as `remotely_accessible`) instead.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/components/PartyResultItem.test.ts",
+    "line": 126,
+    "body": "[PROBLEM] Changing this from `filesystem--gone` to `filesystem--offline` hides the removed-provider regression. Keep the `filesystem--gone` case (with its `proxy_id`) next to the new ones and make it pass. The same goes for the 'no longer loaded' case in `utils.test.ts`, which needs a `proxy_id` on its fixture.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Not ready yet: the new rule also accepts proxied images of disabled or removed providers, which then show as broken covers. A test was edited in a way that hides this."
+ },
+ "request_id": "frontend-3557-issue-7439103339",
+ "seconds": 60.81377078099999,
+ "credits": 29.77188
+}
