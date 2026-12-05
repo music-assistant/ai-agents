@@ -1,0 +1,36 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "4cea40c28d25bd4ab3cd44410978050968e8f3c1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "In the merged code, test_m3u_content_type_is_read_as_a_playlist (added on dev) still patches audio._connect_radio_stream and calls audio.resolve_radio_stream. StreamsAudio no longer has either: they are now on RadioStreams (radio.py:99, radio.py:898). So monkeypatch.setattr raises AttributeError and the test fails. This breaks a test, not runtime behaviour, so it counts as a problem rather than critical.",
+    "file": "tests/controllers/streams/test_resolve_radio_stream.py",
+    "line": 154
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This moves the radio station code (resolving a station's URL, and reading ICY, Shoutcast, HLS and Ogg streams) out of the very long `audio.py` into a new `RadioStreams` class in `controllers/streams/radio.py`. It also adds Shoutcast tests and moves the HLS start key to the streams constants. The move looks clean: the delegating `get_hls_substream` and `get_reconnecting_radio_stream` keep the providers and the Ogg reader working. Only one test that `dev` added after this branch was cut still needs updating.\n\n**Requested changes**\n\n1. [PROBLEM] `tests/controllers/streams/test_resolve_radio_stream.py:154` and `:156`: once merged onto `dev`, `test_m3u_content_type_is_read_as_a_playlist` still patches `audio._connect_radio_stream` and calls `audio.resolve_radio_stream`. Both now live on `RadioStreams`, so the test fails with `AttributeError`. Merge `dev` and point both at `audio._radio`, like the other tests in this file.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "A clean refactor with one problem: a test that dev added still calls the methods this PR moved, so it fails after the merge. No spec, and no test on real hardware is needed."
+ },
+ "request_id": "server-8623-issue-7441460980",
+ "seconds": 25.33188364199998,
+ "credits": 17.14058
+}
