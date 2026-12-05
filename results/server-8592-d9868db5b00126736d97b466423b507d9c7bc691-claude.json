@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d9868db5b00126736d97b466423b507d9c7bc691",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `lets_out_for_announcement` hook on the base protocol returns False by default. Every group that does not override it, including Chromecast cast groups with static members, takes the same ungroup, power-off or set-members path as before.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1696
+  },
+  {
+   "fact": "`lending_group` is only set when the player is a static member of a group that is still playing and that group agrees to let it out. Otherwise the existing `prev_synced_to` and `prev_group` branches run unchanged.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 796
+  },
+  {
+   "fact": "`_prepare_for_announcement` and `_restore_after_announcement` have only three callers: announcements.py and two tests. All of them pass the new keyword-only `lending_group` argument.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 832
+  },
+  {
+   "fact": "The announcement holds the group's playback lock for the whole clip. The sync group's automatic re-add only runs when that lock is free, so it cannot put the member back on the leader in the middle of the clip.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2324
+  },
+  {
+   "fact": "A member taken out of a sync group stays in `_attr_group_members`, so `counts_in` still reports the group as its active group. If the take-back fails, the group re-adds it the same way it re-adds any member that dropped off.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 849
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/providers/sync_group/player.py",
+   "why": "Not read in full (2,491 lines). Read lines 1\u2013170, 700\u20131100 and 2260\u20132400: the new methods, member handling, rejoin and re-form logic."
+  },
+  {
+   "file": "music_assistant/providers/universal_group/player.py",
+   "why": "Not read in full. Read lines 130\u2013880, which cover the new methods and the stream and member lifecycle. The rest of the file was not read."
+  },
+  {
+   "file": "music_assistant/controllers/players/announcements.py",
+   "why": "Not read in full. Read lines 100\u2013470 and 680\u20131200, which hold every changed hunk. The rest of the file was not read."
+  },
+  {
+   "file": "tests/scenarios/test_announcements.py",
+   "why": "Not read in full. Read the imports and the added tests through pr.diff. The existing tests were not read."
+  },
+  {
+   "file": "music_assistant/controllers/players/README.md",
+   "why": "Not read in full. Read the announcement section around the changed lines."
+  },
+  {
+   "file": "music_assistant/controllers/players/SCENARIOS.md",
+   "why": "Not read in full. Read the added GROUP-74 entry through pr.diff."
+  },
+  {
+   "file": "music_assistant/providers/sync_group/README.md",
+   "why": "Not read in full. Read the changed lines through pr.diff."
+  },
+  {
+   "file": "tests/controllers/player_queues/test_announcement_position.py",
+   "why": "Not read in full. Read only the one-line hunk in pr.diff, which adds `lending_group=None`."
+  },
+  {
+   "file": "tests/controllers/players/test_group_member_power_on.py",
+   "why": "Not read in full. Read only the one-line hunk in pr.diff, which adds `lending_group=None`."
+  }
+ ],
+ "summary": "No findings. A fixed sync group or universal group now lets one member out for a clip and takes it back afterwards, also when the clip fails, and other groups keep their old behavior. Several changed files were only partly read, as listed under `unread`. No schema-version constant changed and none needs a bump.",
+ "request_id": "server-8592-issue-7436884296",
+ "seconds": 412.248304342,
+ "credits": 164.80572
+}
