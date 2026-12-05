@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7ad152658e1d3a5fcbc20050af63f0ef5981dea5",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "pyproject.toml and requirements_all.txt still pin music-assistant-models==1.1.257, and the PR description says the release with the `unsupported_cpu` field doesn't exist yet. Building ServerInfoMessage with that keyword would fail until the pin is bumped.",
+    "file": "music_assistant/mass.py",
+    "line": 607
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The test only sets an attribute and reads it back. The detection logic is already covered by test_cpu_lacks_x86_64_v2.",
+    "file": "tests/core/test_server_base.py",
+    "line": 90
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MarvinSchenkel! This PR splits the x86-64-v2 startup check into a check that returns a bool and a separate log warning. It sends the result to clients as `unsupported_cpu` on the server info, updates the warning to name 2.12 and bumps the API schema version to 131. The split is clean and the new parametrised test covers the detection well. The one blocker is the models dependency, which the description already mentions.\n\n**Requested changes**\n\n1. [CRITICAL] `get_server_info` passes `unsupported_cpu` to `ServerInfoMessage` (`music_assistant/mass.py:607`), but `pyproject.toml:30` and `requirements_all.txt:56` still pin `music-assistant-models==1.1.257`, which doesn't have that field. Before merging, release models with music-assistant/models#509 and bump the pin in both files. Otherwise the `info` command and the server info sent to each client on connect will fail.",
+  "inline": [
+   {
+    "file": "music_assistant/mass.py",
+    "line": 607,
+    "body": "[CRITICAL] The pinned `music-assistant-models==1.1.257` (`pyproject.toml:30`, `requirements_all.txt:56`) has no `unsupported_cpu` field on `ServerInfoMessage`, so this call fails until a models release with music-assistant/models#509 exists and the pin is bumped in both files.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "The change is clean, but it needs a models release and a bumped music-assistant-models pin before `unsupported_cpu` will work. One minor test-redundancy point was left out of the review."
+ },
+ "request_id": "server-8600-issue-7440058919",
+ "seconds": 25.53467316000001,
+ "credits": 16.47162
+}
