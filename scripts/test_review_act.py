@@ -1248,3 +1248,155 @@ def test_a_new_critical_with_no_fresh_leg_isnt_called_nothing_to_add(gh):
     (line,) = issue_posts(gh)
     assert "nothing to add" not in line["body"] and line["body"].endswith(pr.marker("server-1-issue-9", H, "link"))
     assert "checks weren't run again" in line["body"]
+
+
+# ---- pushes: the hourly rules ----
+
+PUSH_RID = f"server-1-push-{H[:12]}"
+GATE = f"POST repos/{TRIAGE}/dispatches"
+
+
+def pushed(head=H, attempt=1):
+    """The gate's push request for this head: nobody asked."""
+    return {"repo": "server", "pr": 1, "action": "push", "head_sha": head, "requested_by": "", "comments": [],
+            "request_id": f"server-1-push-{head[:12]}", "attempt": attempt, "last": False}
+
+
+def push_files(*decided, head=H, **more):
+    return artifact(*decided, rid=f"server-1-push-{head[:12]}", head=head, **more)
+
+
+def reviewed_before(gh, *decided):
+    """carol's review request on the earlier head OLD, which the PR has moved on from to H by merging the base in."""
+    gh.prs[KEY]["head"]["sha"] = OLD
+    assert act(gh, artifact(*decided, head=OLD), asked(head=OLD)) == "done"
+    gh.prs[KEY]["head"]["sha"] = H
+    return len(gh.posted)
+
+
+def test_a_push_whose_judge_failed_posts_nothing_at_all(gh):
+    files = push_files()
+    files["judge.json"] = {"status": "timeout"}
+    assert act(gh, files, pushed()) == "incomplete"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert entry(gh, PUSH_RID)["outcome"] == "incomplete" and entry(gh, PUSH_RID)["posted"] == []
+    assert GATE in gh.calls and POLLER not in gh.calls
+
+
+def test_a_push_with_no_leg_ok_posts_nothing_at_all(gh):
+    files = push_files(results={leg: {"status": "crash"} for leg in RESULTS}, judge=False)
+    assert act(gh, files, pushed()) == "incomplete"
+    assert gh.posted == [] and not issue_posts(gh)
+
+
+def test_a_push_whose_text_is_refused_posts_no_fixed_line(gh):
+    files = push_files(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}}, review="Thanks @carol! Looks good.")
+    assert act(gh, files, pushed()) == "incomplete"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert gh.discord == ["Bot-MArley: a review was refused and not posted (approval): https://github.com/music-assistant/server/pull/1"]
+
+
+def another_requests_review(gh):
+    assert act(gh, artifact(("problem", 2, "Nothing guards it."))) == "done"
+
+
+def the_routines_approval(gh):
+    routine_review(gh, "Looks good.", state="APPROVED")
+
+
+@pytest.mark.parametrize("earlier", [another_requests_review, the_routines_approval])
+def test_a_push_on_a_head_reviewed_elsewhere_posts_nothing(gh, earlier):
+    earlier(gh)
+    posted, reviews = len(gh.posted), len(bot_reviews(gh))
+    assert act(gh, push_files(("critical", 3, "It crashes on start.")), pushed()) == "done"
+    assert len(gh.posted) == posted and len(bot_reviews(gh)) == reviews and not issue_posts(gh)
+    assert entry(gh, PUSH_RID)["outcome"] == "done" and entry(gh, PUSH_RID)["posted"] == []
+    assert GATE in gh.calls and POLLER not in gh.calls
+
+
+def test_a_push_retry_adds_at_most_one_follow_up_of_new_findings_to_its_own_review(gh):
+    files = push_files(("problem", 2, "Nothing guards it."), results={**RESULTS, "sage": {"status": "timeout"}})
+    assert act(gh, files, pushed()) == "incomplete"
+    files = push_files(("problem", 2, "Nothing guards it, still."), ("critical", 3, "It crashes on start."))
+    assert act(gh, files, pushed(attempt=2)) == "done"
+    first, followup = bot_reviews(gh)
+    assert first["body"].endswith(pr.marker(PUSH_RID, H, "review")) and followup["body"].endswith(pr.marker(PUSH_RID, H, "followup-1"))
+    assert followup["body"].startswith(f"{NOTE}\n\n{review_act.ADDS}\n")
+    assert "It crashes on start." in followup["body"] and "Nothing guards it" not in followup["body"]
+    assert act(gh, files, pushed(attempt=3)) == "done"
+    assert len(bot_reviews(gh)) == 2 and not issue_posts(gh)
+
+
+def test_a_base_only_push_whose_findings_were_all_listed_on_an_earlier_head_posts_nothing(gh):
+    # The request's review on OLD listed P:2 in its text; the routine's inline [CRITICAL] on another head is at P:3
+    posted = reviewed_before(gh, ("problem", 2, "Nothing guards it."))
+    raised = comment(70, "server", 1, "[CRITICAL] It crashes on start.", kind="review")
+    raised.update(user=dict(BOT), path=P, line=3, original_line=3, commit_id="d" * 40, original_commit_id="d" * 40)
+    gh.add(raised)
+    files = push_files(("problem", 2, "Nothing guards it."), ("critical", 3, "It crashes on start."), base_only=True)
+    assert act(gh, files, pushed()) == "done"
+    assert len(gh.posted) == posted and not [r for r in bot_reviews(gh) if r["commit_id"] == H] and not issue_posts(gh)
+    assert entry(gh, PUSH_RID)["outcome"] == "done"
+
+
+def test_a_base_only_push_is_never_approved(gh):
+    posted = reviewed_before(gh, ("problem", 2, "Nothing guards it."))
+    assert act(gh, push_files(("minor", 2, "A nit."), base_only=True), pushed()) == "done"
+    assert len(gh.posted) == posted and not [r for r in bot_reviews(gh) if r["commit_id"] == H]
+
+
+def test_a_base_only_push_with_a_new_critical_posts_one_follow_up(gh):
+    reviewed_before(gh, ("problem", 2, "Nothing guards it."))
+    files = push_files(("problem", 2, "Nothing guards it."), ("critical", 3, "It crashes on start."), base_only=True)
+    assert act(gh, files, pushed()) == "done"
+    (followup,) = [r for r in bot_reviews(gh) if r["commit_id"] == H]
+    assert followup["state"] == "COMMENTED" and followup["body"].endswith(pr.marker(PUSH_RID, H, "followup-1"))
+    assert followup["body"].startswith(f"{NOTE}\n\n{review_act.BASE_ADDS}\n")
+    assert "It crashes on start." in followup["body"] and "Nothing guards it" not in followup["body"] and JUDGE_REVIEW not in followup["body"]
+    assert act(gh, files, pushed(attempt=2)) == "done"
+    assert len([r for r in bot_reviews(gh) if r["commit_id"] == H]) == 1 and not issue_posts(gh)
+
+
+def test_a_push_that_isnt_base_only_reviews_the_new_head_whole(gh):
+    reviewed_before(gh, ("problem", 2, "Nothing guards it."))
+    assert act(gh, push_files(("problem", 2, "Nothing guards it.")), pushed()) == "done"
+    (review,) = [r for r in bot_reviews(gh) if r["commit_id"] == H]
+    assert review["body"].endswith(pr.marker(PUSH_RID, H, "review")) and JUDGE_REVIEW in review["body"]
+
+
+def test_a_push_whose_head_moved_posts_nothing_and_wakes_the_gate(gh):
+    gh.prs[KEY]["head"]["sha"] = NEW
+    assert act(gh, push_files(("critical", 3, "It crashes on start.")), pushed()) == "moved"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert GATE in gh.calls and POLLER not in gh.calls
+
+
+def test_a_push_on_a_draft_posts_nothing(gh):
+    gh.prs[KEY]["draft"] = True
+    assert act(gh, push_files(("critical", 3, "It crashes on start.")), pushed()) == "done"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+    assert entry(gh, PUSH_RID)["outcome"] == "done"
+    assert GATE in gh.calls and POLLER not in gh.calls
+
+
+def test_a_push_that_posts_wakes_the_gate_and_a_request_never_does(gh):
+    assert act(gh, push_files(("problem", 2, "Nothing guards it.")), pushed()) == "done"
+    assert bot_reviews(gh)[0]["body"].endswith(pr.marker(PUSH_RID, H, "review"))
+    assert gh.calls.count(GATE) == 1 and POLLER not in gh.calls
+    assert act(gh, artifact(results={leg: {"status": "crash"} for leg in RESULTS}, judge=False)) == "incomplete"
+    assert gh.calls.count(GATE) == 1 and POLLER in gh.calls
+
+
+def test_start_gate_sends_the_push_event_and_never_raises(monkeypatch, capsys):
+    sent = []
+    monkeypatch.setattr(pr, "api", lambda method, path, token, body=None, **kw: sent.append((method, path, token, body)) or {})
+    review_act.start_gate(TRIAGE, "state")
+    assert sent == [("POST", f"repos/{TRIAGE}/dispatches", "state", {"event_type": "bot-push"})]
+
+    def fails(*args, **kwargs):
+        raise RuntimeError("no")
+    monkeypatch.setattr(pr, "api", fails)
+    review_act.start_gate(TRIAGE, "state")
+    monkeypatch.setattr(pr, "api", lambda *args, **kwargs: None)
+    review_act.start_gate(TRIAGE, "state")
+    assert "gate" in capsys.readouterr().out

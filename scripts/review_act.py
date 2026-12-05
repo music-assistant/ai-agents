@@ -58,6 +58,7 @@ NOTHING_FRESH = "The review's checks weren't run again for this commit, so I'm n
 WAITS = "The approval waits for the rest of the review's checks."
 REFUSED_APPROVAL = "I can't approve this commit: {why}."
 ADDS = "This adds to the earlier review of this commit."
+BASE_ADDS = "This adds to my earlier review of this PR, now that the base branch is merged in."
 MORE = "{count} more weren't listed here for length."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
@@ -83,7 +84,7 @@ def act(request, files, tokens):
     check(request)
     bot, state, triage = tokens["bot"], tokens["state"], os.environ["GITHUB_REPOSITORY"]
     repo, number, rid, action = request["repo"], request["pr"], request["request_id"], request["action"]
-    base, told = f"repos/{pr.ORG}/{repo}", {}
+    base, told, push = f"repos/{pr.ORG}/{repo}", {}, action == "push"
 
     def save():
         responses.save(rg.api, triage, repo, number, entry, state)
@@ -95,7 +96,9 @@ def act(request, files, tokens):
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
         save()
-        if outcome != "done":
+        if push:
+            start_gate(triage, state)
+        elif outcome != "done":
             start_poller(triage, state)
         return outcome
 
@@ -107,10 +110,10 @@ def act(request, files, tokens):
 
     def refused(word):
         """Nothing of a refused text is posted or recorded, and Discord gets only the word. Unless it held a token's shape, a request
-        with no answer on this head gets the fixed line."""
+        with no answer on this head gets the fixed line; a push never does."""
         if not tell(TEXT_REFUSED.format(word=word)):
             raise RuntimeError("Discord didn't take what was refused")
-        if word == "token" or mine:
+        if word == "token" or mine or push:
             return end("incomplete", posted=list(mine.values()))
         return end("incomplete", posted=[send(reply("line", unfinished))["posted"]])
 
@@ -198,8 +201,14 @@ def act(request, files, tokens):
     # Only a leg that ran in this run brings something new: with none, the judge has only looked at the same findings again
     fresh = any(status == "ok" and leg not in handed for leg, status in statuses.items())
     held = [f for f in findings if f["severity"] in ("critical", "problem") and not on_pr(f, on_head, inline, head) and key_of(f) not in said]
+    base_only = push and gathered.get("base_only") is True
+    if base_only:
+        # Only the base was merged in: what act listed on any head, or Bot-MArley raised inline on any head, isn't new
+        listed_before = set().union(*(said_on(h, log, items) for h in {e.get("head_sha") for e in log if isinstance(e, dict)}))
+        held = [f for f in held if key_of(f) not in listed_before and not inline_on_any_head(f, inline)]
     new = held if fresh else []
-    who = [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
+    # A push has nobody who asked, and mentions nobody, as the hourly routine doesn't
+    who = [] if push else [login for login in dict.fromkeys((author, request["requested_by"])) if person(login, pull)]
     unfinished = LAST_LINE if request["last"] else LINE
     people = {author} | ({request["requested_by"]} if action == "approve" else set())
     asked_line = ON_REQUEST.format(login=request["requested_by"]) if action == "approve" else ""
@@ -223,9 +232,14 @@ def act(request, files, tokens):
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
     approvable = bool(answer) and not why
-    # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
-    planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
-    plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
+    if push:
+        reviewed_by_us = any(is_review(part) for part in mine)
+        plan = review_decide.push_plan(legs_ok, judge_ok, bool(on_head) and not reviewed_by_us, reviewed_by_us, base_only, new, followups, approvable,
+                                       muted, moved, bool(pull.get("draft")))
+    else:
+        # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
+        planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
+        plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
     kind, outcome = plan["kind"], plan["outcome"]
     if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
         kind = "approval-refused" if legs_ok == 3 else "approval-waits"
@@ -257,7 +271,7 @@ def act(request, files, tokens):
             review.update(event="APPROVE" if kind == "approval" else "COMMENT", comments=placed,
                           body=review_decide.body(kind, answer, findings, extra, legs_ok, people, rid, head, part))
         elif kind == "followup":
-            text, listed = followup_text([f"@{login}" for login in who if login == author], new)
+            text, listed = followup_text([f"@{login}" for login in who if login == author], new, BASE_ADDS if base_only else ADDS)
             placed, _ = review_decide.place_inline([], listed, diff_of(repo, number, bot), people)
             review.update(comments=placed, body=review_decide.body("followup", {**answer, "review": text}, listed, [], legs_ok, people, rid, head, part))
         elif kind == "line":
@@ -324,6 +338,15 @@ def propose(candidates, request, today, tokens):
     except Exception as err:
         pr.log(f"no memory proposal: {type(err).__name__} {getattr(err.__cause__, 'code', '')}".rstrip())
     return []
+
+
+def start_gate(triage, token):
+    """Wakes the gate, which owns a push's retries and the next head. Never raises."""
+    try:
+        if pr.api("POST", f"repos/{triage}/dispatches", token, {"event_type": "bot-push"}) is None:
+            pr.log("warning: the gate wasn't found")
+    except RuntimeError:
+        pr.log("warning: the gate couldn't be woken; its schedule follows")
 
 
 def check(request):
@@ -402,6 +425,13 @@ def on_pr(finding, on_head, review_comments, head):
     return any(place.search(r.get("body") or "") for r in on_head)
 
 
+def inline_on_any_head(finding, review_comments):
+    """Whether Bot-MArley has an inline comment on a finding's line, on this head or an earlier one."""
+    return finding["line"] is not None and any(
+        (c.get("user") or {}).get("id") == pr.BOT_ID and c.get("path") == finding["file"] and finding["line"] in (c.get("line"), c.get("original_line"))
+        for c in review_comments)
+
+
 def place_of(finding):
     return f"{finding['file']}:{finding['line']}" if finding["line"] else finding["file"]
 
@@ -449,10 +479,10 @@ def keys_of(lines):
     return {found[2] for line in lines if (found := OPEN_LINE.match(line))}
 
 
-def followup_text(mentions, new):
+def followup_text(mentions, new, intro=ADDS):
     """(a follow-up's text, the findings it lists): criticals first, as many as fit in the judge's length, at most MAX_LISTED, and how
     many more there are."""
-    lines, listed = [" ".join([*mentions, ADDS]), ""], []
+    lines, listed = [" ".join([*mentions, intro]), ""], []
     new = sorted(new, key=lambda f: f["severity"] != "critical")
     for f in new[:MAX_LISTED]:
         line = f"- [{f['severity'].upper()}] `{place_of(f)}`: {f['reason']}"

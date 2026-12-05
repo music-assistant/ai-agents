@@ -168,6 +168,17 @@ def test_a_changed_file_without_a_patch_is_in_the_delta(compares):
     assert "logo.png" in review_gather.delta("server", "dev", OLD, head, "read")["files"]
 
 
+@pytest.mark.parametrize("own", [False, True])
+def test_own_names_the_files_whose_own_patch_changed_and_not_the_bases(gh, own):
+    head = "a" * 40
+    gh.compares[("server", f"dev...{OLD}")] = [entry("a.py", patch("b"))]
+    gh.compares[("server", f"dev...{head}")] = [entry("a.py", patch("b", "c") if own else patch("b", at=30))]
+    gh.compares[("server", f"{OLD}...dev")] = [entry("a.py", patch("newer base", at=20)), entry("b.py", patch("elsewhere"))]
+    gh.compares[("server", f"{OLD}...{head}")] = [entry("a.py", patch("newer base", at=20)), entry("b.py", patch("elsewhere"))]
+    change = review_gather.delta("server", "dev", OLD, head, "read")
+    assert change["files"] == ["a.py"] and change["own"] == (["a.py"] if own else [])
+
+
 def test_a_404_from_compare_means_the_old_head_is_gone(compares):
     assert review_gather.delta("server", "dev", OTHER, "a" * 40, "read") is None
 
@@ -262,7 +273,8 @@ def test_what_the_judge_is_checked_against_is_kept_outside_the_box_too(box, orig
 def test_the_box_holds_these_files_and_no_git(box, origin, gh):
     gathered = gather(box)
     assert gathered == {"reused": {}, "forced_out": [], "head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
-                        "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "lead"}], "rule_names": []}
+                        "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "lead"}], "rule_names": [],
+                        "base_only": False}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
     sandbox_check.check_plain(box)
@@ -491,6 +503,37 @@ def test_an_incremental_review_has_the_delta_and_the_earlier_open_points(box, gh
     mode = read(box, "mode.md")
     assert mode.startswith("# Incremental review\n") and OLD in mode and '"a.py"' in mode
     assert "> - [critical] a.py:3: It breaks. ## injected" in mode and "> - [problem] a.py:9: No test." in mode and "Style" not in mode
+
+
+def base_merged_in(gh, origin, own=False):
+    """The last full review was of OLD; since then the base changed a.py and was merged in, and with own the PR's patch to a.py changed too."""
+    head = origin.head
+    gh.compares[("server", f"dev...{OLD}")] = [entry("a.py", patch("b"), added=10)]
+    gh.compares[("server", f"dev...{head}")] = [entry("a.py", patch("b", "c") if own else patch("b", at=30), added=10)]
+    gh.compares[("server", f"{OLD}...dev")] = [entry("a.py", patch("newer base", at=20))]
+    gh.compares[("server", f"{OLD}...{head}")] = [entry("a.py", patch("newer base", at=20))]
+    gh.state_json["main"] = state(full_review={"head": OLD, "reason": "first", "since_full_lines": 0}, merge_conflict=False)
+
+
+def no_earlier_review(gh, origin):
+    base_merged_in(gh, origin)
+    del gh.state_json["main"]
+
+
+def old_head_gone(gh, origin):
+    base_merged_in(gh, origin)
+    del gh.compares[("server", f"dev...{OLD}")]
+
+
+@pytest.mark.parametrize("request_, setup, base_only", [
+    (lambda: pushed(), base_merged_in, True),
+    (lambda: pushed(), lambda gh, origin: base_merged_in(gh, origin, own=True), False),
+    (lambda: asked(), base_merged_in, False),
+    (lambda: pushed(), no_earlier_review, False),
+    (lambda: pushed(), old_head_gone, False)], ids=["push", "own-patch-changed", "review", "no-earlier-review", "old-head-gone"])
+def test_a_push_that_only_merged_the_base_in_is_base_only(box, gh, origin, request_, setup, base_only):
+    setup(gh, origin)
+    assert gather(box, request_())["base_only"] is base_only
 
 
 def test_the_newer_record_decides_and_a_responders_review_doesnt_know_the_conflicts(box, gh, origin):

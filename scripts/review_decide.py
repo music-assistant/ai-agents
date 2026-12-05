@@ -193,6 +193,26 @@ def plan(legs_ok, judge_ok, reviewed, action, new, followups, approvable, muted,
     return {"kind": "approval" if full and approvable else "review", "outcome": outcome}
 
 
+def push_plan(legs_ok, judge_ok, reviewed_by_other, reviewed_by_us, base_only, new, followups, approvable, muted, moved, draft):
+    """The hourly rules for a push: no fixed lines, nothing on a draft or on a head another request or the routine reviewed, and on a head
+    that only merged the base in, only what's new and never an approval."""
+    if muted:
+        return {"kind": "nothing", "outcome": "done"}
+    if moved:
+        return {"kind": "nothing", "outcome": "moved"}
+    if draft:
+        return {"kind": "nothing", "outcome": "done"}
+    if legs_ok < 1 or not judge_ok:
+        return {"kind": "nothing", "outcome": "incomplete"}
+    if reviewed_by_other:
+        return {"kind": "nothing", "outcome": "done"}
+    full = legs_ok >= 3
+    outcome = "done" if full else "incomplete"
+    if reviewed_by_us or base_only:
+        return {"kind": "followup" if new and followups < MAX_FOLLOWUPS else "nothing", "outcome": outcome}
+    return {"kind": "approval" if full and approvable else "review", "outcome": outcome}
+
+
 def body(kind, judge, findings, extra, legs_ok, people, rid, head, part):
     """The text of a post: the note, the judge's text and the lines that didn't fit inline, cleaned, and the marker. Raises clean_text.Refused
     for a text that can't be posted, or one that says it looks good when a check is still running."""
