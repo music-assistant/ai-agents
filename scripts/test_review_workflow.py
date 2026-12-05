@@ -56,6 +56,7 @@ case "$REPO" in REPOS) ;; *) refuse "unknown repo" ;; esac
 [[ $REQUEST_ID =~ ^"$REPO-$PR"-((issue|review)-[1-9][0-9]*|push-[0-9a-f]{12})$ ]] || refuse "request_id must be one of this PR"
 [[ $ACTION != push || $REQUEST_ID == "$REPO-$PR-push-${HEAD_SHA:0:12}" ]] || refuse "a push's request_id must name its head"
 [[ $ACTION != push || $SHADOW == false ]] || refuse "a push is never a shadow"
+[[ $ACTION == push || $REQUEST_ID != "$REPO-$PR-push-"* ]] || refuse "only a push has a push's request_id"
 [[ $ATTEMPT =~ ^[1-9][0-9]{0,8}$ ]] || refuse "attempt must be a number"
 [[ $LAST =~ ^(true|false)$ ]] || refuse "last must be true or false"
 [[ $HEAD_SHA =~ ^[0-9a-f]{40}$ ]] || refuse "head_sha must be 40 hex digits"
@@ -795,6 +796,13 @@ def test_a_push_is_accepted_for_its_own_head_and_never_in_shadow(tmp_path):
         (tmp_path / str(n)).mkdir()
         done = check(tmp_path / str(n), {**GOOD, **PUSH, **change})
         assert done.returncode == 1 and done.stdout == f"::error::{said}" + chr(10)
+
+
+@linux
+@pytest.mark.parametrize("action", ["review", "review_again", "approve"])
+def test_only_a_push_has_a_push_request_id(tmp_path, action):
+    done = check(tmp_path, {**GOOD, "ACTION": action, "REQUEST_ID": "server-1234-push-0123456789ab"})
+    assert done.returncode == 1 and done.stdout == "::error::only a push has a push's request_id" + chr(10)
 
 
 @linux
