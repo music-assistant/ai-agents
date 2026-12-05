@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ded34e36e0d1036118927cbe5acb2eac07359d81",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "StreamsAudio keeps get_stream_providers, get_stream_candidates, has_alternative_match_providers and has_searchable_match_providers as pass-throughs, so the player_queues callers (controller.py, media_resolver.py, stream_feeder.py, queue_loader.py) are unaffected.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3827
+  },
+  {
+   "fact": "SourceSelection gets StreamsAudio's own logger, so log names and the debug-level check in the candidate ranking stay the same.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 829
+  },
+  {
+   "fact": "No reference to the removed private methods (_request_streamdetails, _discover_alternative_provider_mappings, _search_better_copy, _may_serve_playback, _better_copy_searched, etc.) remains anywhere in repo/, providers and tests included.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 77
+  },
+  {
+   "fact": "The only test that replaced get_stream_providers and has_alternative_match_providers to affect internal calls now patches them on _source_selection, which the internal calls now go through.",
+   "file": "tests/controllers/player_queues/test_failed_start_on_grouped_player.py",
+   "line": 311
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "Over 7,000 lines. Only the changed hunks, the constructor and the _get_audio_buffer caller area were read; the rest was checked by searching for the moved names."
+  },
+  {
+   "file": "tests/controllers/player_queues/test_failed_start_on_grouped_player.py",
+   "why": "Only the changed hunk was read; the change renames attribute paths only."
+  },
+  {
+   "file": "tests/controllers/streams/test_streamdetails_unavailable_mapping.py",
+   "why": "Only the changed hunks were read; the change renames attribute paths only."
+  },
+  {
+   "file": "tests/controllers/streams/test_unplayable_track_discovery.py",
+   "why": "Only the changed hunks were read; the change renames attribute paths only."
+  },
+  {
+   "file": "tests/controllers/streams/test_upgrade_below_quality.py",
+   "why": "Only the changed hunk was read; it repoints a monkeypatch target to the new module."
+  }
+ ],
+ "summary": "A clean move of the source-selection code into source_selection.py, with the same code, pass-through methods kept and the README updated. No problems found.",
+ "request_id": "server-8614-issue-7440615437",
+ "seconds": 69.640620683,
+ "credits": 43.89332
+}
