@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3c38f72beb530652464043d40023d04acb4f9e22",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 105,
+   "explanation": "Later samples of the same callback and module only update `last_seen`, so `held.site` keeps the location from the first sample. If a provider callback does a short step at one line and then blocks for most of the hold at another, the warning and the diagnostics name the first line. A later hold at the real spot is then logged at debug level as a repeat.",
+   "fix": "Report the location seen most often during the hold, or the latest one, rather than the first."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 103,
+   "explanation": "Server code is keyed by its innermost server module, so a hold breaks whenever that module changes within the same callback. A long controller loop that keeps calling into `music_assistant.helpers.*` gets split into short pieces under the threshold, and nothing is reported, even though the loop was held by one callback.",
+   "fix": "For server code, compare the outermost server frame of the callback, or the top-level controller or helper package, rather than the innermost module."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 207,
+   "explanation": "The private helpers `_find_callback` and `_find_stall_site` have multi-line docstrings with parameter lists. The `LoopWatchdog` class docstring describes how sampling works inside, not what a caller needs. The guidelines ask for one-line private docstrings and docstrings aimed at the caller.",
+   "fix": "Cut the private docstrings to one line, and move the sampling details into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`mass.stop()` now calls `self._loop_watchdog.stop()` even when startup failed before `start()` ran. `stop()` returns early when no thread was started, so shutting down after a failed start still works.",
+   "file": "music_assistant/helpers/loop_watchdog.py",
+   "line": 73
+  },
+  {
+   "fact": "The watchdog is only started once the server state is RUNNING. By then `loop_thread_id`, `loop` and the diagnostics controller are set, which is everything `start()` and `_watch()` read.",
+   "file": "music_assistant/mass.py",
+   "line": 471
+  },
+  {
+   "fact": "The new section only adds to the free-form `diagnostics/get` report, and the PR raises that report's own version (`SCHEMA_VERSION`) from 9 to 10. No `API_SCHEMA_VERSION` or `DB_SCHEMA_VERSION` change is needed, and none of those numbers changed.",
+   "file": "music_assistant/controllers/diagnostics/__init__.py",
+   "line": 50
+  }
+ ],
+ "unread": [],
+ "summary": "The watchdog is wired in safely and well tested, and its diagnostics version bump is correct. The three findings are minor: the reported location can be wrong within one long hold, a hold by server code that moves between server modules can go unreported, and some docstrings don't follow the style rules.",
+ "request_id": "server-8569-issue-7427960458",
+ "seconds": 138.025179379,
+ "credits": 53.03616
+}
