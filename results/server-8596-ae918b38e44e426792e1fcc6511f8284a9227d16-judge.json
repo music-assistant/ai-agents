@@ -7,48 +7,37 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "This is still open from the review on this same head commit, and the code hasn't changed. `realtime_since_us` is set for every realtime item without checking whether the queue crossfades. In per-item mode the ramp restarts with each item, so a non-crossfading queue keeps about a 5 s lead for normal-length tracks.",
+    "reason": "realtime_since_us is set for every realtime item with no check that the queue crossfades. The comment at line 92 and both READMEs say the tail is only held back on crossfading queues. The ramp restarts per item, so normal-length tracks stay near a 5 s lead. Still open from the last review of this same head.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 1328
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "In flow mode the check uses only the opening item's streamdetails. A Spotify or YouTube Music track that comes after a local track in a flow stream gets no limit, so that edge case stays unfixed. The claim that a later non-realtime track keeps a 5 s cushion is wrong: the ramp follows session time and reaches 30 s after 15 minutes.",
+    "reason": "Only applies in flow mode, where one _produce_item_chunks call carries the whole queue. Sendspin defaults to the player-queue method (per-item calls) when it supports enqueue, so this needs the non-default continuous setting. A later realtime item without the ramp just keeps the old behaviour.",
     "file": "music_assistant/providers/sendspin/playback.py",
     "line": 1328
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The README and the code restart the ramp for every item, while the description says it restarts only on start, skip or seek. One README line is much longer than the lines around it.",
+    "reason": "The description says the ramp restarts on start, skip or seek, but the code restarts it per item. The README line at 305 is also over-long.",
     "file": "music_assistant/providers/sendspin/README.md",
     "line": 305
    }
   ],
   "spec": [],
   "human_points": [
-   {
-    "point": "Move the crossfade hold-back check out of the provider and into a `mass.streams` method, so the provider doesn't read queue state.",
-    "raised_by": [
-     "pullreview-6203541713",
-     "review-4811360598"
-    ],
-    "settled_by": [
-     "pullreview-6203738986"
-    ],
-    "status": "addressed"
-   },
    {
     "point": "Start the shorter read-ahead only when the queue crossfades, not for every just-in-time item.",
     "raised_by": [
@@ -66,12 +55,12 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This PR brings back crossfades for the first songs from Spotify and YouTube Music on Sendspin players. For an item from a just-in-time source, the session first reads only 5 seconds ahead, and this grows to 30 seconds over the next 10 minutes. The change is small, stays inside the Sendspin provider and has focused tests. One request from the last review is still open. Sendspin is a player provider, so this also needs a test on a real device. The lab runs played local files only, so they never used the Spotify/YouTube Music path this PR changes.\n\n**Requested changes**\n\n1. [PROBLEM] Still open from the last review: the shorter read-ahead starts for every just-in-time item, even on queues that don't crossfade (`music_assistant/providers/sendspin/playback.py:1328`). The ramp also restarts with each item, so on such a queue a remote player stays at about a 5 second lead for whole tracks. That leaves less protection against network stalls and gains nothing. Please start the ramp only when the queue crossfades.",
+  "review": "Thanks @marcelveldt!\n\nThis PR brings back crossfades for the first songs from Spotify and YouTube Music on Sendspin players. For an item from a just-in-time source, the session reads only 5 seconds ahead at first, then the lead grows to 30 seconds over the next 10 minutes. The change is small, stays inside the Sendspin provider and has focused tests. One request from the earlier review of this commit is still open. Sendspin is a player provider, so this also needs a test on a real device. The lab runs played local files only, so they never used the Spotify/YouTube Music path this PR changes.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: the shorter read-ahead starts for every just-in-time item, even on queues that don't crossfade (`music_assistant/providers/sendspin/playback.py:1328`). The comment at line 92 and both READMEs say the tail is only held back on crossfading queues. The ramp also restarts with each item, so a remote player stays at about a 5 second lead for whole tracks, with less protection against network stalls and nothing gained. Please start the ramp only when the queue crossfades.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "One earlier problem is still open: the shorter read-ahead also applies on queues that don't crossfade. A test on a real device with a Spotify or YouTube Music source is still needed."
+  "summary": "One problem is still open: the reduced read-ahead applies even on queues that don't crossfade. A test on a real device is also still needed."
  },
- "request_id": "server-8596-issue-7441841011",
- "seconds": 61.09917555700001,
- "credits": 34.94526
+ "request_id": "server-8596-push-ae918b38e44e",
+ "seconds": 94.05210832499999,
+ "credits": 53.4062
 }
