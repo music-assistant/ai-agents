@@ -424,7 +424,9 @@ def main():
         forced = forced_out(env.get("LEG_FORCE_OUT"), request["repo"], request["pr"])
         gathered = gather(request, box, env["READ_TOKEN"], env.get("SHADOW") == "true", forced)
         limits = gathered["limits"]
-        run = legs_run(env, limits["leg_seconds"], forced | gathered["reused"].keys())
+        # A refresh judges the saved ok legs again and runs none: a leg without one is left out, and nothing of it is saved
+        skip = {leg for leg, *_ in LEGS} if request["action"] == "refresh" else forced | gathered["reused"].keys()
+        run = legs_run(env, limits["leg_seconds"], skip)
         put(box, "legs.json", json.dumps({"run": run}, indent=1))
         put(box, "model.txt", env["WRITER_MODEL"])
         Path(env["GATHERED"]).write_text(json.dumps(gathered))

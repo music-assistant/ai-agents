@@ -37,6 +37,7 @@ import push_requests as pushes  # noqa: E402
 import refresh_requests as refreshes  # noqa: E402
 import requests_state as rules  # noqa: E402
 import responses  # noqa: E402
+import review_results  # noqa: E402
 from poll_replies import BOT_ID, ORG, REPOS, api, notify, paged, parse_time, pushes_by, team_list, triage_by  # noqa: E402
 
 NOW = datetime.now(timezone.utc)
@@ -451,6 +452,19 @@ def start_pushes(gate, work, heads, state, token, save, untold):
             save(gate)
 
 
+def judge_saved(triage_repo, token):
+    """refresh_requests.want's judge_saved: whether gpt-results holds an ok judge of the PR's head; False when it can't be read."""
+    def saved(key, head):
+        repo, number = key.split("#")
+        try:
+            found, _ = read_json(triage_repo, review_results.result_path(repo, int(number), head, "judge"), review_results.BRANCH, token)
+        except Exception as err:
+            log(f"warning: couldn't read the saved judge of {key}: {type(err).__name__}")
+            return False
+        return isinstance(found, dict) and found.get("status") == "ok" and found.get("head_sha") == head
+    return saved
+
+
 def run_refreshes(gate, work, heads, triage_repo, token, save, since_of):
     """Follow the started refreshes, drop and queue the pending ones for the PRs whose only news is talk, labels or a backlog edit, and
     start those within the caps: after the pushes, which take the running slots first. A refresh never touches the routine's work."""
@@ -466,7 +480,7 @@ def run_refreshes(gate, work, heads, triage_repo, token, save, since_of):
         for rid in sorted(before - set(gate["refreshes"])):
             log(f"{rid} ended: {gate['refreshes_ended'][rid]['outcome']}")
     drafts = {key for key, pr in heads.items() if pr["draft"]}
-    for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW, since_of):
+    for rid in refreshes.want(gate, work, {key: pr["head"] for key, pr in heads.items()}, drafts, NOW, since_of, judge_saved(triage_repo, token)):
         log(f"queued {rid}")
     save(gate)
     refused = 0  # in a row

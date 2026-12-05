@@ -588,7 +588,12 @@ def talk_gate():
     gate.state["prs"][KEY] = {"reviewed_head_sha": HEAD}
     gate.nodes = [pr(number=2, headRefOid="h2", comments=said(gate.gh.now - timedelta(minutes=10)))]
     gate.state["prs"]["server#2"] = {"reviewed_head_sha": "h2"}
+    gate.gh.results[JUDGE_OF("server", 2, "h2")] = {"status": "ok", "head_sha": "h2"}  # Actions judged the head
     return gate
+
+
+def JUDGE_OF(repo, number, head):
+    return f"results/{repo}-{number}-{head}-judge.json"
 
 
 @pytest.mark.parametrize("triage", [None, "github", "claude"])
@@ -626,9 +631,10 @@ def test_refresh_keeps_pr_in_routine_work(monkeypatch):
     assert gate.gh.fired == [{"since": gate.state["last_run_at"], "daily": False, "prs": [{"key": "server#2", "reasons": ["new comment"]}]}]
     assert "refreshes" in gate.gh.gate  # kept across the wake-up
     first = copy.deepcopy(gate.gh.gate)
+    gate.gh.later(nt.RUN_GRACE.total_seconds() // 60 + 1)  # the routine's run never saved, so the gate wakes it again
     gate.run(monkeypatch, triage="shadow")  # the started refresh keeps the PR in the payload and is not queued again
     assert gate.gh.gate["refreshes"] == first["refreshes"] and len(gate.gh.review_dispatched) == 1
-    assert gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["new comment"]}]
+    assert len(gate.gh.fired) == 2 and gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["new comment"]}]
 
 
 def test_a_refresh_that_ended_leaves_the_refreshes_ended(monkeypatch):
@@ -640,3 +646,31 @@ def test_a_refresh_that_ended_leaves_the_refreshes_ended(monkeypatch):
     gate.run(monkeypatch, triage="shadow")
     assert gate.gh.gate["refreshes_ended"][rid]["outcome"] == "done"
     assert len(gate.gh.review_dispatched) == 1  # the same news, which the routine hasn't saved yet, is not refreshed again
+
+
+def test_no_refresh_for_a_head_actions_never_judged(monkeypatch):
+    gate = talk_gate()
+    gate.gh.results.clear()  # the routine reviewed the head itself
+    gate.run(monkeypatch, triage="shadow")
+    assert gate.gh.review_dispatched == [] and gate.gh.gate["refreshes"] == {}
+    assert gate.gh.fired[-1]["prs"] == [{"key": "server#2", "reasons": ["new comment"]}]  # the routine still gets it
+
+
+def test_refreshes_start_only_in_the_running_slots_the_pushes_and_started_refreshes_leave(monkeypatch):
+    gate = Gate()
+    gate.nodes = [new_commit(number=n) for n in (1, 2, 3)]
+    gate.state["prs"] = {f"server#{n}": {"reviewed_head_sha": OLD} for n in (1, 2, 3)}
+    for n in (10, 11, 12):
+        gate.nodes.append(pr(number=n, headRefOid=f"h{n}", comments=said(gate.gh.now - timedelta(minutes=10))))
+        gate.state["prs"][f"server#{n}"] = {"reviewed_head_sha": f"h{n}"}
+        gate.gh.results[JUDGE_OF("server", n, f"h{n}")] = {"status": "ok", "head_sha": f"h{n}"}
+    rid = f"server-20-refresh-h20-{gate.gh.now:%y%m%d%H%M}"
+    gate.gh.gate = {"refreshes": {rid: {"repo": "server", "pr": 20, "action": "refresh", "head_sha": "h20", "request_id": rid, "requested_by": "",
+                                        "comments": [], "status": "started", "attempt": 1, "last": True, "queued_at": gate.gh.now.isoformat(),
+                                        "started_at": gate.gh.now.isoformat(), "moved": 0, "tries": 0}}, "refreshes_ended": {}}
+    gate.gh.gate_sha = "g0"
+    gate.gh.review_runs.insert(0, {"display_title": f"Review {rid} attempt 1", "status": "queued", "created_at": gate.gh.now.isoformat()})
+    gate.run(monkeypatch, triage="shadow")
+    sent = [(d["action"], d["pr"]) for d in gate.gh.review_dispatched]
+    assert sent == [("push", "1"), ("push", "2"), ("push", "3"), ("refresh", "10")]  # 3 pushes, 1 started refresh: one slot is left
+    assert sum(r["status"] == "started" for r in (*gate.gh.gate["pushes"].values(), *gate.gh.gate["refreshes"].values())) == 5

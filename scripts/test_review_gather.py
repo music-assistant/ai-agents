@@ -14,6 +14,7 @@ import requests_state  # noqa: E402
 import respond_gather  # noqa: E402
 import review_answer  # noqa: E402
 import review_gather  # noqa: E402
+import review_judge  # noqa: E402
 import review_results  # noqa: E402
 import sandbox_check  # noqa: E402
 import sandbox_run  # noqa: E402
@@ -791,3 +792,15 @@ def test_a_refresh_is_gathered_like_a_push_and_counts_in_the_log(box, gh, origin
 def test_a_refresh_is_never_base_only(box, gh, origin):
     base_merged_in(gh, origin)
     assert gather(box, refreshed())["base_only"] is False
+
+
+def test_a_refresh_runs_no_leg_and_hands_the_judge_only_the_saved_ok_legs(command, box, tmp_path, origin, monkeypatch):
+    saved_results(monkeypatch, origin.head, claude={"status": "failed", "head_sha": origin.head})
+    assert command(request=refreshed()) == 0
+    assert json.loads(read(box, "legs.json")) == {"run": []} and (tmp_path / "output").read_text().splitlines()[-1] == "legs=0"
+    gathered = json.loads((tmp_path / "gathered.json").read_text())
+    assert set(gathered["reused"]) == {"grok", "sage"} and gathered["forced_out"] == []
+    results = review_judge.with_handed_over({leg: None for leg in review_judge.LEGS}, gathered)
+    letters = review_judge.judge_input(results, box, "seed")
+    entries = {letters[e["letter"]]: e for e in json.loads(read(box, "legs.json"))["findings"]}
+    assert sorted(leg for leg, e in entries.items() if e["status"] == "ok") == ["grok", "sage"] and "findings" not in entries["claude"]

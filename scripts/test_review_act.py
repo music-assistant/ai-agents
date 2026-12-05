@@ -1567,6 +1567,16 @@ def test_a_refresh_with_a_failed_judge_keeps_the_saved_ok_judge(gh):
     assert gh.results[JUDGE_PATH] == SAVED_JUDGE
 
 
+def test_a_refresh_without_a_legs_result_saves_nothing_of_it(gh):
+    claude_path = f"results/server-1-{H}-claude.json"
+    gh.results[claude_path] = saved = {"status": "failed", "model": "m", "head_sha": H, "error": "timeout", "findings": []}
+    reused = {leg: {**RESULTS[leg], "reused": True} for leg in ("grok", "sage")}
+    files = artifact(("problem", 2, "Nothing guards it."), rid=REFRESH_RID, results={"grok": None, "sage": None, "claude": None}, reused=reused)
+    assert act(gh, files, refreshed()) == "done"
+    assert gh.results[claude_path] == saved and claude_path not in gh.result_puts
+    assert entry(gh, REFRESH_RID)["legs"] == {"claude": "no-run", "grok": "ok", "sage": "ok"} and gh.discord == []
+
+
 def test_a_refresh_with_a_failed_judge_and_none_saved_saves_the_failed_one(gh):
     assert act(gh, failed_judge(REFRESH_RID), refreshed()) == "incomplete"
     assert gh.results[JUDGE_PATH]["status"] == "failed" and gh.results[JUDGE_PATH]["error"] == "timeout"

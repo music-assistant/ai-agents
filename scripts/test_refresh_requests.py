@@ -10,6 +10,7 @@ import refresh_requests as rr  # noqa: E402
 NOW = datetime(2026, 12, 5, 12, 0, tzinfo=timezone.utc)
 HEAD = "abc" + "0" * 37
 SINCE = lambda key: NOW - timedelta(minutes=5)  # noqa: E731
+JUDGED = lambda key, head: True  # noqa: E731  gpt-results holds an ok judge of every head
 
 
 def gate(**kw):
@@ -26,7 +27,7 @@ def refresh(key="server#1", status="pending", queued=NOW, **kw):
 
 def test_wants_refresh_for_talk_only():
     g = gate()
-    ids = rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE)
+    ids = rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE, JUDGED)
     assert len(ids) == 1 and __import__("re").fullmatch(r"server-1-refresh-abc[0-9a-f]{9}-\d{10}", ids[0])
     request = g["refreshes"][ids[0]]
     assert request["action"] == "refresh" and request["request_id"] == ids[0] and request["status"] == "pending"
@@ -35,23 +36,23 @@ def test_wants_refresh_for_talk_only():
 
 def test_no_refresh_with_push_reason():
     g = gate()
-    assert rr.want(g, {"server#1": ["new comment", "new commit"]}, {"server#1": HEAD}, set(), NOW, SINCE) == []
+    assert rr.want(g, {"server#1": ["new comment", "new commit"]}, {"server#1": HEAD}, set(), NOW, SINCE, JUDGED) == []
     assert not g["refreshes"]
 
 
 def test_no_refresh_for_drafts():
-    assert rr.want(gate(), {"server#1": ["new comment"]}, {"server#1": HEAD}, {"server#1"}, NOW, SINCE) == []
+    assert rr.want(gate(), {"server#1": ["new comment"]}, {"server#1": HEAD}, {"server#1"}, NOW, SINCE, JUDGED) == []
 
 
 def test_backlog_change_wants_refresh():
-    assert len(rr.want(gate(), {"server#1": ["backlog#206 changed"]}, {"server#1": HEAD}, set(), NOW, SINCE)) == 1
+    assert len(rr.want(gate(), {"server#1": ["backlog#206 changed"]}, {"server#1": HEAD}, set(), NOW, SINCE, JUDGED)) == 1
 
 
 def test_one_pending_per_pr():
     g = gate()
     work, heads = {"server#1": ["new comment"]}, {"server#1": HEAD}
-    assert len(rr.want(g, work, heads, set(), NOW, SINCE)) == 1
-    assert rr.want(g, work, heads, set(), NOW + timedelta(minutes=5), SINCE) == []
+    assert len(rr.want(g, work, heads, set(), NOW, SINCE, JUDGED)) == 1
+    assert rr.want(g, work, heads, set(), NOW + timedelta(minutes=5), SINCE, JUDGED) == []
     assert len(g["refreshes"]) == 1
 
 
@@ -59,7 +60,7 @@ def test_push_drops_pending_refresh():
     for status in ("pending", "started"):
         rid, request = refresh()
         g = gate(refreshes={rid: request}, refreshes_ended={}, pushes={"p": {"repo": "server", "pr": 1, "status": status}})
-        assert rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE) == []
+        assert rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE, JUDGED) == []
         assert g["refreshes"] == {} and g["refreshes_ended"] == {}
 
 
@@ -131,7 +132,59 @@ def test_an_ended_refresh_answers_the_news_it_was_queued_for_and_not_later_news(
     ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "lost", "at": NOW.isoformat(), "queued_at": (NOW - timedelta(minutes=30)).isoformat(),
                    "started_at": None}}
     g = gate(refreshes_ended=dict(ended))
-    assert len(rr.want(g, work, heads, set(), NOW, lambda key: NOW - timedelta(minutes=10))) == 1  # the news came after it
+    assert len(rr.want(g, work, heads, set(), NOW, lambda key: NOW - timedelta(minutes=10), JUDGED)) == 1  # the news came after it
     g = gate(refreshes_ended=dict(ended))
-    assert rr.want(g, work, heads, set(), NOW, lambda key: NOW - timedelta(minutes=40)) == []  # the same news
-    assert rr.want(g, work, {"server#1": "d" * 40}, set(), NOW, lambda key: NOW - timedelta(minutes=40)) != []  # another head
+    assert rr.want(g, work, heads, set(), NOW, lambda key: NOW - timedelta(minutes=40), JUDGED) == []  # the same news
+    assert rr.want(g, work, {"server#1": "d" * 40}, set(), NOW, lambda key: NOW - timedelta(minutes=40), JUDGED) != []  # another head
+
+
+def test_no_refresh_for_a_head_without_a_saved_ok_actions_judge():
+    asked = []
+
+    def judged(key, head):
+        asked.append((key, head))
+        return False
+    g = gate()
+    assert rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE, judged) == [] and not g["refreshes"]
+    assert asked == [("server#1", HEAD)]
+
+
+def test_a_refresh_for_a_head_with_a_saved_ok_actions_judge():
+    asked = []
+
+    def judged(key, head):
+        asked.append((key, head))
+        return key == "server#2"
+    work = {"server#1": ["new comment"], "server#2": ["new comment"]}
+    ids = rr.want(gate(), work, {"server#1": HEAD, "server#2": HEAD}, set(), NOW, SINCE, judged)
+    assert [rid.split("-refresh-")[0] for rid in ids] == ["server-2"] and asked == [("server#1", HEAD), ("server#2", HEAD)]
+
+
+def test_an_ended_push_with_an_ok_judge_of_the_head_is_enough_without_reading_gpt_results():
+    def judged(key, head):
+        raise AssertionError("gpt-results was read")
+    push = {"repo": "server", "pr": 1, "action": "push", "head_sha": HEAD}
+    g = gate(ended=[{"request": push, "time": NOW.isoformat(), "outcome": "done", "judge": "ok"}])
+    assert len(rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE, judged)) == 1
+    g = gate(ended=[{"request": push, "time": NOW.isoformat(), "outcome": "incomplete", "judge": "timeout"}])
+    assert rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, SINCE, lambda key, head: False) == []
+
+
+def test_each_dropped_pending_refresh_is_logged_with_its_pr_and_why(capsys):
+    rid, request = refresh()
+    g = gate(refreshes={rid: request}, refreshes_ended={}, pushes={"p": {"repo": "server", "pr": 1, "status": "pending"}})
+    rr.want(g, {}, {}, set(), NOW, SINCE, JUDGED)
+    assert capsys.readouterr().out == f"dropping {rid} (server#1): a push of its PR is in flight\n"
+    old = refresh("server#2", queued=NOW - timedelta(hours=25))
+    rr.prune(gate(refreshes=dict([old])), NOW)
+    assert capsys.readouterr().out == f"dropping {old[0]} (server#2): it didn't start within 24 hours\n"
+
+
+def test_follow_logs_an_entry_it_cannot_read_and_looks_again_next_time(capsys):
+    rid, request = refresh(status="started")
+    g = gate(refreshes={rid: request})
+
+    def broken(r):
+        raise ValueError("garbled")
+    rr.follow(g, [], broken, NOW)
+    assert rid in g["refreshes"] and capsys.readouterr().out == f"warning: couldn't read the entry of {rid} (server#1): ValueError\n"
