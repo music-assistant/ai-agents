@@ -356,7 +356,7 @@ def test_every_steps_env_is_the_one_listed():
         "Post the review": {**ACT_GIVEN, "ANSWER": "${{ steps.download.outcome == 'success' && '/home/runner/bot-answer' || '' }}",
                             **{name: f"${{{{ needs.review.outputs.{name.lower()} }}}}" for name in TIMES}, "BOT_TOKEN": "${{ secrets.BOT_GITHUB_TOKEN }}",
                             "STATE_TOKEN": "${{ github.token }}", "ALARM_WEBHOOK_URL": "${{ secrets.ALARM_WEBHOOK_URL }}", "REVIEWS_BY": "${{ vars.REVIEWS_BY }}",
-                            **{name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "SAGE_MODEL", "REVIEW_MODEL", "WRITER_MODEL")}},
+                            "TRIAGE_BY": "${{ vars.TRIAGE_BY }}", **{name: "${{ vars.%s }}" % name for name in ("GPT_MODEL", "SAGE_MODEL", "REVIEW_MODEL", "WRITER_MODEL")}},
     }
     assert {key(s): s.get("env", {}) for job in ORDER for s in steps(job)} == {name: envs.get(name, {}) for job in ORDER for name, _ in ORDER[job]}
 
@@ -527,6 +527,11 @@ def test_the_act_job():
     download, _, act = steps("act")
     assert download["with"] == {"name": ARTIFACT, "path": "/home/runner/bot-answer"}
     assert act["run"].strip() == "python3 -I scripts/review_act.py" and "if" not in act
+
+
+def test_act_gets_triage_by():
+    # review_act records the shadow's bump and backport fields only while TRIAGE_BY is shadow
+    assert step("act", "Post the review")["env"].get("TRIAGE_BY") == "${{ vars.TRIAGE_BY }}"
 
 
 def test_act_joins_post_reviews_group_at_job_level():

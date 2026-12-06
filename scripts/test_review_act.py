@@ -1679,3 +1679,18 @@ def test_shadow_bump_whose_ci_cant_be_read_still_posts_the_review(gh, monkeypatc
     assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
     assert entry(gh, request["request_id"])["bump"] == {"approve": False, "why": ["CI can't be read"]}
     assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1
+
+
+def test_a_shadow_bump_check_that_raises_never_stops_the_review(gh, monkeypatch, capsys):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+
+    def broken(*args):
+        raise ValueError("text from the PR")
+
+    monkeypatch.setattr(review_act, "bump_of", broken)
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request) == "done"
+    saved = entry(gh, request["request_id"])
+    assert "bump" not in saved and "backport_applies" not in saved
+    assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1
+    out = capsys.readouterr()
+    assert "ValueError" in out.out + out.err and "text from the PR" not in out.out + out.err

@@ -12,6 +12,7 @@ Environment:
   STATE_TOKEN         token with contents:write and actions:write on this repo
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   REVIEWS_BY          "github"; anything else posts nothing
+  TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """
@@ -247,10 +248,14 @@ def act(request, files, tokens):
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
     if pr.triage_by() == "shadow":
-        # Shadow: what the hourly routine would decide, worked out and recorded, never acted on
-        entry["backport_applies"] = gathered.get("backport_applies")
-        if pull["user"]["login"] in post_checked.BUMP_AUTHORS:
-            entry["bump"] = bump_of(entry, approval, answer, pull, repo, head, bot)
+        # Shadow: what the hourly routine would decide, worked out and recorded, never acted on; a fault in it never stops the review
+        try:
+            shadow = {"backport_applies": gathered.get("backport_applies")}
+            if pull["user"]["login"] in post_checked.BUMP_AUTHORS:
+                shadow["bump"] = bump_of(entry, approval, answer, pull, repo, head, bot)
+            entry.update(shadow)
+        except Exception as err:
+            pr.log(f"warning: the shadow's bump and backport fields were left out: {type(err).__name__}")
     approvable = bool(answer) and not why
     if refreshed:
         return end("moved" if moved else "done" if judge_ok else "incomplete", quiet=True)
