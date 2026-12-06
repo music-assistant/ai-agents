@@ -5,7 +5,20 @@
  "answer": {
   "decisions": [],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "This code streams audio to players, so it needs a check on real speakers before merging.",
+    "raised_by": [
+     "pullreview-6207761991",
+     "pullreview-6208222541",
+     "pullreview-6208650709"
+    ],
+    "settled_by": [
+     "issue-7454262476"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -14,12 +27,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the part of the queue item stream handler that works out formats, crossfade, overlay, headers and ICY framing into its own step, `_plan_item_stream`. That step returns one `_ItemStreamPlan`, which the file, HLS and live HLS steps now take instead of separate arguments. Every caller was updated, and the plan's mix mode comes from the same `_item_mix_mode` call as before. New tests cover the radio overlay and live HLS mixing. It is a clean refactor with no behaviour change. The round on real speakers (WiiM Pro over Squeezelite and Cast, Chromecast Audio) matched dev. A radio station with stream titles and a file with crossfade weren't covered.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR moves the setup of a queue item's stream (formats, crossfade, overlay, headers and ICY framing) out of the long request handler into its own step, `_plan_item_stream`. That step returns an `_ItemStreamPlan`, which the file, HLS and live HLS steps now take instead of separate arguments. Every caller was updated. The plan's mix mode comes from the same `_item_mix_mode(crossfade_mode, fade_in_pending)` call as before, and the inputs are worked out in the same order. New tests cover the radio overlay and live HLS mixing. On real speakers, the WiiM Pro over Squeezelite and Cast and the Chromecast Audio behaved the same as on dev. It's a clean refactor with no behaviour change.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No findings. The refactor keeps behaviour unchanged, every caller was updated, and the lead's test on real speakers covers the main routes."
+  "summary": "I found nothing to change in this refactor of the queue item stream setup. The real-speaker check was done on the same commit and matched dev."
  },
- "request_id": "server-8654-issue-7454263273",
- "seconds": 22.164961027000004,
- "credits": 14.99212
+ "request_id": "server-8654-push-8859236a04ab",
+ "seconds": 23.060222165000013,
+ "credits": 16.07098
 }
