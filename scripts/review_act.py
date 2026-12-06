@@ -24,6 +24,7 @@ from pathlib import Path, PurePosixPath
 # With -I a script doesn't find the modules beside it
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+import bump_check  # noqa: E402
 import poll_replies as pr  # noqa: E402
 import post_checked  # noqa: E402
 import propose_memory  # noqa: E402
@@ -74,6 +75,7 @@ NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed
 CHANGES = "a maintainer asked for changes"
 SAID_OPEN = "my review of this commit raised a critical or a problem that no maintainer waived"
 VENDORED = "it adds vendored or minified code"
+BUMP_UNREAD = "the review can't be checked for this head yet"
 NOT_HERE = "dependency bumps and PRs outside server are approved by the hourly review"
 HARDWARE_NOT_AUTHORS = "The hardware test was confirmed only by someone other than the author: a maintainer decides whether it counts."
 # Discord's reasons
@@ -244,6 +246,11 @@ def act(request, files, tokens):
             entry["approval_held"] = SAID_OPEN not in why and not blockers(
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
+    if pr.triage_by() == "shadow":
+        # Shadow: what the hourly routine would decide, worked out and recorded, never acted on
+        entry["backport_applies"] = gathered.get("backport_applies")
+        if pull["user"]["login"] in post_checked.BUMP_AUTHORS:
+            entry["bump"] = bump_of(entry, approval, answer, pull, repo, head, bot)
     approvable = bool(answer) and not why
     if refreshed:
         return end("moved" if moved else "done" if judge_ok else "incomplete", quiet=True)
@@ -574,6 +581,16 @@ def blockers(verdict, merges, points, hardware, changes, vendored, ours, problem
     why += [VENDORED] if vendored else []
     why += [] if ours else [NOT_HERE]
     return why + problems
+
+
+def bump_of(entry, approval, answer, pull, repo, head, token):
+    """Whether the routine would approve this bump, and what stops it: the review's own blockers but NOT_HERE, and the bump rules'."""
+    if approval is None:
+        return {"approve": False, "why": [BUMP_UNREAD]}
+    runs = (rg.api("GET", f"repos/{pr.ORG}/{repo}/commits/{head}/check-runs?per_page=100", token) or {}).get("check_runs", [])
+    rules = bump_check.problems(pull, approval[1], runs, answer.get("triage") or {})
+    return {"approve": entry["verdict"] == "ready-to-merge" and entry["blocked"] == [NOT_HERE] and not rules,
+            "why": [*(item for item in entry["blocked"] if item != NOT_HERE), *rules]}
 
 
 def approval_inputs(request, pull, statuses, token):

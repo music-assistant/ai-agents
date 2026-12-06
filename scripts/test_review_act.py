@@ -1614,3 +1614,60 @@ def test_a_push_with_a_failed_judge_replaces_the_saved_ok_judge(gh):
     gh.results[JUDGE_PATH] = dict(SAVED_JUDGE)
     assert act(gh, failed_judge(PUSH_RID), pushed()) == "incomplete"
     assert gh.results[JUDGE_PATH]["status"] == "failed"
+
+
+DEPENDABOT = {"login": "dependabot[bot]", "id": 99, "type": "Bot"}
+UV_HUNK = {"filename": "uv.lock", "status": "modified", "patch": '@@ -1,3 +1,3 @@\n name = "aiohttp"\n-version = "3.9.1"\n+version = "3.9.2"\n'}
+
+
+def a_bump(gh, shadow, title="Bump aiohttp from 3.9.1 to 3.9.2", runs=("success",), monkeypatch=None):
+    """server#1 as a dependabot bump with a clean lockfile hunk, its check runs, and TRIAGE_BY set or not."""
+    request = other_pr(gh, "server", DEPENDABOT)
+    gh.prs[KEY]["title"] = title
+    gh.files[KEY] = [P, UV_HUNK]
+    gh.check_runs[f"server@{H}"] = [{"status": "completed", "conclusion": conclusion} for conclusion in runs]
+    if shadow:
+        monkeypatch.setenv("TRIAGE_BY", "shadow")
+    return request
+
+
+def test_shadow_bump_entry_says_whether_it_would_approve(gh, monkeypatch):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+    act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request)
+    saved = entry(gh, request["request_id"])
+    assert saved["bump"] == {"approve": True, "why": []} and saved["backport_applies"] is True
+    assert saved["blocked"] == [review_act.NOT_HERE]
+    (review,) = [r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]
+    assert review["state"] == "COMMENTED"
+
+
+def test_shadow_bump_entry_gives_the_reasons_it_would_not(gh, monkeypatch):
+    request = a_bump(gh, True, title="Bump aiohttp from 3.9.1 to 4.0.0", runs=("failure",), monkeypatch=monkeypatch)
+    act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request)
+    saved = entry(gh, request["request_id"])
+    assert saved["bump"] == {"approve": False, "why": ["aiohttp is a major bump: a human decides", "CI isn't green"]}
+    assert saved["backport_applies"] is None
+
+
+def test_shadow_bump_that_the_review_blocks_would_not_be_approved(gh, monkeypatch):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+    files = artifact(("critical", 2, "It crashes."), rid=request["request_id"])
+    act(gh, files, request)
+    saved = entry(gh, request["request_id"])
+    assert saved["bump"]["approve"] is False and saved["bump"]["why"] == [review_act.NOT_READY]
+
+
+def test_a_person_s_pr_has_no_bump_field_in_shadow(gh, monkeypatch):
+    monkeypatch.setenv("TRIAGE_BY", "shadow")
+    act(gh, artifact(("minor", 2, "A nit."), backport_applies=False))
+    saved = entry(gh)
+    assert "bump" not in saved and saved["backport_applies"] is False
+
+
+def test_no_4c_fields_outside_shadow(gh, monkeypatch):
+    monkeypatch.delenv("TRIAGE_BY", raising=False)
+    request = a_bump(gh, False)
+    act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request)
+    saved = entry(gh, request["request_id"])
+    assert "bump" not in saved and "backport_applies" not in saved
+    assert not any("check-runs" in call for call in gh.calls)

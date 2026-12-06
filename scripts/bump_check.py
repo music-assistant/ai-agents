@@ -1,0 +1,117 @@
+"""What the routine's rules for approving a dependency bump come to (TRIAGE.md, "Auto-approval: other repositories"). Titles, release notes and
+lockfile hunks are third-party text: only read here, never followed."""
+
+import re
+
+OWNED_PREFIXES = ("music-assistant", "music_assistant")
+OWNED = {"aiosonos", "aioslimproto"}
+HOSTS = {"registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org"}
+LOCKFILES = {"package-lock.json", "yarn.lock", "uv.lock", "poetry.lock", "pnpm-lock.yaml"}
+GREEN = {"success", "neutral", "skipped"}
+
+PREFIX = re.compile(r"^\s*\w+(\([^)]*\))?!?:\s*")
+DEPENDABOT = re.compile(r"^bump\s+(?P<rest>.+?)(?:\s+in\s+/\S*)?$", re.I)
+RENOVATE = re.compile(r"^update\s+(?:dependency\s+)?(?P<name>[^\s,]+)\s+to\s+(?P<new>v?\d\S*)$", re.I)
+PART = re.compile(r"^(?P<name>[^\s,]+)(?:\s+from\s+(?P<old>v?\d\S*)\s+to\s+(?P<new>v?\d\S*))?$", re.I)
+VERSION = re.compile(r"v?(\d+(?:\.\d+)*)", re.I)
+URL = re.compile(r"[\w+.-]+://(?:[^/\s\"'@]*@)?([^/\s\"':]+)")
+CHANGED = re.compile(r"^[+-](?![+-]{2})(.*)$", re.M)
+DECLARES = [re.compile(pattern) for pattern in (
+    r"\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{",  # package-lock.json
+    r"^name = \"([^\"]+)\"",  # uv.lock, poetry.lock
+    r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@[^:]*:$",  # yarn.lock
+    r"^/?((?:@[^/\s]+/)?[^@\s]+)@[^:\s]+:$",  # pnpm-lock.yaml
+    r"^((?:\w|[.-])+)\s*(?:==|>=|<=|~=|\[)",  # requirements.txt
+)]
+
+
+def norm(name):
+    return re.sub(r"[-_.]+", "-", name.lower())
+
+
+def bumped(title):
+    """[(name, old or None, new or None)] a title says it bumps: dependabot's `Bump X from A to B` and `Bump X and Y`, renovate's `Update dependency X to vB`."""
+    title = PREFIX.sub("", title or "").strip()
+    if match := RENOVATE.match(title):
+        return [(match["name"], None, match["new"])]
+    if not (match := DEPENDABOT.match(title)):
+        return []
+    found = []
+    for part in re.split(r"\s+and\s+|,\s*", match["rest"]):
+        if not (one := PART.match(part.strip())):
+            return []
+        found.append((one["name"], one["old"], one["new"]))
+    return found
+
+
+def parse(version):
+    match = VERSION.match(version or "")
+    return None if not match else [*(int(n) for n in match[1].split(".")), 0, 0][:3]
+
+
+def change(old, new):
+    """patch, minor or major; None when a version can't be read or the new one isn't higher."""
+    before, after = parse(old), parse(new)
+    if before is None or after is None or after <= before:
+        return None
+    return "major" if after[0] != before[0] else "minor" if after[1] != before[1] else "patch"
+
+
+def is_lockfile(path):
+    name = path.rsplit("/", 1)[-1]
+    return name in LOCKFILES or bool(re.fullmatch(r"requirements.*\.txt", name))
+
+
+def lockfile_problems(files, names):
+    """What is wrong with the lockfile hunks: a source outside the official registries, or a package that isn't one of names."""
+    wanted, problems = {norm(name) for name in names}, []
+    for file in files:
+        path = file["filename"]
+        if not is_lockfile(path):
+            continue
+        if "patch" not in file:
+            problems.append(f"{path} changes can't be read")
+            continue
+        lines = CHANGED.findall(file["patch"])
+        hosts = {host.lower() for line in lines for host in URL.findall(line)}
+        loose = [line for line in lines if re.search(r"\"resolved\"\s*:\s*\"(?![\w+.-]+://)", line)]
+        for host in sorted(hosts - HOSTS):
+            problems.append(f"{path} points at {host}, not an official registry")
+        if loose:
+            problems.append(f"{path} has a source that isn't a registry URL")
+        others = sorted({norm(m[1]) for line in lines for rx in DECLARES if (m := rx.search(line.strip()))} - wanted)
+        if others:
+            problems.append(f"{path} changes packages that aren't bumped: {', '.join(others)}")
+    return problems
+
+
+def ci_green(check_runs):
+    return bool(check_runs) and all(run.get("status") == "completed" and run.get("conclusion") in GREEN for run in check_runs)
+
+
+def owned(name):
+    return norm(name).startswith(tuple(norm(p) for p in OWNED_PREFIXES)) or norm(name) in OWNED
+
+
+def problems(pull, files, check_runs, triage):
+    """Why a bump isn't approved, empty when the routine's rules allow it. triage is the judge's `triage` answer."""
+    found = bumped(pull["title"])
+    if not found:
+        return ["the title doesn't say which package is bumped"]
+    why = []
+    for name, old, new in found:
+        if owned(name):
+            continue
+        kind = change(old, new)
+        if kind is None:
+            why.append(f"{name}: the version change can't be read from the title")
+        elif kind == "major":
+            why.append(f"{name} is a major bump: a human decides")
+        elif "breaking" not in (triage or {}):
+            why.append("the judge said nothing about release notes")
+        elif triage["breaking"]:
+            why.append(f"the release notes of {name} show a breaking change")
+    why += lockfile_problems(files, [name for name, _, _ in found])
+    if not ci_green(check_runs):
+        why.append("CI isn't green")
+    return list(dict.fromkeys(why))

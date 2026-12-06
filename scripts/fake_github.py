@@ -78,6 +78,7 @@ class FakeGitHub:
         self.files = {}  # "repo#number": the PR's changed files, each a path or {"filename", "status"}
         self.manifests = {}  # (provider, branch or commit): its manifest.json
         self.calls = []  # every request, as "METHOD path"
+        self.check_runs = {}  # "repo@sha": the check runs of that commit
         self.hooks = []  # (path prefix, function): the function runs once, the next time a request starts with the prefix
         self.discord_down = False
         self.fire_works = True
@@ -317,6 +318,8 @@ class FakeGitHub:
             return [{"filename": path} if isinstance(path, str) else path for path in self.files.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
             return self.reviews.get(f"{repo}#{match.group(1)}", [])
+        if match := re.fullmatch(r"commits/(\w+)/check-runs", rest):
+            return {"check_runs": copy.deepcopy(self.check_runs.get(f"{repo}@{match.group(1)}", []))}
         if match := re.fullmatch(r"pulls/(\d+)/commits", rest):
             return [{"sha": c, "commit": {"message": ""}} if isinstance(c, str) else {"sha": c["sha"], "commit": {"message": c["message"]}}
                     for c in self.commits.get(f"{repo}#{match.group(1)}", [])]
