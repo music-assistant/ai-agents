@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "88b085f2a7f7a07274831cc0220f4dbf852b1ee0",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR's own comment says the radios library retries a failed request itself, and its test shows a 429 arrives wrapped in RadioBrowserConnectionError. So those retries run inside one throttler slot, before _call_api turns the error into RateLimited. They ignore Retry-After and use more than the provider's pace while the service has asked us to wait. The retry may go to another mirror and 429s are rare, so it stays a problem.",
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 90
+   },
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private _call_api docstring has several lines and a :param: list, which the team's docstring style doesn't allow for private methods.",
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 430
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This sends every RadioBrowser request through a throttler: bursts of 10, then 2 a second. It also turns a 429 from radio-browser.info into a rate limit with a cooldown, so callers that already pause a provider on a rate limit now pause RadioBrowser too. The wrapping is consistent across all lookups, and the tests cover both the cooldown and every lookup path. One gap remains in how a 429 is handled.\n\n**Requested changes**\n\n1. [PROBLEM] The `radios` library still retries a failed request itself, and it wraps a 429 in `RadioBrowserConnectionError`. So after a 429 it can send several more requests with its own backoff, all inside one throttler slot and ignoring `Retry-After`, before `_call_api` sees the error and starts the cooldown (`music_assistant/providers/radiobrowser/__init__.py:90`). The [usage policy](https://github.com/music-assistant/.github/blob/main/USAGE_POLICY.md) says we stop sending requests as soon as a service asks us to wait. Please turn off or bypass the library's retry, so that a 429 stops the requests at once and every retry takes its own slot.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 90,
+    "body": "[PROBLEM] The `radios` library retries a failed request within this one slot, and a 429 is one of those failures because it arrives as `RadioBrowserConnectionError`. More requests can go out with the library's own backoff, ignoring `Retry-After`, before `_call_api` raises `RateLimited`. Please turn off or bypass the library's retry so a 429 stops the requests at once and each retry takes its own slot.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This adds a throttler and 429 handling to RadioBrowser. One problem: the radios library's own retries still send requests after a 429, inside a single throttler slot."
+ },
+ "request_id": "server-8717-issue-7466223642",
+ "seconds": 48.88868208400004,
+ "credits": 28.67124
+}
