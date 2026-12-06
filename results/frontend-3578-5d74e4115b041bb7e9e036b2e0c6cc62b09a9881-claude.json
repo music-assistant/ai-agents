@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5d74e4115b041bb7e9e036b2e0c6cc62b09a9881",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/settings/PlayerSettingsLinks.vue",
+   "line": 62,
+   "explanation": "This hides the Playback and DSP rows on the settings page and in the player menus, which is a UI change. The PR description has no before and after screenshots, which the repository standards ask for on every UI change.",
+   "fix": "Add before and after screenshots of the settings page for a screen or light player and for a speaker."
+  },
+  {
+   "severity": "minor",
+   "file": "src/helpers/player_settings_actions.ts",
+   "line": 111,
+   "explanation": "Users will see Playback and DSP disappear for some players, but the PR ticks \"Maintenance / chore\". That box sets the label, so the release notes will file the change under the wrong heading.",
+   "fix": "Tick \"Enhancement to an existing feature\" (or \"Bugfix\") instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "getPlayerSettingsSections has two callers: the sections menu in getPlayerSettingsMenuItems and PlayerSettingsLinks.vue. Both only use queue/dsp to decide whether to show a row, so hiding a row cannot break anything else.",
+   "file": "src/views/settings/PlayerSettingsLinks.vue",
+   "line": 37
+  },
+  {
+   "fact": "PlayerSettingsLinks only fetches the DSP config while sections.dsp is true. Screens, lights and audio inputs therefore no longer make a getDSPConfig call, and nothing else reads dspEnabled.",
+   "file": "src/views/settings/PlayerSettingsLinks.vue",
+   "line": 52
+  },
+  {
+   "fact": "isSpeakerPlayer itself is unchanged. canPlayAudio is new and has only one caller, so no existing caller changes behavior apart from the two settings surfaces.",
+   "file": "src/helpers/players.ts",
+   "line": 348
+  },
+  {
+   "fact": "STEREO_PAIR, which now loses DSP and Playback, only comes from older servers. The frontend ships in lockstep with the server and does not support them.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 443
+  }
+ ],
+ "unread": [
+  {
+   "file": "src/helpers/player_settings_actions.ts",
+   "why": "read lines 1-200, which hold every change; the rest of the file is unchanged menu code"
+  },
+  {
+   "file": "src/helpers/player_menu_items.ts",
+   "why": "read the imports and the settings submenu (lines 420-480) only; the other branches are unchanged"
+  },
+  {
+   "file": "tests/helpers/player_settings_actions.test.ts",
+   "why": "read the changed hunks and the registerPlayer/sectionLabels helpers only"
+  },
+  {
+   "file": "tests/helpers/player_menu_items.test.ts",
+   "why": "read lines 290-370 around the change only"
+  }
+ ],
+ "summary": "The change does what it says: DSP shows only for speakers, and Playback only for speakers and groups. It has focused tests and is safe for every caller. Only two minor points about the PR description remain: missing screenshots and the type box.",
+ "request_id": "frontend-3578-issue-7448978387",
+ "seconds": 92.8203653,
+ "credits": 42.30146
+}
