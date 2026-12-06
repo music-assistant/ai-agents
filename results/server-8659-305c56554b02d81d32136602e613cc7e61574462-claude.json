@@ -1,0 +1,91 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "305c56554b02d81d32136602e613cc7e61574462",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 195,
+   "explanation": "`AggregateMissError` is raised inside the shared `use_cache` request that runs for each cache key. If a background lookup (enrichment or `match_providers`) asks for the same key while a playback fallback's aggregate-only request is running, it joins that request and gets the miss instead of a mirror answer. Wrapped in `resolve_release`/`resolve_recording`, the miss becomes a false 'not found on MusicBrainz' that also records the lookup time. Around `get_artist_details` it surfaces as a generic linking error. This only happens when the two requests overlap in time.",
+   "fix": "Don't let aggregate-only lookups share the `use_cache` request with other callers, for example by checking the cache and the aggregate before the decorated method. Alternatively, only treat the miss as None in the scope that set `aggregate_only`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`resolve_release` only gains the keyword-only `aggregate_only=False`, so the existing callers in enrichment.py and albums.py behave as before.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 217
+  },
+  {
+   "fact": "`resolve_recording` likewise only gains the keyword-only `aggregate_only=False`. Enrichment calls it without the flag; source_selection.py passes `aggregate_only=True` explicitly.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 250
+  },
+  {
+   "fact": "The throttler moved off `get_data`/`get_browse_data`/`_get_url_data` onto `_throttled_request`, which every mirror request still passes through. Only answers taken from the aggregate skip it, and those send nothing to the mirror.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 214
+  },
+  {
+   "fact": "The controller's `_request` gained a timeout parameter. Its only caller is `_send_with_token`, which passes `PROXY_TIMEOUT` for provider routes.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 285
+  },
+  {
+   "fact": "`_wait_for_budget` still caps the wait at `MAX_RETRY_AFTER`, falls back to `DEFAULT_RETRY_AFTER` and raises as before. The cap moved into `_extend_budget_wait`.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 431
+  },
+  {
+   "fact": "`link_playable_copy` only tries the MusicBrainz copy while the proxy is active, and `PROXY_BASE_URL` defaults to empty, so behaviour is unchanged by default.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1486
+  },
+  {
+   "fact": "The track discovery asks for MusicBrainz links only when `no_playable_copy` is set, so the stream-slot and quality searches are unchanged.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 344
+  },
+  {
+   "fact": "`_link_musicbrainz_entity` only widens the accepted return type to include `MusicBrainzBarcodeRelease`, which has the `relations` field it reads.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2599
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/fixtures/aggregate/album-ambiguous.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-deferred.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-release-group.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/artist-by-url.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/request-keys.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-by-isrc.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-nothing-found.json",
+   "why": "test fixture data, skipped"
+  }
+ ],
+ "summary": "The aggregate integration is off by default, keeps the mirror throttled and updates the affected READMEs; schema numbers are unchanged and nothing needs a bump. One minor point: a cache-key request shared by `use_cache` can hand an aggregate-only miss to a concurrent background lookup.",
+ "request_id": "server-8659-issue-7449821312",
+ "seconds": 968.2637408080001,
+ "credits": 314.17264
+}
