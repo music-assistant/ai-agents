@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cd6cdd69a03b41060b05c14d1e93e4d32d96a70c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/route_rig.py",
+   "line": 4,
+   "explanation": "The module docstring still says each rig is a mocked streams controller with the real methods of a route bound onto it. After this PR, the rigs build a real StreamsController and only the listed stubs are mocks, so the docstring now misdescribes the code.",
+   "principle": "MUST write caller-facing docstrings and comments that describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "line": 166,
+   "explanation": "The PR updated `_bind_hls` to say the rig's controller is real, but `_fetch` and `_release` (line 178) in the same file still document and annotate `ctrl` as \"The mocked streams controller\" and type it as `MagicMock`. Those parameters are now real StreamsController instances.",
+   "principle": "MUST write caller-facing docstrings and comments that describe current behavior.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/route_rig.py",
+   "line": 302,
+   "explanation": "The PR says the mocks are listed once per rig with a reason. Here `_release_abandoned_item_sources` is still replaced directly with `AsyncMock()`, and `_log_request` is replaced the same way in test_buffer_users.py and test_dropped_item_source.py. Those replacements skip the stubs mapping, so they get neither a stated reason nor the existence check. Adding them to the stubs mapping keeps the list complete.",
+   "principle": "Prefer the simplest solution that works and keep code simple and human-maintainable.",
+   "citation_url": "https://github.com/music-assistant/server/pull/4919#issuecomment-5083478791"
+  }
+ ],
+ "request_id": "server-8649-issue-7448731611",
+ "seconds": 103.24262011500002,
+ "credits": 53.93834
+}
