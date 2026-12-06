@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "491045b5d7b4d4e97e1ed27c56d57c4357a5f2c4",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Spotify Connect provider. The provider calls the Soloist backend's play() from only two places, and both pass the last context the backend reported. Since another device's session now still reports its context, taking playback back keeps working and can resume the track where it was.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 550
+  },
+  {
+   "fact": "The second caller is the play control after the session has ended. It passes the same last context and track, so it gets the same continue-at-position behavior.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 633
+  },
+  {
+   "fact": "Login and device-change events are not in the list of session events, so they still become session active or inactive events. The player that used to be active is still released when another device takes over.",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 124
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. The Soloist backend now keeps another device's session out of this player's own state and only uses its context, and play() picks up the session it took over at the same position. Tests and both READMEs are updated. Optional: the PR has the Maintenance box ticked, but it fixes a bug users can hear (a silent second player), so Bugfix may suit the release notes better.",
+ "request_id": "server-8690-issue-7460189546",
+ "seconds": 155.48469692600003,
+ "credits": 57.66864
+}
