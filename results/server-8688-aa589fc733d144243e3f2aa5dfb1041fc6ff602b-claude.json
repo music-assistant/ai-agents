@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aa589fc733d144243e3f2aa5dfb1041fc6ff602b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only how the per-caller copy is made changes. `asyncio.to_thread(deepcopy, ...)` returns the same deep copy and raises the same copy errors, so every `@use_cache` caller still gets its own copy, and the shared-object fallback with its warning stays in place.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 230
+  },
+  {
+   "fact": "The copy in the worker thread only reads the shared flight result. The background cache write also only reads it, through `json_dumps` in a thread, and no code on the event loop changes that result while callers are being copied, except in the rare fallback where a copy has already failed.",
+   "file": "music_assistant/controllers/cache/controller.py",
+   "line": 320
+  },
+  {
+   "fact": "The bypass path and the path where a method calls back into itself never reach the copy, so their behavior is unchanged.",
+   "file": "music_assistant/controllers/cache/helpers.py",
+   "line": 212
+  }
+ ],
+ "unread": [],
+ "summary": "Moving the per-caller deepcopy into a worker thread follows the repository's event loop standard of running heavy CPU work through `asyncio.to_thread`. The README note and the new test match the change. No issues found.",
+ "request_id": "server-8688-issue-7459996328",
+ "seconds": 63.394622091,
+ "credits": 25.00692
+}
