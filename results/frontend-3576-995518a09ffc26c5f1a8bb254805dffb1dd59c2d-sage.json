@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "995518a09ffc26c5f1a8bb254805dffb1dd59c2d",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "src/layouts/default/PlayerOSD/PlayerBarMobileVolumeSheet.vue",
+   "line": 74,
+   "explanation": "`handleInteractOutside` exempts only `[data-player-volume-trigger]`, not the sheet's own `[data-player-volume-backdrop]`. A press on the backdrop therefore closes the sheet on pointerdown, so the backdrop starts fading out before its click arrives. On a press that lasts longer than the 200 ms fade, the click can land on the page content underneath. `PlayerBarVolumeControl` and `PlayerBarGroupControl` exclude their backdrops for this reason, and the new test only calls `backdrop.click()`, so it never covers this.",
+   "principle": "New UI must match the interaction patterns of equivalent existing views. The other player bar popouts leave a press on their backdrop to the backdrop's own click handler.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/1728#issuecomment-4304711515"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/layouts/PlayerBarMobileVolumeSheet.test.ts",
+   "line": 17,
+   "explanation": "The new test builds its player by hand with `{ name: \"Player A\" } as Player` instead of using the typed `player()` factory in `tests/fixtures/player.ts`.",
+   "principle": "Tests should reuse the typed factories in `tests/fixtures/` instead of hand-rolling mock objects.",
+   "citation_url": "https://github.com/music-assistant/frontend/blob/HEAD/CLAUDE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR fixes user-visible bugs: overlapping panels, and a player bar and bottom navigation that stop responding. It ticks \"Maintenance / chore\" instead of \"Bugfix\", and the ticked box sets the label and where the change goes in the release notes. It also includes no screenshot or video of the changed interaction.",
+   "principle": "Tick the one correct \"Types of changes\" box, because it drives the label and the release notes. Include screenshots or a short video in any PR that changes UI.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/2028#issuecomment-4903645327"
+  }
+ ],
+ "request_id": "frontend-3576-issue-7448484702",
+ "seconds": 116.69431428800002,
+ "credits": 64.98118
+}
