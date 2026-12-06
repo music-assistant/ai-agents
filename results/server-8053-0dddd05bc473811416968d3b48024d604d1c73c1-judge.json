@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0dddd05bc473811416968d3b48024d604d1c73c1",
+ "answer": {
+  "decisions": [],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Add a total cap on automatic solo resumes across repeated drops, or reuse restart_lost_flow_stream.",
+    "raised_by": [
+     "pullreview-6023840411",
+     "review-4667510046"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the solo lost-stream recovery in the AirPlay README.",
+    "raised_by": [
+     "pullreview-6185381488"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Test the change on a real AirPlay speaker with a forced drop of cliairplay.",
+    "raised_by": [
+     "issue-7104783860"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @willowkap! When a single AirPlay speaker loses its stream unexpectedly, it now asks the queue controller to restart where it was playing. This uses the same `restart_lost_flow_stream()` that Sonos and the stream server use, so it has the same limits: at most 3 restarts in 10 minutes, and none after a stop, pause or skip. A takeover by another sender or source, a clean end, a superseded stream and grouped speakers don't trigger it. Grouped speakers keep their own re-join. The tests cover each of these cases, and the README describes the recovery. The earlier requests (a total cap on resumes and the README update) are both fixed with this rework.\n\nThe earlier hardware test on the Yamaha ran on the previous version, so the reworked code still needs a run on a real speaker. That test is already under way.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "The rework sends lost single-speaker AirPlay streams through the queue controller's existing capped restart. I found no problems, and the earlier requests are fixed. A hardware test of the reworked code is still pending."
+ },
+ "request_id": "server-8053-push-0dddd05bc473",
+ "seconds": 33.72070534699998,
+ "credits": 23.87934
+}
