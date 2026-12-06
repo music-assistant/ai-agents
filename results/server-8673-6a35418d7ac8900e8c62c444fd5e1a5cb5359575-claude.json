@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6a35418d7ac8900e8c62c444fd5e1a5cb5359575",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 83,
+   "explanation": "The `phishin` route covers all of `/api/v2/`, which includes `/shows/random` (used by `_browse_random` in phishin/provider.py:595), and test_routes.py checks that this path is proxied. A shared cache could give every server the same 'random' show until the entry expires. Whether that happens depends on how the proxy caches this path, which can't be told from this repository.",
+   "fix": "Keep `/api/v2/shows/random` direct, for example with a check that excludes it from the route, or make sure the proxy never caches that path."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only adds two entries to the routing table and removes or changes no existing behavior. Routing stays off unless a developer sets the environment variable, because `PROXY_BASE_URL` is empty.",
+   "file": "music_assistant/controllers/provider_proxy/constants.py",
+   "line": 14
+  },
+  {
+   "fact": "Internet Archive audio and images are fetched from `/download/` and `/serve/`, which are outside the new `archive` path prefixes, so streaming stays direct.",
+   "file": "music_assistant/providers/internet_archive/constants.py",
+   "line": 9
+  }
+ ],
+ "unread": [],
+ "summary": "This is a small addition to the routing table. No schema version bump is needed. The only point is minor: Phish.in's random-show endpoint would go through the caching proxy.",
+ "request_id": "server-8673-issue-7451952937",
+ "seconds": 63.92704373900001,
+ "credits": 41.08752
+}
