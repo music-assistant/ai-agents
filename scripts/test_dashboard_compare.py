@@ -81,3 +81,60 @@ def test_the_routines_draft_statuses_agree_with_draft():
         assert rows(text) == [] and "Statuses agreeing: 1, differing: 0" in text
     text = cmp.compare({"server#1": entry(status="draft (not reviewed)")}, {"server#1": entry(status="waiting for author")}, NOW)
     assert "| server#1 | status | draft (not reviewed) | waiting for author |" in rows(text)
+
+def action_rows(text):
+    return [line for line in text.partition("## Actions")[2].splitlines() if line.startswith("| server#")]
+
+
+def test_routine_hardware_shapes():
+    did = cmp.routine_did
+    assert did({"hardware_test": "asked"}) == {"ask hardware"}
+    assert did({"hardware_test": {"status": "asked"}}) == {"ask hardware"}
+    assert did({"hardware_test": {"value": "asked", "at": SINCE}}) == {"ask hardware"}
+    assert did({"hardware_test": {"status": "drafted"}}) == {"draft"}
+    assert did({"hardware_test": "drafted"}) == {"draft"}
+    for quiet in ("not needed", "confirmed", {"status": "not needed"}, {"status": "confirmed", "link": "u"}, {"status": "needed-unconfirmed"},
+                  {"note": "x"}, {}, None, 7, ["asked"], {"status": None}):
+        assert did({"hardware_test": quiet}) == set()
+
+
+def test_routine_did_other_fields():
+    did = cmp.routine_did
+    assert did({"board_linked": [422], "board_offered": True, "board_created": "https://x/1"}) == {"board link", "board offer", "board create"}
+    assert did({"board_linked": [], "board_offered": False, "board_created": None, "merge_request": {}}) == set()
+    assert did({"merge_request": {"by": "a", "head": "b", "outcome": "queued"}}) == {"queue merge"}
+    assert did({"merge_request": {"by": "a", "head": "b"}}) == set()
+    assert did({"merge_request": "junk", "board_linked": 5}) == {"board link"}
+    assert did({"author": "dependabot[bot]", "auto_approved_at": SINCE}) == {"approve bump"}
+    assert did({"author": "someone", "auto_approved_at": SINCE}) == set()
+    assert did("junk") == set()
+
+
+def test_actions_section_rows():
+    theirs = entry(author="dependabot[bot]", auto_approved_at=SINCE, board_offered=True, hardware_test="asked")
+    ours = entry(planned=[{"action": "ask hardware", "detail": "x", "text": "t"}, {"action": "board link", "detail": "backlog#1"}])
+    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW)
+    assert "## Actions" in text
+    assert action_rows(text) == ["| server#1 | approve bump | did | - |", "| server#1 | board link | - | would do |",
+                                 "| server#1 | board offer | did | - |"]
+
+
+def test_waiting_and_question_notes_are_not_actions():
+    ours = entry(planned=[{"action": "queue merge", "detail": "waiting: lint is still running"},
+                          {"action": "board offer", "detail": "question: can't tell where this belongs"}])
+    assert action_rows(cmp.compare({"server#1": entry()}, {"server#1": ours}, NOW)) == []
+
+
+def test_backport_compared():
+    text = cmp.compare({"server#1": entry(backport=True), "server#2": entry(backport=False), "server#3": entry(backport=None)},
+                       {"server#1": entry(backport=True), "server#2": entry(backport=True), "server#3": entry(backport=False)}, NOW)
+    assert "Backport agreeing: 2, differing: 1" in text
+    assert "backport" not in cmp.KNOWN_GAPS
+
+
+def test_carried_has_no_action_rows():
+    theirs = entry(board_offered=True, backport=True)
+    ours = entry(planned=[{"action": "draft", "detail": "x"}])
+    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, carried={"server#1"})
+    assert action_rows(text) == [] and "Backport agreeing: 0, differing: 0" in text
+    assert action_rows(cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW)) == ["| server#1 | board offer | did | - |"]
