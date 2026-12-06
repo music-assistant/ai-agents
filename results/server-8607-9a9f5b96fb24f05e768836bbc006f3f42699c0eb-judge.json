@@ -7,14 +7,13 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Make sure the Apple Music catalog route only lands after #8606, so a used-up proxy budget can't put a cooldown on the Apple client's shared throttler.",
+    "point": "Make sure the Apple Music proxy route only lands after #8606, so a used-up proxy budget doesn't put a cooldown on the Apple client's shared throttler and block library and playback license requests.",
     "raised_by": [
      "review-4811708166"
     ],
     "settled_by": [
-     "review-4811713431",
      "review-4812287162",
-     "review-4812305389"
+     "issue-7447978108"
     ],
     "status": "addressed"
    }
@@ -25,12 +24,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This sends Apple Music catalog GETs under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` through the Music Assistant proxy. Library, station, playback, licence and token-check requests stay direct, and nothing is routed until a proxy address is set (`music_assistant/controllers/provider_proxy/constants.py:14`).\n\nThis review covers the changes since the last review. The earlier requested change is fixed: the branch now includes #8606, so a used-up budget raises `ProxyBudgetUsedUpError` (`music_assistant/controllers/provider_proxy/controller.py:46`), which is not a `RateLimited`. Because of that, `throttle_with_retries` sets no cooldown on the Apple client's shared throttler (`music_assistant/helpers/throttle_retry.py:422`).\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds an `applemusic` route to the provider proxy. Apple Music catalog GETs under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` go through the proxy. Library, station, playback, license and token-check requests stay direct. Nothing is routed until a proxy address is set. The tests build requests the way the Apple Music client does, and the README is updated.\n\nThis review covers the changes since the last review. Nothing new has changed since then. The earlier requested change about landing after #8606 is fixed: a used-up budget raises `ProxyBudgetUsedUpError` (`music_assistant/controllers/provider_proxy/controller.py:46`). That error is not a `RateLimited`, so `throttle_with_retries` sets no cooldown on the Apple client's shared throttler (`music_assistant/helpers/throttle_retry.py:422`).\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No new findings; the earlier point about #8606 is fixed and the Apple Music catalog proxy route looks good."
+  "summary": "No new findings; the earlier point about #8606 is fixed and the branch includes it. Looks good."
  },
- "request_id": "server-8607-issue-7447927215",
- "seconds": 23.78277903300001,
- "credits": 16.45234
+ "request_id": "server-8607-issue-7448026842",
+ "seconds": 23.02429980699999,
+ "credits": 16.91882
 }
