@@ -1,12 +1,15 @@
-# Compare, 2026-12-06 01:17 UTC
+# Compare, 2026-12-06 02:22 UTC
 
-- PRs compared: 92
-- Carried over: 54
+- PRs compared: 91
+- Carried over: 53
 - Verdicts agreeing: 23, differing: 15
-- Statuses agreeing: 24, differing: 14
+- Statuses agreeing: 23, differing: 15
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
+| client#376 | verdict | ready to merge | - |
+| client#376 | status | needs maintainer attention | - |
+| client#376 | reviewed_head_sha | 30a5bd21cd0182a14f0c41ddba2a7db3cf9e15e5 | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
@@ -94,11 +97,9 @@
 | server#8537 | status | needs maintainer attention | waiting for author |
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
-| server#8595 | verdict | ready to merge | almost ready |
-| server#8595 | attention_since | 2026-12-05T20:55:00Z | 2026-11-23T05:11:02Z |
-| server#8595 | badges | approval not posted this run | - |
-| server#8607 | verdict | ready to merge | almost ready |
-| server#8607 | status | needs maintainer attention | waiting for author |
+| server#8607 | verdict | ready to merge | - |
+| server#8607 | status | needs maintainer attention | - |
+| server#8607 | reviewed_head_sha | aeec6d445197f69fa46a7fe89ccad0c727f7bddd | - |
 | server#8607 | attention_since | 2026-12-05T20:55:00Z | - |
 | server#8607 | badges | maintainer merges | - |
 | server#8613 | verdict | ready to merge | almost ready |
@@ -116,16 +117,14 @@
 
 ## Only in the routine
 
-- server#8618
-- server#8644
-- server#8647
+- server#8650
 
 ## Only here
 
+- client#377
 - frontend#3369
 - frontend#3557
 - frontend#3575
-- frontend#3578
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -161,9 +160,15 @@
 - server#8435
 - server#8510
 - server#8615
-- server#8629
 - server#8632
 - server#8643
 - server#8646
-- server#8649
-- server#8650
+- server#8653
+- server#8654
+- server#8655
+- server#8656
+- server#8657
+- server#8658
+- server#8659
+- server#8660
+- server#8661
