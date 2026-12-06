@@ -12,7 +12,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR changes how the login database is set up at startup. Before, if the stored schema version couldn't be read or wasn't a number, the server treated the database as version 0 and ran a migration that deleted every user, login and token. Now startup stops with a clear `SetupFailedError` and leaves the database as it is. `_setup_database` has only one caller, the auth manager's setup, so the error stops startup before anything is migrated or written. The new tests cover a locked database, invalid stored values and upgrades from every earlier schema version, and they check that users are kept.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR changes how the login database is set up at startup. Before, if the stored schema version couldn't be read or wasn't a number, the server treated the database as version 0. It then ran a migration that deleted every user, login and token. Now startup stops with a clear `SetupFailedError` and leaves the database as it is. `_setup_database` has only one caller, the auth manager's setup, so the error stops startup before anything is migrated or written. The new tests cover a locked database, invalid stored values and upgrades from every earlier schema version, and they check that users are kept.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -27,9 +27,9 @@
     "draft": null
    }
   },
-  "summary": "This fixes a bug where an unreadable schema version made the login database migrate from version 0 and delete all users; startup now stops with a clear error instead. There are no findings and no spec, and no test on real hardware is needed."
+  "summary": "Startup now stops with a clear error instead of wiping the auth database when the schema version can't be read. No issues were found, and no test on real hardware is needed."
  },
- "request_id": "server-8713-issue-7464944351",
- "seconds": 17.44910023,
- "credits": 14.65242
+ "request_id": "server-8713-push-db6563da084f",
+ "seconds": 14.963207064999992,
+ "credits": 13.722
 }
