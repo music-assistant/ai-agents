@@ -1,0 +1,70 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "359b1c08bf30b1748ded90f46b371ae5d0e86ae9",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Both new shortcut paths in source_selection.py use a bare `except Exception`, while the matching album paths catch specific types (albums.py:1495 for the MusicBrainz lookup, PROVIDER_FETCH_ERRORS at albums.py:1509 for the provider fetch). A real bug in resolve_recording, provider_mappings_from_urls inputs or get_provider_item would be logged at debug and silently dropped.",
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 622
+   },
+   {
+    "ids": [
+     "B3",
+     "B4",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The new private helpers in albums.py and source_selection.py carry multi-paragraph docstrings with :param: lists and internals (which caches are read); the team guidelines ask for one-line private-method docstrings.",
+    "file": "music_assistant/controllers/music/media/albums.py",
+    "line": 1438
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "use_cache runs the miss in a shared flight task created with the first caller's context (controllers/cache/helpers.py:211), so _fetch reads that caller's _AGGREGATE_SCOPE; a concurrent same-key miss from a background link and an aggregate-only playback shortcut can cross scopes. It needs an exact concurrent miss, so it is rare.",
+    "file": "music_assistant/providers/musicbrainz/api_client.py",
+    "line": 188
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This lets MusicBrainz linking gather its mirror answers through the provider proxy's new aggregate endpoint in one call. It also adds the release group's digital edition for CD-tagged albums and a shortcut that tries the MusicBrainz-linked copies of an unplayable album or track before searching. The aggregate path is switched off whenever the proxy is inactive, every request to the MusicBrainz mirror still goes through the throttler, and tests cover the new paths. One change is requested.\n\n**Requested changes**\n\n1. [PROBLEM] The new track shortcut in `music_assistant/controllers/streams/source_selection.py` catches bare `Exception` around `resolve_recording` (line 622) and around the linked track fetch in `_linked_copy` (line 654). The album version of the same shortcut catches only specific errors: `MusicAssistantError`, `aiohttp.ClientError` and `TimeoutError` for the lookup, and `PROVIDER_FETCH_ERRORS` for the fetch (`albums.py:1495`, `albums.py:1509`). Use the same types here, so a real bug isn't silently logged at debug level.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 622,
+    "body": "[PROBLEM] This catches every exception, so a real bug in the lookup only ends up in a debug log. The album shortcut catches `(MusicAssistantError, aiohttp.ClientError, TimeoutError)` here (`albums.py:1495`). Please catch the same types.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 654,
+    "body": "[PROBLEM] The fetch of the linked track catches every exception. The album path catches `PROVIDER_FETCH_ERRORS` for the same fetch (`albums.py:1509`), which also keeps the right log level through `provider_fetch_log_level`.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: the new track shortcut catches broad exceptions where the album path catches specific ones. No spec is linked and no hardware test is needed."
+ },
+ "request_id": "server-8659-issue-7449821312",
+ "seconds": 70.06890747399996,
+ "credits": 36.00234
+}
