@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "71a9bc2fbc9b8d48fedede82c3c5e7c769bab089",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "True: the Snapcast control-script serializer still uses compute_image_id, so it gets a proxy_id for a local image whose provider is not loaded. But that is the existing behaviour, not a regression. It only happens in the rare case where a queue item's local image belongs to a disabled or unloaded provider, and the PR scopes the change to API replies and events. control.py then builds an artUrl that fails, which is a cosmetic missing cover.",
+    "file": "music_assistant/providers/snapcast/socket_server.py",
+    "line": 241
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds `get_image_proxy_id`, which leaves `proxy_id` empty for a local image whose provider isn't loaded or available, so the app can show its fallback cover. URLs and data URIs always keep their id. API replies and websocket events now use it, the README note matches, and a focused test covers the loaded, unavailable, not-loaded and remote cases. It changes no player provider code, so no hardware test is needed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "Small, well-tested fix that leaves proxy_id empty for images the server can't serve. No requested changes; one minor point about the Snapcast serializer."
+ },
+ "request_id": "server-8613-issue-7450376397",
+ "seconds": 29.248545425999964,
+ "credits": 21.01606
+}
