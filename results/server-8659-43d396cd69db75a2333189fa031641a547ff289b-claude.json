@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "43d396cd69db75a2333189fa031641a547ff289b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The MusicBrainz client still sends every mirror request through the throttler. The throttle moved from get_data/get_browse_data/_get_url_data into _throttled_request, and _fetch calls it both outside a scope and for any request the aggregate does not hold. No mirror request goes out without it.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 233
+  },
+  {
+   "fact": "The refactored _wait_for_budget keeps the old wait. A 0 or missing Retry-After still becomes DEFAULT_RETRY_AFTER, and the wait is still capped at MAX_RETRY_AFTER, now in _extend_budget_wait. The provider routes' breaker and route-breaker bookkeeping in _send_via_proxy also stays the same.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 475
+  },
+  {
+   "fact": "link_playable_copy has one caller, media_resolver. The new MusicBrainz step runs only while the provider proxy is active and linking via MusicBrainz is on. Otherwise it returns False and the existing search runs unchanged.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1487
+  },
+  {
+   "fact": "discover_alternative_provider_mappings asks for the aggregate only when no_playable_copy is set. Only audio.py passes it, with the 10 s UNPLAYABLE_TRACK_MATCH_TIMEOUT, so the 5 s stream-limit rescue search is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3853
+  },
+  {
+   "fact": "_record_success/_record_failure gained a route argument. Every caller is inside controller.py and passes one, and only AGGREGATE_ROUTE is kept off the proxy-wide breaker.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 524
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/fixtures/aggregate/album-ambiguous.json",
+   "why": "test fixture data, not read line by line"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-deferred.json",
+   "why": "test fixture data, not read line by line"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-release-group.json",
+   "why": "test fixture data, not read line by line"
+  },
+  {
+   "file": "tests/fixtures/aggregate/artist-by-url.json",
+   "why": "test fixture data, not read line by line"
+  },
+  {
+   "file": "tests/fixtures/aggregate/request-keys.json",
+   "why": "test fixture data, not read line by line"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-by-isrc.json",
+   "why": "test fixture data, not read line by line"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-nothing-found.json",
+   "why": "test fixture data, not read line by line"
+  }
+ ],
+ "summary": "No issues found. The three earlier points (the shared use_cache flight and the two broad exception handlers) are fixed in this commit, the mirror is still throttled, nothing changes while the proxy is off, and no schema bump is needed.",
+ "request_id": "server-8659-issue-7451718390",
+ "seconds": 351.806070419,
+ "credits": 177.6642
+}
