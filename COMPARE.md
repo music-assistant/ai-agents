@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 15:17 UTC
+# Compare, 2026-12-06 16:17 UTC
 
-- PRs compared: 73
-- Carried over: 44
-- Verdicts agreeing: 21, differing: 8
-- Statuses agreeing: 19, differing: 10
+- PRs compared: 76
+- Carried over: 43
+- Verdicts agreeing: 23, differing: 10
+- Statuses agreeing: 23, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,6 +17,9 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
+| frontend#3178 | verdict | ready to merge | - |
+| frontend#3178 | reviewed_head_sha | a0b450090999183b93698f7c77a233a7824c7e41 | - |
+| frontend#3178 | badges | - | first-time contributor, not reviewed on this head |
 | mobile-app#1489 | badges | maintainer merges | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
@@ -90,21 +93,22 @@
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
+| server#8682 | verdict | almost ready | ready to merge |
+| server#8682 | attention_since | 2026-12-06T14:47:05Z | 2026-12-06T15:58:25Z |
+| server#8682 | badges | hardware test unconfirmed | - |
 
 ## Only in the routine
 
-- server#8676
 
 ## Only here
 
 - frontend#3369
-- frontend#3584
+- frontend#3585
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
 - mobile-app#1488
-- mobile-app#1490
 - models#497
 - models#498
 - models#499
@@ -144,7 +148,8 @@
 - server#8675
 - server#8678
 - server#8681
-- server#8682
 - server#8683
 - server#8684
 - server#8685
+- server#8689
+- server#8690
