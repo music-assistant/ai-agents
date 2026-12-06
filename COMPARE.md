@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 08:20 UTC
+# Compare, 2026-12-06 09:17 UTC
 
-- PRs compared: 82
+- PRs compared: 83
 - Carried over: 49
-- Verdicts agreeing: 23, differing: 10
-- Statuses agreeing: 22, differing: 11
+- Verdicts agreeing: 24, differing: 10
+- Statuses agreeing: 23, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,6 +17,8 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
+| frontend#3581 | badges | S, behind main | - |
+| frontend#3582 | badges | S | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -97,20 +99,14 @@
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
 | server#8645 | badges | - | first-time contributor |
-| server#8659 | reviewed_head_sha | 43d396cd69db75a2333189fa031641a547ff289b | 14a262f4d9945df30eefdffcbeb492d183eaa3b7 |
-| server#8659 | badges | XL, approve requested: blocked by the open problem | approve requested |
 
 ## Only in the routine
 
-- frontend#3568
-- frontend#3572
-- server#8670
+- server#8659
 
 ## Only here
 
 - frontend#3369
-- frontend#3581
-- frontend#3582
 - frontend#3583
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -153,5 +149,4 @@
 - server#8665
 - server#8666
 - server#8669
-- server#8671
 - server#8672
