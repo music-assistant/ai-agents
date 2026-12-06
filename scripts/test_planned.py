@@ -1,0 +1,213 @@
+"""Tests for planned.py: TRIAGE.md's hourly rules as a pure function, with no network.
+Run: python -m pytest scripts/test_planned.py"""
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import planned  # noqa: E402
+
+KEY = "server#7"
+HEAD = "a" * 40
+BOT = {"id": 344840164, "login": "Bot-MArley"}
+TEAM = {"alice", "bob", "carol", "dave", "erin"}
+SILENT = "Fixes the player."
+BOARD = {"fit": "no", "items": [], "covers": "", "draft": None}
+
+
+def triage(**over):
+    return {"author_says_untested": False, "device": "BluOS player", "bugfix": False, "breaking": False, "board": {**BOARD, **over.pop("board", {})}, **over}
+
+
+def facts(repo="server", author="zed", body=SILENT, hardware=None, answer=None, **over):
+    base = {
+        "pull": {"number": 7, "state": "open", "draft": False, "user": {"login": author}, "body": body, "head": {"sha": HEAD},
+                 "base": {"ref": "dev", "repo": {"name": repo}}},
+        "comments": [], "reviews": [], "timeline": [],
+        "entry": {"hardware": hardware} if hardware is not None else {},
+        "answer": {"triage": triage(), "spec": []} if answer is None else answer,
+        "poller": {}, "team": TEAM, "backlog": [], "linked_on_issue": {}, "checks": {"lint": "success", "test": "success"},
+    }
+    return {**base, **over}
+
+
+NEEDED = {"needed": True, "ok": False}
+
+
+def actions(f, key=KEY):
+    return [item["action"] for item in planned.plan(key, f)]
+
+
+def say(login, body, uid=1000):
+    return {"user": {"login": login, "id": uid}, "body": body}
+
+
+def test_hardware_needed_and_silent_plans_an_ask():
+    items = planned.plan(KEY, facts(hardware=NEEDED))
+    assert [i["action"] for i in items] == ["ask hardware"]
+    assert items[0]["text"] == planned.ask_text(facts()["pull"], "BluOS player")
+    assert items[0]["text"].startswith("@zed Changes in this area must be tested on real hardware before they can be merged. Have you tested this on a real BluOS player?")
+    assert "server_repo option to pr-7" in items[0]["text"]
+    assert "DEV SERVER" not in planned.ask_text(facts(repo="aiosonos")["pull"], "BluOS player")
+
+
+def test_untested_non_team_pr_plans_a_draft():
+    body = "Not tested on a real BluOS device."
+    items = planned.plan(KEY, facts(body=body, hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []}))
+    assert [i["action"] for i in items] == ["draft"]
+    assert items[0]["text"].startswith("@zed Changes in this area must be tested on real hardware before they can be merged, so I'm marking this as a draft until someone can test it. If you have a BluOS player, the Music Assistant DEV SERVER app")
+    assert items[0]["text"].endswith("Once it's been tested on a real BluOS player, please say what you tested and mark it ready for review.")
+    assert "DEV SERVER" not in planned.draft_text(facts(repo="frontend")["pull"], "player")
+
+
+def test_team_pr_is_never_drafted():
+    f = facts(author="alice", body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []})
+    assert actions(f) == ["ask hardware"]
+
+
+def test_asked_before_is_not_asked_again():
+    f = facts(hardware=NEEDED, comments=[{**say("Bot-MArley", planned.ASK_START + " before they can be merged.", 344840164)}])
+    assert actions(f) == []
+    assert actions(facts(hardware=NEEDED, comments=[say("zed", planned.ASK_START)])) == ["ask hardware"]
+
+
+def test_drafted_before_only_asks():
+    f = facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []},
+              timeline=[{"event": "convert_to_draft", "actor": {"id": 344840164}}])
+    assert actions(f) == ["ask hardware"]
+    f["comments"] = [say("Bot-MArley", planned.ask_text(f["pull"], "x"), 344840164)]
+    assert actions(f) == []
+
+
+def test_confirmed_plans_nothing():
+    assert actions(facts(hardware={"needed": True, "ok": True})) == []
+    assert actions(facts(hardware={"needed": False, "ok": False})) == []
+
+
+def test_draft_pr_plans_no_hardware_action():
+    f = facts(hardware=NEEDED)
+    f["pull"]["draft"] = True
+    assert actions(f) == []
+
+
+def test_link_once_per_linked_issue():
+    board = {"covers": "Adds the player part.", "fit": "existing", "items": [5]}
+    f = facts(backlog=[5, 6], linked_on_issue={5: False, 6: True}, answer={"triage": triage(board=board), "spec": []})
+    items = planned.plan(KEY, f)
+    assert items == [{"action": "board link", "detail": "backlog#5", "data": {"body": "Adds the player part."}}]
+
+
+def test_link_request_plans_a_link():
+    board = {"covers": "Covers the sync.", "fit": "no"}
+    answer = {"triage": triage(board=board), "spec": []}
+    request = {"issue": 9, "by": "Alice", "kind": "issue", "id": 1, "time": "t"}
+    items = planned.plan(KEY, facts(answer=answer, poller={"link_requests": {KEY: request}}))
+    assert items == [{"action": "board link", "detail": "backlog#9, requested by Alice", "data": {"body": "Covers the sync."}}]
+    assert actions(facts(answer=answer, poller={"link_requests": {KEY: {**request, "by": "zed"}}})) == []
+
+
+def test_offer_existing_and_new_texts():
+    existing = {"fit": "existing", "items": [12], "covers": "x"}
+    answer = {"triage": triage(board=existing), "spec": []}
+    [item] = planned.plan(KEY, facts(answer=answer, titles={12: "Group volume"}))
+    assert item["action"] == "board offer"
+    assert item["text"] == ("@zed This looks like part of [backlog#12](https://github.com/music-assistant/backlog/issues/12) (Group volume). "
+                            "A maintainer can comment @Bot-MArley link backlog#12 and I'll link it here.")
+    [item] = planned.plan(KEY, facts(answer={"triage": triage(board={"fit": "new"}), "spec": []}))
+    assert item["text"] == ("@zed This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board "
+                            "and I'll write up the backlog item and link it here.")
+
+
+def test_unsure_plans_no_offer_but_says_so():
+    f = facts(answer={"triage": triage(board={"fit": "unsure", "items": [3, 4], "covers": "overlaps"}), "spec": []})
+    [item] = planned.plan(KEY, f)
+    assert item["action"] == "board offer" and item["detail"].startswith("question:") and "text" not in item
+
+
+def test_offer_once():
+    answer = {"triage": triage(board={"fit": "new"}), "spec": []}
+    for marker in ("This looks like part of [backlog#3](x).", "It belongs on the board."):
+        assert actions(facts(answer=answer, comments=[say("Bot-MArley", marker, 344840164)])) == []
+        assert actions(facts(answer=answer, reviews=[say("Bot-MArley", marker, 344840164)])) == []
+    assert actions(facts(answer=answer, comments=[say("zed", "belongs on the board")])) == ["board offer"]
+
+
+def test_create_needs_request_and_draft():
+    draft = {"title": "T", "body": "B", "labels": ["feature", "server"]}
+    request = {"by": "bob", "kind": "issue", "id": 2, "time": "t"}
+    with_draft = {"triage": triage(board={"fit": "new", "draft": draft}), "spec": []}
+    items = planned.plan(KEY, facts(answer=with_draft, comments=[say("Bot-MArley", "belongs on the board", 344840164)], poller={"board_requests": {KEY: request}}))
+    assert items == [{"action": "board create", "detail": "requested by bob", "data": draft}]
+    assert actions(facts(answer=with_draft, comments=[say("Bot-MArley", "belongs on the board", 344840164)])) == []
+    assert actions(facts(answer={"triage": triage(board={"fit": "new"}), "spec": []}, comments=[say("Bot-MArley", "belongs on the board", 344840164)],
+                         poller={"board_requests": {KEY: request}})) == []
+
+
+def approval(user, head=HEAD, state="APPROVED", at="2026-12-01T10:00:00Z"):
+    return {"user": user, "state": state, "commit_id": head, "submitted_at": at}
+
+
+def merging(head=HEAD, **over):
+    return facts(poller={"merge_requests": {KEY: {"head_sha": head, "by": "alice", "provider": "p"}}}, **over)
+
+
+def test_merge_request_needs_head_approval_and_green_checks():
+    old = merging("b" * 40, reviews=[approval(BOT)])
+    [item] = planned.plan(KEY, old)
+    assert "data" not in item and "older head" in item["detail"]
+    [item] = planned.plan(KEY, merging(reviews=[approval(BOT, head="b" * 40), approval({"id": 5, "login": "zed"})]))
+    assert "data" not in item and "isn't approved" in item["detail"]
+    undone = [approval(BOT), approval(BOT, state="CHANGES_REQUESTED", at="2026-12-01T11:00:00Z")]
+    assert "isn't approved" in planned.plan(KEY, merging(reviews=undone))[0]["detail"]
+    [item] = planned.plan(KEY, merging(reviews=[approval(BOT)], checks={"lint": "success", "test": "failure"}))
+    assert "data" not in item and item["detail"] == "waiting: test is failure"
+    [item] = planned.plan(KEY, merging(reviews=[approval(BOT)], checks={"lint": "success"}))
+    assert "test is not reported" in item["detail"]
+
+
+def test_ready_merge_request_plans_queue():
+    for who in (BOT, {"id": 9, "login": "Bob"}):
+        [item] = planned.plan(KEY, merging(reviews=[approval(who)]))
+        assert item["action"] == "queue merge" and item["data"] == {"pr": 7, "head_sha": HEAD}
+
+
+def test_bump_entry_plans_an_approval_only_when_approvable():
+    ready = facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}})
+    assert actions(ready) == ["approve bump"]
+    assert actions(facts(entry={"bump": {"approve": False, "why": ["CI red"]}})) == []
+    assert actions({**ready, "reviews": [approval(BOT)]}) == []
+
+
+def test_no_triage_plans_nothing():
+    for answer in ({"spec": []}, None):
+        f = merging(reviews=[approval(BOT)], hardware=NEEDED, answer=answer, backlog=[3], linked_on_issue={3: False})
+        f["answer"] = answer
+        assert actions(f) == ["queue merge"]
+
+
+def test_muted_plans_nothing():
+    f = merging(reviews=[approval(BOT)])
+    f["poller"]["muted"] = [KEY]
+    assert planned.plan(KEY, f) == []
+
+
+def test_backport_rules():
+    answer = {"triage": triage(bugfix=True)}
+    ready = {"verdict": "ready-to-merge", "backport_applies": True}
+    assert planned.backport(ready, answer)
+    assert planned.backport({"verdict": "ready to merge", "backport_applies": True}, answer)
+    assert planned.backport({"verdict": "needs-work", "backport_applies": True, "bump": {"approve": True}}, answer)
+    assert not planned.backport({**ready, "backport_applies": None}, answer)
+    assert not planned.backport({**ready, "backport_applies": False}, answer)
+    assert not planned.backport({**ready, "verdict": "needs-work"}, answer)
+    assert not planned.backport(ready, {"triage": triage(bugfix=False)})
+    assert not planned.backport(ready, {})
+
+
+def test_ticks_only_met_rows_on_merged():
+    spec = [{"requirement": "A", "status": "met", "evidence": ""}, {"requirement": "B", "status": "partly-met", "evidence": ""}]
+    merged, open_pr = {"merged_at": "2026-12-01T00:00:00Z"}, {"merged_at": None}
+    assert planned.ticks(KEY, merged, {"spec": spec}, [5, 6]) == [{"key": KEY, "issue": 5, "items": ["A"]}, {"key": KEY, "issue": 6, "items": ["A"]}]
+    assert planned.ticks(KEY, open_pr, {"spec": spec}, [5]) == []
+    assert planned.ticks(KEY, merged, {"spec": spec[1:]}, [5]) == []
+    assert planned.ticks(KEY, merged, None, [5]) == []
