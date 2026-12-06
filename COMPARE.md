@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 13:17 UTC
+# Compare, 2026-12-06 14:17 UTC
 
-- PRs compared: 78
-- Carried over: 46
-- Verdicts agreeing: 21, differing: 11
-- Statuses agreeing: 20, differing: 12
+- PRs compared: 75
+- Carried over: 44
+- Verdicts agreeing: 20, differing: 11
+- Statuses agreeing: 20, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -75,9 +75,6 @@
 | server#7901 | reviewed_head_sha | 0a7ec58179d4b5879fbdc0d92640bbf6e6388af5 | - |
 | server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
 | server#7901 | badges | - | first-time contributor, not reviewed on this head |
-| server#7941 | size | M | L |
-| server#7941 | reviewed_head_sha | daee7cf71e4aa12fa6c98d432a0eab9950df122e | 62e82f067de93d5d229944231ee07aa146e03443 |
-| server#7941 | badges | M, needs maintainer approval | first-time contributor, open maintainer point |
 | server#7970 | verdict | ready to merge | - |
 | server#7970 | status | needs maintainer attention | draft |
 | server#7970 | size | M | L |
@@ -85,35 +82,40 @@
 | server#7970 | attention_since | 2026-11-19T20:43:45Z | - |
 | server#7970 | badges | - | first-time contributor, not reviewed on this head |
 | server#8053 | verdict | ready to merge | almost ready |
-| server#8053 | status | needs maintainer attention | waiting for author |
 | server#8053 | size | L | M |
-| server#8053 | reviewed_head_sha | 7e81b57b0106e4e6e8c83e502c8dad8edf0ad288 | 0dddd05bc473811416968d3b48024d604d1c73c1 |
-| server#8053 | attention_since | 2026-12-05T23:12:43Z | - |
-| server#8053 | badges | CI: unrelated apple_music ffmpeg timeout in pytest 3/3, maintainer approves | - |
+| server#8053 | reviewed_head_sha | 7e81b57b0106e4e6e8c83e502c8dad8edf0ad288 | ff025017d7a3c1ab5c4ff3b45c8da10a3974b3f7 |
+| server#8053 | attention_since | 2026-12-05T23:12:43Z | 2026-12-06T14:12:23Z |
+| server#8053 | badges | CI: unrelated apple_music ffmpeg timeout in pytest 3/3, maintainer approves | maintainer approved |
+| server#8144 | verdict | almost ready | not ready yet |
+| server#8144 | status | needs maintainer attention | waiting for author |
+| server#8144 | reviewed_head_sha | 6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3 | 19091b6aab0a5e1050d3a427e64c356a84b77745 |
+| server#8144 | attention_since | 2026-11-29T22:43:10Z | - |
+| server#8144 | badges | - | open maintainer point |
 | server#8233 | verdict | almost ready | not ready yet |
 | server#8233 | status | needs maintainer attention | waiting for author |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
-| server#8609 | verdict | ready to merge | - |
-| server#8609 | status | needs maintainer attention | - |
-| server#8609 | reviewed_head_sha | 79630e0fdd96269ecd40b10f8eaecaa24f0d2962 | - |
-| server#8611 | verdict | ready to merge | - |
-| server#8611 | status | needs maintainer attention | - |
-| server#8611 | reviewed_head_sha | b4b4adc8e5f06d9233770f5731a7cf9f137760d1 | - |
+| server#8608 | verdict | ready to merge | - |
+| server#8608 | status | needs maintainer attention | - |
+| server#8608 | reviewed_head_sha | d1ebc89a21d1938b822a6e437029b992eb6c95d8 | - |
 
 ## Only in the routine
 
-- server#8660
+- client#379
+- server#8680
 
 ## Only here
 
+- client#381
 - frontend#3369
+- frontend#3584
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
 - mobile-app#1488
+- mobile-app#1490
 - models#497
 - models#498
 - models#499
@@ -152,5 +154,9 @@
 - server#8672
 - server#8675
 - server#8676
-- server#8677
 - server#8678
+- server#8681
+- server#8682
+- server#8683
+- server#8684
+- server#8685
