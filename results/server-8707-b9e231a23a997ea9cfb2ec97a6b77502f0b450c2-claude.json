@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b9e231a23a997ea9cfb2ec97a6b77502f0b450c2",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "tail_crossfade_mode keeps the old order of checks from _select_item_crossfade_mode: a declared overlap gives VOICE_OVER, then a non-track gives DISABLED, then the queue's mode. So the controller's per-item mode is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 515
+  },
+  {
+   "fact": "In the continuous stream, incoming_mode is already DISABLED for items that are not tracks. Passing it through tail_crossfade_mode gives the same item_crossfade_mode as the old overlap override, and incoming_mode itself is unchanged for its later use as requested_mode.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2668
+  },
+  {
+   "fact": "fade_window_seconds returns SMART_CROSSFADE_DURATION for a smart fade and the standard duration for every other mode, matching the three inline copies it replaces in held_tail_seconds, ensure_started and _select_buffered_crossfade.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 460
+  },
+  {
+   "fact": "frame_size is still defined where tail_hold_target and tail_release_sizes use it later, and the slice size in _play_tail_out uses the same frame-aligned formula through frame_aligned_pcm_size.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2702
+  }
+ ],
+ "unread": [],
+ "summary": "A behavior-preserving refactor that writes three crossfade rules and the PCM frame size once each, with focused unit tests. No findings, and no schema number is affected.",
+ "request_id": "server-8707-issue-7463571721",
+ "seconds": 46.071584769,
+ "credits": 25.01754
+}
