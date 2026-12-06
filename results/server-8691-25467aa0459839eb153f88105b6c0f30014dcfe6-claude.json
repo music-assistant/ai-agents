@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "25467aa0459839eb153f88105b6c0f30014dcfe6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/musicbrainz/test_aggregate.py",
+   "line": 306,
+   "explanation": "Comparing as a set means the test only checks which endpoint was hit. It would still pass if a regression sent the same name search three or more times, so it no longer guards the load on MusicBrainz.",
+   "fix": "Also bound the count, e.g. `assert 1 <= len(rig.mirror_keys()) <= 2`, so the cache race is still tolerated but extra repeats fail."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The PR only changes one assertion in a test file. No shared or runtime code changes, so nothing else is affected and no schema bump applies.",
+   "file": "tests/providers/musicbrainz/test_aggregate.py",
+   "line": 306
+  }
+ ],
+ "unread": [],
+ "summary": "This test-only fix is sound: whether the repeated name search reaches MusicBrainz depends on whether the shared cache has stored the first result yet. One minor point: the new set assertion no longer limits how many times the search can be sent.",
+ "request_id": "server-8691-push-25467aa04598",
+ "seconds": 38.54955703900001,
+ "credits": 19.03538
+}
