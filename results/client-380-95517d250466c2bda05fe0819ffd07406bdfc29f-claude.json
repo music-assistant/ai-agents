@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "95517d250466c2bda05fe0819ffd07406bdfc29f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing left in the repository refers to CHANGELOG.md, release-please or the PYPI_TOKEN secret, so removing them breaks no packaging or workflow step. The package metadata now links to the GitHub releases instead.",
+   "file": "pyproject.toml",
+   "line": 34
+  },
+  {
+   "fact": "The new publish job only downloads the built artifact from the same run and uploads it. It needs no checkout or contents permission, so `id-token: write` alone is enough for trusted publishing.",
+   "file": ".github/workflows/release.yml",
+   "line": 78
+  },
+  {
+   "fact": "Release-drafter tags releases as `v$RESOLVED_VERSION`, the same `v` form release-please used. The build step writes the tag into the version as before, and the beta check does not match `v`.",
+   "file": ".github/release-drafter.yml",
+   "line": 2
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems. The workflow change is self-contained: the PyPI upload now runs in its own `pypi` job with only `id-token: write`, and release-drafter replaces release-please without leaving any references to the removed files.",
+ "request_id": "client-380-issue-7458226683",
+ "seconds": 32.91636747000001,
+ "credits": 15.85356
+}
