@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dcee73ad209ad4f30da4e2d6ae199d9763a18dc4",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The phishin route's `/api/v2/` prefix covers `/shows/random`. `_browse_random` (phishin/provider.py:592-595) calls that endpoint without `@use_cache`, so it is meant to return a new show each time. The proxy caches answers for all installs, so while an answer is cached every user would get the same \"random\" show. test_routes.py:264 asserts that this request goes through the proxy.",
+    "file": "music_assistant/controllers/provider_proxy/routes.py",
+    "line": 86
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This sends Internet Archive's searches and metadata, and Phish.in's API requests, through the provider proxy (switched off until the proxy address is set). Files and recordings stay direct, and search terms that hold `%`, `/` or `\\` also stay direct. The routing and tests look solid. One change is needed before this goes on.\n\n**Requested changes**\n\n1. [PROBLEM] The `phishin` route's `/api/v2/` prefix also covers `/shows/random`, which backs the \"Random Show\" browse folder (`music_assistant/providers/phishin/provider.py:595`). The proxy caches answers for all installs, so while an answer is cached every user would get the same \"random\" show. Keep that endpoint direct, either by narrowing `path_prefixes` or by excluding it, and update `tests/controllers/provider_proxy/test_routes.py:264` to match (`music_assistant/controllers/provider_proxy/routes.py:86`).",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/provider_proxy/routes.py",
+    "line": 86,
+    "body": "[PROBLEM] `/api/v2/` also matches `/shows/random`, which the \"Random Show\" browse folder calls. The proxy shares cached answers across all installs, so every user would get the same show until that answer expires. Keep the random endpoint direct, for example by listing only the cacheable prefixes or by adding an excluded path, and update the `shows/random` case in test_routes.py.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: Phish.in's random-show endpoint would be cached through the proxy and shared across installs. There is no linked spec."
+ },
+ "request_id": "server-8673-issue-7451952937",
+ "seconds": 28.876531435000004,
+ "credits": 20.90982
+}
