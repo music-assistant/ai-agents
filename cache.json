@@ -1741,7 +1741,7 @@
     7260
    ]
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3557\">frontend#3557</a> Show covers in a queue that another user started (S, not ready yet, needs maintainer attention)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 96bf1e9._\n\nNot ready yet: the new rule also accepts proxied images of disabled or removed providers, which then show as broken covers. A test was edited in a way that hides this.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3557#pullrequestreview-6203495930\n\n**Review per model**\n\n_Claude_\n\n- [problem] src/helpers/utils.ts:368 A disabled or removed provider is also missing from `api.providers`, just like another user's private source, and server images carry a `proxy_id`. A stale local cover of a removed filesystem provider now counts as usable and wins over the next working image, so the item shows a broken cover instead of falling back.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`. With `filesystem--gone` and its `proxy_id`, it would now fail. The edit hides the removed-provider regression above, and the `utils.test.ts` case for a provider that is no longer loaded only passes because its fixture has no `proxy_id`.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [minor] src/helpers/utils.ts:352 The `imageIsUsable` docstring still says only an available provider makes a provider-relative image usable, which no longer matches the new proxy branch.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] pr.md The description still has a TODO for the screenshot. The repository standards ask for before and after screenshots when a change is visible in the UI.: confirmed. The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n\n_GPT_\n\n- [minor] src/helpers/utils.ts:356 The docstring still says a provider-relative path can only be resolved if its provider is loaded, but the new proxy_id branch treats a missing provider as usable. Update that paragraph so it matches the new rule.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] tests/components/PartyResultItem.test.ts:14 This mock comment still says a local image is shown only while its music source is loaded, which the new \"user cannot see\" case in this file now contradicts.: confirmed. The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n\n_OHF-Sage_\n\n- [critical] src/helpers/utils.ts:368 This rule also matches providers that are unloaded, disabled or removed, because `getProvider` leaves those out of the map too. They now pass whenever `proxy_id` is set, and the server sets it on images as standard. So a provider-relative path that nothing can resolve any more now shows as a broken image instead of falling back to the next usable image or the media-type icon. The frontend cannot tell a provider the user may not see from one that is gone; the server needs to report that (for example as availability or `remotely_accessible`), rather than the frontend guessing from a missing entry.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing case changed from `filesystem--gone` (a provider that is no longer loaded) to `filesystem--offline`, because with the new rule a proxied cover from an unloaded provider is no longer skipped. Editing the test this way hides the regression above. The original case should stay, alongside the new one.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [problem] src/helpers/utils.test.ts:53 The test 'skips a provider-relative image whose provider is no longer loaded' still passes only because its fixture has no `proxy_id`, which real server images do carry. The suite therefore misses that unloaded-provider images are now kept. Give the fixture a `proxy_id` so the test covers this case.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n\n**Ready to post**\n\n```\nsrc/helpers/utils.ts:352: The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n```\n\n```\ntests/components/PartyResultItem.test.ts:14: The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n```\n\n```\npr.md: The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3557\">frontend#3557</a> Show covers in a queue that another user started (S, not ready yet, needs maintainer attention)</summary>\n\n_Entry built in the 01:17 UTC, Dec 6 run from the review of 96bf1e9._\n\nNot ready yet: the new rule also accepts proxied images of disabled or removed providers, which then show as broken covers. A test was edited in a way that hides this.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3557#pullrequestreview-6203495930\n\n**Review per model**\n\n_Claude_\n\n- [problem] src/helpers/utils.ts:368 A disabled or removed provider is also missing from `api.providers`, just like another user's private source, and server images carry a `proxy_id`. A stale local cover of a removed filesystem provider now counts as usable and wins over the next working image, so the item shows a broken cover instead of falling back.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`. With `filesystem--gone` and its `proxy_id`, it would now fail. The edit hides the removed-provider regression above, and the `utils.test.ts` case for a provider that is no longer loaded only passes because its fixture has no `proxy_id`.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [minor] src/helpers/utils.ts:352 The `imageIsUsable` docstring still says only an available provider makes a provider-relative image usable, which no longer matches the new proxy branch.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] pr.md The description still has a TODO for the screenshot. The repository standards ask for before and after screenshots when a change is visible in the UI.: confirmed. The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n\n_GPT_\n\n- [minor] src/helpers/utils.ts:356 The docstring still says a provider-relative path can only be resolved if its provider is loaded, but the new proxy_id branch treats a missing provider as usable. Update that paragraph so it matches the new rule.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] tests/components/PartyResultItem.test.ts:14 This mock comment still says a local image is shown only while its music source is loaded, which the new \"user cannot see\" case in this file now contradicts.: confirmed. The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n\n_OHF-Sage_\n\n- [critical] src/helpers/utils.ts:368 This rule also matches providers that are unloaded, disabled or removed, because `getProvider` leaves those out of the map too. They now pass whenever `proxy_id` is set, and the server sets it on images as standard. So a provider-relative path that nothing can resolve any more now shows as a broken image instead of falling back to the next usable image or the media-type icon. The frontend cannot tell a provider the user may not see from one that is gone; the server needs to report that (for example as availability or `remotely_accessible`), rather than the frontend guessing from a missing entry.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing case changed from `filesystem--gone` (a provider that is no longer loaded) to `filesystem--offline`, because with the new rule a proxied cover from an unloaded provider is no longer skipped. Editing the test this way hides the regression above. The original case should stay, alongside the new one.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [problem] src/helpers/utils.test.ts:53 The test 'skips a provider-relative image whose provider is no longer loaded' still passes only because its fixture has no `proxy_id`, which real server images do carry. The suite therefore misses that unloaded-provider images are now kept. Give the fixture a `proxy_id` so the test covers this case.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n\n**Ready to post**\n\n```\nsrc/helpers/utils.ts:352: The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n```\n\n```\ntests/components/PartyResultItem.test.ts:14: The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n```\n\n```\npr.md: The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3568": {
@@ -1882,10 +1882,10 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3575\">frontend#3575</a> Fit the Music Quiz finale on 960x540 TVs and phones (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (d28ebe5) yet._\n\n</details>\n\n",
   "carried": false
  },
- "frontend#3576": {
+ "frontend#3578": {
   "fingerprint": [
-   "2026-12-06T00:36:49Z",
-   "995518a09ffc26c5f1a8bb254805dffb1dd59c2d",
+   "2026-12-06T01:11:51Z",
+   "5d74e4115b041bb7e9e036b2e0c6cc62b09a9881",
    null,
    false,
    null,
@@ -1895,11 +1895,11 @@
   ],
   "entry": {
    "repo": "frontend",
-   "number": 3576,
-   "title": "Fix the group and volume panels opening on top of each other on phones",
+   "number": 3578,
+   "title": "Hide the playback and DSP settings for screens, lights and audio inputs",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "995518a09ffc26c5f1a8bb254805dffb1dd59c2d",
+   "head_sha": "5d74e4115b041bb7e9e036b2e0c6cc62b09a9881",
    "base": "main",
    "size": "M",
    "reviewed_head_sha": null,
@@ -1908,7 +1908,7 @@
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
-   "behind": false,
+   "behind": true,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
@@ -1925,53 +1925,7 @@
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3576\">frontend#3576</a> Fix the group and volume panels opening on top of each other on phones (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (995518a) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "frontend#3577": {
-  "fingerprint": [
-   "2026-12-06T00:39:23Z",
-   "29c2025643dfe0dc0e576773945f0c979f80dfc2",
-   null,
-   false,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "frontend",
-   "number": 3577,
-   "title": "Hide the play button on live sources on touch, since a tap already plays them",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "29c2025643dfe0dc0e576773945f0c979f80dfc2",
-   "base": "main",
-   "size": "S",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3577\">frontend#3577</a> Hide the play button on live sources on touch, since a tap already plays them (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (29c2025) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3578\">frontend#3578</a> Hide the playback and DSP settings for screens, lights and audio inputs (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (5d74e41) yet._\n\n</details>\n\n",
   "carried": false
  },
  "home-assistant-addon#52": {
@@ -5189,7 +5143,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -6009,7 +5963,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -7324,7 +7278,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -7905,12 +7859,12 @@
     7193
    ]
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8595\">server#8595</a> Rank Spotify tracks as lossless when Spotify plays them lossless (M, almost ready, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of bc2d39c._\n\nSound change with tests and updated docs. Only a minor point about stale cached formats remains, and nothing blocks it.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8595#pullrequestreview-6205649672\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/spotify/provider.py:328 Parsed tracks and albums now take their format from the audio quality and backend settings. The `@use_cache` results that hold them do not include those settings in their cache key or checksum (`get_track`/`get_album` keep entries for 30 days, `get_album_tracks` for a year). After a user changes the quality or backend, items served from the cache keep showing and ranking at the old format until they expire.: confirmed. catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/provider.py:328: catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8595\">server#8595</a> Rank Spotify tracks as lossless when Spotify plays them lossless (M, almost ready, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 01:17 UTC, Dec 6 run from the review of bc2d39c._\n\nSound change with tests and updated docs. Only a minor point about stale cached formats remains, and nothing blocks it.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8595#pullrequestreview-6205649672\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/spotify/provider.py:328 Parsed tracks and albums now take their format from the audio quality and backend settings. The `@use_cache` results that hold them do not include those settings in their cache key or checksum (`get_track`/`get_album` keep entries for 30 days, `get_album_tracks` for a year). After a user changes the quality or backend, items served from the cache keep showing and ranking at the old format until they expire.: confirmed. catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/provider.py:328: catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8607": {
   "fingerprint": [
-   "2026-12-06T00:05:11Z",
+   "2026-12-06T00:55:40Z",
    "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
    "669c67fa0da7fd995385abb762dd0cb41c03744c",
    false,
@@ -7935,11 +7889,11 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": null,
+   "auto_approved_at": "2026-12-06T00:55:40Z",
    "badges": [
     "approve requested"
    ],
@@ -7964,7 +7918,7 @@
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8607\">server#8607</a> Route Apple Music catalog lookups through the Music Assistant proxy (switched off) (M, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 9a9f5b9._\n\nNo new findings; the earlier point about #8606 is fixed and the branch includes it. Looks good.\n\n**Human reviews**\n\n- Make sure the Apple Music proxy route only lands after #8606, so a used-up proxy budget doesn't put a cooldown on the Apple client's shared throttler and block library and playback license requests. (raised by @Bot-MArley)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8607#pullrequestreview-6204756513\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8607\">server#8607</a> Route Apple Music catalog lookups through the Music Assistant proxy (switched off) (M, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 01:17 UTC, Dec 6 run from the review of 9a9f5b9._\n\nNo new findings; the earlier point about #8606 is fixed and the branch includes it. Looks good.\n\n**Human reviews**\n\n- Make sure the Apple Music proxy route only lands after #8606, so a used-up proxy budget doesn't put a cooldown on the Apple client's shared throttler and block library and playback license requests. (raised by @Bot-MArley)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8607#pullrequestreview-6204756513\n\n</details>\n\n",
   "carried": false
  },
  "server#8608": {
@@ -8207,7 +8161,7 @@
     7260
    ]
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8613\">server#8613</a> Show the fallback cover when an image's source is not loaded (M, almost ready, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of b6f4ca8._\n\nA small, well-tested fix that leaves proxy_id empty for images the server can't serve. The only finding is minor (the Snapcast serializer still uses the old resolver), so nothing is requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8613#pullrequestreview-6204123995\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/snapcast/socket_server.py:241 The Snapcast control socket still sets the resolver to compute_image_id. It keeps handing out proxy ids for images whose local source is disabled or not loaded, which the imageproxy can't serve. control.py at line 307 already skips the cover when proxy_id is empty, so the new resolver would also work here.: confirmed. The Snapcast control-socket serializer still sets IMAGE_PROXY_ID_RESOLVER to compute_image_id, so it can still hand out proxy ids for local images whose provider is not loaded. It's an inconsistency only: control.py:307 builds the cover URL only when proxy_id is set, and the file is outside the diff.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/snapcast/socket_server.py:241 The webserver and websocket replies now use `get_image_proxy_id`, but the snapcast control-script serializer still uses `compute_image_id`. That script still gets a `proxy_id`, and builds an `/imageproxy` URL from it, for local images whose provider is not loaded, which is the case this PR fixes elsewhere.: confirmed. The Snapcast control-socket serializer still sets IMAGE_PROXY_ID_RESOLVER to compute_image_id, so it can still hand out proxy ids for local images whose provider is not loaded. It's an inconsistency only: control.py:307 builds the cover URL only when proxy_id is set, and the file is outside the diff.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/snapcast/socket_server.py:241: The Snapcast control-socket serializer still sets IMAGE_PROXY_ID_RESOLVER to compute_image_id, so it can still hand out proxy ids for local images whose provider is not loaded. It's an inconsistency only: control.py:307 builds the cover URL only when proxy_id is set, and the file is outside the diff.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8613\">server#8613</a> Show the fallback cover when an image's source is not loaded (M, almost ready, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 01:17 UTC, Dec 6 run from the review of b6f4ca8._\n\nA small, well-tested fix that leaves proxy_id empty for images the server can't serve. The only finding is minor (the Snapcast serializer still uses the old resolver), so nothing is requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8613#pullrequestreview-6204123995\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/snapcast/socket_server.py:241 The Snapcast control socket still sets the resolver to compute_image_id. It keeps handing out proxy ids for images whose local source is disabled or not loaded, which the imageproxy can't serve. control.py at line 307 already skips the cover when proxy_id is empty, so the new resolver would also work here.: confirmed. The Snapcast control-socket serializer still sets IMAGE_PROXY_ID_RESOLVER to compute_image_id, so it can still hand out proxy ids for local images whose provider is not loaded. It's an inconsistency only: control.py:307 builds the cover URL only when proxy_id is set, and the file is outside the diff.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/snapcast/socket_server.py:241 The webserver and websocket replies now use `get_image_proxy_id`, but the snapcast control-script serializer still uses `compute_image_id`. That script still gets a `proxy_id`, and builds an `/imageproxy` URL from it, for local images whose provider is not loaded, which is the case this PR fixes elsewhere.: confirmed. The Snapcast control-socket serializer still sets IMAGE_PROXY_ID_RESOLVER to compute_image_id, so it can still hand out proxy ids for local images whose provider is not loaded. It's an inconsistency only: control.py:307 builds the cover URL only when proxy_id is set, and the file is outside the diff.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/snapcast/socket_server.py:241: The Snapcast control-socket serializer still sets IMAGE_PROXY_ID_RESOLVER to compute_image_id, so it can still hand out proxy ids for local images whose provider is not loaded. It's an inconsistency only: control.py:307 builds the cover URL only when proxy_id is set, and the file is outside the diff.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8615": {
@@ -8252,65 +8206,6 @@
    "support_issues": []
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8615\">server#8615</a> Select and release a live source in one place for every player (M, almost ready, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 44f5b20._\n\nA behaviour-neutral refactor with only minor style points (one outdated comment and two private docstrings that are too long). It needs a quick test on a real device before merging.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8615#pullrequestreview-6204060770\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/streams/controller.py:2718 The new private helper `_select_audio_source` has a multi-line docstring that lists its parameters and describes internals (when to release). The team's style asks private methods to have a one-line docstring.: confirmed. The private `_select_audio_source` has a multi-line docstring with a `:param:` list and a note on internals. The guidelines treat this as a minor style point.\n\n_GPT_\n\n- [minor] music_assistant/controllers/streams/controller.py:1784 The comment says the owner is passed for both arguments, but it now sits on player_id and consumer_id, and consumer_id is the url protocol (player.protocol_id), not the owner. That can mislead a later edit into logging or selecting the wrong id.: confirmed. The comment says the owner is passed for both arguments, but `consumer_id` gets `player.protocol_id`, not the owner. The comment no longer matches the code.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/controller.py:2718 The new private `_select_audio_source` has a multi-line docstring with a full `:param:` block. Private methods in this project get a one-line docstring. The release note can go in an inline comment.: confirmed. The private `_select_audio_source` has a multi-line docstring with a `:param:` list and a note on internals. The guidelines treat this as a minor style point.\n- [minor] tests/controllers/streams/test_audio_source_route.py:139 The private test helper `_assert_selected_and_released_per_request` has a multi-line docstring with a `:param:` list. A private helper only needs a one-line docstring.: confirmed. The private test helper has a multi-line docstring with a `:param:` list. This is a minor style point under the guidelines.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/controller.py:1784: The comment says the owner is passed for both arguments, but `consumer_id` gets `player.protocol_id`, not the owner. The comment no longer matches the code.\n```\n\n```\nmusic_assistant/controllers/streams/controller.py:2718: The private `_select_audio_source` has a multi-line docstring with a `:param:` list and a note on internals. The guidelines treat this as a minor style point.\n```\n\n```\ntests/controllers/streams/test_audio_source_route.py:139: The private test helper has a multi-line docstring with a `:param:` list. This is a minor style point under the guidelines.\n```\n\n</details>\n\n",
-  "carried": false
- },
- "server#8618": {
-  "fingerprint": [
-   "2026-12-06T00:33:37Z",
-   "1df10243d5e152945e3e7779cf70166ba4712b84",
-   "7add70c9687b222e8d15676e84e6e361ab4a8178",
-   false,
-   "1df10243d5e152945e3e7779cf70166ba4712b84",
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8618,
-   "title": "Route Spotify catalog lookups through the Music Assistant proxy (switched off)",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "1df10243d5e152945e3e7779cf70166ba4712b84",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "1df10243d5e152945e3e7779cf70166ba4712b84",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "approve requested"
-   ],
-   "open_points": [
-    {
-     "point": "A used-up proxy budget ends in a plain RetriesExhausted without the rate-limit translation key, so the user sees a generic error.",
-     "raised_by": [
-      "Bot-MArley"
-     ],
-     "team": false
-    }
-   ],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8618#pullrequestreview-6207169320",
-   "request_id": "server-8618-push-1df10243d5e1",
-   "reviewed_at": "2026-12-06T00:36:27Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8618\">server#8618</a> Route Spotify catalog lookups through the Music Assistant proxy (switched off) (L, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 1df1024._\n\nNo requested changes: the playlist-search concern doesn't hold, because Spotify search is not personalised and the user's own playlists stay direct. Only a minor test-helper duplication remains.\n\n**Human reviews**\n\n- A used-up proxy budget ends in a plain RetriesExhausted without the rate-limit translation key, so the user sees a generic error. (raised by @Bot-MArley)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8618#pullrequestreview-6207169320\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/controllers/provider_proxy/routes.py:68 Routing every `/v1/search` call on the shared app drops the user token, but playlist search always uses that session (including for a custom Client ID). Spotify only returns the user's own and followed playlists with their login, so those disappear from search and a shared cache can hide renames — the same reason playlist endpoints were left direct.: rejected. Spotify's Web API search is not personalised: it returns the same public catalog hits whatever the login, so routing /v1/search without the user's token drops nothing. The user's own and followed playlists come from me/playlists (provider.py:476), which is not a routed prefix and stays direct. A cached search hit can lag a rename briefly, which is ordinary catalog caching, and the feature is switched off until the proxy URL is set.\n\n_OHF-Sage_\n\n- [minor] tests/providers/spotify/test_session.py:24 This PR adds a `_Matched` exception to this file that repeats the `_Matched` helper already in `tests/controllers/provider_proxy/test_routes.py`. The new routing test here also covers the same shared-client and custom Client ID cases as `test_routes.py` and the new `test_spotify.py`. Reuse the existing helper and keep each case in one place.: confirmed. test_session.py:24 defines a _Matched exception identical in purpose to the one in tests/controllers/provider_proxy/test_routes.py:49; test-only duplication.\n\n**Ready to post**\n\n```\ntests/providers/spotify/test_session.py:24: test_session.py:24 defines a _Matched exception identical in purpose to the one in tests/controllers/provider_proxy/test_routes.py:49; test-only duplication.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8625": {
@@ -8588,52 +8483,6 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8643\">server#8643</a> Ignore playback buttons during announcements (L, almost ready, draft)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 14e1380._\n\nThe earlier gap is fixed: device buttons now go through the guarded player commands. Only a minor Chromecast follow-up remains. The final head still needs a hardware check.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8643#pullrequestreview-6207040431\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/chromecast/player.py:1305 The Cast receiver's next/previous buttons still call player_queues.next/previous directly. A press during an announcement can still move the queue, which is the gap this PR closes for Snapcast, Squeezelite and Plex.: confirmed. The Cast receiver's next/previous handler still calls player_queues.next/previous directly, so it skips the new announcement guard. The PR doesn't touch Chromecast, and this is a smaller follow-up gap.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/chromecast/player.py:1305: The Cast receiver's next/previous handler still calls player_queues.next/previous directly, so it skips the new announcement guard. The PR doesn't touch Chromecast, and this is a smaller follow-up gap.\n```\n\n</details>\n\n",
   "carried": false
  },
- "server#8644": {
-  "fingerprint": [
-   "2026-12-06T00:38:52Z",
-   "176130f57a81db235557418b09236329edbe7333",
-   "a3526bba5deab9610f4fdf7407e6daf07a10049d",
-   false,
-   "d2aaef6aad0a92f5fabdc83fa6248c5a6c83ff96",
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8644,
-   "title": "Fix flaky stream tests that depended on real time",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "176130f57a81db235557418b09236329edbe7333",
-   "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-06T00:37:08Z",
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8644\">server#8644</a> Fix flaky stream tests that depended on real time (M, needs maintainer attention, not reviewed on this head)</summary>\n\n_Not reviewed on this head (176130f) yet._\n\n</details>\n\n",
-  "carried": false
- },
  "server#8645": {
   "fingerprint": [
    "2026-12-05T22:23:36Z",
@@ -8684,9 +8533,9 @@
  },
  "server#8646": {
   "fingerprint": [
-   "2026-12-06T00:33:07Z",
-   "46b3a053116321b07bb074300a32a050bca31001",
-   "7f4e63bb5b846122952da63d9b053b50a83f24e0",
+   "2026-12-06T00:54:56Z",
+   "5412f2fa5c328b120abe6acde56d6d4dae29e9a5",
+   "311e4fd7865a5207719527b2dbdcdea47a75fe4f",
    false,
    null,
    null,
@@ -8699,9 +8548,102 @@
    "title": "Spotify lookups the proxy answers no longer wait their turn",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "46b3a053116321b07bb074300a32a050bca31001",
+   "head_sha": "5412f2fa5c328b120abe6acde56d6d4dae29e9a5",
    "base": "dev",
    "size": "XL",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": true,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8646\">server#8646</a> Spotify lookups the proxy answers no longer wait their turn (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (5412f2f) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8649": {
+  "fingerprint": [
+   "2026-12-06T00:58:35Z",
+   "cd6cdd69a03b41060b05c14d1e93e4d32d96a70c",
+   "c79ce4e5a88c752648692ee40a57d04ee8750f54",
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8649,
+   "title": "Test the stream routes against the real streams controller",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "cd6cdd69a03b41060b05c14d1e93e4d32d96a70c",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "cd6cdd69a03b41060b05c14d1e93e4d32d96a70c",
+   "verdict": "almost ready",
+   "review_incomplete": true,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8649#pullrequestreview-6207314919",
+   "request_id": "server-8649-issue-7448731611",
+   "reviewed_at": "2026-12-06T00:58:37Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8649\">server#8649</a> Test the stream routes against the real streams controller (M, almost ready, draft)</summary>\n\n_Entry built in the 01:17 UTC, Dec 6 run from the review of cd6cdd6._\n\nA tests-only change that makes the stream-route rigs use a real streams controller. Only minor documentation and tidiness points remain.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8649#pullrequestreview-6207314919\n\n**Review per model**\n\n_Claude_\n\n- [minor] tests/controllers/streams/route_rig.py:4 The module docstring still says each rig is a mocked streams controller with the real methods bound onto it, but the rigs now build a real controller and leave only the listed methods as mocks.: confirmed. The module docstring still describes a mocked controller with real methods bound onto it. real_streams_controller now builds a real StreamsController and leaves only the stubs as mocks.\n\n_OHF-Sage_\n\n- [minor] tests/controllers/streams/route_rig.py:4 The module docstring still says each rig is a mocked streams controller with the real methods of a route bound onto it. After this PR, the rigs build a real StreamsController and only the listed stubs are mocks, so the docstring now misdescribes the code.: confirmed. The module docstring still describes a mocked controller with real methods bound onto it. real_streams_controller now builds a real StreamsController and leaves only the stubs as mocks.\n- [minor] tests/controllers/streams/test_hls_route.py:166 The PR updated `_bind_hls` to say the rig's controller is real, but `_fetch` and `_release` (line 178) in the same file still document and annotate `ctrl` as \"The mocked streams controller\" and type it as `MagicMock`. Those parameters are now real StreamsController instances.: confirmed. _fetch and _release still type ctrl as MagicMock and call it 'the mocked streams controller', but the rigs now pass a real controller. It is only a documentation and annotation mismatch in tests.\n- [minor] tests/controllers/streams/route_rig.py:302 The PR says the mocks are listed once per rig with a reason. Here `_release_abandoned_item_sources` is still replaced directly with `AsyncMock()`, and `_log_request` is replaced the same way in test_buffer_users.py and test_dropped_item_source.py. Those replacements skip the stubs mapping, so they get neither a stated reason nor the existence check. Adding them to the stubs mapping keeps the list complete.: confirmed. _release_abandoned_item_sources is replaced with AsyncMock() outside the stubs mapping, so it skips the reason and the existence check. It is a tidiness point in tests only.\n\n**Ready to post**\n\n```\ntests/controllers/streams/route_rig.py:4: The module docstring still describes a mocked controller with real methods bound onto it. real_streams_controller now builds a real StreamsController and leaves only the stubs as mocks.\n```\n\n```\ntests/controllers/streams/test_hls_route.py:163: _fetch and _release still type ctrl as MagicMock and call it 'the mocked streams controller', but the rigs now pass a real controller. It is only a documentation and annotation mismatch in tests.\n```\n\n```\ntests/controllers/streams/route_rig.py:302: _release_abandoned_item_sources is replaced with AsyncMock() outside the stubs mapping, so it skips the reason and the existence check. It is a tidiness point in tests only.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8650": {
+  "fingerprint": [
+   "2026-12-06T01:11:50Z",
+   "044fec177c994a7655eb6b06d59da10952b0de12",
+   null,
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8650,
+   "title": "Hide audio settings for screens, lights and audio inputs",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "044fec177c994a7655eb6b06d59da10952b0de12",
+   "base": "dev",
+   "size": "M",
    "reviewed_head_sha": null,
    "verdict": null,
    "review_incomplete": false,
@@ -8725,101 +8667,7 @@
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8646\">server#8646</a> Spotify lookups the proxy answers no longer wait their turn (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (46b3a05) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "server#8647": {
-  "fingerprint": [
-   "2026-12-06T00:26:28Z",
-   "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
-   "4fb2cdea06a49672cd32aca720fa30841649afa2",
-   false,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8647,
-   "title": "Explain the audio buffer and the audio handling in the streams README",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
-   "verdict": "ready to merge",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": "PR must be open and not a draft; music_assistant/controllers/streams/README.md is outside providers; must touch exactly one provider, touches []",
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8647#pullrequestreview-6207135137",
-   "request_id": "server-8647-issue-7448289380",
-   "reviewed_at": "2026-12-06T00:26:30Z",
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8647\">server#8647</a> Explain the audio buffer and the audio handling in the streams README (S, ready to merge, draft)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of dcb5d89._\n\nThis PR only changes the streams README. The review found no issues, there's no spec to check, and no hardware test is needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8647#pullrequestreview-6207135137\n\n</details>\n\n",
-  "carried": false
- },
- "server#8648": {
-  "fingerprint": [
-   "2026-12-06T00:38:17Z",
-   "b40194155b3aef8601742cba9dd163e450fb777d",
-   "743dc2543626c7516c429e250329f11ddee7e412",
-   false,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8648,
-   "title": "Remove the unused next-track hint for music providers",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "b40194155b3aef8601742cba9dd163e450fb777d",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "b40194155b3aef8601742cba9dd163e450fb777d",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": {
-    "needed": false,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8648#pullrequestreview-6207187771",
-   "request_id": "server-8648-issue-7448470543",
-   "reviewed_at": "2026-12-06T00:38:19Z",
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8648\">server#8648</a> Remove the unused next-track hint for music providers (L, almost ready, draft)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of b401941._\n\nThis clean removal of the unused next-track hint leaves no callers or leftover references. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8648#pullrequestreview-6207187771\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8650\">server#8650</a> Hide audio settings for screens, lights and audio inputs (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (044fec1) yet._\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
