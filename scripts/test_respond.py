@@ -2406,6 +2406,48 @@ def test_otherwise_it_is_the_head(gh, box, origin, case):
     assert all(sentence in read(box, "pr.md") for sentence in conflicts)
 
 
+def test_gather_waits_for_githubs_merge_of_this_head(gh, box, origin, monkeypatch):
+    git(origin.folder, "checkout", "-q", "pr")
+    origin.head = origin.commit({"a.py": "newer\n"})
+    git(origin.folder, "checkout", "-q", "dev")
+    gh.prs[KEY]["head"]["sha"] = origin.head
+    waits = []
+
+    def wait(seconds):
+        waits.append(seconds)
+        if len(waits) == 2:
+            origin.merged(origin.head)
+
+    monkeypatch.setattr(respond_gather.time, "sleep", wait)
+    assert gather(box)["merged"] is True and len(waits) == 2
+    assert read(box, "repo/a.py") == "newer\n" and read(box, "repo/b.py") == "newer base\n"
+
+
+def test_gather_doesnt_wait_for_a_merge_github_found_conflicts_in(gh, box, origin, monkeypatch):
+    origin.ref("merge", None)
+    gh.prs[KEY]["mergeable"] = False
+    waits = []
+    monkeypatch.setattr(respond_gather.time, "sleep", waits.append)
+    assert gather(box)["merged"] is False and waits == []
+
+
+def test_the_pr_is_read_again_until_github_has_worked_out_its_merge(gh, monkeypatch):
+    gh.prs[KEY]["mergeable"] = None
+    waits = []
+
+    def wait(seconds):
+        waits.append(seconds)
+        if len(waits) == 2:
+            gh.prs[KEY]["mergeable"] = True
+
+    monkeypatch.setattr(respond_gather.time, "sleep", wait)
+    assert respond_gather.load_talk(asked(), "read")["pull"]["mergeable"] is True and len(waits) == 2
+    gh.prs[KEY]["mergeable"] = None
+    waits.clear()
+    monkeypatch.setattr(respond_gather.time, "sleep", waits.append)
+    assert respond_gather.load_talk(asked(), "read")["pull"]["mergeable"] is None and waits == list(respond_gather.MERGE_WAITS)
+
+
 def test_a_merge_of_this_head_has_no_conflicts_whatever_github_says(gh, box):
     gh.prs[KEY]["mergeable"] = False
     assert gather(box)["conflicts"] == [] and "conflicts" not in read(box, "pr.md")

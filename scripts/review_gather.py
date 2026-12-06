@@ -90,7 +90,7 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     put(box, "standards.md", standards)
     put(box, "review-corpus.jsonl", corpus)
     put(box, "repo.txt", repo)
-    merged = rg.fetch_code(repo, number, head, box / "repo")
+    merged = rg.fetch_code(repo, number, head, box / "repo", conflicted=pull.get("mergeable") is False)
     try:
         check_plain(box)
     except RemovalRefused as err:

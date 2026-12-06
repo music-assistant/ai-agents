@@ -1057,14 +1057,40 @@ def test_a_file_level_finding_is_new_when_the_review_named_only_a_line(gh):
     assert followup["body"].endswith(pr.marker(RID, H, "followup-1")) and "never closes its session" in followup["body"]
 
 
-def test_an_approve_on_a_merge_that_isnt_known_to_be_clean_says_so(gh):
+def test_an_approve_on_a_merge_github_hasnt_worked_out_says_so(gh):
     request = approve_request(gh)
     routine_review(gh, "The review.")
     gh.prs[KEY]["mergeable"] = None
     assert act(gh, approvable(gh), request) == "done"
     (line,) = issue_posts(gh)
-    assert f"I can't approve this commit: the review doesn't find it ready to merge; {review_act.NOT_MERGED}." in line["body"]
+    assert f"I can't approve this commit: {review_act.NOT_CHECKED}." in line["body"]
+    assert entry(gh)["verdict"] == "ready-to-merge"
     assert len(bot_reviews(gh)) == 1
+
+
+def test_an_approve_on_a_head_with_conflicts_says_it_doesnt_merge(gh):
+    request = approve_request(gh)
+    routine_review(gh, "The review.")
+    gh.prs[KEY]["mergeable"] = False
+    assert act(gh, approvable(gh), request) == "done"
+    (line,) = issue_posts(gh)
+    assert f"I can't approve this commit: the review doesn't find it ready to merge; {review_act.NOT_MERGED}." in line["body"]
+    assert entry(gh)["verdict"] == "almost-ready"
+
+
+def test_act_reads_the_pr_again_until_github_has_worked_out_the_merge(gh, monkeypatch):
+    gh.prs[KEY]["mergeable"] = None
+    waits = []
+
+    def wait(seconds):
+        waits.append(seconds)
+        gh.prs[KEY]["mergeable"] = True
+
+    monkeypatch.setattr(respond_gather.time, "sleep", wait)
+    act(gh, approvable(gh))
+    assert waits and entry(gh)["verdict"] == "ready-to-merge" and entry(gh)["blocked"] == []
+    (review,) = bot_reviews(gh)
+    assert review["state"] == "APPROVED"
 
 
 def inline_reply_wrapper(gh, n):

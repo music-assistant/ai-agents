@@ -68,6 +68,7 @@ MORE = "{count} more weren't listed here for length."
 ON_REQUEST = "Approved at @{login}'s request."
 NOT_READY = "the review doesn't find it ready to merge"
 NOT_MERGED = "it doesn't merge cleanly onto the base branch yet"
+NOT_CHECKED = "GitHub hasn't finished checking its merge onto the base branch"
 OPEN_POINT = "a point in the conversation is still open"
 NO_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"
 CHANGES = "a maintainer asked for changes"
@@ -174,7 +175,7 @@ def act(request, files, tokens):
     # 5. What the judge's answer comes to, by the rules, in the entry
     answer = judge["answer"] if judge_ok else None
     findings, points, hardware, changes, verdict, notes = [], [], False, False, None, []
-    merges = gathered.get("merged") is True and pull.get("mergeable") is True
+    merges = False if pull.get("mergeable") is False else True if pull.get("mergeable") is True and gathered.get("merged") is True else None
     if answer:
         team = rg.again(pr.team_list, triage, state)
         findings = review_decide.confirmed(answer)
@@ -182,7 +183,7 @@ def act(request, files, tokens):
         hardware = review_decide.hardware_ok(answer, talk, pull)
         changes = review_decide.maintainer_changes_requested(talk, team)
         verdict = review_decide.verdict(answer, findings, points, legs_ok, pull, read_all(legs["claude"]), hardware,
-                                        changes_requested=changes, merged=gathered.get("merged") is True)
+                                        changes_requested=changes)
         if not hardware and others_hardware(answer, talk, author):
             notes.append(HARDWARE_NOT_AUTHORS)
     items = [*talk["reviews"], *talk["issue"], *talk["review"]]
@@ -238,7 +239,7 @@ def act(request, files, tokens):
         if legs_ok < 3:
             # For Discord: whether the missing legs alone keep the approval back, with everything else as it is
             whole = review_decide.verdict(answer, findings, points, 3, pull, statuses["claude"] != "ok" or read_all(legs["claude"]), hardware,
-                                          changes_requested=changes, merged=gathered.get("merged") is True)
+                                          changes_requested=changes)
             inputs = (*approval[:2], {leg: {"status": "ok"} for leg in ("grok", "sage")}, *approval[3:])
             entry["approval_held"] = SAID_OPEN not in why and not blockers(
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
@@ -566,7 +567,7 @@ def open_points_of(points, talk, team):
 def blockers(verdict, merges, points, hardware, changes, vendored, ours, problems):
     """What keeps the head from an approval, in fixed words and approval_problems' own."""
     why = [] if verdict == "ready-to-merge" else [NOT_READY]
-    why += [] if merges else [NOT_MERGED]
+    why += [] if merges else [NOT_MERGED] if merges is False else [NOT_CHECKED]
     why += [OPEN_POINT] if any(point["status"] == "open" for point in points) else []
     why += [] if hardware else [NO_HARDWARE]
     why += [CHANGES] if changes else []
