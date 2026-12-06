@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8abbe67517d6ca13e84de6066f4d84a37ceb64ae",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `ignored_while_announcing` flag is off by default, so only the five decorated transport commands change; resume, stop, seek, skip, volume and the other decorated commands behave as before.",
+   "file": "music_assistant/controllers/players/helpers.py",
+   "line": 88
+  },
+  {
+   "fact": "The restore after an announcement resumes through the undecorated `_handle_cmd_resume`, so the new guard can't drop it while the announcement flag is still set.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1110
+  },
+  {
+   "fact": "The restore's `cmd_play` on a group that can't take members back targets the group, which isn't flagged for a member's announcement. It runs in the task that holds the group's lock, so the guard lets it through.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1117
+  },
+  {
+   "fact": "The announcement flag is cleared in the `finally` block of `_run_announcement` only after the restore has finished, so commands are dropped only while a clip or its restore is running.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 421
+  },
+  {
+   "fact": "Snapcast's control script only exists for a stream whose `queue_id` is the queue's `media.source_id`. A queue id is also the id of its player, so sending it as `player_id` to `players/cmd/*` targets the same player.",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 624
+  },
+  {
+   "fact": "Squeezelite fwd/rew now go to `cmd_next_track`/`cmd_previous_track` with the same transport-target player id that the old code used to look up the queue. These commands send queue playback to that same active queue.",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 544
+  }
+ ],
+ "unread": [],
+ "summary": "The guard is opt-in, the restore path still gets through, and the Snapcast, Squeezelite and Plex buttons now go through the guarded `players/cmd/*` commands. No new problems found; the physical-device button check the conversation already noted is still outstanding.",
+ "request_id": "server-8643-push-8abbe67517d6",
+ "seconds": 168.298020699,
+ "credits": 80.73416
+}
