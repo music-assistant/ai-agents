@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "319ff652a4a698004ad55f8454937241ee71a386",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/spotify/session.py",
+   "line": 136,
+   "explanation": "When the proxy budget is used up, the proxy-only try already raises `ProxyBudgetUsedUpError`, but `get()` catches it and sends the request the paced way anyway. That request takes a 2-second slot on the shared client's throttler, which delays its other calls, and then asks the proxy again for the same refusal. So the lookup does not end at once as the description says, and every refusal is counted twice in `budget_limited`; the edited test now expects 5 instead of 2. Re-raise `ProxyBudgetUsedUpError` (or turn it into the rate limit error) instead of falling through to `_get_paced`.",
+   "principle": "Prefer the simplest solution that works; changed tests are a warning sign when they are edited to match new behaviour.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/provider_proxy/test_spotify.py",
+   "line": 257,
+   "explanation": "`_break_proxy`, `_time_out`, `_open_breaker` and `_unregister` copy `_answers`, `_timeout`, `_breaker_open` and `_not_registered` from the new `test_proxy_only.py` under different names. Put one set in the shared `conftest.py`.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic over reimplementing the same thing.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/session.py",
+   "line": 218,
+   "explanation": "The new private methods `_get_paced` and `_send_get` have multi-line docstrings with `:param:` lists, as do `_proxy_only` and `_raise_if_budget_holds_back` in `controller.py`. A one-line docstring is enough for a private method.",
+   "principle": "Private-method docstrings stay at one line, without parameter lists.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8646-push-319ff652a4a6",
+ "seconds": 360.85605385799994,
+ "credits": 146.85198
+}
