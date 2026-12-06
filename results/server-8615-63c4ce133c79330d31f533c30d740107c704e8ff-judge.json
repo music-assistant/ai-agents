@@ -6,18 +6,29 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private helper `_select_audio_source` has a multi-line docstring with a `:param:` list and a usage note about internals. The team guidelines ask private methods to have a one-line docstring. This is a style point only.",
+    "reason": "The new private helper has a multi-line docstring with a :param: list. The team guidelines ask for one-line docstrings on private methods. This is style only, and the sibling `_close_audio_source` already uses the same form.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 2660
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Check the change on a real device (AirPlay, Sendspin, group players) before merging.",
+    "raised_by": [
+     "pullreview-6204060770"
+    ],
+    "settled_by": [
+     "issue-7449900668"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -26,12 +37,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR moves selecting a live source on its plugin into one shared helper, `_select_audio_source`. The stream route and the direct audio path (AirPlay, Sendspin, groups, live HLS) both use it now. The route also hands the source back through `_close_audio_source`, like the direct path does. A failed release of a queue-item source is now logged as a warning, matching the other places. New tests check the ids and the token a plugin gets on select and release. The plugin still gets the same ids, the same token and the same refusal handling, so behaviour doesn't change.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR moves selecting a live source on its plugin into one shared helper, `_select_audio_source`, which the stream route and the direct audio path (AirPlay, Sendspin, groups, live HLS) now both use. The route also hands the source back through `_close_audio_source`, the same way the direct path does. A failed release of a queue-item source is now logged as a warning. The plugin still gets the same ids, the same token and the same refusal handling, and new tests check the select and release arguments for both paths. Your test on real speakers covers the device side.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A refactor with no change in behaviour. The only finding is a minor docstring style point. The lead's test on real devices covers the streaming paths."
+  "summary": "A refactor with no change in behaviour. The only finding is a minor docstring-style point, and the PR's author ran it on real devices."
  },
- "request_id": "server-8615-issue-7450071846",
- "seconds": 23.841605033999997,
- "credits": 17.11508
+ "request_id": "server-8615-issue-7450473614",
+ "seconds": 18.410673407000004,
+ "credits": 14.5209
 }
