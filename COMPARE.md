@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 00:40 UTC
+# Compare, 2026-12-06 01:17 UTC
 
-- PRs compared: 98
+- PRs compared: 92
 - Carried over: 54
-- Verdicts agreeing: 23, differing: 21
-- Statuses agreeing: 25, differing: 19
+- Verdicts agreeing: 23, differing: 15
+- Statuses agreeing: 24, differing: 14
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -92,17 +92,15 @@
 | server#8469 | badges | first-time contributor, open maintainer point | - |
 | server#8537 | verdict | ready to merge | almost ready |
 | server#8537 | status | needs maintainer attention | waiting for author |
-| server#8537 | size | S | M |
-| server#8537 | reviewed_head_sha | a4b809c7964ccd20b0b653b3bff79eef43241912 | fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8 |
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
-| server#8537 | badges | maintainer merges | - |
+| server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
 | server#8595 | verdict | ready to merge | almost ready |
 | server#8595 | attention_since | 2026-12-05T20:55:00Z | 2026-11-23T05:11:02Z |
 | server#8595 | badges | approval not posted this run | - |
 | server#8607 | verdict | ready to merge | almost ready |
 | server#8607 | status | needs maintainer attention | waiting for author |
 | server#8607 | attention_since | 2026-12-05T20:55:00Z | - |
-| server#8607 | badges | approval not posted this run | - |
+| server#8607 | badges | maintainer merges | - |
 | server#8613 | verdict | ready to merge | almost ready |
 | server#8613 | size | S | M |
 | server#8613 | attention_since | 2026-12-05T16:46:36Z | 2026-11-28T11:14:07Z |
@@ -114,46 +112,20 @@
 | server#8626 | verdict | ready to merge | almost ready |
 | server#8626 | status | needs maintainer attention | waiting for author |
 | server#8627 | badges | approved, ready to merge | - |
-| server#8635 | verdict | ready to merge | - |
-| server#8635 | status | needs maintainer attention | - |
-| server#8635 | reviewed_head_sha | e2ea7283bce19807f744279f1fd7707aa5f2e558 | - |
-| server#8635 | attention_since | 2026-12-05T21:43:29Z | - |
-| server#8635 | badges | approve requested, maintainer merges | - |
-| server#8636 | verdict | ready to merge | - |
-| server#8636 | status | needs maintainer attention | - |
-| server#8636 | reviewed_head_sha | 343745aa21ded974341739269dd90906ca33d44f | - |
-| server#8636 | attention_since | 2026-12-05T20:55:00Z | - |
-| server#8637 | verdict | ready to merge | - |
-| server#8637 | status | needs maintainer attention | - |
-| server#8637 | reviewed_head_sha | b882bc639ee7ddf9d0e681d927d42846377cf2b8 | - |
-| server#8637 | attention_since | 2026-12-05T20:55:00Z | - |
-| server#8640 | verdict | ready to merge | - |
-| server#8640 | status | needs maintainer attention | - |
-| server#8640 | reviewed_head_sha | b1d4f4b028e8716b3814a814a5ed29bee5184196 | - |
-| server#8640 | attention_since | 2026-12-05T21:43:29Z | - |
-| server#8640 | badges | approve requested, maintainer merges | - |
-| server#8641 | verdict | ready to merge | - |
-| server#8641 | status | needs maintainer attention | - |
-| server#8641 | reviewed_head_sha | 5c1013eda4340540209e5af72244b544844c253d | - |
-| server#8641 | attention_since | 2026-12-05T21:43:29Z | - |
-| server#8641 | badges | approve requested, maintainer merges | - |
-| server#8644 | verdict | ready to merge | - |
-| server#8644 | reviewed_head_sha | 4b3f64c64a7bd8e6fe766b12cbb0a7b19ad7d835 | - |
-| server#8644 | attention_since | 2026-12-05T21:44:51Z | 2026-12-06T00:37:08Z |
-| server#8644 | badges | - | not reviewed on this head |
 | server#8645 | badges | - | first-time contributor |
 
 ## Only in the routine
 
-- frontend#3566
+- server#8618
+- server#8644
+- server#8647
 
 ## Only here
 
 - frontend#3369
 - frontend#3557
 - frontend#3575
-- frontend#3576
-- frontend#3577
+- frontend#3578
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -189,10 +161,9 @@
 - server#8435
 - server#8510
 - server#8615
-- server#8618
 - server#8629
 - server#8632
 - server#8643
 - server#8646
-- server#8647
-- server#8648
+- server#8649
+- server#8650
