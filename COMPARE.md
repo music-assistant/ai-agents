@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 19:17 UTC
+# Compare, 2026-12-06 20:17 UTC
 
 - PRs compared: 76
-- Carried over: 42
-- Verdicts agreeing: 23, differing: 11
-- Statuses agreeing: 23, differing: 11
+- Carried over: 41
+- Verdicts agreeing: 23, differing: 12
+- Statuses agreeing: 23, differing: 12
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -77,34 +77,40 @@
 | server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
 | server#7901 | badges | - | first-time contributor, not reviewed on this head |
 | server#7970 | verdict | ready to merge | - |
-| server#7970 | status | needs maintainer attention | draft |
+| server#7970 | status | needs maintainer attention | waiting for author |
 | server#7970 | size | M | L |
 | server#7970 | reviewed_head_sha | b30062b9c613524a186ff16489e2d69e5e8649e8 | - |
 | server#7970 | attention_since | 2026-11-19T20:43:45Z | - |
 | server#7970 | badges | - | first-time contributor, not reviewed on this head |
-| server#8233 | verdict | almost ready | not ready yet |
+| server#8233 | verdict | almost ready | - |
 | server#8233 | status | needs maintainer attention | waiting for author |
+| server#8233 | size | L | XL |
+| server#8233 | reviewed_head_sha | d1eee84bc9e7ddb649c1783fd48de8f5b31364b5 | - |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
-| server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
+| server#8233 | badges | maintainer deferred to after 2.11 release, open maintainer point, problem waits on author | first-time contributor, not reviewed on this head, review failed on Actions |
 | server#8449 | verdict | almost ready | ready to merge |
 | server#8449 | status | waiting for author | needs maintainer attention |
-| server#8449 | size | M | L |
-| server#8449 | reviewed_head_sha | d0257a722b7ef94150930dc6a22c3f753acbad17 | 2bc8ac21f2b24ef1d5e6323cf06757951e49cdad |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
-| server#8449 | badges | draft: critical gate | - |
-| server#8469 | badges | first-time contributor, open maintainer point | - |
-| server#8689 | badges | - | maintainer approved |
+| server#8449 | badges | open maintainer point, reviewed on Actions | - |
+| server#8469 | verdict | not ready yet | - |
+| server#8469 | reviewed_head_sha | d2bc30764abfade1d1180b035aaafeec4b14669c | - |
+| server#8469 | badges | open maintainer point, reviewed on Actions | not reviewed on this head |
 | server#8690 | verdict | ready to merge | almost ready |
 | server#8690 | status | needs maintainer attention | waiting for author |
 | server#8690 | attention_since | 2026-12-06T18:45:07Z | - |
 | server#8690 | badges | maintainer merges | open maintainer point |
+| server#8696 | status | needs maintainer attention | waiting for author |
+| server#8696 | attention_since | 2026-12-06T19:05:48Z | - |
+| server#8696 | badges | hardware test unconfirmed, reviewed on Actions | - |
+| server#8700 | attention_since | 2026-12-06T19:03:12Z | 2026-12-06T17:57:20Z |
+| server#8700 | badges | reviewed on Actions | - |
 | server#8701 | verdict | almost ready | ready to merge |
+| server#8701 | reviewed_head_sha | 9ff8a6b012bcdb9234099f8941257aaade7e12b8 | 48ee8af698d98f5897d43a4742d11bb21d069e08 |
 | server#8701 | badges | lint failing | - |
 
 ## Only in the routine
 
-- server#8144
-- server#8702
+- server#8610
 
 ## Only here
 
@@ -156,9 +162,12 @@
 - server#8692
 - server#8693
 - server#8694
-- server#8696
 - server#8698
 - server#8699
-- server#8700
 - server#8703
 - server#8704
+- server#8705
+- server#8706
+- server#8707
+- server#8708
+- server#8709
