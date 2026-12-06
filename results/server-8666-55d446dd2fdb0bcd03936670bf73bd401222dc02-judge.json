@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "Speculative. The unload needs three different items to log the audio key refusal with no chunk played in between, and the first chunk that plays clears the count. During a network outage librespot can't reach Spotify, so it wouldn't get a key refusal back. The finding admits the code doesn't show a realistic way for this to happen.",
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The streak needs three different items refused with nothing playing in between, and any chunk clears it. A short outage would rarely produce that pattern, so this stays a minor robustness point.",
     "file": "music_assistant/providers/spotify/backends/librespot.py",
     "line": 175
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The setup flow rejects Soloist on unsupported platforms (setup_flow.py:418), so on those systems the new message points to an option the user can't pick. It's a wording nicety only: a refused account can't play there either way.",
+    "reason": "The setup flow rejects Soloist on unsupported platforms (setup_flow.py:418), but the new message always says to choose Soloist. The wording could say Soloist is only offered where it is supported. This is a nice-to-have.",
     "file": "music_assistant/providers/spotify/strings.json",
     "line": 175
    }
@@ -33,12 +33,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes the librespot backend count audio key refusals across different items. After three different items in a row are refused, with none playing in between, the Spotify provider unloads with a clear error asking the user to reconfigure and choose Spotify Soloist. Retrying the same item counts only once, and any item that plays resets the count. Tests cover the trigger, the reset and the retry case. The change is small, well contained and reuses the existing `unload_with_error` path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes the librespot backend track audio key refusals across different items. When three different items in a row are refused, with none playing in between, the Spotify provider unloads with an error that asks the user to reconfigure Spotify and choose Spotify Soloist. Retrying the same item counts only once, and any item that plays resets the count. Tests cover the trigger, the reset and the retry case, and the error reuses the existing `unload_with_error` path. The change is small and well contained.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "The change detects accounts that Spotify refuses on librespot and asks the user to switch to Soloist. There are no blocking issues; the only confirmed point is a minor wording note about systems without Soloist."
+  "summary": "The change is small and well tested, with no critical issues or problems; only two minor wording and robustness points came up. No spec is linked, and no hardware test is needed for this online-service provider."
  },
- "request_id": "server-8666-issue-7450316191",
- "seconds": 27.410898933,
- "credits": 18.34924
+ "request_id": "server-8666-issue-7460344553",
+ "seconds": 24.880543819000025,
+ "credits": 18.05898
 }
