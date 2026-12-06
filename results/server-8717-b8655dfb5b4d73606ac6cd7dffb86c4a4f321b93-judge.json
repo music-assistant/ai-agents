@@ -1,0 +1,60 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b8655dfb5b4d73606ac6cd7dffb86c4a4f321b93",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_call_api` docstring runs over several lines and lists :param: and :raises:. The team's guidelines ask for one-line docstrings on private methods. This is a style point only.",
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 437
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Turn off or bypass the radios library's own retry, so that a 429 stops the requests at once and every retry takes its own throttler slot.",
+    "raised_by": [
+     "pullreview-6213657883",
+     "review-4819241269"
+    ],
+    "settled_by": [
+     "review-4819331973"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR sends every RadioBrowser request through a throttler. It allows bursts of 10, then 2 requests a second. A timeout or server error is retried by the throttler, so each retry waits for its own turn. A 429 now becomes a rate limit with a cooldown based on `Retry-After`. The earlier request to stop the `radios` library's own retry is fixed: `_RadioBrowserClient` unwraps `RadioBrowser._request`, and a test checks that only the throttler retries. Other refusals still reach the existing handlers as before.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The RadioBrowser requests are now throttled, and the earlier retry problem is fixed. The only remaining point is a minor docstring style issue."
+ },
+ "request_id": "server-8717-issue-7466657413",
+ "seconds": 25.536165245000007,
+ "credits": 18.99576
+}
