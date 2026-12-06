@@ -8,21 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The earlier review asked for `PROVIDER_FETCH_ERRORS` here, as `link_playable_copy` in albums.py uses, and it was accepted as fixed. That tuple covers the usual provider failures. A provider raising an untranslated error on an aggregate-linked item is not a plausible path in normal use.",
-    "file": "music_assistant/controllers/streams/source_selection.py",
-    "line": 660
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`_check_usable` calls `self._breaker.allows()` for the aggregate route too. When the proxy-wide pause ends, the aggregate takes the one trial and moves `_open_until` on. `_record_success` and `_record_failure` then count the aggregate only on its own breaker, so the proxy-wide breaker stays open for one more pause. The effect is only a longer wait before the proxy is used again.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 353
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "`_check_usable` calls `self._breaker.allows()` for the aggregate route too, which uses up the proxy-wide trial slot and sets a new pause. `_record_success`/`_record_failure` for the aggregate then update only the aggregate's own breaker. Provider routes just keep going direct for one more pause. That costs some proxy benefit and breaks nothing.",
-    "file": "music_assistant/controllers/provider_proxy/controller.py",
-    "line": 359
+    "reason": "`_linked_copy` catches `PROVIDER_FETCH_ERRORS`, as the earlier review asked. The comment on that tuple says an untranslated HTTP error should surface on purpose. Such an error would end this best-effort search early, but providers normally translate their errors, so this is an edge case and not a problem in normal use.",
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 660
    },
    {
     "ids": [
@@ -30,17 +30,16 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`get_diagnostics` adds an `aggregate` section while diagnostics `SCHEMA_VERSION` stays 10. It's a small additive change to a free-form report whose version is its own, so this is a nice-to-have.",
-    "file": "music_assistant/controllers/diagnostics/__init__.py",
-    "line": 50
+    "reason": "The diagnostics report gains an `aggregate` section, but `SCHEMA_VERSION` in `controllers/diagnostics/__init__.py:50` is still 10. The recorded standard bumps the report's own version when its contents change. The addition is backward-compatible, so this is minor.",
+    "file": "music_assistant/controllers/provider_proxy/controller.py",
+    "line": 161
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Keep aggregate-only MusicBrainz lookups out of the shared `use_cache` flight so a normal lookup doesn't get a false miss.",
+    "point": "An aggregate-only miss is shared through the `use_cache` flight, so a normal lookup joining it reports a false 'not on MusicBrainz'.",
     "raised_by": [
-     "pullreview-6207885996",
      "review-4814742207"
     ],
     "settled_by": [
@@ -50,7 +49,7 @@
     "status": "addressed"
    },
    {
-    "point": "Catch specific errors instead of `Exception` in `_musicbrainz_linked_tracks`.",
+    "point": "`_musicbrainz_linked_tracks` catches every Exception; catch the specific errors the album path uses.",
     "raised_by": [
      "review-4814742213"
     ],
@@ -61,7 +60,7 @@
     "status": "addressed"
    },
    {
-    "point": "Catch `PROVIDER_FETCH_ERRORS` instead of `Exception` in `_linked_copy`.",
+    "point": "`_linked_copy` catches every Exception; use PROVIDER_FETCH_ERRORS.",
     "raised_by": [
      "review-4814742217"
     ],
@@ -72,13 +71,13 @@
     "status": "addressed"
    },
    {
-    "point": "Count any aggregate 5xx (including a 502 carrying X-Cache) as one failure on the aggregate's breaker, and add a test for it.",
+    "point": "The aggregate breaker never opens on 502s that carry X-Cache, because each one records a success and then a failure.",
     "raised_by": [
-     "pullreview-6209005867",
      "review-4815534692"
     ],
     "settled_by": [
-     "review-4815543314"
+     "review-4815543314",
+     "review-4815555080"
     ],
     "status": "addressed"
    }
@@ -89,12 +88,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This lets the provider proxy answer an item's MusicBrainz lookups in one aggregate call, with its own refusal, breaker, budget and diagnostics handling. It also adds release-group digital editions for albums and an aggregate-only shortcut to MusicBrainz-linked copies when a track has no playable copy. While the proxy is inactive, everything works as before. The earlier points are all fixed: the shared-flight miss, the two broad exception catches, and the aggregate breaker now counts each 5xx once.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This lets the provider proxy answer an item's MusicBrainz lookups in one aggregate call, with its own refusal, breaker, budget and diagnostics handling. It also adds release-group digital editions for albums, and a shortcut to MusicBrainz-linked copies, using only what the proxy already has, when a track has no playable copy. While the proxy is inactive, MA works as before. All earlier points are fixed, and the design is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "All earlier points are fixed and only two minor findings remain, so no changes are requested. No spec, and no hardware test is needed."
+  "summary": "No blocking issues. Three minor points remain: the proxy-wide breaker's trial is used up by the aggregate, `_linked_copy` doesn't catch untranslated HTTP errors, and the diagnostics report version isn't bumped. All earlier points are fixed."
  },
- "request_id": "server-8659-issue-7453143308",
- "seconds": 102.262858478,
- "credits": 50.18376
+ "request_id": "server-8659-push-14a262f4d994",
+ "seconds": 116.46477636500003,
+ "credits": 56.17034
 }
