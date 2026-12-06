@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b5c7bf9a9257e7358c366dd5420ab220043d4c44",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 354,
+   "explanation": "`cached_arp_mac` stores the reported id when ARP fails, and these random ids usually look globally administered. Suppose the receiver's first ARP lookup failed and a later lookup works: the record looks like it holds a hardware MAC, the MACs differ, this returns False before the IP check, and the receiver gets a new player again.",
+   "fix": "Only treat the stored MAC as a hardware MAC when ARP actually found it, for example by also storing the ARP result in the protocol record."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Forced ARP is opt-in through `name_identifies_device`, which defaults to False and is set only by the AirPlay player. Every other provider keeps the old ARP rule and the veto of the replaced protocol's identifiers.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 233
+  },
+  {
+   "fact": "The renamed `_identity_parts` parameter is safe: every other caller passes only `player_id` (merging.py lines 440 and 575, protocol_linking.py lines 135 and 551). Only `_can_attach_to` passes the new collection.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 243
+  },
+  {
+   "fact": "`enrich_device_mac_address` now returns a value instead of None, and `resolve_real_mac_address` gets `force=False` by default. Old callers ignore the return value and keep the old behavior.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 2171
+  }
+ ],
+ "unread": [
+  {
+   "file": "pr.diff",
+   "why": "mode.md says too many files to compare. All of pr.diff was read in parts, and the changed controller code was read in repo/."
+  }
+ ],
+ "summary": "The earlier points look addressed: the takeover is now AirPlay-only, two hardware MACs that differ are two devices, and the READMEs describe the new path. One minor gap is left: a receiver whose first ARP lookup failed can still get a new player.",
+ "request_id": "server-8449-push-b5c7bf9a9257",
+ "seconds": 182.701845309,
+ "credits": 69.79756
+}
