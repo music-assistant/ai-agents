@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2151555e064ec9d27c02c4138139e170f1bff4e7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 721,
+   "explanation": "The private helper `_parse_feed` has a multi-line docstring with a parameter list. The guidelines ask for a one-line docstring on private functions.",
+   "fix": "Reduce it to one line, e.g. \"Parse a raw feed, adding the transcripts and chapters podcastparser misses.\""
+  },
+  {
+   "severity": "minor",
+   "file": "tests/helpers/test_podcast_parsers.py",
+   "line": 816,
+   "explanation": "The new invalid-feed test sends well-formed HTML. podcastparser may parse that without raising FeedParseError, which would make the test fail. The installed library could not be read to settle this.",
+   "fix": "Use a body that is not well-formed XML, e.g. b\"not xml at all\", so the parse error is certain."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`get_podcastparser_dict` keeps its signature, return value and exceptions. A FeedParseError raised in the worker thread still reaches the caller's `except` and becomes MediaNotFoundError, so callers such as `get_cached_podcast` behave as before.",
+   "file": "music_assistant/helpers/podcast_parsers.py",
+   "line": 130
+  }
+ ],
+ "unread": [],
+ "summary": "Moving feed parsing to a worker thread follows the repository rule to use `asyncio.to_thread` for heavy CPU work, and it leaves callers unchanged. Two minor points remain: a private-function docstring that is too long, and a new test whose HTML input may not make podcastparser raise.",
+ "request_id": "server-8689-push-2151555e064e",
+ "seconds": 38.36803836699998,
+ "credits": 19.6444
+}
