@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "In _handle_refusal, a 5xx that carries X-Cache counts as a success on the aggregate's own breaker. A 502 then counts as a failure on that same breaker, so the count goes 0\u21921 each time and never reaches the threshold. A trial request that gets a 502 also closes an open breaker. The README says aggregate 5xx count towards its breaker, and the only 5xx test uses a 503 without X-Cache.",
+    "reason": "Already raised on this same head commit and still open in the code. A 502 from the proxy that carries X-Cache goes to the else branch, which records a success on the aggregate's own breaker. The 502 check further down then records a failure on that same breaker. So the count never reaches the threshold, and a trial request that gets a 502 closes an open breaker. The README (line 114) says aggregate 5xx count towards its breaker.",
     "file": "music_assistant/controllers/provider_proxy/controller.py",
-    "line": 439
+    "line": 438
    },
    {
     "ids": [
@@ -20,7 +20,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new aggregate key goes into the diagnostics report while its SCHEMA_VERSION stays at 10. Standards say to bump the report's own version for report changes, but this is only an added key in a free-form section.",
+    "reason": "get_diagnostics gains an 'aggregate' section, but diagnostics SCHEMA_VERSION stays at 10. The recorded standard says a free-form report that carries its own version gets that version bumped. This is optional polish.",
     "file": "music_assistant/controllers/diagnostics/__init__.py",
     "line": 50
    },
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_link_musicbrainz_copy awaits the aggregate-only lookup with no asyncio.timeout of its own, unlike the track path. AGGREGATE_TIMEOUT (8 s) and the aggregate breaker cap the delay, so the impact is small.",
+    "reason": "link_playable_copy awaits _link_musicbrainz_copy with no time limit before the search. A slow proxy can delay album playback by up to AGGREGATE_TIMEOUT, unlike the track path, which caps it at half of its budget. This only happens when the album has no playable source and the proxy is slow, so it is minor.",
     "file": "music_assistant/controllers/music/media/albums.py",
     "line": 904
    }
@@ -38,9 +38,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "An aggregate-only miss inside the shared use_cache flight could give a normal lookup a false 'not on MusicBrainz'.",
+    "point": "An aggregate-only miss shared through a use_cache flight gives a normal lookup a false 'not on MusicBrainz'.",
     "raised_by": [
-     "pullreview-6207885996",
      "review-4814742207"
     ],
     "settled_by": [
@@ -50,7 +49,7 @@
     "status": "addressed"
    },
    {
-    "point": "_musicbrainz_linked_tracks caught every Exception; catch the specific errors instead.",
+    "point": "_musicbrainz_linked_tracks catches every Exception; catch specific errors instead.",
     "raised_by": [
      "review-4814742213"
     ],
@@ -61,7 +60,7 @@
     "status": "addressed"
    },
    {
-    "point": "_linked_copy caught every Exception; use PROVIDER_FETCH_ERRORS.",
+    "point": "_linked_copy catches every Exception; use PROVIDER_FETCH_ERRORS.",
     "raised_by": [
      "review-4814742217"
     ],
@@ -70,6 +69,15 @@
      "review-4815116115"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "The aggregate's breaker never opens on the proxy's 502s that carry X-Cache, because each one records a success and then a failure on the same breaker.",
+    "raised_by": [
+     "pullreview-6209005867",
+     "review-4815534692"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -77,20 +85,13 @@
    "evidence": []
   },
   "vendored": [],
-  "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This lets the provider proxy answer an item's MusicBrainz lookups in one aggregate call, with its own refusal, breaker, budget and diagnostics handling. It also adds release-group digital editions for albums and an aggregate-only shortcut to MusicBrainz-linked copies when nothing plays. While the proxy is inactive, everything works as before. The earlier points (the shared-flight miss and the two broad exception catches) are fixed, and the track shortcut now gets at most half of the search's time budget. One thing about the aggregate's breaker is left.\n\n**Requested changes**\n\n1. [PROBLEM] The aggregate's breaker never opens on the proxy's 502s that carry `X-Cache` (`music_assistant/controllers/provider_proxy/controller.py:436-439`). Such a 5xx goes to the `else` branch, which records a success on the aggregate's own breaker. The 502 check further down then records a failure on that same breaker. Each 502 resets the count and then adds one, so the count never reaches the threshold, and a trial request that gets a 502 closes an open breaker. The README says aggregate 5xx count towards its breaker. For the aggregate route, count any 5xx as one failure only, and add a test with a 502 that carries `X-Cache`.",
-  "inline": [
-   {
-    "file": "music_assistant/controllers/provider_proxy/controller.py",
-    "line": 439,
-    "body": "[PROBLEM] For the aggregate route, this records a success on the same breaker the 502 branch below then fails. Each 502 resets the count to 0 and then adds 1, so the aggregate's breaker never opens on repeated 502s with `X-Cache`, and a 502 on a trial request closes it. Count any aggregate 5xx as one failure only, as the README describes.",
-    "suggestion": null
-   }
-  ],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This lets the provider proxy answer an item's MusicBrainz lookups in one aggregate call, with its own refusal, breaker, budget and diagnostics handling. It also adds release-group digital editions for albums, and an aggregate-only shortcut to MusicBrainz-linked copies when nothing plays. While the proxy is inactive, everything works as before. The earlier points (the shared-flight miss, the two broad exception catches and the track shortcut's time budget) are fixed. One earlier point is still open.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: the aggregate's breaker never opens on the proxy's 502s that carry `X-Cache` (`music_assistant/controllers/provider_proxy/controller.py:436-462`). The `else` branch records a success on the aggregate's breaker, and the 502 check below then records a failure on the same breaker. So repeated 502s never reach the threshold, and a trial 502 closes an open breaker. For the aggregate route, count any 5xx as one failure only, as the README says, and add a test with a 502 that carries `X-Cache`.",
+  "inline": [],
   "memory_candidates": [],
-  "summary": "One problem: the aggregate's breaker never opens on 502s that carry X-Cache. The earlier points are fixed and there is no linked spec."
+  "summary": "One earlier problem is still open: the aggregate breaker's success/failure double-count on 502s with X-Cache. The other findings are minor, and all other earlier points are fixed."
  },
- "request_id": "server-8659-issue-7452829668",
- "seconds": 190.80692379599986,
- "credits": 82.24556
+ "request_id": "server-8659-push-804b431776d2",
+ "seconds": 117.19866246300002,
+ "credits": 52.24086
 }
