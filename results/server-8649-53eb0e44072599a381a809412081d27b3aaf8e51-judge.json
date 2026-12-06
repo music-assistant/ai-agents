@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "53eb0e44072599a381a809412081d27b3aaf8e51",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The module docstring still says each rig is a mocked streams controller with the real methods bound onto it. `real_streams_controller` now builds a real StreamsController and only the listed stubs are mocks.",
+    "file": "tests/controllers/streams/route_rig.py",
+    "line": 4
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The `_fetch` and `_release` docstrings still say 'The mocked streams controller of a rig' and still type `ctrl` as MagicMock. `_bind_hls` was updated to `Any` and 'The streams controller of the rig'.",
+    "file": "tests/controllers/streams/test_hls_route.py",
+    "line": 166
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR changes the stream-route test rigs so they build a real `StreamsController` instead of a mock with a hand-kept list of bound methods. Only the stubs that are listed stay mocks, and each has a reason. A stub for a method that no longer exists now fails an assertion. Only tests change. It closes a real gap: before, a method left off the list was silently a mock, so a test could pass without running it.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "A tests-only change that moves the stream-route rigs to a real StreamsController. The only issues are two outdated docstrings (minor), so there are no requested changes."
+ },
+ "request_id": "server-8649-issue-7449333294",
+ "seconds": 28.20844114299996,
+ "credits": 17.53768
+}
