@@ -134,8 +134,9 @@ def _merge(key, facts, pull, head):
     checks = facts["checks"]
     off = [f"{name} is {checks.get(name) or ('still running' if name in checks else 'not reported')}" for name in GREEN if checks.get(name) != "success"]
     if off:
+        failed = any(checks.get(name) not in (None, "success") for name in GREEN if name in checks)
         running = any(name in checks and checks[name] is None for name in GREEN)
-        return [{"action": "queue merge", "detail": "waiting: " + ("queues when green; " if running else "") + ", ".join(off)}]
+        return [{"action": "queue merge", "detail": "waiting: " + ("queues when green; " if running and not failed else "") + ", ".join(off)}]
     return [{"action": "queue merge", "detail": "approved, and lint and test are green", "data": {"pr": pull["number"], "head_sha": head}}]
 
 

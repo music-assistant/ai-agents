@@ -195,6 +195,11 @@ def test_running_check_queues_when_green():
     assert item["detail"] == "waiting: queues when green; test is still running" and planned.is_note(item) and "data" not in item
 
 
+def test_a_failed_check_is_not_queues_when_green():
+    [item] = planned.plan(KEY, merging(reviews=[approval(BOT)], checks={"lint": None, "test": "failure"}))
+    assert item["detail"] == "waiting: lint is still running, test is failure"
+
+
 def test_string_keys_from_json_still_work():
     board = {"covers": "c", "fit": "existing", "items": [5]}
     f = facts(backlog=[5], linked_on_issue={"5": False}, answer={"triage": triage(board=board), "spec": []})
