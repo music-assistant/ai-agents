@@ -66,6 +66,7 @@ HEAD = re.compile(r"[0-9a-f]{7,40}")
 HUNK = re.compile(r"^@@ .*$", re.M)
 SCHEMA = re.compile(r"^[ \t]*([A-Z][A-Z0-9_]*SCHEMA_VERSION)[ \t]*(?::[ \t]*int[ \t]*)?=[ \t]*(\d+)[ \t]*(?:#.*)?$", re.M)
 TALK = re.compile(r"^## ((?:issue|review|pullreview)-\d+), @\S+ \((lead|maintainer|author|other|bot|you)\)", re.M)
+BINARY = re.compile(r"^Binary files .* differ$", re.M)
 CHECKLIST = re.compile(r"\s*- \[[ xX]\]")
 INCREMENTAL = "the delta is small and in the same places"
 
@@ -105,9 +106,9 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     conflicts = [] if merged or pull.get("mergeable") is not False else [rg.CONFLICTS]
     diff, about = rg.fetch_diff(repo, number, token)
     put(box, "pr.diff", diff)
-    # A diff that is empty or cut says nothing of the other branch
+    # A diff that is empty, cut or has a binary change can't be checked against the other branch
     try:
-        backport = None if about else rg.applies_to(repo, "stable", diff, box / "stable")
+        backport = None if about or not diff.strip() or BINARY.search(diff) else rg.applies_to(repo, "stable", diff, box / "stable")
     except RuntimeError:
         backport = None
     finally:
@@ -213,30 +214,38 @@ def spec(links, team, token):
 
 
 def backlog(token):
-    """backlog.md: each open backlog issue as `## #N title` and the checklist lines of its body, cut at MAX_BACKLOG bytes with a closing line
-    saying how many items were left out. "" when there are none."""
-    items = []
-    for issue in rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/backlog/issues?state=open", token))):
-        if "pull_request" not in issue:
-            boxes = [rg.line_of(line) for line in (issue.get("body") or "").splitlines() if CHECKLIST.match(line)]
-            items.append("\n".join([f"## #{issue.get('number')} {rg.line_of(issue.get('title'))}", *boxes]) + "\n")
-    kept, size = [], 0
-    for item in items:
-        size += len(item.encode(errors="replace"))
-        if size > MAX_BACKLOG:
-            break
-        kept.append(item)
-    left = len(items) - len(kept)
-    return "".join(kept) + (f"(The rest was left out: {left} more open item{'s' * (left != 1)}.)\n" if left else "")
+    """backlog.md: each open backlog issue as `## #N`, then its title and the checklist lines of its body quoted, read page by page until
+    MAX_BACKLOG bytes are held, with a closing line when more were left out. "" when there are none or the list can't be read."""
+    def read():
+        items, size = [], 0
+        for issue in pr.paged(f"repos/{pr.ORG}/backlog/issues?state=open", token):
+            if "pull_request" in issue:
+                continue
+            lines = [rg.line_of(issue.get("title")), *(rg.line_of(line) for line in (issue.get("body") or "").splitlines() if CHECKLIST.match(line))]
+            item = f"## #{issue.get('number')}\n{rg.quoted(chr(10).join(lines))}\n"
+            size += len(item.encode(errors="replace"))
+            if size > MAX_BACKLOG:
+                return items, True
+            items.append(item)
+        return items, False
+
+    try:
+        items, cut = rg.again(read)
+    except RuntimeError:
+        return ""
+    return "".join(items) + ("(The rest was left out: the backlog is too long.)\n" if cut else "")
 
 
 def board_request(triage, repo, number, token):
-    """board-request.md: who asked for a board item for this PR and what they wrote; "" when nobody recorded a request."""
-    record = (rg.again(pr.load_state, triage, token)[0].get("board_requests") or {}).get(f"{repo}#{number}")
-    if not record:
+    """board-request.md: who asked for a board item for this PR and what they wrote; "" when nobody recorded a request or the record can't be read."""
+    try:
+        record = (rg.again(pr.load_state, triage, token)[0].get("board_requests") or {}).get(f"{repo}#{number}")
+        if not record:
+            return ""
+        where = {"issue": "issues", "review": "pulls"}.get(record.get("kind"))
+        found = rg.api("GET", f"repos/{pr.ORG}/{repo}/{where}/comments/{record.get('id')}", token) if where else None
+    except RuntimeError:
         return ""
-    where = {"issue": "issues", "review": "pulls"}.get(record.get("kind"))
-    found = rg.api("GET", f"repos/{pr.ORG}/{repo}/{where}/comments/{record.get('id')}", token) if where else None
     return f"Asked for by @{rg.line_of(record.get('by'))}, in this comment:\n\n{rg.quoted((found or {}).get('body'))}\n"
 
 

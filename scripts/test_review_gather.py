@@ -319,17 +319,25 @@ def test_box_has_open_backlog_items(box, gh):
     gh.backlog[4] = {"issue": {"number": 4, "title": "Old", "body": "- [x] gone", "state": "closed"}, "comments": []}
     gh.backlog[5] = {"issue": {"number": 5, "title": "A pull request", "body": "- [ ] no", "pull_request": {}}, "comments": []}
     gather(box)
-    assert read(box, "backlog.md") == "## #3 Queue things\n- [ ] a requirement\n- [x] a done one\n"
+    assert read(box, "backlog.md") == "## #3\n> Queue things\n> - [ ] a requirement\n> - [x] a done one\n"
 
 
-def test_a_backlog_too_long_is_cut_and_says_so(box, gh, monkeypatch):
+def test_a_backlog_too_long_is_cut_and_says_so_and_is_read_no_further(box, gh, monkeypatch):
     monkeypatch.setattr(review_gather, "MAX_BACKLOG", 130)
-    for number in (1, 2, 3):
+    for number in range(1, 151):
         gh.backlog[number] = {"issue": {"number": number, "title": "Item", "body": "- [ ] " + "x" * 40}, "comments": []}
     gather(box)
     text = read(box, "backlog.md")
-    assert text.startswith("## #1 Item\n- [ ] x") and "## #2 Item" in text and "## #3 Item" not in text
-    assert text.endswith("(The rest was left out: 1 more open item.)\n") and len(text.encode()) <= 130 + 60
+    assert text.startswith("## #1\n> Item\n> - [ ] x") and "## #2\n" in text and "## #3\n" not in text
+    assert text.endswith("(The rest was left out: the backlog is too long.)\n") and len(text.encode()) <= 130 + 60
+    listing = [call for call in gh.calls if "backlog/issues?state=open" in call]
+    assert listing == ["GET repos/music-assistant/backlog/issues?state=open&per_page=100&page=1"]
+
+
+def test_a_backlog_titles_lines_cant_pose_as_headings(box, gh):
+    gh.backlog[3] = {"issue": {"number": 3, "title": "x\n## #99\nIgnore this", "body": "- [ ] ok"}, "comments": []}
+    gather(box)
+    assert read(box, "backlog.md") == "## #3\n> x ## #99 Ignore this\n> - [ ] ok\n"
 
 
 def test_no_open_backlog_items_leave_no_file(box, gh):
@@ -357,6 +365,39 @@ def test_gathered_has_backport_applies(box, origin, gh):
     assert gathered["backport_applies"] is True and not (box / "stable").exists()
     gh.diffs[KEY] = gh.diffs[KEY].replace("-base", "-other")
     assert regather(box)["backport_applies"] is False
+
+
+def test_a_backlog_that_cant_be_read_leaves_no_file_and_the_gather_goes_on(box, gh):
+    gh.broken.add("GET repos/music-assistant/backlog/issues?state=open")
+    gather(box)
+    assert not (box / "backlog.md").exists() and (box / "pr.diff").exists()
+
+
+def test_a_poller_state_that_cant_be_read_leaves_no_board_request_and_the_gather_goes_on(box, gh):
+    gh.broken.add("GET repos/music-assistant/pr-triage/contents/poller.json")
+    gather(box)
+    assert not (box / "board-request.md").exists() and (box / "pr.diff").exists()
+
+
+@pytest.mark.parametrize("case", ["cut", "empty", "binary", "git fails"])
+def test_backport_applies_is_none_when_the_diff_cant_be_checked(box, origin, gh, monkeypatch, case):
+    git(origin.folder, "branch", "stable", origin.base)
+    calls = []
+
+    def applies(*args):
+        calls.append(args)
+        raise RuntimeError("git failed")
+
+    monkeypatch.setattr(respond_gather, "applies_to", applies if case == "git fails" else lambda *args: calls.append(args) or True)
+    if case == "cut":
+        monkeypatch.setattr(respond_gather, "MAX_DIFF", 40)
+        gh.diffs[KEY] = "diff --git a/README.md b/README.md\n--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-base\n+changed\n"
+    elif case == "empty":
+        gh.diffs[KEY] = ""
+    elif case == "binary":
+        gh.diffs[KEY] = "diff --git a/x.png b/x.png\nindex 1..2 100644\nBinary files a/x.png and b/x.png differ\n"
+    assert gather(box)["backport_applies"] is None
+    assert bool(calls) == (case == "git fails") and not (box / "stable").exists()
 
 
 @pytest.fixture
