@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2bc8ac21f2b24ef1d5e6323cf06757951e49cdad",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every caller of _identity_parts passes the excluded ids by position or not at all, so renaming exclude_protocol_id to exclude_protocol_ids breaks no caller. The merging.py callers pass no ids, so they still get the full legacy identifiers.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 440
+  },
+  {
+   "fact": "_returns_under_new_id returns False unless protocol.name_identifies_device is set, and only the AirPlay player sets it. Every other provider keeps the device match and the veto from the replaced protocol.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 336
+  },
+  {
+   "fact": "force on resolve_real_mac_address defaults to False, and enrich_device_mac_address only adds a return value. The lifecycle caller is the only one that uses the result. The test callers ignore it, so other providers keep the old ARP behavior.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 2109
+  },
+  {
+   "fact": "Only the AirPlay player sets name_identifies_device, so only AirPlay protocols get force_arp. Every other provider's protocol still skips ARP when its reported MAC looks like a hardware MAC.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 1126
+  },
+  {
+   "fact": "The new arp_mac key is in AUTOMATIC_VALUE_KEYS, and the code treats a missing key as None. Records saved before this PR need no migration: they fall back to the address, as the upgrade test shows.",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 356
+  }
+ ],
+ "unread": [],
+ "summary": "No open findings. The opt-in flag, the IP fallback that only counts while one side has no ARP MAC, and the new arp_mac record field settle every earlier point. Callers of the changed shared helpers keep their old behavior.",
+ "request_id": "server-8449-push-2bc8ac21f2b2",
+ "seconds": 99.704899022,
+ "credits": 60.63108
+}
