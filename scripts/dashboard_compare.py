@@ -90,9 +90,10 @@ def would_do(item):
     return found
 
 
-def compare(routine, ours, run_at, carried=(), since=None):
+def compare(routine, ours, run_at, carried=(), since=None, last=None):
     """The text of COMPARE.md. `carried` holds the keys whose entry is the routine's own: counted, not compared.
-    `since` is the previous shadow run's time: the routine's actions count only after it (none on a cold start)."""
+    `since` is the previous shadow run's time and `last` its state["prs"]: the routine's actions since then are lined up with what that run
+    planned, since this run's plan no longer lists what the routine already did. No row without the previous run's entry for the PR."""
     def open_entry(item):
         return isinstance(item, dict) and not item.get("closed")
 
@@ -104,7 +105,10 @@ def compare(routine, ours, run_at, carried=(), since=None):
     table = [f"| {key} | {field} | {shown(a)} | {shown(b)} |" for key in judged for field, a, b in differences(theirs[key], ours[key])]
     action_rows = []
     for key in judged:
-        did, would = routine_did(theirs[key], dashboard.when(since)), would_do(ours[key])
+        before = (last or {}).get(key)
+        if not (isinstance(before, dict) and isinstance(before.get("planned"), list)):
+            continue
+        did, would = routine_did(theirs[key], dashboard.when(since)), would_do(before)
         action_rows += [f"| {key} | {name} | {'did' if name in did else '-'} | {'would do' if name in would else '-'} |" for name in sorted(did ^ would)]
     backports = sum((theirs[key].get("backport") is True) == (ours[key].get("backport") is True) for key in judged)
     only_routine = sorted((key for key in theirs if key not in ours), key=dashboard.sort_key)
@@ -118,7 +122,7 @@ def compare(routine, ours, run_at, carried=(), since=None):
              "| PR | field | routine | Actions |", "| --- | --- | --- | --- |", *table, "",
              "## Actions", "", f"Backport agreeing: {backports}, differing: {len(judged) - backports}", "",
              "| PR | action | routine | Actions |", "| --- | --- | --- | --- |", *action_rows, "",
-             "Routine-only rows need a time; not compared: board link, board offer, board create, hardware asks with no time.", "",
+             "Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.", "",
              "## Only in the routine", "", *(f"- {dashboard.cell_text(key)}" for key in only_routine), "",
              "## Only here", "", *(f"- {dashboard.cell_text(key)}" for key in only_here), ""]
     return "\n".join(lines)

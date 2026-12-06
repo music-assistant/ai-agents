@@ -336,7 +336,7 @@ def main(argv):
         log("warning: DASHBOARD.md is over 450 KB")
     files = {"DASHBOARD.md": text, "cache.json": json.dumps({key: built[key] for key in keys}, indent=1, ensure_ascii=False)}
     files["COMPARE.md"] = dashboard_compare.compare(routine, state["prs"], now, {key for key, item in built.items() if item["carried"]},
-                                                     (last or {}).get("last_run_at"))
+                                                     (last or {}).get("last_run_at"), (last or {}).get("prs"))
     files["state.json"] = json.dumps(state, indent=1, ensure_ascii=False)  # last: a failed write before it keeps last_run_at
     if os.environ.get("DRY_RUN") == "1":
         log(f"[dry run] would write {', '.join(files)} to {BRANCH}")

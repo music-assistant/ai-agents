@@ -82,11 +82,17 @@ def test_the_routines_draft_statuses_agree_with_draft():
     text = cmp.compare({"server#1": entry(status="draft (not reviewed)")}, {"server#1": entry(status="waiting for author")}, NOW)
     assert "| server#1 | status | draft (not reviewed) | waiting for author |" in rows(text)
 
+
+BEFORE, AFTER, PREVIOUS = "2026-12-05T03:00:00+00:00", "2026-12-05T09:00:00+00:00", "2026-12-05T06:00:00+00:00"
+
+
 def action_rows(text):
     return [line for line in text.partition("## Actions")[2].splitlines() if line.startswith("| server#")]
 
 
-BEFORE, AFTER, PREVIOUS = "2026-12-05T03:00:00+00:00", "2026-12-05T09:00:00+00:00", "2026-12-05T06:00:00+00:00"
+def actions(theirs, last, key="server#1"):
+    """The action rows with the previous run's entries `last` (None: a cold start)."""
+    return action_rows(cmp.compare({key: theirs}, {key: entry()}, NOW, since=PREVIOUS, last=last))
 
 
 def did(item):
@@ -123,19 +129,38 @@ def test_routine_did_other_fields():
 
 def test_actions_section_rows():
     theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER, board_offered=True, hardware_test={"status": "asked", "at": BEFORE})
-    ours = entry(planned=[{"action": "ask hardware", "detail": "x", "text": "t"}, {"action": "board link", "detail": "backlog#1"}])
-    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, since=PREVIOUS)
-    assert "## Actions" in text and "Routine-only rows need a time; not compared: board link, board offer, board create, hardware asks with no time." in text
+    last = {"server#1": entry(planned=[{"action": "ask hardware", "detail": "x", "text": "t"}, {"action": "board link", "detail": "backlog#1"}])}
+    text = cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW, since=PREVIOUS, last=last)
+    assert "## Actions" in text
+    assert "Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time." in text
     assert action_rows(text) == ["| server#1 | approve bump | did | - |", "| server#1 | ask hardware | - | would do |",
                                  "| server#1 | board link | - | would do |"]
-    cold = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW)
-    assert action_rows(cold) == ["| server#1 | ask hardware | - | would do |", "| server#1 | board link | - | would do |"]
+
+
+def test_planned_last_run_and_done_since_agree():
+    theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER)
+    assert actions(theirs, {"server#1": entry(planned=[{"action": "approve bump", "detail": "a bot's dependency bump meets the rules"}])}) == []
+
+
+def test_planned_last_run_but_not_done_is_would_do():
+    assert actions(entry(), {"server#1": entry(planned=[{"action": "draft", "detail": "x"}])}) == ["| server#1 | draft | - | would do |"]
+
+
+def test_done_since_but_not_planned_last_run_is_did():
+    theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER)
+    assert actions(theirs, {"server#1": entry(planned=[])}) == ["| server#1 | approve bump | did | - |"]
+
+
+def test_no_last_entry_no_rows():
+    theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER)
+    assert actions(theirs, None) == [] and actions(theirs, {}) == [] and actions(theirs, {"server#2": entry(planned=[])}) == []
+    assert actions(theirs, {"server#1": entry()}) == []  # a carried entry has no plan
 
 
 def test_waiting_and_question_notes_are_not_actions():
-    ours = entry(planned=[{"action": "queue merge", "detail": "waiting: lint is still running"},
-                          {"action": "board offer", "detail": "question: can't tell where this belongs"}])
-    assert action_rows(cmp.compare({"server#1": entry()}, {"server#1": ours}, NOW)) == []
+    last = {"server#1": entry(planned=[{"action": "queue merge", "detail": "waiting: lint is still running"},
+                                        {"action": "board offer", "detail": "question: can't tell where this belongs"}])}
+    assert actions(entry(), last) == []
 
 
 def test_backport_compared():
@@ -147,7 +172,8 @@ def test_backport_compared():
 
 def test_carried_has_no_action_rows():
     theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER, backport=True)
-    ours = entry(planned=[{"action": "draft", "detail": "x"}])
-    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, carried={"server#1"}, since=PREVIOUS)
+    last = {"server#1": entry(planned=[{"action": "draft", "detail": "x"}])}
+    text = cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW, carried={"server#1"}, since=PREVIOUS, last=last)
     assert action_rows(text) == [] and "Backport agreeing: 0, differing: 0" in text
-    assert action_rows(cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW, since=PREVIOUS)) == ["| server#1 | approve bump | did | - |"]
+    assert action_rows(cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW, since=PREVIOUS, last=last)) == [
+        "| server#1 | approve bump | did | - |", "| server#1 | draft | - | would do |"]
