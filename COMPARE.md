@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 12:21 UTC
+# Compare, 2026-12-06 13:17 UTC
 
-- PRs compared: 80
-- Carried over: 49
-- Verdicts agreeing: 22, differing: 9
-- Statuses agreeing: 21, differing: 10
+- PRs compared: 78
+- Carried over: 46
+- Verdicts agreeing: 21, differing: 11
+- Statuses agreeing: 20, differing: 12
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -76,7 +76,8 @@
 | server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
 | server#7901 | badges | - | first-time contributor, not reviewed on this head |
 | server#7941 | size | M | L |
-| server#7941 | badges | M, needs maintainer approval | first-time contributor |
+| server#7941 | reviewed_head_sha | daee7cf71e4aa12fa6c98d432a0eab9950df122e | 62e82f067de93d5d229944231ee07aa146e03443 |
+| server#7941 | badges | M, needs maintainer approval | first-time contributor, open maintainer point |
 | server#7970 | verdict | ready to merge | - |
 | server#7970 | status | needs maintainer attention | draft |
 | server#7970 | size | M | L |
@@ -85,18 +86,25 @@
 | server#7970 | badges | - | first-time contributor, not reviewed on this head |
 | server#8053 | verdict | ready to merge | almost ready |
 | server#8053 | status | needs maintainer attention | waiting for author |
+| server#8053 | size | L | M |
+| server#8053 | reviewed_head_sha | 7e81b57b0106e4e6e8c83e502c8dad8edf0ad288 | 0dddd05bc473811416968d3b48024d604d1c73c1 |
 | server#8053 | attention_since | 2026-12-05T23:12:43Z | - |
 | server#8053 | badges | CI: unrelated apple_music ffmpeg timeout in pytest 3/3, maintainer approves | - |
 | server#8233 | verdict | almost ready | not ready yet |
 | server#8233 | status | needs maintainer attention | waiting for author |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
-| server#8290 | badges | fixup pushed by maintainer after the author's hardware test | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
+| server#8609 | verdict | ready to merge | - |
+| server#8609 | status | needs maintainer attention | - |
+| server#8609 | reviewed_head_sha | 79630e0fdd96269ecd40b10f8eaecaa24f0d2962 | - |
+| server#8611 | verdict | ready to merge | - |
+| server#8611 | status | needs maintainer attention | - |
+| server#8611 | reviewed_head_sha | b4b4adc8e5f06d9233770f5731a7cf9f137760d1 | - |
 
 ## Only in the routine
 
-- server#8537
+- server#8660
 
 ## Only here
 
@@ -138,9 +146,11 @@
 - server#8615
 - server#8654
 - server#8655
-- server#8660
 - server#8665
 - server#8666
 - server#8669
 - server#8672
 - server#8675
+- server#8676
+- server#8677
+- server#8678
