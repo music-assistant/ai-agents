@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "866893fa0a6edfcc46effaec6949f617a6fa6833",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3008,
+   "explanation": "After an encode failure the route only calls resp.force_close(), which sets keep-alive off; the connection is not closed until the handler returns. So request.transport is still set when _watch_lost_stream runs, it returns at its first check (line 4546) and the queue is never restarted. The new test mocks _watch_lost_stream, so it does not catch this. The single-item route has the same order for radio and live items.",
+   "fix": "On a failed encode, schedule the restart directly, without the transport check, or run the watch after the connection has closed. Add a test that uses the real _watch_lost_stream."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 5511,
+   "explanation": "The docstring of the private helper _chunks_with_idle_ticks has several lines and a parameter list, and it explains internals (one task per read, cancelling on close). The repo standards ask for docstrings aimed at the caller, and the review guidelines ask for one-line docstrings on private code.",
+   "fix": "Use a one-line docstring and move the note on closing order and per-chunk tasks into an inline comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_write_flow_stream has a single caller, _stream_flow. The renamed return value keeps its meaning there: true means no lead-out hold. Before this change an AudioError propagated out of the route, so no caller depended on it being raised.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3003
+  },
+  {
+   "fact": "_chunks_with_idle_ticks is only used by serve_audio_source_stream. ensure_future copies the current context, so the REQUEST_PRIORITY context variable still reaches every read. The generators it wraps (get_ffmpeg_stream and _wav_passthrough_stream) hold no timeout scope across a yield.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1480
+  }
+ ],
+ "unread": [],
+ "summary": "The flow and live-source routes now end cleanly on a failed encode. But the promised queue restart probably never fires: the connection is still open when _watch_lost_stream runs, so it returns early. There is also one minor docstring point.",
+ "request_id": "server-8706-issue-7463463577",
+ "seconds": 157.520833134,
+ "credits": 65.99506
+}
