@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3896b59b8d57e2977df760f187c6620ac6af943d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only `_host_matches` reads `Route.hosts`. Giving `hosts` an empty default is safe because every existing route still sets it, and `match_route` checks `host in route.hosts` exactly as before.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 192
+  },
+  {
+   "fact": "The match uses `host_port_subcomponent`, which includes the port when it isn't the default. A mirror on another port therefore never ends with `.api.radio-browser.info`, so `subdomains_of` only matches subdomains on the default port.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 155
+  },
+  {
+   "fact": "The proxy's `active` flag depends only on the base URL, which is fixed when the controller is built. The timeout the provider picks once at init therefore can't go stale while it runs.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 88
+  }
+ ],
+ "unread": [],
+ "summary": "I found nothing to fix. The new `subdomains_of` match is bounded by host label and port, and the click counter and streams still go direct. The README, the longer timeout while the proxy is on and the tests all match the code, and no schema number changes.",
+ "request_id": "server-8670-issue-7451726396",
+ "seconds": 43.261591329,
+ "credits": 33.57474
+}
