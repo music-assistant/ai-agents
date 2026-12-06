@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d2bc30764abfade1d1180b035aaafeec4b14669c",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/bose_soundtouch/player.py",
+   "line": 518,
+   "explanation": "The remote skip calls `mass.player_queues.next/previous` directly on `player.synced_to or player.player_id`. This skips the players controller, which finds the active queue (for example a group or universal-group queue), sends the command to the playback owner and ignores skips during announcements. Use `self.mass.players.cmd_next_track(player.player_id)` / `cmd_previous_track(...)`, as the squeezelite and sendspin providers do for hardware buttons.",
+   "principle": "MUST not read or mutate queue/player state directly from a provider; let the controllers own queue/player state and route commands through their API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2283#discussion_r2249779942"
+  }
+ ],
+ "request_id": "server-8469-push-d2bc30764abf",
+ "seconds": 81.92775753800001,
+ "credits": 48.73832
+}
