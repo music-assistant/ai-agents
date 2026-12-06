@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fec467d1a63da13d582a9aa42eea5f88eea64713",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 5365,
+   "explanation": "The docstring of the private helper `_chunks_with_idle_ticks` runs to several lines and lists its parameters. guidelines.md asks for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line. Keep the warning about the order of closing as a comment where the generator is used."
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR is labelled Maintenance / chore, but it fixes a problem users notice: a stop was ignored for up to 30 seconds. The release notes are built from this label, so the fix won't be listed as a bugfix.",
+   "fix": "Tick Bugfix instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only `serve_audio_source_stream` uses `_chunks_with_idle_ticks`, so the change in how reads run is limited to the http route for live sources.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1480
+  },
+  {
+   "fact": "Each read now runs in its own task. That is safe because the timeouts in the chain behind `audio_bytes` start and end within one read and are never held between chunks, for example the stall timeout in `_get_media_stream`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4509
+  },
+  {
+   "fact": "Cancelling a pending read in the helper's `finally` closes the source chain inside that task, and the helper waits for this to finish. `_close_audio_source` still runs after the stream closes, and the new tests check that order.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 5394
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound: a silent live source now ends within about a second when the player hangs up or a newer request takes the source over, and the source is still closed and released in the right order. Only two minor points remain: a long docstring on a private helper and the PR's type label.",
+ "request_id": "server-8692-issue-7460853376",
+ "seconds": 203.350298759,
+ "credits": 80.3674
+}
