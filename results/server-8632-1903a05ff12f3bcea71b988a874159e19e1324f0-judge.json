@@ -6,29 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new private method has a multi-line docstring with :param: and :return: entries. The team guidelines count a private-method docstring that is longer than one line, or lists its parameters, as a minor style finding.",
+    "reason": "The team guidelines flag private-method docstrings longer than one line or with parameter lists as minor. `_prepare_volume_normalization` has a multi-line docstring with `:param:` and `:return:` entries.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 3509
+    "line": 3508
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7449901305"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the volume normalization setup out of `get_queue_item_stream` and into its own private method, `_prepare_volume_normalization`. The moved setup covers the mode re-check, the dynamic gain stage or volume filter, fixed gain, measurement-only gain with the album preference, the stored gain correction and the limiter. The extracted block matches the original. Its only caller passes the same values and gets back `filter_params`, and the speed and fade-in steps still add to that list afterwards. The new tests cover the album gain preference, a stream that starts partway into a track, a radio buffer and the volume filter fallback.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. This code streams audio to players, so it would still be worth a quick check on a real device before merging.",
+  "review": "Thanks @marcelveldt! This moves the volume normalization setup out of `get_queue_item_stream` and into its own private method, `_prepare_volume_normalization`. That covers the mode re-check, the dynamic gain stage or volume filter, fixed gain, measurement-only gain with the album preference, the stored gain correction and the limiter. The moved block matches the original. Its only caller passes the same values and gets back `filter_params`, and the speed and fade-in steps still add to that list afterwards. New tests cover the album preference, a stream that starts partway into a track, a radio buffer and the volume filter fallback. Your test on a Chromecast Audio shows the same modes and gains as on dev.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "This refactor moves the volume normalization setup into its own method without changing behaviour. The only issue is a minor docstring-style point, and a real-device check is still advised."
+  "summary": "This is a clean extraction of the volume normalization setup with no change in behaviour, and the lead tested it on real hardware. The only finding is a minor docstring style point."
  },
- "request_id": "server-8632-issue-7449143749",
- "seconds": 22.580904645000004,
- "credits": 14.83858
+ "request_id": "server-8632-push-1903a05ff12f",
+ "seconds": 17.960391744000006,
+ "credits": 14.63366
 }
