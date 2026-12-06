@@ -1,0 +1,83 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14a262f4d9945df30eefdffcbeb492d183eaa3b7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 353,
+   "explanation": "An aggregate request also calls the proxy-wide breaker's `allows()`, which uses up its one trial slot once a pause ends. The aggregate then records its result only on its own breaker, so the proxy-wide breaker stays open for another pause. During background MusicBrainz linking, provider routes can stay on direct calls for longer than needed.",
+   "fix": "For AGGREGATE_ROUTE, check `self._breaker.is_open` instead of calling `allows()`, so only provider requests take the proxy-wide trial."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`resolve_release` and `resolve_recording` only gain a keyword-only `aggregate_only=False`, and both still run the old lookup order (`_identify_release`/`_identify_recording`). While the proxy is inactive, `aggregate_answer` just yields, so callers in enrichment.py, albums.py and tests keep their old behavior.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 217
+  },
+  {
+   "fact": "The throttler moved from `get_data`/`get_browse_data` to `_throttled_request`. Every path that reaches MusicBrainz still goes through it, including the URL lookup, and requests the aggregate answers skip only the throttler slot.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 258
+  },
+  {
+   "fact": "`link_playable_copy` only adds the MusicBrainz step in front of its search, and that step returns False at once while the proxy is inactive. Its single caller in media_resolver.py therefore keeps its old behavior.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 903
+  },
+  {
+   "fact": "The renamed or re-signatured breaker and read helpers (`_record_success`, `_record_failure`, `_read_and_release`, `_request`, `_get_token`) are private to the controller, with no callers outside it. Provider routes still record results on the proxy-wide breaker as before.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 526
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/provider_proxy/test_aggregate.py",
+   "why": "new test file, not read in full"
+  },
+  {
+   "file": "tests/controllers/streams/test_unplayable_track_discovery.py",
+   "why": "test changes not read"
+  },
+  {
+   "file": "tests/providers/musicbrainz/test_aggregate.py",
+   "why": "new test file, not read"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-ambiguous.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-deferred.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-release-group.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/artist-by-url.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/request-keys.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-by-isrc.json",
+   "why": "test fixture data, skipped"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-nothing-found.json",
+   "why": "test fixture data, skipped"
+  }
+ ],
+ "summary": "The aggregate breaker point from the last review is fixed: any aggregate 5xx now counts once, on the aggregate's own breaker. One optional point is left: an aggregate request can take the proxy-wide breaker's trial slot.",
+ "request_id": "server-8659-issue-7453143308",
+ "seconds": 240.04664843400002,
+ "credits": 137.66582
+}
