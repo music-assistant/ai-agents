@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The Snapcast control-script serializer still uses `compute_image_id`. So it still sends a proxy_id for a local image whose provider isn't loaded, and the art URL it builds will 404. The PR doesn't change this file, the effect is limited to cover art in the control script, and nothing else breaks, so this counts as minor.",
+    "reason": "The Snapcast control script serializer still uses compute_image_id, so it can still hand out a proxy_id for an image of an unloaded provider. That is existing behavior outside the PR's stated scope (API replies and events), and the only effect is a missing cover in the control script, so it stays minor.",
     "file": "music_assistant/providers/snapcast/socket_server.py",
     "line": 241
    }
@@ -26,9 +26,9 @@
   "review": "Thanks @marcelveldt! This adds `get_image_proxy_id`, which leaves `proxy_id` empty for a local image whose provider isn't loaded or available, so the app can show its fallback cover. URLs and data URIs always keep their id, and existing ids and stored mappings don't change. API replies and websocket events now use the new check. The README note matches, and a focused test covers the loaded, unavailable, not-loaded and remote cases. It changes no player provider code, so no hardware test is needed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A small, well-tested fix with no blocking issues. The only point is minor: the Snapcast serializer still uses the old resolver."
+  "summary": "Small, well-tested fix: images now get a proxy id only when the server can serve them. One minor follow-up (Snapcast still uses the old resolver); nothing blocking."
  },
- "request_id": "server-8613-issue-7451192234",
- "seconds": 16.369235445000015,
- "credits": 15.92324
+ "request_id": "server-8613-push-a78ad9573181",
+ "seconds": 21.745327938000003,
+ "credits": 18.09232
 }
