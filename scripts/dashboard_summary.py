@@ -83,6 +83,6 @@ def summary(run_at, previous, current, posted_since, approvals_since, replies, r
         f"Reviews that failed on Actions: {_links(gave_up)}" if gave_up else "",
         *(f"Would do (shadow): {item['action']} on {_link(key)}: {item['detail']}"
           for key, items in (planned or {}).items() for item in items if not planning.is_note(item)),
-        *(f"Would do (shadow): tick {len(t['items'])} requirements on backlog#{t['issue']} for {_link(t['key'])}" for t in ticks or []),
+        *(f"Would do (shadow): tick {len(t['items'])} requirement{'' if len(t['items']) == 1 else 's'} on backlog#{t['issue']} for {_link(t['key'])}" for t in ticks or []),
     ]
     return "".join(f"- {b}\n" for b in bullets if b)

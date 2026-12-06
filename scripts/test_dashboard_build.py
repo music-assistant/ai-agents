@@ -545,7 +545,7 @@ def test_ticks_for_a_pr_merged_since_last_run(gh):
     gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
     gh.later(60)
     assert build.main([]) == 0
-    assert "- Would do (shadow): tick 1 requirements on backlog#5 for [server#1](https://github.com/music-assistant/server/pull/1)" in gh.shadow("DASHBOARD.md")
+    assert "- Would do (shadow): tick 1 requirement on backlog#5 for [server#1](https://github.com/music-assistant/server/pull/1)" in gh.shadow("DASHBOARD.md")
     gh.later(60)
     assert build.main([]) == 0
     assert "tick" not in gh.shadow("DASHBOARD.md")
@@ -599,3 +599,25 @@ def test_extra_reads_only_when_needed(gh):
     gh.calls.clear()
     assert build.main([]) == 0
     assert len(made("backlog/issues/5/comments")) == 1 and not made("timeline")
+
+
+def test_ticks_are_found_on_a_floored_run(gh, monkeypatch):
+    reviewed(gh, 1)
+    judged_with(gh, spec=[{"requirement": "Plays", "status": "met", "evidence": "e"}])
+    server_pull(gh, body="Fixes music-assistant/backlog#5")
+    assert build.main([]) == 0
+    gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
+    monkeypatch.setattr(pr, "CALLS_LEFT", {"state": "120"})
+    gh.later(60)
+    assert build.main([]) == 0
+    assert "tick 1 requirement on backlog#5 for [server#1]" in gh.shadow("DASHBOARD.md")
+
+
+def test_an_unchanged_planned_action_is_in_the_summary_only_once(gh):
+    hardware_ask(gh)
+    assert build.main([]) == 0
+    assert "- Would do (shadow): ask hardware" in gh.shadow("DASHBOARD.md")
+    gh.later(60)
+    assert build.main([]) == 0
+    assert [i["action"] for i in planned_of(gh)] == ["ask hardware"]
+    assert "- Would do (shadow): ask hardware" not in gh.shadow("DASHBOARD.md")
