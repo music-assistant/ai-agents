@@ -1,0 +1,54 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9f5160740bd28e292fbe372981adcd962a4144e4",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/player_settings_actions.ts",
+   "line": 111,
+   "explanation": "This PR changes the UI: the Playback and DSP links disappear for screens, lights and audio inputs. The description has no before and after screenshots, which repo-standards.md asks for on every UI change.",
+   "fix": "Add before and after screenshots of the settings page for a screen or light, and for a speaker."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "getPlayerSettingsSections has two callers: PlayerSettingsLinks.vue and getPlayerSettingsMenuItems. Both only use `queue` and `dsp` to decide whether to show a link, so the narrower rule only hides links. Neither caller relies on the old values.",
+   "file": "src/views/settings/PlayerSettingsLinks.vue",
+   "line": 37
+  },
+  {
+   "fact": "The DSP check now uses isSpeakerPlayer instead of `!== GROUP`, so STEREO_PAIR, PROTOCOL and UNKNOWN players also lose DSP. STEREO_PAIR is documented as a type that only older servers report, and the frontend ships in lockstep with the server, so current speakers are unaffected.",
+   "file": "src/plugins/api/interfaces.ts",
+   "line": 443
+  },
+  {
+   "fact": "A player missing from api.players already got no DSP section before (`!!player`). It now gets no queue section either, because canPlayAudio(undefined) is false. The new test covers this case.",
+   "file": "src/helpers/players.ts",
+   "line": 348
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/helpers/player_settings_actions.test.ts",
+   "why": "A large test file. I read only the changed hunks and the registerPlayer and sectionLabels helpers."
+  },
+  {
+   "file": "tests/helpers/player_menu_items.test.ts",
+   "why": "A large test file. I read only the changed hunk and the settings-shortcut tests around it."
+  },
+  {
+   "file": "src/helpers/players.test.ts",
+   "why": "Read only through the diff hunks."
+  },
+  {
+   "file": "src/helpers/players.ts",
+   "why": "Read lines 1 to 360, which cover the changed helper. I did not read the rest of the file."
+  }
+ ],
+ "summary": "The change does what the description says and comes with focused tests. The earlier point about the queue-settings menu item was waived by the lead. The only gap is that the PR has no screenshots of the UI change.",
+ "request_id": "frontend-3578-push-9f5160740bd2",
+ "seconds": 73.379540107,
+ "credits": 44.04036
+}
