@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a43df3c63fc37e1e2dcdaf27feaf536c72580b0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of apply_heard_inband_title, which loses its own position-reset correction, is the playback tracker. It passes queue.corrected_elapsed_time, and that position now counts on from the start of the stream because the Sonos provider corrects it where the speaker reports it. The streams README named Sonos as the only player that resets its count.",
+   "file": "music_assistant/controllers/player_queues/playback_tracker.py",
+   "line": 310
+  },
+  {
+   "fact": "_play_stream is the only place that loads a stream over the speaker's stream url, and it is the only place that turns the new offset on, only for RADIO and AUDIO_SOURCE. play_media and _forget_queue turn it off, so tracks, cloud-queue stations and sources started by other apps still report their position unchanged.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 3057
+  }
+ ],
+ "unread": [],
+ "summary": "The Sonos provider now corrects the position where the speaker reports it, and the matching correction is removed from the shared in-band title code. Its only caller gets the corrected position, the README is updated and tests cover the new behavior. No issues found.",
+ "request_id": "server-8712-issue-7464324376",
+ "seconds": 78.619101578,
+ "credits": 40.2628
+}
