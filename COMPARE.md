@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 14:17 UTC
+# Compare, 2026-12-06 15:17 UTC
 
-- PRs compared: 75
+- PRs compared: 73
 - Carried over: 44
-- Verdicts agreeing: 20, differing: 11
-- Statuses agreeing: 20, differing: 11
+- Verdicts agreeing: 21, differing: 8
+- Statuses agreeing: 19, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -81,14 +81,8 @@
 | server#7970 | reviewed_head_sha | b30062b9c613524a186ff16489e2d69e5e8649e8 | - |
 | server#7970 | attention_since | 2026-11-19T20:43:45Z | - |
 | server#7970 | badges | - | first-time contributor, not reviewed on this head |
-| server#8053 | verdict | ready to merge | almost ready |
-| server#8053 | size | L | M |
-| server#8053 | reviewed_head_sha | 7e81b57b0106e4e6e8c83e502c8dad8edf0ad288 | ff025017d7a3c1ab5c4ff3b45c8da10a3974b3f7 |
-| server#8053 | attention_since | 2026-12-05T23:12:43Z | 2026-12-06T14:12:23Z |
-| server#8053 | badges | CI: unrelated apple_music ffmpeg timeout in pytest 3/3, maintainer approves | maintainer approved |
-| server#8144 | verdict | almost ready | not ready yet |
 | server#8144 | status | needs maintainer attention | waiting for author |
-| server#8144 | reviewed_head_sha | 6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3 | 19091b6aab0a5e1050d3a427e64c356a84b77745 |
+| server#8144 | reviewed_head_sha | 6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3 | eb18c8bd2ffabf9fd6adce47a4fc860a11083958 |
 | server#8144 | attention_since | 2026-11-29T22:43:10Z | - |
 | server#8144 | badges | - | open maintainer point |
 | server#8233 | verdict | almost ready | not ready yet |
@@ -96,18 +90,13 @@
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
-| server#8608 | verdict | ready to merge | - |
-| server#8608 | status | needs maintainer attention | - |
-| server#8608 | reviewed_head_sha | d1ebc89a21d1938b822a6e437029b992eb6c95d8 | - |
 
 ## Only in the routine
 
-- client#379
-- server#8680
+- server#8676
 
 ## Only here
 
-- client#381
 - frontend#3369
 - frontend#3584
 - home-assistant-addon#52
@@ -153,7 +142,6 @@
 - server#8669
 - server#8672
 - server#8675
-- server#8676
 - server#8678
 - server#8681
 - server#8682
