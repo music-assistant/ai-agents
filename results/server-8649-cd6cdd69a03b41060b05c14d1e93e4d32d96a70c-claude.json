@@ -1,0 +1,40 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cd6cdd69a03b41060b05c14d1e93e4d32d96a70c",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/route_rig.py",
+   "line": 4,
+   "explanation": "The module docstring still says each rig is a mocked streams controller with the real methods bound onto it, but the rigs now build a real controller and leave only the listed methods as mocks.",
+   "fix": "Reword it, for example: \"Each rig is a real streams controller, built without its set-up, with a few methods left as mocks, so a request runs the route code for real.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only files under tests/ change, so no shared server code or provider is affected. Every name in the stub lists is a method that exists on StreamsController, and real_streams_controller checks this.",
+   "file": "tests/controllers/streams/route_rig.py",
+   "line": 102
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "why": "Only the changed part (lines 1-120) and the uses of mocked controller methods were read. The rest of the file is unchanged."
+  },
+  {
+   "file": "tests/controllers/streams/test_live_hls_route.py",
+   "why": "Only the rig (lines 40-130) and the lines that set or check controller methods were read. The rest of the file is unchanged."
+  },
+  {
+   "file": "tests/controllers/streams/test_buffer_users.py",
+   "why": "Only the changed request helper (lines 790-880) and the import and stub list in the diff were read. The rest of the file is unchanged."
+  }
+ ],
+ "summary": "A tests-only PR that replaces the mocked streams controller in the route rigs with a real one, leaving a listed set of methods as mocks. Every stubbed method exists on the controller, and the only issue is a module docstring that no longer matches.",
+ "request_id": "server-8649-issue-7448731611",
+ "seconds": 97.27516818600009,
+ "credits": 57.91928
+}
