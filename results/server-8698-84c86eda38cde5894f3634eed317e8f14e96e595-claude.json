@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "84c86eda38cde5894f3634eed317e8f14e96e595",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 606,
+   "explanation": "Live sources no longer play as queue items, so a live-source media here never has a queue_item_id. The hash branch at lines 611-615 can no longer run, and the rewritten comment now describes code that never runs.",
+   "fix": "Drop the uniq hash and name the stream media.source_id, with a one-line comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "play_media sends any request that names a live source to players.select_source before anything is queued, so no new queue item is ever a live source.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 903
+  },
+  {
+   "fact": "A live source in a queue saved before the change is restored as unavailable. play_index only loads available items and moves on to the next index, so removing the AUDIO_SOURCE branches from the item route and the stream code leaves no path that reaches them.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4056
+  },
+  {
+   "fact": "The removed on_no_audio parameter had no remaining caller. Both remaining callers of get_audio_source_stream pass only source_session and stream_session_id.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2101
+  },
+  {
+   "fact": "A selected source still goes through on_source_selected in the /source route before stream details are fetched once per session, which matches the updated plugin docstrings.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2271
+  },
+  {
+   "fact": "_encode_live_item's only caller was updated together with the removal of the url_player_id parameter.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3435
+  },
+  {
+   "fact": "No schema number changes and none is needed: the PR adds no API command and no database migration.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "The leftover code that played a live source as a queue item is removed cleanly: new live-source requests are routed to source selection, and saved live-source items are skipped as unavailable. One optional point: a Snapcast branch can no longer run.",
+ "request_id": "server-8698-issue-7465571020",
+ "seconds": 120.074287561,
+ "credits": 94.09964
+}
