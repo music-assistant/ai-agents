@@ -1,9 +1,9 @@
-# Compare, 2026-12-05 23:17 UTC
+# Compare, 2026-12-06 00:40 UTC
 
-- PRs compared: 99
-- Carried over: 55
+- PRs compared: 98
+- Carried over: 54
 - Verdicts agreeing: 23, differing: 21
-- Statuses agreeing: 24, differing: 20
+- Statuses agreeing: 25, differing: 19
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,9 +17,6 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
-| frontend#3566 | verdict | ready to merge | almost ready |
-| frontend#3566 | status | needs maintainer attention | waiting for author |
-| frontend#3566 | attention_since | 2026-12-05T21:29:10Z | - |
 | frontend#3568 | badges | problem already raised by Copilot | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
@@ -84,17 +81,21 @@
 | server#7970 | reviewed_head_sha | b30062b9c613524a186ff16489e2d69e5e8649e8 | - |
 | server#7970 | attention_since | 2026-11-19T20:43:45Z | - |
 | server#7970 | badges | - | first-time contributor, not reviewed on this head |
-| server#8053 | verdict | almost ready | - |
-| server#8053 | status | waiting for author | needs maintainer attention |
-| server#8053 | reviewed_head_sha | e8d01fbd920b21ca9bfeb4b33c6c9710046d8ba6 | - |
-| server#8053 | attention_since | - | 2026-12-05T23:12:43Z |
-| server#8053 | badges | - | not reviewed on this head |
-| server#8233 | verdict | almost ready | - |
+| server#8053 | verdict | ready to merge | almost ready |
+| server#8053 | status | needs maintainer attention | waiting for author |
+| server#8053 | attention_since | 2026-12-05T23:12:43Z | - |
+| server#8053 | badges | CI: unrelated apple_music ffmpeg timeout in pytest 3/3, maintainer approves | - |
+| server#8233 | verdict | almost ready | not ready yet |
 | server#8233 | status | needs maintainer attention | waiting for author |
-| server#8233 | reviewed_head_sha | 717494df7d31a37671c3885b818b2688d8fc071d | - |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
-| server#8233 | badges | maintainer deferred to after 2.11 release, open maintainer point, problems wait on author | first-time contributor, not reviewed on this head |
+| server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
+| server#8537 | verdict | ready to merge | almost ready |
+| server#8537 | status | needs maintainer attention | waiting for author |
+| server#8537 | size | S | M |
+| server#8537 | reviewed_head_sha | a4b809c7964ccd20b0b653b3bff79eef43241912 | fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8 |
+| server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
+| server#8537 | badges | maintainer merges | - |
 | server#8595 | verdict | ready to merge | almost ready |
 | server#8595 | attention_since | 2026-12-05T20:55:00Z | 2026-11-23T05:11:02Z |
 | server#8595 | badges | approval not posted this run | - |
@@ -113,37 +114,46 @@
 | server#8626 | verdict | ready to merge | almost ready |
 | server#8626 | status | needs maintainer attention | waiting for author |
 | server#8627 | badges | approved, ready to merge | - |
-| server#8635 | verdict | ready to merge | almost ready |
-| server#8635 | status | needs maintainer attention | waiting for author |
+| server#8635 | verdict | ready to merge | - |
+| server#8635 | status | needs maintainer attention | - |
+| server#8635 | reviewed_head_sha | e2ea7283bce19807f744279f1fd7707aa5f2e558 | - |
 | server#8635 | attention_since | 2026-12-05T21:43:29Z | - |
-| server#8635 | badges | maintainer merges | - |
-| server#8636 | verdict | ready to merge | almost ready |
-| server#8636 | status | needs maintainer attention | waiting for author |
+| server#8635 | badges | approve requested, maintainer merges | - |
+| server#8636 | verdict | ready to merge | - |
+| server#8636 | status | needs maintainer attention | - |
+| server#8636 | reviewed_head_sha | 343745aa21ded974341739269dd90906ca33d44f | - |
 | server#8636 | attention_since | 2026-12-05T20:55:00Z | - |
-| server#8637 | verdict | ready to merge | almost ready |
-| server#8637 | status | needs maintainer attention | waiting for author |
+| server#8637 | verdict | ready to merge | - |
+| server#8637 | status | needs maintainer attention | - |
+| server#8637 | reviewed_head_sha | b882bc639ee7ddf9d0e681d927d42846377cf2b8 | - |
 | server#8637 | attention_since | 2026-12-05T20:55:00Z | - |
-| server#8640 | verdict | ready to merge | almost ready |
-| server#8640 | status | needs maintainer attention | waiting for author |
+| server#8640 | verdict | ready to merge | - |
+| server#8640 | status | needs maintainer attention | - |
+| server#8640 | reviewed_head_sha | b1d4f4b028e8716b3814a814a5ed29bee5184196 | - |
 | server#8640 | attention_since | 2026-12-05T21:43:29Z | - |
-| server#8640 | badges | maintainer merges | - |
-| server#8641 | verdict | ready to merge | almost ready |
-| server#8641 | status | needs maintainer attention | waiting for author |
+| server#8640 | badges | approve requested, maintainer merges | - |
+| server#8641 | verdict | ready to merge | - |
+| server#8641 | status | needs maintainer attention | - |
+| server#8641 | reviewed_head_sha | 5c1013eda4340540209e5af72244b544844c253d | - |
 | server#8641 | attention_since | 2026-12-05T21:43:29Z | - |
-| server#8641 | badges | maintainer merges | - |
-| server#8644 | verdict | ready to merge | almost ready |
-| server#8644 | status | needs maintainer attention | waiting for author |
-| server#8644 | attention_since | 2026-12-05T21:44:51Z | - |
+| server#8641 | badges | approve requested, maintainer merges | - |
+| server#8644 | verdict | ready to merge | - |
+| server#8644 | reviewed_head_sha | 4b3f64c64a7bd8e6fe766b12cbb0a7b19ad7d835 | - |
+| server#8644 | attention_since | 2026-12-05T21:44:51Z | 2026-12-06T00:37:08Z |
+| server#8644 | badges | - | not reviewed on this head |
 | server#8645 | badges | - | first-time contributor |
 
 ## Only in the routine
 
+- frontend#3566
 
 ## Only here
 
 - frontend#3369
 - frontend#3557
 - frontend#3575
+- frontend#3576
+- frontend#3577
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -180,8 +190,9 @@
 - server#8510
 - server#8615
 - server#8618
-- server#8622
 - server#8629
 - server#8632
-- server#8639
 - server#8643
+- server#8646
+- server#8647
+- server#8648
