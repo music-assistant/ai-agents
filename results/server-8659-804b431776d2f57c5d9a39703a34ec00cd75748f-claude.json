@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "804b431776d2f57c5d9a39703a34ec00cd75748f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 904,
+   "explanation": "The album fallback awaits the aggregate before any search with no time limit. A slow proxy can delay album playback by up to AGGREGATE_TIMEOUT (8 s) before the search starts. The track fallback caps the same aggregate step at half of its time budget.",
+   "fix": "Wrap the _musicbrainz_linked_albums call in a short asyncio.timeout, as the track path does, and treat TimeoutError as no link."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "While the proxy is inactive, aggregate_answer only yields, so callers that leave aggregate_only off resolve as before. These are enrichment, match_providers, _album_by_release_id and _track_by_recording_id. MusicBrainz requests still go through _throttled_request under use_cache.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 320
+  },
+  {
+   "fact": "The new _send_with_token still records a proxy success only once the provider has answered, and _wait_for_budget still caps the wait at MAX_RETRY_AFTER with DEFAULT_RETRY_AFTER as the fallback. Provider routes behave as before.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 488
+  },
+  {
+   "fact": "A normal call that joins an aggregate-only use_cache flight and gets AggregateMissError runs the fetch again in its own scope. A normal lookup therefore never reports a false miss.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 81
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/fixtures/aggregate/album-ambiguous.json",
+   "why": "test fixture data, not read"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-deferred.json",
+   "why": "test fixture data, not read"
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-release-group.json",
+   "why": "test fixture data, not read"
+  },
+  {
+   "file": "tests/fixtures/aggregate/artist-by-url.json",
+   "why": "test fixture data, not read"
+  },
+  {
+   "file": "tests/fixtures/aggregate/request-keys.json",
+   "why": "test fixture data, not read"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-by-isrc.json",
+   "why": "test fixture data, not read"
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-nothing-found.json",
+   "why": "test fixture data, not read"
+  }
+ ],
+ "summary": "Nothing blocks the merge. The track fallback now gives the aggregate at most half of its time budget, and the shared-flight and exception fixes from earlier still hold. One optional point: the album fallback's aggregate wait has no time limit.",
+ "request_id": "server-8659-issue-7452829668",
+ "seconds": 360.43237774700003,
+ "credits": 186.03466
+}
