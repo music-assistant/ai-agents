@@ -73,6 +73,30 @@ def test_change(old, new, expected):
      ["requirements.txt points at evil.example, not an official registry",
       "requirements.txt has a changed line the package of which can't be told"]),
     ([lock("package-lock.json", '   "node_modules/left-pad": {', '+      "funding": {', '+        "url": "https://github.com/sponsors/x"')], ["left-pad"], []),
+    # a direct bump's importer and root lines, which have no package declaration in the hunk
+    ([lock("pnpm-lock.yaml", "       vue:", "-        specifier: 3.5.35", "+        specifier: 3.5.36", "         version: 3.5.35(typescript@6.0.3)")], ["vue"], []),
+    ([lock("pnpm-lock.yaml", "       vue:", "-        specifier: 3.5.35", "+        specifier: 3.5.36")], ["pinia"],
+     ["pnpm-lock.yaml changes packages that aren't bumped: vue"]),
+    ([lock("package-lock.json", '       "dependencies": {', '-        "left-pad": "^1.0.0"', '+        "left-pad": "^1.0.1"')], ["left-pad"], []),
+    ([lock("package-lock.json", '       "dependencies": {', '-        "left-pad": "^1.0.0"', '+        "left-pad": "^1.0.1"')], ["other"],
+     ["package-lock.json changes packages that aren't bumped: left-pad"]),
+    ([lock("uv.lock", " requires-dist = [", '-    { name = "aiohttp", specifier = "==3.9.1" },', '+    { name = "aiohttp", specifier = "==3.9.2" },')],
+     ["aiohttp"], []),
+    ([lock("uv.lock", " requires-dist = [", '-    { name = "aiohttp", specifier = "==3.9.1" },', '+    { name = "aiohttp", specifier = "==3.9.2" },')],
+     ["orjson"], ["uv.lock changes packages that aren't bumped: aiohttp"]),
+    ([lock("uv.lock", ' name = "aiohttp"', ' dependencies = [', '     { name = "yarl" },', ' ]', '+sdist = { url = "https://files.pythonhosted.org/x.tgz" }')],
+     ["aiohttp"], []),
+    # yarn berry's resolution, and a single-quoted toml value
+    ([lock("yarn.lock", ' "left-pad@npm:^1.0.0":', '+  resolution: "left-pad@https://evil.example/left-pad.tgz"')], ["left-pad"],
+     ["yarn.lock points at evil.example, not an official registry"]),
+    ([lock("yarn.lock", ' "left-pad@npm:^1.0.0":', '-  resolution: "left-pad@npm:1.0.0"', '+  resolution: "left-pad@npm:1.0.1"')], ["left-pad"], []),
+    ([lock("uv.lock", ' name = "aiohttp"', "+sdist = { url = 'https://evil.example/x.tgz' }")], ["aiohttp"],
+     ["uv.lock points at evil.example, not an official registry"]),
+    # each requirement at the start of a line stands alone
+    ([lock("requirements.txt", " aiohttp==3.9.2", "+evilpkg")], ["aiohttp"], ["requirements.txt changes packages that aren't bumped: evilpkg"]),
+    ([lock("requirements.txt", " aiohttp==3.9.2", "+evil2>1.0")], ["aiohttp"], ["requirements.txt changes packages that aren't bumped: evil2"]),
+    ([lock("requirements.txt", "-aiohttp==3.9.1", "+aiohttp==3.9.2", "+    --hash=sha256:00")], ["aiohttp"], []),
+    ([lock("requirements.txt", " aiohttp==3.9.2", "+-e ./local")], ["aiohttp"], ["requirements.txt has a changed line the package of which can't be told"]),
 ])
 def test_lockfile_problems(files, names, expected):
     assert bc.lockfile_problems(files, names) == expected

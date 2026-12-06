@@ -15,19 +15,23 @@ RENOVATE = re.compile(r"^update\s+(?:dependency\s+)?(?P<name>[^\s,]+)\s+to\s+(?P
 PART = re.compile(r"^(?P<name>[^\s,]+)(?:\s+from\s+(?P<old>v?\d\S*)\s+to\s+(?P<new>v?\d\S*))?$", re.I)
 VERSION = re.compile(r"v?(\d+(?:\.\d+)*)", re.I)  # all of a version: a pre-release or local tag is unreadable
 URL = re.compile(r"[\w+.-]+://(?:[^/\s\"'@]*@)?([^/\s\"':]+)")
-VALUES = {  # where a lockfile says what a package is fetched from
-    "npm": re.compile(r'"resolved"\s*:\s*"([^"]*)"'),
-    "yarn": re.compile(r'^\s*resolved\s+"?([^"\s]*)'),
-    "toml": re.compile(r'\b(?:url|registry|git|path|directory|editable|virtual)\s*=\s*"([^"]*)"'),
-    "pnpm": re.compile(r"\b(?:tarball|repo|registry):\s*([^\s,}]+)"),
+VALUES = {  # kind: (what a package is fetched from, whether a value that isn't a URL is a problem too)
+    "npm": [(re.compile(r'"resolved"\s*:\s*"([^"]*)"'), True)],
+    "yarn": [(re.compile(r'^\s*resolved\s+"?([^"\s]*)'), True), (re.compile(r'^\s*resolution:\s*"?([^"\s]*)'), False)],
+    "toml": [(re.compile(r'\b(?:url|registry|git|path|directory|editable|virtual)\s*=\s*["\']([^"\']*)["\']'), True)],
+    "pnpm": [(re.compile(r"\b(?:tarball|repo|registry):\s*([^\s,}]+)"), True)],
 }
-DECLARES = [re.compile(pattern) for pattern in (
-    r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{",  # package-lock.json
-    r"^name = \"([^\"]+)\"",  # uv.lock, poetry.lock
-    r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@.*:$",  # yarn.lock
-    r"^\s+'?/?((?:@[^/\s]+/)?[^@\s]+)@[^:\s']+'?:$",  # pnpm-lock.yaml
-    r"^((?:\w|[.-])+)\s*(?:==|>=|<=|~=|\[)",  # requirements.txt
-)]
+DECLARES = {  # kind: where a line names the package it belongs to
+    "npm": [re.compile(r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{"),
+            re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"]*\",?$")],  # a dependencies map's entry, unless a field below
+    "toml": [re.compile(r"^name = \"([^\"]+)\""), re.compile(r"^\s*\{\s*name = \"([^\"]+)\".*\bspecifier = ")],  # a requires-dist entry
+    "yarn": [re.compile(r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@.*:$")],
+    "pnpm": [re.compile(r"^\s+'?/?((?:@[^/\s]+/)?[^@\s]+)@[^:\s']+'?:$"), re.compile(r"^\s+'?((?:@[^/\s']+/)?[^@\s':]+)'?:$")],  # an importer's entry
+}
+NOT_PACKAGES = {"version", "resolved", "integrity", "license", "name", "node", "npm", "url", "type", "cpu", "os", "main", "bin", "dependencies",
+                "devDependencies", "optionalDependencies", "peerDependencies", "importers", "packages", "snapshots", "settings", "specifier",
+                "resolution", "engines", "dependenciesMeta", "transitivePeerDependencies", "patchedDependencies", "overrides", ".", "catalogs"}
+REQUIREMENT = re.compile(r"^([A-Za-z0-9][\w.-]*)")
 
 
 def norm(name):
@@ -72,9 +76,9 @@ def kind_of(path):
     return {"package-lock.json": "npm", "yarn.lock": "yarn", "pnpm-lock.yaml": "pnpm", "uv.lock": "toml", "poetry.lock": "toml"}.get(name, "requirements")
 
 
-def declared(content):
-    for rx in DECLARES:
-        if match := rx.search(content):
+def declared(kind, content):
+    for rx in DECLARES.get(kind, []):
+        if (match := rx.search(content)) and match[1] not in NOT_PACKAGES:
             return norm(match[1])
     return None
 
@@ -98,7 +102,14 @@ def lockfile_problems(files, names):
             if line[:1] not in ("+", "-", " "):
                 continue
             changed, content = line[0] in "+-", line[1:].rstrip()
-            current = declared(content) or current
+            if kind == "requirements":
+                if content.strip() and not content.startswith("#"):
+                    # each line at the start is a requirement of its own; an indented one (--hash=...) goes with it
+                    current = (norm(m[1]) if (m := REQUIREMENT.match(content)) else None) if not content[0].isspace() else current
+                elif changed:
+                    continue
+            else:
+                current = declared(kind, content) or current
             if not changed:
                 continue
             if current is None:
@@ -107,11 +118,11 @@ def lockfile_problems(files, names):
                 others.add(current)
             if kind == "requirements":
                 hosts.update(host.lower() for host in URL.findall(content))
-            elif kind in VALUES:
-                for value in VALUES[kind].findall(content):
+            for rx, strict in VALUES.get(kind, []):
+                for value in rx.findall(content):
                     if match := URL.search(value):
                         hosts.add(match[1].lower())
-                    else:
+                    elif strict:
                         loose = True
             if kind == "toml" and re.search(r"\bsource\s*=\s*\{", content) and "registry" not in content:
                 loose = True
