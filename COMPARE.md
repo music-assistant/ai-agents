@@ -1,4 +1,4 @@
-# Compare, 2026-12-06 09:17 UTC
+# Compare, 2026-12-06 10:17 UTC
 
 - PRs compared: 83
 - Carried over: 49
@@ -102,7 +102,7 @@
 
 ## Only in the routine
 
-- server#8659
+- server#8674
 
 ## Only here
 
@@ -113,6 +113,7 @@
 - mobile-app#809
 - mobile-app#1336
 - mobile-app#1488
+- mobile-app#1489
 - models#497
 - models#498
 - models#499
