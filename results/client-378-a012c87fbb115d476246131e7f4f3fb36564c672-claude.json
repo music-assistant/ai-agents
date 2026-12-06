@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a012c87fbb115d476246131e7f4f3fb36564c672",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "scripts/sync_from_server.sh",
+   "line": 246,
+   "explanation": "Step E finds obsolete methods by looking for `send_command()` calls. Statistics methods call `self._send(...)`, so if the server drops a statistics command, the sync keeps the stale method, and calling it fails at runtime.",
+   "fix": "In Step E, also check methods that call `self._send(...)` in statistics.py and take their command paths from that call."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only edits the prompt text inside the sync script. No code imports or runs it, and the `_send` behavior and constants it describes match the existing code.",
+   "file": "music_assistant_client/statistics.py",
+   "line": 264
+  }
+ ],
+ "unread": [],
+ "summary": "This change only edits the sync instructions, and they match the existing statistics controller and schema constants. One minor point: the obsolete-method step doesn't cover the `_send` pattern.",
+ "request_id": "client-378-issue-7450068164",
+ "seconds": 33.823204021999985,
+ "credits": 18.99776
+}
