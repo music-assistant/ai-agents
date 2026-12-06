@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cb7883f91c810754493166cb0724724f0f37639a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the generic LinkPlay player sets prefer_native_grouping, so the new protocol-first rule in grouping selection affects only LinkPlay speakers.",
+   "file": "music_assistant/providers/wiim/linkplay_player.py",
+   "line": 180
+  },
+  {
+   "fact": "Generic LinkPlay devices default to DLNA, which can't group members, so two LinkPlay speakers on DLNA or on no protocol still group natively.",
+   "file": "music_assistant/providers/wiim/linkplay_player.py",
+   "line": 137
+  },
+  {
+   "fact": "The refactored elif branch behaves as before: the branch above it already clears a protocol without SET_MEMBERS, and the new helper checks the same available output.",
+   "file": "music_assistant/controllers/players/grouping_plan.py",
+   "line": 1067
+  },
+  {
+   "fact": "_dynamic_leader_switch's only production caller is set_members, which now runs _join_released_members after the old leader's lock is released, so the released members still get joined.",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 846
+  },
+  {
+   "fact": "wait_for_player_update logs a timeout at debug level and doesn't raise, so a member that never comes back ends the wait after RELEASED_MEMBER_RETURN_TIMEOUT without failing the command.",
+   "file": "music_assistant/controllers/players/state_updates.py",
+   "line": 360
+  }
+ ],
+ "unread": [],
+ "summary": "LinkPlay members now join a group's AirPlay session instead of grouping natively, and members a leaving leader releases get a short wait to come back on the session's protocol. The change is limited to LinkPlay and the handover path, is covered by tests, and has no issues.",
+ "request_id": "server-8718-issue-7466650430",
+ "seconds": 93.955675092,
+ "credits": 51.3236
+}
