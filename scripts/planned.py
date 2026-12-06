@@ -1,8 +1,12 @@
 """What the hourly routine would post or dispatch for one PR, by TRIAGE.md's rules. A pure function: nothing is read or sent here.
 
 plan() returns items {"action", "detail"}, plus "text" when a post would carry text and "data" when a dispatch would.
+An item whose detail starts "waiting:" or "question:" is a note for a maintainer, not an action: see is_note().
+
+facts: pull, comments, reviews, timeline, entry, answer, poller, team (lower-case set), backlog (linked issue numbers),
+linked_on_issue ({issue: bool}), checks ({name: conclusion}) and titles ({issue: title} of the backlog items offered).
 """
-from post_checked import BOT_ID, draft_problems 
+from post_checked import BOT_ID, draft_problems
 
 ASK_START = "Changes in this area must be tested on real hardware"
 OFFER_EXISTING = ("This looks like part of [backlog#{n}](https://github.com/music-assistant/backlog/issues/{n}){title}. "
@@ -12,6 +16,10 @@ OFFER_NEW = ("This looks like it belongs on the board. A maintainer can comment 
 OFFER_MARKERS = ("looks like part of [backlog#", "belongs on the board")
 DRAFT_MARK = "marking this as a draft"
 GREEN = ("lint", "test")
+
+
+def is_note(item):
+    return item["detail"].startswith(("waiting:", "question:"))
 
 
 def _bot(item):
@@ -57,7 +65,9 @@ def offer_text(pull, triage, titles):
         return _opener(pull) + OFFER_NEW
     if board["fit"] == "existing" and len(board["items"]) == 1:
         n = board["items"][0]
-        title = f" ({titles[n]})" if titles.get(n) else ""
+        if not titles.get(n):
+            return None
+        title = f" ({titles[n]})"
         return _opener(pull) + OFFER_EXISTING.format(n=n, title=title)
     return None
 
@@ -68,17 +78,19 @@ def _hardware(facts, triage, pull, head):
         return []
     device = triage.get("device") or "device"
     drafted_by = [e["actor"]["id"] for e in facts["timeline"] if e.get("event") == "convert_to_draft" and e.get("actor")]
-    if triage.get("author_says_untested") and not draft_problems(pull, facts["comments"], drafted_by, facts["team"], head):
+    problems = draft_problems(pull, facts["comments"], drafted_by, facts["team"], head) if triage.get("author_says_untested") else []
+    if triage.get("author_says_untested") and not problems:
         return [{"action": "draft", "detail": "the author says it wasn't tested on real hardware", "text": draft_text(pull, device)}]
     if any(_bot(c) and ASK_START in (c.get("body") or "") and DRAFT_MARK not in (c.get("body") or "") for c in facts["comments"]):
         return []
-    why = "the author hasn't said whether it was tested on real hardware"
+    why = f"can't draft it ({'; '.join(problems)})" if problems else "the author hasn't said whether it was tested on real hardware"
     return [{"action": "ask hardware", "detail": why, "text": ask_text(pull, device)}]
 
 
 def _board(key, facts, triage, pull):
     board, poller, team, backlog = triage["board"], facts["poller"], facts["team"], facts["backlog"]
-    items, covers, linked = [], board.get("covers"), facts["linked_on_issue"]
+    items, covers = [], board.get("covers")
+    linked = {int(k): v for k, v in facts["linked_on_issue"].items()}
     todo = [(n, "") for n in backlog if linked.get(n) is False]
     asked = poller.get("link_requests", {}).get(key)
     if asked and asked["by"].lower() in team and linked.get(asked["issue"]) is not True and asked["issue"] not in (n for n, _ in todo):
@@ -89,9 +101,14 @@ def _board(key, facts, triage, pull):
     if asked and asked["by"].lower() in team and board.get("draft") and not backlog:
         items.append({"action": "board create", "detail": f"requested by {asked['by']}", "data": board["draft"]})
     offered = any(_bot(c) and any(m in (c.get("body") or "") for m in OFFER_MARKERS) for c in [*facts["comments"], *facts["reviews"]])
+    titles = {int(k): v for k, v in (facts.get("titles") or {}).items()}
+    if backlog or offered:
+        return items
     if board["fit"] == "unsure":
         items.append({"action": "board offer", "detail": f"question: can't tell where this belongs on the board ({covers or 'no summary'}); candidates {board['items']}"})
-    elif not backlog and not offered and (text := offer_text(pull, triage, facts.get("titles") or {})):
+    elif board["fit"] == "existing" and len(board["items"]) == 1 and not titles.get(board["items"][0]):
+        items.append({"action": "board offer", "detail": f"question: backlog#{board['items'][0]} has no title to quote"})
+    elif text := offer_text(pull, triage, titles):
         items.append({"action": "board offer", "detail": "adds functionality and links no backlog item", "text": text})
     return items
 
@@ -114,9 +131,11 @@ def _merge(key, facts, pull, head):
         return [{"action": "queue merge", "detail": "waiting: the request is for an older head, so they ask again"}]
     if not _approvals(facts, head):
         return [{"action": "queue merge", "detail": "waiting: the head isn't approved by Bot-MArley or a Team member yet"}]
-    off = [f"{name} is {facts['checks'].get(name) or 'not reported'}" for name in GREEN if facts["checks"].get(name) != "success"]
+    checks = facts["checks"]
+    off = [f"{name} is {checks.get(name) or ('still running' if name in checks else 'not reported')}" for name in GREEN if checks.get(name) != "success"]
     if off:
-        return [{"action": "queue merge", "detail": "waiting: " + ", ".join(off)}]
+        running = any(name in checks and checks[name] is None for name in GREEN)
+        return [{"action": "queue merge", "detail": "waiting: " + ("queues when green; " if running else "") + ", ".join(off)}]
     return [{"action": "queue merge", "detail": "approved, and lint and test are green", "data": {"pr": pull["number"], "head_sha": head}}]
 
 

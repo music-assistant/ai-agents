@@ -79,6 +79,21 @@ def test_drafted_before_only_asks():
     assert actions(f) == []
 
 
+def test_drafted_before_with_its_own_draft_comment_asks_once():
+    f = facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []},
+              timeline=[{"event": "convert_to_draft", "actor": {"id": 344840164}}])
+    f["comments"] = [say("Bot-MArley", planned.draft_text(f["pull"], "BluOS player"), 344840164)]
+    items = planned.plan(KEY, f)
+    assert [i["action"] for i in items] == ["ask hardware"]
+    assert "Bot-MArley moved this PR to draft before" in items[0]["detail"]
+
+
+def test_refused_draft_says_why():
+    f = facts(author="alice", body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []})
+    [item] = planned.plan(KEY, f)
+    assert "never moved to draft" in item["detail"]
+
+
 def test_confirmed_plans_nothing():
     assert actions(facts(hardware={"needed": True, "ok": True})) == []
     assert actions(facts(hardware={"needed": False, "ok": False})) == []
@@ -124,6 +139,16 @@ def test_unsure_plans_no_offer_but_says_so():
     assert item["action"] == "board offer" and item["detail"].startswith("question:") and "text" not in item
 
 
+def test_existing_offer_needs_a_title_and_unsure_is_gated_like_offers():
+    existing = {"triage": triage(board={"fit": "existing", "items": [12], "covers": "x"}), "spec": []}
+    [item] = planned.plan(KEY, facts(answer=existing))
+    assert item["detail"] == "question: backlog#12 has no title to quote" and "text" not in item and planned.is_note(item)
+    assert "(Group volume)" in planned.plan(KEY, facts(answer=existing, titles={"12": "Group volume"}))[0]["text"]
+    unsure = {"triage": triage(board={"fit": "unsure", "items": [3, 4], "covers": "x"}), "spec": []}
+    assert actions(facts(answer=unsure, backlog=[3])) == []
+    assert actions(facts(answer=unsure, comments=[say("Bot-MArley", "It belongs on the board.", 344840164)])) == []
+
+
 def test_offer_once():
     answer = {"triage": triage(board={"fit": "new"}), "spec": []}
     for marker in ("This looks like part of [backlog#3](x).", "It belongs on the board."):
@@ -163,6 +188,18 @@ def test_merge_request_needs_head_approval_and_green_checks():
     assert "data" not in item and item["detail"] == "waiting: test is failure"
     [item] = planned.plan(KEY, merging(reviews=[approval(BOT)], checks={"lint": "success"}))
     assert "test is not reported" in item["detail"]
+
+
+def test_running_check_queues_when_green():
+    [item] = planned.plan(KEY, merging(reviews=[approval(BOT)], checks={"lint": "success", "test": None}))
+    assert item["detail"] == "waiting: queues when green; test is still running" and planned.is_note(item) and "data" not in item
+
+
+def test_string_keys_from_json_still_work():
+    board = {"covers": "c", "fit": "existing", "items": [5]}
+    f = facts(backlog=[5], linked_on_issue={"5": False}, answer={"triage": triage(board=board), "spec": []})
+    assert actions(f) == ["board link"]
+    assert actions({**f, "linked_on_issue": {"5": True}}) == []
 
 
 def test_ready_merge_request_plans_queue():
