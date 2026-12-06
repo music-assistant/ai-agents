@@ -6,29 +6,56 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "A resume after the 30-second timeout now gets a new stream whose playlist starts again at media sequence 0, because `first` is worked out per stream. Reading the code can't show whether Sonos and Cast speakers accept a sequence that goes backwards. This is a question for the hardware test, not a code defect shown by reading.",
-    "file": "music_assistant/controllers/streams/live_hls_stream.py",
-    "line": 180
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This was already raised in the earlier review and is now settled by real-device testing. On a Sonos S2 the new stream starts again at media sequence 0 and plays after pauses of 45 s and 100 s, with no errors from the speaker (issue-7463828138). The Cast/WiiM keeps asking for the playlist while paused, so it never takes this restart path. The restart only happens on a playlist GET when the stream is no longer wanted.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 3690
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Confirm on a real Sonos S2 and Cast speaker that a resume after a pause of more than 30 s plays, now that the new stream's playlist starts again at media sequence 0.",
+    "raised_by": [
+     "pullreview-6212089526",
+     "issue-7462748786"
+    ],
+    "settled_by": [
+     "issue-7462709204",
+     "issue-7463828138",
+     "issue-7463868724"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Sonos logs a false 'keeps running out of audio' warning after repeated pause and resume.",
+    "raised_by": [
+     "issue-7463828138"
+    ],
+    "settled_by": [
+     "issue-7464107511"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7462709204",
+    "issue-7463828138"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops a live source (Spotify Connect, line-in) that is streamed as live HLS 30 seconds after the speaker stops asking for it, instead of 5 minutes. A speaker that resumes from its own app after that gets a new stream. Radio and queue items keep the 5-minute timeout. The change is small and limited to the live-source path, and the README and tests are updated with it.\n\n**Requested changes**\n\nNo code changes needed; it looks good. One thing to check: this changes how live HLS streams reach physical speakers, so please confirm on a real Sonos S2 and Cast speaker that a resume after a pause of more than 30 seconds plays. The new stream's playlist starts again at media sequence 0. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR releases a live source (Spotify Connect, line-in) that is streamed as live HLS 30 seconds after the speaker stops asking for it, instead of 5 minutes. A speaker that resumes from its own app after that gets a new stream. Radio and queue items keep the 5-minute timeout. The change is limited to the live-source path, and the README and tests are updated with it. Your runs on a WiiM over Cast and a Sonos Move 2 also cover the resume after a long pause, which was the one open check.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No changes needed. The one finding is minor: a speaker resumed after the 30-second timeout gets a playlist that restarts at sequence 0. A test on a real speaker is still needed and nothing confirms one yet."
+  "summary": "Nothing needs to change. The only finding, a possible stall when a resume restarts at media sequence 0, is settled by the author's own Sonos S2 test, and the PR is tested on Cast and Sonos hardware."
  },
- "request_id": "server-8694-issue-7461510450",
- "seconds": 33.70511283600001,
- "credits": 19.6982
+ "request_id": "server-8694-issue-7464108221",
+ "seconds": 21.070326613999995,
+ "credits": 14.78372
 }
