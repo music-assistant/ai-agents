@@ -6,14 +6,14 @@
   "decisions": [],
   "spec": [
    {
-    "requirement": "Server: for local files, a shared id only confirms a match when the title or an artist agrees too.",
+    "requirement": "Server: for local files, a shared id only confirms a match when the title or an artist agrees too",
     "status": "met",
-    "evidence": "music_assistant/controllers/music/media/tracks.py:2087 (also applied in merge_recording_duplicates at line 964); tests in tests/controllers/music/test_external_id_lookup.py (test_files_sharing_only_an_id_stay_apart, test_library_tracks_sharing_only_a_recording_id_stay_apart)"
+    "evidence": "music_assistant/controllers/music/media/tracks.py:2087 (_confirm_library_candidate, also used by merge_recording_duplicates at tracks.py:964); tests in tests/controllers/music/test_external_id_lookup.py"
    }
   ],
   "human_points": [
    {
-    "point": "The early return for library items let merge_recording_duplicates skip the title/artist check during MusicBrainz linking. Apply the check there too and add a test.",
+    "point": "merge_recording_duplicates skipped the new title/artist check for library tracks, so a wrong recording id in tags still merged files during MusicBrainz linking; add a test for this path (and backlog#612 only partly met because of it).",
     "raised_by": [
      "pullreview-6213792898",
      "review-4819357865"
@@ -31,7 +31,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR stops a wrong or reused ISRC or MusicBrainz id in a file's tags from merging two different tracks. When one of the tracks comes from the user's own files, a shared id now joins them only when the title or an artist also matches. This holds when tracks are added and when library tracks are merged later after a MusicBrainz or AcoustID lookup. Matching between streaming services works as before. The tests cover both orders, near-matches and the later merge path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR stops a wrong or reused ISRC or MusicBrainz id in a file's tags from merging two different tracks. When one of the tracks comes from the user's own files, a shared id now joins them only when the title or an artist also matches. This applies both when tracks are added and when library tracks are merged later, after a MusicBrainz or AcoustID lookup. Streaming tracks still match each other as before. The tests cover both orders, near-matches and the later merge path, and backlog#612 is met.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -42,13 +42,13 @@
    "board": {
     "fit": "no",
     "items": [],
-    "covers": "Fully covers backlog#612: a shared id involving the user's own files also needs a matching title or artist, both when tracks are added and when they are merged later.",
+    "covers": "Fully covers backlog#612: a shared id only joins tracks involving the user's own files when the title or an artist also matches.",
     "draft": null
    }
   },
-  "summary": "No issues found. The earlier critical point about merge_recording_duplicates is fixed and backlog#612 is fully met."
+  "summary": "No problems found. The single backlog#612 requirement is met, and the earlier point about the merge after a MusicBrainz lookup is fixed."
  },
- "request_id": "server-8704-issue-7467179773",
- "seconds": 24.242883996000018,
- "credits": 21.11322
+ "request_id": "server-8704-push-2bde63abd866",
+ "seconds": 24.267712896999996,
+ "credits": 22.81966
 }
