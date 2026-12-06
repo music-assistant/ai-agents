@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "33e4d655724b4e3e398a2cad6ee5e5b757bec7c0",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The public controller methods (item_delivery, serves_as_file, serves_in_parts, pauses_in_place, sent_in_parts) keep their signatures and now pass the call on to ItemDelivery unchanged, so providers that call them see the same behavior.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1084
+  },
+  {
+   "fact": "No code or test in repo/ still refers to the removed private names on StreamsController (_source_is_lossy, _delivery_choice, _streams_as_hls, _item_stream_mix_refusal and the others); the only matches are in delivery.py and in tests that now go through _item_delivery.",
+   "file": "music_assistant/controllers/streams/delivery.py",
+   "line": 46
+  },
+  {
+   "fact": "ItemDelivery is built after self.audio is set and reads streams.audio and get_crossfade_mode when called, so the moved fade and mix checks reach the same objects as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 436
+  }
+ ],
+ "unread": [],
+ "summary": "A faithful move of the delivery choice and its per-session records into delivery.py. The controller passes calls on unchanged and no leftover callers of the removed private names remain. No findings.",
+ "request_id": "server-8708-issue-7463837762",
+ "seconds": 64.21785374000001,
+ "credits": 43.6162
+}
