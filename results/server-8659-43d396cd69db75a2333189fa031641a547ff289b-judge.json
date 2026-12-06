@@ -6,32 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "The proxy answers an aggregate after at most its own 5 s deadline, which still leaves about 5 s of the 10 s budget for the search. The 8 s AGGREGATE_TIMEOUT only matters when the proxy is slow beyond that deadline, and repeated failures open the aggregate route's own breaker, so the search then gets the full budget. The README's 'up to five seconds' differs from the 8 s timeout, but this is a small documentation gap, not a plausible playback regression in normal use.",
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The aggregate call (`_musicbrainz_linked_tracks`) runs inside the same `asyncio.timeout(remaining)` as the strict search. `remaining` is the 10 s `UNPLAYABLE_TRACK_MATCH_TIMEOUT`, and `AGGREGATE_TIMEOUT` allows the call 8 s. A slow proxy can leave about 2 s for a search that had the full 10 s before. The streams README says the aggregate takes at most five seconds, which doesn't match the 8 s timeout.",
     "file": "music_assistant/controllers/streams/source_selection.py",
     "line": 345
    },
    {
     "ids": [
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The provider proxy diagnostics gain an 'aggregate' section while diagnostics SCHEMA_VERSION stays at 10. The section is additive and only affects the free-form report, so this is minor.",
+    "reason": "`get_diagnostics` adds an `aggregate` section, but the diagnostics report's own `SCHEMA_VERSION` stays at 10. Recorded standards say a change to this free-form report bumps the report's own version.",
     "file": "music_assistant/controllers/diagnostics/__init__.py",
     "line": 50
    },
    {
     "ids": [
-     "B3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers _asks_for_aggregate and _retry_shared_aggregate_miss have multi-line docstrings, and _asks_for_aggregate also has a parameter list and explains internals. This is a style point.",
+    "reason": "The private helpers `_asks_for_aggregate` and `_retry_shared_aggregate_miss` have multi-line docstrings, and the first also lists its parameters. The team's guidelines flag this as minor.",
     "file": "music_assistant/providers/musicbrainz/api_client.py",
     "line": 315
    }
@@ -39,9 +39,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "AggregateMissError raised inside the use_cache shared flight could give a normal lookup a false 'not on MusicBrainz'.",
+    "point": "An AggregateMissError raised inside the shared use_cache flight reaches a normal lookup that joined it, which then reports a false 'not on MusicBrainz'.",
     "raised_by": [
-     "pullreview-6207885996",
      "review-4814742207"
     ],
     "settled_by": [
@@ -51,7 +50,7 @@
     "status": "addressed"
    },
    {
-    "point": "_musicbrainz_linked_tracks caught every Exception; catch the specific errors as the album path does.",
+    "point": "`_musicbrainz_linked_tracks` catches every Exception; catch the specific errors instead.",
     "raised_by": [
      "review-4814742213"
     ],
@@ -62,7 +61,7 @@
     "status": "addressed"
    },
    {
-    "point": "_linked_copy caught every Exception; catch PROVIDER_FETCH_ERRORS.",
+    "point": "`_linked_copy` catches every Exception; use PROVIDER_FETCH_ERRORS instead.",
     "raised_by": [
      "review-4814742217"
     ],
@@ -79,12 +78,19 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This lets the provider proxy answer an item's MusicBrainz lookups in one aggregate call, with its own refusal, breaker, budget and diagnostics handling. It also adds release-group digital editions for albums, and an aggregate-only shortcut to MusicBrainz-linked copies when a track has no playable copy. Everything stays off while the proxy is inactive. The three points from the earlier review (the shared-flight aggregate miss and the two broad exception catches) are all fixed. The design is clean and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
-  "inline": [],
+  "review": "Thanks @marcelveldt! This lets the provider proxy answer an item's MusicBrainz lookups in one aggregate call, with its own refusal, breaker, budget and diagnostics handling. It also adds release-group digital editions for albums, and a lookup of MusicBrainz-linked copies when a track has no playable copy. All of it stays off while the proxy is inactive. The earlier points are fixed, and the design is clean and well tested. One thing still needs a look.\n\n**Requested changes**\n\n1. [PROBLEM] In `music_assistant/controllers/streams/source_selection.py:345`, the aggregate lookup for a track with no playable copy runs inside the same 10 s `UNPLAYABLE_TRACK_MATCH_TIMEOUT` as the strict search. `AGGREGATE_TIMEOUT` lets that call take up to 8 s, so a slow proxy can leave about 2 s for a search that used to get the full 10 s, and a copy that was found before can now time out. The streams README also says the aggregate takes at most five seconds, which doesn't match the 8 s timeout. Give the aggregate step its own short timeout, or keep its time out of the search budget, and make the README match.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 345,
+    "body": "[PROBLEM] This aggregate call shares the 10 s search budget, and `AGGREGATE_TIMEOUT` lets it take up to 8 s. A slow proxy can leave about 2 s for the strict search that had the full 10 s before. The streams README also says up to five seconds. Give this step its own short timeout, or keep it out of the search budget.",
+    "suggestion": null
+   }
+  ],
   "memory_candidates": [],
-  "summary": "All earlier requested changes are fixed and only minor points remain, so the PR looks good and a maintainer can take it from here."
+  "summary": "One problem: on a slow proxy, the aggregate lookup can take up to 8 s of the 10 s budget for finding a playable copy. The earlier points are fixed, and there is no linked spec."
  },
- "request_id": "server-8659-issue-7451718390",
- "seconds": 102.15871849199993,
- "credits": 48.02302
+ "request_id": "server-8659-push-43d396cd69db",
+ "seconds": 71.007362255,
+ "credits": 39.11196
 }
