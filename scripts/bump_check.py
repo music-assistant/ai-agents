@@ -32,6 +32,7 @@ NOT_PACKAGES = {"version", "resolved", "integrity", "license", "name", "node", "
                 "resolution", "engines", "dependenciesMeta", "transitivePeerDependencies", "peerDependenciesMeta", "patchedDependencies", "overrides", ".", "catalogs"}
 NPM_ROOT = re.compile(r"^\s*\"\"\s*:\s*\{")
 NPM_ENTRY = re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"]*\",?$")  # a dependencies map's entry, unless a field
+OPTION = re.compile(r"(-[rceif]|--(?:requirement|constraint|editable|index-url|extra-index-url|find-links))(?![\w-])")
 REQUIREMENT = re.compile(r"^([A-Za-z0-9][\w.-]*)")
 
 
@@ -96,23 +97,24 @@ def lockfile_problems(files, names):
             problems.append(f"{path} changes can't be read")
             continue
         kind, current, others, unknown, hosts, loose = kind_of(path), None, set(), False, set(), False
-        root, before, meta = False, "", None
+        root, before, old, meta, options = False, "", "", None, set()
         for line in file["patch"].splitlines():
             if line.startswith("@@"):
-                current, root, before, meta = None, False, "", None
+                current, root, before, old, meta = None, False, "", "", None
                 continue
             if line[:1] not in ("+", "-", " "):
                 continue
             changed, content = line[0] in "+-", line[1:].rstrip()
             if kind == "requirements":
-                if content.strip() and not content.startswith("#"):
-                    # a line is a requirement of its own, but one that continues the line before (a backslash) or is an option (--hash) goes with it
-                    stripped = content.strip()
-                    if not (content[0].isspace() and (before.endswith("\\") or stripped.startswith("-"))):
+                stripped = content.strip()
+                if stripped and not stripped.startswith("#"):
+                    # pip reads each line as a requirement of its own, but a --hash line after a backslash belongs to the requirement above
+                    if (old if line[0] == "-" else before).endswith("\\") and content[0].isspace():
+                        current = current if stripped.startswith("--hash") else None
+                    else:
                         current = norm(m[1]) if (m := REQUIREMENT.match(stripped)) else None
-                elif changed:
-                    before = content.rstrip()
-                    continue
+                    if changed and OPTION.match(stripped):
+                        options.add(OPTION.match(stripped)[1])
             elif kind == "npm":
                 # a dependencies map names a package only in the root package's; inside a node_modules block its entries stay with that package
                 if NPM_ROOT.match(content):
@@ -129,8 +131,11 @@ def lockfile_problems(files, names):
                     meta = indent  # the keys below name peers' settings, not packages that change
                 elif meta is None:
                     current = declared(kind, content) or current
-            before = content
-            if not changed:
+            if line[0] != "+":
+                old = content  # a continuation is judged on its own side of the diff
+            if line[0] != "-":
+                before = content
+            if not changed or (kind == "requirements" and (not stripped or stripped.startswith("#"))):
                 continue
             if current is None:
                 unknown = True
@@ -150,6 +155,8 @@ def lockfile_problems(files, names):
             problems.append(f"{path} points at {host}, not an official registry")
         if loose:
             problems.append(f"{path} has a source that isn't a registry URL")
+        for option in sorted(options):
+            problems.append(f"{path} changes a {option} line: a maintainer decides")
         if unknown:
             problems.append(f"{path} has a changed line the package of which can't be told")
         if others:
