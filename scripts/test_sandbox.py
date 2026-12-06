@@ -938,7 +938,7 @@ def test_a_legs_file_that_cant_be_read_crashes_every_leg(legs_box, monkeypatch, 
 def test_another_legs_command_is_refused(legs_box, monkeypatch, args, capsys):
     monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
     assert sandbox_run.main(args) == 2 and not list((legs_box / "out").iterdir())
-    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge\n"
+    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|summarise\n"
 
 
 LEGS_FAKE = """
@@ -1454,8 +1454,8 @@ def test_the_scripts_go_where_only_root_can_write(tmp_path):
     assert said[0] == "install -d -o root -g root -m 755 /opt/bot"
     words = said[1].split()
     assert words[:7] == ["install", "-o", "root", "-g", "root", "-m", "444"] and words[-1] == "/opt/bot/" and len(said) == 2
-    scripts = ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py", "review_answer.py")
-    prompts = ("respond.md", "grok.md", "sage.md", "review.md", "judge.md")
+    scripts = ("sandbox_run.py", "sandbox_check.py", "sandbox_after.sh", "wipe.sh", "respond_answer.py", "review_answer.py", "summary_answer.py")
+    prompts = ("respond.md", "grok.md", "sage.md", "review.md", "judge.md", "summarise.md")
     assert [os.path.realpath(path) for path in words[7:-1]] == [str(HERE / name) for name in scripts] + [str(HERE.parent / ".github/prompts" / name) for name in prompts]
 
 
@@ -1465,7 +1465,7 @@ def test_the_sandbox_gets_every_module_and_prompt_its_commands_read():
     imported = set(re.findall(r"^\s+from (\w+) import", source, re.M))
     read = set(re.findall(r'"(\w+\.md)"', source))
     installed = ACTION.read_text(encoding="utf-8")
-    assert imported == {"respond_answer", "review_answer"} and read == {"respond.md", "judge.md", "grok.md", "sage.md", "review.md"}
+    assert imported == {"respond_answer", "review_answer", "summary_answer"} and read == {"respond.md", "judge.md", "grok.md", "sage.md", "review.md", "summarise.md"}
     assert all(f'"$scripts/{name}.py"' in installed for name in imported)
     assert all(f'prompts/{name}"' in installed for name in read)
 

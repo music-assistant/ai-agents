@@ -4,6 +4,7 @@
 Usage: sandbox_run.py respond    in the box, with BOT_OUT: answer a reply or recheck
        sandbox_run.py legs       in the box, with BOT_OUT: run the review legs of legs.json side by side
        sandbox_run.py judge      in the box, with BOT_OUT: check the legs' findings and write the review
+       sandbox_run.py summarise  in the box, with BOT_OUT: write a line on each reporter's reply
 """
 
 import contextlib
@@ -40,6 +41,7 @@ LIMITS = ["--no-custom-instructions", READ_ONLY, DENY]
 AGAIN = "\n\nAn earlier answer to this couldn't be used: {errors}. Keep to what is asked for above.\n"
 SECONDS = 480  # for both runs
 JUDGE_SECONDS = 300
+SUMMARISE_SECONDS = 240
 LEGS = {"grok", "sage", "claude"}
 LEG_KEYS = {"leg", "model", "effort", "prompt_file", "seconds"}
 PROMPTS = ("grok.md", "sage.md", "review.md")
@@ -63,6 +65,17 @@ def respond():
     request = json.loads((box / "request.json").read_text(encoding="utf-8"))
     model = (box / "model.txt").read_text(encoding="utf-8")
     result = run(prompt, box, Path(os.environ["BOT_OUT"]), model, SECONDS, lambda answer: answer_errors(answer, request))
+    return 0 if result["status"] == "ok" else 1
+
+
+def summarise():
+    """Ask the writer for a line on each reply of replies.json. Returns the exit code."""
+    from summary_answer import usable_errors
+    box = Path.cwd()
+    prompt = (Path(__file__).resolve().parent / "summarise.md").read_text(encoding="utf-8")
+    request = json.loads((box / "replies.json").read_text(encoding="utf-8"))
+    model = (box / "model.txt").read_text(encoding="utf-8")
+    result = run(prompt, box, Path(os.environ["BOT_OUT"]), model, SUMMARISE_SECONDS, lambda answer: usable_errors(answer, request))
     return 0 if result["status"] == "ok" else 1
 
 
@@ -334,7 +347,16 @@ def main(args):
         except Exception as err:
             save(result, {"status": "crash", "error": type(err).__name__})
             return 1
-    print("usage: sandbox_run.py respond|legs|judge", file=sys.stderr)
+    if args == ["summarise"]:
+        # As for respond
+        result = Path(os.environ["BOT_OUT"]) / "result.json"
+        save(result, {"status": "crash", "error": None})
+        try:
+            return summarise()
+        except Exception as err:
+            save(result, {"status": "crash", "error": type(err).__name__})
+            return 1
+    print("usage: sandbox_run.py respond|legs|judge|summarise", file=sys.stderr)
     return 2
 
 

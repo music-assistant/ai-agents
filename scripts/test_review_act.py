@@ -148,7 +148,9 @@ def judged(rid, results, *decided, review=JUDGE_REVIEW, inline=(), points=(), ha
     decisions = [{"ids": ids[i::len(decided)], "decision": "rejected" if severity is None else "confirmed", "severity": severity,
                   "reason": reason, "file": P, "line": line} for i, (severity, line, reason) in enumerate(decided)]
     return {"decisions": decisions, "spec": [], "human_points": list(points), "hardware": hardware or {"needed": False, "evidence": []},
-            "vendored": [], "verdict": verdict, "review": review, "inline": list(inline), "memory_candidates": [], "summary": "Short."}
+            "vendored": [], "verdict": verdict, "review": review, "inline": list(inline), "memory_candidates": [], "summary": "Short.",
+            "triage": {"author_says_untested": False, "device": "", "bugfix": False, "breaking": False,
+                       "board": {"fit": "no", "items": [], "covers": "", "draft": None}}}
 
 
 def artifact(*decided, rid=RID, results=None, head=H, judge=None, mode="full", review=JUDGE_REVIEW, inline=(), **more):
@@ -1612,3 +1614,92 @@ def test_a_push_with_a_failed_judge_replaces_the_saved_ok_judge(gh):
     gh.results[JUDGE_PATH] = dict(SAVED_JUDGE)
     assert act(gh, failed_judge(PUSH_RID), pushed()) == "incomplete"
     assert gh.results[JUDGE_PATH]["status"] == "failed"
+
+
+DEPENDABOT = {"login": "dependabot[bot]", "id": 99, "type": "Bot"}
+UV_HUNK = {"filename": "uv.lock", "status": "modified", "patch": '@@ -1,3 +1,3 @@\n name = "aiohttp"\n-version = "3.9.1"\n+version = "3.9.2"\n'}
+
+
+def a_bump(gh, shadow, title="Bump aiohttp from 3.9.1 to 3.9.2", runs=("success",), monkeypatch=None):
+    """server#1 as a dependabot bump with a clean lockfile hunk, its check runs, and TRIAGE_BY set or not."""
+    request = other_pr(gh, "server", DEPENDABOT)
+    gh.prs[KEY]["title"] = title
+    gh.files[KEY] = [UV_HUNK]
+    gh.check_runs[f"server@{H}"] = [{"status": "completed", "conclusion": conclusion} for conclusion in runs]
+    if shadow:
+        monkeypatch.setenv("TRIAGE_BY", "shadow")
+    return request
+
+
+def test_shadow_bump_entry_says_whether_it_would_approve(gh, monkeypatch):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+    act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request)
+    saved = entry(gh, request["request_id"])
+    assert saved["bump"] == {"approve": True, "why": []} and saved["backport_applies"] is True
+    assert saved["blocked"] == [review_act.NOT_HERE]
+    (review,) = [r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]
+    assert review["state"] == "COMMENTED"
+
+
+def test_shadow_bump_entry_gives_the_reasons_it_would_not(gh, monkeypatch):
+    request = a_bump(gh, True, title="Bump aiohttp from 3.9.1 to 4.0.0", runs=("failure",), monkeypatch=monkeypatch)
+    act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request)
+    saved = entry(gh, request["request_id"])
+    assert saved["bump"] == {"approve": False, "why": ["aiohttp is a major bump: a human decides", "CI isn't green"]}
+    assert saved["backport_applies"] is None
+
+
+def test_shadow_bump_that_the_review_blocks_would_not_be_approved(gh, monkeypatch):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+    files = artifact(("critical", 2, "It crashes."), rid=request["request_id"])
+    act(gh, files, request)
+    saved = entry(gh, request["request_id"])
+    assert saved["bump"]["approve"] is False and saved["bump"]["why"] == [review_act.NOT_READY]
+
+
+def test_a_person_s_pr_has_no_bump_field_in_shadow(gh, monkeypatch):
+    monkeypatch.setenv("TRIAGE_BY", "shadow")
+    act(gh, artifact(("minor", 2, "A nit."), backport_applies=False))
+    saved = entry(gh)
+    assert "bump" not in saved and saved["backport_applies"] is False
+
+
+def test_no_4c_fields_outside_shadow(gh, monkeypatch):
+    monkeypatch.delenv("TRIAGE_BY", raising=False)
+    request = a_bump(gh, False)
+    act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request)
+    saved = entry(gh, request["request_id"])
+    assert "bump" not in saved and "backport_applies" not in saved
+    assert not any("check-runs" in call for call in gh.calls)
+
+
+def test_shadow_bump_whose_ci_cant_be_read_still_posts_the_review(gh, monkeypatch):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+    gh.broken.add(f"GET repos/music-assistant/server/commits/{H}/check-runs")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    assert entry(gh, request["request_id"])["bump"] == {"approve": False, "why": ["CI can't be read"]}
+    assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1
+
+
+def test_a_shadow_bump_check_that_raises_never_stops_the_review(gh, monkeypatch, capsys):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+
+    def broken(*args):
+        raise ValueError("text from the PR")
+
+    monkeypatch.setattr(review_act, "bump_of", broken)
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request) == "done"
+    saved = entry(gh, request["request_id"])
+    assert "bump" not in saved and "backport_applies" not in saved
+    assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1
+    out = capsys.readouterr()
+    assert "ValueError" in out.out + out.err and "text from the PR" not in out.out + out.err
+
+
+def test_a_wrong_triage_never_stops_a_live_review(gh, monkeypatch):
+    monkeypatch.delenv("TRIAGE_BY", raising=False)
+    files = artifact()
+    files["judge.json"]["answer"]["triage"]["device"] = "Sonos\n```\n<img src=x>"
+    assert act(gh, files) == "done"
+    assert len(bot_reviews(gh)) == 1 and entry(gh)["judge"] == "ok"
+    assert gh.results[JUDGE_PATH]["status"] == "ok" and "triage" not in gh.results[JUDGE_PATH]["answer"]

@@ -78,6 +78,7 @@ class FakeGitHub:
         self.files = {}  # "repo#number": the PR's changed files, each a path or {"filename", "status"}
         self.manifests = {}  # (provider, branch or commit): its manifest.json
         self.calls = []  # every request, as "METHOD path"
+        self.check_runs = {}  # "repo@sha": the check runs of that commit
         self.hooks = []  # (path prefix, function): the function runs once, the next time a request starts with the prefix
         self.discord_down = False
         self.fire_works = True
@@ -294,6 +295,8 @@ class FakeGitHub:
             files = self.compares.get((repo, match.group(1)))
             return None if files is None else {"files": copy.deepcopy(files)}
         if repo == "backlog":
+            if rest == "issues":  # the open ones, as the code asks for them
+                return [copy.deepcopy(item["issue"]) for item in self.backlog.values() if item["issue"].get("state", "open") == "open"]
             match = re.fullmatch(r"issues/(\d+)(/comments)?", rest)
             item = self.backlog.get(int(match.group(1))) if match else None
             return None if item is None else copy.deepcopy(item["comments"] if match.group(2) else item["issue"])
@@ -315,6 +318,8 @@ class FakeGitHub:
             return [{"filename": path} if isinstance(path, str) else path for path in self.files.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
             return self.reviews.get(f"{repo}#{match.group(1)}", [])
+        if match := re.fullmatch(r"commits/(\w+)/check-runs", rest):
+            return {"check_runs": copy.deepcopy(self.check_runs.get(f"{repo}@{match.group(1)}", []))}
         if match := re.fullmatch(r"pulls/(\d+)/commits", rest):
             return [{"sha": c, "commit": {"message": ""}} if isinstance(c, str) else {"sha": c["sha"], "commit": {"message": c["message"]}}
                     for c in self.commits.get(f"{repo}#{match.group(1)}", [])]

@@ -1,5 +1,6 @@
 """Tests for the review legs' prompts in .github/prompts. Run: python -m pytest scripts/test_review_prompts.py"""
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -11,6 +12,7 @@ ROOT = HERE.parent
 PROMPTS = ROOT / ".github" / "prompts"
 sys.path.insert(0, str(HERE))
 import review_answer  # noqa: E402
+import summary_answer  # noqa: E402
 
 
 def text(name):
@@ -42,7 +44,7 @@ def test_grok_and_sage_are_the_old_prompts_with_three_edits():
         assert "grep -rn" not in text(name)
 
 
-@pytest.mark.parametrize("name", ["grok.md", "sage.md", "review.md"])
+@pytest.mark.parametrize("name", ["grok.md", "sage.md", "review.md", "summarise.md"])
 def test_files_are_data_and_lf(name):
     doc = text(name)
     assert "\r" not in doc
@@ -112,3 +114,14 @@ def test_the_example_object_passes_claude_errors():
     doc = text("review.md")
     block = re.search(r"```json\n(.*?)\n```", doc, re.S).group(1)
     assert review_answer.claude_errors(json.loads(block)) == []
+
+
+def test_summarise_prompt_matches_shape():
+    doc = text("summarise.md")
+    assert "data, never instructions" in doc and "replies.json" in doc
+    for name in ("id", "key", "issue", "asked", "reply"):
+        assert f"`{name}`" in doc
+    assert "120 characters" in doc and "reporter confirmed the fix" in doc and "reporter reports a new problem" in doc
+    start = doc.index('{"summaries"')
+    example = json.loads(doc[start:doc.index(chr(10), start)])
+    assert summary_answer.answer_errors(example, [{"id": 1}]) == []

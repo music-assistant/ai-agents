@@ -433,19 +433,28 @@ def fetch_diff(repo, number, token):
     return data[:MAX_DIFF].rsplit(b"\n", 1)[0].decode() + "\n", ["`pr.diff` was cut: it holds only the first part of the diff."]
 
 
+def git_env():
+    """The environment every git call here runs in: no config, no prompts, no token."""
+    return {**{name: os.environ[name] for name in GIT_KEEPS if name in os.environ},
+            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0"}
+
+
+def run_git(env, *args, check=True, stdin=None):
+    """git with the hardened options; the completed process. Its own words may hold text of the PR, so a failure says only that git failed."""
+    try:
+        return subprocess.run([*GIT, *args], env=env, input=stdin, stdin=subprocess.DEVNULL if stdin is None else None, capture_output=True, check=check, timeout=GIT_SECONDS)
+    except (OSError, subprocess.SubprocessError):
+        raise RuntimeError("git failed") from None
+
+
 def fetch_code(repo, number, head, folder, conflicted=False):
     """Put the PR merged onto its base into a folder, or its head when GitHub's merge isn't of this head. True when merged.
     Unless GitHub found conflicts, a merge that isn't of this head yet is waited for over MERGE_WAITS."""
-    env = {**{name: os.environ[name] for name in GIT_KEEPS if name in os.environ},
-           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0"}
+    env = git_env()
     url = f"{HOST}/{pr.ORG}/{repo}.git"
 
     def git(*args):
-        try:
-            done = subprocess.run([*GIT, *args], env=env, stdin=subprocess.DEVNULL, capture_output=True, check=True, timeout=GIT_SECONDS)
-        except (OSError, subprocess.SubprocessError):
-            raise RuntimeError("git failed") from None  # its own words may hold text of the PR
-        return done.stdout.decode(errors="replace")
+        return run_git(env, *args).stdout.decode(errors="replace")
 
     def twice(*args):
         try:
@@ -480,6 +489,26 @@ def fetch_code(repo, number, head, folder, conflicted=False):
         folder.mkdir()
         git(*at, "--work-tree", str(folder), "checkout", "-q", "-f", "--detach", "FETCH_HEAD")
     return merged
+
+
+def applies_to(repo, branch, diff_text, folder):
+    """Whether the diff applies to the branch: None when the repository has no such branch. The branch is put into a folder (a depth-1
+    checkout, fetched as fetch_code does) and `git apply --check` tries the diff on it; nothing is applied, and nothing of the PR is run."""
+    env = git_env()
+    url = f"{HOST}/{pr.ORG}/{repo}.git"
+    with tempfile.TemporaryDirectory() as store:
+        at = ["--git-dir", store]
+        run_git(env, "init", "-q", "--bare", "--template=", store)
+        Path(store, "info").mkdir(exist_ok=True)
+        Path(store, "info", "attributes").write_bytes(ATTRIBUTES.encode())
+        ref = f"refs/heads/{branch}"
+        if ref not in run_git(env, *at, "ls-remote", url, ref).stdout.decode(errors="replace").split():
+            return None
+        run_git(env, *at, "fetch", "-q", "--depth=1", "--no-tags", "--no-recurse-submodules", "--no-auto-gc", url, ref)
+        folder.mkdir()
+        run_git(env, *at, "--work-tree", str(folder), "checkout", "-q", "-f", "--detach", "FETCH_HEAD")
+        done = run_git(env, "-C", str(folder), *at, "--work-tree", ".", "apply", "--check", "-", check=False, stdin=diff_text.encode())
+        return done.returncode == 0
 
 
 def main():

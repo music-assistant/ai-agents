@@ -1,0 +1,228 @@
+"""What the routine's rules for approving a dependency bump come to (TRIAGE.md, "Auto-approval: other repositories"). Titles, release notes and
+lockfile hunks are third-party text: only read here, never followed."""
+
+import re
+
+OWNED_PREFIXES = ("music-assistant", "music_assistant")
+OWNED = {"aiosonos", "aioslimproto"}
+HOSTS = {"registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.pythonhosted.org"}
+LOCKFILES = {"package-lock.json", "yarn.lock", "uv.lock", "poetry.lock", "pnpm-lock.yaml"}
+GREEN = {"success", "neutral", "skipped"}
+
+LEADING = re.compile(r"^\W+")  # an emoji, its variation selector and spaces before the words
+PREFIX = re.compile(r"^\s*\w+(\([^)]*\))?!?:\s*")
+DEPENDABOT = re.compile(r"^bump\s+(?P<rest>.+?)(?:\s+in\s+/\S*)?$", re.I)
+RENOVATE = re.compile(r"^update\s+(?:dependency\s+)?(?P<name>[^\s,]+)\s+to\s+(?P<new>v?\d\S*)$", re.I)
+PART = re.compile(r"^(?P<name>[^\s,]+)(?:\s+from\s+(?P<old>v?\d\S*)\s+to\s+(?P<new>v?\d\S*))?$", re.I)
+VERSION = re.compile(r"v?(\d+(?:\.\d+)*)", re.I)  # all of a version: a pre-release or local tag is unreadable
+URL = re.compile(r"[\w+.-]+://(?:[^/\s\"'@]*@)?([^/\s\"':]+)")
+VALUES = {  # kind: (what a package is fetched from, whether a value that isn't a URL is a problem too)
+    "npm": [(re.compile(r'"resolved"\s*:\s*"([^"]*)"'), True)],
+    "yarn": [(re.compile(r'^\s*resolved\s+"?([^"\s]*)'), True), (re.compile(r'^\s*resolution:\s*"?([^"\s]*)'), False)],
+    "toml": [(re.compile(r'\b(?:url|registry|git|path|directory|editable|virtual)\s*=\s*["\']([^"\']*)["\']'), True)],
+    "pnpm": [(re.compile(r"\b(?:tarball|repo|registry):\s*([^\s,}]+)"), True)],
+}
+DECLARES = {  # kind: where a line names the package it belongs to
+    "npm": [re.compile(r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{")],
+    "toml": [re.compile(r"^name = \"([^\"]+)\""), re.compile(r"^\s*\{\s*name = \"([^\"]+)\".*\bspecifier = ")],  # a requires-dist entry
+    "yarn": [re.compile(r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@.*:$")],
+    "pnpm": [re.compile(r"^\s+'?/?((?:@[^/\s']+/)?[^@\s']+)@[^:\s']+'?:$"), re.compile(r"^\s+'?((?:@[^/\s']+/)?[^@\s':]+)'?:$")],  # an importer's entry
+}
+NOT_PACKAGES = {"version", "resolved", "integrity", "license", "name", "node", "npm", "url", "type", "cpu", "os", "main", "bin", "dependencies",
+                "devDependencies", "optionalDependencies", "peerDependencies", "importers", "packages", "snapshots", "settings", "specifier",
+                "resolution", "engines", "dependenciesMeta", "transitivePeerDependencies", "peerDependenciesMeta", "patchedDependencies", "overrides", ".", "catalogs"}
+NPM_ROOT = re.compile(r"^\s*\"\"\s*:\s*\{")
+NPM_ENTRY = re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"]*\",?$")  # a dependencies map's entry, unless a field
+OPTION = re.compile(r"(-[rceif]|--(?:requirement|constraint|editable|index-url|extra-index-url|find-links))(?![\w-])")
+REQUIREMENT = re.compile(r"^([A-Za-z0-9][\w.-]*)")
+MANIFESTS = {  # a manifest's changed line must be one of these: a dependency and a version, with no URL, path or other source
+    "pyproject.toml": re.compile(r"^\s*\"([A-Za-z0-9][\w.-]*)(?:\[[^\]\"]*\])?\s*[^\"@:/]*\",?\s*$"),
+    "package.json": re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"/:]*\",?\s*$"),
+}
+PROVIDER_MANIFEST = re.compile(r"music_assistant/providers/[^/]+/manifest\.json")  # its "requirements" entries are written as pyproject's
+
+
+def norm(name):
+    return re.sub(r"[-_.]+", "-", name.lower())
+
+
+def bumped(title):
+    """[(name, old or None, new or None)] a title says it bumps: dependabot's `Bump X from A to B` and `Bump X and Y`, renovate's `Update dependency X to vB`."""
+    title = PREFIX.sub("", LEADING.sub("", title or "")).strip()
+    if match := RENOVATE.match(title):
+        return [(match["name"], None, match["new"])]
+    if not (match := DEPENDABOT.match(title)):
+        return []
+    found = []
+    for part in re.split(r"\s+and\s+|,\s*", match["rest"]):
+        if not (one := PART.match(part.strip())):
+            return []
+        found.append((one["name"], one["old"], one["new"]))
+    return found
+
+
+def parse(version):
+    match = VERSION.fullmatch((version or "").strip())
+    return None if not match else [*(int(n) for n in match[1].split(".")), 0, 0][:3]
+
+
+def change(old, new):
+    """patch, minor or major; None when a version can't be read or the new one isn't higher."""
+    before, after = parse(old), parse(new)
+    if before is None or after is None or after <= before:
+        return None
+    return "major" if after[0] != before[0] else "minor" if after[1] != before[1] else "patch"
+
+
+def is_lockfile(path):
+    name = path.rsplit("/", 1)[-1]
+    return name in LOCKFILES or bool(re.fullmatch(r"requirements.*\.txt", name))
+
+
+def kind_of(path):
+    name = path.rsplit("/", 1)[-1]
+    return {"package-lock.json": "npm", "yarn.lock": "yarn", "pnpm-lock.yaml": "pnpm", "uv.lock": "toml", "poetry.lock": "toml"}.get(name, "requirements")
+
+
+def declared(kind, content):
+    for rx in DECLARES.get(kind, []):
+        if (match := rx.search(content)) and match[1] not in NOT_PACKAGES:
+            return norm(match[1])
+    return None
+
+
+def lockfile_problems(files, names):
+    """What is wrong with the lockfile hunks: a source outside the official registries, or a changed line that isn't one of names' packages.
+    Every line of a hunk is read, the unchanged ones too: a changed line belongs to the last package declared above it."""
+    wanted, problems = {norm(name) for name in names}, []
+    for file in files:
+        path = file["filename"]
+        if not is_lockfile(path):
+            continue
+        if "patch" not in file:
+            problems.append(f"{path} changes can't be read")
+            continue
+        kind, current, others, unknown, hosts, loose = kind_of(path), None, set(), False, set(), False
+        root, before, old, meta, options = False, "", "", None, set()
+        for line in file["patch"].splitlines():
+            if line.startswith("@@"):
+                current, root, before, old, meta = None, False, "", "", None
+                continue
+            if line[:1] not in ("+", "-", " "):
+                continue
+            changed, content = line[0] in "+-", line[1:].rstrip()
+            if kind == "requirements":
+                stripped = content.strip()
+                if stripped and not stripped.startswith("#"):
+                    # pip reads each line as a requirement of its own, but a --hash line after a backslash belongs to the requirement above
+                    if (old if line[0] == "-" else before).endswith("\\") and content[0].isspace():
+                        current = current if stripped.startswith("--hash") else None
+                    else:
+                        current = norm(m[1]) if (m := REQUIREMENT.match(stripped)) else None
+                    if changed and OPTION.match(stripped):
+                        options.add(OPTION.match(stripped)[1])
+            elif kind == "npm":
+                # a dependencies map names a package only in the root package's; inside a node_modules block its entries stay with that package
+                if NPM_ROOT.match(content):
+                    current, root = None, True
+                elif name := declared(kind, content):
+                    current, root = name, False
+                elif (root or current is None) and (m := NPM_ENTRY.match(content)) and m[1] not in NOT_PACKAGES:
+                    current, root = norm(m[1]), True
+            else:
+                indent = len(content) - len(content.lstrip())
+                if meta is not None and indent <= meta:
+                    meta = None
+                if content.strip() == "peerDependenciesMeta:":
+                    meta = indent  # the keys below name peers' settings, not packages that change
+                elif meta is None:
+                    current = declared(kind, content) or current
+            if line[0] != "+":
+                old = content  # a continuation is judged on its own side of the diff
+            if line[0] != "-":
+                before = content
+            if not changed or (kind == "requirements" and (not stripped or stripped.startswith("#"))):
+                continue
+            if current is None:
+                unknown = True
+            elif current not in wanted:
+                others.add(current)
+            if kind == "requirements":
+                hosts.update(host.lower() for host in URL.findall(content))
+            for rx, strict in VALUES.get(kind, []):
+                for value in rx.findall(content):
+                    if match := URL.search(value):
+                        hosts.add(match[1].lower())
+                    elif strict:
+                        loose = True
+            if kind == "toml" and re.search(r"\bsource\s*=\s*\{", content) and "registry" not in content:
+                loose = True
+        for host in sorted(hosts - HOSTS):
+            problems.append(f"{path} points at {host}, not an official registry")
+        if loose:
+            problems.append(f"{path} has a source that isn't a registry URL")
+        for option in sorted(options):
+            problems.append(f"{path} changes a {option} line: a maintainer decides")
+        if unknown:
+            problems.append(f"{path} has a changed line the package of which can't be told")
+        if others:
+            problems.append(f"{path} changes packages that aren't bumped: {', '.join(sorted(others))}")
+    return problems
+
+
+def manifest_problems(files, names):
+    """What is wrong with the files that aren't lockfiles: each must be a manifest whose changed lines only give names' packages a version."""
+    wanted, problems = {norm(name) for name in names}, []
+    for file in files:
+        path = file["filename"]
+        if is_lockfile(path):
+            continue
+        entry = MANIFESTS["pyproject.toml"] if PROVIDER_MANIFEST.fullmatch(path) else MANIFESTS.get(path.rsplit("/", 1)[-1])
+        if entry is None:
+            problems.append(f"{path} isn't a manifest or a lockfile: a maintainer decides")
+            continue
+        if "patch" not in file:
+            problems.append(f"{path} changes can't be read")
+            continue
+        changed = [line[1:] for line in file["patch"].splitlines() if line[:1] in ("+", "-") and line[1:].strip()]
+        matches = [entry.match(line) for line in changed]
+        others = {norm(m[1]) for m in matches if m and norm(m[1]) not in wanted}
+        if not all(matches):
+            problems.append(f"{path} has a changed line that isn't a bumped package's version")
+        if others:
+            problems.append(f"{path} changes packages that aren't bumped: {', '.join(sorted(others))}")
+    return problems
+
+
+def ci_green(check_runs):
+    return bool(check_runs) and all(run.get("status") == "completed" and run.get("conclusion") in GREEN for run in check_runs)
+
+
+def owned(name):
+    return norm(name).startswith(tuple(norm(p) for p in OWNED_PREFIXES)) or norm(name) in OWNED
+
+
+def problems(pull, files, check_runs, triage):
+    """Why a bump isn't approved, empty when the routine's rules allow it. triage is the judge's `triage` answer."""
+    found = bumped(pull["title"])
+    if not found:
+        return ["the title doesn't say which package is bumped"]
+    why = []
+    for name, old, new in found:
+        if owned(name):
+            continue
+        kind = change(old, new)
+        if kind is None:
+            why.append(f"{name}: the version change can't be read from the title")
+        elif kind == "major":
+            why.append(f"{name} is a major bump: a human decides")
+        elif "breaking" not in (triage or {}):
+            why.append("the judge said nothing about release notes")
+        elif triage["breaking"]:
+            why.append(f"the release notes of {name} show a breaking change")
+    why += lockfile_problems(files, [name for name, _, _ in found]) + manifest_problems(files, [name for name, _, _ in found])
+    if check_runs is None:
+        why.append("CI can't be read")
+    elif not ci_green(check_runs):
+        why.append("CI isn't green")
+    return list(dict.fromkeys(why))

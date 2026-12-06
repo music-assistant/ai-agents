@@ -8,6 +8,7 @@ from datetime import timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dashboard  # noqa: E402
+import planned as planning  # noqa: E402
 import pr_state  # noqa: E402
 
 SUPPORT = re.compile(r"(?:music-assistant/support#|github\.com/music-assistant/support/issues/)(\d+)")
@@ -42,6 +43,11 @@ def reporter_reply(issue_comments, author):
     return next(iter(_after_author(issue_comments, author)[1]), None)
 
 
+def asked(issue_comments, author):
+    """`author`'s last comment there, which a reporter's reply answers; None if there is none."""
+    return _after_author(issue_comments, author)[0]
+
+
 def reminder_due(issue_comments, author, now):
     """The author's last comment asks for a test, nobody else has replied, and it is older than 7 days."""
     last, after = _after_author(issue_comments, author)
@@ -58,9 +64,16 @@ def _links(keys):
     return ", ".join(_link(k) for k in keys)
 
 
-def summary(run_at, previous, current, posted_since, approvals_since, replies, reminders, collisions_new, gave_up):
+def _replied(key, issue, comment, lines):
+    line = lines.get(str(comment.get("id")))
+    return f"Reporter replied: {_link(key)} on support#{issue} ({dashboard.cell_text(comment.get('html_url') or '')})" + (f": {line}" if line else "")
+
+
+def summary(run_at, previous, current, posted_since, approvals_since, replies, reminders, collisions_new, gave_up, planned=None, ticks=None, lines=None):
     """The run summary for dashboard.with_matrix. `previous` and `current` map key -> built entry; `replies` are (key, issue, comment),
-    `reminders` (key, issue); `collisions_new` key pairs; the rest lists of keys (`gave_up`: reviews that failed on Actions)."""
+    `reminders` (key, issue); `collisions_new` key pairs; the rest lists of keys (`gave_up`: reviews that failed on Actions). `planned` maps key -> the items the
+    shadow would act on, `ticks` lists planned.ticks(): each action and tick is a bullet; waiting and question notes are left to the entry.
+    `lines` maps str(comment ID) -> the writer's line on that reply, which its bullet ends with."""
     needs = dashboard.ROWS[0]
     newly = [k for k, e in current.items() if e.get("status") == needs and (previous.get(k) or {}).get("status") != needs]
     over = []
@@ -74,10 +87,13 @@ def summary(run_at, previous, current, posted_since, approvals_since, replies, r
         f"Newly needs maintainer attention: {_links(sorted(newly, key=dashboard.sort_key))}" if newly else "",
         f"Auto-approved: {_links(approvals_since)}" if approvals_since else "",
         f"Reviews posted: {_links(posted_since)}" if posted_since else "",
-        *(f"Reporter replied: {_link(key)} on support#{n} ({dashboard.cell_text(c.get('html_url') or '')})" for key, n, c in replies),
+        *(_replied(key, n, c, lines or {}) for key, n, c in replies),
         *(f"No reply to a test request for 7 days: {_link(key)} on support#{n}" for key, n in reminders),
         f"New schema collisions: {', '.join(f'{_link(a)} with {_link(b)}' for a, b in collisions_new)}" if collisions_new else "",
         *(f"Over the SLA: {text}" for text in over),
         f"Reviews that failed on Actions: {_links(gave_up)}" if gave_up else "",
+        *(f"Would do (shadow): {item['action']} on {_link(key)}: {item['detail']}"
+          for key, items in (planned or {}).items() for item in items if not planning.is_note(item)),
+        *(f"Would do (shadow): tick {len(t['items'])} requirement{'' if len(t['items']) == 1 else 's'} on backlog#{t['issue']} for {_link(t['key'])}" for t in ticks or []),
     ]
     return "".join(f"- {b}\n" for b in bullets if b)

@@ -11,7 +11,8 @@ import push_requests as pushes
 import requests_state as rules
 import responses
 
-REFRESH_REASONS = ("new comment", "new review", "description edited", "title, labels or draft state changed")
+REFRESH_REASONS = ("new comment", "new review", "description edited", "title, labels or draft state changed", "board item requested",
+                   "board link requested")
 BACKLOG = re.compile(r"^backlog#\d+ changed$")
 MAX_REFRESHES_PER_HOUR = 10
 KEPT_FOR = timedelta(hours=24)  # a pending refresh waits this long to start, an ended one is remembered this long

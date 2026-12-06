@@ -1,0 +1,64 @@
+"""Tests for sandbox_run.py's summarise command. Run: python -m pytest scripts/test_sandbox_run.py"""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import sandbox_run  # noqa: E402
+
+REPLIES = [{"id": 1, "key": "server#7", "issue": 9, "asked": "Does it work?", "reply": "Yes"}]
+
+
+@pytest.fixture
+def sandbox(tmp_path, monkeypatch):
+    """/opt/bot as the action makes it, and a box to run in."""
+    calls = []
+    for name in ("opt", "box", "out"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "opt/summarise.md").write_text("THE PROMPT é", encoding="utf-8")
+    (tmp_path / "box/model.txt").write_text("claude-opus-5.5")
+    (tmp_path / "box/replies.json").write_text(json.dumps(REPLIES))
+    monkeypatch.setattr(sandbox_run, "__file__", str(tmp_path / "opt/sandbox_run.py"))
+    monkeypatch.setattr(sandbox_run, "run", lambda *args: calls.append(args) or {"status": "ok"})
+    monkeypatch.setenv("BOT_OUT", str(tmp_path / "out"))
+    monkeypatch.chdir(tmp_path / "box")
+    return tmp_path, calls
+
+
+def test_summarise_reads_replies_and_checks_shape(sandbox):
+    folder, calls = sandbox
+    assert sandbox_run.main(["summarise"]) == 0
+    prompt, box, out, model, seconds, check = calls[0]
+    assert (prompt, box.resolve(), out, model, seconds) == ("THE PROMPT é", (folder / "box").resolve(), folder / "out", "claude-opus-5.5", 240)
+    assert check({"summaries": [{"id": 1, "line": "reporter confirmed the fix"}]}) == []
+    assert check({"summaries": []}) and check({})
+    # One bad line doesn't cost the good ones
+    assert check({"summaries": [{"id": 1, "line": "ok"}, {"id": 9, "line": "x"}]}) == []
+    assert check({"summaries": [{"id": 9, "line": "x"}]})
+    # Only what stands until run writes the result
+    assert [path.name for path in (folder / "out").iterdir()] == ["result.json"]
+
+
+@pytest.mark.parametrize("status, code", [("ok", 0), ("timeout", 1), ("exit", 1), ("no-json", 1), ("bad-shape", 1)])
+def test_summarise_fails_when_there_is_no_answer(sandbox, monkeypatch, status, code):
+    monkeypatch.setattr(sandbox_run, "run", lambda *args: {"status": status})
+    assert sandbox_run.main(["summarise"]) == code
+
+
+def test_a_summarise_that_never_ends_says_it_crashed(sandbox, monkeypatch):
+    folder, _ = sandbox
+    seen = []
+    monkeypatch.setattr(sandbox_run, "run", lambda *args: seen.append(json.loads((folder / "out/result.json").read_text())) or {"status": "ok"})
+    assert sandbox_run.main(["summarise"]) == 0
+    assert seen == [{"status": "crash", "error": None}]
+
+
+def test_a_summarise_crash_keeps_only_the_errors_name(sandbox):
+    folder, calls = sandbox
+    (folder / "box/replies.json").write_text("not json")
+    assert sandbox_run.main(["summarise"]) == 1 and not calls
+    assert json.loads((folder / "out/result.json").read_text()) == {"status": "crash", "error": "JSONDecodeError"}

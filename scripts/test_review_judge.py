@@ -278,6 +278,8 @@ JUDGED = {
     "inline": [{"file": "a.py", "line": 3, "body": "[PROBLEM] Nothing guards it.", "suggestion": "    guard()"},
                {"file": "a.py", "line": 4, "body": "[PROBLEM] Here too.", "suggestion": None}],
     "memory_candidates": [CANDIDATE],
+    "triage": {"author_says_untested": False, "device": "A Sonos speaker", "bugfix": True, "breaking": False,
+               "board": {"fit": "existing", "items": [12], "covers": "Part of the grouping item.", "draft": None}},
     "summary": "One problem.",
 }
 
@@ -410,6 +412,79 @@ def test_an_answer_that_isnt_the_object_is_refused(answer):
     assert errors(answer) == [review_answer.JUDGE_ERRORS[0]]
 
 
+def test_an_answer_without_triage_is_kept():
+    # Ruling R18: the triage is the shadow's alone, so its lack never fails a live review
+    assert errors(judged(("triage",), DELETE)) == []
+    assert "triage" in review_answer.JUDGE_ERRORS[0]
+
+
+DRAFT = {"title": "Group volume", "body": "**Problem.** None.", "labels": ["feature", "server"]}
+TRIAGE_WRONG = [
+    judged(("triage", "author_says_untested"), "no"),
+    judged(("triage", "bugfix"), 1),
+    judged(("triage", "breaking"), None),
+    judged(("triage", "device"), "d" * 81),
+    judged(("triage", "device"), None),
+    judged(("triage", "more"), 1),
+    judged(("triage", "board", "fit"), "maybe"),
+    judged(("triage", "board", "items"), ["12"]),
+    judged(("triage", "board", "items"), [True]),
+    judged(("triage", "board", "items"), 12),
+    judged(("triage", "board", "covers"), "c" * 301),
+    judged(("triage", "board", "draft"), {"title": "t", "body": "b"}),
+    judged(("triage", "board", "draft"), {**DRAFT, "labels": "feature"}),
+    judged(("triage", "board", "draft"), {**DRAFT, "labels": [1]}),
+    judged(("triage", "board", "draft"), {**DRAFT, "title": 5}),
+    judged(("triage", "board", "draft"), "a draft"),
+    judged(("triage", "board", "draft"), {**DRAFT, "title": ""}),
+    judged(("triage", "board", "draft"), {**DRAFT, "title": "  "}),
+    judged(("triage", "board", "draft"), {**DRAFT, "body": ""}),
+    judged(("triage", "board", "draft"), {**DRAFT, "body": " \n"}),
+    judged(("triage", "board", "draft"), {**DRAFT, "labels": [""]}),
+    judged(("triage", "board", "draft"), {**DRAFT, "labels": ["l" * 81]}),
+    judged(("triage", "board", "more"), 1),
+    judged(("triage",), []),
+    judged(("triage", "board"), DELETE),
+]
+
+
+def kept_without_triage(answer):
+    """The answer passes, and only its triage is dropped."""
+    rest = {key: value for key, value in answer.items() if key != "triage"}
+    return errors(answer) == [] and review_answer.without_bad_triage(answer) == rest
+
+
+@pytest.mark.parametrize("answer", TRIAGE_WRONG, ids=range(len(TRIAGE_WRONG)))
+def test_a_wrong_triage_is_dropped_and_the_answer_kept(answer):
+    assert review_answer.triage_errors(answer["triage"]) == [error("triage must be an object")]
+    assert kept_without_triage(answer)
+
+
+@pytest.mark.parametrize("path, value", [(("triage", "device"), "x\n```\n<img src=x>"), (("triage", "device"), "a\rb"),
+                                         (("triage", "board", "covers"), "One.\nTwo."), (("triage", "board", "draft"), {**DRAFT, "title": "Group\nvolume"})])
+def test_a_triage_text_of_more_than_one_line_is_dropped(path, value):
+    answer = judged(path, value)
+    assert review_answer.triage_errors(answer["triage"]) == [error("must each be one line")]
+    assert kept_without_triage(answer)
+
+
+def test_a_good_triage_has_no_errors():
+    for answer in (judged(("triage", "board", "draft"), DRAFT), judged(("triage", "device"), "d" * 80), judged(("triage", "board", "covers"), "c" * 300),
+                   judged(("triage", "board"), {"fit": "no", "items": [], "covers": "", "draft": None}),
+                   judged(("triage", "board", "draft"), {**DRAFT, "body": "Two\nlines."})):
+        assert errors(answer) == [] and review_answer.triage_errors(answer["triage"]) == [] and review_answer.without_bad_triage(answer) == answer
+
+
+@pytest.mark.parametrize("path, value", [(("triage", "board", "covers"), "Grok says it covers it."), (("triage", "device"), "Sage's Sonos"),
+                                         (("triage", "board", "draft"), {**DRAFT, "title": "Claude volume"}),
+                                         (("triage", "board", "draft"), {**DRAFT, "body": "As grok found."}),
+                                         (("triage", "board", "draft"), {**DRAFT, "labels": ["sage"]})])
+def test_triage_names_no_leg(path, value):
+    answer = judged(path, value)
+    assert review_answer.triage_errors(answer["triage"]) == [error("no text may name")]
+    assert kept_without_triage(answer)
+
+
 @pytest.mark.parametrize("key", ["decisions", "spec", "human_points", "vendored", "inline", "memory_candidates"])
 def test_its_lists_must_be_lists(key):
     assert errors({**JUDGED, key: {}}) == [review_answer.JUDGE_ERRORS[1]]
@@ -534,7 +609,7 @@ def test_a_missing_prompt_is_a_crash(judge_box, monkeypatch):
 def test_another_judge_command_is_refused(judge_box, monkeypatch, args, capsys):
     monkeypatch.setattr(sandbox_run, "run", lambda *args, **more: pytest.fail("ran"))
     assert sandbox_run.main(args) == 2 and not list((judge_box / "out").iterdir())
-    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge\n"
+    assert capsys.readouterr().err == "usage: sandbox_run.py respond|legs|judge|summarise\n"
 
 
 # ---- judge.md ----
@@ -557,7 +632,7 @@ def test_the_prompt_names_no_leg_or_model(word):
 def test_the_prompt_names_the_box_files():
     doc = prompt()
     for name in ("legs.json", "pr.md", "pr.diff", "mode.md", "delta.diff", "repo/", "conversation.md", "bot-feedback.md", "comments.json", "spec.md",
-                 "repo-standards.md", "guidelines.md", "standards.md", "schema.json", "repo.txt", "memory-index.md", "memory.md"):
+                 "backlog.md", "board-request.md", "repo-standards.md", "guidelines.md", "standards.md", "schema.json", "repo.txt", "memory-index.md", "memory.md"):
         assert f"`{name}`" in doc, name
     assert "earlier.md" not in doc
 
@@ -595,6 +670,12 @@ def test_the_prompt_asks_for_the_shape_judge_errors_checks():
     for limit in (review_answer.JUDGE_TEXT, review_answer.MAX_REVIEW, review_answer.DESCRIPTION_LIMIT, review_answer.REASON_LIMIT):
         assert f"{limit:,}" in doc, limit
     assert f"at most {review_answer.MAX_INLINE}" in doc and f"at most {review_answer.MAX_CANDIDATES}" in doc
+
+
+def test_judge_prompt_lists_triage():
+    example = json.loads(re.search(r"```json\n(.*?)\n```", prompt(), re.S).group(1))
+    assert set(example) == review_answer.JUDGE_KEYS and set(example["triage"]) == review_answer.TRIAGE
+    assert set(example["triage"]["board"]) == review_answer.BOARD
 
 
 def test_the_example_object_passes_judge_errors():

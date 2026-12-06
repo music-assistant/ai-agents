@@ -2374,6 +2374,23 @@ def test_the_box_holds_these_files_and_no_other(box, origin):
     assert all(b"\r" not in (box / name).read_bytes() for name in FILES - {"repo"})
 
 
+APPLIES = "diff --git a/README.md b/README.md\n--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-base\n+changed\n"
+CONFLICTING = APPLIES.replace("-base", "-other")
+
+
+def test_applies_to_says_none_without_the_branch(origin, tmp_path):
+    folder = tmp_path / "stable"
+    assert respond_gather.applies_to("server", "stable", APPLIES, folder) is None
+    assert not folder.exists()
+
+
+def test_applies_to_checks_the_diff_against_the_branch(origin, tmp_path):
+    git(origin.folder, "branch", "stable", origin.base)
+    assert respond_gather.applies_to("server", "stable", APPLIES, tmp_path / "one") is True
+    assert respond_gather.applies_to("server", "stable", CONFLICTING, tmp_path / "two") is False
+    assert (tmp_path / "one/README.md").read_text() == "base\n"  # checked, not applied
+
+
 def test_gather_writes_nothing_on_github(gh, box):
     gather(box)
     assert nothing_done(gh)

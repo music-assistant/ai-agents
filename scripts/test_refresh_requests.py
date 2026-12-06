@@ -188,3 +188,12 @@ def test_follow_logs_an_entry_it_cannot_read_and_looks_again_next_time(capsys):
         raise ValueError("garbled")
     rr.follow(g, [], broken, NOW)
     assert rid in g["refreshes"] and capsys.readouterr().out == f"warning: couldn't read the entry of {rid} (server#1): ValueError\n"
+
+
+def test_board_requests_want_a_refresh():
+    assert rr.wanted(["board item requested"])
+    assert rr.wanted(["board link requested", "new comment"])
+
+
+def test_merge_request_alone_is_not():
+    assert not rr.wanted(["merge requested"])
