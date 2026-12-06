@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "319ff652a4a698004ad55f8454937241ee71a386",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_middleware` now calls `_raise_if_budget_holds_back`. That function runs the same check as the removed inline code: the wait is still running and `route.direct_spends_shared_key` is set. So requests from the shared sessions behave as before.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 154
+  },
+  {
+   "fact": "`ProxyBudgetUsedUpError` now has the translation keys `rate_limited_minutes` and `rate_limited_hours`. `is_rate_limit_error` accepts both keys, so callers that check for a rate limit, such as the global search through `RetriesExhausted`, still treat the error as a rate limit.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 42
+  },
+  {
+   "fact": "`_give_up` replaces only a generic `rate_limited` key that has no arguments. When the wait is longer than a minute, the new wait-naming key and its arguments pass through unchanged into `RetriesExhausted`.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 484
+  },
+  {
+   "fact": "Only the global session, which uses Music Assistant's own Spotify app, has `shared_app=True`. Only that session tries the proxy-only path first. The custom Client ID session keeps its old paced path.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 233
+  },
+  {
+   "fact": "If the proxy-only try fails, `get` catches both `ProxyUnavailableError` and `ResourceTemporarilyUnavailable` and falls back to the throttled `_get_paced`. So a request that goes to Spotify directly still waits for its slot and still gets the old error types.",
+   "file": "music_assistant/providers/spotify/session.py",
+   "line": 136
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found: user lookups answered by the proxy skip the 2-second pace, and any request that goes to Spotify directly still waits for its slot. The earlier point is fixed: during a used-up budget, callers again get a `RetriesExhausted` with the rate-limit message.",
+ "request_id": "server-8646-push-319ff652a4a6",
+ "seconds": 222.12763622,
+ "credits": 93.92454
+}
