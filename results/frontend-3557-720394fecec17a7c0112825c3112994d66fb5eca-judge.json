@@ -10,39 +10,43 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The new check relies on the server leaving `proxy_id` empty for images it can't serve, as server PR #8613 does. The frontend ships with the server, so the two only need to land in the same release. That makes this a release-ordering note, not a code defect.",
-    "file": "src/helpers/utils.ts",
-    "line": 368
+    "reason": "The mock comment still says a local image is shown only while its source is loaded. The same file now expects a proxied cover from a source that isn't loaded (`filesystem--other-user`) to be shown, so the comment is out of date.",
+    "file": "tests/components/PartyResultItem.test.ts",
+    "line": 14
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The mock comment still says a local image is shown only while its source is loaded. The same file now has a case that shows a proxied cover for a source missing from the provider list, so the comment is out of date.",
-    "file": "tests/components/PartyResultItem.test.ts",
-    "line": 14
+    "reason": "The new check relies on server #8613 leaving `proxy_id` empty for images the server can't serve. The frontend is bundled with the server, so the only thing to do is release the two together. That was already pointed out on this head commit.",
+    "file": "src/helpers/utils.ts",
+    "line": 368
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "A disabled or removed provider is also missing from `api.providers`, so its stale proxied cover would count as usable and show as broken. The server should mark these images instead.",
+    "point": "Disabled or removed providers are also missing from `api.providers`, so their stale proxied covers could count as usable and show as broken.",
     "raised_by": [
      "pullreview-6203495930",
      "review-4811323205"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6208011156"
+    ],
     "status": "addressed"
    },
    {
-    "point": "Changing the 'cannot be loaded' test from `filesystem--gone` to `filesystem--offline` hides the removed-provider regression. Keep a removed-provider case with a `proxy_id`.",
+    "point": "The 'cannot be loaded' test case was changed from `filesystem--gone` to `filesystem--offline`, and the removed-provider case has no `proxy_id`, which could hide a regression.",
     "raised_by": [
      "pullreview-6203495930",
      "review-4811323211"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "pullreview-6208011156"
+    ],
     "status": "addressed"
    }
   ],
@@ -52,12 +56,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR shows covers in a queue that another user started. An image with a server-issued `proxy_id` now counts as usable even when its music source isn't in the viewer's own provider list. Covers of a loaded source that is offline are still skipped.\n\nThe earlier concern about disabled or removed sources is now handled on the server side. With music-assistant/server#8613, the server leaves `proxy_id` empty for images it can't serve, so those covers still fall back to the next image. The removed-provider test without a `proxy_id` matches that contract. Since the frontend ships with the server, please make sure both PRs land in the same release.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR shows covers in a queue that another user started. An image with a server-issued `proxy_id` now counts as usable even when its music source isn't in the viewer's own provider list. Covers from a loaded source that is offline are still skipped. Tests cover both cases.\n\nThe change is small and does what the PR describes. Images of disabled or removed sources still fall back to the next image, because music-assistant/server#8613 leaves their `proxy_id` empty. Both PRs should go out in the same release.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Proxied covers of sources the viewer can't see are now shown. The earlier broken-cover concern is resolved by the server's `proxy_id` contract in server#8613, and only minor notes remain."
+  "summary": "Nothing blocking: only two minor points, an out-of-date test comment and releasing this together with server #8613. The earlier concerns are settled by the server-side contract."
  },
- "request_id": "frontend-3557-issue-7450415177",
- "seconds": 35.466152652000005,
- "credits": 20.01278
+ "request_id": "frontend-3557-push-720394fecec1",
+ "seconds": 42.706140344999994,
+ "credits": 21.50406
 }
