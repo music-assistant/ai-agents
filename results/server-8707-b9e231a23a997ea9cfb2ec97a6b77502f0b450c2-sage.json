@@ -1,0 +1,26 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b9e231a23a997ea9cfb2ec97a6b77502f0b450c2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3336,
+   "explanation": "The PR says the longest crossfade overlap is now written once, but this code still picks between `SMART_CROSSFADE_DURATION` and `standard_crossfade_duration` by hand for the mix tail. A later change to the rule would miss this copy, which is the problem the PR is meant to remove. Using `fade_window_seconds(mix_mode, standard_crossfade_duration)` here gives the same result for every mode.",
+   "principle": "Prefer extracting duplicated logic into one helper and reusing it rather than reimplementing it in each place.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/smart_fades/fades.py",
+   "line": 395,
+   "explanation": "The PR adds `pcm_frame_size` as the one helper for the size of a PCM frame, but the streaming code still works it out by hand here, at line 524 and in `smart_fades/mixer.py:348`. So the frame-size rule still has several copies.",
+   "principle": "Prefer extracting duplicated logic into one helper and reusing it rather than reimplementing it in each place.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3458#discussion_r3015139669"
+  }
+ ],
+ "request_id": "server-8707-issue-7463571721",
+ "seconds": 116.78567543400001,
+ "credits": 70.66916
+}
