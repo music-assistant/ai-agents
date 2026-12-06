@@ -5,19 +5,32 @@
  "answer": {
   "decisions": [],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Confirm the change was tested on a real AirPlay speaker or Sendspin client before approval.",
+    "raised_by": [
+     "issue-7465511934"
+    ],
+    "settled_by": [
+     "issue-7465678421"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7465678421"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes the playback owner lookup a public `get_playback_owner` method on the players controller. It removes the separate helper from `helpers/player.py` and moves every caller to the controller method, including the AirPlay and Sendspin providers and the helper that finds the active queue or source. The lookup logic is unchanged: it checks the sync leader first, then the owner's or the player's active group. No code still calls the old helper or the private method, and the lookup tests are now in a controller test file.\n\nIt looks good, and a maintainer will take it from here. It changes code in the AirPlay and Sendspin player providers, so a quick check on a real device is still worth doing.",
+  "review": "Thanks @marcelveldt! This turns the playback owner lookup into a public `get_playback_owner` method on the players controller. It removes the separate helper from `helpers/player.py` and moves all callers to the new method, including the AirPlay and Sendspin providers and the active queue/source helper. The lookup works the same as before: first the sync leader, then the owner's or the player's active group. No code or test still uses the old helper or `_resolve_playback_owner`. The lookup tests now live in `tests/controllers/players/test_playback_owner.py`, and they cover the missing-leader case. You also tested it on a real AirPlay device and group.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay speaker and a Sendspin client, synced or grouped",
+   "device": "AirPlay speaker (and group); Sendspin client",
    "bugfix": false,
    "breaking": false,
    "board": {
@@ -27,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "This refactor makes the playback owner lookup a public controller method and keeps the old behaviour. The review found no issues, but a quick test on a real AirPlay or Sendspin device is still worth doing."
+  "summary": "A clean refactor that makes the playback owner lookup a public controller method, with no change in behaviour. There are no requested changes, and the lead has confirmed a test on real AirPlay hardware."
  },
- "request_id": "server-8714-push-febde2bded4d",
- "seconds": 22.506244440999993,
- "credits": 15.93998
+ "request_id": "server-8714-issue-7465678421",
+ "seconds": 24.106001508000006,
+ "credits": 19.52988
 }
