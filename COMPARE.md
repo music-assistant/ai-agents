@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 05:17 UTC
+# Compare, 2026-12-06 06:24 UTC
 
 - PRs compared: 84
 - Carried over: 49
 - Verdicts agreeing: 24, differing: 11
-- Statuses agreeing: 23, differing: 12
+- Statuses agreeing: 24, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -76,7 +76,6 @@
 | server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
 | server#7901 | badges | - | first-time contributor, not reviewed on this head |
 | server#7941 | size | M | L |
-| server#7941 | reviewed_head_sha | e512279c92a326004f16ba73b4ee83660eb20652 | daee7cf71e4aa12fa6c98d432a0eab9950df122e |
 | server#7941 | badges | M, needs maintainer approval | first-time contributor |
 | server#7970 | verdict | ready to merge | - |
 | server#7970 | status | needs maintainer attention | draft |
@@ -98,16 +97,14 @@
 | server#8537 | status | needs maintainer attention | waiting for author |
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
-| server#8625 | verdict | ready to merge | - |
-| server#8625 | status | needs maintainer attention | - |
-| server#8625 | reviewed_head_sha | aa6dc659bdd84549ce5a5138d99e2b48c5ab76d4 | - |
-| server#8625 | attention_since | 2026-12-05T18:45:19Z | - |
-| server#8625 | badges | approved, ready to merge | - |
 | server#8645 | badges | - | first-time contributor |
+| server#8659 | verdict | almost ready | - |
+| server#8659 | reviewed_head_sha | 43d396cd69db75a2333189fa031641a547ff289b | - |
+| server#8659 | badges | XL, approve requested: blocked by the open problem | approve requested, not reviewed on this head |
 
 ## Only in the routine
 
-- server#8667
+- server#8670
 
 ## Only here
 
@@ -150,12 +147,9 @@
 - server#8615
 - server#8654
 - server#8655
-- server#8659
 - server#8660
 - server#8665
 - server#8666
 - server#8669
-- server#8670
 - server#8671
 - server#8672
-- server#8673
