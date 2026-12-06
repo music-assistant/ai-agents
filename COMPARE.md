@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 06:24 UTC
+# Compare, 2026-12-06 07:17 UTC
 
-- PRs compared: 84
+- PRs compared: 82
 - Carried over: 49
-- Verdicts agreeing: 24, differing: 11
-- Statuses agreeing: 24, differing: 11
+- Verdicts agreeing: 23, differing: 10
+- Statuses agreeing: 22, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,7 +17,6 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
-| frontend#3568 | badges | problem already raised by Copilot | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -98,18 +97,20 @@
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
 | server#8645 | badges | - | first-time contributor |
-| server#8659 | verdict | almost ready | - |
-| server#8659 | reviewed_head_sha | 43d396cd69db75a2333189fa031641a547ff289b | - |
-| server#8659 | badges | XL, approve requested: blocked by the open problem | approve requested, not reviewed on this head |
+| server#8659 | reviewed_head_sha | 43d396cd69db75a2333189fa031641a547ff289b | 14a262f4d9945df30eefdffcbeb492d183eaa3b7 |
+| server#8659 | badges | XL, approve requested: blocked by the open problem | approve requested |
 
 ## Only in the routine
 
+- frontend#3568
+- frontend#3572
 - server#8670
 
 ## Only here
 
 - frontend#3369
-- frontend#3575
+- frontend#3581
+- frontend#3582
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
