@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "045f56c3ca38399b112db62a37b076e8b2485980",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/README.md",
+   "line": 274,
+   "explanation": "The documented pair-setup command line leaves out the new --client-name option, which the binary now needs to show Music Assistant's name next to the PIN.",
+   "fix": "Update it to `cliairplay --pair-setup --client-name <name> --port <port> --dacp <id> <ip>`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The local dev fetch script reads CLIAIRPLAY_VERSION and the checksum from the Dockerfile and replaces outdated binaries, so dev binaries follow the new pin and accept --client-name.",
+   "file": "scripts/fetch_airplay_cli.py",
+   "line": 45
+  },
+  {
+   "fact": "Every cliairplay call that now passes --client-name is in the airplay provider (stream and pair-setup); no shared code outside providers changed apart from the Dockerfile pin.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 1301
+  }
+ ],
+ "unread": [],
+ "summary": "The airplay-cli pin moves to v0.5.23 together with the new --client-name option in both places the binary is started, and the new behavior is tested. One minor doc point: the README's pair-setup command line is out of date.",
+ "request_id": "server-8656-issue-7449821808",
+ "seconds": 35.22131956,
+ "credits": 21.92206
+}
