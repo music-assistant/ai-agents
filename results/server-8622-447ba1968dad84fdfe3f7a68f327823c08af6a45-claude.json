@@ -1,0 +1,51 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "447ba1968dad84fdfe3f7a68f327823c08af6a45",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The Spotify provider's `hint_next_item` override is removed, so it now falls back to the base method in `MusicProvider`, which does nothing. The stream feeder still calls it at lines 126 and 218, and those calls now do nothing instead of lining up the next track.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1201
+  },
+  {
+   "fact": "The next item is still fetched once the current item's audio has fully arrived, but only from the item the player is reading. So removing the lead limits and the engine-side queueing doesn't let fills run ahead of the player.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 176
+  },
+  {
+   "fact": "`SoloistClient.wait_until_ready` gains a `poll_interval` parameter that defaults to the old interval. The other caller in the spotify_connect backend passes no arguments and keeps the old behavior.",
+   "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
+   "line": 824
+  },
+  {
+   "fact": "`feed_next` and `run_active` are no longer referenced anywhere in `repo/`. The only caller of the backend's account state now uses `holds_account`.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1206
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/providers/spotify/test_soloist_backend.py",
+   "why": "Read through the whole diff, but the unchanged parts of the 2,015-line file were not read separately."
+  },
+  {
+   "file": "tests/providers/spotify/test_backends.py",
+   "why": "Only the changed hunks were read."
+  },
+  {
+   "file": "tests/providers/spotify/test_playing_elsewhere.py",
+   "why": "Only the changed hunk was read."
+  },
+  {
+   "file": "music_assistant/providers/spotify/provider.py",
+   "why": "Only the changed hunks around `hint_next_item` and `playing_elsewhere` were read. The rest of this large file is unchanged."
+  }
+ ],
+ "summary": "Every Spotify track played through Soloist now gets its own engine run, and the README matches the new design. The removed hooks have no callers left, no schema numbers change, and nothing needs fixing.",
+ "request_id": "server-8622-issue-7447951158",
+ "seconds": 263.657479153,
+ "credits": 170.38414
+}
