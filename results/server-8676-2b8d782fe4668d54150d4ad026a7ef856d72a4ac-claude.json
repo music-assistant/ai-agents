@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2b8d782fe4668d54150d4ad026a7ef856d72a4ac",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "collect_cooperatively returns the same list in the same order that the replaced list comprehensions built, so every browse fallback and the recommendations latest-episode lookup still get a full list. The only difference is an `await asyncio.sleep(0)` after each item.",
+   "file": "music_assistant/helpers/util.py",
+   "line": 1806
+  },
+  {
+   "fact": "In _get_provider_podcast_episodes, the new sleep comes after `yield item`. A consumer that stops early closes the generator at that yield, so the extra await does not change when items arrive or how cleanup works.",
+   "file": "music_assistant/controllers/music/media/podcasts.py",
+   "line": 636
+  },
+  {
+   "fact": "The Deezer, Audible and filesystem call sites that were not changed either pass each episode straight on to the controller, which now pauses per episode, or return on the first episode. None of them loops over a whole listing without pausing.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 1104
+  }
+ ],
+ "unread": [],
+ "summary": "No findings. The cooperative yields keep the old results and order, the new helper and controller paths have tests, and no schema numbers change.",
+ "request_id": "server-8676-issue-7457415687",
+ "seconds": 30.128979939000004,
+ "credits": 22.14304
+}
