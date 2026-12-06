@@ -7,11 +7,11 @@
    {
     "ids": [
      "A1",
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Because the assertion now compares a set, it no longer checks how many requests reach the mirror. The test would still pass if the name search were sent many times. A bound of 1 to 2 calls, or awaiting `rig.stored()` and asserting exactly one call, would close that gap. This is optional for a test-only fix.",
+    "reason": "Comparing as a set drops any check on how many requests are sent, so repeated name searches would no longer fail the test. A bound like 1\u20132 would still allow for the race. This only affects how strict the test is.",
     "file": "tests/providers/musicbrainz/test_aggregate.py",
     "line": 306
    }
@@ -24,12 +24,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes a failing MusicBrainz test. Since the cache now stores the first name search before the repeat runs, the repeat is answered from the cache. The test now checks which endpoint is hit instead of counting a race. The change is limited to that test and the reasoning holds up.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This fixes the failing MusicBrainz test `test_nothing_found_leaves_only_the_name_search`. Since #8688, the first name search is stored in the cache before the repeat runs, so MusicBrainz now gets one request instead of two. The test now checks which endpoint is hit and no longer counts requests that depended on timing. Only that test changes, and the reasoning holds up.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Test-only fix that makes a MusicBrainz cache test stop counting a race. No blocking issues; one optional point about bounding the request count."
+  "summary": "A test-only fix for a request count that depended on timing. One minor note: the set comparison no longer limits how many requests are sent. No changes are requested."
  },
- "request_id": "server-8691-push-25467aa04598",
- "seconds": 22.98924662600001,
- "credits": 14.265
+ "request_id": "server-8691-issue-7460817663",
+ "seconds": 14.969886709000008,
+ "credits": 11.71144
 }
