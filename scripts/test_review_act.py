@@ -1624,7 +1624,7 @@ def a_bump(gh, shadow, title="Bump aiohttp from 3.9.1 to 3.9.2", runs=("success"
     """server#1 as a dependabot bump with a clean lockfile hunk, its check runs, and TRIAGE_BY set or not."""
     request = other_pr(gh, "server", DEPENDABOT)
     gh.prs[KEY]["title"] = title
-    gh.files[KEY] = [P, UV_HUNK]
+    gh.files[KEY] = [UV_HUNK]
     gh.check_runs[f"server@{H}"] = [{"status": "completed", "conclusion": conclusion} for conclusion in runs]
     if shadow:
         monkeypatch.setenv("TRIAGE_BY", "shadow")

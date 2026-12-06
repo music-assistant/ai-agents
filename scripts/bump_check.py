@@ -9,6 +9,7 @@ HOSTS = {"registry.npmjs.org", "registry.yarnpkg.com", "pypi.org", "files.python
 LOCKFILES = {"package-lock.json", "yarn.lock", "uv.lock", "poetry.lock", "pnpm-lock.yaml"}
 GREEN = {"success", "neutral", "skipped"}
 
+LEADING = re.compile(r"^\W+")  # an emoji, its variation selector and spaces before the words
 PREFIX = re.compile(r"^\s*\w+(\([^)]*\))?!?:\s*")
 DEPENDABOT = re.compile(r"^bump\s+(?P<rest>.+?)(?:\s+in\s+/\S*)?$", re.I)
 RENOVATE = re.compile(r"^update\s+(?:dependency\s+)?(?P<name>[^\s,]+)\s+to\s+(?P<new>v?\d\S*)$", re.I)
@@ -25,7 +26,7 @@ DECLARES = {  # kind: where a line names the package it belongs to
     "npm": [re.compile(r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{")],
     "toml": [re.compile(r"^name = \"([^\"]+)\""), re.compile(r"^\s*\{\s*name = \"([^\"]+)\".*\bspecifier = ")],  # a requires-dist entry
     "yarn": [re.compile(r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@.*:$")],
-    "pnpm": [re.compile(r"^\s+'?/?((?:@[^/\s]+/)?[^@\s]+)@[^:\s']+'?:$"), re.compile(r"^\s+'?((?:@[^/\s']+/)?[^@\s':]+)'?:$")],  # an importer's entry
+    "pnpm": [re.compile(r"^\s+'?/?((?:@[^/\s']+/)?[^@\s']+)@[^:\s']+'?:$"), re.compile(r"^\s+'?((?:@[^/\s']+/)?[^@\s':]+)'?:$")],  # an importer's entry
 }
 NOT_PACKAGES = {"version", "resolved", "integrity", "license", "name", "node", "npm", "url", "type", "cpu", "os", "main", "bin", "dependencies",
                 "devDependencies", "optionalDependencies", "peerDependencies", "importers", "packages", "snapshots", "settings", "specifier",
@@ -34,6 +35,10 @@ NPM_ROOT = re.compile(r"^\s*\"\"\s*:\s*\{")
 NPM_ENTRY = re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"]*\",?$")  # a dependencies map's entry, unless a field
 OPTION = re.compile(r"(-[rceif]|--(?:requirement|constraint|editable|index-url|extra-index-url|find-links))(?![\w-])")
 REQUIREMENT = re.compile(r"^([A-Za-z0-9][\w.-]*)")
+MANIFESTS = {  # a manifest's changed line must be one of these: a dependency and a version, with no URL, path or other source
+    "pyproject.toml": re.compile(r"^\s*\"([A-Za-z0-9][\w.-]*)(?:\[[^\]\"]*\])?\s*[^\"@:/]*\",?\s*$"),
+    "package.json": re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"/:]*\",?\s*$"),
+}
 
 
 def norm(name):
@@ -42,7 +47,7 @@ def norm(name):
 
 def bumped(title):
     """[(name, old or None, new or None)] a title says it bumps: dependabot's `Bump X from A to B` and `Bump X and Y`, renovate's `Update dependency X to vB`."""
-    title = PREFIX.sub("", title or "").strip()
+    title = PREFIX.sub("", LEADING.sub("", title or "")).strip()
     if match := RENOVATE.match(title):
         return [(match["name"], None, match["new"])]
     if not (match := DEPENDABOT.match(title)):
@@ -164,6 +169,30 @@ def lockfile_problems(files, names):
     return problems
 
 
+def manifest_problems(files, names):
+    """What is wrong with the files that aren't lockfiles: each must be a manifest whose changed lines only give names' packages a version."""
+    wanted, problems = {norm(name) for name in names}, []
+    for file in files:
+        path = file["filename"]
+        if is_lockfile(path):
+            continue
+        entry = MANIFESTS.get(path.rsplit("/", 1)[-1])
+        if entry is None:
+            problems.append(f"{path} isn't a manifest or a lockfile: a maintainer decides")
+            continue
+        if "patch" not in file:
+            problems.append(f"{path} changes can't be read")
+            continue
+        changed = [line[1:] for line in file["patch"].splitlines() if line[:1] in ("+", "-") and line[1:].strip()]
+        matches = [entry.match(line) for line in changed]
+        others = {norm(m[1]) for m in matches if m and norm(m[1]) not in wanted}
+        if not all(matches):
+            problems.append(f"{path} has a changed line that isn't a bumped package's version")
+        if others:
+            problems.append(f"{path} changes packages that aren't bumped: {', '.join(sorted(others))}")
+    return problems
+
+
 def ci_green(check_runs):
     return bool(check_runs) and all(run.get("status") == "completed" and run.get("conclusion") in GREEN for run in check_runs)
 
@@ -190,7 +219,7 @@ def problems(pull, files, check_runs, triage):
             why.append("the judge said nothing about release notes")
         elif triage["breaking"]:
             why.append(f"the release notes of {name} show a breaking change")
-    why += lockfile_problems(files, [name for name, _, _ in found])
+    why += lockfile_problems(files, [name for name, _, _ in found]) + manifest_problems(files, [name for name, _, _ in found])
     if check_runs is None:
         why.append("CI can't be read")
     elif not ci_green(check_runs):
