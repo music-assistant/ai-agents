@@ -54,17 +54,23 @@ DECISIONS = ("confirmed", "downgraded", "rejected")
 SPEC_STATUSES = ("met", "partly-met", "not-met", "not-applicable")
 POINT_STATUSES = ("addressed", "open", "waived")
 VERDICTS = ("almost-ready", "not-ready-yet")
-JUDGE_KEYS = {"decisions", "spec", "human_points", "hardware", "vendored", "verdict", "review", "inline", "memory_candidates", "summary"}
+JUDGE_KEYS = {"decisions", "spec", "human_points", "hardware", "vendored", "verdict", "review", "inline", "memory_candidates", "triage", "summary"}
 DECISION = {"ids", "decision", "severity", "reason", "file", "line"}
 SPEC = {"requirement", "status", "evidence"}
 POINT = {"point", "raised_by", "settled_by", "status"}
 HARDWARE = {"needed", "evidence"}
 INLINE = {"file", "line", "body", "suggestion"}
 CANDIDATE = {"comment", "name", "description", "strength", "body", "why", "reason"}
+TRIAGE = {"author_says_untested", "device", "bugfix", "breaking", "board"}
+BOARD = {"fit", "items", "covers", "draft"}
+DRAFT = {"title", "body", "labels"}
+BOARD_FITS = ("existing", "new", "unsure", "no")
+DEVICE_LIMIT = 80
+COVERS_LIMIT = 300
 # The legs' names, as words; a repository's CLAUDE.md, and a path with a name as one of its folders, may be named
 LEG_NAMES = re.compile(r"(?<![./])\b(?:grok|sage|claude(?!\.md))\b(?!/)", re.I)
 JUDGE_ERRORS = (
-    "it must be one object with the keys decisions, spec, human_points, hardware, vendored, verdict, review, inline, memory_candidates and summary, "
+    "it must be one object with the keys decisions, spec, human_points, hardware, vendored, verdict, review, inline, memory_candidates, triage and summary, "
     "and no others",
     "decisions, spec, human_points, vendored, inline and memory_candidates must be lists",
     "each of decisions must be an object with the keys ids, decision, severity, reason, file and line, and no others",
@@ -98,6 +104,10 @@ JUDGE_ERRORS = (
     f"a memory candidate's reason must be a text of at most {REASON_LIMIT} characters that isn't empty",
     f"a memory candidate's entry must fit in {ENTRY_LIMIT:,} bytes",
     "no text may name a model, a reviewer or where a finding came from",
+    f"triage must be an object with the keys author_says_untested, device, bugfix, breaking and board, and no others: the first, bugfix and breaking "
+    f"true or false, device a text of at most {DEVICE_LIMIT} characters, and board an object with the keys fit (existing, new, unsure or no), items "
+    f"(a list of whole numbers), covers (a text of at most {COVERS_LIMIT} characters) and draft (null, or an object with the keys title, body and "
+    f"labels: two texts that aren't empty and a list of texts)",
 )
 
 
@@ -243,6 +253,8 @@ def judge_errors(answer, ids, comments, names):
         _candidate(candidate, comments, names, wrong)
     if not _within(answer["summary"], JUDGE_TEXT):
         wrong.add(8)
+    if not _triage(answer["triage"]):
+        wrong.add(31)
     # Only once the shape is right, which bounds how deep the walk goes
     if not wrong and any(LEG_NAMES.search(text) for text in _texts(answer)):
         wrong.add(30)
@@ -271,6 +283,19 @@ def _candidate(candidate, comments, names, wrong):
         wrong.add(7)
     elif all(isinstance(text, str) for text in texts) and ENTRY_FRAME + sum(len(text.encode(errors="replace")) for text in texts) > ENTRY_LIMIT:
         wrong.add(29)
+
+
+def _triage(triage):
+    if not (isinstance(triage, dict) and set(triage) == TRIAGE and all(isinstance(triage[key], bool) for key in ("author_says_untested", "bugfix", "breaking"))
+            and _within(triage["device"], DEVICE_LIMIT)):
+        return False
+    board = triage["board"]
+    if not (isinstance(board, dict) and set(board) == BOARD and isinstance(board["fit"], str) and board["fit"] in BOARD_FITS
+            and isinstance(board["items"], list) and all(type(item) is int for item in board["items"]) and _within(board["covers"], COVERS_LIMIT)):
+        return False
+    draft = board["draft"]
+    return draft is None or (isinstance(draft, dict) and set(draft) == DRAFT and _said(draft["title"], JUDGE_TEXT) and _said(draft["body"], JUDGE_TEXT)
+                             and isinstance(draft["labels"], list) and all(_said(label, NAME_LIMIT) for label in draft["labels"]))
 
 
 def _comments(value, comments):

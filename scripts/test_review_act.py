@@ -148,7 +148,9 @@ def judged(rid, results, *decided, review=JUDGE_REVIEW, inline=(), points=(), ha
     decisions = [{"ids": ids[i::len(decided)], "decision": "rejected" if severity is None else "confirmed", "severity": severity,
                   "reason": reason, "file": P, "line": line} for i, (severity, line, reason) in enumerate(decided)]
     return {"decisions": decisions, "spec": [], "human_points": list(points), "hardware": hardware or {"needed": False, "evidence": []},
-            "vendored": [], "verdict": verdict, "review": review, "inline": list(inline), "memory_candidates": [], "summary": "Short."}
+            "vendored": [], "verdict": verdict, "review": review, "inline": list(inline), "memory_candidates": [], "summary": "Short.",
+            "triage": {"author_says_untested": False, "device": "", "bugfix": False, "breaking": False,
+                       "board": {"fit": "no", "items": [], "covers": "", "draft": None}}}
 
 
 def artifact(*decided, rid=RID, results=None, head=H, judge=None, mode="full", review=JUDGE_REVIEW, inline=(), **more):

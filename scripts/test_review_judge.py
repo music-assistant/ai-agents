@@ -278,6 +278,8 @@ JUDGED = {
     "inline": [{"file": "a.py", "line": 3, "body": "[PROBLEM] Nothing guards it.", "suggestion": "    guard()"},
                {"file": "a.py", "line": 4, "body": "[PROBLEM] Here too.", "suggestion": None}],
     "memory_candidates": [CANDIDATE],
+    "triage": {"author_says_untested": False, "device": "A Sonos speaker", "bugfix": True, "breaking": False,
+               "board": {"fit": "existing", "items": [12], "covers": "Part of the grouping item.", "draft": None}},
     "summary": "One problem.",
 }
 
@@ -408,6 +410,55 @@ def test_a_wrong_answer_is_refused(answer, words):
 @pytest.mark.parametrize("answer", [None, [], "{}", {**JUDGED, "more": 1}, judged(("summary",), DELETE)], ids=range(5))
 def test_an_answer_that_isnt_the_object_is_refused(answer):
     assert errors(answer) == [review_answer.JUDGE_ERRORS[0]]
+
+
+def test_judge_needs_triage():
+    assert errors(judged(("triage",), DELETE)) == [review_answer.JUDGE_ERRORS[0]]
+    assert "triage" in review_answer.JUDGE_ERRORS[0]
+
+
+DRAFT = {"title": "Group volume", "body": "**Problem.** None.", "labels": ["feature", "server"]}
+TRIAGE_WRONG = [
+    judged(("triage", "author_says_untested"), "no"),
+    judged(("triage", "bugfix"), 1),
+    judged(("triage", "breaking"), None),
+    judged(("triage", "device"), "d" * 81),
+    judged(("triage", "device"), None),
+    judged(("triage", "more"), 1),
+    judged(("triage", "board", "fit"), "maybe"),
+    judged(("triage", "board", "items"), ["12"]),
+    judged(("triage", "board", "items"), [True]),
+    judged(("triage", "board", "items"), 12),
+    judged(("triage", "board", "covers"), "c" * 301),
+    judged(("triage", "board", "draft"), {"title": "t", "body": "b"}),
+    judged(("triage", "board", "draft"), {**DRAFT, "labels": "feature"}),
+    judged(("triage", "board", "draft"), {**DRAFT, "labels": [1]}),
+    judged(("triage", "board", "draft"), {**DRAFT, "title": 5}),
+    judged(("triage", "board", "draft"), "a draft"),
+    judged(("triage", "board", "more"), 1),
+    judged(("triage",), []),
+    judged(("triage", "board"), DELETE),
+]
+
+
+@pytest.mark.parametrize("answer", TRIAGE_WRONG, ids=range(len(TRIAGE_WRONG)))
+def test_triage_shape(answer):
+    assert errors(answer) == [review_answer.JUDGE_ERRORS[-1]]
+
+
+def test_a_good_triage_has_no_errors():
+    assert errors(judged(("triage", "board", "draft"), DRAFT)) == []
+    assert errors(judged(("triage", "device"), "d" * 80)) == []
+    assert errors(judged(("triage", "board", "covers"), "c" * 300)) == []
+    assert errors(judged(("triage", "board"), {"fit": "no", "items": [], "covers": "", "draft": None})) == []
+
+
+@pytest.mark.parametrize("path, value", [(("triage", "board", "covers"), "Grok says it covers it."), (("triage", "device"), "Sage's Sonos"),
+                                         (("triage", "board", "draft"), {**DRAFT, "title": "Claude volume"}),
+                                         (("triage", "board", "draft"), {**DRAFT, "body": "As grok found."}),
+                                         (("triage", "board", "draft"), {**DRAFT, "labels": ["sage"]})])
+def test_triage_names_no_leg(path, value):
+    assert errors(judged(path, value)) == [error("no text may name")]
 
 
 @pytest.mark.parametrize("key", ["decisions", "spec", "human_points", "vendored", "inline", "memory_candidates"])
@@ -595,6 +646,12 @@ def test_the_prompt_asks_for_the_shape_judge_errors_checks():
     for limit in (review_answer.JUDGE_TEXT, review_answer.MAX_REVIEW, review_answer.DESCRIPTION_LIMIT, review_answer.REASON_LIMIT):
         assert f"{limit:,}" in doc, limit
     assert f"at most {review_answer.MAX_INLINE}" in doc and f"at most {review_answer.MAX_CANDIDATES}" in doc
+
+
+def test_judge_prompt_lists_triage():
+    example = json.loads(re.search(r"```json\n(.*?)\n```", prompt(), re.S).group(1))
+    assert set(example) == review_answer.JUDGE_KEYS and set(example["triage"]) == review_answer.TRIAGE
+    assert set(example["triage"]["board"]) == review_answer.BOARD
 
 
 def test_the_example_object_passes_judge_errors():
