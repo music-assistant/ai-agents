@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8fa75f1bd9efbf8c7ca6f7ae61bf44a854127301",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description ticks 'Maintenance / chore', but the PR fixes a user-facing bug: Spotify Connect keeps playing after a stop. CI sets the release-notes label from that box, so the fix will be listed in the wrong section.",
+   "fix": "Tick 'Bugfix' instead of 'Maintenance / chore'."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change removes nothing from `_handle_cmd_stop`. It only wraps the body in try/finally and adds a release. The finally block doesn't swallow exceptions, so callers that suppress or log stop failures still see them, for example `deselect_source` and sync_group `_stop_departing_leader`.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 980
+  },
+  {
+   "fact": "The release only closes live source HLS streams whose key owner is the stopped player. That key is the source session's player_id, so stopping a group member or another player leaves other players' source streams and queue HLS streams running.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3682
+  },
+  {
+   "fact": "`KeptStreams.release` with `current_session_id=None` closes every stream of that owner and drops empty player entries. That is the same path the existing session-change release uses.",
+   "file": "music_assistant/controllers/streams/kept_streams.py",
+   "line": 99
+  },
+  {
+   "fact": "Callers that stop a player before a new source starts (`_handle_select_source` and the sync-group leader stop) do so before the new stream's playlist is requested. The release therefore only ends the old stream, and the next playlist request opens a new one.",
+   "file": "music_assistant/controllers/players/audio_sources.py",
+   "line": 1106
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small and well placed: every stop now ends the player's live source HLS stream. Tests and the streams README are updated. The only point is a minor one: the change type should be ticked as a bugfix.",
+ "request_id": "server-8677-issue-7457580485",
+ "seconds": 151.35232719500002,
+ "credits": 64.01712
+}
