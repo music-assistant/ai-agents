@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cd6cdd69a03b41060b05c14d1e93e4d32d96a70c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The module docstring still describes a mocked controller with real methods bound onto it. real_streams_controller now builds a real StreamsController and leaves only the stubs as mocks.",
+    "file": "tests/controllers/streams/route_rig.py",
+    "line": 4
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_fetch and _release still type ctrl as MagicMock and call it 'the mocked streams controller', but the rigs now pass a real controller. It is only a documentation and annotation mismatch in tests.",
+    "file": "tests/controllers/streams/test_hls_route.py",
+    "line": 163
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "_release_abandoned_item_sources is replaced with AsyncMock() outside the stubs mapping, so it skips the reason and the existence check. It is a tidiness point in tests only.",
+    "file": "tests/controllers/streams/route_rig.py",
+    "line": 302
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This changes the stream-route test rigs to build a real `StreamsController`. Only the listed stubs stay mocks, each with its reason. A stub of a method that no longer exists now fails. It is a tests-only change and a solid improvement: a method missing from a hand-kept list can no longer quietly pass as a mock.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "A tests-only change that makes the stream-route rigs use a real streams controller. Only minor documentation and tidiness points remain."
+ },
+ "request_id": "server-8649-issue-7448731611",
+ "seconds": 21.55623402799995,
+ "credits": 14.50074
+}
