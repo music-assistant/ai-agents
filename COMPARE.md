@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 10:17 UTC
+# Compare, 2026-12-06 11:17 UTC
 
-- PRs compared: 83
+- PRs compared: 80
 - Carried over: 49
-- Verdicts agreeing: 24, differing: 10
-- Statuses agreeing: 23, differing: 11
+- Verdicts agreeing: 21, differing: 10
+- Statuses agreeing: 20, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,8 +17,6 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
-| frontend#3581 | badges | S, behind main | - |
-| frontend#3582 | badges | S | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -98,16 +96,17 @@
 | server#8537 | status | needs maintainer attention | waiting for author |
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
-| server#8645 | badges | - | first-time contributor |
 
 ## Only in the routine
 
+- frontend#3581
+- frontend#3582
+- server#8645
 - server#8674
 
 ## Only here
 
 - frontend#3369
-- frontend#3583
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
