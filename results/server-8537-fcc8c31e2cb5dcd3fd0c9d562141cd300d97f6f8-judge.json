@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring of get_audio_source_stream still says only the fast path paces in Python and the slow path relies on ffmpeg -readrate. Now _open_audio_source_generator also paces a CUSTOM source before ffmpeg, so the docstring is out of date. It is only documentation and does not change behaviour.",
+    "reason": "The docstring still says the slow path is paced only by ffmpeg's -readrate. `_open_audio_source_generator` now also runs the source through `realtime_pcm_pacer` before ffmpeg, so the docstring is slightly out of date. This is documentation only.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 1524
+    "line": 1528
    }
   ],
   "spec": [],
@@ -25,12 +25,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @andriyor! This moves `realtime_pcm_pacer` into `_open_audio_source_generator`, so a live source is now paced before ffmpeg reads it as well as on the fast path. A producer that writes faster than realtime, such as go-librespot's pipe backend, can no longer fill the pipe into ffmpeg with seconds of audio that a skip has to play out. Nothing is paced twice: the fast path no longer wraps the source itself. A named pipe that ffmpeg reads directly keeps its `-readrate` pacing. Non-PCM sources pass through the pacer unchanged. The tests cover both the CUSTOM path and the paced named-pipe fast path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. It changes core streaming code in `streams/audio.py`, so a maintainer approves it.",
+  "review": "Thanks @andriyor! This moves `realtime_pcm_pacer` into `_open_audio_source_generator`, so a live source's PCM is paced at its own sample rate before ffmpeg reads it, as well as on the fast path. A producer that writes faster than realtime, such as go-librespot's pipe backend, can no longer fill the pipe into ffmpeg with seconds of old audio, so a Spotify Connect skip reaches the speaker sooner. Nothing is paced twice. A named pipe that ffmpeg reads directly keeps its `-readrate` pacing. Codec sources pass through the pacer unchanged. The tests cover the CUSTOM path and the named-pipe fast path, and the description reports measurements on a Raspberry Pi 4 with a Sendspin player.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. It changes core streaming code in `streams/audio.py`, so a maintainer approves it.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Live sources are now paced before ffmpeg and nothing is paced twice. The only finding is a minor outdated docstring, so there are no requested changes."
+  "summary": "One minor finding is confirmed: the docstring is out of date. There are no requested changes, and the description reports testing on real hardware."
  },
- "request_id": "server-8537-push-fcc8c31e2cb5",
- "seconds": 19.058161052999935,
- "credits": 14.98066
+ "request_id": "server-8537-issue-7448073277",
+ "seconds": 20.732975812000006,
+ "credits": 15.7207
 }
