@@ -86,37 +86,50 @@ def action_rows(text):
     return [line for line in text.partition("## Actions")[2].splitlines() if line.startswith("| server#")]
 
 
+BEFORE, AFTER, PREVIOUS = "2026-12-05T03:00:00+00:00", "2026-12-05T09:00:00+00:00", "2026-12-05T06:00:00+00:00"
+
+
+def did(item):
+    return cmp.routine_did(item, cmp.dashboard.when(PREVIOUS))
+
+
 def test_routine_hardware_shapes():
-    did = cmp.routine_did
-    assert did({"hardware_test": "asked"}) == {"ask hardware"}
-    assert did({"hardware_test": {"status": "asked"}}) == {"ask hardware"}
-    assert did({"hardware_test": {"value": "asked", "at": SINCE}}) == {"ask hardware"}
-    assert did({"hardware_test": {"status": "drafted"}}) == {"draft"}
-    assert did({"hardware_test": "drafted"}) == {"draft"}
-    for quiet in ("not needed", "confirmed", {"status": "not needed"}, {"status": "confirmed", "link": "u"}, {"status": "needed-unconfirmed"},
-                  {"note": "x"}, {}, None, 7, ["asked"], {"status": None}):
+    for shape in ({"status": "asked", "at": AFTER}, {"value": "asked", "at": AFTER}):
+        assert did({"hardware_test": shape}) == {"ask hardware"}
+    assert did({"hardware_test": {"status": "drafted", "at": AFTER}}) == {"draft"}
+    assert did({"hardware_test": "drafted", "hardware_test_at": AFTER}) == {"draft"}
+    for quiet in ("asked", "drafted", "not needed", "confirmed", {"status": "asked"}, {"status": "asked", "at": BEFORE}, {"status": "not needed", "at": AFTER},
+                  {"status": "confirmed", "link": "u"}, {"status": "needed-unconfirmed"}, {"note": "x"}, {}, None, 7, ["asked"], {"status": None, "at": AFTER}):
         assert did({"hardware_test": quiet}) == set()
 
 
 def test_routine_did_other_fields():
-    did = cmp.routine_did
-    assert did({"board_linked": [422], "board_offered": True, "board_created": "https://x/1"}) == {"board link", "board offer", "board create"}
-    assert did({"board_linked": [], "board_offered": False, "board_created": None, "merge_request": {}}) == set()
-    assert did({"merge_request": {"by": "a", "head": "b", "outcome": "queued"}}) == {"queue merge"}
-    assert did({"merge_request": {"by": "a", "head": "b"}}) == set()
-    assert did({"merge_request": "junk", "board_linked": 5}) == {"board link"}
-    assert did({"author": "dependabot[bot]", "auto_approved_at": SINCE}) == {"approve bump"}
-    assert did({"author": "someone", "auto_approved_at": SINCE}) == set()
+    assert did({"board_linked": [422], "board_offered": True, "board_created": "https://x/1"}) == set()
+    merge = {"by": "a", "head_sha": "b", "time": AFTER}
+    assert did({"merge_request": {**merge, "outcome": "queued"}}) == {"queue merge"}
+    assert did({"merge_request": {**merge, "outcome": "queue-merge workflow failed: HTTP 403"}}) == {"queue merge"}
+    assert did({"merge_request": {"by": "a", "head_sha": "b", "at": AFTER, "outcome": "queued"}}) == {"queue merge"}
+    assert did({"merge_request": {**merge, "outcome": "blocked: no approval on the head; ask again"}}) == set()
+    assert did({"merge_request": {**merge, "outcome": "Waiting: lint"}}) == set()
+    assert did({"merge_request": {**merge, "outcome": ""}}) == set()
+    assert did({"merge_request": {**merge, "outcome": "queued", "time": BEFORE}}) == set()
+    assert did({"merge_request": "junk", "board_linked": 5}) == set()
+    assert did({"author": "dependabot[bot]", "auto_approved_at": AFTER}) == {"approve bump"}
+    assert did({"author": "dependabot[bot]", "auto_approved_at": BEFORE}) == set()
+    assert did({"author": "someone", "auto_approved_at": AFTER}) == set()
     assert did("junk") == set()
+    assert cmp.routine_did({"author": "dependabot[bot]", "auto_approved_at": AFTER}) == set()
 
 
 def test_actions_section_rows():
-    theirs = entry(author="dependabot[bot]", auto_approved_at=SINCE, board_offered=True, hardware_test="asked")
+    theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER, board_offered=True, hardware_test={"status": "asked", "at": BEFORE})
     ours = entry(planned=[{"action": "ask hardware", "detail": "x", "text": "t"}, {"action": "board link", "detail": "backlog#1"}])
-    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW)
-    assert "## Actions" in text
-    assert action_rows(text) == ["| server#1 | approve bump | did | - |", "| server#1 | board link | - | would do |",
-                                 "| server#1 | board offer | did | - |"]
+    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, since=PREVIOUS)
+    assert "## Actions" in text and "Routine-only rows need a time; not compared: board link, board offer, board create, hardware asks with no time." in text
+    assert action_rows(text) == ["| server#1 | approve bump | did | - |", "| server#1 | ask hardware | - | would do |",
+                                 "| server#1 | board link | - | would do |"]
+    cold = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW)
+    assert action_rows(cold) == ["| server#1 | ask hardware | - | would do |", "| server#1 | board link | - | would do |"]
 
 
 def test_waiting_and_question_notes_are_not_actions():
@@ -133,8 +146,8 @@ def test_backport_compared():
 
 
 def test_carried_has_no_action_rows():
-    theirs = entry(board_offered=True, backport=True)
+    theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER, backport=True)
     ours = entry(planned=[{"action": "draft", "detail": "x"}])
-    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, carried={"server#1"})
+    text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, carried={"server#1"}, since=PREVIOUS)
     assert action_rows(text) == [] and "Backport agreeing: 0, differing: 0" in text
-    assert action_rows(cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW)) == ["| server#1 | board offer | did | - |"]
+    assert action_rows(cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW, since=PREVIOUS)) == ["| server#1 | approve bump | did | - |"]

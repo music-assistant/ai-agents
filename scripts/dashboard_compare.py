@@ -47,29 +47,35 @@ def differences(theirs, ours):
     return found
 
 
-def routine_did(item):
-    """The actions the routine's free-form fields say it took on this PR."""
+def after(value, since):
+    """True when the recorded time is later than the previous run; an unreadable time or no previous run is never after."""
+    when = dashboard.when(value)
+    return bool(since and when and when > since)
+
+
+def routine_did(item, since=None):
+    """The actions the routine's free-form fields say it took since the previous shadow run, by their recorded times.
+    The Actions side only lists what is still to do, so an action from before that run would show as a false difference."""
     if not isinstance(item, dict):
         return set()
     did = set()
     test = item.get("hardware_test")
     status = (test.get("status") or test.get("value")) if isinstance(test, dict) else test
     status = status.strip().lower() if isinstance(status, str) else ""
-    if status.startswith("asked"):
-        did.add("ask hardware")
-    elif status.startswith("drafted"):
-        did.add("draft")
-    if item.get("board_linked"):
-        did.add("board link")
-    if item.get("board_offered"):
-        did.add("board offer")
-    if item.get("board_created"):
-        did.add("board create")
+    at = test.get("at") if isinstance(test, dict) else None
+    if after(at or item.get("hardware_test_at"), since):
+        if status.startswith("asked"):
+            did.add("ask hardware")
+        elif status.startswith("drafted"):
+            did.add("draft")
     merge = item.get("merge_request")
-    if isinstance(merge, dict) and merge.get("outcome"):
-        did.add("queue merge")
+    if isinstance(merge, dict):
+        outcome = merge.get("outcome")
+        if isinstance(outcome, str) and outcome.strip() and not outcome.strip().lower().startswith(("blocked", "waiting")) \
+                and after(merge.get("time") or merge.get("at"), since):
+            did.add("queue merge")
     author = item.get("author")
-    if item.get("auto_approved_at") and isinstance(author, str) and author.lower() in BUMP_AUTHORS:
+    if after(item.get("auto_approved_at"), since) and isinstance(author, str) and author.lower() in BUMP_AUTHORS:
         did.add("approve bump")
     return did
 
@@ -78,13 +84,15 @@ def would_do(item):
     """The actions the shadow plans for this PR; waiting and question notes are not actions."""
     found = set()
     for planned_item in item.get("planned") or []:
-        if isinstance(planned_item, dict) and isinstance(planned_item.get("action"), str) and not planned.is_note(planned_item):
+        if (isinstance(planned_item, dict) and isinstance(planned_item.get("action"), str) and isinstance(planned_item.get("detail"), str)
+                and not planned.is_note(planned_item)):
             found.add(planned_item["action"])
     return found
 
 
-def compare(routine, ours, run_at, carried=()):
-    """The text of COMPARE.md. `carried` holds the keys whose entry is the routine's own: counted, not compared."""
+def compare(routine, ours, run_at, carried=(), since=None):
+    """The text of COMPARE.md. `carried` holds the keys whose entry is the routine's own: counted, not compared.
+    `since` is the previous shadow run's time: the routine's actions count only after it (none on a cold start)."""
     def open_entry(item):
         return isinstance(item, dict) and not item.get("closed")
 
@@ -96,7 +104,7 @@ def compare(routine, ours, run_at, carried=()):
     table = [f"| {key} | {field} | {shown(a)} | {shown(b)} |" for key in judged for field, a, b in differences(theirs[key], ours[key])]
     action_rows = []
     for key in judged:
-        did, would = routine_did(theirs[key]), would_do(ours[key])
+        did, would = routine_did(theirs[key], dashboard.when(since)), would_do(ours[key])
         action_rows += [f"| {key} | {name} | {'did' if name in did else '-'} | {'would do' if name in would else '-'} |" for name in sorted(did ^ would)]
     backports = sum((theirs[key].get("backport") is True) == (ours[key].get("backport") is True) for key in judged)
     only_routine = sorted((key for key in theirs if key not in ours), key=dashboard.sort_key)
@@ -110,6 +118,7 @@ def compare(routine, ours, run_at, carried=()):
              "| PR | field | routine | Actions |", "| --- | --- | --- | --- |", *table, "",
              "## Actions", "", f"Backport agreeing: {backports}, differing: {len(judged) - backports}", "",
              "| PR | action | routine | Actions |", "| --- | --- | --- | --- |", *action_rows, "",
+             "Routine-only rows need a time; not compared: board link, board offer, board create, hardware asks with no time.", "",
              "## Only in the routine", "", *(f"- {dashboard.cell_text(key)}" for key in only_routine), "",
              "## Only here", "", *(f"- {dashboard.cell_text(key)}" for key in only_here), ""]
     return "\n".join(lines)
