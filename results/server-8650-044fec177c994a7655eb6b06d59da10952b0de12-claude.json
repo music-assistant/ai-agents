@@ -1,0 +1,61 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "044fec177c994a7655eb6b06d59da10952b0de12",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/player.py",
+   "line": 2257,
+   "explanation": "Power, volume and mute controls are read from stored values, not from the entries. So a power, volume or mute control saved earlier for a screen, light or audio input still applies but can no longer be seen or reset in the UI.",
+   "fix": "Ignore stored control values for player types outside PLAYBACK_TARGET_TYPES when resolving controls, or clear them with a small migration."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Groups already lack the auto-play and idle-power-off entries, and the idle power off code treats a missing value as 0, so dropping these entries for players that play no audio is safe.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 410
+  },
+  {
+   "fact": "Auto play on power on only runs when the value is truthy, so a missing CONF_AUTO_PLAY entry turns it off without an error.",
+   "file": "music_assistant/controllers/players/power.py",
+   "line": 543
+  },
+  {
+   "fact": "Power, volume and mute controls are resolved from the stored value through get_player_value, not from the config entries, so removing the entries doesn't change how controls are resolved.",
+   "file": "music_assistant/models/player.py",
+   "line": 2257
+  },
+  {
+   "fact": "Play media overrides group is read with get_player_value and a default of True, so it doesn't need the entry.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 634
+  },
+  {
+   "fact": "Saving keeps stored values that have no entry, so saving these players no longer wipes values stored before.",
+   "file": "music_assistant/controllers/config/helpers.py",
+   "line": 69
+  },
+  {
+   "fact": "PLAYBACK_TARGET_TYPES holds PLAYER, MULTI_CHANNEL and GROUP, so speakers and groups keep every entry.",
+   "file": "music_assistant/helpers/config_entries.py",
+   "line": 31
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/config/players.py",
+   "why": "Very large file; read the changed function, its two callers, the save path and the player-control entries, not the whole file."
+  },
+  {
+   "file": "tests/controllers/config/test_player_config_scopes.py",
+   "why": "Read lines 1-460, including all changed hunks; the rest is untouched tests."
+  }
+ ],
+ "summary": "Screens, lights, controllers and audio inputs now only get the general settings, and no caller relied on the removed entries. One minor point: control values saved earlier for these players still apply but are hidden from the UI.",
+ "request_id": "server-8650-issue-7448978159",
+ "seconds": 149.451228308,
+ "credits": 75.03184
+}
