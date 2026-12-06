@@ -318,8 +318,7 @@ def main(argv):
         built[key] = {"fingerprint": fingerprint, **item}
         run.replies += replies
         run.reminders += reminders
-    if not floored:
-        run.ticks = merged_ticks(run, last, listed, failed)
+    run.ticks = merged_ticks(run, last, listed, failed)  # even when floored: one GET each, and a vanished PR is not looked at again
     if cold and listed and not built:  # every PR failed or waited under the floor: an empty dashboard serves nobody
         raise RuntimeError("no PR could be built, and there is no cache to keep them from")
     log(f"{len(built)} open PRs, {sum(item['carried'] for item in built.values())} of them carried over from the routine")

@@ -607,9 +607,11 @@ def test_ticks_are_found_on_a_floored_run(gh, monkeypatch):
     server_pull(gh, body="Fixes music-assistant/backlog#5")
     assert build.main([]) == 0
     gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
+    gh.prs["server#2"] = pull(2)  # to build: with the calls left under the floor, this run is floored
     monkeypatch.setattr(pr, "CALLS_LEFT", {"state": "120"})
     gh.later(60)
     assert build.main([]) == 0
+    assert "server#2" not in gh.shadow("state.json")["prs"]
     assert "tick 1 requirement on backlog#5 for [server#1]" in gh.shadow("DASHBOARD.md")
 
 
