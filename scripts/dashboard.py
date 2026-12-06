@@ -98,12 +98,15 @@ def badges(key, pr, collisions, now):
         days = (now - since).total_seconds() / 86400
         found.append(f"🔴 {days:.1f}d" if days > 7 else f"🟡 {days:.1f}d" if days >= 5 else None)
     behind = pr.get("behind")
+    failed = pr.get("post_failed")
     found += [
         "draft" if pr.get("draft") is True and pr.get("status") in ROWS else None,
         "backport" if pr.get("backport") is True else None,
         "review incomplete" if pr.get("review_incomplete") is True else None,
         behind if isinstance(behind, str) else f"behind {pr['base']}" if behind is True and pr.get("base") else "behind" if behind is True else None,
         "merge conflict" if pr.get("merge_conflict") is True else None,
+        ("approval not posted" if failed.get("event") == "APPROVE" else "post failed")
+        if isinstance(failed, dict) and failed.get("head") in (None, pr.get("head_sha")) else None,
         f"needs maintainer approval: {pr['approval_blocked']}" if isinstance(pr.get("approval_blocked"), str) and pr["approval_blocked"] else None,
         *(f"schema collision with #{other.partition('#')[2]}" for other in collisions.get(key, [])),
         *(pr.get("badges") if isinstance(pr.get("badges"), list) else []),

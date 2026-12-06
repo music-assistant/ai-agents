@@ -218,6 +218,14 @@ def test_badges_from_fields_then_the_prs_own_once():
     assert second.endswith("(S, 3 behind dev)") and third.endswith("(S, behind)") and fourth.endswith("Title 4")
 
 
+def test_a_post_that_didnt_land_on_the_current_head_is_a_badge():
+    failed = {"head": "h2", "event": "APPROVE", "attempts": 3, "error": "dispatch denied"}
+    rows, _ = table({**pr(number=1, head_sha="h2", post_failed=failed), **pr(number=2, head_sha="h2", post_failed={**failed, "event": "COMMENT"}),
+                     **pr(number=3, head_sha="h3", post_failed=failed), **pr(number=4, head_sha="h2", post_failed=None)})
+    first, second, third, fourth = rows[2][1].split("; ")
+    assert first.endswith("(S, approval not posted)") and second.endswith("(S, post failed)") and third.endswith("(S)") and fourth.endswith("(S)")
+
+
 def test_schema_collisions_are_marked_on_both_open_server_prs():
     rows, _ = table({**pr(number=1, schema={"DB_SCHEMA_VERSION": 7}), **pr(number=2, schema={"DB_SCHEMA_VERSION": 7, "API": 1}),
                      **pr(number=3, schema={"DB_SCHEMA_VERSION": 8}), **pr(number=4, closed=True, schema={"API": 1}),
