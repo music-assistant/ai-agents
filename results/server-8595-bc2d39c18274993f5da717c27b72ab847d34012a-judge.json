@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.",
+    "reason": "`catalog_audio_format` depends on the quality and backend settings, but `get_track`, `get_album` and `get_album_tracks` use `@use_cache` with no checksum for those settings. Cached items can keep the old format after a settings change until the cache expires. This only affects how items are listed and ranked, not the actual stream, so it stays minor.",
     "file": "music_assistant/providers/spotify/provider.py",
     "line": 328
    }
@@ -18,7 +18,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Update the Spotify provider README to describe the new catalogue format and the migration.",
+    "point": "Update the Spotify provider README to describe the catalogue format (FLAC 16-bit only on Soloist at lossless, otherwise Ogg 320) and the migration.",
     "raised_by": [
      "pullreview-6203506141"
     ],
@@ -34,12 +34,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When an instance plays through Soloist at the lossless quality, Spotify tracks and albums are now listed as FLAC 16-bit/44.1 kHz. Otherwise they stay Ogg 320, so a lossy local copy no longer outranks a lossless Spotify stream. A guarded, one-time migration (schema 75 \u2192 76) stores the same format on existing library mappings, and it can't fail the migration. The README now covers the catalogue format, and tests cover both the parsing and the migration.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This review covers the changes since the last review. There were no earlier requested changes still open, and nothing new needs attention.\n\nWhen an instance plays through Soloist at the lossless quality, Spotify tracks and albums are now listed as FLAC 16-bit/44.1 kHz. Otherwise they stay Ogg 320, so a lossy local copy no longer outranks a lossless Spotify stream. A guarded, one-time migration (schema 75 \u2192 76) stores the same format on existing mappings. The README describes the change, and tests cover both the parsing and the migration.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Sound change with tests and updated docs. Only a minor point about stale cached formats remains, and nothing blocks it."
+  "summary": "No changes since the last full review and no critical or problem findings. One minor cache-staleness note; the PR is almost ready."
  },
- "request_id": "server-8595-push-bc2d39c18274",
- "seconds": 35.340629357,
- "credits": 21.21992
+ "request_id": "server-8595-issue-7449307686",
+ "seconds": 25.621130086999983,
+ "credits": 15.88572
 }
