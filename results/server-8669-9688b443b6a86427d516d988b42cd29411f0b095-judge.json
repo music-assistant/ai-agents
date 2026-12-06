@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The project requires Python 3.14 (pyproject.toml requires-python >=3.14), which allows an unparenthesized except list without `as` (PEP 758). The repository uses this form about 200 times, so the module imports fine.",
-    "file": "music_assistant/providers/lastfm_recommendations/api_client.py",
-    "line": 476
+    "reason": "The project requires Python 3.14 (pyproject.toml requires-python >=3.14, target py314). Under PEP 758, `except TypeError, ValueError:` is valid and catches both exceptions. The same form appears more than 200 times across the codebase, so the module imports fine.",
+    "file": "pyproject.toml",
+    "line": 56
    }
   ],
   "spec": [],
@@ -23,12 +23,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This adds a `lastfm` route to the provider proxy, which is still switched off. Shared Last.fm recommendation lookups (charts, tag and country lists, similar artists and tracks) can then be answered from the proxy's cache. A user's own listening data and the scrobbler still go directly to Last.fm. While the proxy's request budget is used up, shared lookups wait instead of falling back to the shared key. The client now treats an error message without an error code as a failed call, and it respects the `Retry-After` of a proxy rate limit. Existing routes behave as before, and every caller already handles the new error path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This adds a `lastfm` route to the provider proxy, which is still switched off. Once it's on, shared Last.fm lookups (charts, tag and country lists, similar artists and similar tracks) can be answered from the proxy's cache. A user's own listening data and the scrobbler still go straight to Last.fm. The client now treats an error message without an error code as a failed call, and it respects the `Retry-After` of a proxy rate limit. Existing routes behave as before, and every caller already handles the new error path.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No changes needed: the one reported syntax issue is valid on Python 3.14, which the project requires. No spec is linked and no hardware test is needed."
+  "summary": "No real issues. The only finding called the unparenthesised `except TypeError, ValueError:` a syntax error, but it is valid on Python 3.14, which this project targets. The PR is almost ready."
  },
- "request_id": "server-8669-issue-7451807579",
- "seconds": 21.777507300999986,
- "credits": 14.52416
+ "request_id": "server-8669-push-9688b443b6a8",
+ "seconds": 20.893498840000007,
+ "credits": 14.79604
 }
