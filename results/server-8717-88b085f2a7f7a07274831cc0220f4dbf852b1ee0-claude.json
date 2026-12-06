@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "88b085f2a7f7a07274831cc0220f4dbf852b1ee0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radiobrowser/__init__.py",
+   "line": 430,
+   "explanation": "The team guidelines ask for private methods to have a one-line docstring with no parameter list. The docstring on `_call_api` has three lines and a `:param:` entry.",
+   "fix": "Shorten it to one line, for example \"Send a request to radio-browser.info at the provider's pace.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared file this PR changes is the provider proxy README, and that change is documentation. A rate limit now reaches the search controller as RetriesExhausted, which it already handles: a plain search drops that provider's results, and a provider-after-provider search pauses the provider. The search no longer swallows the error itself.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3635
+  },
+  {
+   "fact": "Playback source selection already treats RetriesExhausted as a temporary error. A RadioBrowser stream lookup during a cooldown therefore fails the same way it does for the other throttled providers.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 494
+  }
+ ],
+ "unread": [],
+ "summary": "Every RadioBrowser call now goes through the throttler, and a 429 sets a cooldown for later requests. The existing callers already handle the rate-limit error, and the only finding is one minor docstring point.",
+ "request_id": "server-8717-issue-7466223642",
+ "seconds": 166.123923003,
+ "credits": 74.78028
+}
