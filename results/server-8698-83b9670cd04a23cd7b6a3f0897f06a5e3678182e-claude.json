@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83b9670cd04a23cd7b6a3f0897f06a5e3678182e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 606,
+   "explanation": "The rewritten comment says a selected live source never carries a queue_item_id, so the `uniq` hash branch below it can no longer run. The comment now explains code that never runs instead of removing it.",
+   "fix": "Drop the `uniq` computation and use `stream_name += media.source_id`, with a one-line comment."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every play request that names a live source goes to source selection before anything is queued. This is why removing the code that played a live source as a queue item is safe.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 904
+  },
+  {
+   "fact": "A selected live source gets its stream details straight from the provider, not from `audio.get_stream_details`. Dropping the AUDIO_SOURCE `is_realtime` branch there therefore changes nothing for live sessions.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1366
+  },
+  {
+   "fact": "Low-latency pacing for a live source still comes from its media type in `pacing_profile`, so it doesn't rely on the dropped `is_realtime` flag.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 222
+  },
+  {
+   "fact": "A restored live-source item is marked unavailable. `play_index` passes over unavailable items to the next one, so a stored queue doesn't try to stream it.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4056
+  },
+  {
+   "fact": "No caller anywhere in the repo passes `on_no_audio` to `get_audio_source_stream`. The only `_encode_live_item` call was updated for the dropped `url_player_id`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3435
+  }
+ ],
+ "unread": [],
+ "summary": "This cleanly removes the code that played a live source as a queue item. Old cached queues are handled, and no caller relied on what was removed. The only point is a minor one: a Snapcast branch that can no longer run is now explained in a comment instead of removed.",
+ "request_id": "server-8698-issue-7465086462",
+ "seconds": 98.757377743,
+ "credits": 82.56372
+}
