@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The helper's docstring already warns that the stream must not hold a timeout or context variable across chunks. The only source it wraps holds neither across yields. The queue-based helpers aren't simpler: they need their own workaround for wait_for cancelling a queued get. Creating one task per chunk costs little at audio chunk rates.",
+    "reason": "The docstring already warns that each chunk is read in its own task and that the stream must not hold a timeout or context variable across chunks. The source stream holds neither, and a pending read is cancelled and awaited before the source closes. A long-lived producer task with a queue is a design preference, not a defect.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 5371
    }
@@ -18,34 +18,31 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Check on a real device that stopping a silent Spotify Connect or AirPlay source ends the stream.",
+    "point": "Confirm on a real device that a silent live source now stops quickly.",
     "raised_by": [
-     "pullreview-6211903319"
+     "pullreview-6211903319",
+     "pullreview-6212084265"
     ],
-    "settled_by": [],
-    "status": "open"
-   },
-   {
-    "point": "Use the Bugfix label instead of Maintenance so the fix appears in the release notes.",
-    "raised_by": [
-     "pullreview-6211903319"
+    "settled_by": [
+     "issue-7462708913"
     ],
-    "settled_by": [],
-    "status": "open"
+    "status": "addressed"
    }
   ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7462708913"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes a live source served over http (Spotify Connect, the AirPlay receiver) end within about a second of a stop, even while it sends no audio. While no chunk arrives, the stream checks every second whether the player hung up or a newer request took over the source. A pending read is cancelled before the source is closed and released. Two tests on a virtual clock cover both cases and the teardown order. The change only affects this route and keeps the audio pacing the same.\n\nThis stream goes to real speakers, so please confirm on a real device that a silent source now stops quickly. The earlier optional note about using the Bugfix label still stands.\n\n**Requested changes**\n\nNone, it looks good. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes a live source served over http (such as the AirPlay receiver or Spotify Connect) end within about a second of a stop, even while it sends no audio. While no chunk arrives, the stream checks every second whether the player hung up or a newer request took over the source. A pending read is cancelled before the source is closed and released, and the audio pacing stays the same. The real-device test on a WiiM Pro with the AirPlay receiver confirms the fix.\n\n**Requested changes**\n\nNone, it looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No changes are requested. The single finding is rejected: the new idle-tick helper is sound and documented. A test on a real device is still needed."
+  "summary": "No requested changes: the one finding was rejected because the docstring already covers it and the design is safe here. The author tested the fix on a real device."
  },
- "request_id": "server-8692-issue-7461419915",
- "seconds": 27.774689536999972,
- "credits": 17.45114
+ "request_id": "server-8692-issue-7462709792",
+ "seconds": 24.48203564500001,
+ "credits": 15.53498
 }
