@@ -1,0 +1,83 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "359b1c08bf30b1748ded90f46b371ae5d0e86ae9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 186,
+   "explanation": "The aggregate scope lives in a ContextVar, but the request is made in the shared `use_cache` flight task (cache/helpers.py:211), which copies the context of whichever caller started it. If a background link and a playback fallback for the same item miss the same cache key at once, one of them uses the other's scope. The background `resolve_release` can then receive AggregateMissError, turn it into None and mark the album as not found, or the playback fallback can wait on a mirror request. This needs a concurrent same-key miss, so it should be rare; I settled it by reading the code only.",
+   "fix": "In `_fetch`, give the miss a scope-specific key, or skip the shared flight while a scope is active."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1438,
+   "explanation": "The new private methods (`_link_musicbrainz_release`, `_link_musicbrainz_copy`, `_musicbrainz_linked_albums`, and `_musicbrainz_linked_tracks` and `_linked_copy` in source_selection.py) have multi-line docstrings with parameter lists. The team's review guidelines flag this for private methods.",
+   "fix": "Shorten them to one-line docstrings."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The `@throttle_with_retries` moved from `get_data`, `get_browse_data` and `_get_url_data` to `_throttled_request`. Every mirror request in `_fetch` still goes through it, so no MusicBrainz request bypasses the throttler.",
+   "file": "music_assistant/providers/musicbrainz/api_client.py",
+   "line": 213
+  },
+  {
+   "fact": "While the proxy is inactive and `aggregate_only` is False, `aggregate_answer` just yields. `_fetch` then finds no scope and calls the throttled request, so `resolve_release`, `resolve_recording` and `identify_artist` behave as before for every existing caller.",
+   "file": "music_assistant/providers/musicbrainz/provider.py",
+   "line": 320
+  },
+  {
+   "fact": "`_request` gained a required `timeout`. Its only caller, `_send_with_token`, passes PROXY_TIMEOUT for routed requests and AGGREGATE_TIMEOUT for aggregates.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 285
+  },
+  {
+   "fact": "`_wait_for_budget` now goes through `_extend_budget_wait`, which still uses DEFAULT_RETRY_AFTER when no Retry-After is given and still caps the wait at MAX_RETRY_AFTER. The budget wait for routed requests is unchanged.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 432
+  },
+  {
+   "fact": "No `*SCHEMA_VERSION` changed. The PR adds no API command and no database migration (it only adds a diagnostics section), so no bump is needed.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/fixtures/aggregate/album-ambiguous.json",
+   "why": "Test fixture data; not read."
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-deferred.json",
+   "why": "Test fixture data; not read."
+  },
+  {
+   "file": "tests/fixtures/aggregate/album-release-group.json",
+   "why": "Test fixture data; not read."
+  },
+  {
+   "file": "tests/fixtures/aggregate/artist-by-url.json",
+   "why": "Test fixture data; not read."
+  },
+  {
+   "file": "tests/fixtures/aggregate/request-keys.json",
+   "why": "Test fixture data; not read."
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-by-isrc.json",
+   "why": "Test fixture data; not read."
+  },
+  {
+   "file": "tests/fixtures/aggregate/track-nothing-found.json",
+   "why": "Test fixture data; not read."
+  }
+ ],
+ "summary": "The aggregate path stays off while the provider proxy is inactive, and every mirror request still goes through the throttler. Two minor points: a rare scope mix-up when concurrent lookups share one cache fetch, and over-long docstrings on private methods.",
+ "request_id": "server-8659-issue-7449821312",
+ "seconds": 347.88344435499994,
+ "credits": 155.7686
+}
