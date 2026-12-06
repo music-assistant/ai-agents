@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "63c4ce133c79330d31f533c30d740107c704e8ff",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2660,
+   "explanation": "The docstring on the new private helper `_select_audio_source` has a parameter list and a note about how to use it. The team guidelines ask for a one-line docstring on private methods.",
+   "fix": "Cut it to one line, and move the release note to an inline comment if it is still needed."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`source_player_id` is `session.player_id`. So on the stream route, the new helper passes the plugin the same player, owner and token as the old inline call, and the release passes the same ids too.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1730
+  },
+  {
+   "fact": "The helper turns a plugin's RuntimeError into AudioSourceRefusedError and logs the same info line, with the consumer's protocol id, that the route used to log. The route still turns that refusal into a 404.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2685
+  },
+  {
+   "fact": "`_close_audio_source` calls `on_source_unselected` with `session.player_id` and the request's token, logs failures as warnings, and schedules `_release_unstarted_audio_source` when nothing was served. That is the route's old `finally` block exactly. `claimed` was always True by the time `finally` ran, so dropping it changes nothing.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2696
+  },
+  {
+   "fact": "The only callers of `_select_audio_source` are the HTTP route and `_open_audio_source_stream`. The direct path passes the same arguments as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2623
+  }
+ ],
+ "unread": [],
+ "summary": "A clean refactor: both callers still give the plugin the same ids, token, refusal handling and release as before, and no schema version changes. The only point is a minor docstring style issue on the new private helper.",
+ "request_id": "server-8615-issue-7450071846",
+ "seconds": 63.055957506,
+ "credits": 34.57732
+}
