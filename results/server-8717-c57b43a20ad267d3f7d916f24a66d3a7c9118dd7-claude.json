@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c57b43a20ad267d3f7d916f24a66d3a7c9118dd7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radiobrowser/__init__.py",
+   "line": 120,
+   "explanation": "Before, `search` caught a timeout or 5xx and returned empty results with a warning. Now `_call_api` turns these into `ResourceTemporarilyUnavailable`, which leaves `search` as `RetriesExhausted`, so the `except RadioBrowserError` only catches 4xx. The global search catches it (controller.py:3669). But `RadioController._assemble_versions` (radio.py:300) gathers without `return_exceptions`, so a radio-browser.info outage now breaks the versions listing of every radio station instead of just leaving out RadioBrowser's results.",
+   "fix": "In `search`, also catch the non-rate-limit `RetriesExhausted`/`ResourceTemporarilyUnavailable` and return the empty result. Let rate limits (`is_rate_limit_error`) propagate."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/radiobrowser/__init__.py",
+   "line": 437,
+   "explanation": "The private `_call_api` has a multi-line docstring with `:param:` and `:raises:` lists. Per the team guidelines, private-method docstrings should be one line.",
+   "fix": "Shorten it to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change outside providers/ and tests/ is one sentence in the provider proxy README. The shared throttle helper is used as it is, not changed.",
+   "file": "music_assistant/controllers/provider_proxy/README.md",
+   "line": 99
+  },
+  {
+   "fact": "The global provider search catches every `MusicAssistantError` and passes rate limits on to its caller. So `RetriesExhausted` from RadioBrowser's `search` does not break the global search.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3669
+  },
+  {
+   "fact": "Provider loading passes `MusicAssistantError` through as it is. So `RetriesExhausted` from `handle_async_init` still fails the load with a clear message, as `ProviderUnavailableError` did before.",
+   "file": "music_assistant/mass.py",
+   "line": 263
+  }
+ ],
+ "unread": [],
+ "summary": "Every RadioBrowser request now goes through the throttler, and a 429 starts a cooldown with no further requests; the earlier library-retry point is fixed and no schema numbers apply. Two minor points: `search` now raises on timeouts or server errors instead of returning empty results, and `_call_api`'s docstring should be one line.",
+ "request_id": "server-8717-push-c57b43a20ad2",
+ "seconds": 116.968020109,
+ "credits": 66.99946
+}
