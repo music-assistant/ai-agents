@@ -70,9 +70,13 @@ def _settled(point, items, everything, team, author, talk):
         commits = {item.get("original_commit_id") or item.get("commit_id") for item in raised} - {None}
         return any(_login(r) in members and r.get("state") == "APPROVED" and r.get("commit_id") not in commits and r.get("submitted_at")
                    and _when(r) > raised_at for r in talk["reviews"]) and bool(commits)
+    if all(pr.is_bot(item.get("user")) for item in raised):
+        # A bot's finding. Whether the code fixes it is the review's own call, so "addressed" stands: the bot's later comments (its
+        # confirmations, reviews and refusals) don't reopen it. Only a Team member waives one. Whether it is a confirmed critical is
+        # verdict's to check: a critical stays in the findings
+        return point["status"] == "addressed" or any(_login(reply) in team for reply in replies)
     if point["status"] == "waived":
-        # Only a finding of a bot is waived, by a Team member. Whether it is a confirmed critical is verdict's to check: a critical stays in the findings
-        return all(pr.is_bot(item.get("user")) for item in raised) and any(_login(reply) in team for reply in replies)
+        return False
     # Anyone else's: the author replied and they didn't come back, or the code it was on changed
     if any("position" in item and item["position"] is None for item in raised if item in talk["review"]):
         return True

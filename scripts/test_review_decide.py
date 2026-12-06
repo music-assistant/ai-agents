@@ -116,6 +116,14 @@ def test_a_waiver_of_a_bots_finding_needs_a_maintainers_comment():
     assert status_of(["issue-8"], ["issue-6"], "waived") == "open"
 
 
+def test_a_bots_finding_the_code_fixes_stays_addressed_whoever_came_back():
+    talk = {**TALK, "issue": [*TALK["issue"], issue(9, "Bot-MArley", "2026-01-01T09:00:00Z"), issue(7, "Bot-MArley", "2026-01-01T15:00:00Z")]}
+    talk["issue"][-2]["user"]["id"] = talk["issue"][-1]["user"]["id"] = pr.BOT_ID
+    assert status_of(["issue-9"], ["issue-2", "issue-7"], talk=talk) == "addressed"  # the author said so, and the bot confirmed it later
+    assert status_of(["issue-9"], [], talk=talk) == "addressed"  # fixed without a word
+    assert status_of(["issue-9"], ["issue-2"], "open", talk=talk) == "open"
+
+
 def test_a_waiver_is_not_honoured_on_a_persons_point():
     assert status_of(["issue-4"], ["issue-5"], "waived") == "open"  # a stranger's
     assert status_of(["issue-1"], ["issue-5"], "waived") == "open"  # another maintainer's comment doesn't waive a maintainer's point
