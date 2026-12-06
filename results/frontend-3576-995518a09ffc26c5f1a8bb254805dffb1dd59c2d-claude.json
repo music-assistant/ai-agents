@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "995518a09ffc26c5f1a8bb254805dffb1dd59c2d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/layouts/PlayerBarMobileVolumeSheet.test.ts",
+   "line": 16,
+   "explanation": "The new test file builds its player by hand with `{ name: \"Player A\" } as Player`. CLAUDE.md asks tests to reuse the typed factories in tests/fixtures/, and tests/fixtures/player.ts exists.",
+   "fix": "Build the player with the factory in tests/fixtures/player.ts."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/layouts/Player.test.ts",
+   "line": 154,
+   "explanation": "The second assertion only checks that the `data-player-volume-trigger` attribute is in the template. That restates the markup. The behavior it guards is already covered by the 'leaves a press on the bar's volume slider to that slider' test.",
+   "fix": "Drop the attribute assertion."
+  },
+  {
+   "severity": "minor",
+   "file": "src/layouts/default/PlayerOSD/PlayerBarMobileVolumeSheet.vue",
+   "line": null,
+   "explanation": "This PR fixes broken behavior on phones but ticks 'Maintenance / chore', which sets the label and the release-notes section. It also changes UI without the before and after screenshots CLAUDE.md asks for.",
+   "fix": "Tick 'Bugfix' and add before and after screenshots or a short video at phone width."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "PlayerBarMobileVolumeSheet is only used by the floating bar in Player.vue, and its toggle-group-expansion handler is the only listener changed. Dropping overlay-class only affects this sheet; CommandCenterShell, OnboardingDialog and ShareLinkDialog still pass their own.",
+   "file": "src/layouts/default/PlayerOSD/Player.vue",
+   "line": 131
+  },
+  {
+   "fact": "The new backdrop and the non-modal sheet follow the same pattern as PlayerBarGroupControl and PlayerBarVolumeControl: a teleported z-997 backdrop, a z-998 panel, and interact-outside ignoring the trigger. The footer bar (z-index 999/1000) stays above them and clickable.",
+   "file": "src/layouts/default/PlayerOSD/PlayerBarGroupControl.vue",
+   "line": 233
+  }
+ ],
+ "unread": [],
+ "summary": "I found no bugs. The non-modal sheet, the new backdrop and the toggle-on-second-tap match the existing player bar popouts. Three minor points: the new test builds its player by hand instead of using the fixture, one test assertion only restates the markup, and the PR ticks the wrong change type and has no screenshots.",
+ "request_id": "frontend-3576-issue-7448484702",
+ "seconds": 216.88778184,
+ "credits": 86.7275
+}
