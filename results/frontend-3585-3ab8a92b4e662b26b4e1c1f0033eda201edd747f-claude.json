@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3ab8a92b4e662b26b4e1c1f0033eda201edd747f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/profile/InterfaceSettings.vue",
+   "line": 10,
+   "explanation": "The PR changes the UI (a new profile page, button choices in a two-column layout, and a renamed admin page) but the description has no before/after screenshots, which repo-standards requires for UI changes.",
+   "fix": "Add before/after screenshots at desktop and phone width (~390px) to the description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "useInterfaceSettings is only called from InterfaceSettings.vue, which now passes the page prop. Every route that mounts it was updated to pass page instead of storage.",
+   "file": "src/views/profile/InterfaceSettings.vue",
+   "line": 55
+  },
+  {
+   "fact": "twoColumns is optional and unset by default, so the existing EditConfig forms keep their old section and content classes. A new test checks this.",
+   "file": "src/views/settings/EditConfig.vue",
+   "line": 248
+  },
+  {
+   "fact": "Guests still can't reach the click actions: the profile menu entry and the route both require QUEUES_CONTROL, which replaces the old in-entry scope check.",
+   "file": "src/plugins/router.ts",
+   "line": 606
+  },
+  {
+   "fact": "No code in src still uses the old tapandplaysettings route name or the settings.tap_and_play.title key. Only the other locale files still have the old key, and those come from Lokalise.",
+   "file": "src/helpers/settings_sections.ts",
+   "line": 235
+  }
+ ],
+ "unread": [],
+ "summary": "The move of Tap & play to its own profile page and the rename of the admin page to Play & queue are consistent across routes, menu, translations and tests. The only point is minor: the description has no screenshots.",
+ "request_id": "frontend-3585-issue-7460601901",
+ "seconds": 63.568405357,
+ "credits": 45.1834
+}
