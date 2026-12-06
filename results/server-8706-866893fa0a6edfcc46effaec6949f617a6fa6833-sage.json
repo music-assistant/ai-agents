@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "866893fa0a6edfcc46effaec6949f617a6fa6833",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3008,
+   "explanation": "After an AudioError, `_write_flow_stream` only calls `resp.force_close()`, and the player is still connected when the handler reaches `_watch_lost_stream`. That method returns early while `request.transport is not None`, so the queue is never restarted where it played, even though the PR description says it is.",
+   "principle": "Must fix before merge: broken functionality, meaning the change does not deliver the behaviour it claims (the queue resuming after a failed flow encode).",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/copilot-instructions.md"
+  },
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_flow_stream_route.py",
+   "line": 91,
+   "explanation": "The new test replaces `_watch_lost_stream` with a MagicMock and only asserts that it was called. It never checks that a restart gets scheduled for a player that is still connected, so it passes even though the queue never restarts. It should run the real watch and assert `mass.call_later`, as `test_lost_stream_watch.py` does.",
+   "principle": "Add or update tests under `tests/` for new functionality; tests must cover the behaviour the change claims.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/.github/PULL_REQUEST_TEMPLATE.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1480,
+   "explanation": "Ending the stream of a silent source through the new `_chunks_with_idle_ticks` helper, which reads every chunk in its own task, is a separate fix from recovering after a failed encode. The PR description does not mention it, and it adds concurrency to every live-source stream.",
+   "principle": "Keep pull requests small and single-purpose; move unrelated fixes into their own dedicated PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  }
+ ],
+ "request_id": "server-8706-issue-7463463577",
+ "seconds": 263.87352253100005,
+ "credits": 131.1017
+}
