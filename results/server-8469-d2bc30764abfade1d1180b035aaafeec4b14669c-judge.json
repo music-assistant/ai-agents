@@ -1,0 +1,68 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d2bc30764abfade1d1180b035aaafeec4b14669c",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The remote skip calls player_queues.next/previous on the player's own (or sync leader's) queue, bypassing players.cmd_next_track/cmd_previous_track, which resolve the active queue (e.g. a group queue), route to the playback owner and ignore skips during announcements. Squeezelite, sendspin and airplay use the controller commands for hardware buttons.",
+    "file": "music_assistant/providers/bose_soundtouch/player.py",
+    "line": 518
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "stop() does run outside _update_lock, but the race needs a user stop to land in the short window between set_url and play inside play_media; the old STOP key path had the same unlocked behaviour, and a second stop recovers. Wrapping the UPnP stop in the lock is a cheap hardening, not a blocker.",
+    "file": "music_assistant/providers/bose_soundtouch/player.py",
+    "line": 240
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Re-test on a 2.11 beta (DEV app with pr-8469) that remote PAUSE then PLAY works with the remote PLAY detection removed.",
+    "raised_by": [
+     "issue-7443461216"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Drop the play() change and the remote PLAY detection (1.5 s re-read); keep the NEXT/PREV forwarding and the UPnP stop.",
+    "raised_by": [
+     "issue-7443461216"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maprolim! This PR now does two things for Music Assistant streams on SoundTouch speakers. It sends NEXT/PREV presses on the speaker's remote, which the speaker reports as errorUpdate 4301/4302, to the queue, and it ignores the INVALID_SOURCE that follows. It also ends the stream with a UPnP Stop instead of the STOP key. The `play()` change and the remote PLAY detection are gone, as the lead asked. The re-test on a 2.11 beta with a real speaker is still pending: the description says this version hasn't run on a speaker yet. One more change is needed in how the remote skips are sent.\n\n**Requested changes**\n\n1. [PROBLEM] `_handle_remote_skip` calls `mass.player_queues.next/previous` directly on `player.synced_to or player.player_id` (`music_assistant/providers/bose_soundtouch/player.py:518`). This skips the players controller, which finds the queue that is actually playing (for example a group player's queue), sends the command to the owner of the playback and ignores skips during an announcement. Use `self.mass.players.cmd_next_track(player.player_id)` / `cmd_previous_track(...)`, as the squeezelite, sendspin and airplay providers do for hardware buttons. Providers should send commands through the controllers rather than act on queue state directly ([project standard](https://github.com/music-assistant/server/pull/2283#discussion_r2249779942)).",
+  "inline": [
+   {
+    "file": "music_assistant/providers/bose_soundtouch/player.py",
+    "line": 518,
+    "body": "[PROBLEM] This sends the skip straight to this player's own queue (or its sync leader's), so the players controller is skipped. It won't reach a group player's active queue, won't go to the owner of the playback, and isn't ignored during an announcement. Call `self.mass.players.cmd_next_track(player.player_id)` / `self.mass.players.cmd_previous_track(player.player_id)` instead and drop `queue_id`, as squeezelite and sendspin do for hardware buttons.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: remote skips bypass the players controller and go straight to the queue. The lead's request to re-test on a 2.11 beta with a real speaker is still open."
+ },
+ "request_id": "server-8469-push-d2bc30764abf",
+ "seconds": 87.64964466599997,
+ "credits": 41.80636
+}
