@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "25467aa0459839eb153f88105b6c0f30014dcfe6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/providers/musicbrainz/test_aggregate.py",
+   "line": 306,
+   "explanation": "Changing the assertion from a list to a set removes every check on how many requests are sent, so the test would pass even if the name search reached MusicBrainz many times. `search()` sends the repeat only after the first answer is stored in a background task, so the count can be 1 or 2. A bound such as `1 <= len(rig.mirror_keys()) <= 2`, or awaiting `rig.stored()` and asserting exactly one request, would keep the test reliable and still catch extra requests.",
+   "principle": "Changed tests are a warning sign: when a PR edits an existing test so it passes against new behaviour, check that the change doesn't hide a regression. External lookups must go through MA's cache so they don't hammer the service.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3640#discussion_r3072695809"
+  }
+ ],
+ "request_id": "server-8691-push-25467aa04598",
+ "seconds": 78.927474279,
+ "credits": 45.87088
+}
