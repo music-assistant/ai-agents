@@ -6,12 +6,12 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "B1",
+     "C1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "This is real but narrow. Power, volume and mute controls are still resolved from the stored value through get_player_value, so a control picked earlier for a screen, light or audio input keeps working exactly as the user set it. Only the UI to change or reset it is gone. That needs a deliberate earlier selection on a non-audio player, and nothing breaks, so it is a nice-to-have cleanup rather than a problem.",
+    "reason": "This is real. `_power_control` and `_resolve_control` read the stored power, volume and mute selections through `get_player_value`, not from the config entries. A selection saved earlier for a screen, light or audio input therefore keeps applying but is now hidden. It only affects the rare install that picked a non-default control for a player that plays no audio. Nothing breaks: the player keeps the behaviour the user chose. That makes it a nice-to-have cleanup, not a required change.",
     "file": "music_assistant/models/player.py",
     "line": 1919
    }
@@ -24,12 +24,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! Screens, visualizers, lights, controllers and audio inputs now get only the general settings: hide in the UI, expose to Home Assistant and the icon. They no longer get the announcement settings, \"Play media overrides active group\" or the player controls. Speakers, multi-channel players and groups keep every setting. The change stays in one place. The code that reads these values already handles a missing value safely, and the new tests cover players with and without audio.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! Screens, visualizers, lights, controllers and audio inputs now get only the general settings: hide in the UI, expose to Home Assistant and the icon. Announcement settings, \"Play media overrides active group\" and the player controls are hidden for them. Speakers, multi-channel players and groups keep all their settings. The change stays in one place. The code that reads these settings already handles a missing value safely, and saving still keeps stored values that have no entry. The new tests cover players with and without audio.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Small, well-tested change to the config entries. Nothing needs to change: the only finding, that control selections saved earlier on non-audio players are now hidden, is minor."
+  "summary": "A small, well-tested change with no requested changes. The only finding is minor: hidden control selections saved earlier keep applying."
  },
- "request_id": "server-8650-issue-7449197820",
- "seconds": 36.42622285200001,
- "credits": 22.82948
+ "request_id": "server-8650-push-044fec177c99",
+ "seconds": 38.56772326500001,
+ "credits": 24.52778
 }
