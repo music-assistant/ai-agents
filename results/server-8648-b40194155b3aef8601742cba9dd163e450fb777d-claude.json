@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b40194155b3aef8601742cba9dd163e450fb777d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Nothing in repo/, providers included, still defines, overrides or calls hint_next_item, so removing the base-class method and the queue controller's hint_next_item breaks no caller. Spotify no longer implements it.",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 1198
+  },
+  {
+   "fact": "Preparing the next track still waits while the streamed item's realtime source holds its provider's only slot. Only the hint call inside that branch was removed.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 112
+  },
+  {
+   "fact": "NEXT_ITEM_LEAD_SECONDS is still imported and used by the trigger that prepares the next track's buffer, so the constant is not orphaned.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1894
+  },
+  {
+   "fact": "The queue code still imports QueueEmpty, AudioError and MediaNotFoundError and still uses them in _do_prepare, so no import became unused.",
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "line": 101
+  },
+  {
+   "fact": "No schema number changes and the PR adds no API command or database migration, so no bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [
+  {
+   "file": "music_assistant/controllers/streams/audio.py",
+   "why": "too large to read whole; read the changed hunk and the code around it, plus the remaining is_realtime and NEXT_ITEM_LEAD_SECONDS uses"
+  },
+  {
+   "file": "music_assistant/models/music_provider.py",
+   "why": "read only the changed hunk; searched the repo for every reference to the removed method"
+  },
+  {
+   "file": "music_assistant/controllers/streams/constants.py",
+   "why": "read only the changed comment hunk"
+  },
+  {
+   "file": "music_assistant/controllers/player_queues/stream_feeder.py",
+   "why": "read lines 55-200, which hold every change; the rest is untouched"
+  },
+  {
+   "file": "music_assistant/controllers/player_queues/README.md",
+   "why": "read only the changed hunk; searched all .md files for leftover hint wording"
+  },
+  {
+   "file": "music_assistant/controllers/streams/README.md",
+   "why": "read only the changed hunk; searched all .md files for leftover hint wording"
+  },
+  {
+   "file": "tests/controllers/streams/test_audio_buffer.py",
+   "why": "read only the changed hunks; checked that imports used by the removed helpers are still used elsewhere"
+  },
+  {
+   "file": "tests/controllers/streams/test_playback_reporting.py",
+   "why": "read only the one-line hunk"
+  },
+  {
+   "file": "tests/controllers/player_queues/test_stream_feeder.py",
+   "why": "read lines 540-660 around the changes only"
+  }
+ ],
+ "summary": "This clean removal of the unused next-track hint leaves no callers, overrides or stale README text behind. The deferral test, now run against the preparation itself, still covers when the next track waits for a busy source.",
+ "request_id": "server-8648-issue-7448470543",
+ "seconds": 50.172936229,
+ "credits": 29.48856
+}
