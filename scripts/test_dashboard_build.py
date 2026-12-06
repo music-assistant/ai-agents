@@ -79,7 +79,7 @@ class Fake(FakeGitHub):
                     self.texts[(branch, path)] = text
                     self.text_shas[(branch, path)] = self.text_shas.get((on, path), "t0")
             return {}
-        if match := re.fullmatch(r"contents/(state\.json|DASHBOARD\.md|cache\.json|COMPARE\.md)", rest):
+        if match := re.fullmatch(r"contents/(state\.json|DASHBOARD\.md|cache\.json|COMPARE\.md|summaries\.json)", rest):
             path = match.group(1)
             if method == "GET":
                 text = self.texts.get((ref, path))
@@ -135,10 +135,10 @@ def routine_entry(**over):
 
 
 @pytest.fixture
-def gh(monkeypatch):
+def gh(monkeypatch, tmp_path):
     """server#1 by carol on head H, an empty routine state on main and no dashboard-shadow branch yet."""
     for name, value in (("TRIAGE_BY", "shadow"), ("PUSHES_BY", "github"), ("REVIEWS_BY", "github"), ("GITHUB_REPOSITORY", TRIAGE),
-                        ("BOT_TOKEN", "bot"), ("STATE_TOKEN", "state")):
+                        ("BOT_TOKEN", "bot"), ("STATE_TOKEN", "state"), ("GITHUB_OUTPUT", str(tmp_path / "output")), ("RUNNER_TEMP", str(tmp_path))):
         monkeypatch.setenv(name, value)
     monkeypatch.delenv("DRY_RUN", raising=False)
     gh = Fake()
@@ -623,3 +623,106 @@ def test_an_unchanged_planned_action_is_in_the_summary_only_once(gh):
     assert build.main([]) == 0
     assert [i["action"] for i in planned_of(gh)] == ["ask hardware"]
     assert "- Would do (shadow): ask hardware" not in gh.shadow("DASHBOARD.md")
+
+
+@pytest.fixture
+def job(gh, tmp_path):
+    """The folder of the build job's GITHUB_OUTPUT and RUNNER_TEMP."""
+    return tmp_path
+
+
+def team_pr(gh, number, *issues):
+    """A reviewed PR by alice, of the Team, that links these support issues."""
+    gh.prs[f"server#{number}"] = pull(number, user={"login": "alice", "type": "User"},
+                                      body=" ".join(f"Fixes music-assistant/support#{n}" for n in issues))
+    reviewed(gh, number)
+
+
+def asked_and_replied(gh, issue, asked_id, reply_id, reply="Works for me now.", minutes_ago=30, asked="Could you test the beta?"):
+    gh.add(comment(asked_id, "support", issue, asked, login="alice", minutes_ago=600))
+    gh.add(comment(reply_id, "support", issue, reply, login="dave", minutes_ago=minutes_ago))
+
+
+def summaries(gh, **lines):
+    gh.texts[(SHADOW, "summaries.json")] = json.dumps({key.lstrip("_"): {"line": line, "at": gh.now.isoformat()} for key, line in lines.items()})
+
+
+def handed(job):
+    """(the job's outputs, replies.json's items or None)."""
+    output = (job / "output").read_text() if (job / "output").exists() else ""
+    replies = json.loads((job / "replies.json").read_text()) if (job / "replies.json").exists() else None
+    return output, replies
+
+
+def test_build_lists_unsummarised_replies(gh, job):
+    team_pr(gh, 1, 5, 6)
+    team_pr(gh, 2, 6)  # the same reply on another PR goes once
+    asked_and_replied(gh, 5, 1, 2)
+    asked_and_replied(gh, 6, 3, 4, reply="Still fails on my Sonos.", minutes_ago=20, asked="Try 2.1?")
+    gh.branches.add(SHADOW)
+    summaries(gh, _2="reporter confirmed the fix")
+    assert build.main([]) == 0
+    assert handed(job) == ("summarise=true\n", [{"id": 4, "key": "server#1", "issue": 6, "asked": "Try 2.1?", "reply": "Still fails on my Sonos."}])
+
+
+@pytest.mark.parametrize("there", ["not json", "[1]", None])
+def test_without_a_readable_summaries_file_every_reply_is_listed(gh, job, there):
+    team_pr(gh, 1, 5)
+    asked_and_replied(gh, 5, 1, 2)
+    if there is not None:
+        gh.branches.add(SHADOW)
+        gh.texts[(SHADOW, "summaries.json")] = there
+    assert build.main([]) == 0
+    assert [item["id"] for item in handed(job)[1]] == [2]
+
+
+def test_at_most_20_replies_are_listed_the_newest_first(gh, job):
+    team_pr(gh, 1, *range(1, 23))
+    for issue in range(1, 23):
+        asked_and_replied(gh, issue, 100 + issue, 200 + issue, minutes_ago=issue)
+    assert build.main([]) == 0
+    assert [item["id"] for item in handed(job)[1]] == [200 + issue for issue in range(1, 21)]
+
+
+def test_the_listed_texts_are_cut_and_hold_no_token(gh, job):
+    team_pr(gh, 1, 5, 6)
+    asked_and_replied(gh, 5, 1, 2, asked="a" * 2500, reply="b" * 5000)
+    asked_and_replied(gh, 6, 3, 4, reply="my token github_pat_" + "c" * 40 + " leaked")
+    assert build.main([]) == 0
+    items = {item["id"]: item for item in handed(job)[1]}
+    assert items[2]["asked"] == "a" * 2000 and items[2]["reply"] == "b" * 4000
+    assert items[4]["reply"] == "my token [removed] leaked"
+
+
+def test_nothing_is_listed_when_every_reply_has_its_summary(gh, job):
+    team_pr(gh, 1, 5)
+    asked_and_replied(gh, 5, 1, 2)
+    gh.branches.add(SHADOW)
+    summaries(gh, _2="reporter confirmed the fix")
+    assert build.main([]) == 0
+    assert handed(job) == ("", None)
+
+
+def test_a_dry_run_lists_nothing(gh, job, monkeypatch):
+    monkeypatch.setenv("DRY_RUN", "1")
+    team_pr(gh, 1, 5)
+    asked_and_replied(gh, 5, 1, 2)
+    assert build.main([]) == 0
+    assert handed(job) == ("", None)
+
+
+def test_build_uses_saved_summary(gh, job):
+    team_pr(gh, 1, 5)
+    asked_and_replied(gh, 5, 1, 2)
+    assert build.main([]) == 0
+    bullet = next(line for line in gh.shadow("DASHBOARD.md").splitlines() if line.startswith("- Reporter replied: [server#1]"))
+    assert bullet.endswith("#issuecomment-2)")  # no line yet: the writer runs after this build
+    gh.later(5)
+    summaries(gh, _2="reporter confirmed the fix")  # as the job after the build saves it
+    gh.later(55)
+    assert build.main([]) == 0
+    # The reply is older than the last run, but its line is new
+    assert f"{bullet}: reporter confirmed the fix" in gh.shadow("DASHBOARD.md").splitlines()
+    gh.later(60)
+    assert build.main([]) == 0
+    assert "Reporter replied" not in gh.shadow("DASHBOARD.md")

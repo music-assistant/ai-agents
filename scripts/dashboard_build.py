@@ -3,7 +3,8 @@
 
 It reads the open PRs, each head's responses entry and saved results, poller.json, gate.json and the routine's state.json and
 DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow. It posts nothing and
-never writes main. A PR whose fingerprint (updated_at, head, responses file, muted, the heads of its approve and merge requests, its
+never writes main. It reads summaries.json there, which the summarise job writes after it, and lists the reporter replies that have
+no summary yet for that job. A PR whose fingerprint (updated_at, head, responses file, muted, the heads of its approve and merge requests, its
 head's ended pushes, its board and link requests, the Team) is unchanged keeps its cached entry and block, with only merge_conflict and behind read again from the PR,
 as a moved base branch leaves updated_at as it was; it is built again when its title, draft state or size changed.
 
@@ -12,6 +13,7 @@ Environment:
   BOT_TOKEN       reads the monitored repositories
   STATE_TOKEN     reads pr-triage and writes its dashboard-shadow branch
   GITHUB_REPOSITORY  music-assistant/pr-triage, set by Actions
+  GITHUB_OUTPUT, RUNNER_TEMP  set by Actions: summarise=true goes to the first, and replies.json, the replies to summarise, to the second
   DRY_RUN=1       build everything, write nothing
 """
 
@@ -36,11 +38,16 @@ import review_gather  # noqa: E402
 import review_judge  # noqa: E402
 import review_results  # noqa: E402
 import state as state_file  # noqa: E402
+import summary_save  # noqa: E402
+from respond_gather import without_tokens  # noqa: E402
+from sandbox_check import token_shapes  # noqa: E402
 
 BRANCH = "dashboard-shadow"
 CARRIED = "_Carried over from the hourly routine._"
 NOT_REVIEWED = "not reviewed on this head"
 CALLS_FLOOR = 300  # STATE_TOKEN's calls left this hour under which no PR is fetched: the live pushes share them
+MAX_SUMMARISED = 20  # replies handed to the summary writer in one run
+ASKED, REPLY = 2000, 4000  # characters of each, so that replies.json stays far under the 1 MB the summarise job copies
 
 
 def log(msg):
@@ -129,12 +136,13 @@ def kept(key, old, run):
 
 
 def support_threads(key, author, links, run):
-    """(the earliest reporter reply, [(key, issue, reply)], [(key, issue)] reminders) of a Team PR's support issues."""
+    """(the earliest reporter reply, [(key, issue, reply, the author's comment it answers or None)], [(key, issue)] reminders) of a Team
+    PR's support issues."""
     first, replies, reminders = None, [], []
     for issue in links:
         thread = list(pr.paged(f"repos/{pr.ORG}/support/issues/{issue}/comments", run.bot))
         if reply := dashboard_summary.reporter_reply(thread, author):
-            replies.append((key, issue, reply))
+            replies.append((key, issue, reply, dashboard_summary.asked(thread, author)))
             first = min(first or reply, reply, key=lambda c: pr_state.when(c["created_at"]))
         if dashboard_summary.reminder_due(thread, author, run.now):
             reminders.append((key, issue))
@@ -232,8 +240,31 @@ def pairs(prs):
     return {tuple(sorted((key, other), key=dashboard.sort_key)) for key, others in dashboard.schema_collisions(prs).items() for other in others}
 
 
+def to_summarise(replies, summaries):
+    """replies.json's items: the replies without a saved summary, newest first, each once, at most MAX_SUMMARISED. A token in a
+    text is removed, and a reply that still looks like one is left out: the summarise job refuses a box with a token in it."""
+    def text(value, limit):
+        return without_tokens((value or "").encode(errors="replace")).decode(errors="replace")[:limit]
+
+    items = {}
+    for key, issue, reply, asked in sorted(replies, key=lambda item: pr_state.when(item[2]["created_at"]), reverse=True):
+        item = {"id": reply["id"], "key": key, "issue": issue, "asked": text((asked or {}).get("body"), ASKED), "reply": text(reply.get("body"), REPLY)}
+        if str(reply["id"]) not in summaries and reply["id"] not in items and not token_shapes(json.dumps(item, ensure_ascii=False).encode()):
+            items[reply["id"]] = item
+    return list(items.values())[:MAX_SUMMARISED]
+
+
+def hand_over(items):
+    """Tell the summarise job to run on these replies."""
+    with open(os.path.join(os.environ["RUNNER_TEMP"], "replies.json"), "w", encoding="utf-8") as file:
+        json.dump(items, file, ensure_ascii=False)
+    with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+        output.write("summarise=true\n")
+
+
 def run_summary(run, last_run_at, previous, built, gate):
-    """The run summary: what changed since the last run, or everything on the first."""
+    """The run summary: what changed since the last run, or everything on the first. A reply is in it when it is new, or when its
+    summary is: the writer runs after the build, so its line comes a run later."""
     since = dashboard.when(last_run_at)
 
     def new(value):
@@ -244,14 +275,16 @@ def run_summary(run, last_run_at, previous, built, gate):
     posted = [key for key, entry in current.items()
               if not built[key]["carried"] and entry.get("posted") and entry["posted"] != (previous.get(key) or {}).get("posted")]
     approvals = [key for key, entry in current.items() if entry.get("auto_approved_at") and new(entry["auto_approved_at"])]
-    replies = [(key, issue, reply) for key, issue, reply in run.replies if new(reply["created_at"])]
+    lines = {key: entry["line"] for key, entry in run.summaries.items()}
+    replies = [(key, issue, reply) for key, issue, reply, _ in run.replies
+               if new(reply["created_at"]) or new((run.summaries.get(str(reply["id"])) or {}).get("at"))]
     collisions = sorted(pairs(current) - pairs(previous), key=lambda pair: [dashboard.sort_key(key) for key in pair])
     gave_up = sorted({f"{e['request']['repo']}#{e['request']['pr']}" for e in gate["ended"]
                       if e.get("outcome") == "gave-up" and new(e.get("time"))}, key=dashboard.sort_key)
     new_plans = {key: [item for item in entry.get("planned") or [] if item not in (previous.get(key) or {}).get("planned", [])]
                  for key, entry in current.items()}
     return dashboard_summary.summary(run.now, previous, current, posted, approvals, replies, run.reminders, collisions, gave_up,
-                                     planned=new_plans, ticks=run.ticks)
+                                     planned=new_plans, ticks=run.ticks, lines=lines)
 
 
 def main(argv):
@@ -269,6 +302,7 @@ def main(argv):
     gate = {"ended": [], **(needs_triage.read_json(triage, needs_triage.GATE_PATH, needs_triage.GATE_BRANCH, token)[0] or {})}
     last, state_sha = needs_triage.read_json(triage, "state.json", BRANCH, token)
     cache, cache_sha = needs_triage.read_json(triage, "cache.json", BRANCH, token)
+    summaries = summary_save.read(triage, token)[0]
     cold = cache is None
     if cold or state_sha == main_sha:  # a branch made from main holds main's state.json until a shadow run has written its own
         last = None
@@ -276,7 +310,7 @@ def main(argv):
         raise RuntimeError(f"couldn't list the open PRs of {', '.join(failed)}, and there is no cache to keep them from")
     cache = cache or {}
     run = SimpleNamespace(triage=triage, token=token, bot=bot, now=now, routine=routine, routine_blocks=dict(routine_blocks),
-                          poller=poller, gate=gate, team=pr.team_list(triage, token), replies=[], reminders=[], ticks=[])
+                          poller=poller, gate=gate, team=pr.team_list(triage, token), replies=[], reminders=[], ticks=[], summaries=summaries)
     team_hash = hashlib.sha256(",".join(sorted(name.lower() for name in run.team)).encode()).hexdigest()[:12]
 
     built = {key: item for key, item in cache.items() if key.partition("#")[0] in failed}
@@ -338,14 +372,18 @@ def main(argv):
     files["COMPARE.md"] = dashboard_compare.compare(routine, state["prs"], now, {key for key, item in built.items() if item["carried"]},
                                                      (last or {}).get("last_run_at"), (last or {}).get("prs"))
     files["state.json"] = json.dumps(state, indent=1, ensure_ascii=False)  # last: a failed write before it keeps last_run_at
+    summarise = to_summarise(run.replies, summaries)
     if os.environ.get("DRY_RUN") == "1":
-        log(f"[dry run] would write {', '.join(files)} to {BRANCH}")
+        log(f"[dry run] would write {', '.join(files)} to {BRANCH} and hand {len(summarise)} replies to the summary writer")
     else:
         created = needs_triage.ensure_branch(triage, token, BRANCH)  # with main's files in it, so their shas are read again
         known = {} if created else {"state.json": state_sha, "cache.json": cache_sha}
         for path, content in files.items():
             sha = known[path] if path in known else needs_triage.read_text(triage, path, BRANCH, token)[1]
             needs_triage.write_text(triage, token, BRANCH, path, content, sha, f"Dashboard shadow run {now:%Y-%m-%d %H:%M} UTC")
+        if summarise:
+            log(f"{len(summarise)} replies to summarise")
+            hand_over(summarise)
     log(f"API calls left this hour: STATE_TOKEN {calls_left(token)}, BOT_TOKEN {calls_left(bot)}")
     return 0
 
