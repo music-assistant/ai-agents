@@ -1,0 +1,22 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "f7c50659a25c4d7cdb3a2a4090825d19dba31cc3",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 139,
+   "explanation": "A handover only suppresses a leftover vendor, not a leftover URI. After play_media's one preferred_source update, the next poll still sees the previous non-MA URL and this returns external (or that service), so core treats it as a takeover and ends the queue that just started. While _ma_stream_uri is set, a URI that is not yet ours should stay the queue, as the old network-mode path did."
+  },
+  {
+   "severity": "critical",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1127,
+   "explanation": "While our URI is still loaded this overwrites _ma_session_vendor with whatever vendor the poll just reported, so a different app's vendor that arrives before the URI clears is remembered as ours. The following empty-URI report then matches and is ignored, and the queue stays active while Tidal Connect (or similar) is actually playing."
+  }
+ ],
+ "request_id": "server-8233-push-f7c50659a25c",
+ "seconds": 207.26245327,
+ "credits": 69.3362
+}
