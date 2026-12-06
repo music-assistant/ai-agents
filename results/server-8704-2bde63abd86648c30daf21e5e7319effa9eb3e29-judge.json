@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2bde63abd86648c30daf21e5e7319effa9eb3e29",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "Server: for local files, a shared id only confirms a match when the title or an artist agrees too",
+    "status": "met",
+    "evidence": "music_assistant/controllers/music/media/tracks.py:2087 (_confirm_library_candidate adds tracks_share_title_or_artist when any mapping is a non-streaming provider), used both on add (base.py:2507, 2521) and in merge_recording_duplicates (tracks.py:964); covered by tests test_files_sharing_only_an_id_stay_apart, test_file_and_streaming_track_sharing_only_an_id_stay_apart and test_library_tracks_sharing_only_a_recording_id_stay_apart"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "merge_recording_duplicates skipped the title/artist check for library tracks, so a wrong recording id in a file's tags could still merge different tracks during MusicBrainz linking; add a test for this path.",
+    "raised_by": [
+     "pullreview-6213792898",
+     "review-4819357865"
+    ],
+    "settled_by": [
+     "review-4819394012"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR stops a wrong or reused ISRC or MusicBrainz id in a file's tags from merging two different tracks. When one side comes from the user's own files, a shared id now only joins two tracks when the title or an artist also matches. Matching between streaming services works as before.\n\nThe earlier requested change is fixed. `merge_recording_duplicates` now runs every candidate through the same check (`music_assistant/controllers/music/media/tracks.py:964`), and a new test covers that path. That also fully meets backlog#612.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Fully covers backlog#612: a shared id only merges tracks from the user's own files when the title or an artist also matches, both when tracks are added and when they are merged after a lookup.",
+    "draft": null
+   }
+  },
+  "summary": "No new issues found. The earlier critical about merge_recording_duplicates is fixed and tested, and backlog#612 is met."
+ },
+ "request_id": "server-8704-issue-7466892924",
+ "seconds": 29.098908429000062,
+ "credits": 22.9408
+}
