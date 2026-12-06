@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cb7883f91c810754493166cb0724724f0f37639a",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/sync_group/player.py",
+   "line": 2020,
+   "explanation": "`_join_released_members` now runs after `set_members` has released the old leader's lock. It checks `self.sync_leader is not leader` once, then calls `_activate_output_protocol` and `target.set_members` without holding the new leader's lock. A stop or member change on the group during that window can therefore run at the same time as the join. Take the new leader's lock after the wait and repeat the leader check under that lock before joining.",
+   "principle": "Re-check group state under the player lock before acting on a session that may have changed during a wait (prior project decision).",
+   "citation_url": "https://github.com/music-assistant/server/pull/3698#discussion_r3082704562"
+  }
+ ],
+ "request_id": "server-8718-issue-7466650430",
+ "seconds": 246.94879120599998,
+ "credits": 118.16532
+}
