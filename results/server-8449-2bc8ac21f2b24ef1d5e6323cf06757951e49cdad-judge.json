@@ -1,10 +1,133 @@
 {
- "status": "failed",
+ "status": "ok",
  "model": "claude-opus-5.5",
  "head_sha": "2bc8ac21f2b24ef1d5e6323cf06757951e49cdad",
- "error": "timeout",
- "answer": null,
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "When both sides got the same MAC from ARP, it is already in the stored identifiers or cached_arp_mac. _store_protocol writes the ARP-resolved device MAC to both. So the earlier stored_macs/macs check returns True before the arp_mac check. No reachable state stores a matching arp_mac that is missing from stored_macs.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 352
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Dropping the old identifiers on a takeover is intended. A lost arp_mac only matters when ARP fails on one return and the receiver also gets a new IP on the next one. Even then a kept arp_mac would not match: stored_macs doesn't read CONF_ARP_MAC, and the arp_mac check only returns False.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 774
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only AirPlay forces ARP. Two AirPlay protocols can't share one player (one protocol per domain), and the reported MAC is kept when it differs. A wrong merge behind a MAC-NAT extender needs a non-AirPlay device whose MAC was also ARP-resolved to the extender's MAC, and existing behaviour already has that risk.",
+    "file": "music_assistant/controllers/players/lifecycle.py",
+    "line": 1126
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Storing the ARP result in its own key is what the last review asked for. Changing what cached_arp_mac means would affect every provider that relies on it.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 733
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The description keeps the template's headings and puts its detail as bullets under 'What does this implement/fix?'. The automated description check passed. It is long but specific to the change.",
+    "file": "pr.md",
+    "line": null
+   },
+   {
+    "ids": [
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The docstring of the private method explains internals over several lines; the repository's docstring style asks for a short, caller-facing one.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 320
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Make the returns-under-a-new-id takeover opt-in (AirPlay only) and keep the device match and UUID veto for other providers.",
+    "raised_by": [
+     "pullreview-6159716869",
+     "review-4776634418"
+    ],
+    "settled_by": [
+     "review-4777657794",
+     "review-4777694885"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't link on an away protocol's stored IP when both sides have hardware MACs that differ.",
+    "raised_by": [
+     "pullreview-6159716869",
+     "review-4776634432",
+     "review-4777695145"
+    ],
+    "settled_by": [
+     "review-4817975577",
+     "review-4817989774"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Update the player controller and AirPlay READMEs for the new name-and-host path and the forced ARP lookup.",
+    "raised_by": [
+     "pullreview-6159716869"
+    ],
+    "settled_by": [
+     "review-4777658063"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Only count a stored MAC as a hardware MAC when an ARP lookup actually found it, with a test for a record holding a globally administered random id.",
+    "raised_by": [
+     "review-4818018782"
+    ],
+    "settled_by": [
+     "review-4818137637",
+     "review-4818152328"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @JavanPoirier! This keeps an AirPlay receiver that makes up a new random id at every start on one player. An AirPlay protocol now takes the place of an away protocol with the same name and the same MAC. It also does so with the same old IP, but only while one side has no MAC from ARP. A new id under the same service name also takes the old receiver offline. Every earlier requested change is fixed: the takeover is opt-in for AirPlay, the IP fallback respects hardware MACs, the READMEs describe the path, and only a MAC from ARP counts as a hardware MAC. Thanks also for running it on your own stick for a week.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "No confirmed critical or problem findings, and all earlier requested changes are fixed. The PR changes a player provider and needs a hardware test; the PR description reports one on a real device."
+ },
  "request_id": "server-8449-push-2bc8ac21f2b2",
- "seconds": 300.072619989,
- "credits": null
+ "seconds": 235.701417726,
+ "credits": 76.3593
 }
