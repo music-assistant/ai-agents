@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dcee73ad209ad4f30da4e2d6ae199d9763a18dc4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 86,
+   "explanation": "The `phishin` route matches everything under `/api/v2/`, which includes `/shows/random`. That endpoint backs the provider's \"Random Show\" browse entry (`_browse_random`), and the new test in `test_routes.py` sends it through the proxy on purpose. The proxy caches each answer for all servers, so for as long as an answer stays cached every install would get the same \"random\" show.",
+   "principle": "Fix a problem at its root and in the place that owns it, without changing behaviour. A cache must not serve a request whose answer is meant to differ on each call: keep the random endpoint direct, for example with narrower `path_prefixes`, or bust the cache.",
+   "citation_url": "https://github.com/music-assistant/server/pull/1161#discussion_r1535625864"
+  }
+ ],
+ "request_id": "server-8673-issue-7451952937",
+ "seconds": 45.318598922999996,
+ "credits": 36.86186
+}
