@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9172377c02f2f2383a26103363fbd176b4f0587e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`register` checks whether the waiting set it created is still the one stored for that protocol id. A later `register` makes a new set, so a call that re-registers after `unregister` (for example a reconnect) still attaches. Only registrations that were waiting before the unregister are called off.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 107
+  },
+  {
+   "fact": "Every caller that unregisters and then registers again awaits `unregister` first, so the new registration is queued after the old ones were popped.",
+   "file": "music_assistant/providers/airplay/provider.py",
+   "line": 501
+  },
+  {
+   "fact": "Sendspin's client update awaits `unregister` before it calls `register`, so the reconnect registration is not called off.",
+   "file": "music_assistant/providers/sendspin/provider.py",
+   "line": 2461
+  },
+  {
+   "fact": "Turning a protocol off calls `unregister`, which now also drops a registration that is still waiting. That registration would have stopped at the teardown or wants-protocol check anyway, so the result is the same.",
+   "file": "music_assistant/controllers/players/config_changes.py",
+   "line": 105
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. When a device is lost or forgotten, a registration of it that is still waiting for the register lock is called off. A later re-registration still goes through, and the new tests cover both the lost and the forgotten case.",
+ "request_id": "server-8653-issue-7449521671",
+ "seconds": 96.875903336,
+ "credits": 36.38246
+}
