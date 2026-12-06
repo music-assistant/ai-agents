@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 11:17 UTC
+# Compare, 2026-12-06 12:21 UTC
 
 - PRs compared: 80
 - Carried over: 49
-- Verdicts agreeing: 21, differing: 10
-- Statuses agreeing: 20, differing: 11
+- Verdicts agreeing: 22, differing: 9
+- Statuses agreeing: 21, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,6 +17,7 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
+| mobile-app#1489 | badges | maintainer merges | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -92,17 +93,10 @@
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
 | server#8290 | badges | fixup pushed by maintainer after the author's hardware test | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
-| server#8537 | verdict | ready to merge | almost ready |
-| server#8537 | status | needs maintainer attention | waiting for author |
-| server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
-| server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
 
 ## Only in the routine
 
-- frontend#3581
-- frontend#3582
-- server#8645
-- server#8674
+- server#8537
 
 ## Only here
 
@@ -112,7 +106,6 @@
 - mobile-app#809
 - mobile-app#1336
 - mobile-app#1488
-- mobile-app#1489
 - models#497
 - models#498
 - models#499
@@ -150,3 +143,4 @@
 - server#8666
 - server#8669
 - server#8672
+- server#8675
