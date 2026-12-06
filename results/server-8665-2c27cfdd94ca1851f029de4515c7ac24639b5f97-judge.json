@@ -1,0 +1,52 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2c27cfdd94ca1851f029de4515c7ac24639b5f97",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "`step=0.01` is passed to ConfigEntry, but both pins are still music-assistant-models==1.1.258. The PR description says that release has no `step` field, so get_config_entries raises a TypeError and lint and the tests fail until the pin is bumped.",
+    "file": "pyproject.toml",
+    "line": 30
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Values already saved as 1.0 are still read as they are. Nothing migrates them, so affected users keep perfect-match-only behaviour until they change the setting.",
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 470
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This sets `step=0.01` on AcoustID's \"Minimum match score\" setting, so the slider no longer rounds the value to 1.0. The fix itself is right, but it can't merge until the models dependency supports the new argument.\n\n**Requested changes**\n\n1. [CRITICAL] `music-assistant-models` is still pinned to `1.1.258` in `pyproject.toml:30` and `requirements_all.txt:56`. That release has no `step` field on `ConfigEntry`, so `get_config_entries` in `music_assistant/providers/acoustid_lookup/provider.py:148` raises a TypeError. AcoustID's settings break and lint and the tests fail. Bump both pins to the models release that includes the `step` field (models PR 511) in this PR.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/acoustid_lookup/provider.py",
+    "line": 148,
+    "body": "[CRITICAL] The pinned `music-assistant-models==1.1.258` (`pyproject.toml:30`, `requirements_all.txt:56`) has no `step` field on `ConfigEntry`, so this raises a TypeError when the settings load. Bump both pins to the models release with the new field before merging.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One critical issue: the models pin isn't bumped, so the new `step` argument breaks AcoustID's settings, lint and the tests. No spec is linked and no hardware test is needed."
+ },
+ "request_id": "server-8665-issue-7450312208",
+ "seconds": 31.48813318400005,
+ "credits": 16.41234
+}
