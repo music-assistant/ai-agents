@@ -1671,3 +1671,11 @@ def test_no_4c_fields_outside_shadow(gh, monkeypatch):
     saved = entry(gh, request["request_id"])
     assert "bump" not in saved and "backport_applies" not in saved
     assert not any("check-runs" in call for call in gh.calls)
+
+
+def test_shadow_bump_whose_ci_cant_be_read_still_posts_the_review(gh, monkeypatch):
+    request = a_bump(gh, True, monkeypatch=monkeypatch)
+    gh.broken.add(f"GET repos/music-assistant/server/commits/{H}/check-runs")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    assert entry(gh, request["request_id"])["bump"] == {"approve": False, "why": ["CI can't be read"]}
+    assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1

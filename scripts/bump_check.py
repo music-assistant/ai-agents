@@ -13,14 +13,19 @@ PREFIX = re.compile(r"^\s*\w+(\([^)]*\))?!?:\s*")
 DEPENDABOT = re.compile(r"^bump\s+(?P<rest>.+?)(?:\s+in\s+/\S*)?$", re.I)
 RENOVATE = re.compile(r"^update\s+(?:dependency\s+)?(?P<name>[^\s,]+)\s+to\s+(?P<new>v?\d\S*)$", re.I)
 PART = re.compile(r"^(?P<name>[^\s,]+)(?:\s+from\s+(?P<old>v?\d\S*)\s+to\s+(?P<new>v?\d\S*))?$", re.I)
-VERSION = re.compile(r"v?(\d+(?:\.\d+)*)", re.I)
+VERSION = re.compile(r"v?(\d+(?:\.\d+)*)", re.I)  # all of a version: a pre-release or local tag is unreadable
 URL = re.compile(r"[\w+.-]+://(?:[^/\s\"'@]*@)?([^/\s\"':]+)")
-CHANGED = re.compile(r"^[+-](?![+-]{2})(.*)$", re.M)
+VALUES = {  # where a lockfile says what a package is fetched from
+    "npm": re.compile(r'"resolved"\s*:\s*"([^"]*)"'),
+    "yarn": re.compile(r'^\s*resolved\s+"?([^"\s]*)'),
+    "toml": re.compile(r'\b(?:url|registry|git|path|directory|editable|virtual)\s*=\s*"([^"]*)"'),
+    "pnpm": re.compile(r"\b(?:tarball|repo|registry):\s*([^\s,}]+)"),
+}
 DECLARES = [re.compile(pattern) for pattern in (
-    r"\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{",  # package-lock.json
+    r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{",  # package-lock.json
     r"^name = \"([^\"]+)\"",  # uv.lock, poetry.lock
-    r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@[^:]*:$",  # yarn.lock
-    r"^/?((?:@[^/\s]+/)?[^@\s]+)@[^:\s]+:$",  # pnpm-lock.yaml
+    r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@.*:$",  # yarn.lock
+    r"^\s+'?/?((?:@[^/\s]+/)?[^@\s]+)@[^:\s']+'?:$",  # pnpm-lock.yaml
     r"^((?:\w|[.-])+)\s*(?:==|>=|<=|~=|\[)",  # requirements.txt
 )]
 
@@ -45,7 +50,7 @@ def bumped(title):
 
 
 def parse(version):
-    match = VERSION.match(version or "")
+    match = VERSION.fullmatch((version or "").strip())
     return None if not match else [*(int(n) for n in match[1].split(".")), 0, 0][:3]
 
 
@@ -62,8 +67,21 @@ def is_lockfile(path):
     return name in LOCKFILES or bool(re.fullmatch(r"requirements.*\.txt", name))
 
 
+def kind_of(path):
+    name = path.rsplit("/", 1)[-1]
+    return {"package-lock.json": "npm", "yarn.lock": "yarn", "pnpm-lock.yaml": "pnpm", "uv.lock": "toml", "poetry.lock": "toml"}.get(name, "requirements")
+
+
+def declared(content):
+    for rx in DECLARES:
+        if match := rx.search(content):
+            return norm(match[1])
+    return None
+
+
 def lockfile_problems(files, names):
-    """What is wrong with the lockfile hunks: a source outside the official registries, or a package that isn't one of names."""
+    """What is wrong with the lockfile hunks: a source outside the official registries, or a changed line that isn't one of names' packages.
+    Every line of a hunk is read, the unchanged ones too: a changed line belongs to the last package declared above it."""
     wanted, problems = {norm(name) for name in names}, []
     for file in files:
         path = file["filename"]
@@ -72,16 +90,39 @@ def lockfile_problems(files, names):
         if "patch" not in file:
             problems.append(f"{path} changes can't be read")
             continue
-        lines = CHANGED.findall(file["patch"])
-        hosts = {host.lower() for line in lines for host in URL.findall(line)}
-        loose = [line for line in lines if re.search(r"\"resolved\"\s*:\s*\"(?![\w+.-]+://)", line)]
+        kind, current, others, unknown, hosts, loose = kind_of(path), None, set(), False, set(), False
+        for line in file["patch"].splitlines():
+            if line.startswith("@@"):
+                current = None
+                continue
+            if line[:1] not in ("+", "-", " "):
+                continue
+            changed, content = line[0] in "+-", line[1:].rstrip()
+            current = declared(content) or current
+            if not changed:
+                continue
+            if current is None:
+                unknown = True
+            elif current not in wanted:
+                others.add(current)
+            if kind == "requirements":
+                hosts.update(host.lower() for host in URL.findall(content))
+            elif kind in VALUES:
+                for value in VALUES[kind].findall(content):
+                    if match := URL.search(value):
+                        hosts.add(match[1].lower())
+                    else:
+                        loose = True
+            if kind == "toml" and re.search(r"\bsource\s*=\s*\{", content) and "registry" not in content:
+                loose = True
         for host in sorted(hosts - HOSTS):
             problems.append(f"{path} points at {host}, not an official registry")
         if loose:
             problems.append(f"{path} has a source that isn't a registry URL")
-        others = sorted({norm(m[1]) for line in lines for rx in DECLARES if (m := rx.search(line.strip()))} - wanted)
+        if unknown:
+            problems.append(f"{path} has a changed line the package of which can't be told")
         if others:
-            problems.append(f"{path} changes packages that aren't bumped: {', '.join(others)}")
+            problems.append(f"{path} changes packages that aren't bumped: {', '.join(sorted(others))}")
     return problems
 
 
@@ -112,6 +153,8 @@ def problems(pull, files, check_runs, triage):
         elif triage["breaking"]:
             why.append(f"the release notes of {name} show a breaking change")
     why += lockfile_problems(files, [name for name, _, _ in found])
-    if not ci_green(check_runs):
+    if check_runs is None:
+        why.append("CI can't be read")
+    elif not ci_green(check_runs):
         why.append("CI isn't green")
     return list(dict.fromkeys(why))

@@ -42,7 +42,7 @@ def test_bumped(title, expected):
 
 @pytest.mark.parametrize("old, new, expected", [
     ("1.2.3", "1.2.4", "patch"), ("1.2", "1.3", "minor"), ("1.9", "2.0", "major"), ("v1.2.3", "v1.2.4", "patch"),
-    ("1.0.0", "1.0.0", None), ("1.2.4", "1.2.3", None), ("abc", "1.2.3", None), (None, "1.2.3", None), ("1.2.3", None, None),
+    ("1.0.0", "1.0.0", None), ("3.9.1", "3.10.0rc1", None), ("3.9.1", "3.10.0-beta.1", None), ("3.9.1", "3.10.0.dev1", None), ("1.2.4", "1.2.3", None), ("abc", "1.2.3", None), (None, "1.2.3", None), ("1.2.3", None, None),
 ])
 def test_change(old, new, expected):
     assert bc.change(old, new) == expected
@@ -51,15 +51,28 @@ def test_change(old, new, expected):
 @pytest.mark.parametrize("files, names, expected", [
     ([NPM], ["left-pad"], []),
     ([UV], ["aiohttp"], []),
-    ([lock("uv.lock", '+sdist = { url = "https://evil.example/x.tar.gz" }')], ["aiohttp"], ["uv.lock points at evil.example, not an official registry"]),
-    ([lock("uv.lock", '+source = { git = "git+https://github.com/x/y" }')], ["y"], ["uv.lock points at github.com, not an official registry"]),
-    ([lock("package-lock.json", '+      "resolved": "file:../x"')], ["x"], ["package-lock.json has a source that isn't a registry URL"]),
+    ([lock("uv.lock", ' name = "aiohttp"', '+sdist = { url = "https://evil.example/x.tar.gz" }')], ["aiohttp"], ["uv.lock points at evil.example, not an official registry"]),
+    ([lock("uv.lock", ' name = "y"', '+source = { git = "git+https://github.com/x/y" }')], ["y"], ["uv.lock points at github.com, not an official registry", "uv.lock has a source that isn't a registry URL"]),
+    ([lock("package-lock.json", '   "node_modules/x": {', '+      "resolved": "file:../x"')], ["x"], ["package-lock.json has a source that isn't a registry URL"]),
     ([lock("package-lock.json", '+  "node_modules/a/node_modules/other": {')], ["left-pad"],
      ["package-lock.json changes packages that aren't bumped: other"]),
     ([lock("uv.lock", '+name = "other_pkg"')], ["Other.Pkg"], []),
     ([{"filename": "uv.lock"}], ["aiohttp"], ["uv.lock changes can't be read"]),
     ([lock("requirements.txt", "-orjson==3.9.0", "+orjson==3.9.1")], ["orjson"], []),
     ([lock("src/app.py", '+x = "https://evil.example"')], ["orjson"], []),
+    ([NPM], ["something-else"], ["package-lock.json changes packages that aren't bumped: left-pad"]),
+    ([UV], ["something-else"], ["uv.lock changes packages that aren't bumped: aiohttp"]),
+    ([lock("uv.lock", ' name = "multidict"', '-version = "6.0.4"', '+version = "6.0.5"')], ["aiohttp"],
+     ["uv.lock changes packages that aren't bumped: multidict"]),
+    ([lock("package-lock.json", '     "node_modules/other": {', '-      "version": "1.0.0",', '+      "version": "1.0.1",')], ["left-pad"],
+     ["package-lock.json changes packages that aren't bumped: other"]),
+    ([lock("poetry.lock", ' name = "other"', '-version = "1.0.0"', '+version = "1.0.1"')], ["aiohttp"],
+     ["poetry.lock changes packages that aren't bumped: other"]),
+    ([lock("uv.lock", '-version = "3.9.1"', '+version = "3.9.2"')], ["aiohttp"], ["uv.lock has a changed line the package of which can't be told"]),
+    ([lock("requirements.txt", "+--extra-index-url https://evil.example/simple")], ["orjson"],
+     ["requirements.txt points at evil.example, not an official registry",
+      "requirements.txt has a changed line the package of which can't be told"]),
+    ([lock("package-lock.json", '   "node_modules/left-pad": {', '+      "funding": {', '+        "url": "https://github.com/sponsors/x"')], ["left-pad"], []),
 ])
 def test_lockfile_problems(files, names, expected):
     assert bc.lockfile_problems(files, names) == expected
@@ -92,6 +105,10 @@ def test_a_title_that_names_no_version_goes_to_a_human():
 
 def test_an_unparseable_title_is_a_problem():
     assert bc.problems(pull("Fix the player"), [], GREEN, NOTES) == ["the title doesn't say which package is bumped"]
+
+
+def test_ci_that_cant_be_read_is_a_problem():
+    assert bc.problems(pull(), [UV], None, NOTES) == ["CI can't be read"]
 
 
 @pytest.mark.parametrize("runs, green", [

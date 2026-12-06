@@ -587,7 +587,10 @@ def bump_of(entry, approval, answer, pull, repo, head, token):
     """Whether the routine would approve this bump, and what stops it: the review's own blockers but NOT_HERE, and the bump rules'."""
     if approval is None:
         return {"approve": False, "why": [BUMP_UNREAD]}
-    runs = (rg.api("GET", f"repos/{pr.ORG}/{repo}/commits/{head}/check-runs?per_page=100", token) or {}).get("check_runs", [])
+    try:
+        runs = (rg.api("GET", f"repos/{pr.ORG}/{repo}/commits/{head}/check-runs?per_page=100", token) or {}).get("check_runs", [])
+    except RuntimeError:
+        runs = None  # a shadow-only read never stops a review
     rules = bump_check.problems(pull, approval[1], runs, answer.get("triage") or {})
     return {"approve": entry["verdict"] == "ready-to-merge" and entry["blocked"] == [NOT_HERE] and not rules,
             "why": [*(item for item in entry["blocked"] if item != NOT_HERE), *rules]}
