@@ -73,7 +73,7 @@ def planned_part(entry):
             lines.append(f"- {cell_text(item['action'])}: {cell_text(item['detail'])}")
             body = item.get("text") or (json.dumps(item["data"], indent=1, ensure_ascii=False) if item.get("data") else "")
             if body:
-                lines += ["", "  ```", *(f"  {line}" for line in body.splitlines()), "  ```", ""]
+                lines += ["", *(f"  {line}" for line in fenced(body).splitlines()), ""]
         if lines:
             parts.append(f"**{label}:**\n\n" + "\n".join(lines).rstrip("\n"))
     return "\n\n".join(parts)

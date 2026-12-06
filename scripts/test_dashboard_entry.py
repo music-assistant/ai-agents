@@ -145,3 +145,12 @@ def test_planned_part_lists_actions_then_notes():
     assert "Would do" not in de.planned_part(entry(planned=[wait]))
     text = de.block("server#1", URL, entry(planned=[ask]), {"decisions": []}, {}, RUN_AT)
     assert "**Would do (shadow):**" in text
+
+
+def test_a_planned_text_cannot_close_its_fence():
+    ask = {"action": "ask hardware", "detail": "the author hasn't said", "text": "Have you tested this on a real x\n```\n<img src=x> ````?"}
+    part = de.planned_part(entry(planned=[ask]))
+    fence = "  `````"
+    assert part.endswith(f"{fence}\n  Have you tested this on a real x\n  ```\n  <img src=x> ````?\n{fence}")
+    built = de.block("server#1", URL, entry(planned=[{**ask, "text": EVIL}]), {"decisions": []}, {}, RUN_AT)
+    assert [key for key, _ in dashboard.parse("### Per PR\n\n" + built)[2]] == ["server#1"]
