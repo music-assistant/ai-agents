@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f1c96c2a2dd08fe62ef6b4a85edc407b3df1cf2d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/provider_proxy/test_theaudiodb.py",
+   "line": 129,
+   "explanation": "The private helper `_make_provider` has a docstring of several lines with a `:param:` list. The guidelines ask for one-line docstrings on private helpers.",
+   "fix": "Cut it to a single line, e.g. \"Return a TheAudioDB provider with every lookup enabled and no persistent cache.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `_ENCODED_IN_PATH` check in `match_route` applies to every route, but it can only send more requests direct. The existing routes put free text in the query, which the check ignores, and never in the path: LRCLIB uses `/api/get?...` and Spotify and Apple Music search use query parameters. Their routing is unchanged.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 146
+  },
+  {
+   "fact": "While the budget is used up, TheAudioDB now raises `ProxyBudgetUsedUpError`, a `ResourceTemporarilyUnavailable`. Every caller of the metadata lookups already catches that error: enrichment through `_TEMPORARY_ERRORS`, radio artwork directly, and the lyrics fallback through `except Exception`. `use_cache` doesn't cache a raised error.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 96
+  },
+  {
+   "fact": "TheAudioDB's `_get_data` sends its key only in the `X-API-KEY` header, which the route lists as the app's key. `proxied_headers` forwards only Accept and Accept-Language, so Music Assistant's key never reaches the proxy.",
+   "file": "music_assistant/providers/theaudiodb/__init__.py",
+   "line": 460
+  }
+ ],
+ "unread": [],
+ "summary": "The new TheAudioDB route and the check that keeps encoded `%`, `/` and `\\` paths direct are correct, and every caller already handles the budget wait. No schema bump is needed. Only one optional docstring point in a test helper.",
+ "request_id": "server-8667-issue-7450896175",
+ "seconds": 75.28821334000003,
+ "credits": 39.61932
+}
