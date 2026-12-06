@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "81731404ef5a62f5aa990e5571c065dcf5d4f76d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2796,
+   "explanation": "The new private helpers (_refuse_ended_flow, _plan_flow_stream, _stream_flow, _write_flow_stream, _flow_audio_input, _unregister_open_stream) have multi-line docstrings with parameter lists; the review guidelines ask for one-line docstrings on private methods.",
+   "fix": "Shorten the private-method docstrings to one line."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "_serve_live_flow and _encode_live_flow, whose signatures changed to take a _FlowStreamPlan, are each called only from inside controller.py, and both callers were updated.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1530
+  },
+  {
+   "fact": "get_stream previously called get_queue_flow_stream without consumer_connected; _flow_audio_input defaults it to None, so that call is unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1696
+  },
+  {
+   "fact": "_unregister_open_stream has the same remove-and-drop-empty logic that _end_item_request and the flow write loop each had inline before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4619
+  }
+ ],
+ "unread": [],
+ "summary": "Splitting the flow-stream handler into smaller steps keeps the same order, checks and lead-out handling, and new tests cover the open-stream registration and overlay mixing. Only a minor docstring-style point.",
+ "request_id": "server-8703-issue-7462439080",
+ "seconds": 56.250569192,
+ "credits": 36.36858
+}
