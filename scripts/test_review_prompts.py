@@ -76,6 +76,15 @@ def test_review_has_the_triage_step_3_rules():
     assert "self-check" not in doc.lower()
 
 
+def test_a_file_whose_changed_parts_were_all_read_counts_as_read_everywhere():
+    rule = "whose changed parts you all read counts as read, even if you didn't read the rest of it"
+    assert rule in text("review.md") and rule in (ROOT / "TRIAGE.md").read_bytes().decode("utf-8")
+    assert "every file with a changed part you did not read" in text("review.md")
+    assert "`unread` (files with a changed part that review didn't read)" in text("judge.md")
+    for name in ("review.md", "judge.md"):
+        assert "read in full)" not in text(name) and "did not read in full" not in text(name)
+
+
 def test_review_has_the_shared_memory_paragraph():
     doc = text("review.md")
     for part in ("Never read `memory.md` whole", "`## rule: `", "`## area: `", "A rule is a project standard", "A note is background on how the code behaves",
