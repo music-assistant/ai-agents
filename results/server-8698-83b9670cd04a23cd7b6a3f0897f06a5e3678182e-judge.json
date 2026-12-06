@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83b9670cd04a23cd7b6a3f0897f06a5e3678182e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Selected live sources are built without a queue_item_id (audio_sources.py:1043, player_state.py:1297), so the uniq hash branch never runs and the rewritten comment explains dead code. This is a cleanup nit, not a bug.",
+    "file": "music_assistant/providers/snapcast/provider.py",
+    "line": 606
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt!\n\nThis removes the old code that played a live source (Spotify Connect, AirPlay receiver, line-in and others) as a queue item, and the tests for it. A live source is now only selected on a player. A queue saved before the change keeps such an item, marks it unavailable, and playback skips it. Playing a folder no longer queues a live source. The plugin comments and the streams and player-queues READMEs now describe how it works. The removal is clean: every live play request still goes through source selection, and no caller uses the removed parameters.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The change touches player providers and live receivers (Snapcast, Sendspin, AirPlay, Spotify Connect, VBAN), so please check on a real device that selecting a live source still plays before merging.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Snapcast or Sendspin player playing a live source like Spotify Connect",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This is a clean removal of the dead code that played live sources from the queue. The only finding is a minor dead branch in Snapcast, and a test on a real device is still needed."
+ },
+ "request_id": "server-8698-issue-7465086462",
+ "seconds": 34.389208276999966,
+ "credits": 22.58922
+}
