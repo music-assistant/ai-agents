@@ -1,0 +1,80 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b5c7bf9a9257e7358c366dd5420ab220043d4c44",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "CONF_CACHED_ARP_MAC is written from device_info's MAC (protocol_linking.py:720), which is still the reported random id when ARP did not run (records from before this PR) or failed. With a globally administered random id stored and a later successful ARP, the check returns False before the IP fallback, so the receiver gets a new player once. That is the case the PR sets out to fix. It is not a regression from dev, and later returns work once the record holds the ARP MAC, so this is a problem, not critical.",
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 354
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Limit the take-over-by-name rule to AirPlay (opt-in) and keep the identifier veto for every other provider.",
+    "raised_by": [
+     "pullreview-6159716869",
+     "review-4776634418"
+    ],
+    "settled_by": [
+     "review-4777657794",
+     "review-4777694885"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Use an away protocol's stored IP only while one side has no hardware MAC; two different hardware MACs are two devices.",
+    "raised_by": [
+     "pullreview-6159716869",
+     "review-4776634432",
+     "review-4777695145"
+    ],
+    "settled_by": [
+     "review-4817975577"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Describe the new name-and-host path and the forced ARP lookup in the players and AirPlay READMEs.",
+    "raised_by": [
+     "pullreview-6159716869"
+    ],
+    "settled_by": [
+     "review-4777658063"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @JavanPoirier! This keeps an AirPlay receiver that makes up a new random id at every start on one player. A protocol whose name identifies its device can take the place of an away protocol with the same name and the same MAC, or the same old IP while one side has no hardware MAC. The opt-in flag, the forced ARP lookup and the README updates from the last round all look good. One gap is left: in a common case, the new MAC check still blocks the takeover.\n\n**Requested changes**\n\n1. [PROBLEM] The \"both have a hardware MAC and they differ\" check in `music_assistant/controllers/players/protocol_linking.py:354` reads the stored `cached_arp_mac` as a MAC that ARP found. That value is really just the protocol's `device_info` MAC (line 720). For records saved before this PR, or when ARP failed, it is the receiver's random id, and those mostly look globally administered. When the receiver comes back with a working ARP lookup, the MACs differ, the IP fallback is skipped, and it gets a new player again. That happens at the first restart after upgrading for exactly the players this PR is meant to fix. Please only treat the stored MAC as a hardware MAC when an ARP lookup actually returned it, for example by also storing the ARP result (or a flag) in the protocol record, and add a test for a record whose stored MAC is a globally administered random id.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/players/protocol_linking.py",
+    "line": 354,
+    "body": "[PROBLEM] `cached_arp_mac` is filled from `device_info`'s MAC (line 720), so when ARP was skipped (records from before this PR) or failed, it holds the reported random id. A globally administered random id then counts as a hardware MAC here, the MACs differ, and the IP fallback never runs, so the receiver still gets a duplicate player at its first restart after upgrading. Only count the stored MAC as a hardware MAC when ARP actually found it, e.g. by also storing the ARP result in the record.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "One problem: the new hardware-MAC veto trusts a stored MAC that may be the random id, so upgraded or ARP-failed records still duplicate once. The earlier requested changes are fixed."
+ },
+ "request_id": "server-8449-push-b5c7bf9a9257",
+ "seconds": 78.596180086,
+ "credits": 34.95306
+}
