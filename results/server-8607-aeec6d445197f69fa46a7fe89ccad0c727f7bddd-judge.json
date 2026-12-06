@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "aeec6d445197f69fa46a7fe89ccad0c727f7bddd",
+ "answer": {
+  "decisions": [],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "The Apple Music route must only land with the #8606 handling, so a used-up proxy budget doesn't put a cooldown on the Apple client's shared throttler and block library and license requests.",
+    "raised_by": [
+     "pullreview-6203947632",
+     "review-4811708166"
+    ],
+    "settled_by": [
+     "review-4812287162",
+     "review-4812305389",
+     "issue-7447978108"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds an `applemusic` route to the provider proxy. Apple Music catalog GETs under `api.music.apple.com/v1/catalog/` that carry no `Music-User-Token` now go through the proxy. Library, station, playback, license and token-check requests stay direct, and nothing is routed until a proxy address is set. The tests build requests the way the Apple Music client builds them, and the README lists the new route.\n\nThe earlier point about #8606 is still fixed. When the budget is used up, the code raises `ProxyBudgetUsedUpError` (`music_assistant/controllers/provider_proxy/controller.py:46`), which is not a `RateLimited`. So the Apple client's shared throttler gets no cooldown, and library and license requests are not held back.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "No findings to check and no spec; the earlier point about landing after #8606 is fixed in the code. This looks good."
+ },
+ "request_id": "server-8607-push-aeec6d445197",
+ "seconds": 30.89372906699998,
+ "credits": 28.50138
+}
