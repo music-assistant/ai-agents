@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6ec4edf995d8f0886fd1976be36f562bc25ca37c",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new route only matches requests to the host openapi.tidal.com under /v2/albums, /v2/artists, /v2/searchResults and /v2/tracks. Only the Tidal provider calls that host, so no other provider's requests are routed differently.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 133
+  },
+  {
+   "fact": "The Authorization header is dropped only while on_shared_app() is set. Only get_jsonapi sets it, and only when a country code is known. Tidal collection paths and writes (userCollection..., POST and DELETE) and all api.tidal.com and tidal.com calls fall outside the route, so they still go direct with the user's login.",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 85
+  },
+  {
+   "fact": "_handle_response is private to the Tidal client and both of its callers pass the endpoint. The 404 message change touches only the error text, which no code parses.",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 233
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The Tidal proxy route is limited to catalog lookups, needs the account's country before a lookup is sent to the proxy, waits during a used-up budget like Spotify, has tests, and the README is updated. No schema numbers change, and none needs a bump.",
+ "request_id": "server-8679-issue-7457708257",
+ "seconds": 83.33967902900001,
+ "credits": 46.76868
+}
