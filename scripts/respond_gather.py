@@ -40,6 +40,7 @@ from sandbox_check import TOKENS, RemovalRefused, check_plain, token_shapes  # n
 
 FINISHED = ("done", "failed")
 WAITS = (2, 8)  # seconds before a read that failed is tried again
+MERGE_WAITS = (3, 5, 8)  # seconds before asking again whether a PR merges: GitHub works it out lazily, after a push or a base change
 MAX_TALK = 200_000  # bytes of conversation.md, and of bot-feedback.md
 MAX_THREADS = 300_000  # bytes of asked.md without what is whole in it
 MAX_TALK_PAGES = 10  # pages of 100 of each listing of a PR's comments and reviews that gather reads
@@ -86,7 +87,7 @@ def gather(request, box, token, dry_run=False):
     put(box, "guidelines.md", guidelines(triage, token))
     put(box, "memory-index.md", public("index.md"))
     put(box, "memory.md", public("memory.md"))
-    merged = fetch_code(repo, number, head, box / "repo")
+    merged = fetch_code(repo, number, head, box / "repo", conflicted=pull.get("mergeable") is False)
     try:
         check_plain(box)
     except RemovalRefused as err:
@@ -199,6 +200,16 @@ def api(method, path, token, body=None, **more):
     return again(pr.api, method, path, token, **more) if method == "GET" else pr.api(method, path, token, body, **more)
 
 
+def settled(pull, read):
+    """The PR once GitHub has worked out whether it merges, which it says as null until then; still null after MERGE_WAITS."""
+    for wait in MERGE_WAITS:
+        if pull.get("mergeable") is not None:
+            break
+        time.sleep(wait)
+        pull = read() or pull
+    return pull
+
+
 def load_talk(request, token, whole=False):
     """The PR with its conversation, inline comments and reviews. With whole it reads every page of each listing, not
     the MAX_TALK_PAGES that gather reads."""
@@ -206,6 +217,7 @@ def load_talk(request, token, whole=False):
     pull = api("GET", f"{base}/pulls/{number}", token)
     if pull is None:
         raise RuntimeError("the PR can't be found")
+    pull = settled(pull, lambda: api("GET", f"{base}/pulls/{number}", token))
 
     cut = []
 
@@ -421,8 +433,9 @@ def fetch_diff(repo, number, token):
     return data[:MAX_DIFF].rsplit(b"\n", 1)[0].decode() + "\n", ["`pr.diff` was cut: it holds only the first part of the diff."]
 
 
-def fetch_code(repo, number, head, folder):
-    """Put the PR merged onto its base into a folder, or its head when GitHub's merge isn't of this head. True when merged."""
+def fetch_code(repo, number, head, folder, conflicted=False):
+    """Put the PR merged onto its base into a folder, or its head when GitHub's merge isn't of this head. True when merged.
+    Unless GitHub found conflicts, a merge that isn't of this head yet is waited for over MERGE_WAITS."""
     env = {**{name: os.environ[name] for name in GIT_KEEPS if name in os.environ},
            "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_TERMINAL_PROMPT": "0"}
     url = f"{HOST}/{pr.ORG}/{repo}.git"
@@ -454,9 +467,14 @@ def fetch_code(repo, number, head, folder):
 
         merge = f"refs/pull/{number}/merge"
         merged = False
-        if merge in twice(*at, "ls-remote", url, merge).split():
-            parents = re.findall(r"^parent ([0-9a-f]{40})$", fetch(merge).split("\n\n", 1)[0], re.M)
-            merged = len(parents) == 2 and parents[1] == head
+        for wait in (0, *(() if conflicted else MERGE_WAITS)):
+            if wait:
+                time.sleep(wait)
+            if merge in twice(*at, "ls-remote", url, merge).split():
+                parents = re.findall(r"^parent ([0-9a-f]{40})$", fetch(merge).split("\n\n", 1)[0], re.M)
+                merged = len(parents) == 2 and parents[1] == head
+            if merged:
+                break
         if not merged:
             fetch(head)
         folder.mkdir()
