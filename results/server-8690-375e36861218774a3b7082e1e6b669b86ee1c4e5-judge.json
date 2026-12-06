@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The early return on a buffering snapshot doesn't change what on_source_selected waits for. Before this PR the client.play path also went straight to _wait_for_playing, and the FIFO is emptied before acquisition. The author's 10 real-player handovers had no stalls.",
+    "reason": "The wait for 'playing' in on_source_selected was already there before this PR and applies to the restart path too. The capture FIFO is emptied just before play(), so a session that just moved over does not start out stalled as buffering. The lead's ten real-player handovers showed audio within 1-2.4 s and no stall.",
     "file": "music_assistant/providers/spotify_connect/provider.py",
     "line": 538
    },
@@ -18,11 +18,11 @@
     "ids": [
      "A2"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "_device_active is only None until the first activity report. The daemon sends a playback_state snapshot with is_active as soon as the websocket connects (backend.py:928), so the window is tiny. A device leaving the session is reported by device_changed, which becomes SESSION_INACTIVE and clears playing.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "On connect the daemon sends auth_state (with is_active) before playback_state, so _device_active is known before any session event. A device that stops being active gets device_changed(is_active=False), which becomes SESSION_INACTIVE and clears playing and spotify_session_active. The lead's real-device handovers confirm the second player claims the session.",
     "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
-    "line": 905
+    "line": 904
    },
    {
     "ids": [
@@ -30,7 +30,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "_activate starts the activation with a bare asyncio.create_task and stop() doesn't cancel it. It is bounded by ACTIVATION_STATE_TIMEOUT_S, so the impact is small.",
+    "reason": "self._activation keeps a reference to the task, but stop() never cancels it, so it can outlive an unload by up to the activation timeout. The impact is small.",
     "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
     "line": 540
    }
@@ -38,7 +38,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Confirm the change on real players: handing playback between two players, and taking it back from the Spotify app.",
+    "point": "Confirm the handover on real players before merging (between two players, and taking it back from the Spotify app).",
     "raised_by": [
      "pullreview-6211693111"
     ],
@@ -48,23 +48,25 @@
     "status": "addressed"
    },
    {
-    "point": "Selecting this device in the Spotify app didn't start playback; request a fresh state whenever the device becomes active.",
+    "point": "Selecting this device in the Spotify app did not start playback; request a fresh state whenever the device becomes active, and add a test.",
     "raised_by": [
-     "pullreview-6212059137"
+     "pullreview-6212059137",
+     "review-4817885882"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "A second play() during an activation replaced the first one's future and restarted the context; share the activation in flight.",
+    "point": "A second play() during an activation replaced the pending future and restarted the context; share the activation already in flight.",
     "raised_by": [
-     "pullreview-6212117870"
+     "pullreview-6212117870",
+     "review-4817939888"
     ],
     "settled_by": [],
     "status": "addressed"
    },
    {
-    "point": "After several quick moves Spotify hands over a stale position; leave it until someone reports it.",
+    "point": "Spotify may hand over a stale position after several quick moves; left until someone reports it.",
     "raised_by": [
      "issue-7461365261"
     ],
@@ -82,12 +84,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This changes the Soloist backend of the Spotify Connect provider so it follows only its own device's activity, and passes another device's session on only as its context. Selecting Spotify Connect on a second player now takes the session over. Taking playback back continues the track at its position when the context is the same. Selecting this device in the Spotify app requests a fresh state, and a second play() during an activation now shares the one in flight, so both earlier requested changes are fixed. Your test on real players covers the handover.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This changes the Soloist backend of the Spotify Connect provider so it follows only its own device's activity, and passes another device's session on only as its context. Selecting Spotify Connect on a second player now takes the session over. Taking playback back continues the track at its position when the context is the same. Picking this device in the Spotify app requests a fresh state, and a play() made during an activation shares the one already running. Your test on real players covers the handover.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Both earlier requested changes are fixed and real-player testing is confirmed; only minor points remain. It looks good."
+  "summary": "No requested changes: two findings rejected and one kept as minor. Earlier points are fixed and the handover was tested on real players."
  },
- "request_id": "server-8690-issue-7461770491",
- "seconds": 167.40363619599998,
- "credits": 71.99956
+ "request_id": "server-8690-push-375e36861218",
+ "seconds": 174.666559866,
+ "credits": 75.98664
 }
