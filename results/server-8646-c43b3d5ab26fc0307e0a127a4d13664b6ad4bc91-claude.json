@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c43b3d5ab26fc0307e0a127a4d13664b6ad4bc91",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3635,
+   "explanation": "Before this PR, `throttle_with_retries` turned a used-up proxy budget into `RetriesExhausted`. `SpotifySession.get` now raises the bare `ProxyBudgetUsedUpError` for user lookups. `_execute_provider_search` re-raises it as a rate limit, but `_search_provider` only catches `RateLimited` and `RetriesExhausted`. So during a budget wait, every global search logs \"Search on provider failed\" at error level with a traceback (line 862) instead of quietly leaving Spotify out.",
+   "fix": "Catch any error that `is_rate_limit_error` accepts in `_search_provider`, or have `SpotifySession.get` raise it as `RetriesExhausted` with the same translation."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 476,
+   "explanation": "`request_streamdetails` treats only `RateLimited` and `RetriesExhausted` as temporary. A bare `ProxyBudgetUsedUpError` raised by a Spotify catalog call during playback would land in the generic `MusicAssistantError` branch and not be re-raised as the rate-limit error. The Spotify track stream details make no API call today, so this is hard to reach.",
+   "fix": null
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/session.py",
+   "line": 143,
+   "explanation": "When the proxy-only try fails because the proxy timed out or returned a 5xx, the paced fallback goes through the shared-session middleware, which asks the proxy again. While the proxy is slow, a user lookup can wait up to two `PROXY_TIMEOUT`s (about 30s) before the direct call.",
+   "fix": "After a try that failed for `unreachable` or `proxy_error`, let the paced request skip the second proxy attempt while keeping the budget check."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_middleware` now calls `_raise_if_budget_holds_back`, which runs the same budget check that was inline before, so lrclib and fanart.tv requests behave as they did.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 168
+  },
+  {
+   "fact": "The extended credential check also loops over `route.shared_app_login_headers`. That set is empty for lrclib and fanarttv, so their routing is unchanged.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 175
+  },
+  {
+   "fact": "`ProxyBudgetUsedUpError` is still a `ResourceTemporarilyUnavailable`, and its new translation keys are in `RATE_LIMIT_TRANSLATION_KEYS`. Callers that catch the base class or use `is_rate_limit_error` still see it as a rate limit.",
+   "file": "music_assistant/helpers/throttle_retry.py",
+   "line": 159
+  },
+  {
+   "fact": "The only caller of `SpotifySession.get` that relied on the old `RetriesExhausted` wrapping inside the provider is the playlist search, and it now also catches `ProxyBudgetUsedUpError`.",
+   "file": "music_assistant/providers/spotify/provider.py",
+   "line": 1502
+  }
+ ],
+ "unread": [],
+ "summary": "The proxy-only try is careful and well tested. But user Spotify lookups now raise a bare `ProxyBudgetUsedUpError`, and the global search doesn't catch it as a rate limit, so every search logs an error with a traceback while the budget is used up.",
+ "request_id": "server-8646-issue-7448234367",
+ "seconds": 446.57460805,
+ "credits": 166.4475
+}
