@@ -3,6 +3,7 @@
 import os
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import needs_triage as nt  # noqa: E402
@@ -45,6 +46,23 @@ def test_state_reasons():
     entry = {"reviewed_head_sha": "h2", "review_incomplete": True, "incomplete_retry_head": "h2",
              "gpt": {"status": "failed"}, "post_failed": {"head": "h2", "attempts": 3}}
     assert nt.state_reasons("server#1", pr(), entry) == ["gpt review failed"]
+
+
+def test_an_approval_whose_post_failed_wakes_the_run_until_it_lands_the_head_moves_or_three_attempts():
+    failed = {"reviewed_head_sha": "h2", "post_failed": {"head": "h2", "event": "APPROVE", "attempts": 1, "error": "dispatch denied"}}
+    assert nt.state_reasons("server#1", pr(), failed) == ["retry failed post"]
+    assert nt.state_reasons("server#1", pr(), {**failed, "post_failed": {**failed["post_failed"], "attempts": 3}}) == []
+    assert nt.state_reasons("server#1", pr(), {"reviewed_head_sha": "h2"}) == []
+    assert nt.state_reasons("server#1", pr(headRefOid="h3"), {**failed, "reviewed_head_sha": "h3"}) == []
+
+
+def test_triage_records_a_post_that_didnt_land_where_the_gate_reads_it():
+    text = (Path(__file__).resolve().parent.parent / "TRIAGE.md").read_text(encoding="utf-8")
+    assert "or the dispatch itself failed (refused, denied by a permission check, or an error)" in text
+    assert "with the head commit as `head`, the event as `event` and the attempt count as `attempts`" in text
+    assert "Remove `post_failed` once the post lands, or when a retry finds nothing left to post on that head" in text
+    assert "Never record a post that didn't land only as a badge" in text
+    assert "- `retry failed post`: " in text and "approvals (including the retry of one whose post failed)" in text
 
 
 def test_requests_only_for_current_head():
