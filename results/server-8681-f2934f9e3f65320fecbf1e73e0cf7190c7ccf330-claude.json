@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f2934f9e3f65320fecbf1e73e0cf7190c7ccf330",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/media_capabilities.py",
+   "line": 418,
+   "explanation": "The base `on_source_selected` docstring is the contract for plugin authors, yet it still doesn't say that raising `RuntimeError` (refused) or `MediaNotFoundError` (source gone) makes the controller answer with a refusal and release the source. Plugin authors only learn this from the streams controller.",
+   "fix": "Add a `:raises:` line for both exceptions to the base hook's docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the Sendspin line-in raises MediaNotFoundError from on_source_selected, and it does so before it claims the source, so only that error now becomes a refusal.",
+   "file": "music_assistant/providers/sendspin/sources.py",
+   "line": 266
+  },
+  {
+   "fact": "Error handling changes only for what on_source_selected raises; the HTTP route turns the refusal into a 404 instead of a 500.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1438
+  },
+  {
+   "fact": "The PCM path still releases the source on any failure, because the finally in _open_audio_source_stream calls _close_audio_source with served=False.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2323
+  },
+  {
+   "fact": "Every PCM consumer already handles AudioSourceRefusedError: the AirPlay player and stream session, UGP, MSX, the Sendspin task logger, and the ffmpeg feeder, which passes it on unwrapped.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 910
+  },
+  {
+   "fact": "The HLS playlist path now hits its existing AudioSourceRefusedError branch instead of the generic error log; both answer 404.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3695
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested change: a live source that its plugin reports gone is now refused with a 404 and released, and every caller already handles that refusal. One optional docstring point.",
+ "request_id": "server-8681-issue-7458211486",
+ "seconds": 76.74717077399998,
+ "credits": 45.44906
+}
