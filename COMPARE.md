@@ -1,15 +1,12 @@
-# Compare, 2026-12-06 02:22 UTC
+# Compare, 2026-12-06 03:20 UTC
 
-- PRs compared: 91
-- Carried over: 53
-- Verdicts agreeing: 23, differing: 15
-- Statuses agreeing: 23, differing: 15
+- PRs compared: 90
+- Carried over: 51
+- Verdicts agreeing: 25, differing: 14
+- Statuses agreeing: 24, differing: 15
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
-| client#376 | verdict | ready to merge | - |
-| client#376 | status | needs maintainer attention | - |
-| client#376 | reviewed_head_sha | 30a5bd21cd0182a14f0c41ddba2a7db3cf9e15e5 | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
@@ -92,18 +89,19 @@
 | server#8233 | status | needs maintainer attention | waiting for author |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
+| server#8290 | verdict | almost ready | ready to merge |
+| server#8290 | status | waiting for author | needs maintainer attention |
+| server#8290 | size | S | M |
+| server#8290 | reviewed_head_sha | 7f9d14d723e363dcd8fa5b6b10dbbd256a2bd577 | b6a5d2da76476478dec54a81bf18a9bb503d0faf |
+| server#8290 | attention_since | - | 2026-12-06T03:16:07Z |
+| server#8290 | badges | - | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
 | server#8537 | verdict | ready to merge | almost ready |
 | server#8537 | status | needs maintainer attention | waiting for author |
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
-| server#8607 | verdict | ready to merge | - |
-| server#8607 | status | needs maintainer attention | - |
-| server#8607 | reviewed_head_sha | aeec6d445197f69fa46a7fe89ccad0c727f7bddd | - |
-| server#8607 | attention_since | 2026-12-05T20:55:00Z | - |
-| server#8607 | badges | maintainer merges | - |
-| server#8613 | verdict | ready to merge | almost ready |
 | server#8613 | size | S | M |
+| server#8613 | reviewed_head_sha | b6f4ca8476fd680dbb8caaa85e50a046ad947adf | 71a9bc2fbc9b8d48fedede82c3c5e7c769bab089 |
 | server#8613 | attention_since | 2026-12-05T16:46:36Z | 2026-11-28T11:14:07Z |
 | server#8613 | badges | maintainer approved, merge after models#510 is optional (4 type: ignore) | approve requested |
 | server#8625 | verdict | ready to merge | almost ready |
@@ -114,17 +112,26 @@
 | server#8626 | status | needs maintainer attention | waiting for author |
 | server#8627 | badges | approved, ready to merge | - |
 | server#8645 | badges | - | first-time contributor |
+| server#8657 | status | waiting for author | needs maintainer attention |
+| server#8657 | attention_since | - | 2026-12-06T02:18:36Z |
+| server#8657 | badges | dependencies-reviewed, hardware test not confirmed, maintainer merges | - |
+| server#8661 | verdict | ready to merge | - |
+| server#8661 | reviewed_head_sha | 654acb7d56913ce62b60ab18becf6bf83f8df113 | - |
+| server#8661 | badges | maintainer merges, queues when green | not reviewed on this head |
 
 ## Only in the routine
 
-- server#8650
+- server#8591
+- server#8632
+- server#8646
+- server#8653
 
 ## Only here
 
-- client#377
 - frontend#3369
 - frontend#3557
 - frontend#3575
+- frontend#3580
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -160,15 +167,10 @@
 - server#8435
 - server#8510
 - server#8615
-- server#8632
 - server#8643
-- server#8646
-- server#8653
 - server#8654
 - server#8655
-- server#8656
-- server#8657
-- server#8658
 - server#8659
 - server#8660
-- server#8661
+- server#8665
+- server#8666
