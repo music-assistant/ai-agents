@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ec479dfa83d9077a48f7e71d126395628a7ed2e6",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_write_flow_stream` has one caller. It is `_stream_flow`, which only uses the returned flag to skip the lead-out, so renaming the flag and also setting it on an audio failure only affects that path.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3003
+  },
+  {
+   "fact": "In the live source route, failures from the source itself are already handled with `raise_on_error=False`. Only an `AudioError` from the encode stage reaches the new `except` block, which logs it, closes the response and still releases the source in the outer `finally`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2037
+  },
+  {
+   "fact": "`_chunks_with_idle_ticks` is only used in `serve_audio_source_stream`. The streams it wraps keep no timeout from one chunk to the next: `get_ffmpeg_stream`, `audio_source_head_start` and `get_audio_source_stream` only use timeouts inside a single read, so reading each chunk in its own task is safe.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1480
+  },
+  {
+   "fact": "The schema numbers are the same on base and merged, and the PR adds no API commands and no database migration, so no bump is needed.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "An encode failure now ends a flow stream or a live source stream cleanly, and a live source that sends no audio can now end when the player hangs up or a newer request takes the source. The earlier restart point was settled in the conversation: the PR now only closes the stream, and a player that reconnects by itself still gets the existing restart; no new issues found.",
+ "request_id": "server-8706-issue-7463812212",
+ "seconds": 143.807062741,
+ "credits": 63.5095
+}
