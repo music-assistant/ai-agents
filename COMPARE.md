@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 20:17 UTC
+# Compare, 2026-12-06 21:17 UTC
 
 - PRs compared: 76
-- Carried over: 41
-- Verdicts agreeing: 23, differing: 12
-- Statuses agreeing: 23, differing: 12
+- Carried over: 40
+- Verdicts agreeing: 26, differing: 10
+- Statuses agreeing: 25, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -19,6 +19,12 @@
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | mobile-app#1490 | badges | GitHub reports a conflict, local merge clean | - |
+| server#6567 | verdict | - | ready to merge |
+| server#6567 | status | draft (not reviewed) | needs maintainer attention |
+| server#6567 | size | - | S |
+| server#6567 | reviewed_head_sha | ca070d415a261b9dc8f47b5d02abb66a40164827 | 8ea9b01d143f3ed9fddf9077339c474be1a838d9 |
+| server#6567 | attention_since | - | 2026-12-06T21:14:50Z |
+| server#6567 | badges | - | maintainer approved |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -76,25 +82,20 @@
 | server#7901 | reviewed_head_sha | 0a7ec58179d4b5879fbdc0d92640bbf6e6388af5 | - |
 | server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
 | server#7901 | badges | - | first-time contributor, not reviewed on this head |
-| server#7970 | verdict | ready to merge | - |
-| server#7970 | status | needs maintainer attention | waiting for author |
 | server#7970 | size | M | L |
-| server#7970 | reviewed_head_sha | b30062b9c613524a186ff16489e2d69e5e8649e8 | - |
-| server#7970 | attention_since | 2026-11-19T20:43:45Z | - |
-| server#7970 | badges | - | first-time contributor, not reviewed on this head |
+| server#7970 | attention_since | 2026-11-19T20:43:45Z | 2026-12-06T20:26:04Z |
+| server#7970 | badges | maintainer merges, maintainer reworked the PR, reviewed on Actions | first-time contributor |
 | server#8233 | verdict | almost ready | - |
-| server#8233 | status | needs maintainer attention | waiting for author |
 | server#8233 | size | L | XL |
 | server#8233 | reviewed_head_sha | d1eee84bc9e7ddb649c1783fd48de8f5b31364b5 | - |
-| server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
-| server#8233 | badges | maintainer deferred to after 2.11 release, open maintainer point, problem waits on author | first-time contributor, not reviewed on this head, review failed on Actions |
+| server#8233 | attention_since | 2026-12-05T21:40:30Z | 2026-12-06T21:04:55Z |
+| server#8233 | badges | maintainer deferred to after 2.11 release, open maintainer point, problem waits on author | first-time contributor, maintainer approved, not reviewed on this head, review failed on Actions |
 | server#8449 | verdict | almost ready | ready to merge |
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8469 | verdict | not ready yet | - |
-| server#8469 | reviewed_head_sha | d2bc30764abfade1d1180b035aaafeec4b14669c | - |
-| server#8469 | badges | open maintainer point, reviewed on Actions | not reviewed on this head |
+| server#8469 | attention_since | 2026-12-06T19:52:59Z | 2026-12-06T21:04:53Z |
+| server#8469 | badges | hardware unconfirmed on this head, maintainer merges, maintainer reworked the PR, reviewed on Actions | maintainer approved, open maintainer point |
 | server#8690 | verdict | ready to merge | almost ready |
 | server#8690 | status | needs maintainer attention | waiting for author |
 | server#8690 | attention_since | 2026-12-06T18:45:07Z | - |
@@ -104,17 +105,25 @@
 | server#8696 | badges | hardware test unconfirmed, reviewed on Actions | - |
 | server#8700 | attention_since | 2026-12-06T19:03:12Z | 2026-12-06T17:57:20Z |
 | server#8700 | badges | reviewed on Actions | - |
-| server#8701 | verdict | almost ready | ready to merge |
-| server#8701 | reviewed_head_sha | 9ff8a6b012bcdb9234099f8941257aaade7e12b8 | 48ee8af698d98f5897d43a4742d11bb21d069e08 |
-| server#8701 | badges | lint failing | - |
+
+## Actions
+
+Backport agreeing: 34, differing: 2
+
+| PR | action | routine | Actions |
+| --- | --- | --- | --- |
+
+Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- server#8610
+- server#8710
+- server#8711
 
 ## Only here
 
 - frontend#3369
+- frontend#3587
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -171,3 +180,6 @@
 - server#8707
 - server#8708
 - server#8709
+- server#8712
+- server#8713
+- server#8714
