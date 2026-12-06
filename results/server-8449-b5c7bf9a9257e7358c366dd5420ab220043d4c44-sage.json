@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b5c7bf9a9257e7358c366dd5420ab220043d4c44",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 353,
+   "explanation": "The \"two hardware MACs differ\" veto treats the stored `CONF_CACHED_ARP_MAC` as a MAC confirmed by ARP. That value is really just the protocol's `device_info` MAC. When ARP was skipped (every record saved before this PR) or failed, it holds the receiver's random id that looks like a hardware MAC. The new protocol's real ARP MAC then never matches it, and the IP fallback is blocked, so the first restart after upgrading (or after any failed ARP lookup) still creates a duplicate player. That is the bug this PR is meant to fix.",
+   "principle": "Fix a problem at its root cause and in the place that owns it, so the reported case is actually resolved. The stored MAC should only count as a hardware MAC when an ARP lookup actually found it.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2997#issuecomment-3799464615"
+  }
+ ],
+ "request_id": "server-8449-push-b5c7bf9a9257",
+ "seconds": 292.36238901,
+ "credits": 106.29502
+}
