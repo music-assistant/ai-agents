@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8abbe67517d6ca13e84de6066f4d84a37ceb64ae",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/helpers.py",
+   "line": 171,
+   "explanation": "The new guard discards play, pause, play/pause, next and previous whenever the player or its playback owner has ATTR_ANNOUNCEMENT_IN_PROGRESS set, but `_run_announcement` also sets that flag for an announcement that plays in place: a native or mixed clip such as AirPlay or Sendspin, where the player stays in its group and the music keeps playing. There is no restore step on that path that could start music unexpectedly, yet a clip on one member now silently drops pause and skip commands for the whole group for as long as the clip plays (to_playback_owner routes them to the group). Previously these commands went to the group's lock and ran straight away.",
+   "principle": "Review for correctness and bugs, and fix a problem at its root cause and in the place that owns it: limit the discard to announcements played as media that stop and later restore the music, not every announcement.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8643-push-8abbe67517d6",
+ "seconds": 390.39393437499996,
+ "credits": 167.97678
+}
