@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d5c423c5a0d43aababf1aa871f8218a39eebb1ec",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3690,
+   "explanation": "Before this PR, a speaker resumed from its own app after a pause of 30 seconds to 5 minutes kept reading the same windowed playlist, whose `#EXT-X-MEDIA-SEQUENCE` kept counting up. Now it gets a new stream that starts again at sequence 0, lower than the speaker last saw. HLS clients may treat a sequence that goes backwards as an error or wait for higher segment numbers, and the route tests use mocked requests, so whether real Sonos or Cast speakers accept this can't be settled by reading.",
+   "fix": "Check a resume after a 30\u2013300 s pause on a real Sonos and Cast speaker. If either stalls, start the new stream's sequence after the old stream's last segment, or add `#EXT-X-DISCONTINUITY`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`idle_timeout` defaults to None, which falls back to `IDLE_TIMEOUT`. Only the live-source call passes it, so the queue-item and flow streams (constructed at controller.py lines 3568 and 3643) keep the 5-minute timeout.",
+   "file": "music_assistant/controllers/streams/live_hls_stream.py",
+   "line": 109
+  },
+  {
+   "fact": "The new `not live.wanted()` restart condition is only in `_serve_live_source`, and only a GET for the playlist triggers it. Segment requests and probes still get the old, closed stream.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3690
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested change that shortens the idle timeout for live-source HLS streams only. One minor open question: speakers resuming after 30 s to 5 min now get a playlist whose media sequence starts again at 0.",
+ "request_id": "server-8694-issue-7461510450",
+ "seconds": 79.72491556300002,
+ "credits": 33.45976
+}
