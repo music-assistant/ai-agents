@@ -1,0 +1,45 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fec467d1a63da13d582a9aa42eea5f88eea64713",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring runs to several paragraphs, explains internals and lists parameters; the guidelines count this as a minor style point.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 5368
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description fixes a user-visible delay of up to 30 seconds on stop, but Maintenance is ticked, so the release notes won't list it as a bugfix. This is metadata, not code.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This makes a live source served over http (Spotify Connect, the AirPlay receiver) end within about a second of a stop, even while it sends no audio. While no chunk arrives, the stream now checks every second whether the player hung up or a newer request took the source over. A pending read is cancelled and closed before the source is released, and two new tests on a virtual clock cover both cases and the teardown order. The change is small, limited to this route, and leaves the pacing as it was.\n\nThis stream goes to real speakers, so a quick check on a real device that stops a silent Spotify Connect or AirPlay source would be good. Small optional point: the fix users will notice deserves the Bugfix label rather than Maintenance, so it shows up in the release notes.\n\n**Requested changes**\n\nNone, it looks good. A maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "summary": "A small, well-tested fix so a stop ends a silent live-source stream right away. Only minor points remain, and a test on real hardware is still needed."
+ },
+ "request_id": "server-8692-issue-7460853376",
+ "seconds": 35.94952855400004,
+ "credits": 24.06944
+}
