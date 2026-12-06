@@ -6,29 +6,42 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The base on_source_selected docstring has no :raises: line. Plugin authors only learn from the streams controller that RuntimeError or MediaNotFoundError leads to a refusal and a release. This is documentation only and changes no behaviour.",
+    "reason": "The base on_source_selected docstring has no :raises: entry, so it doesn't say that RuntimeError or MediaNotFoundError leads to a refusal and release. Only the controller's _select_audio_source docstring says so. This is documentation only and has no effect at runtime.",
     "file": "music_assistant/models/media_capabilities.py",
-    "line": 418
+    "line": 442
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Check the change on a real device with a disconnected Sendspin input.",
+    "raised_by": [
+     "pullreview-6210944779"
+    ],
+    "settled_by": [
+     "issue-7460275928"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7460275928"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a plugin reports a live source as gone, it now raises MediaNotFoundError from `on_source_selected`. That error is now turned into an AudioSourceRefusedError, the same way a RuntimeError is. Speakers asking over HTTP get a 404 instead of a 500, so they stop retrying. The log shows one info line instead of a traceback, and the source is still released. Both the PCM and HTTP paths have a new parametrized test. The change is small and fits the existing refusal handling.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The change affects what physical speakers receive, so a quick check on a real device with a disconnected Sendspin input would be good to have.",
+  "review": "Thanks @marcelveldt! When a plugin reports that a live source is gone, `on_source_selected` raises MediaNotFoundError. The streams controller now treats that the same way as a refusal: it logs one INFO line, raises AudioSourceRefusedError and still releases the source. Speakers asking over HTTP now get a 404 instead of a 500, and speakers that get their audio pushed stop cleanly. A parametrized test covers both the PCM and HTTP paths, and the real-speaker run over Squeezelite, Cast and AirPlay shows the intended behaviour. The change is small and fits the existing refusal handling.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A small, well-tested change that turns a gone live source into a 404 refusal. The only finding is a minor docstring point, and nothing needs to change."
+  "summary": "A small, well-tested change that turns a missing live source into a clean refusal, confirmed on real speakers by the lead. The only point is a minor docstring gap, and nothing needs changing."
  },
- "request_id": "server-8681-issue-7458211486",
- "seconds": 27.546780435000016,
- "credits": 16.77564
+ "request_id": "server-8681-issue-7460341864",
+ "seconds": 21.843917159,
+ "credits": 15.40222
 }
