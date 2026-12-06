@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 18:18 UTC
+# Compare, 2026-12-06 19:17 UTC
 
-- PRs compared: 75
+- PRs compared: 76
 - Carried over: 42
-- Verdicts agreeing: 24, differing: 9
-- Statuses agreeing: 23, differing: 10
+- Verdicts agreeing: 23, differing: 11
+- Statuses agreeing: 23, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -86,22 +86,29 @@
 | server#8233 | status | needs maintainer attention | waiting for author |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
-| server#8449 | verdict | almost ready | - |
+| server#8449 | verdict | almost ready | ready to merge |
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | size | M | L |
-| server#8449 | reviewed_head_sha | d0257a722b7ef94150930dc6a22c3f753acbad17 | - |
+| server#8449 | reviewed_head_sha | d0257a722b7ef94150930dc6a22c3f753acbad17 | 2bc8ac21f2b24ef1d5e6323cf06757951e49cdad |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
-| server#8449 | badges | draft: critical gate | not reviewed on this head |
+| server#8449 | badges | draft: critical gate | - |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
+| server#8689 | badges | - | maintainer approved |
+| server#8690 | verdict | ready to merge | almost ready |
+| server#8690 | status | needs maintainer attention | waiting for author |
+| server#8690 | attention_since | 2026-12-06T18:45:07Z | - |
+| server#8690 | badges | maintainer merges | open maintainer point |
+| server#8701 | verdict | almost ready | ready to merge |
+| server#8701 | badges | lint failing | - |
 
 ## Only in the routine
 
-- server#8695
+- server#8144
+- server#8702
 
 ## Only here
 
 - frontend#3369
-- frontend#3586
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -146,7 +153,6 @@
 - server#8678
 - server#8683
 - server#8684
-- server#8690
 - server#8692
 - server#8693
 - server#8694
@@ -154,4 +160,5 @@
 - server#8698
 - server#8699
 - server#8700
-- server#8701
+- server#8703
+- server#8704
