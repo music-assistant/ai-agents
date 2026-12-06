@@ -6,29 +6,44 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The change fixes a speaker that users could see left without a player, so 'Bugfix' fits better than 'Maintenance / chore'. This only affects the label and release notes.",
+    "reason": "The PR fixes a bug users can see: a speaker taken out of a multi-channel set during setup stayed without a player. Ticking 'Maintenance / chore' gives it the wrong release-notes label. This only affects labelling, so it stays minor.",
     "file": "music_assistant/providers/sendspin/provider.py",
     "line": 1846
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Confirm the change on a real Sendspin speaker before merging.",
+    "raised_by": [
+     "pullreview-6211160262"
+    ],
+    "settled_by": [
+     "issue-7459438853",
+     "issue-7460796221"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7459438853",
+    "issue-7460796221"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes a race in the Sendspin provider. If a speaker was taken out of a multi-channel set while its own player was still being set up, it was skipped and stayed without a player until it reconnected. Now the provider remembers clients it skipped while one of their events was being handled. Once that event finishes, it checks them again, but only if they are still connected or are an external player. `_add_client_without_protocol` still checks for an existing protocol, set membership and `wants_protocol`, so a client can't be added twice. New tests cover the set-removal race and a client that disconnects while it waits.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. This is the Sendspin player provider, so please confirm the change on a real Sendspin speaker before merging.",
+  "review": "Thanks @marcelveldt! This fixes a race in the Sendspin provider. A speaker taken out of a multi-channel set while its own player was still being set up was skipped, and it had no player until it reconnected. The provider now remembers a client it skips while one of that client's events is being handled. When the event finishes, it checks the client again if it is still connected or is an external player. `_add_client_without_protocol` still checks for an existing protocol, set membership and `wants_protocol`, so a client can't be added twice. New tests cover the race and a client that disconnects while it waits. The test on real speakers you reported covers the device check.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A clean, tested fix for the Sendspin client re-add race. There are no requested changes; it still needs a test on real hardware."
+  "summary": "I found no critical issues or problems. The one minor finding is that the PR is labelled as maintenance, not as a bugfix. The author has confirmed the change on real Sendspin speakers."
  },
- "request_id": "server-8685-issue-7458741754",
- "seconds": 21.758954490999997,
- "credits": 14.74642
+ "request_id": "server-8685-push-2c5e246f2b47",
+ "seconds": 26.257248508999993,
+ "credits": 15.11136
 }
