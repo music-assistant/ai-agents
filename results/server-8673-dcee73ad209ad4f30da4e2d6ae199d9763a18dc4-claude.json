@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dcee73ad209ad4f30da4e2d6ae199d9763a18dc4",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 86,
+   "explanation": "The `/api/v2/` prefix also sends Phish.in's `/shows/random` (from `_browse_random` in phishin/provider.py:595) through a proxy that caches answers for all servers. While that answer is cached, every user's \"Random Show\" folder shows the same show. test_routes.py:264 asserts that this request is routed.",
+   "fix": "Keep `/api/v2/shows/random` direct, for example with an excluded-paths list on the route or by listing only the cacheable prefixes. Then update the test."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only shared behavior that changes is that `match_route` now sends any path holding `%25`, `%2F` or `%5C` direct, for every route. Its only caller is the middleware, which then calls the provider's own handler unchanged. That is the same as before the proxy existed, so no caller loses anything.",
+   "file": "music_assistant/controllers/provider_proxy/controller.py",
+   "line": 130
+  }
+ ],
+ "unread": [],
+ "summary": "The new routes and the encoded-path check look right, and the README matches the code. One problem: Phish.in's random-show request is routed through the caching proxy, so all users would get the same \"random\" show while the cached answer lasts.",
+ "request_id": "server-8673-issue-7451952937",
+ "seconds": 59.149893528999996,
+ "credits": 36.27412
+}
