@@ -4,7 +4,7 @@
 It reads the open PRs, each head's responses entry and saved results, poller.json, gate.json and the routine's state.json and
 DASHBOARD.md on main, and writes state.json, DASHBOARD.md and cache.json to the branch dashboard-shadow. It posts nothing and
 never writes main. A PR whose fingerprint (updated_at, head, responses file, muted, the heads of its approve and merge requests, its
-head's ended pushes, the Team) is unchanged keeps its cached entry and block, with only merge_conflict and behind read again from the PR,
+head's ended pushes, its board and link requests, the Team) is unchanged keeps its cached entry and block, with only merge_conflict and behind read again from the PR,
 as a moved base branch leaves updated_at as it was; it is built again when its title, draft state or size changed.
 
 Environment:
@@ -28,9 +28,11 @@ import dashboard_compare  # noqa: E402
 import dashboard_entry  # noqa: E402
 import dashboard_summary  # noqa: E402
 import needs_triage  # noqa: E402
+import planned  # noqa: E402
 import poll_replies as pr  # noqa: E402
 import pr_state  # noqa: E402
 import responses  # noqa: E402
+import review_gather  # noqa: E402
 import review_judge  # noqa: E402
 import review_results  # noqa: E402
 import state as state_file  # noqa: E402
@@ -80,6 +82,7 @@ def fingerprint_of(key, pull, shas, poller, gate, team_hash):
     """What the PR's entry is built from beyond the PR itself: its responses file, its poller bits, its head's gate outcomes, the Team."""
     head = pull["head"]["sha"]
     requested = [(poller.get(f"{kind}_requests", {}).get(key) or {}).get("head_sha") for kind in ("approve", "merge")]
+    requested += [(poller.get(f"{kind}_requests", {}).get(key) or {}).get("time") for kind in ("board", "link")]
     ended = sorted(str(e.get("outcome")) for e in gate["ended"]
                    if f"{e['request']['repo']}#{e['request']['pr']}" == key and e["request"].get("head_sha") == head)
     return [pull["updated_at"], head, shas.get(f"{key.replace('#', '-')}.json"), key in poller.get("muted", []), *requested, ended, team_hash]
@@ -108,6 +111,8 @@ def unchanged(old, fingerprint, theirs, head):
         return "carry" if routine_reviewed(theirs, head) else None
     if old["entry"].get("support_issues"):
         return None  # a Team PR with support links: its reporter replies and reminders are looked at every run
+    if old["entry"].get("planned"):
+        return None  # what it would do depends on comments and checks that don't move updated_at
     return "carry" if old["entry"].get("reviewed_head_sha") != head and routine_reviewed(theirs, head) else "keep"
 
 
@@ -134,6 +139,34 @@ def support_threads(key, author, links, run):
         if dashboard_summary.reminder_due(thread, author, run.now):
             reminders.append((key, issue))
     return first, replies, reminders
+
+
+def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
+    """The entry's backlog, planned and backport. GitHub is read more only for a rule that needs it: the timeline when hardware is
+    asked for, the linked issues' comments when there is a judge's board verdict, the check runs for a merge request on this head."""
+    base = f"repos/{pr.ORG}/{key.partition('#')[0]}"
+    head, team, poller = pull["head"]["sha"], {name.lower() for name in run.team}, run.poller
+    backlog = review_gather.backlog_links(pull, [*comments, *reviews], commits, team)
+    triage = (answer or {}).get("triage")
+    hardware = (current or {}).get("hardware") or {}
+    timeline = list(pr.paged(f"{base}/issues/{pull['number']}/timeline", run.bot)) if hardware.get("needed") and not hardware.get("ok") else []
+    linked, titles = {}, {}
+    if triage:
+        asked = poller.get("link_requests", {}).get(key) or {}
+        for issue in dict.fromkeys([*backlog, *([asked["issue"]] if asked.get("by", "").lower() in team else [])]):
+            thread = pr.paged(f"repos/{pr.ORG}/backlog/issues/{issue}/comments", run.bot)
+            linked[issue] = any((c.get("user") or {}).get("id") == pr.BOT_ID and pull["html_url"] in (c.get("body") or "") for c in thread)
+        board = triage["board"]
+        if not backlog and board["fit"] == "existing" and len(board["items"]) == 1:
+            issue = board["items"][0]
+            titles[issue] = (pr.api("GET", f"repos/{pr.ORG}/backlog/issues/{issue}", run.bot) or {}).get("title")
+    checks = {}
+    if (poller.get("merge_requests", {}).get(key) or {}).get("head_sha") == head:
+        runs = (pr.api("GET", f"{base}/commits/{head}/check-runs?per_page=100", run.bot) or {}).get("check_runs", [])
+        checks = {item["name"]: item.get("conclusion") for item in runs}
+    facts = {"pull": pull, "comments": comments, "reviews": reviews, "timeline": timeline, "entry": current, "answer": answer, "poller": poller,
+             "team": team, "backlog": backlog, "linked_on_issue": linked, "checks": checks, "titles": titles}
+    return {"backlog": backlog, "planned": planned.plan(key, facts), "backport": planned.backport(current or {}, answer)}
 
 
 def fetch(key, run, previous):
@@ -163,16 +196,35 @@ def fetch(key, run, previous):
     entry = pr_state.entry_of(key, pull, reviews, log_, judge, posted, run.poller, run.gate, run.team, run.now, comments, reply,
                               previous, commits)
     entry["support_issues"] = links
+    answer = judge.get("answer") if isinstance(judge, dict) and judge.get("status") == "ok" else None
+    entry.update(plan_fields(key, pull, run, comments, reviews, commits, current, answer))
     if current is None:
         entry["badges"].insert(0, NOT_REVIEWED)
-        block = (f"{dashboard_entry.summary_line(key, url_of(key), entry)}\n\n"
-                 f"_Not reviewed on this head ({head[:7]}) yet._\n\n</details>\n\n")
+        parts = [f"_Not reviewed on this head ({head[:7]}) yet._", dashboard_entry.planned_part(entry)]
+        block = "\n\n".join([dashboard_entry.summary_line(key, url_of(key), entry), *(part for part in parts if part), "</details>"]) + "\n\n"
         return {"entry": entry, "block": block, "carried": False}, replies, reminders
-    answer = judge.get("answer") if isinstance(judge, dict) and judge.get("status") == "ok" else None
     if answer is None:
         log(f"warning: {key}'s judge file for {head[:7]} isn't ok, so its block leaves out the findings")
         answer = {"decisions": []}
     return {"entry": entry, "block": dashboard_entry.block(key, url_of(key), entry, answer, legs, run.now), "carried": False}, replies, reminders
+
+
+def merged_ticks(run, last, listed, failed):
+    """The requirement ticks of the PRs that were open in the last run, are no longer listed and have been merged since."""
+    found = []
+    for key, entry in ((last or {}).get("prs") or {}).items():
+        repo, _, number = key.partition("#")
+        if entry.get("closed") or key in listed or repo in failed or not entry.get("backlog"):
+            continue
+        try:
+            pull = pr.api("GET", f"repos/{pr.ORG}/{repo}/pulls/{number}", run.bot)
+            path = review_results.result_path(repo, number, pull["head"]["sha"], "judge")
+            judge = review_results.read(run.triage, path, run.token)
+            answer = judge.get("answer") if isinstance(judge, dict) and judge.get("status") == "ok" else None
+            found += planned.ticks(key, pull, answer, entry["backlog"])
+        except Exception as err:
+            log(f"warning: couldn't tell whether {key} was merged, so its ticks wait: {err}")
+    return found
 
 
 def pairs(prs):
@@ -196,7 +248,10 @@ def run_summary(run, last_run_at, previous, built, gate):
     collisions = sorted(pairs(current) - pairs(previous), key=lambda pair: [dashboard.sort_key(key) for key in pair])
     gave_up = sorted({f"{e['request']['repo']}#{e['request']['pr']}" for e in gate["ended"]
                       if e.get("outcome") == "gave-up" and new(e.get("time"))}, key=dashboard.sort_key)
-    return dashboard_summary.summary(run.now, previous, current, posted, approvals, replies, run.reminders, collisions, gave_up)
+    new_plans = {key: [item for item in entry.get("planned") or [] if item not in (previous.get(key) or {}).get("planned", [])]
+                 for key, entry in current.items()}
+    return dashboard_summary.summary(run.now, previous, current, posted, approvals, replies, run.reminders, collisions, gave_up,
+                                     planned=new_plans, ticks=run.ticks)
 
 
 def main(argv):
@@ -221,7 +276,7 @@ def main(argv):
         raise RuntimeError(f"couldn't list the open PRs of {', '.join(failed)}, and there is no cache to keep them from")
     cache = cache or {}
     run = SimpleNamespace(triage=triage, token=token, bot=bot, now=now, routine=routine, routine_blocks=dict(routine_blocks),
-                          poller=poller, gate=gate, team=pr.team_list(triage, token), replies=[], reminders=[])
+                          poller=poller, gate=gate, team=pr.team_list(triage, token), replies=[], reminders=[], ticks=[])
     team_hash = hashlib.sha256(",".join(sorted(name.lower() for name in run.team)).encode()).hexdigest()[:12]
 
     built = {key: item for key, item in cache.items() if key.partition("#")[0] in failed}
@@ -263,6 +318,8 @@ def main(argv):
         built[key] = {"fingerprint": fingerprint, **item}
         run.replies += replies
         run.reminders += reminders
+    if not floored:
+        run.ticks = merged_ticks(run, last, listed, failed)
     if cold and listed and not built:  # every PR failed or waited under the floor: an empty dashboard serves nobody
         raise RuntimeError("no PR could be built, and there is no cache to keep them from")
     log(f"{len(built)} open PRs, {sum(item['carried'] for item in built.values())} of them carried over from the routine")

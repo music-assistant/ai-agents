@@ -185,7 +185,7 @@ def test_builds_actions_reviewed_pr(gh):
     cached = gh.shadow("cache.json")["server#1"]
     assert cached["carried"] is False and cached["entry"] == entry and cached["block"] == blocks(text)["server#1"]
     team = hashlib.sha256(b"alice,bob").hexdigest()[:12]
-    assert cached["fingerprint"] == ["2026-12-05T08:00:00Z", H, "f0", False, None, None, [], team]
+    assert cached["fingerprint"] == ["2026-12-05T08:00:00Z", H, "f0", False, None, None, None, None, [], team]
 
 
 def test_carries_over_routine_entry(gh):
@@ -449,3 +449,153 @@ def test_dry_run_writes_nothing(gh, monkeypatch):
     reviewed(gh, 1)
     assert build.main([]) == 0
     assert writes(gh) == []
+
+
+def judged_with(gh, number=1, head=H, **answer):
+    """The saved judge of the head with these keys added to its answer."""
+    gh.results[review_results.result_path("server", number, head, "judge")]["answer"] = {**ANSWER, **answer}
+
+
+def board(**over):
+    return {"fit": "no", "items": [], "covers": "", "draft": None, **over}
+
+
+def triaged(**over):
+    return {"author_says_untested": False, "device": "BluOS player", "bugfix": False, "breaking": False, "board": board(), **over}
+
+
+def server_pull(gh, number=1, **over):
+    gh.prs[f"server#{number}"].update(base={"ref": "dev", "repo": {"name": "server"}}, **over)
+
+
+def planned_of(gh, key="server#1"):
+    return gh.shadow("state.json")["prs"][key].get("planned")
+
+
+def hardware_ask(gh):
+    reviewed(gh, 1)
+    gh.responses["server-1"] = [push_entry(1, hardware={"needed": True, "ok": False})]
+    judged_with(gh, triage=triaged())
+    server_pull(gh)
+
+
+def test_planned_hardware_ask_on_reviewed_pr(gh):
+    hardware_ask(gh)
+    assert build.main([]) == 0
+    items = planned_of(gh)
+    assert [i["action"] for i in items] == ["ask hardware"] and items[0]["text"].startswith("@carol Changes in this area must be tested")
+    assert any("issues/1/timeline" in c for c in gh.calls)
+    assert "- Would do (shadow): ask hardware on [server#1](https://github.com/music-assistant/server/pull/1): " in gh.shadow("DASHBOARD.md")
+    assert "**Would do (shadow):**" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
+
+
+def test_link_already_on_the_issue_plans_nothing(gh):
+    reviewed(gh, 1)
+    judged_with(gh, triage=triaged(board=board(covers="Adds the thing.")))
+    server_pull(gh, body="Fixes music-assistant/backlog#5")
+    gh.backlog[5] = {"issue": {"number": 5, "title": "The thing", "state": "open"}, "comments": []}
+    assert build.main([]) == 0
+    assert [i["action"] for i in planned_of(gh)] == ["board link"] and gh.shadow("state.json")["prs"]["server#1"]["backlog"] == [5]
+    link = comment(9, "backlog", 5, f"{URL.format(1)}\n\nAdds the thing.")
+    link["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+    gh.backlog[5]["comments"].append(link)
+    gh.later(60)
+    assert build.main([]) == 0
+    assert planned_of(gh) == []
+
+
+def test_planned_queue_merge(gh):
+    reviewed(gh, 1)
+    server_pull(gh)
+    gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
+    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T07:30:00Z", "body": ""}]
+    gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"}, {"name": "test", "status": "completed", "conclusion": "success"}]
+    assert build.main([]) == 0
+    items = planned_of(gh)
+    assert [i["action"] for i in items] == ["queue merge"] and items[0]["data"] == {"pr": 1, "head_sha": H}
+    gh.check_runs[f"server@{H}"][1].update(status="in_progress", conclusion=None)
+    gh.later(60)
+    assert build.main([]) == 0
+    items = planned_of(gh)
+    assert "data" not in items[0] and items[0]["detail"].startswith("waiting: queues when green")
+    assert "- Would do (shadow): queue merge" not in gh.shadow("DASHBOARD.md")
+    assert "**Waiting (shadow):**" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
+
+
+def test_backport_field(gh):
+    reviewed(gh, 1)
+    gh.responses["server-1"] = [push_entry(1, verdict="ready-to-merge", backport_applies=True)]
+    judged_with(gh, triage=triaged(bugfix=True))
+    server_pull(gh)
+    assert build.main([]) == 0
+    assert gh.shadow("state.json")["prs"]["server#1"]["backport"] is True
+    judged_with(gh, triage=triaged(bugfix=False))
+    gh.later(60)
+    gh.prs["server#1"]["updated_at"] = "2026-12-05T09:00:00Z"
+    assert build.main([]) == 0
+    assert gh.shadow("state.json")["prs"]["server#1"]["backport"] is False
+
+
+def test_ticks_for_a_pr_merged_since_last_run(gh):
+    reviewed(gh, 1)
+    judged_with(gh, spec=[{"requirement": "Plays", "status": "met", "evidence": "e"}, {"requirement": "Stops", "status": "unmet", "evidence": "e"}])
+    server_pull(gh, body="Fixes music-assistant/backlog#5")
+    assert build.main([]) == 0
+    assert "tick" not in gh.shadow("DASHBOARD.md")
+    gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
+    gh.later(60)
+    assert build.main([]) == 0
+    assert "- Would do (shadow): tick 1 requirements on backlog#5 for [server#1](https://github.com/music-assistant/server/pull/1)" in gh.shadow("DASHBOARD.md")
+    gh.later(60)
+    assert build.main([]) == 0
+    assert "tick" not in gh.shadow("DASHBOARD.md")
+
+
+@pytest.mark.parametrize("kind", ["board", "link"])
+def test_board_request_changes_the_fingerprint(gh, kind):
+    reviewed(gh, 1)
+    assert build.main([]) == 0
+    gh.state[f"{kind}_requests"] = {"server#1": {"by": "alice", "issue": 5, "time": gh.now.isoformat()}}
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert any("pulls/1/reviews" in c for c in gh.calls)
+
+
+def test_pr_with_planned_is_rebuilt(gh):
+    hardware_ask(gh)
+    assert build.main([]) == 0
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert any("pulls/1/reviews" in c for c in gh.calls)
+
+
+def test_carried_entry_has_no_planned(gh):
+    routine(gh, {"server#1": routine_entry()})
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert "planned" not in entry and "backlog" not in entry
+
+
+def test_extra_reads_only_when_needed(gh):
+    def made(*words):
+        return [c for c in gh.calls if any(word in c for word in words)]
+
+    reviewed(gh, 1)
+    judged_with(gh, triage=triaged())
+    server_pull(gh)
+    assert build.main([]) == 0
+    assert not made("timeline", "check-runs", "backlog")  # nothing asked for, linked or requested
+    gh.state["merge_requests"] = {"server#1": {"head_sha": "b" * 40, "by": "alice", "time": gh.now.isoformat()}}
+    gh.later(60)
+    assert build.main([]) == 0
+    assert not made("check-runs")  # a request for an older head
+    gh.state["merge_requests"]["server#1"]["head_sha"] = H
+    gh.later(60)
+    assert build.main([]) == 0
+    assert len(made(f"commits/{H}/check-runs")) == 1 and not made("timeline", "backlog")
+    gh.prs["server#1"]["body"] = "Fixes music-assistant/backlog#5"
+    gh.prs["server#1"]["updated_at"] = "2026-12-05T09:00:00Z"
+    gh.backlog[5] = {"issue": {"number": 5, "title": "T", "state": "open"}, "comments": []}
+    gh.calls.clear()
+    assert build.main([]) == 0
+    assert len(made("backlog/issues/5/comments")) == 1 and not made("timeline")

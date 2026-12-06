@@ -133,3 +133,15 @@ def test_a_leg_not_ok_shifts_nothing():
     legs["sage"] = {"status": "failed", "findings": []}
     built = de.block("server#1", URL, entry(request_id=seed), answer([decision([letter["claude"] + "1"])]), legs, RUN_AT)
     assert letter["claude"] == "B" and "claude thing: confirmed. because" in built
+
+
+def test_planned_part_lists_actions_then_notes():
+    ask = {"action": "ask hardware", "detail": "the author hasn't said", "text": "@dev Please test.\n\nThanks."}
+    wait = {"action": "queue merge", "detail": "waiting: lint is failure"}
+    part = de.planned_part(entry(planned=[wait, ask]))
+    assert part.startswith("**Would do (shadow):**\n\n- ask hardware: the author hasn't said\n\n  ```\n  @dev Please test.\n  \n  Thanks.\n  ```")
+    assert part.endswith("**Waiting (shadow):**\n\n- queue merge: waiting: lint is failure")
+    assert de.planned_part(entry()) == "" and de.planned_part(entry(planned=[])) == ""
+    assert "Would do" not in de.planned_part(entry(planned=[wait]))
+    text = de.block("server#1", URL, entry(planned=[ask]), {"decisions": []}, {}, RUN_AT)
+    assert "**Would do (shadow):**" in text
