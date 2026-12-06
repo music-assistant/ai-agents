@@ -1,0 +1,24 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a7adc4aefeeef87a22e27422858fc424b5b212d1",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "unregister now also drops the protocol's registration token. A register() call after it gets a new token from setdefault, so setups that follow an unregister still go ahead, including Sendspin's unregister-then-register at provider.py 1046-1047 and 2461-2462. Only setups that were already waiting for the lock are called off. The other callers (provider unload, a protocol switched off, remove_protocol) all mean the device should not be set up.",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 107
+  },
+  {
+   "fact": "The paths in merging.py and protocol_linking.py run _run_attach under the register lock without going through register(), so the token check doesn't affect them.",
+   "file": "music_assistant/controllers/players/merging.py",
+   "line": 334
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix: a setup still waiting for its turn is called off when its device is lost or forgotten, and setups started after that still go ahead. It has tests for both cases and no findings.",
+ "request_id": "server-8653-push-a7adc4aefeee",
+ "seconds": 85.67573792599998,
+ "credits": 32.59046
+}
