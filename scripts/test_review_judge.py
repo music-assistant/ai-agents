@@ -614,7 +614,7 @@ def test_the_prompt_names_no_leg_or_model(word):
 def test_the_prompt_names_the_box_files():
     doc = prompt()
     for name in ("legs.json", "pr.md", "pr.diff", "mode.md", "delta.diff", "repo/", "conversation.md", "bot-feedback.md", "comments.json", "spec.md",
-                 "repo-standards.md", "guidelines.md", "standards.md", "schema.json", "repo.txt", "memory-index.md", "memory.md"):
+                 "backlog.md", "board-request.md", "repo-standards.md", "guidelines.md", "standards.md", "schema.json", "repo.txt", "memory-index.md", "memory.md"):
         assert f"`{name}`" in doc, name
     assert "earlier.md" not in doc
 

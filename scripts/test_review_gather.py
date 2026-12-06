@@ -2,6 +2,7 @@
 import base64
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -275,7 +276,7 @@ def test_the_box_holds_these_files_and_no_git(box, origin, gh):
     gathered = gather(box)
     assert gathered == {"reused": {}, "forced_out": [], "head": origin.head, "merged": True, "conflicts": [], "mode": "full", "reason": "no earlier full review", "lines": 300,
                         "limits": review_gather.limits_of(300, 1), "sage_standards": True, "comments": [{"id": "issue-5", "role": "lead"}], "rule_names": [],
-                        "base_only": False, "schema": {}}
+                        "base_only": False, "schema": {}, "backport_applies": None}
     assert {path.name for path in box.iterdir()} == FILES
     assert not [path for path in box.rglob(".git")]
     sandbox_check.check_plain(box)
@@ -306,6 +307,58 @@ def test_spec_holds_the_backlog_items_with_only_the_teams_comments(box, gh):
     assert "## Comment by Team member @Alice, 2026-11-01T00:00:00Z\n\n> Final decision: X" in spec and "mallory" not in spec and "Do Y" not in spec
 
 
+def regather(box):
+    """Gather again into an emptied box."""
+    for path in box.iterdir():
+        shutil.rmtree(path) if path.is_dir() else path.unlink()
+    return gather(box)
+
+
+def test_box_has_open_backlog_items(box, gh):
+    gh.backlog[3] = {"issue": {"number": 3, "title": "Queue\nthings", "body": "Problem.\n- [ ] a requirement\n  - [x] a done one\nnot a box"}, "comments": []}
+    gh.backlog[4] = {"issue": {"number": 4, "title": "Old", "body": "- [x] gone", "state": "closed"}, "comments": []}
+    gh.backlog[5] = {"issue": {"number": 5, "title": "A pull request", "body": "- [ ] no", "pull_request": {}}, "comments": []}
+    gather(box)
+    assert read(box, "backlog.md") == "## #3 Queue things\n- [ ] a requirement\n- [x] a done one\n"
+
+
+def test_a_backlog_too_long_is_cut_and_says_so(box, gh, monkeypatch):
+    monkeypatch.setattr(review_gather, "MAX_BACKLOG", 130)
+    for number in (1, 2, 3):
+        gh.backlog[number] = {"issue": {"number": number, "title": "Item", "body": "- [ ] " + "x" * 40}, "comments": []}
+    gather(box)
+    text = read(box, "backlog.md")
+    assert text.startswith("## #1 Item\n- [ ] x") and "## #2 Item" in text and "## #3 Item" not in text
+    assert text.endswith("(The rest was left out: 1 more open item.)\n") and len(text.encode()) <= 130 + 60
+
+
+def test_no_open_backlog_items_leave_no_file(box, gh):
+    gather(box)
+    assert not (box / "backlog.md").exists()
+
+
+def test_board_request_only_when_recorded(box, gh):
+    gather(box)
+    assert not (box / "board-request.md").exists()
+    gh.add(comment(9, "server", 1, "@Bot-MArley add to board\nIt adds a thing.", login="alice"))
+    gh.state["board_requests"] = {KEY: {"by": "alice", "kind": "issue", "id": 9, "time": pr.NOW.isoformat()},
+                                  "server#2": {"by": "bob", "kind": "issue", "id": 8, "time": pr.NOW.isoformat()}}
+    regather(box)
+    text = read(box, "board-request.md")
+    assert "@alice" in text and "> @Bot-MArley add to board\n> It adds a thing." in text and "bob" not in text
+
+
+def test_gathered_has_backport_applies(box, origin, gh):
+    assert gather(box)["backport_applies"] is None  # no stable branch
+    assert not (box / "stable").exists()
+    git(origin.folder, "branch", "stable", origin.base)
+    gh.diffs[KEY] = "diff --git a/README.md b/README.md\n--- a/README.md\n+++ b/README.md\n@@ -1 +1 @@\n-base\n+changed\n"
+    gathered = regather(box)
+    assert gathered["backport_applies"] is True and not (box / "stable").exists()
+    gh.diffs[KEY] = gh.diffs[KEY].replace("-base", "-other")
+    assert regather(box)["backport_applies"] is False
+
+
 @pytest.fixture
 def pages(gh, monkeypatch):
     """GitHub pages the backlog's comments, 100 to a page, as it does; the rest of the fake serves all on page 1."""
@@ -332,7 +385,8 @@ def test_fifty_links_read_only_five_issues_and_name_the_rest(box, pages):
     for n in range(1, 51):
         pages.backlog[n] = {"issue": {"number": n, "title": f"Item {n}", "body": "A requirement."}, "comments": many}
     gather(box)
-    assert sorted(backlog_calls(pages)) == sorted([f"GET repos/music-assistant/backlog/issues/{n}" for n in range(1, 6)]
+    assert sorted(backlog_calls(pages)) == sorted(["GET repos/music-assistant/backlog/issues?state=open&per_page=100&page=1"]
+                                                  + [f"GET repos/music-assistant/backlog/issues/{n}" for n in range(1, 6)]
                                                   + [f"GET repos/music-assistant/backlog/issues/{n}/comments?per_page=100&page={page}"
                                                      for n in range(1, 6) for page in (1, 2)])
     first, rest = read(box, "spec.md").split("\n", 1)

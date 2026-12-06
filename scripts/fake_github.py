@@ -294,6 +294,8 @@ class FakeGitHub:
             files = self.compares.get((repo, match.group(1)))
             return None if files is None else {"files": copy.deepcopy(files)}
         if repo == "backlog":
+            if rest == "issues":  # the open ones, as the code asks for them
+                return [copy.deepcopy(item["issue"]) for item in self.backlog.values() if item["issue"].get("state", "open") == "open"]
             match = re.fullmatch(r"issues/(\d+)(/comments)?", rest)
             item = self.backlog.get(int(match.group(1))) if match else None
             return None if item is None else copy.deepcopy(item["comments"] if match.group(2) else item["issue"])

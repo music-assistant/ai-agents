@@ -21,6 +21,7 @@ import http.client
 import json
 import os
 import re
+import shutil
 import sys
 import urllib.request
 from datetime import datetime, timezone
@@ -43,7 +44,7 @@ ACTIONS = ("review", "review_again")
 # What a request may ask for: an approval gets the same gathering, and counts in no review log
 REQUEST_ACTIONS = ACTIONS + ("approve", "push", "refresh")
 TEXTS = rg.TEXTS + ("comments.json", "spec.md", "standards.md", "review-corpus.jsonl", "repo.txt", "mode.md", "delta.diff", "schema.json", "legs.json",
-                    "model.txt")
+                    "model.txt", "backlog.md", "board-request.md")
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*", re.A)
 # (leg, its model's variable, its effort's variable, its prompt)
 LEGS = (("grok", "GPT_MODEL", "GPT_EFFORT", "grok.md"), ("sage", "SAGE_MODEL", "SAGE_EFFORT", "sage.md"), ("claude", "REVIEW_MODEL", None, "review.md"))
@@ -54,6 +55,7 @@ REWRITE_FLOOR = 20  # a file's delta lines below which it isn't a rewrite, howev
 MAX_LINKS = 5
 MAX_COMMENT_PAGES = 3
 MAX_SCHEMA_FILES = 20
+MAX_BACKLOG = 60_000  # bytes of backlog.md
 CUT = "(This was cut:"
 SCHEMA_CUT = "Too many files the PR changes hold a schema number: these weren't looked up on base, so their base is null."
 SAGE = "chrisuthe/ohf-sage"
@@ -64,6 +66,7 @@ HEAD = re.compile(r"[0-9a-f]{7,40}")
 HUNK = re.compile(r"^@@ .*$", re.M)
 SCHEMA = re.compile(r"^[ \t]*([A-Z][A-Z0-9_]*SCHEMA_VERSION)[ \t]*(?::[ \t]*int[ \t]*)?=[ \t]*(\d+)[ \t]*(?:#.*)?$", re.M)
 TALK = re.compile(r"^## ((?:issue|review|pullreview)-\d+), @\S+ \((lead|maintainer|author|other|bot|you)\)", re.M)
+CHECKLIST = re.compile(r"\s*- \[[ xX]\]")
 INCREMENTAL = "the delta is small and in the same places"
 
 
@@ -86,6 +89,10 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     put(box, "memory.md", rg.public("memory.md"))
     commits = rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/{repo}/pulls/{number}/commits", token)))
     put(box, "spec.md", spec(backlog_links(pull, talk["issue"] + talk["review"] + talk["reviews"], commits, team), team, token))
+    if text := backlog(token):
+        put(box, "backlog.md", text)
+    if request_text := board_request(triage, repo, number, token):
+        put(box, "board-request.md", request_text)
     standards, corpus = sage(token)
     put(box, "standards.md", standards)
     put(box, "review-corpus.jsonl", corpus)
@@ -98,6 +105,13 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
     conflicts = [] if merged or pull.get("mergeable") is not False else [rg.CONFLICTS]
     diff, about = rg.fetch_diff(repo, number, token)
     put(box, "pr.diff", diff)
+    # A diff that is empty or cut says nothing of the other branch
+    try:
+        backport = None if about else rg.applies_to(repo, "stable", diff, box / "stable")
+    except RuntimeError:
+        backport = None
+    finally:
+        shutil.rmtree(box / "stable", ignore_errors=True)
     put(box, "pr.md", rg.describe(repo, number, pull, merged, conflicts, about, team, leads))
     schema = {}
     if repo == "server":
@@ -128,7 +142,8 @@ def gather(request, box, token, shadow=False, forced=frozenset()):
             "comments": comments, "rule_names": rule_names, "reused": reused, "forced_out": sorted(forced),
             **({"schema": schema} if repo == "server" else {}),
             # A push whose own patches are those of the last full review: only the base was merged in
-            "base_only": request["action"] == "push" and change is not None and not change["own"]}
+            "base_only": request["action"] == "push" and change is not None and not change["own"],
+            "backport_applies": backport}
 
 
 def reusable_legs(triage, repo, number, head, request, token, forced):
@@ -195,6 +210,34 @@ def spec(links, team, token):
         cut.append(f"what came after the first {rg.MAX_TALK:,} bytes was left out")
     text = data.decode(errors="replace")
     return f"{CUT} {'; '.join(cut)}.)\n{text}" if cut else text
+
+
+def backlog(token):
+    """backlog.md: each open backlog issue as `## #N title` and the checklist lines of its body, cut at MAX_BACKLOG bytes with a closing line
+    saying how many items were left out. "" when there are none."""
+    items = []
+    for issue in rg.again(lambda: list(pr.paged(f"repos/{pr.ORG}/backlog/issues?state=open", token))):
+        if "pull_request" not in issue:
+            boxes = [rg.line_of(line) for line in (issue.get("body") or "").splitlines() if CHECKLIST.match(line)]
+            items.append("\n".join([f"## #{issue.get('number')} {rg.line_of(issue.get('title'))}", *boxes]) + "\n")
+    kept, size = [], 0
+    for item in items:
+        size += len(item.encode(errors="replace"))
+        if size > MAX_BACKLOG:
+            break
+        kept.append(item)
+    left = len(items) - len(kept)
+    return "".join(kept) + (f"(The rest was left out: {left} more open item{'s' * (left != 1)}.)\n" if left else "")
+
+
+def board_request(triage, repo, number, token):
+    """board-request.md: who asked for a board item for this PR and what they wrote; "" when nobody recorded a request."""
+    record = (rg.again(pr.load_state, triage, token)[0].get("board_requests") or {}).get(f"{repo}#{number}")
+    if not record:
+        return ""
+    where = {"issue": "issues", "review": "pulls"}.get(record.get("kind"))
+    found = rg.api("GET", f"repos/{pr.ORG}/{repo}/{where}/comments/{record.get('id')}", token) if where else None
+    return f"Asked for by @{rg.line_of(record.get('by'))}, in this comment:\n\n{rg.quoted((found or {}).get('body'))}\n"
 
 
 def sage(token):
