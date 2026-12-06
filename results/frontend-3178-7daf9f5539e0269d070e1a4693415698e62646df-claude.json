@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7daf9f5539e0269d070e1a4693415698e62646df",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 158,
+   "explanation": "The comment above `subtitle` still says each card shows its item type, or 'not in library'. A playlist card now shows its owner instead, so the comment no longer describes the code.",
+   "fix": "Add that a playlist shows its owner."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "In the shared ReleaseShelf, the new `subtitle` branch only runs for items whose media_type is PLAYLIST. Albums and item mappings still get the same subtitles as before.",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 162
+  },
+  {
+   "fact": "The year check now also tests `'year' in item`. Albums always have that field, so album and single shelves show the year exactly as before.",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 57
+  },
+  {
+   "fact": "The row only applies when a mapped provider supports ARTIST_PLAYLISTS, so its source list is never empty. The non-null `playlistsSource` is safe, and an older server that lacks the endpoint never shows the row or sends the request.",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 551
+  },
+  {
+   "fact": "Only the playlists row skips the 'all' and 'library' sources. Every other row keeps its existing source candidates.",
+   "file": "src/components/artist/artistRows.ts",
+   "line": 148
+  }
+ ],
+ "unread": [],
+ "summary": "The Playlists row reuses the existing shelf, row registry and per-source request caching, and makes one request per artist page only when the row is visible. The only point is an optional stale comment in ReleaseShelf.",
+ "request_id": "frontend-3178-push-7daf9f5539e0",
+ "seconds": 63.72954140499999,
+ "credits": 43.07338
+}
