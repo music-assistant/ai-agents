@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e825bd144b7ab664e58c8e1bdaec20327937b21f",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2091,
+   "explanation": "The early return for `item.provider == \"library\"` relies on library tracks only being compared on a recording id that a lookup found. That is not always true. `merge_recording_duplicates` (called from `_link_track_to_musicbrainz` in enrichment, the album release linking and `set_identifiers`) passes a library track, and `resolve_recording`/`fill_track_from_recording` keep a MusicBrainz id that came from the file's tags. Two files that share a wrong MusicBrainz id stay apart when they are added, but the background MusicBrainz linking can still merge them later if their durations are close or unknown. No test covers this path.",
+   "principle": "A fix must resolve the linked issue completely and at its root cause. If part of the reported problem is left unaddressed, the issue is not fixed. Here the linked issue asks that a shared id from a local file only confirms a match when the title or an artist agrees too.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  }
+ ],
+ "request_id": "server-8704-issue-7466637723",
+ "seconds": 135.93540656399998,
+ "credits": 82.8818
+}
