@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 04:19 UTC
+# Compare, 2026-12-06 05:17 UTC
 
-- PRs compared: 89
-- Carried over: 51
-- Verdicts agreeing: 26, differing: 12
-- Statuses agreeing: 25, differing: 13
+- PRs compared: 84
+- Carried over: 49
+- Verdicts agreeing: 24, differing: 11
+- Statuses agreeing: 23, differing: 12
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,14 +17,7 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
-| frontend#3557 | attention_since | 2026-12-06T03:14:40Z | 2026-11-28T11:14:07Z |
-| frontend#3557 | badges | needs another maintainer's review, release with server#8613 | - |
 | frontend#3568 | badges | problem already raised by Copilot | - |
-| frontend#3580 | verdict | ready to merge | - |
-| frontend#3580 | status | needs maintainer attention | waiting for author |
-| frontend#3580 | reviewed_head_sha | 58beebfa113c4a22f88ed73ea0c955a94e31f760 | - |
-| frontend#3580 | attention_since | 2026-12-06T03:02:43Z | - |
-| frontend#3580 | badges | needs another maintainer's review | not reviewed on this head |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -82,6 +75,9 @@
 | server#7901 | reviewed_head_sha | 0a7ec58179d4b5879fbdc0d92640bbf6e6388af5 | - |
 | server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
 | server#7901 | badges | - | first-time contributor, not reviewed on this head |
+| server#7941 | size | M | L |
+| server#7941 | reviewed_head_sha | e512279c92a326004f16ba73b4ee83660eb20652 | daee7cf71e4aa12fa6c98d432a0eab9950df122e |
+| server#7941 | badges | M, needs maintainer approval | first-time contributor |
 | server#7970 | verdict | ready to merge | - |
 | server#7970 | status | needs maintainer attention | draft |
 | server#7970 | size | M | L |
@@ -102,20 +98,16 @@
 | server#8537 | status | needs maintainer attention | waiting for author |
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
-| server#8613 | reviewed_head_sha | 71a9bc2fbc9b8d48fedede82c3c5e7c769bab089 | a78ad957318170020c70b2b99f364da53c59c238 |
-| server#8613 | attention_since | 2026-12-06T03:01:29Z | 2026-11-28T11:14:07Z |
-| server#8613 | badges | earlier approval was for b6f4ca8 | - |
-| server#8625 | verdict | ready to merge | almost ready |
-| server#8625 | status | needs maintainer attention | waiting for author |
+| server#8625 | verdict | ready to merge | - |
+| server#8625 | status | needs maintainer attention | - |
+| server#8625 | reviewed_head_sha | aa6dc659bdd84549ce5a5138d99e2b48c5ab76d4 | - |
 | server#8625 | attention_since | 2026-12-05T18:45:19Z | - |
 | server#8625 | badges | approved, ready to merge | - |
-| server#8627 | badges | approved, ready to merge | - |
 | server#8645 | badges | - | first-time contributor |
 
 ## Only in the routine
 
-- server#8643
-- server#8657
+- server#8667
 
 ## Only here
 
@@ -162,6 +154,8 @@
 - server#8660
 - server#8665
 - server#8666
-- server#8667
-- server#8668
 - server#8669
+- server#8670
+- server#8671
+- server#8672
+- server#8673
