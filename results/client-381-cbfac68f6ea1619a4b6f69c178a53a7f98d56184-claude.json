@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cbfac68f6ea1619a4b6f69c178a53a7f98d56184",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/test_listing_contract.py",
+   "line": 748,
+   "explanation": "The new `browse` case only checks the type of each entry. It doesn't check that the folder's `path` survives parsing, which is the point of this fix.",
+   "fix": "Also assert `result[0] == folder_or_collection` or `result[0].path == \"spotify://new-releases\"` for the folder case."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No code in the repo calls `Music.browse`; only the tests do. The return type only widens, and `recommendation_items` already parses folders as `BrowseFolder` the same way.",
+   "file": "music_assistant_client/music.py",
+   "line": 2193
+  }
+ ],
+ "unread": [],
+ "summary": "A small, correct fix: `music.browse` now parses folders as `BrowseFolder`, the same way `recommendation_items` does, so their `path` is kept. There is one optional point about asserting the path in the new test.",
+ "request_id": "client-381-push-cbfac68f6ea1",
+ "seconds": 24.881662276,
+ "credits": 13.40784
+}
