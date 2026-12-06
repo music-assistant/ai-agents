@@ -1,0 +1,79 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "866893fa0a6edfcc46effaec6949f617a6fa6833",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "After an AudioError, _write_flow_stream only calls resp.force_close(). That turns keep-alive off, but aiohttp closes the connection only after the handler returns. So request.transport is still set when _stream_flow calls _watch_lost_stream, which returns at its first check and schedules no restart. The PR says the queue is picked up again where it played, and it is not.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 3008
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new test replaces _watch_lost_stream with a MagicMock and only checks that it was called. It passes even though the real method returns early while the transport is set. test_lost_stream_watch.py sets request.transport = None and checks mass.call_later.",
+    "file": "tests/controllers/streams/test_flow_stream_route.py",
+    "line": 91
+   },
+   {
+    "ids": [
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The idle-tick wrapper lets a silent live source end. That is a separate change from recovering after a failed encode, but it is small, has its own tests, and is close to the description's point about live sources.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 1480
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring runs to several lines, has a parameter list and explains internals. The team's guidelines treat that as a minor style point.",
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 5511
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This ends continuous (flow) and live source streams cleanly when the encode fails, instead of leaving a traceback. It logs the root cause once, and silent live sources can now end when the player hangs up or a newer request takes the source. The clean ending and the logging look right. But the main promise, that the queue picks up again where it played, does not happen yet.\n\n**Requested changes**\n\n1. [CRITICAL] After an encode failure the flow route only calls `resp.force_close()`. aiohttp closes the connection only after the handler returns, so `request.transport` is still set when `_watch_lost_stream` runs (`music_assistant/controllers/streams/controller.py:3008`). The watch then returns at its first check (around line 4546) and never schedules the restart. Schedule the restart directly when the encode fails, without the transport check, or run the watch once the connection has closed.\n2. [PROBLEM] `test_a_flow_stream_whose_encode_fails_ends_its_response_and_watches_the_queue` mocks `_watch_lost_stream` (`tests/controllers/streams/test_flow_stream_route.py:91`), so it passes while the queue never restarts. Run the real watch and assert that `mass.call_later` schedules the restart, as `test_lost_stream_watch.py` does.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/controller.py",
+    "line": 3008,
+    "body": "[CRITICAL] When the encode fails, `_write_flow_stream` only calls `resp.force_close()`, and the connection stays open until this handler returns. So `request.transport` is still set here, `_watch_lost_stream` returns at its first check, and the queue is never restarted. Schedule the restart directly when the encode fails, without the transport check, or run the watch after the connection has closed.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/controllers/streams/test_flow_stream_route.py",
+    "line": 91,
+    "body": "[PROBLEM] Mocking `_watch_lost_stream` hides that it returns early while the player is still connected. Use the real method and assert that `mass.call_later` schedules the restart.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Encode failures now end the stream cleanly, but the queue never restarts: the lost-stream watch returns because the transport is still open. The new test mocks the watch, so it does not catch this."
+ },
+ "request_id": "server-8706-issue-7463463577",
+ "seconds": 44.05748224700005,
+ "credits": 27.33318
+}
