@@ -10,25 +10,38 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The PR fixes a user-facing bug (Spotify Connect keeps playing after a stop on HLS speakers), but its description ticks 'Maintenance / chore', so CI would put it under the wrong release-notes label. This is metadata, not code.",
-    "file": "pr.md",
-    "line": null
+    "reason": "The PR fixes a user-facing bug: a live source stays held after a stop on HLS speakers. 'Bugfix' fits better than 'Maintenance / chore' for the release-notes label. This only affects the label, not the code.",
+    "file": "music_assistant/controllers/players/playback.py",
+    "line": 982
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Check the change on a real HLS speaker (e.g. WiiM or Sonos S2) with Spotify Connect before merging.",
+    "raised_by": [
+     "pullreview-6210719799"
+    ],
+    "settled_by": [
+     "issue-7458346944"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7458346944"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes a stop of a player also end the live HLS stream of its source, so a source like Spotify Connect is released right away on speakers that get their audio over HLS (some Cast speakers, Sonos S2), where no connection drops on a stop. The release sits in a `finally`, so it also runs for an idle player, a power-off and a failed stop, and the failure still reaches the caller. It only ends the streams whose owner is the stopped player, so other players' source streams and queue HLS streams run on. Tests cover the order after the device stop, the idle and failing cases, and that another player's stream is left alone. The README is updated to match.\n\n**Requested changes**\n\nNone: this looks good, and a maintainer will take it from here. Since this changes what reaches physical speakers, a quick check on a real HLS speaker (e.g. a WiiM or Sonos S2) with Spotify Connect would be good before merging.",
+  "review": "Thanks @marcelveldt! When a player is stopped, this PR now also ends the live HLS stream of its source. A source such as Spotify Connect is then released right away on speakers that get their audio over HLS, where a stop drops no connection. The release runs in a `finally`, so it covers idle players, power-off and failed stops, and the error still reaches the caller. Only streams owned by the stopped player are ended. Tests cover the order of calls, the idle and failing cases, and that other players' streams keep running. Your test on a WiiM Pro over Cast confirms the HLS side of the fix.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A small, well-tested fix that releases live-source HLS streams when a player stops. The only finding is minor: the wrong change-type box is ticked. A test on a real device is still advisable."
+  "summary": "The stop path now releases live-source HLS streams correctly, and a real WiiM over Cast confirmed it. The only finding is minor (the PR's change-type box), and there are no requested changes."
  },
- "request_id": "server-8677-issue-7457580485",
- "seconds": 28.041153543000064,
- "credits": 18.56254
+ "request_id": "server-8677-issue-7458556367",
+ "seconds": 22.341389703000004,
+ "credits": 17.2309
 }
