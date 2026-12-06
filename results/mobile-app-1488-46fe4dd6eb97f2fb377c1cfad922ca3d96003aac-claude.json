@@ -1,0 +1,72 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "46fe4dd6eb97f2fb377c1cfad922ca3d96003aac",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt",
+   "line": 62,
+   "explanation": "The leading button now plays with the server's default queue option, but screen readers still announce it as \"Play now\" (`cd_play_now`). The dropdown also has a \"Play now\" entry, and that one replaces the queue, so a screen-reader user can't tell the two apart.",
+   "fix": "Use the visible \"Play\" label (`action_play`), or a matching content description, for the leading button."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": null,
+   "explanation": "The PR drops `clickctx_*`, `action_customize`, `menu_default_label` and `default_click_dialog_title` from the default strings, but the translations still have them in values-de, -nl, -ru, -es, -sv-rSE, -sk-rSK, -zh-rTW, -zh-rCN, -fr, -sr and -en-rAU. These unused strings will stay there and be sent for translation.",
+   "fix": "Remove the same keys from the translated strings.xml files."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/TapSettingsViewModel.kt",
+   "line": 16,
+   "explanation": "`setClickAction` ignores the result of `UserPreferences.update`. If the save fails, for example while offline, the segmented button quietly switches back to the old choice and the user isn't told why.",
+   "fix": "Show a short error toast when `setClickAction` returns false."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "A null `option` is now allowed in `PlayMode`, `PlayRequest` and `Request.Library.play`, and it is only ever passed on. The request builder leaves the key out instead of reading `serverValue`. The car and Siri paths (`CarActionPrefs`, `LocalPlayerDispatch`, `KmpHelper`) still always set an option.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
+   "line": 1105
+  },
+  {
+   "fact": "A search of `repo/` finds no remaining use of the removed `ClickContext` values (HOME, LIBRARY, BROWSE, SEARCH, DETAIL, ARTIST), `LocalClickActionConfig`, `ProvideClickActions`, `itemKind()`, `ItemAction.Customize` or `defaultClickActions`. Play from here still shows only on album, playlist and podcast pages, because the shrunk enum holds exactly those three contexts.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/client/ClickContext.kt",
+   "line": 7
+  },
+  {
+   "fact": "A tap that plays from here on an album or playlist page is handled in `ItemDetailsViewModel.onPlayClick`. It uses the page item as the parent and passes the null option through, so a tapped track plays its container from that track with the server's default queue option.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemDetailsViewModel.kt",
+   "line": 740
+  }
+ ],
+ "unread": [
+  {
+   "file": "docs/app-documentation/screenshots/home/default-click-action-customize.jpeg",
+   "why": "binary image (deleted)"
+  },
+  {
+   "file": "docs/app-documentation/screenshots/home/long-press-customize.jpeg",
+   "why": "binary image (deleted)"
+  },
+  {
+   "file": "docs/app-documentation/screenshots/item-details/default-click-action.jpeg",
+   "why": "binary image (deleted)"
+  },
+  {
+   "file": "docs/app-documentation/screenshots/library/default-click-action-customize.jpeg",
+   "why": "binary image (deleted)"
+  },
+  {
+   "file": "docs/app-documentation/screenshots/library/long-press-customize.jpeg",
+   "why": "binary image (deleted)"
+  }
+ ],
+ "summary": "The per-user Tap & play rework is clean and well tested, and it follows the direction agreed with the maintainers; no shared caller depended on the removed behavior. Three optional points remain: an outdated screen-reader label on the Play button, translated strings the PR left behind, and a save failure in the Tap settings that the user isn't told about.",
+ "request_id": "mobile-app-1488-push-46fe4dd6eb97",
+ "seconds": 290.165091577,
+ "credits": 215.4709
+}
