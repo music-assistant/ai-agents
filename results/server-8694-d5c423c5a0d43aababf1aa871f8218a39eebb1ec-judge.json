@@ -10,7 +10,7 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "This was already raised in the earlier review and is now settled by real-device testing. On a Sonos S2 the new stream starts again at media sequence 0 and plays after pauses of 45 s and 100 s, with no errors from the speaker (issue-7463828138). The Cast/WiiM keeps asking for the playlist while paused, so it never takes this restart path. The restart only happens on a playlist GET when the stream is no longer wanted.",
+    "reason": "This was already checked on a real device. On a Sonos Move 2, which stops asking for the playlist while paused, the lead resumed after pauses of 45 s and 100 s. The new stream, starting again at media sequence 0, played in about 5.5 s with no errors. On Cast, the WiiM keeps asking for the playlist every 3 s while paused, so `wanted()` never fails there and it never reaches this restart path.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 3690
    }
@@ -18,27 +18,25 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Confirm on a real Sonos S2 and Cast speaker that a resume after a pause of more than 30 s plays, now that the new stream's playlist starts again at media sequence 0.",
+    "point": "Check on a real Sonos S2 and Cast speaker that a resume after a pause of more than 30 s plays on the new stream, which starts again at media sequence 0.",
     "raised_by": [
      "pullreview-6212089526",
      "issue-7462748786"
     ],
     "settled_by": [
-     "issue-7462709204",
-     "issue-7463828138",
-     "issue-7463868724"
+     "issue-7463828138"
     ],
     "status": "addressed"
    },
    {
-    "point": "Sonos logs a false 'keeps running out of audio' warning after repeated pause and resume.",
+    "point": "The Sonos provider logs a false `keeps running out of audio` warning after repeated resumes, and it should be fixed in this PR.",
     "raised_by": [
      "issue-7463828138"
     ],
     "settled_by": [
      "issue-7464107511"
     ],
-    "status": "addressed"
+    "status": "waived"
    }
   ],
   "hardware": {
@@ -50,12 +48,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR releases a live source (Spotify Connect, line-in) that is streamed as live HLS 30 seconds after the speaker stops asking for it, instead of 5 minutes. A speaker that resumes from its own app after that gets a new stream. Radio and queue items keep the 5-minute timeout. The change is limited to the live-source path, and the README and tests are updated with it. Your runs on a WiiM over Cast and a Sonos Move 2 also cover the resume after a long pause, which was the one open check.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR releases a live source (Spotify Connect, line-in) streamed as live HLS 30 seconds after the speaker stops asking for it, instead of after 5 minutes. A speaker that resumes from its own app after that gets a new stream. Radio and queue items keep the 5-minute timeout. The change stays within the live-source path, and the README and tests are updated with it. Your runs on a WiiM over Cast and on a Sonos Move 2 cover both the stop and the resume after a long pause.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Nothing needs to change. The only finding, a possible stall when a resume restarts at media sequence 0, is settled by the author's own Sonos S2 test, and the PR is tested on Cast and Sonos hardware."
+  "summary": "The one finding is rejected because real-device runs on a WiiM over Cast and a Sonos Move 2 already cover it. No changes are requested, and the hardware testing is confirmed by the lead."
  },
- "request_id": "server-8694-issue-7464108221",
- "seconds": 21.070326613999995,
- "credits": 14.78372
+ "request_id": "server-8694-push-d5c423c5a0d4",
+ "seconds": 39.892786609,
+ "credits": 20.12214
 }
