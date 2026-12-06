@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e9446a884c2875b474308b706d7a8ae3e887097e",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "line": 42,
+   "explanation": "The description says no stream test file imports a helper from another test file any more, but this file still imports the private `_Clock` from `test_hls_stream.py`. It still couples the two test files.",
+   "fix": "Move `_Clock` into `route_rig.py` under a public name and import it from there in both files."
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/test_crossfade_next_item_received.py",
+   "line": 53,
+   "explanation": "The `passthrough_encoder` fixture is now defined in three test files, and `rig` in two. That works against the PR's goal of keeping each shared helper once.",
+   "fix": "Define the shared fixtures once in `tests/controllers/streams/conftest.py`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every changed file is under tests/, and no production code changes. The moved helpers keep the same bodies under new names, so no server caller is affected.",
+   "file": "tests/controllers/streams/transition_rig.py",
+   "line": 1
+  }
+ ],
+ "unread": [],
+ "summary": "This is a tests-only refactor. It moves the shared stream test helpers into route_rig.py and a new transition_rig.py, and the moved helpers behave as before. There are two minor points: one test file still imports a helper from another test file, and the encoder fixtures are now defined in several files instead of a conftest.",
+ "request_id": "server-8668-issue-7450903176",
+ "seconds": 81.499440725,
+ "credits": 106.72842
+}
