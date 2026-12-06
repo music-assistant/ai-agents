@@ -104,10 +104,11 @@ JUDGE_ERRORS = (
     f"a memory candidate's reason must be a text of at most {REASON_LIMIT} characters that isn't empty",
     f"a memory candidate's entry must fit in {ENTRY_LIMIT:,} bytes",
     "no text may name a model, a reviewer or where a finding came from",
-    f"triage must be an object with the keys author_says_untested, device, bugfix, breaking and board, and no others: the first, bugfix and breaking "
-    f"true or false, device a text of at most {DEVICE_LIMIT} characters, and board an object with the keys fit (existing, new, unsure or no), items "
-    f"(a list of whole numbers), covers (a text of at most {COVERS_LIMIT} characters) and draft (null, or an object with the keys title, body and "
-    f"labels: two texts that aren't empty and a list of texts)",
+    f"triage must be an object with the keys author_says_untested, device, bugfix, breaking and board, and no others: author_says_untested, bugfix "
+    f"and breaking true or false, device a text of at most {DEVICE_LIMIT} characters, and board an object with the keys fit (existing, new, unsure "
+    f"or no), items (a list of whole numbers), covers (a text of at most {COVERS_LIMIT} characters) and draft (null, or an object with the keys "
+    f"title, body and labels: a title and a body that aren't empty and are at most {JUDGE_TEXT:,} characters, and labels, a list of texts that "
+    f"aren't empty and are at most {NAME_LIMIT} characters)",
 )
 
 
