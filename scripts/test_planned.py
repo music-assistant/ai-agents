@@ -253,3 +253,26 @@ def test_ticks_only_met_rows_on_merged():
     assert planned.ticks(KEY, open_pr, {"spec": spec}, [5]) == []
     assert planned.ticks(KEY, merged, {"spec": spec[1:]}, [5]) == []
     assert planned.ticks(KEY, merged, None, [5]) == []
+
+
+def test_if_undone_lists_what_plan_would_do_were_its_own_sign_of_being_done_not_there():
+    asked = facts(hardware=NEEDED, comments=[say("Bot-MArley", planned.ask_text(facts()["pull"], "x"), 344840164)])
+    assert actions(asked) == [] and planned.if_undone(KEY, asked) == ["ask hardware"]
+    drafted = facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []},
+                    timeline=[{"event": "convert_to_draft", "actor": {"id": 344840164}}])
+    drafted["pull"]["draft"] = True
+    assert actions(drafted) == [] and planned.if_undone(KEY, drafted) == ["draft"]
+    linked = facts(answer={"triage": triage(board={"covers": "Adds it."}), "spec": []}, backlog=[5], linked_on_issue={5: True})
+    assert actions(linked) == [] and planned.if_undone(KEY, linked) == ["board link"]
+    approved = facts(author="dependabot[bot]", entry={"bump": {"approve": True, "why": []}},
+                     reviews=[{"user": BOT, "state": "APPROVED", "commit_id": HEAD, "submitted_at": "2026-12-05T09:00:00Z"}])
+    assert actions(approved) == [] and planned.if_undone(KEY, approved) == ["approve bump"]
+
+
+def test_if_undone_is_no_wider_than_each_actions_own_sign():
+    assert planned.if_undone(KEY, facts(hardware={"needed": True, "ok": True})) == []
+    # asked before, and the author has since said it wasn't tested: undone, the shadow would draft rather than ask, so a routine ask isn't agreement
+    asked = facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []},
+                  comments=[say("Bot-MArley", planned.ask_text(facts()["pull"], "x"), 344840164)])
+    assert actions(asked) == ["draft"] and planned.if_undone(KEY, asked) == ["draft"]
+    assert planned.if_undone(KEY, facts(poller={"muted": [KEY]}, hardware=NEEDED)) == []

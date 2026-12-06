@@ -177,3 +177,17 @@ def test_carried_has_no_action_rows():
     assert action_rows(text) == [] and "Backport agreeing: 0, differing: 0" in text
     assert action_rows(cmp.compare({"server#1": theirs}, {"server#1": entry()}, NOW, since=PREVIOUS, last=last)) == [
         "| server#1 | approve bump | did | - |", "| server#1 | draft | - | would do |"]
+
+
+def test_done_since_that_the_shadow_would_have_done_too_is_no_row():
+    # Ruling R17: the routine asked at :43 on a PR that changed at :30, after the shadow's run; the shadow, judging as if it hadn't, asks too
+    theirs = entry(hardware_test={"status": "asked", "at": AFTER})
+    text = cmp.compare({"server#1": theirs}, {"server#1": entry(if_undone=["ask hardware"])}, NOW, since=PREVIOUS, last={"server#1": entry(planned=[])})
+    assert action_rows(text) == []
+
+
+def test_done_since_that_the_shadow_wouldnt_do_even_undone_is_did():
+    theirs = entry(hardware_test={"status": "asked", "at": AFTER})
+    for ours in (entry(if_undone=["draft"]), entry(), entry(if_undone="ask hardware"), entry(if_undone=[None])):
+        text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, since=PREVIOUS, last={"server#1": entry(planned=[])})
+        assert action_rows(text) == ["| server#1 | ask hardware | did | - |"]

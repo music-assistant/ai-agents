@@ -150,7 +150,7 @@ def support_threads(key, author, links, run):
 
 
 def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
-    """The entry's backlog, planned and backport. GitHub is read more only for a rule that needs it: the timeline when hardware is
+    """The entry's backlog, planned, if_undone (for COMPARE, see planned.if_undone) and backport. GitHub is read more only for a rule that needs it: the timeline when hardware is
     asked for, the linked issues' comments when there is a judge's board verdict, the check runs for a merge request on this head."""
     base = f"repos/{pr.ORG}/{key.partition('#')[0]}"
     head, team, poller = pull["head"]["sha"], {name.lower() for name in run.team}, run.poller
@@ -174,7 +174,8 @@ def plan_fields(key, pull, run, comments, reviews, commits, current, answer):
         checks = {item["name"]: item.get("conclusion") for item in runs}
     facts = {"pull": pull, "comments": comments, "reviews": reviews, "timeline": timeline, "entry": current, "answer": answer, "poller": poller,
              "team": team, "backlog": backlog, "linked_on_issue": linked, "checks": checks, "titles": titles}
-    return {"backlog": backlog, "planned": planned.plan(key, facts), "backport": planned.backport(current or {}, answer)}
+    return {"backlog": backlog, "planned": planned.plan(key, facts), "if_undone": planned.if_undone(key, facts),
+            "backport": planned.backport(current or {}, answer)}
 
 
 def fetch(key, run, previous):

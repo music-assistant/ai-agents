@@ -109,7 +109,11 @@ def compare(routine, ours, run_at, carried=(), since=None, last=None):
         if not (isinstance(before, dict) and isinstance(before.get("planned"), list)):
             continue
         did, would = routine_did(theirs[key], dashboard.when(since)), would_do(before)
-        action_rows += [f"| {key} | {name} | {'did' if name in did else '-'} | {'would do' if name in would else '-'} |" for name in sorted(did ^ would)]
+        # Ruling R17: done before this run planned it, and planned now as if it hadn't been, is agreement
+        undone = ours[key].get("if_undone")
+        agreed = {name for name in did - would if isinstance(undone, list) and name in undone}
+        action_rows += [f"| {key} | {name} | {'did' if name in did else '-'} | {'would do' if name in would else '-'} |"
+                        for name in sorted((did ^ would) - agreed)]
     backports = sum((theirs[key].get("backport") is True) == (ours[key].get("backport") is True) for key in judged)
     only_routine = sorted((key for key in theirs if key not in ours), key=dashboard.sort_key)
     only_here = sorted((key for key in ours if key not in theirs and not (isinstance(routine.get(key), dict) and routine[key].get("closed"))),

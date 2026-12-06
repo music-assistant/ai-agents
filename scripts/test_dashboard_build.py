@@ -726,3 +726,24 @@ def test_build_uses_saved_summary(gh, job):
     gh.later(60)
     assert build.main([]) == 0
     assert "Reporter replied" not in gh.shadow("DASHBOARD.md")
+
+
+def test_an_ask_the_routine_made_before_the_shadow_planned_it_is_agreement(gh):
+    # Ruling R17: the PR changes after a shadow run, the routine asks before the next one, and the shadow would have asked too
+    reviewed(gh, 1)
+    server_pull(gh)
+    routine(gh, {"server#1": routine_entry()})
+    assert build.main([]) == 0
+    assert planned_of(gh) == []
+    gh.later(60)
+    gh.responses["server-1"] = [push_entry(1, hardware={"needed": True, "ok": False})]
+    judged_with(gh, triage=triaged())
+    ask = comment(77, "server", 1, "@carol Changes in this area must be tested on real hardware before they can be merged.")
+    ask["user"] = {"login": "Bot-MArley", "id": pr.BOT_ID, "type": "User"}
+    gh.comments["server"].append(ask)
+    gh.prs["server#1"]["updated_at"] = (gh.now - timedelta(minutes=10)).isoformat()
+    routine(gh, {"server#1": routine_entry(hardware_test={"status": "asked", "at": (gh.now - timedelta(minutes=20)).isoformat()})})
+    assert build.main([]) == 0
+    entry = gh.shadow("state.json")["prs"]["server#1"]
+    assert entry["planned"] == [] and entry["if_undone"] == ["ask hardware"]
+    assert "ask hardware" not in gh.shadow("COMPARE.md")

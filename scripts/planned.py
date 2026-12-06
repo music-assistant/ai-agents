@@ -26,6 +26,15 @@ def _bot(item):
     return ((item or {}).get("user") or {}).get("id") == BOT_ID
 
 
+def _asked(comment):
+    """The bot's hardware ask, not its draft notice."""
+    return _bot(comment) and ASK_START in (comment.get("body") or "") and DRAFT_MARK not in (comment.get("body") or "")
+
+
+def _approved(review, head):
+    return _bot(review) and review.get("state") == "APPROVED" and review.get("commit_id") == head
+
+
 def _opener(pull):
     """The author's mention, never a bot account's."""
     author = pull["user"]["login"]
@@ -81,7 +90,7 @@ def _hardware(facts, triage, pull, head):
     problems = draft_problems(pull, facts["comments"], drafted_by, facts["team"], head) if triage.get("author_says_untested") else []
     if triage.get("author_says_untested") and not problems:
         return [{"action": "draft", "detail": "the author says it wasn't tested on real hardware", "text": draft_text(pull, device)}]
-    if any(_bot(c) and ASK_START in (c.get("body") or "") and DRAFT_MARK not in (c.get("body") or "") for c in facts["comments"]):
+    if any(_asked(c) for c in facts["comments"]):
         return []
     why = f"can't draft it ({'; '.join(problems)})" if problems else "the author hasn't said whether it was tested on real hardware"
     return [{"action": "ask hardware", "detail": why, "text": ask_text(pull, device)}]
@@ -150,9 +159,24 @@ def plan(key, facts):
     items = []
     if triage:
         items += _hardware(facts, triage, pull, head) + _board(key, facts, triage, pull)
-    if (entry.get("bump") or {}).get("approve") and not any(_bot(r) and r.get("state") == "APPROVED" and r.get("commit_id") == head for r in facts["reviews"]):
+    if (entry.get("bump") or {}).get("approve") and not any(_approved(r, head) for r in facts["reviews"]):
         items.append({"action": "approve bump", "detail": "a bot's dependency bump meets the rules"})
     return items + _merge(key, facts, pull, head)
+
+
+def if_undone(key, facts):
+    """The actions plan() would list were each one's own sign of being done not there (Ruling R17): what the routine did since the shadow's
+    last run counts as agreed when the shadow, judging as if it hadn't, would do it too. A merge request has no such sign in plan()."""
+    pull, head = facts["pull"], facts["pull"]["head"]["sha"]
+    undone = {
+        "ask hardware": {"comments": [c for c in facts["comments"] if not _asked(c)]},
+        "draft": {"pull": {**pull, "draft": False},
+                  "timeline": [e for e in facts["timeline"] if not (e.get("event") == "convert_to_draft" and (e.get("actor") or {}).get("id") == BOT_ID)]},
+        "board link": {"linked_on_issue": {issue: False for issue in facts["linked_on_issue"]}},
+        "approve bump": {"reviews": [r for r in facts["reviews"] if not _approved(r, head)]},
+        "queue merge": {},
+    }
+    return [action for action, cleared in undone.items() if any(item["action"] == action and not is_note(item) for item in plan(key, {**facts, **cleared}))]
 
 
 def backport(entry, answer):
