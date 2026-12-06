@@ -1,0 +1,88 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c57b43a20ad267d3f7d916f24a66d3a7c9118dd7",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_call_api` has a multi-line docstring with `:param:` and `:raises:` lines. The guidelines ask for one line on private methods, and flag this as minor.",
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 437
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Bypassing the library's retry was the change asked for on an earlier head, and that approach was accepted as resolved. If a library bump renames `_request`, `inspect.unwrap(RadioBrowser._request)` fails loudly at import. `test_rate_limit_stops_the_requests` also checks that only one request goes out.",
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 494
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Before, `search` caught timeouts and 5xx errors (a `RadioBrowserConnectionError`) and returned empty results. Now `_call_api` raises `ResourceTemporarilyUnavailable`, and the throttler turns that into `RetriesExhausted`, which is not a `RadioBrowserError`, so it escapes the `except`. `RadioController._assemble_versions` gathers the searches without `return_exceptions`, so while radio-browser.info is down, the versions list of every radio station fails. The global search is unaffected. This error path changed and the PR does not mention it, unlike the rate-limit change.",
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 124
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Turn off or bypass the radios library's own retry, so a 429 stops the requests at once and every retry takes its own throttler slot.",
+    "raised_by": [
+     "pullreview-6213657883",
+     "review-4819241269"
+    ],
+    "settled_by": [
+     "review-4819331973",
+     "review-4819344195"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR sends every RadioBrowser request through a throttler. Timeouts and server errors are retried, each retry in its own slot. A 429 becomes a rate limit that waits for its `Retry-After`. The earlier request to bypass the `radios` library's own retry is still fixed on this commit. One behaviour change in search needs a look.\n\n**Requested changes**\n\n1. [PROBLEM] `search` used to return empty results when radio-browser.info timed out or returned a 5xx. Now `_call_api` turns those into `RetriesExhausted`, which the `except RadioBrowserError` doesn't catch (`music_assistant/providers/radiobrowser/__init__.py:120-125`). `RadioController._assemble_versions` gathers the provider searches without `return_exceptions` (`music_assistant/controllers/music/media/radio.py:305`). So during a radio-browser.info outage, the versions list of every radio station fails, instead of just leaving out RadioBrowser's results. Please catch the `RetriesExhausted` that isn't a rate limit in `search` (`is_rate_limit_error` can tell them apart), and let rate limits through as intended.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/radiobrowser/__init__.py",
+    "line": 120,
+    "body": "[PROBLEM] A timeout or 5xx now reaches here as `RetriesExhausted`, which the `except RadioBrowserError` below doesn't catch. Before, `search` returned empty results. `RadioController._assemble_versions` gathers the searches without `return_exceptions`, so a radio-browser.info outage breaks the versions list of every radio station. Please catch the `RetriesExhausted` that isn't a rate limit here, and still let rate limits through.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The throttling and 429 handling look good, and the earlier request is still fixed. One problem: when radio-browser.info is down, search errors now break the versions list of every radio station instead of returning empty results."
+ },
+ "request_id": "server-8717-push-c57b43a20ad2",
+ "seconds": 124.17801269400002,
+ "credits": 54.18006
+}
