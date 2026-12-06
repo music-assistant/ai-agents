@@ -36,6 +36,9 @@ def test_summarise_reads_replies_and_checks_shape(sandbox):
     assert (prompt, box.resolve(), out, model, seconds) == ("THE PROMPT é", (folder / "box").resolve(), folder / "out", "claude-opus-5.5", 240)
     assert check({"summaries": [{"id": 1, "line": "reporter confirmed the fix"}]}) == []
     assert check({"summaries": []}) and check({})
+    # One bad line doesn't cost the good ones
+    assert check({"summaries": [{"id": 1, "line": "ok"}, {"id": 9, "line": "x"}]}) == []
+    assert check({"summaries": [{"id": 9, "line": "x"}]})
     # Only what stands until run writes the result
     assert [path.name for path in (folder / "out").iterdir()] == ["result.json"]
 

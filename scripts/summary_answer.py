@@ -26,6 +26,16 @@ def item_errors(item, ids):
     return wrong
 
 
+def usable_errors(answer, request):
+    """The errors that make an answer worth nothing: a wrong top level, or no summary that item_errors accepts. Otherwise empty,
+    so that the good lines of an answer with a bad one are kept and the saver filters them with item_errors."""
+    errors = answer_errors(answer, request)
+    if set(errors) & {ERRORS[0], ERRORS[1]}:
+        return errors
+    ids = {reply["id"] for reply in request}
+    return [] if any(not item_errors(item, ids) for item in answer["summaries"]) else errors
+
+
 def answer_errors(answer, request):
     """What's wrong with an answer's shape, in ERRORS' words; empty when it's right. request is replies.json's list.
     Never raises, whatever the answer is."""

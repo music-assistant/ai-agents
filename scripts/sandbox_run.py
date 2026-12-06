@@ -70,12 +70,12 @@ def respond():
 
 def summarise():
     """Ask the writer for a line on each reply of replies.json. Returns the exit code."""
-    from summary_answer import answer_errors
+    from summary_answer import usable_errors
     box = Path.cwd()
     prompt = (Path(__file__).resolve().parent / "summarise.md").read_text(encoding="utf-8")
     request = json.loads((box / "replies.json").read_text(encoding="utf-8"))
     model = (box / "model.txt").read_text(encoding="utf-8")
-    result = run(prompt, box, Path(os.environ["BOT_OUT"]), model, SUMMARISE_SECONDS, lambda answer: answer_errors(answer, request))
+    result = run(prompt, box, Path(os.environ["BOT_OUT"]), model, SUMMARISE_SECONDS, lambda answer: usable_errors(answer, request))
     return 0 if result["status"] == "ok" else 1
 
 
