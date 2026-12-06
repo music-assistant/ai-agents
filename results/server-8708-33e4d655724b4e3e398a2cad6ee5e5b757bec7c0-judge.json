@@ -5,7 +5,18 @@
  "answer": {
   "decisions": [],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Run a quick playback check on a real device before merging, because this code decides how audio streams to players.",
+    "raised_by": [
+     "pullreview-6212868447"
+    ],
+    "settled_by": [
+     "issue-7466600294"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -14,12 +25,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR moves the code that decides how a queue item goes out to a speaker into its own file, `music_assistant/controllers/streams/delivery.py`. That code chooses between a file, an HLS stream or a plain stream, picks the codec, and keeps what is remembered for each playback session. The streams controller's public methods keep their signatures and pass each call on to the new `ItemDelivery` object. No code or test still uses the removed private names. The route tests now build that object, and the streams README lists the new file. No behaviour change is intended, and the review found no issues. Your playback comparison against dev covers Sonos, WiiM over Squeezelite, Chromecast, radio, line-in and HLS.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR moves the code that decides how a queue item goes out to a speaker (as a file, an HLS stream or a plain stream, and in which codec), together with what it remembers for each playback session, into `music_assistant/controllers/streams/delivery.py`. The streams controller keeps its public methods with the same signatures and passes each call on to the new `ItemDelivery` object. The route tests build that object, and the streams README lists the new file. Nothing in `repo/` still uses the removed private names. Your device checks against dev covered Sonos, WiiM over Squeezelite, Chromecast, radio and line-in, and all behaved the same.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Streaming players (Sonos, Chromecast, Squeezelite)",
+   "device": "Streaming players such as Sonos, Chromecast or Squeezelite",
    "bugfix": false,
    "breaking": false,
    "board": {
@@ -29,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "This refactor moves item delivery into its own file without changing behaviour. The review found no issues, and the author's test on real devices matched dev."
+  "summary": "This refactor moves the queue item delivery choice into its own file and should not change behavior. No issues were found, and the author's tests on real devices covered the main playback paths."
  },
- "request_id": "server-8708-push-33e4d655724b",
- "seconds": 20.249760342000002,
- "credits": 14.3769
+ "request_id": "server-8708-issue-7466603807",
+ "seconds": 22.367944807,
+ "credits": 15.21706
 }
