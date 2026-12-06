@@ -1,0 +1,62 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "176130f57a81db235557418b09236329edbe7333",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only test code changes. `virtual_loop_clock` now yields an advance function instead of None. Every existing caller uses `with virtual_loop_clock():` without binding the value, including the `virtual_clock` fixture, so their behavior is unchanged.",
+   "file": "tests/controllers/conftest.py",
+   "line": 38
+  },
+  {
+   "fact": "The radio station test polls `live.ended`. `LiveHlsStream` defines that attribute and sets it when the stream ends, so the new wait has a real end condition, bounded by a 10-second timeout.",
+   "file": "music_assistant/controllers/streams/live_hls_stream.py",
+   "line": 248
+  },
+  {
+   "fact": "The patched `player_hangs_up` wraps the real probe and only changes the loop clock. The controller still imports the probe by name from file_stream, so the test's patch target is the call site.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3003
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/streams/test_audio_buffer.py",
+   "why": "Only the changed hunks were read. The diff only adds the virtual_clock fixture to existing tests."
+  },
+  {
+   "file": "tests/controllers/streams/test_automatic_normalization.py",
+   "why": "Only the changed hunks were read. The diff adds the fixture and switches the timing checks to the loop clock."
+  },
+  {
+   "file": "tests/controllers/streams/test_announcement_stream.py",
+   "why": "Only the changed hunks were read. The diff only adds the fixture."
+  },
+  {
+   "file": "tests/controllers/streams/test_audio_analysis_live_sources.py",
+   "why": "Only the changed hunks were read. The diff only adds the fixture."
+  },
+  {
+   "file": "tests/controllers/streams/test_audio_source_route.py",
+   "why": "Only the changed hunks were read. The diff only adds the fixture."
+  },
+  {
+   "file": "tests/controllers/streams/test_crossfade_capacity.py",
+   "why": "Only the changed hunks were read. The diff adds the fixture and switches the timing check to the loop clock."
+  },
+  {
+   "file": "tests/controllers/streams/test_dropped_item_source.py",
+   "why": "Only the changed hunk was read. The diff adds a module-level pytestmark."
+  },
+  {
+   "file": "tests/controllers/streams/test_file_stream_media_types.py",
+   "why": "Only the changed hunk was read. The diff only adds the fixture."
+  }
+ ],
+ "summary": "Only test code changes. The tests moved to the virtual clock and the new `hold_loop_clock` helper look correct, and no existing caller depends on what `virtual_loop_clock` used to yield. No findings.",
+ "request_id": "server-8644-push-176130f57a81",
+ "seconds": 142.95015561600002,
+ "credits": 59.9144
+}
