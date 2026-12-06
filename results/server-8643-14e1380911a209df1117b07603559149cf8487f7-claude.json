@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "14e1380911a209df1117b07603559149cf8487f7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/chromecast/player.py",
+   "line": 1305,
+   "explanation": "The Cast receiver's next/previous buttons still call player_queues.next/previous directly. A press during an announcement can still move the queue, which is the gap this PR closes for Snapcast, Squeezelite and Plex.",
+   "fix": "Send these through mass.players.cmd_next_track/cmd_previous_track as the other providers now do."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new ignored_while_announcing flag is off by default, so only the five decorated transport commands change. Volume, stop, seek, resume and the other commands behave as before.",
+   "file": "music_assistant/controllers/players/helpers.py",
+   "line": 88
+  },
+  {
+   "fact": "When restore restarts a group that can't take members back, it calls cmd_play on the group. Only the member carries the announcement flag, and it is cleared only after restore, so the call is not dropped. The exemption for the task holding the lock also covers a flagged player.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1117
+  },
+  {
+   "fact": "The Snapcast control script's queue_id is the queue's source_id, which is the player id. players/cmd/* therefore resolves the same player the queue commands acted on.",
+   "file": "music_assistant/providers/snapcast/provider.py",
+   "line": 622
+  },
+  {
+   "fact": "Squeezelite still returns early when there is no active queue, before calling cmd_next_track/cmd_previous_track, so a button never reaches native next/previous on another source.",
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "line": 506
+  },
+  {
+   "fact": "Group announcements restore playback through _handle_cmd_resume, which is not decorated, so the guard never blocks the group's own restore.",
+   "file": "music_assistant/controllers/players/announcements.py",
+   "line": 1127
+  }
+ ],
+ "unread": [
+  {
+   "file": "tests/controllers/players/test_player_controller.py",
+   "why": "very large; only the diff hunks were read"
+  },
+  {
+   "file": "tests/controllers/players/test_player_grouping.py",
+   "why": "very large; only the diff hunks were read"
+  },
+  {
+   "file": "tests/providers/squeezelite/test_player.py",
+   "why": "large; only the diff hunks were read"
+  },
+  {
+   "file": "tests/controllers/players/test_live_source_selection.py",
+   "why": "only the one-line diff hunk was read"
+  },
+  {
+   "file": "music_assistant/controllers/players/README.md",
+   "why": "only the changed section was read"
+  },
+  {
+   "file": "music_assistant/controllers/players/playback.py",
+   "why": "lines 1-430 read, which hold every changed command; the rest is unchanged by the PR"
+  },
+  {
+   "file": "music_assistant/providers/squeezelite/player.py",
+   "why": "lines 480-620 read, which hold the changed handlers and helpers"
+  }
+ ],
+ "summary": "The earlier gap is closed: Snapcast and Squeezelite buttons, and Plex next/previous, now go through the guarded players/cmd/* commands, and no schema bump is needed. Only one optional point remains: Chromecast receiver next/previous still bypasses the guard.",
+ "request_id": "server-8643-issue-7447949093",
+ "seconds": 166.820653311,
+ "credits": 93.97118
+}
