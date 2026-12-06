@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "8ea9b01d143f3ed9fddf9077339c474be1a838d9",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/mass.py",
+   "line": 1395,
+   "explanation": "`aiohttp.ClientConnectionError` also covers certificate and fingerprint failures (`ClientSSLError`, `ServerFingerprintMismatch`). These are now retried every 120 seconds with only one log line, so a real misconfiguration keeps retrying with little to show for it. A wrong clock at boot is a fair reason to retry, which is why this is minor. An earlier review comment raised this and it has no reply yet.",
+   "fix": "Either leave out `ServerFingerprintMismatch` (and possibly `ClientConnectorCertificateError`), or reply on the thread that retrying is intended."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_provider_error_traceback` is only called inside mass.py, and only connection errors now behave differently. Other exceptions still follow the old path, so no other error loses its traceback.",
+   "file": "music_assistant/mass.py",
+   "line": 230
+  },
+  {
+   "fact": "The wider retry check only runs for callers that pass `allow_retry=True`: startup loading and the community catalog loader. Both expect handled failures to be retried. All other load paths behave as before.",
+   "file": "music_assistant/mass.py",
+   "line": 1635
+  },
+  {
+   "fact": "`_provider_load_step` re-raises any exception that has a message unchanged, so a `ClientConnectionError` from `handle_async_init` reaches `load_provider` as its own type and matches the new check.",
+   "file": "music_assistant/mass.py",
+   "line": 270
+  }
+ ],
+ "unread": [],
+ "summary": "A small, focused fix with a working end-to-end test. One minor open question: certificate and fingerprint failures are now retried as well.",
+ "request_id": "server-6567-issue-7464954520",
+ "seconds": 50.39593031400001,
+ "credits": 26.82446
+}
