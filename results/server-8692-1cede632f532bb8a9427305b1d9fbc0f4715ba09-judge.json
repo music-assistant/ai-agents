@@ -10,9 +10,9 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The docstring already warns that each chunk is read in its own task and that the stream must not hold a timeout or context variable across chunks. The source stream holds neither, and a pending read is cancelled and awaited before the source closes. A long-lived producer task with a queue is a design preference, not a defect.",
+    "reason": "The docstring already says the stream must not hold a timeout or context variable across chunks. Reading each chunk in its own task is safe for this source, because no timeout spans a yield. The helper has one private caller. A queue-based relay would be a different design, not a fix for a defect.",
     "file": "music_assistant/controllers/streams/controller.py",
-    "line": 5371
+    "line": 5365
    }
   ],
   "spec": [],
@@ -27,6 +27,15 @@
      "issue-7462708913"
     ],
     "status": "addressed"
+   },
+   {
+    "point": "Optional: tick the Bugfix label instead of Maintenance so the fix shows up in the release notes.",
+    "raised_by": [
+     "pullreview-6211903319",
+     "pullreview-6212084265"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -37,12 +46,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR makes a live source served over http (such as the AirPlay receiver or Spotify Connect) end within about a second of a stop, even while it sends no audio. While no chunk arrives, the stream checks every second whether the player hung up or a newer request took over the source. A pending read is cancelled before the source is closed and released, and the audio pacing stays the same. The real-device test on a WiiM Pro with the AirPlay receiver confirms the fix.\n\n**Requested changes**\n\nNone, it looks good. A maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR makes a live source served over http, such as the AirPlay receiver or Spotify Connect, end within about a second of a stop, even while it sends no audio. While no chunk arrives, the stream checks every second whether the player hung up or a newer request took the source over. A pending read is cancelled before the source is closed and released, and the audio pacing stays the same. The real-device test with the AirPlay receiver on a WiiM Pro confirms the fix.\n\n**Requested changes**\n\nNone, it looks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No requested changes: the one finding was rejected because the docstring already covers it and the design is safe here. The author tested the fix on a real device."
+  "summary": "The only finding is rejected, because the helper already documents its limits and is safe for this source. Real-device testing is confirmed, and the PR looks good."
  },
- "request_id": "server-8692-issue-7462709792",
- "seconds": 24.48203564500001,
- "credits": 15.53498
+ "request_id": "server-8692-push-1cede632f532",
+ "seconds": 20.289676169000003,
+ "credits": 14.81498
 }
