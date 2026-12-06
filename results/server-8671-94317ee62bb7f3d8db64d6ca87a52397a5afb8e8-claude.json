@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "94317ee62bb7f3d8db64d6ca87a52397a5afb8e8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The steps split out of the handler are private, and only serve_queue_item_stream calls them. Their bodies match the old inline code line for line: the same order of steps, the same rules for logging and marking an item unavailable, the same close and hold-until-played-out choice, and the same cleanup order in the finally block.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1362
+  },
+  {
+   "fact": "hold_until_played_out stays False unless _stream_item returns, so the finally block never reads an unset resp when an earlier step raises. This is the same as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1296
+  },
+  {
+   "fact": "_resolve_queue_item keeps the old lookup by position and by id, and still reports the served position only for GET requests, before the request is registered. The order is unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1246
+  }
+ ],
+ "unread": [],
+ "summary": "A behavior-neutral split of the queue-item stream handler into private steps, with tests for how a stream ends. No findings: the moved code, the cleanup order and the new tests check out against the test rig.",
+ "request_id": "server-8671-issue-7454549198",
+ "seconds": 56.906566647999995,
+ "credits": 38.17406
+}
