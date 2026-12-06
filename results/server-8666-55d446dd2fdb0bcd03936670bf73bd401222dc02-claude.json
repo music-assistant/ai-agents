@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "55d446dd2fdb0bcd03936670bf73bd401222dc02",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/backends/librespot.py",
+   "line": 175,
+   "explanation": "The account counts as refused as soon as three different items log \"error audio key\" with nothing playing in between. If the same log line also appears during a short Spotify or network outage, an account that still works would be unloaded and the user told to reconfigure. The code alone doesn't show whether librespot logs this line only for accounts Spotify has phased out.",
+   "fix": "Confirm the line appears only when Spotify refuses the account, or wait for a longer streak before unloading."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/spotify/strings.json",
+   "line": 175,
+   "explanation": "The new message always tells the user to choose Spotify Soloist. On systems where Soloist isn't available, the setup flow rejects that choice (setup_flow.py line 418), so the user is left with no working option and no explanation.",
+   "fix": "Say that Soloist is only offered on supported systems."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change outside providers and tests is one new key in en.json, which no other code uses. The new error goes through the existing unload_with_error path, which keeps the translation key and owner.",
+   "file": "music_assistant/mass.py",
+   "line": 211
+  }
+ ],
+ "unread": [],
+ "summary": "The change is small and tested: three different refused items in a row unload the provider with a translated error, and any item that plays resets the count. There are two minor points: a possible false trigger during a short outage, and a message that points to Soloist on systems that can't run it.",
+ "request_id": "server-8666-issue-7450316191",
+ "seconds": 103.70035837300001,
+ "credits": 38.46516
+}
