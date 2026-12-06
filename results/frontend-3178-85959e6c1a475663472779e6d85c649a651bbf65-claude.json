@@ -1,0 +1,44 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "85959e6c1a475663472779e6d85c649a651bbf65",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 34,
+   "explanation": "When an artist is mapped to two providers that can list playlists and the selected one returns none, the row stays visible because it has a source picker, but it shows only a title and picker with blank space. The albums, singles and top-tracks rows show `artist_row_empty` in that case.",
+   "fix": "Pass `:empty-message=\"$t('artist_row_empty')\"` to the playlists `ReleaseShelf`."
+  },
+  {
+   "severity": "minor",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 158,
+   "explanation": "The comment above `subtitle` still says every card shows its type, or 'not in library' for a release. A playlist card now shows its owner instead.",
+   "fix": "Add to the comment that a playlist shows its owner."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new owner branch in the shared `ReleaseShelf` only runs for `MediaType.PLAYLIST` items. The album shelves (ArtistDetails, ArtistDiscographyRow, AlbumDetails) never pass playlists, so their subtitles are unchanged. The `'year' in item` guard is true for both Album and ItemMapping, so the year still shows on them.",
+   "file": "src/components/details/ReleaseShelf.vue",
+   "line": 162
+  },
+  {
+   "fact": "The early return for 'playlists' in `rowSourceCandidates` only affects the new row. The other rows still go through the 'all'/'auto' branches as before.",
+   "file": "src/components/artist/artistRows.ts",
+   "line": 148
+  },
+  {
+   "fact": "`rowApplies` only offers the row when at least one mapped provider supports `ARTIST_PLAYLISTS`. So a library artist always has a candidate source, and the `playlistsSource.value!` passed to `fetchInto` is defined.",
+   "file": "src/views/ArtistDetails.vue",
+   "line": 551
+  }
+ ],
+ "unread": [],
+ "summary": "The row follows the existing artist-row patterns and is gated on the provider capability. Two optional points: a missing empty message for a row with a source picker, and an outdated comment in ReleaseShelf.",
+ "request_id": "frontend-3178-push-85959e6c1a47",
+ "seconds": 81.17238185,
+ "credits": 48.7929
+}
