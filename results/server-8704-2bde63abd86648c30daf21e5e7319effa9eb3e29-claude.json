@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2bde63abd86648c30daf21e5e7319effa9eb3e29",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only three places call `_confirm_library_candidate`: the external-id and name loops in `_get_library_item_by_match` and `merge_recording_duplicates`. The new title/artist check runs only after the base compare has already accepted the pair, so it can only reject merges, and only when one side comes from a non-streaming provider. Matches between streaming services and ItemMapping matches behave as before.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2507
+  },
+  {
+   "fact": "`merge_recording_duplicates` sends library tracks through the same check with no early return, so merging after a MusicBrainz or AcoustID lookup is also covered.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 964
+  },
+  {
+   "fact": "`get_provider` is called with return_unavailable=True, so a file provider that is temporarily unavailable still counts as one that serves the user's own files.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2105
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. A shared ISRC or MusicBrainz id now also needs the title or an artist to agree when one side is the user's own file, both when tracks are added and when library tracks merge after a lookup. Tests cover both paths, and no schema bump is needed.",
+ "request_id": "server-8704-issue-7466892924",
+ "seconds": 105.736506196,
+ "credits": 42.88406
+}
