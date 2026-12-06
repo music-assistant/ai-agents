@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "720394fecec17a7c0112825c3112994d66fb5eca",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "src/helpers/utils.ts",
+   "line": 368,
+   "explanation": "The new check is only safe once server PR #8613 is in, because that PR clears `proxy_id` for images of disabled or removed sources. A server without it still sends a `proxy_id` for those images, so a stale local cover would count as usable and show as broken instead of falling back to the next image.",
+   "fix": "Merge this in the same release as server #8613, or after it."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`imageIsUsable` is private to `getMediaItemImage`, and the change only makes more images usable: those with a `proxy_id` whose provider is missing from `api.providers`. A provider that is loaded but offline still goes through `imageProviderIsAvailable` and is skipped as before. `getMediaItemImageUrl` builds an imageproxy URL for any non-remote image that has a `proxy_id`, so these images get a URL the browser can load.",
+   "file": "src/helpers/utils.ts",
+   "line": 368
+  },
+  {
+   "fact": "The removed-provider case without a `proxy_id` is still covered and still skipped, which matches the server contract in #8613.",
+   "file": "src/helpers/utils.test.ts",
+   "line": 52
+  }
+ ],
+ "unread": [],
+ "summary": "A small fix that is clear and tested. It relies on server #8613 clearing `proxy_id` for images of disabled or removed sources, so it should ship together with that server change.",
+ "request_id": "frontend-3557-issue-7450415177",
+ "seconds": 37.74941492800001,
+ "credits": 21.53592
+}
