@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "15bf884f6b8b8559c6ff3d9eeef2170acdd3c5e3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": null,
+   "explanation": "The description ticks 'Maintenance / chore', but grouped squeezelite players now get a different stream. That puts this change in the wrong part of the release notes.",
+   "fix": "Tick 'Enhancement to an existing feature' instead."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The rename of `_get_output_channels` to `get_output_channels` keeps the body as it was. No caller of the old private name is left in repo/, and both callers in audio.py use the new name.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1364
+  },
+  {
+   "fact": "Sendspin still delivers stereo to the bridge, because the bridge role keeps asking for BRIDGE_CHANNELS. Only the stream from the bridge to the player is mixed down in `take`, so the other Sendspin bridges and members are unaffected.",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 271
+  },
+  {
+   "fact": "The FLAC encoder builds its block size and layout from the channel count it is given. That makes one-channel PCM from `take` match `frame_size`, the preroll and the sync loop.",
+   "file": "music_assistant/providers/squeezelite/bridge_flac.py",
+   "line": 63
+  }
+ ],
+ "unread": [],
+ "summary": "A grouped squeezelite player set to mono, left or right now gets a one-channel stream, and the frame sizes for PCM and FLAC at 16 and 24 bits stay consistent. The only point is a minor one: the description ticks the wrong change type.",
+ "request_id": "server-8660-issue-7457176358",
+ "seconds": 76.835005248,
+ "credits": 45.90114
+}
