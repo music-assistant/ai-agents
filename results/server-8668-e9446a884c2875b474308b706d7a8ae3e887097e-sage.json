@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e9446a884c2875b474308b706d7a8ae3e887097e",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "tests/controllers/streams/test_hls_route.py",
+   "line": 42,
+   "explanation": "The PR says no stream test file imports a helper from another test file any more, but this file still imports the private `_Clock` helper from `test_hls_stream`. `test_live_hls_route.py:38` still imports `_protocol` and `EVERY_OPTION` from `tests/models/test_player_offered_formats`. The cross-test coupling the PR set out to remove is still there, and the description overstates what changed.",
+   "principle": "Prefer reusing existing shared helpers and extracting duplicated logic into a helper module over reimplementing it; the PR description must say what actually changed.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/test_crossfade_next_item_received.py",
+   "line": 52,
+   "explanation": "The `passthrough_encoder` and `rig` fixtures are now copied in `test_crossfade_next_item_received.py`, `test_file_stream_crossfade.py` and `test_file_stream_media_types.py:51`, even though the PR says duplicated helpers are kept once. These shared fixtures could be defined once in the existing `tests/controllers/streams/conftest.py`, which is described as holding the shared fixtures for the streams tests.",
+   "principle": "Prefer extracting duplicated logic into a shared helper module over repeating it in each file.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "tests/controllers/streams/transition_rig.py",
+   "line": 312,
+   "explanation": "`drain_flow_stream` is also used to drain single-item streams from `open_item_stream` in `test_item_voice_over.py` and `test_crossfade_next_item_received.py`. Its name and docstring say it is for flow streams only, which works against the PR's aim of names that say what a helper does.",
+   "principle": "Give functions names that say what they do or hold, so a reader does not have to guess.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "server-8668-issue-7450903176",
+ "seconds": 180.384745392,
+ "credits": 165.71322
+}
