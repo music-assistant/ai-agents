@@ -1741,53 +1741,7 @@
     7260
    ]
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3557\">frontend#3557</a> Show covers in a queue that another user started (S, not ready yet, needs maintainer attention)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 96bf1e9._\n\nNot ready yet: the new rule also accepts proxied images of disabled or removed providers, which then show as broken covers. A test was edited in a way that hides this.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3557#pullrequestreview-6203495930\n\n**Review per model**\n\n_Claude_\n\n- [problem] src/helpers/utils.ts:368 A disabled or removed provider is also missing from `api.providers`, just like another user's private source, and server images carry a `proxy_id`. A stale local cover of a removed filesystem provider now counts as usable and wins over the next working image, so the item shows a broken cover instead of falling back.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`. With `filesystem--gone` and its `proxy_id`, it would now fail. The edit hides the removed-provider regression above, and the `utils.test.ts` case for a provider that is no longer loaded only passes because its fixture has no `proxy_id`.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [minor] src/helpers/utils.ts:352 The `imageIsUsable` docstring still says only an available provider makes a provider-relative image usable, which no longer matches the new proxy branch.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] pr.md The description still has a TODO for the screenshot. The repository standards ask for before and after screenshots when a change is visible in the UI.: confirmed. The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n\n_GPT_\n\n- [minor] src/helpers/utils.ts:356 The docstring still says a provider-relative path can only be resolved if its provider is loaded, but the new proxy_id branch treats a missing provider as usable. Update that paragraph so it matches the new rule.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] tests/components/PartyResultItem.test.ts:14 This mock comment still says a local image is shown only while its music source is loaded, which the new \"user cannot see\" case in this file now contradicts.: confirmed. The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n\n_OHF-Sage_\n\n- [critical] src/helpers/utils.ts:368 This rule also matches providers that are unloaded, disabled or removed, because `getProvider` leaves those out of the map too. They now pass whenever `proxy_id` is set, and the server sets it on images as standard. So a provider-relative path that nothing can resolve any more now shows as a broken image instead of falling back to the next usable image or the media-type icon. The frontend cannot tell a provider the user may not see from one that is gone; the server needs to report that (for example as availability or `remotely_accessible`), rather than the frontend guessing from a missing entry.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing case changed from `filesystem--gone` (a provider that is no longer loaded) to `filesystem--offline`, because with the new rule a proxied cover from an unloaded provider is no longer skipped. Editing the test this way hides the regression above. The original case should stay, alongside the new one.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [problem] src/helpers/utils.test.ts:53 The test 'skips a provider-relative image whose provider is no longer loaded' still passes only because its fixture has no `proxy_id`, which real server images do carry. The suite therefore misses that unloaded-provider images are now kept. Give the fixture a `proxy_id` so the test covers this case.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n\n**Ready to post**\n\n```\nsrc/helpers/utils.ts:352: The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n```\n\n```\ntests/components/PartyResultItem.test.ts:14: The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n```\n\n```\npr.md: The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n```\n\n</details>\n\n",
-  "carried": false
- },
- "frontend#3566": {
-  "fingerprint": [
-   "2026-12-05T21:29:10Z",
-   "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-   "68b7a90839256c56ab593a9fe38365d483416b29",
-   false,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "frontend",
-   "number": 3566,
-   "title": "Choose in your profile what clicking an item does",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-   "base": "main",
-   "size": "L",
-   "reviewed_head_sha": "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": true,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": "https://github.com/music-assistant/frontend/pull/3566#pullrequestreview-6206114600",
-   "request_id": "frontend-3566-push-9c3e7fd26935",
-   "reviewed_at": "2026-12-05T22:26:40Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3566\">frontend#3566</a> Choose in your profile what clicking an item does (L, almost ready, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 9c3e7fd._\n\nNothing needs changing: the only finding, that the click defaults live only in the frontend, is minor because the user's choice itself is shared through server-side preferences. Screenshots are present, and no spec or hardware test applies.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3566#pullrequestreview-6206114600\n\n**Review per model**\n\n_OHF-Sage_\n\n- [problem] src/composables/clickActions.ts:31 The per-type click defaults (play for tracks, radio stations and podcast episodes, open for everything else) used to come from the server config entries. They now exist only in this frontend table. The mobile app reads the same `click_action_*` preferences, so it has to copy these defaults by hand, and the two apps can drift apart. That also makes the file header's claim that every client resolves this the same way untrue.: downgraded as minor. The user's choice is saved on the server in their preferences (click_action_&lt;type&gt;), so every app reads the same value. Only the fallback for a user who hasn't chosen yet is defined here: seven constants that control how this client's interface behaves, not shared logic like volume, queue handling or filtering. Copying them is a small maintenance cost, and the header comment slightly overstates how much is shared.\n\n**Ready to post**\n\n```\nsrc/composables/clickActions.ts:31: The user's choice is saved on the server in their preferences (click_action_&lt;type&gt;), so every app reads the same value. Only the fallback for a user who hasn't chosen yet is defined here: seven constants that control how this client's interface behaves, not shared logic like volume, queue handling or filtering. Copying them is a small maintenance cost, and the header comment slightly overstates how much is shared.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3557\">frontend#3557</a> Show covers in a queue that another user started (S, not ready yet, needs maintainer attention)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 96bf1e9._\n\nNot ready yet: the new rule also accepts proxied images of disabled or removed providers, which then show as broken covers. A test was edited in a way that hides this.\n\n**Feedback posted:** https://github.com/music-assistant/frontend/pull/3557#pullrequestreview-6203495930\n\n**Review per model**\n\n_Claude_\n\n- [problem] src/helpers/utils.ts:368 A disabled or removed provider is also missing from `api.providers`, just like another user's private source, and server images carry a `proxy_id`. A stale local cover of a removed filesystem provider now counts as usable and wins over the next working image, so the item shows a broken cover instead of falling back.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`. With `filesystem--gone` and its `proxy_id`, it would now fail. The edit hides the removed-provider regression above, and the `utils.test.ts` case for a provider that is no longer loaded only passes because its fixture has no `proxy_id`.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [minor] src/helpers/utils.ts:352 The `imageIsUsable` docstring still says only an available provider makes a provider-relative image usable, which no longer matches the new proxy branch.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] pr.md The description still has a TODO for the screenshot. The repository standards ask for before and after screenshots when a change is visible in the UI.: confirmed. The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n\n_GPT_\n\n- [minor] src/helpers/utils.ts:356 The docstring still says a provider-relative path can only be resolved if its provider is loaded, but the new proxy_id branch treats a missing provider as usable. Update that paragraph so it matches the new rule.: confirmed. The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n- [minor] tests/components/PartyResultItem.test.ts:14 This mock comment still says a local image is shown only while its music source is loaded, which the new \"user cannot see\" case in this file now contradicts.: confirmed. The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n\n_OHF-Sage_\n\n- [critical] src/helpers/utils.ts:368 This rule also matches providers that are unloaded, disabled or removed, because `getProvider` leaves those out of the map too. They now pass whenever `proxy_id` is set, and the server sets it on images as standard. So a provider-relative path that nothing can resolve any more now shows as a broken image instead of falling back to the next usable image or the media-type icon. The frontend cannot tell a provider the user may not see from one that is gone; the server needs to report that (for example as availability or `remotely_accessible`), rather than the frontend guessing from a missing entry.: confirmed. `api.providers` is rebuilt from the server's loaded providers (index.ts:3855-3859, 4437-4441), so disabled or removed providers are missing from it too. Any image with a `proxy_id` from such a provider now counts as usable and wins over the next working image. `MediaItemThumb` has no load-error fallback, so the item shows a broken cover. The frontend can't tell an unshared source from a removed one, and CLAUDE.md says logic every client needs belongs in the server.\n- [problem] tests/components/PartyResultItem.test.ts:126 The existing case changed from `filesystem--gone` (a provider that is no longer loaded) to `filesystem--offline`, because with the new rule a proxied cover from an unloaded provider is no longer skipped. Editing the test this way hides the regression above. The original case should stay, alongside the new one.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n- [problem] src/helpers/utils.test.ts:53 The test 'skips a provider-relative image whose provider is no longer loaded' still passes only because its fixture has no `proxy_id`, which real server images do carry. The suite therefore misses that unloaded-provider images are now kept. Give the fixture a `proxy_id` so the test covers this case.: confirmed. The 'cannot be loaded' case was moved from `filesystem--gone` to `filesystem--offline`, which hides the regression. The utils.test.ts 'no longer loaded' case only passes because its fixture has no `proxy_id`.\n\n**Ready to post**\n\n```\nsrc/helpers/utils.ts:352: The `imageIsUsable` docstring still says provider-relative images depend on the provider being loaded, which the new branch contradicts.\n```\n\n```\ntests/components/PartyResultItem.test.ts:14: The mock comment says local images show only while their source is loaded, which the new 'user cannot see' case contradicts.\n```\n\n```\npr.md: The description still has a screenshot TODO, and CLAUDE.md asks for screenshots on UI changes.\n```\n\n</details>\n\n",
   "carried": false
  },
  "frontend#3568": {
@@ -1926,6 +1880,98 @@
    "support_issues": []
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3575\">frontend#3575</a> Fit the Music Quiz finale on 960x540 TVs and phones (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (d28ebe5) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3576": {
+  "fingerprint": [
+   "2026-12-06T00:36:49Z",
+   "995518a09ffc26c5f1a8bb254805dffb1dd59c2d",
+   null,
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3576,
+   "title": "Fix the group and volume panels opening on top of each other on phones",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "995518a09ffc26c5f1a8bb254805dffb1dd59c2d",
+   "base": "main",
+   "size": "M",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3576\">frontend#3576</a> Fix the group and volume panels opening on top of each other on phones (M, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (995518a) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "frontend#3577": {
+  "fingerprint": [
+   "2026-12-06T00:39:23Z",
+   "29c2025643dfe0dc0e576773945f0c979f80dfc2",
+   null,
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3577,
+   "title": "Hide the play button on live sources on touch, since a tap already plays them",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "29c2025643dfe0dc0e576773945f0c979f80dfc2",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3577\">frontend#3577</a> Hide the play button on live sources on touch, since a tap already plays them (S, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (29c2025) yet._\n\n</details>\n\n",
   "carried": false
  },
  "home-assistant-addon#52": {
@@ -2149,7 +2195,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2195,7 +2241,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": false,
+   "merge_conflict": true,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -2568,8 +2614,8 @@
  },
  "mobile-app#1488": {
   "fingerprint": [
-   "2026-12-05T20:48:30Z",
-   "7e3556f716b55a40d2a4790c33851ad448806098",
+   "2026-12-06T00:03:17Z",
+   "73e79f401ad43e0eaab4d1e2c27d4599c6076e9c",
    "33668dec53ce5b9f5f612b9c6fc2db1e2c92dfbf",
    false,
    null,
@@ -2583,31 +2629,33 @@
    "title": "Choose per user what a tap does, the same in every app",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "7e3556f716b55a40d2a4790c33851ad448806098",
+   "head_sha": "73e79f401ad43e0eaab4d1e2c27d4599c6076e9c",
    "base": "main",
    "size": "XL",
-   "reviewed_head_sha": "7e3556f716b55a40d2a4790c33851ad448806098",
-   "verdict": "almost ready",
-   "review_incomplete": true,
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "not reviewed on this head"
+   ],
    "open_points": [],
    "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/mobile-app/pull/1488#pullrequestreview-6205831601",
-   "request_id": "mobile-app-1488-issue-7444912049",
-   "reviewed_at": "2026-12-05T20:48:32Z",
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
    "status": "draft",
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1488\">mobile-app#1488</a> Choose per user what a tap does, the same in every app (XL, almost ready, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 7e3556f._\n\nNo blocking issues. Two findings about the server's default queue option fall under the lead's earlier waiver. The rest are minor: the Play button's accessibility label, and taps opening items before the user's permissions load.\n\n**Human reviews**\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1488#pullrequestreview-6205831601\n\n**Review per model**\n\n_Claude_\n\n- [problem] composeApp/src/commonMain/kotlin/io/music_assistant/client/data/TapSettings.kt:80 Before this change, tapping a track, radio station or episode always played it. Now it plays only when `grantedScopes` has `queues.control`, and that value is `NONE` until `auth/scopes` answers and stays `NONE` for the whole session if that call fails, because `updateAccess` doesn't retry. Tapping a track just after connecting, or after one failed `auth/scopes` call, therefore opens the item page instead of playing it, and Settings → Tap is hidden.: downgraded as minor. Scopes fail closed by design, and every other write gate in the app works the same way. The window before auth/scopes answers is short, and a failed auth/scopes call already hides most write actions for the session. A tap that opens the item instead of playing it is a mild, recoverable outcome.\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt:62 The leading button now shows \"Play\" and lets the server pick the queue option, but its content description is still `cd_play_now` (\"Play now\"). \"Play now\" is also the label of the replace entry in the dropdown, so a screen reader announces a replace the button may not do.: confirmed. The leading button shows \"Play\" and sends option null, but its content description is still cd_play_now (\"Play now\"), the same label as the replace entry in the dropdown.\n- [minor] composeApp/src/commonMain/composeResources/values-de/strings.xml The English strings `clickctx_*`, `action_customize`, `menu_default_label` and `default_click_dialog_title` are removed, but their translations stay in de, nl, es, ru, sv-rSE, sk-rSK, zh-rTW, zh-rCN, fr, sr and en-rAU as unused entries.: rejected. CONTRIBUTING.md says to edit only the English strings.xml and never a values-* file. Lokalise removes the deleted keys from the locale files.\n\n_OHF-Sage_\n\n- [problem] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/common/items/TapAction.kt:35 A track tapped on an album or playlist page now sends the container URI with `start_item` and no `option`. The server then uses the default enqueue option for albums or playlists. If that default is \"add\" or \"next\", the container is queued after the current item instead of playing from the tapped track. Play from here needs an explicit REPLACE (or PLAY), as the long-press PlayFromHere action still sends.: rejected. This relies on the same premise the lead waived: the default queue option can only be play or replace. With either one, a container sent with start_item plays from the tapped track. The waiting queue is not kept behind it.\n- [problem] composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt:28 Coalescing treats a request with no option as one that starts playback, because it assumes the server default is play or replace. Admins can set the default enqueue option to add or next, so a new tap can wrongly discard a waiting request that would only have queued an item. The comment states this as fact, which is also wrong.: rejected. The project lead already waived this on the PR: the server only offers play or replace as the default queue option, so a request with no option always starts playback.\n- [minor] composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt:62 The leading button now shows \"Play\" and leaves the queue option to the server, but its content description is still `cd_play_now` (\"Play now\"). The dropdown has a separate \"Play now\" entry that replaces the queue, so screen readers announce two different actions with the same name.: confirmed. The leading button shows \"Play\" and sends option null, but its content description is still cd_play_now (\"Play now\"), the same label as the replace entry in the dropdown.\n\n**Ready to post**\n\n```\ncomposeApp/src/commonMain/kotlin/io/music_assistant/client/data/TapSettings.kt:80: Scopes fail closed by design, and every other write gate in the app works the same way. The window before auth/scopes answers is short, and a failed auth/scopes call already hides most write actions for the session. A tap that opens the item instead of playing it is a mild, recoverable outcome.\n```\n\n```\ncomposeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt:62: The leading button shows \"Play\" and sends option null, but its content description is still cd_play_now (\"Play now\"), the same label as the replace entry in the dropdown.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1488\">mobile-app#1488</a> Choose per user what a tap does, the same in every app (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (73e79f4) yet._\n\n</details>\n\n",
   "carried": false
  },
  "models#497": {
@@ -3722,7 +3770,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -5389,13 +5437,15 @@
  },
  "server#8053": {
   "fingerprint": [
-   "2026-12-05T23:12:46Z",
+   "2026-12-05T23:27:08Z",
    "7e81b57b0106e4e6e8c83e502c8dad8edf0ad288",
-   "d71c51fdb9bc9014c7294489d1f70824f4e619b5",
+   "c690d4fe2e0641e5d01348734611dc3269123916",
    false,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -5407,30 +5457,63 @@
    "head_sha": "7e81b57b0106e4e6e8c83e502c8dad8edf0ad288",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
+   "reviewed_head_sha": "7e81b57b0106e4e6e8c83e502c8dad8edf0ad288",
+   "verdict": "almost ready",
+   "review_incomplete": true,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
+   "badges": [],
+   "open_points": [
+    {
+     "point": "Add a total cap on automatic solo resumes across repeated drops, as core does for lost streams.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Test the change on a real AirPlay speaker with a forced cliairplay drop.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Document the automatic solo resume in the AirPlay provider README.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Resolve the merge conflict with dev and keep cancel_recovery() at the start of schedule_group_rejoin.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
    ],
-   "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-05T23:12:43Z",
+   "posted": "https://github.com/music-assistant/server/pull/8053#pullrequestreview-6206811694",
+   "request_id": "server-8053-push-7e81b57b0106",
+   "reviewed_at": "2026-12-05T23:27:10Z",
+   "status": "waiting for author",
+   "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8053\">server#8053</a> airplay: schedule bounded queue resume on unexpected solo stream loss (L, needs maintainer attention, not reviewed on this head)</summary>\n\n_Not reviewed on this head (7e81b57) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8053\">server#8053</a> airplay: schedule bounded queue resume on unexpected solo stream loss (L, almost ready, waiting for author)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 7e81b57._\n\nNo blocking issues remain. The README request is done, the hardware test is confirmed, and only minor style points are left.\n\n**Human reviews**\n\n- Add a total cap on automatic solo resumes across repeated drops, as core does for lost streams. (raised by @Bot-MArley, @Bot-MArley, @Bot-MArley)\n- Test the change on a real AirPlay speaker with a forced cliairplay drop. (raised by @Bot-MArley)\n- Document the automatic solo resume in the AirPlay provider README. (raised by @Bot-MArley, @Bot-MArley)\n- Resolve the merge conflict with dev and keep cancel_recovery() at the start of schedule_group_rejoin. (raised by @Bot-MArley)\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8053#pullrequestreview-6206811694\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/airplay/stream_session.py:1334 `_starting` is read with `getattr` and never set in `__init__`. It is also one flag for the whole session, so a late joiner that `add_client` adds while `start()` runs skips `cancel_recovery()` too.: confirmed. `_starting` is only set inside `start()` and read via `getattr` in `_start_client`. One flag covers the whole session, so a late joiner added while `start()` runs also skips `cancel_recovery()`. This is about clarity, and the window is small.\n\n_GPT_\n\n- [problem] music_assistant/controllers/player_queues/controller.py:1212 A pause on an active but non-playing queue now sets halted_by_command, but the failure path only clears that flag when the queue was PLAYING. A failed pause (common on an unreachable AirPlay device) leaves the queue permanently command-halted, which blocks solo auto-resume, lost-flow restart, and end-of-queue handling until the next successful play.: rejected. On an idle queue the flag records the user's pause intent, so keeping it after a failed pause matches what the user asked for. It is not permanent either: it clears when the queue next plays (playback_tracker.py:351) and when a play action starts (controller.py:1096). Also, `_handle_cmd_pause` returns at once for an IDLE player, so failures there are rare.\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/airplay/stream_session.py:1334 `_starting` is not set in `__init__`, so `_start_client` reads it with `getattr(self, \"_starting\", False)`, and a session-wide flag decides whether a late join cancels recovery. Set the attribute in `__init__`, or have `add_client` pass an explicit argument to `_start_client`. Either is simpler and easier to follow than a hidden flag.: confirmed. `_starting` is only set inside `start()` and read via `getattr` in `_start_client`. One flag covers the whole session, so a late joiner added while `start()` runs also skips `cancel_recovery()`. This is about clarity, and the window is small.\n- [minor] music_assistant/controllers/player_queues/controller.py:1196 The new `elif` sets the same `halted_by_command = True` as the `pauses_playback` branch above it. A single `if queue.active:` that sets the flag, next to the separate `resume_pos` update, does the same job without the second walrus lookup.: confirmed. The new `elif` sets the same flag as the branch above it. Checking `queue.active` once would be simpler, but nothing behaves differently.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/airplay/stream_session.py:1334: `_starting` is only set inside `start()` and read via `getattr` in `_start_client`. One flag covers the whole session, so a late joiner added while `start()` runs also skips `cancel_recovery()`. This is about clarity, and the window is small.\n```\n\n```\nmusic_assistant/controllers/player_queues/controller.py:1196: The new `elif` sets the same flag as the branch above it. Checking `queue.active` once would be simpler, but nothing behaves differently.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8061": {
@@ -5783,13 +5866,15 @@
  },
  "server#8233": {
   "fingerprint": [
-   "2026-12-05T22:51:46Z",
+   "2026-12-05T23:40:43Z",
    "d1eee84bc9e7ddb649c1783fd48de8f5b31364b5",
-   "0567a301a7159f0b4d81698e71e0b0cb756eedbf",
+   "1e87ba0b1d1687120992f579f378ff2d468a0104",
    false,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -5801,31 +5886,102 @@
    "head_sha": "d1eee84bc9e7ddb649c1783fd48de8f5b31364b5",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
+   "reviewed_head_sha": "d1eee84bc9e7ddb649c1783fd48de8f5b31364b5",
+   "verdict": "not ready yet",
+   "review_incomplete": true,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
-    "not reviewed on this head",
+    "open maintainer point",
     "first-time contributor"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "Resolve the merge conflict.",
+     "raised_by": [
+      "OzGav"
+     ],
+     "team": true
+    },
+    {
+     "point": "Read mode and vendor from the player status the wiim library already polls, instead of a second getPlayerStatus call and an own mode table, and reduce the PR to the two rules vendor to service and foreign stream to external.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "Too big for the 2.11 release candidate; to be picked up after the release on December 16th.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
+    },
+    {
+     "point": "The cached device status keeps a stale source after play_media, select_source or stop.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "A leftover vendor takes over a queue that was just started.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "An unmapped vendor falls back to the stale queue.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Reading the SDK's private `_player_properties`.",
+     "raised_by": [
+      "Bot-MArley",
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "The play-ack guard suppresses an external session started on an idle player.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    },
+    {
+     "point": "Update the provider README for the new source rules.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
+   "posted": "https://github.com/music-assistant/server/pull/8233#pullrequestreview-6206895575",
+   "request_id": "server-8233-push-d1eee84bc9e7",
+   "reviewed_at": "2026-12-05T23:40:45Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8233\">server#8233</a> Report an external streaming session on a WiiM as the active source (L, waiting for author, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (d1eee84) yet._\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8233\">server#8233</a> Report an external streaming session on a WiiM as the active source (L, not ready yet, waiting for author, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of d1eee84._\n\nOne problem left: a leftover vendor can still take over a running MA queue during a no-URI PLAYING report. The other findings are minor or were already settled.\n\n**Human reviews**\n\n- Resolve the merge conflict. (raised by @OzGav)\n- Read mode and vendor from the player status the wiim library already polls, instead of a second getPlayerStatus call and an own mode table, and reduce the PR to the two rules vendor to service and foreign stream to external. (raised by @marcelveldt)\n- Too big for the 2.11 release candidate; to be picked up after the release on December 16th. (raised by @marcelveldt)\n- The cached device status keeps a stale source after play_media, select_source or stop. (raised by @Bot-MArley, @Bot-MArley)\n- A leftover vendor takes over a queue that was just started. (raised by @Bot-MArley, @Bot-MArley)\n- An unmapped vendor falls back to the stale queue. (raised by @Bot-MArley, @Bot-MArley)\n- Reading the SDK's private `_player_properties`. (raised by @Bot-MArley, @Bot-MArley)\n- The play-ack guard suppresses an external session started on an idle player. (raised by @Bot-MArley)\n- Update the provider README for the new source rules. (raised by @Bot-MArley)\n\n6 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8233#pullrequestreview-6206895575\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/wiim/player.py:703 Vendor detection stays off while `_ma_stream_uri` is set, and only `_sync_position` (once the device reports our URI) or `stop` clears it. If the device never reports the stream, for example because it failed to load it, a later Tidal Connect session still shows as the MA queue and its PLAYING report is suppressed. I could not confirm from the code alone whether the device always reports a URI it was handed.: confirmed. Only `_sync_position` or `stop` clear `_ma_stream_uri`. If the device never reports our stream, the vendor stays ignored until the user stops. That's an unusual failure path.\n- [minor] music_assistant/providers/wiim/player.py:819 On an idle player the guard depends on the vendor from the last HTTP poll, and that poll runs only every 30 s while idle. A Tidal Connect session started from idle can stay suppressed as a false ack, and show as idle, for up to about 30 s.: confirmed. The vendor only comes from the HTTP poll, which runs every 30 s while idle (player.py:238). A session started from idle can stay suppressed until the next poll.\n- [minor] music_assistant/providers/wiim/sources.py:50 `DEFAULT_OWN_HOSTS` is never used. `_own_stream_hosts` in player.py builds its own set, which leaves out `::1`.: confirmed. `DEFAULT_OWN_HOSTS` is never referenced. `_own_stream_hosts` builds its own set without `::1`, and the `resources.tidal.com` fragment duplicates `tidal.com`.\n- [minor] music_assistant/providers/wiim/constants.py:130 The new `EXTERNAL_SOURCES` dict has the same name as the core `music_assistant.constants.EXTERNAL_SOURCES` set but a different meaning. The README text about takeovers names the core one, so readers can confuse the two.: confirmed. The provider's `EXTERNAL_SOURCES` dict shares its name with the core set at music_assistant/constants.py:1124 but means something different.\n- [minor] music_assistant/providers/wiim/player.py:1104 The private helpers `_polled_player_status` and `_current_media_for` have multi-line docstrings. One explains internals, the other lists parameters, which the project's style for private methods advises against.: confirmed. `_polled_player_status` and `_current_media_for` have multi-line docstrings. One explains internals and the other lists parameters, which the team guidelines flag as minor.\n\n_GPT_\n\n- [critical] music_assistant/providers/wiim/sources.py:147 An empty URI plus any vendor is treated as an external session once `_ma_stream_uri` is cleared, but that flag is dropped on the first good position read and is never set again for later tracks. Music Assistant playing Tidal also reports vendor Tidal, so a brief no-URI window (next track, LOADING, group setup) reports `tidal` and core takes the queue over.: downgraded as problem. Real path, but it depends on a short no-URI window. `_ma_stream_uri` is cleared on the first good position read, and `enqueue_next_media` never sets it again. After that, a PLAYING report with no URI and a leftover vendor resolves to the service (sources.py:144-147) and now passes the false-ack guard (player.py:819). The code's own comment at sources.py:134 says MA playing Tidal also reports vendor Tidal. The guard's comment says such no-URI PLAYING reports happen during group setup. Core then sees a takeover, so the queue can end. This hangs on a transient state and isn't shown on hardware, so it's a problem rather than critical.\n- [critical] music_assistant/providers/wiim/player.py:819 The false-PLAYING guard is skipped whenever a vendor is present and no handover is pending, which is the same leftover-vendor case. A transient PLAYING/LOADING report with no URI then both flips the source and is published as PLAYING, so core no longer ignores it.: downgraded as problem. Real path, but it depends on a short no-URI window. `_ma_stream_uri` is cleared on the first good position read, and `enqueue_next_media` never sets it again. After that, a PLAYING report with no URI and a leftover vendor resolves to the service (sources.py:144-147) and now passes the false-ack guard (player.py:819). The code's own comment at sources.py:134 says MA playing Tidal also reports vendor Tidal. The guard's comment says such no-URI PLAYING reports happen during group setup. Core then sees a takeover, so the queue can end. This hangs on a transient state and isn't shown on hardware, so it's a problem rather than critical.\n- [minor] music_assistant/providers/wiim/player.py:755 Private method `_current_media_for` has a multi-line docstring with a parameter list; private methods should have a single-line docstring and no parameter list.: confirmed. `_polled_player_status` and `_current_media_for` have multi-line docstrings. One explains internals and the other lists parameters, which the team guidelines flag as minor.\n- [minor] music_assistant/providers/wiim/player.py:1104 Private method `_polled_player_status` has a multi-line docstring that explains SDK internals rather than what the caller needs.: confirmed. `_polled_player_status` and `_current_media_for` have multi-line docstrings. One explains internals and the other lists parameters, which the team guidelines flag as minor.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/wiim/player.py:1113 External-session detection depends on the SDK's private `_player_properties` dict, read with `getattr`. A wiim library update can rename or reshape it and break the feature. The test at tests/providers/wiim/test_player.py:2209 only checks a private annotation. Expose `vendor` and the title fields in the library, or query the status through a public SDK call.: rejected. Already decided on an earlier head. The private read was raised before and accepted as settled once the accessor logged once when the attribute is missing and a test pinned the attribute (player.py:1113, test_player.py:2209). The wiim library doesn't expose the field.\n- [problem] music_assistant/providers/wiim/sources.py:28 The map only matches a vendor of exactly `amazon`. The PR's own tests say the device reports `Amazon Music` and expect it to resolve to `external`, so the new `Amazon Music` source is probably never chosen by vendor. This contradicts the README and the PR description, which list Amazon Music as a recognised service.: downgraded as minor. The exact match on `amazon` contradicts the test's 'Amazon Music' example. An unmapped vendor still falls back to `external` (sources.py:147), never to the stale queue, so it's only a mislabelled source. Nothing shows which string the device really reports.\n- [minor] music_assistant/providers/wiim/sources.py:50 `DEFAULT_OWN_HOSTS` is never used. `WiimPlayer._own_stream_hosts` builds its own host set and leaves out `::1`. The `resources.tidal.com` entry is also redundant because the substring check for `tidal.com` already matches it.: confirmed. `DEFAULT_OWN_HOSTS` is never referenced. `_own_stream_hosts` builds its own set without `::1`, and the `resources.tidal.com` fragment duplicates `tidal.com`.\n- [minor] music_assistant/providers/wiim/player.py:375 Passing `preferred_source` from `play_media` and `select_source` fixes a separate bug: a stale input such as HDMI still being reported after switching back to the queue. The PR description doesn't mention this fix, and it belongs in its own PR.: rejected. `preferred_source` was added on an earlier head in answer to a requested change, and that review accepted it. It's part of this PR's source handling, not a separate fix.\n- [minor] music_assistant/providers/wiim/player.py:1105 Private-method docstrings here (`_polled_player_status`, and `_current_media_for` with its parameter list) run to several lines and describe the SDK's internals. Docstrings should be one line and say what the method returns for its caller.: confirmed. `_polled_player_status` and `_current_media_for` have multi-line docstrings. One explains internals and the other lists parameters, which the team guidelines flag as minor.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/wiim/player.py:703: Only `_sync_position` or `stop` clear `_ma_stream_uri`. If the device never reports our stream, the vendor stays ignored until the user stops. That's an unusual failure path.\n```\n\n```\nmusic_assistant/providers/wiim/player.py:819: The vendor only comes from the HTTP poll, which runs every 30 s while idle (player.py:238). A session started from idle can stay suppressed until the next poll.\n```\n\n```\nmusic_assistant/providers/wiim/sources.py:50: `DEFAULT_OWN_HOSTS` is never referenced. `_own_stream_hosts` builds its own set without `::1`, and the `resources.tidal.com` fragment duplicates `tidal.com`.\n```\n\n```\nmusic_assistant/providers/wiim/constants.py:130: The provider's `EXTERNAL_SOURCES` dict shares its name with the core set at music_assistant/constants.py:1124 but means something different.\n```\n\n```\nmusic_assistant/providers/wiim/player.py:1104: `_polled_player_status` and `_current_media_for` have multi-line docstrings. One explains internals and the other lists parameters, which the team guidelines flag as minor.\n```\n\n```\nmusic_assistant/providers/wiim/sources.py:28: The exact match on `amazon` contradicts the test's 'Amazon Music' example. An unmapped vendor still falls back to `external` (sources.py:147), never to the stale queue, so it's only a mislabelled source. Nothing shows which string the device really reports.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8261": {
@@ -7459,13 +7615,15 @@
  },
  "server#8537": {
   "fingerprint": [
-   "2026-12-04T12:05:19Z",
-   "a4b809c7964ccd20b0b653b3bff79eef43241912",
-   "722144957535cfc493f06b71ef0c867cacab1cab",
+   "2026-12-06T00:19:15Z",
+   "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8",
+   "cffee139dddc4f97c06bf9282d37e2a3daac7698",
    false,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -7474,98 +7632,35 @@
    "title": "Pace live sources before ffmpeg, so a Spotify Connect skip plays sooner",
    "author": "andriyor",
    "draft": false,
-   "head_sha": "a4b809c7964ccd20b0b653b3bff79eef43241912",
-   "reviewed_head_sha": "a4b809c7964ccd20b0b653b3bff79eef43241912",
-   "last_activity": "2026-12-04T11:39:05Z",
-   "last_activity_seen": "2026-12-04T12:00:47Z",
-   "status": "needs maintainer attention",
-   "verdict": "ready to merge",
-   "attention_since": "2026-12-04T11:39:05Z",
-   "approval_blocked": "changes core code in streams/audio.py",
-   "support_issues": [],
-   "last_run_reviewed": "2026-12-04T12:45:22Z",
+   "head_sha": "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8",
    "base": "dev",
-   "size": "S",
+   "size": "M",
+   "reviewed_head_sha": "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8",
+   "verdict": "almost ready",
    "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "summary": "Wraps the CUSTOM AudioSource generator in realtime_pcm_pacer before ffmpeg so a faster-than-realtime producer (go-librespot pipe) no longer pre-fills the pipe. No criticals or problems. Safe because the pacer only sleeps when the producer is more than the 0.5 s burst ahead and passes non-PCM through. Two stale comments outside the diff are minors.",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2,
-     "self_check": {
-      "confirmed": 0,
-      "downgraded": 0,
-      "rejected": 0
-     },
-     "claude_items": [
-      {
-       "severity": "minor",
-       "file": "music_assistant/providers/spotify_connect/provider.py",
-       "line": 417,
-       "summary": "comment calls ffmpeg readrate the controller's realtime pacer and single pacing authority; stale after this PR",
-       "posted": false
-      },
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/streams/audio.py",
-       "line": 5759,
-       "summary": "comment says -readrate is the fix for a fast producer; stale after this PR (still needed for NAMED_PIPE sources)",
-       "posted": false
-      }
-     ]
-    },
-    "gpt": {
-     "status": "ok",
-     "model": "grok-4.7",
-     "findings": []
-    },
-    "sage": {
-     "status": "ok",
-     "model": "claude-opus-5.5",
-     "findings": [
-      {
-       "severity": "minor",
-       "file": "music_assistant/controllers/streams/audio.py",
-       "line": 5762,
-       "summary": "readrate comment and the get_media_stream docstring no longer describe the pacing; same as Claude's second minor",
-       "confirmed": true
-      }
-     ]
-    }
-   },
-   "full_review": {
-    "head": "a4b809c7964ccd20b0b653b3bff79eef43241912",
-    "reason": "first review",
-    "since_full_lines": 0
-   },
-   "review_tokens": {
-    "head": "a4b809c7964ccd20b0b653b3bff79eef43241912",
-    "mode": "full",
-    "review": 59065,
-    "self_check": null,
-    "subagents": 1
-   },
+   "approval_blocked": null,
    "schema": {},
-   "hardware_test": "confirmed",
-   "badges": [
-    "maintainer merges"
-   ],
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/8537#pullrequestreview-6188598236",
-    "head": "a4b809c7964ccd20b0b653b3bff79eef43241912"
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": true
    },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed": 0
-   },
-   "backlog_links": []
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8537#pullrequestreview-6207064004",
+   "request_id": "server-8537-issue-7448073277",
+   "reviewed_at": "2026-12-06T00:14:11Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8537\">server#8537</a> Pace live sources before ffmpeg, so a Spotify Connect skip plays sooner (S, ready to merge, needs maintainer attention)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 11:43 UTC, Dec 4 run; responder note added in the 12:45 UTC run._\n\nWraps the CUSTOM AudioSource generator in `realtime_pcm_pacer` before it goes to ffmpeg, so go-librespot's faster-than-realtime pipe no longer pre-fills ffmpeg's input with seconds of audio. No criticals or problems. Not auto-approved: it changes core code (`controllers/streams/audio.py`) and the author is a first-time contributor, so a maintainer approves and merges. CI is green. Badge: maintainer merges.\n\n**Human reviews:** none. No comments or reviews from people yet.\n\n**Hardware:** confirmed. The author measured it on a Raspberry Pi 4 with go-librespot and a Sendspin player.\n\n**Posted:** [COMMENT on a4b809c](https://github.com/music-assistant/server/pull/8537#pullrequestreview-6188598236), looks good, says a maintainer approves it. No backlog item is linked. Responder: MarvinSchenkel asked `@Bot-MArley review` at 12:00 UTC, and the responder reviewed this head at 12:07 UTC (the review linked above, with one open point: update the stale pacing docs in provider.py, the go_librespot README and audio.py, a minor).\n\n**Blast radius:** only `_resolve_media_stream_source` CUSTOM + AUDIO_SOURCE changes ([audio.py:6410-6420](https://github.com/music-assistant/server/blob/86a5f4c/music_assistant/controllers/streams/audio.py#L6410-L6420)). Callers: the live-source buffer fill (`audio_buffer.py:694`) and the `_iter_audio_source_pcm` fallback. The paced fast path returns before `get_media_stream`, so nothing is paced twice. Safe because `realtime_pcm_pacer` only sleeps when the producer is more than the 0.5 s burst ahead and passes non-PCM through ([helpers/audio.py:431-445](https://github.com/music-assistant/server/blob/86a5f4c/music_assistant/helpers/audio.py#L431-L445)). The keepalive sits inside the pacer, so its silence stays realtime. The existing tests that run this branch use 512 bytes (inside the burst) or OGG (passes through). The test change only adds assertions. Schema: no constants changed, none needed.\n\n**Claude:** 0 critical, 0 problem, 2 minor, both comments outside the diff that this PR makes stale (self-check: nothing to check):\n- [spotify_connect/provider.py:417](https://github.com/music-assistant/server/blob/a4b809c7964ccd20b0b653b3bff79eef43241912/music_assistant/providers/spotify_connect/provider.py#L417) calls ffmpeg readrate the \"single pacing authority\".\n- [streams/audio.py:5759](https://github.com/music-assistant/server/blob/a4b809c7964ccd20b0b653b3bff79eef43241912/music_assistant/controllers/streams/audio.py#L5759) says `-readrate` fixes a fast producer. It is still needed for NAMED_PIPE sources.\n\n**GPT (grok-4.7):** ok, no findings.\n\n**OHF-Sage (claude-opus-5.5):** ok, 1 minor, **confirmed**: the `-readrate` comment at [audio.py:5762](https://github.com/music-assistant/server/blob/a4b809c7964ccd20b0b653b3bff79eef43241912/music_assistant/controllers/streams/audio.py#L5762) no longer describes the pacing. Same as Claude's second minor.\n\nReady to post (minor, not blocking):\n```\nSmall note, not blocking: two comments now describe the old pacing. The one at music_assistant/controllers/streams/audio.py (the \"pace ffmpeg at native rate for live sources\" block) says -readrate fixes a fast producer, and the one in providers/spotify_connect/provider.py calls ffmpeg readrate the single pacing authority. Rewording them to mention realtime_pcm_pacer would keep them accurate.\n```\n</details>\n\n",
-  "carried": true
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8537\">server#8537</a> Pace live sources before ffmpeg, so a Spotify Connect skip plays sooner (M, almost ready, waiting for author)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of fcc8c31._\n\nOne minor finding is confirmed: the docstring is out of date. There are no requested changes, and the description reports testing on real hardware.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8537#pullrequestreview-6207064004\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/streams/audio.py:1528 This docstring still says only the fast path paces the bytes in Python, while the slow path uses ffmpeg `-readrate`. After this PR, `_open_audio_source_generator` also runs a CUSTOM source through `realtime_pcm_pacer` before ffmpeg, so the docstring no longer describes how the slow path is paced.: confirmed. The docstring still says the slow path is paced only by ffmpeg's -readrate. `_open_audio_source_generator` now also runs the source through `realtime_pcm_pacer` before ffmpeg, so the docstring is slightly out of date. This is documentation only.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/audio.py:1528: The docstring still says the slow path is paced only by ffmpeg's -readrate. `_open_audio_source_generator` now also runs the source through `realtime_pcm_pacer` before ffmpeg, so the docstring is slightly out of date. This is documentation only.\n```\n\n</details>\n\n",
+  "carried": false
  },
  "server#8555": {
   "fingerprint": [
@@ -7592,7 +7687,7 @@
    "review_incomplete": false,
    "head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
    "reviewed_head_sha": "65b4e0bff9ae7845d394fe2b3db70522ef7acc7e",
-   "last_activity_seen": "2026-12-05T22:43:13Z",
+   "last_activity_seen": "2026-12-05T23:01:08Z",
    "schema": {},
    "badges": [
     "open maintainer point"
@@ -7601,16 +7696,17 @@
     "open_points": [
      {
       "by": "marcelveldt",
-      "point": "Z2M-specific handling doesn't belong in the provider; add it as a backend to the hue-entertainment library first",
+      "point": "Z2M-specific handling doesn't belong in the provider; first add it as a backend to the hue-entertainment library (or a Z2M user extension)",
       "link": "https://github.com/music-assistant/server/pull/8555#discussion_r4813148497",
-      "waiting_on": "author"
+      "waiting_on": "marcelveldt",
+      "note": "author replied: opened hue-entertainment#16, moved the extension to arno0392/zigbee2mqtt-hue-entertainment and asked where it should live ([comment](https://github.com/music-assistant/server/pull/8555#issuecomment-7447236592)); the PR code is unchanged"
      }
     ],
     "addressed": 0,
-    "note": "CHANGES_REQUESTED on 65b4e0b at 20:21 UTC"
+    "note": "CHANGES_REQUESTED by marcelveldt on 65b4e0b at 20:21 UTC"
    },
    "verdict": "not ready yet",
-   "status": "waiting for author",
+   "status": "needs maintainer attention",
    "hardware_test": {
     "status": "confirmed",
     "note": "author says tested on Z2M 2.14 with Sonoff ZBDongle-P and Hue lightstrips (PR body)"
@@ -7660,10 +7756,11 @@
     "event": "COMMENT",
     "at": "2026-12-04T22:52:08Z"
    },
-   "last_run_reviewed": "2026-12-05T22:43:13Z",
-   "summary": "@marcelveldt requested changes on the current head: the Z2M handling belongs in the hue-entertainment library as an additional backend. The author opened music-assistant/hue-entertainment#16 for it (22:38 UTC) and will update this PR once it is released. The maintainer's point is still open; waiting for the author."
+   "last_run_reviewed": "2026-12-05T23:43:42Z",
+   "summary": "marcelveldt requested changes on the current head: the Z2M handling belongs in the hue-entertainment library or a Z2M user extension. The author opened hue-entertainment#16, moved the extension to their own repo and asked marcelveldt where it should live (Koenkk/zigbee2mqtt-user-extensions is the other option). The PR code is unchanged, so the verdict stays not ready yet, and it now waits on marcelveldt.",
+   "attention_since": "2026-12-05T22:38:39Z"
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8555\">server#8555</a> Sync Hue lamps on Zigbee2MQTT without a Hue bridge (XL, not ready yet, waiting for author)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 20:43 UTC, Dec 5 run; human reviews updated in the 22:43 UTC run._\n\n**Summary:** Adds Zigbee2MQTT sync to hue_entertainment. The earlier critical and problem threads were fixed and confirmed.\n\n**Human reviews:** @marcelveldt requested changes on 65b4e0b (20:21 UTC): [the Z2M handling doesn't belong in the provider](https://github.com/music-assistant/server/pull/8555/files#r4813148497); he asks for it as an additional backend in the hue-entertainment library first ([comment](https://github.com/music-assistant/server/pull/8555#issuecomment-7444728588)). Waiting on the author. At 22:38 UTC the author [opened music-assistant/hue-entertainment#16](https://github.com/music-assistant/server/pull/8555#issuecomment-7446944999) with the Z2M backend and will update this PR after its release; the maintainer's point stays open.\n\n**Earlier feedback:** [review](https://github.com/music-assistant/server/pull/8555#pullrequestreview-6197976373). Earlier verdict was ready to merge; changed because of the maintainer's changes request.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8555\">server#8555</a> Sync Hue lamps on Zigbee2MQTT without a Hue bridge (XL, not ready yet, needs maintainer attention)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 20:43 UTC, Dec 5 run; human reviews updated in the 23:43 UTC run._\n\n**Summary:** Adds Zigbee2MQTT sync to hue_entertainment. The earlier critical and problem threads were fixed and confirmed. The head is unchanged since the last review; marcelveldt's changes request is what keeps it at not ready yet.\n\n**Human reviews:** @marcelveldt requested changes on 65b4e0b (20:21 UTC): [the Z2M handling doesn't belong in the provider](https://github.com/music-assistant/server/pull/8555/files#r4813148497); he asks for it as an additional backend in the hue-entertainment library first ([comment](https://github.com/music-assistant/server/pull/8555#issuecomment-7444728588)). The author [opened music-assistant/hue-entertainment#16](https://github.com/music-assistant/server/pull/8555#issuecomment-7446944999) (22:38 UTC) and then [moved the extension to arno0392/zigbee2mqtt-hue-entertainment](https://github.com/music-assistant/server/pull/8555#issuecomment-7447206780). At 23:01 UTC they [asked where the extension should live](https://github.com/music-assistant/server/pull/8555#issuecomment-7447236592) (their repo, or Koenkk/zigbee2mqtt-user-extensions under `unstable/`). The PR code hasn't changed. The point stays open and waits on marcelveldt, who needs to answer.\n\n**Earlier feedback:** [review](https://github.com/music-assistant/server/pull/8555#pullrequestreview-6197976373). Earlier verdict was ready to merge; changed because of the maintainer's changes request.\n\n</details>\n\n",
   "carried": true
  },
  "server#8591": {
@@ -7808,14 +7905,14 @@
     7193
    ]
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8595\">server#8595</a> Rank Spotify tracks as lossless when Spotify plays them lossless (M, almost ready, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of bc2d39c._\n\nSound change with tests and updated docs. Only a minor point about stale cached formats remains, and nothing blocks it.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8595#pullrequestreview-6205649672\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/spotify/provider.py:328 Parsed tracks and albums now take their format from the audio quality and backend settings. The `@use_cache` results that hold them do not include those settings in their cache key or checksum (`get_track`/`get_album` keep entries for 30 days, `get_album_tracks` for a year). After a user changes the quality or backend, items served from the cache keep showing and ranking at the old format until they expire.: confirmed. catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/provider.py:328: catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8595\">server#8595</a> Rank Spotify tracks as lossless when Spotify plays them lossless (M, almost ready, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of bc2d39c._\n\nSound change with tests and updated docs. Only a minor point about stale cached formats remains, and nothing blocks it.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8595#pullrequestreview-6205649672\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] music_assistant/providers/spotify/provider.py:328 Parsed tracks and albums now take their format from the audio quality and backend settings. The `@use_cache` results that hold them do not include those settings in their cache key or checksum (`get_track`/`get_album` keep entries for 30 days, `get_album_tracks` for a year). After a user changes the quality or backend, items served from the cache keep showing and ranking at the old format until they expire.: confirmed. catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/provider.py:328: catalog_audio_format reads the quality and backend config, but get_track/get_album/get_album_tracks use @use_cache with no checksum that depends on them. Cached items keep the old format until they expire. The cache is only cleared on a migration (migrations.py:1505), not when the config changes. This only affects how items are ranked, not how they play.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8607": {
   "fingerprint": [
-   "2026-12-05T20:43:24Z",
+   "2026-12-06T00:05:11Z",
    "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
-   "d318ec0be5cf18cf8a31c7a338c39a7a09c53614",
+   "669c67fa0da7fd995385abb762dd0cb41c03744c",
    false,
    "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
    null,
@@ -7835,28 +7932,39 @@
    "size": "M",
    "reviewed_head_sha": "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
    "verdict": "almost ready",
-   "review_incomplete": true,
+   "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [
     "approve requested"
    ],
-   "open_points": [],
-   "hardware": null,
+   "open_points": [
+    {
+     "point": "Make sure the Apple Music proxy route only lands after #8606, so a used-up proxy budget doesn't put a cooldown on the Apple client's shared throttler and block library and playback license requests.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
    "spec": [],
    "posted": "https://github.com/music-assistant/server/pull/8607#pullrequestreview-6204756513",
-   "request_id": "server-8607-issue-7444978272",
-   "reviewed_at": "2026-12-05T20:43:24Z",
+   "request_id": "server-8607-issue-7448026842",
+   "reviewed_at": "2026-12-06T00:05:12Z",
    "status": "waiting for author",
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8607\">server#8607</a> Route Apple Music catalog lookups through the Music Assistant proxy (switched off) (M, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 9a9f5b9._\n\nNo issues found. The earlier #8606 point is fixed in the code, so this is almost ready.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8607#pullrequestreview-6204756513\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8607\">server#8607</a> Route Apple Music catalog lookups through the Music Assistant proxy (switched off) (M, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 9a9f5b9._\n\nNo new findings; the earlier point about #8606 is fixed and the branch includes it. Looks good.\n\n**Human reviews**\n\n- Make sure the Apple Music proxy route only lands after #8606, so a used-up proxy budget doesn't put a cooldown on the Apple client's shared throttler and block library and playback license requests. (raised by @Bot-MArley)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8607#pullrequestreview-6204756513\n\n</details>\n\n",
   "carried": false
  },
  "server#8608": {
@@ -8148,13 +8256,15 @@
  },
  "server#8618": {
   "fingerprint": [
-   "2026-12-05T17:11:46Z",
+   "2026-12-06T00:33:37Z",
    "1df10243d5e152945e3e7779cf70166ba4712b84",
-   "5331bad6417691802d2263d750140ed81b287aa4",
+   "7add70c9687b222e8d15676e84e6e361ab4a8178",
    false,
+   "1df10243d5e152945e3e7779cf70166ba4712b84",
    null,
-   null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -8162,57 +8272,11 @@
    "number": 8618,
    "title": "Route Spotify catalog lookups through the Music Assistant proxy (switched off)",
    "author": "marcelveldt",
-   "draft": true,
+   "draft": false,
    "head_sha": "1df10243d5e152945e3e7779cf70166ba4712b84",
    "base": "dev",
    "size": "L",
-   "reviewed_head_sha": null,
-   "verdict": null,
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [
-    "not reviewed on this head"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": null,
-   "request_id": null,
-   "reviewed_at": null,
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8618\">server#8618</a> Route Spotify catalog lookups through the Music Assistant proxy (switched off) (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (1df1024) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "server#8622": {
-  "fingerprint": [
-   "2026-12-05T22:57:28Z",
-   "991f66d79af128a65fadac8996d7bb820fdeaa93",
-   "322e447a5de751dbb8bc4808030a91071dc040c7",
-   false,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8622,
-   "title": "Play each Spotify track in its own Soloist run",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "991f66d79af128a65fadac8996d7bb820fdeaa93",
-   "base": "dev",
-   "size": "XL",
-   "reviewed_head_sha": "991f66d79af128a65fadac8996d7bb820fdeaa93",
+   "reviewed_head_sha": "1df10243d5e152945e3e7779cf70166ba4712b84",
    "verdict": "almost ready",
    "review_incomplete": true,
    "no_gpt_review": false,
@@ -8222,21 +8286,31 @@
    "approval_blocked": null,
    "schema": {},
    "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
+   "badges": [
+    "approve requested"
+   ],
+   "open_points": [
+    {
+     "point": "A used-up proxy budget ends in a plain RetriesExhausted without the rate-limit translation key, so the user sees a generic error.",
+     "raised_by": [
+      "Bot-MArley"
+     ],
+     "team": false
+    }
+   ],
    "hardware": {
     "needed": false,
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8622#pullrequestreview-6206685708",
-   "request_id": "server-8622-issue-7447079191",
-   "reviewed_at": "2026-12-05T22:57:30Z",
-   "status": "draft",
+   "posted": "https://github.com/music-assistant/server/pull/8618#pullrequestreview-6207169320",
+   "request_id": "server-8618-push-1df10243d5e1",
+   "reviewed_at": "2026-12-06T00:36:27Z",
+   "status": "waiting for author",
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8622\">server#8622</a> Play each Spotify track in its own Soloist run (XL, almost ready, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 991f66d._\n\nNothing needs changing. The critical padding finding was disproved, and the rest are minor cleanups: the leftover hint path, the length of private-method docstrings and a short possible audio leak after 'Next' in the Spotify app.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8622#pullrequestreview-6206685708\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/player_queues/stream_feeder.py:181 No provider overrides `hint_next_item` any more, because Spotify's override was its only implementer. The core still schedules a hint task and loads the next item's details for every realtime single-slot item, only to call the base no-op. The streams README (step 5) still describes the hint as working.: confirmed. Only the base no-op `MusicProvider.hint_next_item` is left, but the queue still loads the next item and schedules the hint for it. This leftover code is harmless and can be cleaned up in a follow-up.\n- [minor] music_assistant/providers/spotify/backends/soloist.py:1417 Several new private methods, such as `_item_audio`, `_without_padding` and `_observe_item`, have multi-line docstrings with `:param:` lists. The review guidelines ask for one-line docstrings on private methods.: confirmed. The guidelines ask for one-line docstrings on private methods. `_item_audio`, `_without_padding` and `_observe_item` have multi-line docstrings with parameter lists.\n\n_GPT_\n\n- [critical] music_assistant/providers/spotify/backends/soloist.py:1453 Sink padding while the engine is buffering (outside the tail) or paused is supposed to be dropped, but this returns those silent frames, so they are delivered once the 0.5s lead trim is used up. A Spotify-app pause then injects up to 2s of silence and shifts the resume position instead of stalling the stream.: rejected. `raw[len(raw) // _FRAME_BYTES * _FRAME_BYTES:]` keeps only the partial frame left at the end of the read, which is shorter than one frame. The whole silent padding frames are dropped while the engine loads or is paused, so a pause stalls the stream instead of adding silence.\n- [problem] music_assistant/providers/spotify/backends/soloist.py:1419 After the engine wanders to another item, non-silent capture is still handed to this item until teardown runs. \"Next\" in the Spotify app can therefore append the following item's audio before the run is stopped.: downgraded as minor. When the engine moves on, `_observe_item` sets `_item_over`, marks the delivery done and schedules `discard_run` right away. Chunks queued after the end marker are never read. The next track's audio can leak only if the cushion was full, so the marker was not queued, and only in the short time before teardown.\n\n_OHF-Sage_\n\n- [minor] music_assistant/controllers/player_queues/stream_feeder.py:181 This PR removes Spotify's `hint_next_item` override, which was the only provider override. The core still runs the hint path for every realtime single-slot item: `audio.py` triggers it near the item's end, this method loads the next queue item, and the call then lands on the no-op base method. Remove the hint path and its description in the streams README, or say why it stays.: confirmed. Only the base no-op `MusicProvider.hint_next_item` is left, but the queue still loads the next item and schedules the hint for it. This leftover code is harmless and can be cleaned up in a follow-up.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/backends/soloist.py:1651: When the engine moves on, `_observe_item` sets `_item_over`, marks the delivery done and schedules `discard_run` right away. Chunks queued after the end marker are never read. The next track's audio can leak only if the cushion was full, so the marker was not queued, and only in the short time before teardown.\n```\n\n```\nmusic_assistant/controllers/player_queues/stream_feeder.py:181: Only the base no-op `MusicProvider.hint_next_item` is left, but the queue still loads the next item and schedules the hint for it. This leftover code is harmless and can be cleaned up in a follow-up.\n```\n\n```\nmusic_assistant/providers/spotify/backends/soloist.py:1414: The guidelines ask for one-line docstrings on private methods. `_item_audio`, `_without_padding` and `_observe_item` have multi-line docstrings with parameter lists.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8618\">server#8618</a> Route Spotify catalog lookups through the Music Assistant proxy (switched off) (L, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 1df1024._\n\nNo requested changes: the playlist-search concern doesn't hold, because Spotify search is not personalised and the user's own playlists stay direct. Only a minor test-helper duplication remains.\n\n**Human reviews**\n\n- A used-up proxy budget ends in a plain RetriesExhausted without the rate-limit translation key, so the user sees a generic error. (raised by @Bot-MArley)\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8618#pullrequestreview-6207169320\n\n**Review per model**\n\n_GPT_\n\n- [critical] music_assistant/controllers/provider_proxy/routes.py:68 Routing every `/v1/search` call on the shared app drops the user token, but playlist search always uses that session (including for a custom Client ID). Spotify only returns the user's own and followed playlists with their login, so those disappear from search and a shared cache can hide renames — the same reason playlist endpoints were left direct.: rejected. Spotify's Web API search is not personalised: it returns the same public catalog hits whatever the login, so routing /v1/search without the user's token drops nothing. The user's own and followed playlists come from me/playlists (provider.py:476), which is not a routed prefix and stays direct. A cached search hit can lag a rename briefly, which is ordinary catalog caching, and the feature is switched off until the proxy URL is set.\n\n_OHF-Sage_\n\n- [minor] tests/providers/spotify/test_session.py:24 This PR adds a `_Matched` exception to this file that repeats the `_Matched` helper already in `tests/controllers/provider_proxy/test_routes.py`. The new routing test here also covers the same shared-client and custom Client ID cases as `test_routes.py` and the new `test_spotify.py`. Reuse the existing helper and keep each case in one place.: confirmed. test_session.py:24 defines a _Matched exception identical in purpose to the one in tests/controllers/provider_proxy/test_routes.py:49; test-only duplication.\n\n**Ready to post**\n\n```\ntests/providers/spotify/test_session.py:24: test_session.py:24 defines a _Matched exception identical in purpose to the one in tests/controllers/provider_proxy/test_routes.py:49; test-only duplication.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8625": {
@@ -8467,291 +8541,11 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8632\">server#8632</a> Split the volume normalization setup out of the queue item stream (M, almost ready, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of cef515e._\n\nThis is a clean refactor with no change in behaviour. The only point is a minor docstring-style one, and a quick check on a real device is advised.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8632#pullrequestreview-6205025296\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/controllers/streams/audio.py:4058 The docstring of the new private method `_prepare_volume_normalization` has several lines and a parameter list. The team guidelines ask for one-line docstrings on private methods.: confirmed. The new private method's docstring has several lines and a :param list. The team guidelines count that as a minor style point. It is not a bug.\n\n**Ready to post**\n\n```\nmusic_assistant/controllers/streams/audio.py:4057: The new private method's docstring has several lines and a :param list. The team guidelines count that as a minor style point. It is not a bug.\n```\n\n</details>\n\n",
   "carried": false
  },
- "server#8635": {
-  "fingerprint": [
-   "2026-12-05T21:45:33Z",
-   "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-   "cba1a74490a1205698eb3bd7404bdc0fbf0d8ad2",
-   false,
-   "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8635,
-   "title": "Make what clicking an item does a personal setting",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-   "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": "2026-12-05T21:45:33Z",
-   "badges": [
-    "approve requested"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8635#pullrequestreview-6205807891",
-   "request_id": "server-8635-issue-7445581795",
-   "reviewed_at": "2026-12-05T21:26:29Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8635\">server#8635</a> Make what clicking an item does a personal setting (M, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of e2ea728._\n\nNo findings to check. The migration that drops the removed click-action keys is in place and tested, there is no spec to check, and the PR looks good.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8635#pullrequestreview-6205807891\n\n</details>\n\n",
-  "carried": false
- },
- "server#8636": {
-  "fingerprint": [
-   "2026-12-05T21:45:38Z",
-   "343745aa21ded974341739269dd90906ca33d44f",
-   "a8f03c95a70082e72a9308a9075a0815a54920b1",
-   false,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8636,
-   "title": "Keep a Music Quiz round's result and fastest answer fixed once it's revealed",
-   "author": "stvncode",
-   "draft": false,
-   "head_sha": "343745aa21ded974341739269dd90906ca33d44f",
-   "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "343745aa21ded974341739269dd90906ca33d44f",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": "2026-12-05T21:45:38Z",
-   "badges": [],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8636#pullrequestreview-6205710925",
-   "request_id": "server-8636-push-343745aa21de",
-   "reviewed_at": "2026-12-05T20:25:41Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8636\">server#8636</a> Keep a Music Quiz round's result and fastest answer fixed once it's revealed (M, almost ready, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 343745a._\n\nNo issues found: the round's fastest answer and result are fixed at reveal and tested; no spec linked and no hardware test needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8636#pullrequestreview-6205710925\n\n</details>\n\n",
-  "carried": false
- },
- "server#8637": {
-  "fingerprint": [
-   "2026-12-05T21:45:39Z",
-   "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-   "1f1d20b7ee381072d134f4ac9e07d67d494c3621",
-   false,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8637,
-   "title": "Only give the Music Quiz closest call award to real close calls",
-   "author": "stvncode",
-   "draft": false,
-   "head_sha": "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": "2026-12-05T21:45:39Z",
-   "badges": [],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8637#pullrequestreview-6206148598",
-   "request_id": "server-8637-push-b882bc639ee7",
-   "reviewed_at": "2026-12-05T21:34:26Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8637\">server#8637</a> Only give the Music Quiz closest call award to real close calls (S, almost ready, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of b882bc6._\n\nThis incremental review covers only a shorter comment on the closest-call threshold. There are no findings and nothing earlier is still open, so the PR looks good.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8637#pullrequestreview-6206148598\n\n</details>\n\n",
-  "carried": false
- },
- "server#8639": {
-  "fingerprint": [
-   "2026-12-05T20:51:29Z",
-   "4f01494aa97f8c47a05d4cacf3684fe4e861538a",
-   "91a9cc5b716d53c9ad23a848cc8acd4162f5a1b4",
-   false,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8639,
-   "title": "Share the test rigs of the stream routes in one helper module",
-   "author": "marcelveldt",
-   "draft": true,
-   "head_sha": "4f01494aa97f8c47a05d4cacf3684fe4e861538a",
-   "base": "dev",
-   "size": "XL",
-   "reviewed_head_sha": "4f01494aa97f8c47a05d4cacf3684fe4e861538a",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": null,
-   "badges": [],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8639#pullrequestreview-6205845916",
-   "request_id": "server-8639-issue-7445089157",
-   "reviewed_at": "2026-12-05T20:51:31Z",
-   "status": "draft",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8639\">server#8639</a> Share the test rigs of the stream routes in one helper module (XL, almost ready, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 4f01494._\n\nA test-only refactor that moves shared stream-route test rigs into a helper module. No blocking issues; one minor note about two fixtures that are still imported from other test files.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8639#pullrequestreview-6205845916\n\n**Review per model**\n\n_OHF-Sage_\n\n- [minor] tests/controllers/streams/test_file_stream_media_types.py:34 The PR says other test files now import from the helper module, not from another test file, but the `passthrough_encoder` and `rig` fixtures are still imported from `test_file_stream_route`. `test_crossfade_next_item_received.py` (line 31) still does the same from `test_file_stream_crossfade`, so the coupling between test modules remains. These fixtures could go in the existing `tests/controllers/streams/conftest.py`, or the description should mention that they stay where they are.: confirmed. This is accurate. The `rig` and `passthrough_encoder` fixtures are still imported from test_file_stream_route.py and test_file_stream_crossfade.py. Both files define fixtures with the same names that work differently, so moving them into one conftest would mean renaming them. The rest of the test suite imports from other test files in the same way. It only affects tidiness.\n\n**Ready to post**\n\n```\ntests/controllers/streams/test_file_stream_media_types.py:34: This is accurate. The `rig` and `passthrough_encoder` fixtures are still imported from test_file_stream_route.py and test_file_stream_crossfade.py. Both files define fixtures with the same names that work differently, so moving them into one conftest would mean renaming them. The rest of the test suite imports from other test files in the same way. It only affects tidiness.\n```\n\n</details>\n\n",
-  "carried": false
- },
- "server#8640": {
-  "fingerprint": [
-   "2026-12-05T21:45:33Z",
-   "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-   "db27529651ea15779ba08c039a3ec8f327a02a6a",
-   false,
-   "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8640,
-   "title": "Don't count the saved power and mute of a squeezelite player as a user setting",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": "2026-12-05T21:45:33Z",
-   "badges": [
-    "approve requested"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8640#pullrequestreview-6205855365",
-   "request_id": "server-8640-issue-7445518045",
-   "reviewed_at": "2026-12-05T21:23:16Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8640\">server#8640</a> Don't count the saved power and mute of a squeezelite player as a user setting (S, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of b1d4f4b._\n\nNo issues found. Squeezelite's stored power and mute no longer block an automatic merge, and the tests cover it. The lab gate for squeezelite passed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8640#pullrequestreview-6205855365\n\n</details>\n\n",
-  "carried": false
- },
- "server#8641": {
-  "fingerprint": [
-   "2026-12-05T21:45:37Z",
-   "5c1013eda4340540209e5af72244b544844c253d",
-   "f3a7939c8f6ec4866aa0c1bfb539e1b7bfd3fa14",
-   false,
-   "5c1013eda4340540209e5af72244b544844c253d",
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8641,
-   "title": "Remove the unused lyrics parameter of the TIDAL track parser",
-   "author": "marcelveldt",
-   "draft": false,
-   "head_sha": "5c1013eda4340540209e5af72244b544844c253d",
-   "base": "dev",
-   "size": "S",
-   "reviewed_head_sha": "5c1013eda4340540209e5af72244b544844c253d",
-   "verdict": "almost ready",
-   "review_incomplete": true,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": null,
-   "auto_approved_at": "2026-12-05T21:45:37Z",
-   "badges": [
-    "approve requested"
-   ],
-   "open_points": [],
-   "hardware": null,
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8641#pullrequestreview-6205854249",
-   "request_id": "server-8641-issue-7445640216",
-   "reviewed_at": "2026-12-05T21:28:26Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8641\">server#8641</a> Remove the unused lyrics parameter of the TIDAL track parser (S, almost ready, waiting for author, approve requested)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 5c1013e._\n\nThis removes a dead parameter from a TIDAL parser and its unused branches. Every caller already uses two arguments, so no changes are needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8641#pullrequestreview-6205854249\n\n</details>\n\n",
-  "carried": false
- },
  "server#8643": {
   "fingerprint": [
-   "2026-12-05T21:49:15Z",
-   "46b58ca09d4fa388f86c94397a6aa9934ad9434e",
-   "a85e52ae4216bfc49be850a8247bf1b1295275ea",
+   "2026-12-06T00:11:53Z",
+   "14e1380911a209df1117b07603559149cf8487f7",
+   "b6450c9df6ec87b171ec6df775e09a3042873cc1",
    false,
    null,
    null,
@@ -8764,44 +8558,45 @@
    "title": "Ignore playback buttons during announcements",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "46b58ca09d4fa388f86c94397a6aa9934ad9434e",
+   "head_sha": "14e1380911a209df1117b07603559149cf8487f7",
    "base": "dev",
-   "size": "M",
-   "reviewed_head_sha": "46b58ca09d4fa388f86c94397a6aa9934ad9434e",
-   "verdict": "not ready yet",
+   "size": "L",
+   "reviewed_head_sha": "14e1380911a209df1117b07603559149cf8487f7",
+   "verdict": "almost ready",
    "review_incomplete": true,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
-   "schema": null,
+   "schema": {},
    "auto_approved_at": null,
    "badges": [],
    "open_points": [],
-   "hardware": null,
+   "hardware": {
+    "needed": true,
+    "ok": true
+   },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8643#pullrequestreview-6206248874",
-   "request_id": "server-8643-issue-7445884116",
-   "reviewed_at": "2026-12-05T21:49:17Z",
+   "posted": "https://github.com/music-assistant/server/pull/8643#pullrequestreview-6207040431",
+   "request_id": "server-8643-issue-7447949093",
+   "reviewed_at": "2026-12-06T00:05:58Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8643\">server#8643</a> Ignore playback buttons during announcements (M, not ready yet, draft)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 46b58ca._\n\nThe earlier problem is still open: queue-level transport commands skip the new announcement guard, so device buttons can still move the queue during an announcement. No test on a real device has been reported yet.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8643#pullrequestreview-6206248874\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/controllers/player_queues/controller.py:1162 The queue transport commands (play, pause, play_pause, next, previous) still don't check for an announcement. Snapcast client buttons (providers/snapcast/control.py:113-121) and Squeezelite fwd/rew (providers/squeezelite/player.py:542-544) call these commands directly, so pressing them during a clip still moves the queue or starts music once it ends. That is the bug this PR fixes.: confirmed. This was already requested in the last review and is still open. The PR doesn't touch the queue controller. `player_queues/play`, `pause`, `play_pause`, `next` and `previous` have no announcement check, and Snapcast client buttons call them directly (snapcast/control.py:113-121).\n\n_OHF-Sage_\n\n- [problem] music_assistant/controllers/players/helpers.py:170 The earlier review's request is still open. The guard only covers the `players/cmd/*` entry points, and the queue-level `player_queues/play`, `pause`, `play_pause`, `next` and `previous` commands (player_queues/controller.py:1162-1301) still have no announcement check. Squeezelite fwd/rew (squeezelite/player.py:542-544), Plex Connect next/previous (plex_connect/playback.py:80,91) and MusicCast (musiccast/player.py:1026) call these queue commands directly, so a button press during a clip can still move the queue, which is the bug this PR fixes.: confirmed. This was already requested in the last review and is still open. The PR doesn't touch the queue controller. `player_queues/play`, `pause`, `play_pause`, `next` and `previous` have no announcement check, and Snapcast client buttons call them directly (snapcast/control.py:113-121).\n- [minor] pr.md The PR changes behaviour by discarding transport commands during announcements, and its description calls this a fix for music starting unexpectedly. It is ticked as `maintenance`, though, so the release notes will leave the fix out. `bugfix` (or `enhancement`) fits better.: confirmed. The description calls this a behaviour fix but ticks `maintenance`, so the change is labelled for the release notes as a chore rather than a bugfix. This affects only the label and release notes, not the code.\n\n**Ready to post**\n\n```\npr.md: The description calls this a behaviour fix but ticks `maintenance`, so the change is labelled for the release notes as a chore rather than a bugfix. This affects only the label and release notes, not the code.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8643\">server#8643</a> Ignore playback buttons during announcements (L, almost ready, draft)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of 14e1380._\n\nThe earlier gap is fixed: device buttons now go through the guarded player commands. Only a minor Chromecast follow-up remains. The final head still needs a hardware check.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8643#pullrequestreview-6207040431\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/chromecast/player.py:1305 The Cast receiver's next/previous buttons still call player_queues.next/previous directly. A press during an announcement can still move the queue, which is the gap this PR closes for Snapcast, Squeezelite and Plex.: confirmed. The Cast receiver's next/previous handler still calls player_queues.next/previous directly, so it skips the new announcement guard. The PR doesn't touch Chromecast, and this is a smaller follow-up gap.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/chromecast/player.py:1305: The Cast receiver's next/previous handler still calls player_queues.next/previous directly, so it skips the new announcement guard. The PR doesn't touch Chromecast, and this is a smaller follow-up gap.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8644": {
   "fingerprint": [
-   "2026-12-05T21:44:51Z",
-   "4b3f64c64a7bd8e6fe766b12cbb0a7b19ad7d835",
-   "b0ed30a9d2971d15ee6100f136f67e41b3eb2405",
+   "2026-12-06T00:38:52Z",
+   "176130f57a81db235557418b09236329edbe7333",
+   "a3526bba5deab9610f4fdf7407e6daf07a10049d",
    false,
+   "d2aaef6aad0a92f5fabdc83fa6248c5a6c83ff96",
    null,
-   null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -8810,12 +8605,12 @@
    "title": "Fix flaky stream tests that depended on real time",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "4b3f64c64a7bd8e6fe766b12cbb0a7b19ad7d835",
+   "head_sha": "176130f57a81db235557418b09236329edbe7333",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "4b3f64c64a7bd8e6fe766b12cbb0a7b19ad7d835",
-   "verdict": "almost ready",
-   "review_incomplete": true,
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
@@ -8823,18 +8618,20 @@
    "approval_blocked": null,
    "schema": null,
    "auto_approved_at": null,
-   "badges": [],
+   "badges": [
+    "not reviewed on this head"
+   ],
    "open_points": [],
    "hardware": null,
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8644#pullrequestreview-6206204760",
-   "request_id": "server-8644-push-4b3f64c64a7b",
-   "reviewed_at": "2026-12-05T21:47:56Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-06T00:37:08Z",
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8644\">server#8644</a> Fix flaky stream tests that depended on real time (M, almost ready, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 4b3f64c._\n\nThis PR only changes tests. Two minor style and robustness points were confirmed and nothing blocks it.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8644#pullrequestreview-6206204760\n\n**Review per model**\n\n_Claude_\n\n- [minor] tests/controllers/streams/test_live_announcements.py:735 The private helper `_hold_the_clock_until_audio_arrives` has a multi-line docstring with a parameter list and internal reasoning. The team's guidelines ask for one-line docstrings on private helpers.: confirmed. This private helper has a multi-line docstring that explains internals and lists a parameter. The guidelines flag that as a minor style point.\n\n_OHF-Sage_\n\n- [minor] tests/controllers/streams/test_live_hls_route.py:262 The new `while not live.ended: await asyncio.sleep(0.02)` loop has no time limit. If a regression stops the station from ending, the test hangs until the 120-second pytest timeout instead of failing quickly. Other stream tests put this kind of poll inside `async with asyncio.timeout(SOON):`.: confirmed. The poll `while not live.ended: await asyncio.sleep(0.02)` has no bound of its own. If it regressed, the test would hang until the runner timeout instead of failing quickly. It does not affect correctness.\n\n**Ready to post**\n\n```\ntests/controllers/streams/test_live_hls_route.py:262: The poll `while not live.ended: await asyncio.sleep(0.02)` has no bound of its own. If it regressed, the test would hang until the runner timeout instead of failing quickly. It does not affect correctness.\n```\n\n```\ntests/controllers/streams/test_live_announcements.py:735: This private helper has a multi-line docstring that explains internals and lists a parameter. The guidelines flag that as a minor style point.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8644\">server#8644</a> Fix flaky stream tests that depended on real time (M, needs maintainer attention, not reviewed on this head)</summary>\n\n_Not reviewed on this head (176130f) yet._\n\n</details>\n\n",
   "carried": false
  },
  "server#8645": {
@@ -8883,6 +8680,146 @@
    "support_issues": []
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8645\">server#8645</a> Add missing Ukrainian translations (XL, not ready yet, waiting for author, first-time contributor)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 934b72a._\n\nThis PR edits a locale file that Lokalise generates, against the project's standard, so the edits would be overwritten. The translations should go through Lokalise instead.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8645#pullrequestreview-6206501721\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/translations/uk_UA.json Locale files are generated from Lokalise: a scheduled workflow downloads every language into music_assistant/translations/&lt;lang&gt;.json and opens a PR, so hand edits here will be overwritten by the next weekly sync unless the same texts are entered in Lokalise. The PR also rewrites many existing Ukrainian strings, not only missing ones, which bypasses the review the translators do in Lokalise.: confirmed. The lokalise-download workflow writes every language to music_assistant/translations/&lt;lang&gt;.json and only leaves en.json out, so the next sync overwrites these hand edits. The project's recorded standard also says only en.json is edited by hand.\n\n_OHF-Sage_\n\n- [problem] music_assistant/translations/uk_UA.json:1 This PR hand-edits a non-English locale file, adding about 3,300 lines and rewriting around 95 existing strings. That file is generated by the Lokalise download workflow, which only leaves en.json out of its sync, so the next scheduled sync will overwrite these edits. The Ukrainian translations should be contributed in Lokalise instead.: confirmed. The lokalise-download workflow writes every language to music_assistant/translations/&lt;lang&gt;.json and only leaves en.json out, so the next sync overwrites these hand edits. The project's recorded standard also says only en.json is edited by hand.\n- [minor] music_assistant/translations/uk_UA.json The PR description is the unfilled template: it has no explanation of the change and no type-of-change box ticked, so CI cannot apply a label.: confirmed. The description is the unfilled template and has no type-of-change box ticked. The pr-checks bot already flagged the description.\n\n**Ready to post**\n\n```\nmusic_assistant/translations/uk_UA.json: The description is the unfilled template and has no type-of-change box ticked. The pr-checks bot already flagged the description.\n```\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8646": {
+  "fingerprint": [
+   "2026-12-06T00:33:07Z",
+   "46b3a053116321b07bb074300a32a050bca31001",
+   "7f4e63bb5b846122952da63d9b053b50a83f24e0",
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8646,
+   "title": "Spotify lookups the proxy answers no longer wait their turn",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "46b3a053116321b07bb074300a32a050bca31001",
+   "base": "dev",
+   "size": "XL",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8646\">server#8646</a> Spotify lookups the proxy answers no longer wait their turn (XL, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (46b3a05) yet._\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8647": {
+  "fingerprint": [
+   "2026-12-06T00:26:28Z",
+   "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
+   "4fb2cdea06a49672cd32aca720fa30841649afa2",
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8647,
+   "title": "Explain the audio buffer and the audio handling in the streams README",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": "PR must be open and not a draft; music_assistant/controllers/streams/README.md is outside providers; must touch exactly one provider, touches []",
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8647#pullrequestreview-6207135137",
+   "request_id": "server-8647-issue-7448289380",
+   "reviewed_at": "2026-12-06T00:26:30Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8647\">server#8647</a> Explain the audio buffer and the audio handling in the streams README (S, ready to merge, draft)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of dcb5d89._\n\nThis PR only changes the streams README. The review found no issues, there's no spec to check, and no hardware test is needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8647#pullrequestreview-6207135137\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8648": {
+  "fingerprint": [
+   "2026-12-06T00:38:17Z",
+   "b40194155b3aef8601742cba9dd163e450fb777d",
+   "743dc2543626c7516c429e250329f11ddee7e412",
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8648,
+   "title": "Remove the unused next-track hint for music providers",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "b40194155b3aef8601742cba9dd163e450fb777d",
+   "base": "dev",
+   "size": "L",
+   "reviewed_head_sha": "b40194155b3aef8601742cba9dd163e450fb777d",
+   "verdict": "almost ready",
+   "review_incomplete": true,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8648#pullrequestreview-6207187771",
+   "request_id": "server-8648-issue-7448470543",
+   "reviewed_at": "2026-12-06T00:38:19Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8648\">server#8648</a> Remove the unused next-track hint for music providers (L, almost ready, draft)</summary>\n\n_Entry built in the 00:40 UTC, Dec 6 run from the review of b401941._\n\nThis clean removal of the unused next-track hint leaves no callers or leftover references. No changes are requested.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8648#pullrequestreview-6207187771\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
