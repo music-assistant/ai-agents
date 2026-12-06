@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e825bd144b7ab664e58c8e1bdaec20327937b21f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2097,
+   "explanation": "The check covers the whole library track once any of its mappings is a file, including when a streaming track joins it. A streaming service that gives the title and artist in another script or language than the file's tags (common for Japanese, Korean or Cyrillic artists) now becomes a second library track, even though the ID and duration agree.",
+   "fix": "Consider whether this case matters enough to handle, for example by also accepting a match when a streaming mapping already on the library track shares the ID."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "merge_recording_duplicates is the only other caller of the track override, and it passes a library track. The new early return for library items keeps that lookup-driven merge as it was.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 964
+  },
+  {
+   "fact": "The override only adds a further condition after the base compare_media_item check, so it can only turn a match into a non-match. When a provider instance is unknown or removed, get_provider returns None and it counts as streaming, which keeps the old behavior.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2106
+  },
+  {
+   "fact": "_get_library_item_by_match in base.py is the only other place that calls _confirm_library_candidate. On its name-match path the titles already agree, so the new check passes there.",
+   "file": "music_assistant/controllers/music/media/base.py",
+   "line": 2521
+  }
+ ],
+ "unread": [],
+ "summary": "A shared ISRC or MusicBrainz ID now only merges two tracks when one comes from the user's own files and the title or an artist also matches; I found nothing blocking. One minor point: a file whose tags use another script or language than the streaming service's names may now end up as a separate library track.",
+ "request_id": "server-8704-issue-7466637723",
+ "seconds": 86.15702194700003,
+ "credits": 39.80308
+}
