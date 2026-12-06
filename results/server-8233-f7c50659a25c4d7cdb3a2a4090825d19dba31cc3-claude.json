@@ -1,0 +1,41 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f7c50659a25c4d7cdb3a2a4090825d19dba31cc3",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 1133,
+   "explanation": "If Music Assistant is playing Tidal and the device reports vendor Tidal, starting Tidal Connect from the Tidal app shows the same vendor. That vendor is ignored, and with no URI the source stays the queue until the device reports STOPPED. Reading the code can't settle whether the device sends STOPPED during that handover, so this headline case may go undetected for users who play Tidal through Music Assistant.",
+   "fix": "Confirm on hardware that a same-vendor Tidal Connect takeover passes through STOPPED, or end our session when the URI disappears while the vendor stays the same, and add a test for that case."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 28,
+   "explanation": "The vendor lookup only matches the exact text \"amazon\". The provider's own test uses the vendor \"Amazon Music\" and expects `external`, so if the device names the app \"Amazon Music\", the new Amazon Music source is never reported.",
+   "fix": "Map the vendor text the device actually reports (for example \"amazon music\"), or drop the unused Amazon source."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 753,
+   "explanation": "The private methods `_current_media_for` and `_resolve_playback_state` have docstrings with parameter lists, and `_external_session_vendor` and `_polled_player_status` carry long comments about internals. Project style asks for one-line docstrings on private methods.",
+   "fix": "Shorten them to one-line docstrings and trim the comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is inside the wiim provider. The only caller of `_resolve_playback_state`, whose signature changed, is `_update_ma_state_from_sdk_cache` in the same file.",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 705
+  }
+ ],
+ "unread": [],
+ "summary": "The last requested change is fixed: a leftover vendor no longer takes over a queue that is already playing. Three optional points remain: a Tidal Connect takeover while Music Assistant plays Tidal may go undetected, the Amazon vendor text probably won't match, and some private docstrings are too long.",
+ "request_id": "server-8233-push-f7c50659a25c",
+ "seconds": 299.57573486,
+ "credits": 113.27816
+}
