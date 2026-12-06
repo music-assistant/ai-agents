@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "downgraded",
-    "severity": "minor",
-    "reason": "Spotify search on the shared app is a catalog lookup. It returns public playlists whether or not the user's login is sent, so nothing the user would expect drops out. The only realistic effect is that the proxy's cached results show a renamed public playlist under its old name for a while. That is cosmetic, and search results are already cached locally through use_cache.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Spotify's Web API search is not personalised: it returns the same public catalog hits whatever the login, so routing /v1/search without the user's token drops nothing. The user's own and followed playlists come from me/playlists (provider.py:476), which is not a routed prefix and stays direct. A cached search hit can lag a rename briefly, which is ordinary catalog caching, and the feature is switched off until the proxy URL is set.",
     "file": "music_assistant/controllers/provider_proxy/routes.py",
     "line": 68
    },
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The same _Matched test helper is defined in both test files. This only duplicates test code.",
+    "reason": "test_session.py:24 defines a _Matched exception identical in purpose to the one in tests/controllers/provider_proxy/test_routes.py:49; test-only duplication.",
     "file": "tests/providers/spotify/test_session.py",
     "line": 24
    }
@@ -28,9 +28,8 @@
   "spec": [],
   "human_points": [
    {
-    "point": "When the retries run out on a used-up proxy budget, the final RetriesExhausted lost the rate-limit translation key.",
+    "point": "A used-up proxy budget ends in a plain RetriesExhausted without the rate-limit translation key, so the user sees a generic error.",
     "raised_by": [
-     "pullreview-6204179770",
      "review-4811843032"
     ],
     "settled_by": [
@@ -40,9 +39,8 @@
     "status": "addressed"
    },
    {
-    "point": "A user request should give up sooner on a used-up proxy budget instead of retrying short waits.",
+    "point": "Short budget waits (60 s or less) make a user request retry for minutes; consider giving up sooner.",
     "raised_by": [
-     "pullreview-6204179770",
      "review-4811843032"
     ],
     "settled_by": [
@@ -57,12 +55,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This lets the provider proxy answer catalog lookups (search, artists, albums, tracks) made on Music Assistant's own Spotify app, without the user's login. Playlists, the account's own data and custom Client IDs stay direct, and the whole thing stays off until the proxy URL is set. The routing check only drops the login for requests marked as made on the shared app with a known market. The earlier point about the rate-limit message is fixed by the rebase onto #8606, and the short-wait retries were left as they are by decision.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This lets the provider proxy answer Spotify catalog lookups (search, artists, albums, tracks) on Music Assistant's own Spotify app, without the user's login. Playlists, the account's own data, podcasts, audiobooks and custom Client IDs stay direct. The whole thing stays off until the proxy URL is set. Only requests that the shared session marks, with a known market, are routed. A used-up budget waits instead of spending the shared app's quota directly. The earlier rate-limit message point is fixed by the rebase, and the short-wait retries stay as they are, as you decided.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "No blocking issues: only minor points remain, and the earlier rate-limit message point is fixed after the rebase."
+  "summary": "No requested changes: the playlist-search concern doesn't hold, because Spotify search is not personalised and the user's own playlists stay direct. Only a minor test-helper duplication remains."
  },
- "request_id": "server-8618-issue-7448332403",
- "seconds": 38.57414456699996,
- "credits": 24.03568
+ "request_id": "server-8618-push-1df10243d5e1",
+ "seconds": 42.71279218000001,
+ "credits": 27.7336
 }
