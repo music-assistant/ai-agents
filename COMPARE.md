@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 22:17 UTC
+# Compare, 2026-12-06 23:16 UTC
 
 - PRs compared: 71
 - Carried over: 40
-- Verdicts agreeing: 24, differing: 7
-- Statuses agreeing: 22, differing: 9
+- Verdicts agreeing: 22, differing: 9
+- Statuses agreeing: 24, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -18,7 +18,8 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
-| frontend#3587 | size | M | L |
+| mobile-app#1488 | verdict | ready to merge | almost ready |
+| mobile-app#1488 | badges | maintainer approved, ready to merge | maintainer approved |
 | mobile-app#1490 | badges | GitHub reports a conflict, local merge clean | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
@@ -79,12 +80,12 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8690 | verdict | ready to merge | almost ready |
-| server#8690 | status | needs maintainer attention | waiting for author |
-| server#8690 | attention_since | 2026-12-06T18:45:07Z | - |
-| server#8690 | badges | maintainer merges | open maintainer point |
-| server#8696 | status | needs maintainer attention | waiting for author |
-| server#8696 | attention_since | 2026-12-06T19:05:48Z | - |
+| server#8690 | verdict | ready to merge | - |
+| server#8690 | reviewed_head_sha | 375e36861218774a3b7082e1e6b669b86ee1c4e5 | - |
+| server#8690 | attention_since | 2026-12-06T18:45:07Z | 2026-12-06T23:07:19Z |
+| server#8690 | badges | approve requested, maintainer merges | not reviewed on this head |
+| server#8696 | verdict | almost ready | ready to merge |
+| server#8696 | attention_since | 2026-12-06T19:05:48Z | 2026-12-06T23:03:32Z |
 | server#8696 | badges | hardware test unconfirmed, reviewed on Actions | - |
 
 ## Actions
@@ -98,8 +99,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#7444
-- server#8714
 
 ## Only here
 
@@ -108,7 +107,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
-- mobile-app#1488
 - models#497
 - models#498
 - models#499
@@ -163,3 +161,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8712
 - server#8713
 - server#8716
+- server#8717
+- server#8718
+- server#8719
