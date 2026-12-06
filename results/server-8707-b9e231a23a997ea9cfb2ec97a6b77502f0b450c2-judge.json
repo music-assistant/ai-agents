@@ -6,21 +6,21 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The mix tail still chooses between SMART_CROSSFADE_DURATION and standard_crossfade_duration by hand. fade_window_seconds (audio.py:456) gives the same result for every mode, including None, so this copy of the rule is left over. Nothing plays differently because of it.",
+    "reason": "The mix tail in the per-item file/HLS stream still picks between SMART_CROSSFADE_DURATION and the standard duration by hand instead of using fade_window_seconds. Behaviour is the same today, so this only leaves a copy that could drift later.",
     "file": "music_assistant/controllers/streams/controller.py",
     "line": 3336
    },
    {
     "ids": [
-     "C2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The frame size is still worked out by hand here instead of with the new pcm_frame_size helper (audio.py:436). The result is the same, so this only leaves a duplicate.",
+    "reason": "smart_fades/fades.py (lines 395 and 524) and smart_fades/mixer.py:348 still work out the frame size by hand. This PR doesn't touch those files and the values are the same, so it is only a tidy-up.",
     "file": "music_assistant/controllers/streams/smart_fades/fades.py",
     "line": 395
    }
@@ -29,16 +29,30 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7466600080"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR writes each of the remaining crossfade rules once: the longest fade overlap, how much of the incoming track a fade uses, how the end of an item goes into the next one, and the size of a PCM frame. It adds unit tests for each rule. The new helpers keep the old order of checks and give the same values as the copies they replace, so how things play should stay the same.\n\nThis touches the code that streams audio to players, so please give it a short check on a real device before merging.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR writes each remaining crossfade rule once: the longest fade overlap, how much of the incoming track a fade uses, how the end of an item goes into the next one, and the size of a PCM frame. It adds unit tests for each rule. The new helpers keep the old order of checks and give the same values as the copies they replace. Your device runs on a HomePod pair, a Sonos Era 100 pair and a WiiM Pro match dev, though smart fades weren't covered there.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "A behaviour-preserving refactor of the crossfade rules. There are two minor leftover duplicates and no requested changes, but it should be checked on real hardware."
+  "triage": {
+   "author_says_untested": false,
+   "device": "Players with crossfade, e.g. Sonos, HomePod or Squeezelite",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A refactor of the crossfade rules that keeps how things play the same. Only two minor tidy-ups remain, and the lead tested it on real devices except for smart fades."
  },
- "request_id": "server-8707-issue-7463571721",
- "seconds": 20.642802664999977,
- "credits": 13.00828
+ "request_id": "server-8707-push-b9e231a23a99",
+ "seconds": 22.466533665,
+ "credits": 19.3729
 }
