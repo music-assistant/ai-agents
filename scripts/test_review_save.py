@@ -182,6 +182,15 @@ def test_a_judge_that_isnt_right_is_a_bad_shape_without_its_answer_or_candidates
     assert found["judge"] == {"status": "bad-shape", "seconds": 61.5, "credits": 30.0} and found["memory_candidates"] == []
 
 
+def test_a_wrong_triage_is_dropped_and_the_judge_kept():
+    # Ruling R18: a bad triage plans nothing that hour, and the review goes on
+    without = {key: value for key, value in judged().items() if key != "triage"}
+    found = saved(artifact(judge=judged(triage={**JUDGED["triage"], "device": "x\n```"})))
+    assert found["judge"]["status"] == "ok" and found["judge"]["answer"] == without
+    assert saved(artifact(judge=judged(triage=None)))["judge"]["answer"] == without
+    assert saved(artifact())["judge"]["answer"]["triage"] == JUDGED["triage"]
+
+
 @pytest.mark.parametrize("change", [{"letters.json": dict(zip("ABC", reversed(list(LETTERS.values()))))}, {"letters.json": {}}, {"letters.json": None},
                                     {"gathered.json": {**GATHERED, "comments": {}}}, {"gathered.json": {**GATHERED, "comments": [{"id": "issue-5"}]}},
                                     {"gathered.json": {**GATHERED, "comments": None}}, {"gathered.json": {**GATHERED, "rule_names": None}},

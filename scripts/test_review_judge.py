@@ -412,8 +412,9 @@ def test_an_answer_that_isnt_the_object_is_refused(answer):
     assert errors(answer) == [review_answer.JUDGE_ERRORS[0]]
 
 
-def test_judge_needs_triage():
-    assert errors(judged(("triage",), DELETE)) == [review_answer.JUDGE_ERRORS[0]]
+def test_an_answer_without_triage_is_kept():
+    # Ruling R18: the triage is the shadow's alone, so its lack never fails a live review
+    assert errors(judged(("triage",), DELETE)) == []
     assert "triage" in review_answer.JUDGE_ERRORS[0]
 
 
@@ -447,16 +448,31 @@ TRIAGE_WRONG = [
 ]
 
 
+def kept_without_triage(answer):
+    """The answer passes, and only its triage is dropped."""
+    rest = {key: value for key, value in answer.items() if key != "triage"}
+    return errors(answer) == [] and review_answer.without_bad_triage(answer) == rest
+
+
 @pytest.mark.parametrize("answer", TRIAGE_WRONG, ids=range(len(TRIAGE_WRONG)))
-def test_triage_shape(answer):
-    assert errors(answer) == [review_answer.JUDGE_ERRORS[-1]]
+def test_a_wrong_triage_is_dropped_and_the_answer_kept(answer):
+    assert review_answer.triage_errors(answer["triage"]) == [error("triage must be an object")]
+    assert kept_without_triage(answer)
+
+
+@pytest.mark.parametrize("path, value", [(("triage", "device"), "x\n```\n<img src=x>"), (("triage", "device"), "a\rb"),
+                                         (("triage", "board", "covers"), "One.\nTwo."), (("triage", "board", "draft"), {**DRAFT, "title": "Group\nvolume"})])
+def test_a_triage_text_of_more_than_one_line_is_dropped(path, value):
+    answer = judged(path, value)
+    assert review_answer.triage_errors(answer["triage"]) == [error("must each be one line")]
+    assert kept_without_triage(answer)
 
 
 def test_a_good_triage_has_no_errors():
-    assert errors(judged(("triage", "board", "draft"), DRAFT)) == []
-    assert errors(judged(("triage", "device"), "d" * 80)) == []
-    assert errors(judged(("triage", "board", "covers"), "c" * 300)) == []
-    assert errors(judged(("triage", "board"), {"fit": "no", "items": [], "covers": "", "draft": None})) == []
+    for answer in (judged(("triage", "board", "draft"), DRAFT), judged(("triage", "device"), "d" * 80), judged(("triage", "board", "covers"), "c" * 300),
+                   judged(("triage", "board"), {"fit": "no", "items": [], "covers": "", "draft": None}),
+                   judged(("triage", "board", "draft"), {**DRAFT, "body": "Two\nlines."})):
+        assert errors(answer) == [] and review_answer.triage_errors(answer["triage"]) == [] and review_answer.without_bad_triage(answer) == answer
 
 
 @pytest.mark.parametrize("path, value", [(("triage", "board", "covers"), "Grok says it covers it."), (("triage", "device"), "Sage's Sonos"),
@@ -464,7 +480,9 @@ def test_a_good_triage_has_no_errors():
                                          (("triage", "board", "draft"), {**DRAFT, "body": "As grok found."}),
                                          (("triage", "board", "draft"), {**DRAFT, "labels": ["sage"]})])
 def test_triage_names_no_leg(path, value):
-    assert errors(judged(path, value)) == [error("no text may name")]
+    answer = judged(path, value)
+    assert review_answer.triage_errors(answer["triage"]) == [error("no text may name")]
+    assert kept_without_triage(answer)
 
 
 @pytest.mark.parametrize("key", ["decisions", "spec", "human_points", "vendored", "inline", "memory_candidates"])

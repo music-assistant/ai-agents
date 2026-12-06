@@ -1694,3 +1694,12 @@ def test_a_shadow_bump_check_that_raises_never_stops_the_review(gh, monkeypatch,
     assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1
     out = capsys.readouterr()
     assert "ValueError" in out.out + out.err and "text from the PR" not in out.out + out.err
+
+
+def test_a_wrong_triage_never_stops_a_live_review(gh, monkeypatch):
+    monkeypatch.delenv("TRIAGE_BY", raising=False)
+    files = artifact()
+    files["judge.json"]["answer"]["triage"]["device"] = "Sonos\n```\n<img src=x>"
+    assert act(gh, files) == "done"
+    assert len(bot_reviews(gh)) == 1 and entry(gh)["judge"] == "ok"
+    assert gh.results[JUDGE_PATH]["status"] == "ok" and "triage" not in gh.results[JUDGE_PATH]["answer"]

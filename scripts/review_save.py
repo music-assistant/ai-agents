@@ -28,7 +28,7 @@ sys.dont_write_bytecode = True
 import respond_gather as rg  # noqa: E402
 import review_judge  # noqa: E402
 from poll_replies import ORG, api  # noqa: E402
-from review_answer import judge_errors  # noqa: E402
+from review_answer import judge_errors, without_bad_triage  # noqa: E402
 
 REASON = re.compile(r"[a-z]{1,20}(-[a-z]{1,20}){0,2}")
 from review_gather import ACTIONS  # noqa: E402
@@ -89,6 +89,8 @@ def judge_result(files, gathered, raw_legs, letters):
     status = raw.get("status") if raw.get("status") in review_judge.STATUSES else "crash"
     if status == "ok" and judge_wrong(raw.get("answer"), files.get("letters.json"), gathered, raw_legs, letters):
         status = "bad-shape"
+    if status == "ok":
+        raw = {**raw, "answer": without_bad_triage(raw["answer"])}  # Ruling R18: a wrong triage is dropped, the review goes on
     return kept(raw, status)
 
 

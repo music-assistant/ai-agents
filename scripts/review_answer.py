@@ -104,11 +104,13 @@ JUDGE_ERRORS = (
     f"a memory candidate's reason must be a text of at most {REASON_LIMIT} characters that isn't empty",
     f"a memory candidate's entry must fit in {ENTRY_LIMIT:,} bytes",
     "no text may name a model, a reviewer or where a finding came from",
+    # The triage's, from triage_errors: a wrong triage is dropped and the answer kept (Ruling R18)
     f"triage must be an object with the keys author_says_untested, device, bugfix, breaking and board, and no others: author_says_untested, bugfix "
     f"and breaking true or false, device a text of at most {DEVICE_LIMIT} characters, and board an object with the keys fit (existing, new, unsure "
     f"or no), items (a list of whole numbers), covers (a text of at most {COVERS_LIMIT} characters) and draft (null, or an object with the keys "
     f"title, body and labels: a title and a body that aren't empty and are at most {JUDGE_TEXT:,} characters, and labels, a list of texts that "
     f"aren't empty and are at most {NAME_LIMIT} characters)",
+    "triage's device, board covers and draft title must each be one line",
 )
 
 
@@ -173,8 +175,8 @@ def judge_errors(answer, ids, comments, names):
     """What's wrong with the judge's answer, in JUDGE_ERRORS' words; empty when it's right. Never raises.
 
     ids are the findings' IDs in legs.json, comments maps each comment ID of conversation.md to its writer's role, and
-    names are the shared memory's names in memory-index.md."""
-    if not (isinstance(answer, dict) and set(answer) == JUDGE_KEYS):
+    names are the shared memory's names in memory-index.md. The triage, which may be left out, is triage_errors' to check."""
+    if not (isinstance(answer, dict) and set(answer) in (JUDGE_KEYS, JUDGE_KEYS - {"triage"})):
         return [JUDGE_ERRORS[0]]
     if not all(isinstance(answer[key], list) for key in ("decisions", "spec", "human_points", "vendored", "inline", "memory_candidates")):
         return [JUDGE_ERRORS[1]]
@@ -254,12 +256,29 @@ def judge_errors(answer, ids, comments, names):
         _candidate(candidate, comments, names, wrong)
     if not _within(answer["summary"], JUDGE_TEXT):
         wrong.add(8)
-    if not _triage(answer["triage"]):
-        wrong.add(31)
     # Only once the shape is right, which bounds how deep the walk goes
-    if not wrong and any(LEG_NAMES.search(text) for text in _texts(answer)):
+    if not wrong and any(LEG_NAMES.search(text) for text in _texts({key: value for key, value in answer.items() if key != "triage"})):
         wrong.add(30)
     return [JUDGE_ERRORS[number] for number in sorted(wrong)]
+
+
+def triage_errors(triage):
+    """What's wrong with the judge's triage, in JUDGE_ERRORS' words; empty when it's right. Never raises."""
+    if not _triage(triage):
+        return [JUDGE_ERRORS[31]]
+    board = triage["board"]
+    if any("\n" in text or "\r" in text for text in (triage["device"], board["covers"], (board["draft"] or {}).get("title", ""))):
+        return [JUDGE_ERRORS[32]]
+    if any(LEG_NAMES.search(text) for text in _texts(triage)):
+        return [JUDGE_ERRORS[30]]
+    return []
+
+
+def without_bad_triage(answer):
+    """The judge's answer without its triage when that is wrong: the triage only plans the shadow's actions, so it never fails a review."""
+    if isinstance(answer, dict) and "triage" in answer and triage_errors(answer["triage"]):
+        return {key: value for key, value in answer.items() if key != "triage"}
+    return answer
 
 
 def memory_names(index):

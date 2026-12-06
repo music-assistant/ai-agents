@@ -105,6 +105,6 @@ Only one JSON object, with no text around it, like this one:
 - `verdict`: `almost-ready` or `not-ready-yet`.
 - `inline`: at most 60, each `"file"`, `"line"` (a positive line number), `"body"` and `"suggestion"` (a text or null).
 - `memory_candidates`: at most 2, as above.
-- `triage`: `"author_says_untested"`, `"bugfix"` and `"breaking"` true or false, `"device"` (at most 80 characters) and `"board"`: `"fit"` (`existing`, `new`, `unsure` or `no`), `"items"` (backlog issue numbers), `"covers"` (at most 300 characters) and `"draft"` (null, or `"title"`, `"body"` and `"labels"`), as above.
+- `triage`: `"author_says_untested"`, `"bugfix"` and `"breaking"` true or false, `"device"` (one line of at most 80 characters) and `"board"`: `"fit"` (`existing`, `new`, `unsure` or `no`), `"items"` (backlog issue numbers), `"covers"` (one line of at most 300 characters) and `"draft"` (null, or `"title"` (one line), `"body"` and `"labels"`), as above.
 - `summary`: one or two sentences.
 - Comment IDs are only those in `conversation.md`. Empty lists are fine. No other keys.
