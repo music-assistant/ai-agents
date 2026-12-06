@@ -10,47 +10,47 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The docstring still says it only sends a RAOP anchor after an acknowledged start, but announce_position_at now also calls it after a live re-sync on any route. This is a wording issue only.",
+    "reason": "The docstring still describes only a RAOP anchor after an acknowledged start. `announce_position_at` now also uses it after a live re-sync for every member. This is a wording issue only.",
     "file": "music_assistant/providers/airplay/stream.py",
     "line": 2090
    },
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "downgraded",
     "severity": "minor",
-    "reason": "The broad catch copies the existing replace() fallback in the same file. The first failure is logged with its repr, and a second failure is raised again as PlayerCommandFailed, which makes the player stop and log an error. So a bug is never silently swallowed, and narrowing the catch is a nice-to-have.",
+    "reason": "The error is not swallowed. The first failure is logged and retried, and the second is re-raised as PlayerCommandFailed chained from the original. The catch matches the existing `replace()` fallback at line 344 of the same file. Naming PlayerCommandFailed would be tidier, but nothing is hidden.",
     "file": "music_assistant/providers/airplay/stream_session.py",
     "line": 392
    },
    {
     "ids": [
-     "C2"
+     "B2"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "One create_task id with abort_existing covers both the settle delay and a re-sync already running, so the single cancel_task at start, pause, clear and daemon stop cancels both. With call_later, each of those sites would also need cancel_timer, which is more complex than the problem needs.",
+    "reason": "`mass.call_later` tracks a pending timer under `_tracked_timers`, but the pause and session-end paths call `mass.cancel_task` with this id. With `call_later`, a pending re-sync would no longer be cancelled. One task id that covers both the wait and the running re-sync is the simpler choice here.",
     "file": "music_assistant/providers/spotify_connect/provider.py",
-    "line": 1546
+    "line": 1550
    },
    {
     "ids": [
-     "C3"
+     "B3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "There is one caller, and the existing comment is rewritten. Extracting it from a function already marked noqa PLR0915 is defensible, so this stays optional.",
+    "reason": "The helper has one caller and rewrites the existing comment. It also changes `set_playing` to `_set_play_state` so the re-sync is cancelled, which could have stayed inline. This is optional.",
     "file": "music_assistant/providers/spotify_connect/provider.py",
     "line": 1220
    },
    {
     "ids": [
-     "C4"
+     "B4"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The test only checks that the call doesn't raise. It could assert that no session command was sent.",
+    "reason": "The test only checks that the call doesn't raise. The neighbouring tests assert that `resync_live` was not awaited. Adding an assertion would be nice, but it is optional.",
     "file": "tests/providers/airplay/test_player.py",
     "line": 3102
    }
@@ -58,7 +58,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "The re-sync at a start drops the first seconds of the track; don't lose the intro (for example, re-sync only on a seek).",
+    "point": "The re-sync after a start drops the first ~3 seconds of a track. Change the start so nothing is lost, for example by re-syncing only on a seek.",
     "raised_by": [
      "issue-7222191678"
     ],
@@ -68,7 +68,7 @@
     "status": "addressed"
    },
    {
-    "point": "The change still needs a test on real speakers after the rework.",
+    "point": "The reworked change still needs a test on real speakers.",
     "raised_by": [
      "issue-7458477704"
     ],
@@ -86,7 +86,7 @@
     "status": "addressed"
    },
    {
-    "point": "_wait_for_live_anchor counts the base lead, so every RAOP re-sync waits and flushes twice.",
+    "point": "`_wait_for_live_anchor` ignores the base lead, so every RAOP re-sync waits and flushes twice.",
     "raised_by": [
      "review-4713662266"
     ],
@@ -96,7 +96,7 @@
     "status": "addressed"
    },
    {
-    "point": "resync_pending survives a pause, so a resume drops its start-up audio.",
+    "point": "`resync_pending` survives a pause, so a resume drops its start-up audio.",
     "raised_by": [
      "review-4733354909"
     ],
@@ -107,7 +107,7 @@
     "status": "addressed"
    },
    {
-    "point": "Forgetting the delivered metadata on each re-sync resends artwork and makes an Apple TV re-render its popup.",
+    "point": "Forgetting metadata on every re-sync resends artwork and now-playing data on each seek.",
     "raised_by": [
      "review-4733354922"
     ],
@@ -118,7 +118,7 @@
     "status": "addressed"
    },
    {
-    "point": "Update the airplay and spotify_connect READMEs, and rebase onto dev, passing the seek as position_ms= by keyword.",
+    "point": "Update the airplay and spotify_connect READMEs, rebase onto dev, and pass the seek target as `position_ms=`.",
     "raised_by": [
      "pullreview-6104995971"
     ],
@@ -129,7 +129,7 @@
     "status": "addressed"
    },
    {
-    "point": "For a sync group the re-sync must resolve the output protocol twice to reach the leader's AirPlay session.",
+    "point": "For a sync group, the re-sync resolves the output protocol only once, so the leader's AirPlay session is never re-synced.",
     "raised_by": [
      "review-4817110532"
     ],
@@ -140,7 +140,7 @@
     "status": "addressed"
    },
    {
-    "point": "After a live re-sync the session media's elapsed_time must become the new base for late joiners.",
+    "point": "After a live re-sync, `media.elapsed_time` keeps the old base, so a speaker that joins later shows the wrong progress.",
     "raised_by": [
      "review-4817110537"
     ],
@@ -157,12 +157,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @LewisSmallwood! This PR makes a seek in the Spotify app heard right away on AirPlay speakers. It drops the audio that is already queued and restarts the members at Spotify's position, using the same flush-and-restart path as a normal seek. It also works for sync groups and an Apple TV with HomePods, and live sources show their track from the start. I re-checked the earlier points, including the sync-group protocol resolve and the new position base for late joiners, and they're all fixed in the code. Other players and other AirPlay playback are unchanged.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. The test on real speakers that was already planned is still to do, since AirPlay is a player provider.",
+  "review": "Thanks @LewisSmallwood! This PR handles a seek in the Spotify app during Spotify Connect playback. AirPlay speakers now drop the audio they have already queued and restart at Spotify's new position. They use the same flush-and-restart path as a normal seek, so native AirPlay groups, Music Assistant sync groups and an Apple TV with HomePods all work. AirPlay speakers also show the live source's current track. A start, a skip or a crossfade is not treated as a seek. The earlier points on sync groups and late-joiner progress are fixed and tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. The test on real speakers that was planned for the reworked version is still outstanding.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "Nothing blocks the PR; all earlier points are fixed. It still needs the planned test on real AirPlay speakers."
+  "summary": "No changes requested: all earlier points are fixed and only minor items remain. The planned test of the reworked change on real AirPlay speakers is still outstanding."
  },
- "request_id": "server-8144-push-4731d40e358f",
- "seconds": 94.92409329600002,
- "credits": 54.92098
+ "request_id": "server-8144-push-eb18c8bd2ffa",
+ "seconds": 98.393835617,
+ "credits": 52.9909
 }
