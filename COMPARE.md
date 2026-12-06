@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 16:17 UTC
+# Compare, 2026-12-06 17:16 UTC
 
-- PRs compared: 76
-- Carried over: 43
-- Verdicts agreeing: 23, differing: 10
-- Statuses agreeing: 23, differing: 10
+- PRs compared: 78
+- Carried over: 42
+- Verdicts agreeing: 25, differing: 11
+- Statuses agreeing: 25, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,10 +17,11 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
-| frontend#3178 | verdict | ready to merge | - |
-| frontend#3178 | reviewed_head_sha | a0b450090999183b93698f7c77a233a7824c7e41 | - |
-| frontend#3178 | badges | - | first-time contributor, not reviewed on this head |
-| mobile-app#1489 | badges | maintainer merges | - |
+| frontend#3178 | reviewed_head_sha | a0b450090999183b93698f7c77a233a7824c7e41 | 7daf9f5539e0269d070e1a4693415698e62646df |
+| frontend#3178 | badges | - | first-time contributor |
+| mobile-app#1490 | verdict | not ready yet | - |
+| mobile-app#1490 | reviewed_head_sha | 42eb5c4617ff5f6e609e9d7c6648e110e5dd4ee3 | - |
+| mobile-app#1490 | badges | - | not reviewed on this head |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -84,26 +85,31 @@
 | server#7970 | reviewed_head_sha | b30062b9c613524a186ff16489e2d69e5e8649e8 | - |
 | server#7970 | attention_since | 2026-11-19T20:43:45Z | - |
 | server#7970 | badges | - | first-time contributor, not reviewed on this head |
-| server#8144 | status | needs maintainer attention | waiting for author |
-| server#8144 | reviewed_head_sha | 6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3 | eb18c8bd2ffabf9fd6adce47a4fc860a11083958 |
-| server#8144 | attention_since | 2026-11-29T22:43:10Z | - |
-| server#8144 | badges | - | open maintainer point |
 | server#8233 | verdict | almost ready | not ready yet |
 | server#8233 | status | needs maintainer attention | waiting for author |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
+| server#8449 | verdict | almost ready | - |
+| server#8449 | status | waiting for author | draft |
+| server#8449 | size | M | L |
+| server#8449 | reviewed_head_sha | d0257a722b7ef94150930dc6a22c3f753acbad17 | - |
+| server#8449 | badges | draft: critical gate | not reviewed on this head |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
-| server#8682 | verdict | almost ready | ready to merge |
-| server#8682 | attention_since | 2026-12-06T14:47:05Z | 2026-12-06T15:58:25Z |
-| server#8682 | badges | hardware test unconfirmed | - |
+| server#8666 | verdict | ready to merge | - |
+| server#8666 | status | needs maintainer attention | - |
+| server#8666 | reviewed_head_sha | 55d446dd2fdb0bcd03936670bf73bd401222dc02 | - |
+| server#8666 | attention_since | 2026-12-06T16:03:09Z | - |
+| server#8666 | badges | approve requested | - |
 
 ## Only in the routine
 
+- mobile-app#1489
+- server#8685
+- server#8691
 
 ## Only here
 
 - frontend#3369
-- frontend#3585
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -142,14 +148,12 @@
 - server#8654
 - server#8655
 - server#8665
-- server#8666
 - server#8669
 - server#8672
 - server#8675
 - server#8678
-- server#8681
 - server#8683
 - server#8684
-- server#8685
-- server#8689
 - server#8690
+- server#8692
+- server#8693
