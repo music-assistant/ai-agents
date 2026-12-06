@@ -97,6 +97,18 @@ def test_change(old, new, expected):
     ([lock("requirements.txt", " aiohttp==3.9.2", "+evil2>1.0")], ["aiohttp"], ["requirements.txt changes packages that aren't bumped: evil2"]),
     ([lock("requirements.txt", "-aiohttp==3.9.1", "+aiohttp==3.9.2", "+    --hash=sha256:00")], ["aiohttp"], []),
     ([lock("requirements.txt", " aiohttp==3.9.2", "+-e ./local")], ["aiohttp"], ["requirements.txt has a changed line the package of which can't be told"]),
+    # an indented requirement without a continuation is a requirement of its own; a hashed pip-compile block stays clean
+    ([lock("requirements.txt", " aiohttp==3.9.2", "+    evilpkg==1.0")], ["aiohttp"], ["requirements.txt changes packages that aren't bumped: evilpkg"]),
+    ([lock("requirements.txt", " aiohttp==3.9.2 \\", "+    --hash=sha256:aa \\", "+    --hash=sha256:bb")], ["aiohttp"], []),
+    ([lock("requirements.txt", "-aiohttp==3.9.1 \\", "-    --hash=sha256:aa", "+aiohttp==3.9.2 \\", "+    --hash=sha256:bb \\", "+    --hash=sha256:cc")],
+     ["aiohttp"], []),
+    ([lock("requirements.txt", " aiohttp==3.9.2 \\", "+    evilpkg==1.0")], ["aiohttp"], []),
+    # in npm a node_modules block's own dependency ranges stay with it; only the root's maps name a package
+    ([lock("package-lock.json", '   "node_modules/vite": {', '     "dependencies": {', '-        "esbuild": "^0.27.0",', '+        "esbuild": "^0.27.2",')],
+     ["vite"], []),
+    ([lock("package-lock.json", '   "": {', '     "dependencies": {', '-        "esbuild": "^0.27.0",', '+        "esbuild": "^0.27.2",')],
+     ["vite"], ["package-lock.json changes packages that aren't bumped: esbuild"]),
+    ([lock("pnpm-lock.yaml", "       vue:", "-        specifier: 1", "+        specifier: 2", "         peerDependenciesMeta:", "           typescript:", "+            optional: true")], ["vue"], []),
 ])
 def test_lockfile_problems(files, names, expected):
     assert bc.lockfile_problems(files, names) == expected

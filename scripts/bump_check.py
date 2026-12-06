@@ -22,15 +22,16 @@ VALUES = {  # kind: (what a package is fetched from, whether a value that isn't 
     "pnpm": [(re.compile(r"\b(?:tarball|repo|registry):\s*([^\s,}]+)"), True)],
 }
 DECLARES = {  # kind: where a line names the package it belongs to
-    "npm": [re.compile(r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{"),
-            re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"]*\",?$")],  # a dependencies map's entry, unless a field below
+    "npm": [re.compile(r"^\s*\"node_modules/(?:.*node_modules/)?([^\"]+)\"\s*:\s*\{")],
     "toml": [re.compile(r"^name = \"([^\"]+)\""), re.compile(r"^\s*\{\s*name = \"([^\"]+)\".*\bspecifier = ")],  # a requires-dist entry
     "yarn": [re.compile(r"^\"?((?:@[^/\s\"]+/)?[^@\s\"]+)@.*:$")],
     "pnpm": [re.compile(r"^\s+'?/?((?:@[^/\s]+/)?[^@\s]+)@[^:\s']+'?:$"), re.compile(r"^\s+'?((?:@[^/\s']+/)?[^@\s':]+)'?:$")],  # an importer's entry
 }
 NOT_PACKAGES = {"version", "resolved", "integrity", "license", "name", "node", "npm", "url", "type", "cpu", "os", "main", "bin", "dependencies",
                 "devDependencies", "optionalDependencies", "peerDependencies", "importers", "packages", "snapshots", "settings", "specifier",
-                "resolution", "engines", "dependenciesMeta", "transitivePeerDependencies", "patchedDependencies", "overrides", ".", "catalogs"}
+                "resolution", "engines", "dependenciesMeta", "transitivePeerDependencies", "peerDependenciesMeta", "patchedDependencies", "overrides", ".", "catalogs"}
+NPM_ROOT = re.compile(r"^\s*\"\"\s*:\s*\{")
+NPM_ENTRY = re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"]*\",?$")  # a dependencies map's entry, unless a field
 REQUIREMENT = re.compile(r"^([A-Za-z0-9][\w.-]*)")
 
 
@@ -95,21 +96,40 @@ def lockfile_problems(files, names):
             problems.append(f"{path} changes can't be read")
             continue
         kind, current, others, unknown, hosts, loose = kind_of(path), None, set(), False, set(), False
+        root, before, meta = False, "", None
         for line in file["patch"].splitlines():
             if line.startswith("@@"):
-                current = None
+                current, root, before, meta = None, False, "", None
                 continue
             if line[:1] not in ("+", "-", " "):
                 continue
             changed, content = line[0] in "+-", line[1:].rstrip()
             if kind == "requirements":
                 if content.strip() and not content.startswith("#"):
-                    # each line at the start is a requirement of its own; an indented one (--hash=...) goes with it
-                    current = (norm(m[1]) if (m := REQUIREMENT.match(content)) else None) if not content[0].isspace() else current
+                    # a line is a requirement of its own, but one that continues the line before (a backslash) or is an option (--hash) goes with it
+                    stripped = content.strip()
+                    if not (content[0].isspace() and (before.endswith("\\") or stripped.startswith("-"))):
+                        current = norm(m[1]) if (m := REQUIREMENT.match(stripped)) else None
                 elif changed:
+                    before = content.rstrip()
                     continue
+            elif kind == "npm":
+                # a dependencies map names a package only in the root package's; inside a node_modules block its entries stay with that package
+                if NPM_ROOT.match(content):
+                    current, root = None, True
+                elif name := declared(kind, content):
+                    current, root = name, False
+                elif (root or current is None) and (m := NPM_ENTRY.match(content)) and m[1] not in NOT_PACKAGES:
+                    current, root = norm(m[1]), True
             else:
-                current = declared(kind, content) or current
+                indent = len(content) - len(content.lstrip())
+                if meta is not None and indent <= meta:
+                    meta = None
+                if content.strip() == "peerDependenciesMeta:":
+                    meta = indent  # the keys below name peers' settings, not packages that change
+                elif meta is None:
+                    current = declared(kind, content) or current
+            before = content
             if not changed:
                 continue
             if current is None:
