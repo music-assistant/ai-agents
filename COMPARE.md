@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 17:16 UTC
+# Compare, 2026-12-06 18:18 UTC
 
-- PRs compared: 78
+- PRs compared: 75
 - Carried over: 42
-- Verdicts agreeing: 25, differing: 11
-- Statuses agreeing: 25, differing: 11
+- Verdicts agreeing: 24, differing: 9
+- Statuses agreeing: 23, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,11 +17,8 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
-| frontend#3178 | reviewed_head_sha | a0b450090999183b93698f7c77a233a7824c7e41 | 7daf9f5539e0269d070e1a4693415698e62646df |
-| frontend#3178 | badges | - | first-time contributor |
-| mobile-app#1490 | verdict | not ready yet | - |
-| mobile-app#1490 | reviewed_head_sha | 42eb5c4617ff5f6e609e9d7c6648e110e5dd4ee3 | - |
-| mobile-app#1490 | badges | - | not reviewed on this head |
+| frontend#3178 | badges | Waiting on backend label | first-time contributor |
+| mobile-app#1490 | badges | GitHub reports a conflict, local merge clean | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -90,26 +87,21 @@
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
 | server#8449 | verdict | almost ready | - |
-| server#8449 | status | waiting for author | draft |
+| server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | size | M | L |
 | server#8449 | reviewed_head_sha | d0257a722b7ef94150930dc6a22c3f753acbad17 | - |
+| server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | draft: critical gate | not reviewed on this head |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
-| server#8666 | verdict | ready to merge | - |
-| server#8666 | status | needs maintainer attention | - |
-| server#8666 | reviewed_head_sha | 55d446dd2fdb0bcd03936670bf73bd401222dc02 | - |
-| server#8666 | attention_since | 2026-12-06T16:03:09Z | - |
-| server#8666 | badges | approve requested | - |
 
 ## Only in the routine
 
-- mobile-app#1489
-- server#8685
-- server#8691
+- server#8695
 
 ## Only here
 
 - frontend#3369
+- frontend#3586
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -157,3 +149,9 @@
 - server#8690
 - server#8692
 - server#8693
+- server#8694
+- server#8696
+- server#8698
+- server#8699
+- server#8700
+- server#8701
