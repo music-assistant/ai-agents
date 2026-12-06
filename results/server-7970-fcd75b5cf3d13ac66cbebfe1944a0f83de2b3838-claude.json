@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fcd75b5cf3d13ac66cbebfe1944a0f83de2b3838",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1344,
+   "explanation": "Follower failures are now all treated as lost streams, including errors the user has to fix, such as a device that needs a password. Before, that error reached the caller intact. Now the group plays without the device, the problem shows only in the log, and automatic re-joins keep trying even though they can't succeed until the user acts.",
+   "fix": "Keep failing the start on a MusicAssistantError (use the check `_first_music_assistant_error` already makes), or drop the member without a re-join (`handle_stream_loss(rejoin=False)`) for such errors."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the AirPlay provider. `start()` keeps its signature and its error contract for a failing leader, a speaker of a set, or every member failing. Only a follower that owns itself and is synced to a leader is dropped.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1344
+  },
+  {
+   "fact": "A dropped member goes through the existing `handle_stream_loss()`. It only runs while the stream still belongs to this session, is not superseded and is still `player.stream`, the same guards the stderr reader uses.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 1366
+  }
+ ],
+ "unread": [],
+ "summary": "The earlier points are resolved: speakers of a set and stereo pairs still fail the start, dropped members reuse `handle_stream_loss()` with takeover guards, and the tests and README are updated. One optional point remains: errors a user has to fix on a follower no longer reach the caller.",
+ "request_id": "server-7970-push-fcd75b5cf3d1",
+ "seconds": 114.68206777900001,
+ "credits": 59.71632
+}
