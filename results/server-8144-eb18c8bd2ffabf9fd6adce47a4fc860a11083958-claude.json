@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "eb18c8bd2ffabf9fd6adce47a4fc860a11083958",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2090,
+   "explanation": "The docstring and comment of `_send_start_progress_anchor` still say it only sends a RAOP progress anchor after a start. The new `announce_position_at` now also calls it for AirPlay 2 members after a live re-sync, so the text no longer describes all of its uses.",
+   "fix": "Say the anchor is sent after an acknowledged start or a live re-sync, on any route."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new `PlayerProtocol.resync_live_source` is a no-op in the base class, so every protocol except AirPlay ignores the call. Its only caller is the Spotify Connect provider.",
+   "file": "music_assistant/models/player_protocol.py",
+   "line": 1209
+  },
+  {
+   "fact": "The flush-and-restart steps that `replace()` used to run inline moved into `_restart_member_feeds` in the same order. Only the `self.media = media` assignment now comes after the counter resets, and nothing reads the media in between, so queue seeks behave as before.",
+   "file": "music_assistant/providers/airplay/stream_session.py",
+   "line": 326
+  },
+  {
+   "fact": "`stop()` now calls `_stop_locked()`, which holds the same body as before under the same lock, so stopping a player behaves as before.",
+   "file": "music_assistant/providers/airplay/player.py",
+   "line": 757
+  },
+  {
+   "fact": "The new branch in `_current_metadata` applies only to `AUDIO_SOURCE` session media whose state media has no queue item, so queue playback metadata is unchanged.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2056
+  },
+  {
+   "fact": "Replacing the session media after a re-sync is safe for the identity check in `resync_live_source`. A newer seek cancels the running re-sync before it can reach the replacement, because both use the same task id with `abort_existing=True`.",
+   "file": "music_assistant/providers/spotify_connect/provider.py",
+   "line": 1540
+  }
+ ],
+ "unread": [],
+ "summary": "The seek re-sync is sound: sync groups now reach the leader's AirPlay session, and a late joiner starts from the re-synced position. One minor point: a docstring still says the progress anchor is RAOP-only.",
+ "request_id": "server-8144-push-4731d40e358f",
+ "seconds": 349.23758802099997,
+ "credits": 199.86
+}
