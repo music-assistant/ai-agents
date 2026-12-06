@@ -12,12 +12,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This fixes a flaky AirPlay test. The test runs the Apple TV join itself, so it now patches `_schedule_silent_member_join`. That keeps `resync_live` from also starting the join in a background task, which could outlive the test, fail on a mock and get blamed on a later, unrelated test. The patched method exists in `music_assistant/providers/airplay/stream_session.py`, and the resync path calls it. Only a test changes, so production behaviour stays the same.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This fixes a flaky AirPlay test. The test runs the Apple TV join by hand, and it now also patches `_schedule_silent_member_join`. Before, `resync_live` started the same join in a background task that could outlive the test. That task then failed on a mock while a later, unrelated test was running. The patched method is the one `_rejoin_silent_member` calls in `stream_session.py`, so the patch targets the right place. Only a test changes, so production behaviour stays the same.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "This only changes a test: it stops a background silent-member join task from outliving the test. There are no findings and no spec, so it looks good."
+  "summary": "A one-line test fix stops a background task from outliving an AirPlay test. Nothing needs to change, the PR links no spec and it doesn't need a test on real hardware."
  },
- "request_id": "server-8711-issue-7464357780",
- "seconds": 21.099604432000007,
- "credits": 13.8046
+ "request_id": "server-8711-push-c23a05fff3f5",
+ "seconds": 22.393498659000002,
+ "credits": 15.13938
 }
