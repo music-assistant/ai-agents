@@ -39,6 +39,7 @@ MANIFESTS = {  # a manifest's changed line must be one of these: a dependency an
     "pyproject.toml": re.compile(r"^\s*\"([A-Za-z0-9][\w.-]*)(?:\[[^\]\"]*\])?\s*[^\"@:/]*\",?\s*$"),
     "package.json": re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"/:]*\",?\s*$"),
 }
+PROVIDER_MANIFEST = re.compile(r"music_assistant/providers/[^/]+/manifest\.json")  # its "requirements" entries are written as pyproject's
 
 
 def norm(name):
@@ -176,7 +177,7 @@ def manifest_problems(files, names):
         path = file["filename"]
         if is_lockfile(path):
             continue
-        entry = MANIFESTS.get(path.rsplit("/", 1)[-1])
+        entry = MANIFESTS["pyproject.toml"] if PROVIDER_MANIFEST.fullmatch(path) else MANIFESTS.get(path.rsplit("/", 1)[-1])
         if entry is None:
             problems.append(f"{path} isn't a manifest or a lockfile: a maintainer decides")
             continue

@@ -213,3 +213,28 @@ def test_a_clean_manifest_and_lockfile_bump_passes():
 ])
 def test_a_file_that_isnt_a_bumps_is_refused(extra, expected):
     assert bc.problems(pull(), [UV, extra], GREEN, NOTES) == expected
+
+
+def provider_manifest(name, *lines):
+    return lock(f"music_assistant/providers/{name}/manifest.json", '   "requirements": [', *lines)
+
+
+def test_a_provider_requirement_bump_passes():
+    # server#8700: dependabot bumps a provider's requirement in its manifest.json and in requirements_all.txt
+    files = [provider_manifest("a", '-    "transformers==5.23.0",', '+    "transformers==5.25.1",'),
+             provider_manifest("b", '-    "transformers==5.23.0"', '+    "transformers==5.25.1"'),
+             lock("requirements_all.txt", "-transformers==5.23.0", "+transformers==5.25.1")]
+    assert bc.problems(pull("Bump transformers from 5.23.0 to 5.25.1"), files, GREEN, NOTES) == []
+
+
+@pytest.mark.parametrize("manifest, expected", [
+    (provider_manifest("a", '+    "transformers==5.25.1",', '-  "name": "A",', '+  "name": "B",'),
+     ["music_assistant/providers/a/manifest.json has a changed line that isn't a bumped package's version"]),
+    (provider_manifest("a", '+    "transformers==5.25.1",', '+  "codeowners": ["@evil"],'),
+     ["music_assistant/providers/a/manifest.json has a changed line that isn't a bumped package's version"]),
+    (provider_manifest("a", '+    "orjson==3.9.1",'), ["music_assistant/providers/a/manifest.json changes packages that aren't bumped: orjson"]),
+    (lock("frontend/manifest.json", '+    "transformers==5.25.1",'), ["frontend/manifest.json isn't a manifest or a lockfile: a maintainer decides"]),
+    (lock("music_assistant/manifest.json", '+    "transformers==5.25.1",'), ["music_assistant/manifest.json isn't a manifest or a lockfile: a maintainer decides"]),
+])
+def test_a_provider_manifest_change_beyond_the_bump_is_refused(manifest, expected):
+    assert bc.problems(pull("Bump transformers from 5.23.0 to 5.25.1"), [manifest], GREEN, NOTES) == expected
