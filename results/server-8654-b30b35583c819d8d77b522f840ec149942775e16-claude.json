@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b30b35583c819d8d77b522f840ec149942775e16",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2804,
+   "explanation": "The docstring of the new private method `_plan_item_stream` lists its parameters, and the team guidelines ask for one-line docstrings on private methods. The other private methods nearby do the same, so this only matches the existing style.",
+   "fix": "Shorten it to a one-line docstring."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_serve_file`, `_serve_hls` and `_serve_live_item` are private. Their only callers are inside the streams controller, and all were updated to pass the new plan. No test or provider calls them directly.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1399
+  },
+  {
+   "fact": "`_plan_item_stream` reads `queue_id` from the same `request.match_info[\"queue_id\"]` the old inline code used. The plan's `mix_mode` property returns `_item_mix_mode(crossfade_mode, fade_in_pending)`, the value `_serve_file` and `_serve_hls` got before, so the mixing is unchanged.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2813
+  }
+ ],
+ "unread": [],
+ "summary": "A clean refactor that moves the setup of a queue item's stream into its own step without changing how anything plays, and adds tests for the overlay and live HLS mixing. There is only one optional docstring style point.",
+ "request_id": "server-8654-issue-7449817579",
+ "seconds": 54.363333809,
+ "credits": 37.6798
+}
