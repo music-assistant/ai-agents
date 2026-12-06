@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d68c929fcab43a3db4b97f87f819f1375389fa63",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared routing table only gains a new route, limited to the host openapi.tidal.com, which only the Tidal provider calls. The existing routes and `on_shared_app` are unchanged, so no other provider's requests are routed differently.",
+   "file": "music_assistant/controllers/provider_proxy/routes.py",
+   "line": 142
+  },
+  {
+   "fact": "Tidal has no custom client ID option: every login uses Music Assistant's own v2 app credentials. So every marked catalog request really is made on the shared app, the way Spotify's `_shared_app` guard ensures for its own requests.",
+   "file": "music_assistant/providers/tidal/auth_manager.py",
+   "line": 28
+  },
+  {
+   "fact": "`_handle_response` is private to the Tidal client and both callers in `_request` now pass the endpoint. Only the text of the MediaNotFoundError message changes, not the exception type.",
+   "file": "music_assistant/providers/tidal/api_client.py",
+   "line": 212
+  }
+ ],
+ "unread": [],
+ "summary": "This adds a Tidal catalog route to the provider proxy, switched off by default. Only catalog paths are routed, only once the request names the country. The account's collection, writes and the unofficial API stay direct. No issues found.",
+ "request_id": "server-8679-issue-7458504300",
+ "seconds": 47.870129738,
+ "credits": 33.93226
+}
