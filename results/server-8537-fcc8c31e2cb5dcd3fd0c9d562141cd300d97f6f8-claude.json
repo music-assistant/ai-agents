@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_open_audio_source_generator` now returns its source already paced. It has two callers. The CUSTOM AudioSource branch of `_resolve_media_stream_source` gains the pacer in front of ffmpeg, which is the intended change. The `_iter_audio_source_pcm` fast path no longer wraps the source itself, so nothing is paced twice there.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5031
+  },
+  {
+   "fact": "A NAMED_PIPE AudioSource whose format does not match goes to ffmpeg as a path through the generic branch, not through `_open_audio_source_generator`. It keeps its ffmpeg `-readrate` pacing unchanged, as the README says.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5128
+  },
+  {
+   "fact": "The provider lookup still runs before the pacer is built, so `ProviderUnavailableError` is still raised as soon as the generator is opened. The test that checks for a sibling instance still holds.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5146
+  },
+  {
+   "fact": "`realtime_pcm_pacer` passes non-PCM formats through unchanged and closes its inner generator. A CUSTOM AudioSource that delivers a codec is therefore unaffected, and the keepalive and provider generators are still closed.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 344
+  },
+  {
+   "fact": "No schema constant changes, and the PR adds no migration or API command.",
+   "file": "music_assistant/controllers/cache/constants.py",
+   "line": null
+  }
+ ],
+ "unread": [],
+ "summary": "Pacing moves into `_open_audio_source_generator`, so CUSTOM AudioSources are paced before ffmpeg as well as on the direct path. Every caller and test still holds, the READMEs and comments are updated, and nothing needs changing.",
+ "request_id": "server-8537-push-fcc8c31e2cb5",
+ "seconds": 198.86768680699993,
+ "credits": 68.0072
+}
