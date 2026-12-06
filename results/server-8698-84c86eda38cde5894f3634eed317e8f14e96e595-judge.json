@@ -6,18 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Every selected-source PlayerMedia is built without a queue_item_id (players/audio_sources.py:1043, models/player_state.py:1298), so the uniq hash branch and its rewritten comment describe code that never runs. Leftover code only, no behaviour impact.",
+    "reason": "A selected live source is built without a queue_item_id (player_state.py, and the streams controller routes AUDIO_SOURCE without queue_item_id to /source), so the uniq hash branch is unreachable and the rewritten comment describes code that never runs. This is a cleanup only, and the stream name stays correct.",
     "file": "music_assistant/providers/snapcast/provider.py",
     "line": 606
    }
   ],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Check on a real device that selecting a live source still plays before merging.",
+    "raised_by": [
+     "pullreview-6212216227",
+     "pullreview-6213301381",
+     "pullreview-6213448676"
+    ],
+    "settled_by": [
+     "issue-7466600539"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -26,12 +39,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This removes the leftover code that played a live source (Spotify Connect, AirPlay receiver, line-in) as a queue item, along with its tests. A live source is now only selected on a player. A queue saved before the change keeps such an item, marks it unavailable, and playback skips it. Playing a folder no longer queues a live source. The plugin comments, the radio setting label and the READMEs now match how it works. The removal is clean, and the real-device test with a line-in on Squeezelite, Sendspin and Sonos covers the main paths.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nThis removes the leftover code that still played a live source (Spotify Connect, AirPlay receiver, line-in) as a queue item, along with its tests. A live source is now only selected on a player. A queue saved before the change keeps such an item, marks it unavailable, and playback skips it. Playing a folder no longer queues a live source, and the setting text, plugin comments and READMEs match the new behaviour. The removal is clean, and the real-device test covers line-in on Squeezelite, Sendspin and Sonos.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Player with a live source such as a line-in or Spotify Connect",
+   "device": "Players with a live source such as line-in (Squeezelite, Sendspin, Sonos)",
    "bugfix": false,
    "breaking": false,
    "board": {
@@ -41,9 +54,9 @@
     "draft": null
    }
   },
-  "summary": "A clean removal of the old way live sources played from the queue, with no changes requested. Real-device testing by the lead is recorded."
+  "summary": "Clean removal of the old live-source queue path. The only confirmed point is minor: a Snapcast hash branch that can no longer run. Real-device testing was done by the lead."
  },
- "request_id": "server-8698-push-84c86eda38cd",
- "seconds": 27.93961716299998,
- "credits": 20.62376
+ "request_id": "server-8698-issue-7466604022",
+ "seconds": 25.720353894000013,
+ "credits": 19.78538
 }
