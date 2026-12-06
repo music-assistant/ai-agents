@@ -1,0 +1,69 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e9446a884c2875b474308b706d7a8ae3e887097e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The PR's main claim is that no stream test file imports from another test file any more, but that isn't true yet. `test_hls_route.py:42` still imports the private `_Clock` from `test_hls_stream`. `test_live_hls_route.py:38` imports `EVERY_OPTION` and `_protocol` from `tests/models/test_player_offered_formats`, and `test_item_crossfade_player_ids.py:21` imports from `tests/scenarios/test_lifecycle`. The description overstates the change.",
+    "file": "tests/controllers/streams/test_hls_route.py",
+    "line": 42
+   },
+   {
+    "ids": [
+     "A2",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The `passthrough_encoder` fixture is defined in three files and `rig` in two. Each is now a thin wrapper around `passthrough_encoding` and `decoded_crossfade_pair_rig`, so little is duplicated. A conftest fixture would also clash with the `rig` fixture in `test_file_stream_route.py`, which does something different. This is optional tidying.",
+    "file": "tests/controllers/streams/test_crossfade_next_item_received.py",
+    "line": 52
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`drain_flow_stream` also drains single-item streams from `open_item_stream`, but its name and docstring say it is for flow streams only. This is a small naming nit.",
+    "file": "tests/controllers/streams/transition_rig.py",
+    "line": 312
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This moves the stream test helpers that tests borrowed from each other into `route_rig.py` and a new `transition_rig.py`. It renames them so the names say what they do, and replaces the duplicated encoder patches with one shared `passthrough_encoding` helper. Only tests change. The cleanup reads well, but a few cross-test imports are still there, so the description claims more than the code does.\n\n**Requested changes**\n\n1. [PROBLEM] The description says no stream test file imports a fixture or helper from another test file any more. Some still do:\n   - `tests/controllers/streams/test_hls_route.py:42` imports the private `_Clock` from `test_hls_stream`.\n   - `tests/controllers/streams/test_live_hls_route.py:38` imports `EVERY_OPTION` and `_protocol` from `tests/models/test_player_offered_formats`.\n   - `tests/controllers/streams/test_item_crossfade_player_ids.py:21` imports `DEN` and `PRE_SPLIT_DEN_TV` from `tests/scenarios/test_lifecycle`.\n\n   Either move these into a rig module too, for example `_Clock` into `route_rig.py` under a public name, or narrow the description to what this PR actually changes.",
+  "inline": [
+   {
+    "file": "tests/controllers/streams/test_hls_route.py",
+    "line": 42,
+    "body": "[PROBLEM] This still imports a private helper from another test file, which the PR description says no longer happens. Consider moving `_Clock` into `route_rig.py` under a public name and importing it from there in both files.",
+    "suggestion": null
+   },
+   {
+    "file": "tests/controllers/streams/test_live_hls_route.py",
+    "line": 38,
+    "body": "[PROBLEM] This still borrows `EVERY_OPTION` and the private `_protocol` from another test file (`tests/models/test_player_offered_formats.py`). Move them into a shared helper module, or narrow the PR description.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "This test-only refactor works, but some stream tests still import helpers from other test files, so the description claims more than the code does. One problem; no spec and no hardware test needed."
+ },
+ "request_id": "server-8668-issue-7450903176",
+ "seconds": 46.55236334800003,
+ "credits": 27.49858
+}
