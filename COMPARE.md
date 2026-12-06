@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 03:20 UTC
+# Compare, 2026-12-06 04:19 UTC
 
-- PRs compared: 90
+- PRs compared: 89
 - Carried over: 51
-- Verdicts agreeing: 25, differing: 14
-- Statuses agreeing: 24, differing: 15
+- Verdicts agreeing: 26, differing: 12
+- Statuses agreeing: 25, differing: 13
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -17,7 +17,14 @@
 | frontend#3171 | status | waiting for author | draft |
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
+| frontend#3557 | attention_since | 2026-12-06T03:14:40Z | 2026-11-28T11:14:07Z |
+| frontend#3557 | badges | needs another maintainer's review, release with server#8613 | - |
 | frontend#3568 | badges | problem already raised by Copilot | - |
+| frontend#3580 | verdict | ready to merge | - |
+| frontend#3580 | status | needs maintainer attention | waiting for author |
+| frontend#3580 | reviewed_head_sha | 58beebfa113c4a22f88ed73ea0c955a94e31f760 | - |
+| frontend#3580 | attention_since | 2026-12-06T03:02:43Z | - |
+| frontend#3580 | badges | needs another maintainer's review | not reviewed on this head |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -89,49 +96,31 @@
 | server#8233 | status | needs maintainer attention | waiting for author |
 | server#8233 | attention_since | 2026-12-05T21:40:30Z | - |
 | server#8233 | badges | maintainer deferred to after 2.11 release, problem waits on author | first-time contributor |
-| server#8290 | verdict | almost ready | ready to merge |
-| server#8290 | status | waiting for author | needs maintainer attention |
-| server#8290 | size | S | M |
-| server#8290 | reviewed_head_sha | 7f9d14d723e363dcd8fa5b6b10dbbd256a2bd577 | b6a5d2da76476478dec54a81bf18a9bb503d0faf |
-| server#8290 | attention_since | - | 2026-12-06T03:16:07Z |
-| server#8290 | badges | - | first-time contributor |
+| server#8290 | badges | fixup pushed by maintainer after the author's hardware test | first-time contributor |
 | server#8469 | badges | first-time contributor, open maintainer point | - |
 | server#8537 | verdict | ready to merge | almost ready |
 | server#8537 | status | needs maintainer attention | waiting for author |
 | server#8537 | attention_since | 2026-12-04T11:39:05Z | - |
 | server#8537 | badges | maintainer merges, maintainer testing on real speakers | - |
-| server#8613 | size | S | M |
-| server#8613 | reviewed_head_sha | b6f4ca8476fd680dbb8caaa85e50a046ad947adf | 71a9bc2fbc9b8d48fedede82c3c5e7c769bab089 |
-| server#8613 | attention_since | 2026-12-05T16:46:36Z | 2026-11-28T11:14:07Z |
-| server#8613 | badges | maintainer approved, merge after models#510 is optional (4 type: ignore) | approve requested |
+| server#8613 | reviewed_head_sha | 71a9bc2fbc9b8d48fedede82c3c5e7c769bab089 | a78ad957318170020c70b2b99f364da53c59c238 |
+| server#8613 | attention_since | 2026-12-06T03:01:29Z | 2026-11-28T11:14:07Z |
+| server#8613 | badges | earlier approval was for b6f4ca8 | - |
 | server#8625 | verdict | ready to merge | almost ready |
 | server#8625 | status | needs maintainer attention | waiting for author |
 | server#8625 | attention_since | 2026-12-05T18:45:19Z | - |
 | server#8625 | badges | approved, ready to merge | - |
-| server#8626 | verdict | ready to merge | almost ready |
-| server#8626 | status | needs maintainer attention | waiting for author |
 | server#8627 | badges | approved, ready to merge | - |
 | server#8645 | badges | - | first-time contributor |
-| server#8657 | status | waiting for author | needs maintainer attention |
-| server#8657 | attention_since | - | 2026-12-06T02:18:36Z |
-| server#8657 | badges | dependencies-reviewed, hardware test not confirmed, maintainer merges | - |
-| server#8661 | verdict | ready to merge | - |
-| server#8661 | reviewed_head_sha | 654acb7d56913ce62b60ab18becf6bf83f8df113 | - |
-| server#8661 | badges | maintainer merges, queues when green | not reviewed on this head |
 
 ## Only in the routine
 
-- server#8591
-- server#8632
-- server#8646
-- server#8653
+- server#8643
+- server#8657
 
 ## Only here
 
 - frontend#3369
-- frontend#3557
 - frontend#3575
-- frontend#3580
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -167,10 +156,12 @@
 - server#8435
 - server#8510
 - server#8615
-- server#8643
 - server#8654
 - server#8655
 - server#8659
 - server#8660
 - server#8665
 - server#8666
+- server#8667
+- server#8668
+- server#8669
