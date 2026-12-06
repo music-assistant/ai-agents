@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2bc8ac21f2b24ef1d5e6323cf06757951e49cdad",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/players/lifecycle.py",
+   "line": 1130,
+   "explanation": "`force_arp` now runs an ARP lookup for every AirPlay receiver, including those that report a real hardware MAC, and the result replaces the reported MAC as the protocol's identifier. Behind a MAC-NAT Wi-Fi extender, ARP returns the extender's MAC, so an AirPlay speaker can now match another device's protocol behind the same extender and be merged into one player. Before this change, a globally-unique reported MAC kept it apart. Consider limiting the forced lookup to the return-under-new-id check.",
+   "principle": "MUST fix a problem at its root cause and correct owning location, not with a change to a broadly-shared helper with wide blast radius",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/constants.py",
+   "line": 261,
+   "explanation": "A third MAC key (`arp_mac`) is added next to `cached_arp_mac` and `reported_mac` because `cached_arp_mac` can hold a reported random id. Together with the new flag, the forced ARP, the stripping of legacy values and the derived-protocol exclusions, this makes the fix much harder to follow and maintain. A simpler fix would make `cached_arp_mac` hold only what ARP actually found.",
+   "principle": "Prefer the simplest solution that works; reject overengineered code and keep AI-assisted code simple and human-maintainable",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "problem",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The description is a long AI-generated essay and adds sections the template doesn't have, such as the gaps list, 'Where to look', 'Stored IP', 'Opt-in' and 'Unchanged'. It should be a few sentences, in the author's own words, on the concrete problem and the change.",
+   "principle": "MUST keep the PR description short, specific, and in your own words, and use the PR template as-is without adding extra sections",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/players/protocol_linking.py",
+   "line": 323,
+   "explanation": "The docstring of the private `_returns_under_new_id` method is several lines long and explains internals (when the IP counts, how ARP MACs decide). That detail belongs in an inline comment; a one-line docstring is enough for a private method.",
+   "principle": "MUST write caller-facing docstrings (what the method does, not its internals); private-method docstrings stay short",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  }
+ ],
+ "request_id": "server-8449-push-2bc8ac21f2b2",
+ "seconds": 298.304900904,
+ "credits": 116.072
+}
