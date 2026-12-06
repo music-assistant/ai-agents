@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "db6563da084f764a8f3969597bb665e53455936a",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_setup_database` has one caller, `AuthenticationManager.setup`. It no longer falls back to version 0, which would drop the users, tokens and login links. Instead it raises `SetupFailedError` and stops startup before anything is migrated or written, which is the intended outcome.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 176
+  },
+  {
+   "fact": "`_create_database_tables` runs first and creates `settings` with a `value` column, so `db_row[\"value\"]` cannot raise `KeyError`. Dropping `KeyError` from the caught errors changes nothing.",
+   "file": "music_assistant/controllers/webserver/auth.py",
+   "line": 2064
+  },
+  {
+   "fact": "The new error reaches `webserver.setup` during server start and stops it. No caller catches it and goes on with an empty auth database.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 443
+  }
+ ],
+ "unread": [],
+ "summary": "Startup now stops with a clear error, and changes nothing, when the stored login database version can't be read or isn't a number. Before, it treated the database as very old and deleted every account. No issues found; tests cover a locked database, bad values and upgrades from versions 2 to 6, and no schema number needs a bump.",
+ "request_id": "server-8713-issue-7464465126",
+ "seconds": 76.583745825,
+ "credits": 37.85812
+}
