@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9cc924a610fd7693d928b2b13d54b7b8d92f6486",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "get_stream now also keeps AUDIO_SOURCE out of flow mode, but a queue never plays a live source: one that a stored queue holds is marked unavailable on load. Live sources go through _get_live_audio_source_session before the queue branch, so nothing changes in practice.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 273
+  },
+  {
+   "fact": "The item encode now goes through _player_encode, which calls get_player_output_plan and get_ffmpeg_stream with the same formats, filters, queue ids and pacing arguments as the removed inline code. It adds chunk_size=None and extra_output_args=None, which are get_ffmpeg_stream's defaults.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 3889
+  },
+  {
+   "fact": "_write_item_stream (queue parameter dropped) and _encode_item_stream (renamed) each have one caller, in _stream_item, and the PR updates it.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2620
+  }
+ ],
+ "unread": [],
+ "summary": "A clean refactor with no findings: the shared flow-mode rule, the move to _player_encode and the renames keep behavior. The README and tests are updated, and no schema number needs a bump.",
+ "request_id": "server-8716-issue-7465587332",
+ "seconds": 64.961480384,
+ "credits": 40.63628
+}
