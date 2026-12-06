@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0363014e8a5cc8d69bf78cf311630db181c6632d",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4747,
+   "explanation": "The PR fixes a user-facing bug: a live source could not be started from Home Assistant. The description ticks `maintenance`, so release notes will file it under the wrong heading.",
+   "fix": "Tick the Bugfix box so the `bugfix` label is applied."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `_handle_verify_item_uri` is the `music/verify_item_uri` command. Music providers still go through the filter. A live source skips it, but `get_audio_source` still lists only the sources the calling user may use, so a user without access still gets False.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 1737
+  },
+  {
+   "fact": "`_is_non_music_provider` is new and private, and only this check calls it. It uses the same non-music test that `_item_reachable_via` already applies during playback.",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 4783
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is small and matches how playback already treats non-music providers. Live sources stay restricted to users who may use them. The only note is that the change-type box should be Bugfix, not Maintenance.",
+ "request_id": "server-8710-issue-7464252602",
+ "seconds": 50.17309264100001,
+ "credits": 23.64466
+}
