@@ -531,7 +531,7 @@ def reasons_of(why):
 
 
 def read_all(claude):
-    """Whether Claude's leg read everything but lockfiles. Vendored code it didn't read is unread."""
+    """Whether Claude's leg read every changed part but lockfiles. Vendored code it didn't read is unread."""
     return claude["status"] == "ok" and all(PurePosixPath(item["file"]).name in LOCKFILES for item in claude["answer"]["unread"])
 
 
