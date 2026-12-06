@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9f6661d583658a1741efb7e8ce331843b43dcc6f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_write_flow_stream` has one caller, `_stream_flow`. It uses the widened `cut_off` result only to skip the lead-out, and a stream that failed should not get one.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 2835
+  },
+  {
+   "fact": "The new `except AudioError` blocks only catch errors raised while audio is being written to a response that is already prepared. Errors raised earlier, for example by `_prepare_audio_source_stream` or the source selection, still raise outside these blocks as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1414
+  },
+  {
+   "fact": "`_watch_lost_stream` still returns early while `request.transport` is set. A force-closed stream therefore schedules no restart, which is the trade-off the PR author chose and the thread settled.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 4344
+  }
+ ],
+ "unread": [],
+ "summary": "I found no issues. When the encode of a flow stream or a live source stream fails, both routes now log the root cause once, force-close the connection and release the source, and new tests cover each path. The decision not to restart the queue after such a failure was discussed and settled in the PR thread.",
+ "request_id": "server-8706-issue-7466969519",
+ "seconds": 64.457090631,
+ "credits": 39.9324
+}
