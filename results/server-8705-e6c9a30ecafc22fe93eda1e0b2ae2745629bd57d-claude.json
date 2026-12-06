@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e6c9a30ecafc22fe93eda1e0b2ae2745629bd57d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`group_listing` is keyword-only and defaults to True all the way down. Only the release-id open passes False, so every other album, artist and track aggregate call sends the same query as before.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1770
+  },
+  {
+   "fact": "`listing=0` is added only for an album with evidence left to send. Artist and track queries, and empty queries, don't change.",
+   "file": "music_assistant/controllers/provider_proxy/aggregate.py",
+   "line": 107
+  },
+  {
+   "fact": "The scope without the listing only wraps `get_release_details`. The library link run that reads the digital edition opens its own scope with the default.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1540
+  },
+  {
+   "fact": "The one existing test edited now expects `group_listing=True` for the default path. That pins the old behavior, so it doesn't hide a regression.",
+   "file": "tests/providers/musicbrainz/test_aggregate.py",
+   "line": 254
+  }
+ ],
+ "unread": [],
+ "summary": "An album opened by its MusicBrainz release id now asks the proxy without the release group listing; every other caller keeps the old default. No issues found, the README is updated and the new option is tested.",
+ "request_id": "server-8705-issue-7463357112",
+ "seconds": 50.799444468000004,
+ "credits": 30.3403
+}
