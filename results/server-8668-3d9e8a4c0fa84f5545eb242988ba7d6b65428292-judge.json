@@ -7,11 +7,11 @@
    {
     "ids": [
      "A1",
-     "B1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The no-argument `passthrough_encoder` fixture appears in three test files, and the crossfade-pair `rig` fixture is copied word for word between two of them. It is only duplication in tests and doesn't change behaviour. Each copy is a thin wrapper around the shared `passthrough_encoding` and `decoded_crossfade_pair_rig` helpers.",
+    "reason": "The `passthrough_encoder` fixture with no arguments is defined three times, and the crossfade `rig` fixture appears in two files. The tests still run as before, so moving them into a shared module is optional tidying.",
     "file": "tests/controllers/streams/test_crossfade_next_item_received.py",
     "line": 52
    }
@@ -19,24 +19,26 @@
   "spec": [],
   "human_points": [
    {
-    "point": "test_hls_route.py imported the private `_Clock` from another test file; move it into a rig module.",
+    "point": "test_hls_route.py imported the private `_Clock` from another test file; move it into route_rig.py under a public name.",
     "raised_by": [
      "pullreview-6208176624",
      "review-4814958269"
     ],
     "settled_by": [
-     "review-4815101044"
+     "review-4815101044",
+     "review-4815111108"
     ],
     "status": "addressed"
    },
    {
-    "point": "test_live_hls_route.py borrowed `EVERY_OPTION` and `_protocol` from tests/models/test_player_offered_formats.py; move them into a shared helper module.",
+    "point": "test_live_hls_route.py borrowed `EVERY_OPTION` and `_protocol` from test_player_offered_formats.py; move them into a shared helper module.",
     "raised_by": [
      "pullreview-6208176624",
      "review-4814958271"
     ],
     "settled_by": [
-     "review-4815101129"
+     "review-4815101129",
+     "review-4815111184"
     ],
     "status": "addressed"
    },
@@ -45,7 +47,9 @@
     "raised_by": [
      "pullreview-6208176624"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4815111184"
+    ],
     "status": "addressed"
    }
   ],
@@ -55,12 +59,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the stream test helpers that tests borrowed from each other into `route_rig.py` and `transition_rig.py`. The scenario players and the offered-format helpers now live in `tests/scenarios/players.py` and `tests/models/offered_formats_rig.py`. Only tests change.\n\nThe cross-test imports from the last review are all fixed. `_Clock` is now the shared `ManualMonotonicTime` in `route_rig.py`. `EVERY_OPTION` and the protocol helper come from `offered_formats_rig.py`, and `DEN` and `PRE_SPLIT_DEN_TV` come from `tests/scenarios/players.py`.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This moves the stream test helpers that tests used to borrow from each other into `route_rig.py` and `transition_rig.py`. The scenario players and offered-format helpers now live in `tests/scenarios/players.py` and `tests/models/offered_formats_rig.py`. Only tests change, and the cross-test imports flagged earlier are all gone.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
-  "summary": "The cross-test imports from the last review are all fixed. Only a minor duplication of small test fixtures is left, and it isn't a requested change."
+  "summary": "A tests-only refactor. The only finding is a minor one about duplicated fixtures, and every earlier point is fixed."
  },
- "request_id": "server-8668-issue-7451489956",
- "seconds": 29.418726995999975,
- "credits": 21.1234
+ "request_id": "server-8668-issue-7451669936",
+ "seconds": 17.81267259100001,
+ "credits": 15.0115
 }
