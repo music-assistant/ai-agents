@@ -138,6 +138,52 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/aioslimproto/pull/626\">aioslimproto#626</a> Let a host set the alarm a SqueezePlay player keeps itself (M, almost ready, waiting for author)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 12:43 UTC, Nov 28 run; human reviews updated in the 02:44 UTC, Dec 6 run._\n\nBy @PeterPablo, head `81cd24f` (CI green; `Verify` fails only for a missing `new-feature` label). Adds `set_alarm()`, `clear_alarm()` and `alarm_fields()` so a host can arm the alarm of a Squeezebox Radio/Touch/Controller/Boom. Since the last review the author carried the alarm over to the next connection in `server.py` (with tests): the earlier problem is **fixed**. No critical or problem finding left. Hardware: confirmed (Squeezebox Radio, PR body).\n\n**Questions for a maintainer:** scope (should the library hold this SqueezePlay-only alarm; a 2024 comment said MA won't chase original-Squeezebox quirks, though main merges Radio/Touch fixes now); a repeating alarm keeps sending a past `alarm_next` until the host sets it again (can't be settled by reading).\n\n**Human reviews:** @marcelveldt (Team, lead) [asked on Dec 6 01:57 UTC](https://github.com/music-assistant/aioslimproto/pull/626#issuecomment-7449580545) what the intent is, since MA has no alarm support and cannot use this. Open, waiting on @PeterPablo; the verdict stays at best almost ready until it is settled. 1 open point, 1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/aioslimproto/pull/626#pullrequestreview-6097864594 (no requested changes). Responder: confirmed the carry-over at 12:30 UTC.\n\n**Review per model**\n- Claude (all minor, not posted): [client.py:623](https://github.com/music-assistant/aioslimproto/blob/81cd24fdfccdaaa8e152b778bea04b817e5898e5/aioslimproto/client.py#L623) `restore_alarm` docstring says the alarm survives a server restart, but `_alarms` is in memory only (and it explains internals); [cli.py:996](https://github.com/music-assistant/aioslimproto/blob/81cd24fdfccdaaa8e152b778bea04b817e5898e5/aioslimproto/cli.py#L996) redundant second `**player.alarm_fields()` and a wrong comment; [client.py:567](https://github.com/music-assistant/aioslimproto/blob/81cd24fdfccdaaa8e152b778bea04b817e5898e5/aioslimproto/client.py#L567) 540/3600 written twice; [client.py:571](https://github.com/music-assistant/aioslimproto/blob/81cd24fdfccdaaa8e152b778bea04b817e5898e5/aioslimproto/client.py#L571) docstring explains applet internals.\n- GPT (grok-4.7, ok): critical \"a host restart disarms the player\": **rejected**, re-arming after a restart is the host's job and `alarm_state: none` was sent before this PR too (the docstring should say so, see above). Minor \"past `next_at` not checked\": **rejected**, documented contract.\n- OHF-Sage (ok): problem \"old registered-but-disconnected client's alarm not carried over\": **rejected**, unreachable from MA (a natural disconnect removes the client in the same call; only a host calling `disconnect()` itself gets there; optional fix in `server.py:238-244`). Problem \"LMS-clone / EOL hardware standard\": **rejected as a finding**, kept as the scope question. Minors: confirmed (same as Claude's).\n\nReady-to-post comment for the docstring point:\n```\n`restore_alarm` says the alarm survives \"a Wi-Fi drop or a server restart\", but `_alarms` only lives in memory, so after a host restart the first status push sends `alarm_state: none`. Please say that the host has to call `set_alarm()` again on `PLAYER_CONNECTED` after a restart, and keep the docstring to what a caller needs.\n```\n</details>\n\n\n**Update, 01:44 UTC Dec 5 run:** none open. Only labels changed this run; earlier review stands (reconnect carry-over fixed at 81cd24f).\n\n</details>\n\n",
   "carried": true
  },
+ "client#381": {
+  "fingerprint": [
+   "2026-12-06T14:13:19Z",
+   "bdf559c439c9c42d73eec2bc20250d7ff442ea6c",
+   "6e0c7ef0a8017c645308ee2b0e436a471605c2de",
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "client",
+   "number": 381,
+   "title": "Keep the path of folders that music.browse returns",
+   "author": "balloobbot",
+   "draft": false,
+   "head_sha": "bdf559c439c9c42d73eec2bc20250d7ff442ea6c",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/client/pull/381\">client#381</a> Keep the path of folders that music.browse returns (S, waiting for author, not reviewed on this head)</summary>\n\n_Not reviewed on this head (bdf559c) yet._\n\n</details>\n\n",
+  "carried": false
+ },
  "frontend#2539": {
   "fingerprint": [
    "2026-12-02T20:53:12Z",
@@ -1650,6 +1696,52 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3553\">frontend#3553</a> Show the time under the pointer when hovering any seekable timeline (S, ready to merge, needs maintainer attention)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 00:53 UTC, Dec 5 run._\n\n**Summary:** by arno0392 (first-time contributor). The timeline hover label now shows the time under the pointer for any seekable item with a known duration, with the chapter name added when a chapter is hovered. Change is in `PlayerTimeline.vue` (shared by the player bar, full-screen player and dashboard) plus one test. CI green, screenshots in the PR body, tested on 2.11.0rc1. No backlog item. Not auto-approvable (not a bot bump): a maintainer approves it.\n\n**Human reviews:** none, no open points.\n\n**Feedback posted:** [review, no requested changes](https://github.com/music-assistant/frontend/pull/3553#pullrequestreview-6199194597).\n\n**Review per model (team only)**\n- Claude: no critical or problem. Blast radius: only `PlayerTimeline.vue` changed; safe because the guard `PlayerTimeline.vue:585` limits the label to seekable timelines and the label is `pointer-events-none`.\n- GPT: ok, no findings. Sage: ok, no findings.\n- Minor, not posted: label is anchored mid-height of the slider root, so on waveform tracks it covers the top half of the bars (`PlayerTimeline.vue:594`); only the plain-track case has a test (waveform, chapter-progress and non-seekable cases are untested).\n\n```\n[minor] Nice to have: add tests for the waveform track, chapter-progress mode and a non-seekable track, and anchor the label at rect.top when hasWaveform so it does not cover the bars.\n```\n\n</details>\n\n",
   "carried": true
  },
+ "frontend#3584": {
+  "fingerprint": [
+   "2026-12-06T14:10:00Z",
+   "17cb1ca32a7c0805bf020392f6559d24096d2651",
+   "f6ba2bf0a5b3dd1a7d6374e9e8f5f578972757d3",
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "frontend",
+   "number": 3584,
+   "title": "Rename Transfer queue to Move queue to…",
+   "author": "balloobbot",
+   "draft": false,
+   "head_sha": "17cb1ca32a7c0805bf020392f6559d24096d2651",
+   "base": "main",
+   "size": "S",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/frontend/pull/3584\">frontend#3584</a> Rename Transfer queue to Move queue to… (S, waiting for author, not reviewed on this head)</summary>\n\n_Not reviewed on this head (17cb1ca) yet._\n\n</details>\n\n",
+  "carried": false
+ },
  "home-assistant-addon#52": {
   "fingerprint": [
    "2026-12-02T14:43:03Z",
@@ -2381,6 +2473,52 @@
    "support_issues": []
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1489\">mobile-app#1489</a> Update 'About description' to align with new settings sections (S, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 11:17 UTC, Dec 6 run from the review of ce4b733._\n\nA small string update that renames the About description key and drops the outdated \"below\"; no issues found.\n\n**Feedback posted:** https://github.com/music-assistant/mobile-app/pull/1489#pullrequestreview-6210153355\n\n</details>\n\n",
+  "carried": false
+ },
+ "mobile-app#1490": {
+  "fingerprint": [
+   "2026-12-06T14:15:06Z",
+   "9fb83a139c4f328b724e3da39fc91b57eb7e67cb",
+   null,
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "mobile-app",
+   "number": 1490,
+   "title": "Optimize settings for larger screens",
+   "author": "seadowg",
+   "draft": true,
+   "head_sha": "9fb83a139c4f328b724e3da39fc91b57eb7e67cb",
+   "base": "main",
+   "size": "L",
+   "reviewed_head_sha": null,
+   "verdict": null,
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": null,
+   "auto_approved_at": null,
+   "badges": [
+    "not reviewed on this head"
+   ],
+   "open_points": [],
+   "hardware": null,
+   "spec": [],
+   "posted": null,
+   "request_id": null,
+   "reviewed_at": null,
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/mobile-app/pull/1490\">mobile-app#1490</a> Optimize settings for larger screens (L, draft, not reviewed on this head)</summary>\n\n_Not reviewed on this head (9fb83a1) yet._\n\n</details>\n\n",
   "carried": false
  },
  "models#497": {
@@ -4546,7 +4684,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4592,7 +4730,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4638,7 +4776,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4684,7 +4822,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4776,7 +4914,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4822,7 +4960,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4868,7 +5006,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4914,7 +5052,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -4934,66 +5072,6 @@
    "support_issues": []
   },
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/7901\">server#7901</a> Keep the DLNA renderer of a Sonos headphone zone off the speaker (L, draft, not reviewed on this head, first-time contributor)</summary>\n\n_Not reviewed on this head (1e02ccf) yet._\n\n</details>\n\n",
-  "carried": false
- },
- "server#7941": {
-  "fingerprint": [
-   "2026-12-06T12:56:15Z",
-   "62e82f067de93d5d229944231ee07aa146e03443",
-   "30adaf5a610c9d87191857d918b2dffa0d872b6b",
-   false,
-   null,
-   null,
-   [
-    "done"
-   ],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 7941,
-   "title": "squeezelite: show the current title and cover of a live stream on the player",
-   "author": "PeterPablo",
-   "draft": false,
-   "head_sha": "62e82f067de93d5d229944231ee07aa146e03443",
-   "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "62e82f067de93d5d229944231ee07aa146e03443",
-   "verdict": "almost ready",
-   "review_incomplete": false,
-   "no_gpt_review": false,
-   "no_sage_review": false,
-   "merge_conflict": false,
-   "behind": false,
-   "approval_blocked": null,
-   "schema": {},
-   "auto_approved_at": null,
-   "badges": [
-    "open maintainer point",
-    "first-time contributor"
-   ],
-   "open_points": [
-    {
-     "point": "Quick check on the Squeezebox Radio that the cover still shows now that the proxied cover is 512 px instead of 160 px.",
-     "raised_by": [
-      "marcelveldt"
-     ],
-     "team": true
-    }
-   ],
-   "hardware": {
-    "needed": true,
-    "ok": true
-   },
-   "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/7941#pullrequestreview-6210731842",
-   "request_id": "server-7941-push-62e82f067de9",
-   "reviewed_at": "2026-12-06T12:56:17Z",
-   "status": "waiting for author",
-   "attention_since": null,
-   "support_issues": []
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/7941\">server#7941</a> squeezelite: show the current title and cover of a live stream on the player (L, almost ready, waiting for author, open maintainer point, first-time contributor)</summary>\n\n_Entry built in the 13:17 UTC, Dec 6 run from the review of 62e82f0._\n\nNo problems found and all earlier requested changes are fixed. The lead's request to check the 512 px cover on the Radio is still open.\n\n**Human reviews**\n\n- Quick check on the Squeezebox Radio that the cover still shows now that the proxied cover is 512 px instead of 160 px. (raised by @marcelveldt)\n\n4 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/7941#pullrequestreview-6210731842\n\n</details>\n\n",
   "carried": false
  },
  "server#7970": {
@@ -5120,9 +5198,9 @@
  },
  "server#8053": {
   "fingerprint": [
-   "2026-12-06T13:04:50Z",
-   "0dddd05bc473811416968d3b48024d604d1c73c1",
-   "3c7198a0322ae120948225e33be068c46ddd88d8",
+   "2026-12-06T14:12:23Z",
+   "ff025017d7a3c1ab5c4ff3b45c8da10a3974b3f7",
+   "3405f8e09907cc39f4df0fbd3b8f1707b406fd47",
    false,
    null,
    null,
@@ -5137,10 +5215,10 @@
    "title": "Resume a single AirPlay speaker by itself when its stream drops",
    "author": "willowkap",
    "draft": false,
-   "head_sha": "0dddd05bc473811416968d3b48024d604d1c73c1",
+   "head_sha": "ff025017d7a3c1ab5c4ff3b45c8da10a3974b3f7",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "0dddd05bc473811416968d3b48024d604d1c73c1",
+   "reviewed_head_sha": "ff025017d7a3c1ab5c4ff3b45c8da10a3974b3f7",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -5150,29 +5228,23 @@
    "approval_blocked": null,
    "schema": {},
    "auto_approved_at": null,
-   "badges": [],
-   "open_points": [
-    {
-     "point": "Test the change on a real AirPlay speaker with a forced drop of cliairplay.",
-     "raised_by": [
-      "Bot-MArley"
-     ],
-     "team": false
-    }
+   "badges": [
+    "maintainer approved"
    ],
+   "open_points": [],
    "hardware": {
     "needed": true,
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8053#pullrequestreview-6210765370",
-   "request_id": "server-8053-push-0dddd05bc473",
-   "reviewed_at": "2026-12-06T13:04:52Z",
-   "status": "waiting for author",
-   "attention_since": null,
+   "posted": "https://github.com/music-assistant/server/pull/8053#pullrequestreview-6211122062",
+   "request_id": "server-8053-push-ff025017d7a3",
+   "reviewed_at": "2026-12-06T14:10:28Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-06T14:12:23Z",
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8053\">server#8053</a> Resume a single AirPlay speaker by itself when its stream drops (M, almost ready, waiting for author)</summary>\n\n_Entry built in the 13:17 UTC, Dec 6 run from the review of 0dddd05._\n\nThe rework sends lost single-speaker AirPlay streams through the queue controller's existing capped restart. I found no problems, and the earlier requests are fixed. A hardware test of the reworked code is still pending.\n\n**Human reviews**\n\n- Test the change on a real AirPlay speaker with a forced drop of cliairplay. (raised by @Bot-MArley)\n\n2 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8053#pullrequestreview-6210765370\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8053\">server#8053</a> Resume a single AirPlay speaker by itself when its stream drops (M, almost ready, needs maintainer attention, maintainer approved)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of ff02501._\n\nNo issues found. The AirPlay solo restart reuses the core lost-stream restart and its cap, and the reworked version was tested on real hardware.\n\n**Human reviews**\n\n3 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8053#pullrequestreview-6211122062\n\n</details>\n\n",
   "carried": false
  },
  "server#8061": {
@@ -5425,103 +5497,62 @@
  },
  "server#8144": {
   "fingerprint": [
-   "2026-12-01T04:34:48Z",
-   "6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3",
-   "3aa980473d5a22fd1941cde564457c202a85ed82",
+   "2026-12-06T14:06:06Z",
+   "19091b6aab0a5e1050d3a427e64c356a84b77745",
+   "adb879503ec8d6b1ad809177fdd94c2467b94931",
    false,
    null,
    null,
-   [],
+   [
+    "done"
+   ],
    "fe0f0ef77825"
   ],
   "entry": {
    "repo": "server",
    "number": 8144,
-   "title": "Keep Spotify Connect's playback timer position in sync on AirPlay",
+   "title": "Hear a seek in the Spotify app right away on AirPlay speakers",
    "author": "LewisSmallwood",
    "draft": false,
+   "head_sha": "19091b6aab0a5e1050d3a427e64c356a84b77745",
    "base": "dev",
-   "backport": false,
-   "review_incomplete": false,
-   "merge_conflict": false,
-   "behind": true,
-   "support_issues": [],
-   "head_sha": "6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3",
-   "reviewed_head_sha": "6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3",
    "size": "XL",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "last_run_reviewed": "2026-11-29T22:55:00Z",
-   "last_activity": "2026-11-25T13:52:53Z",
-   "last_activity_seen": "2026-11-30T06:30:16Z",
-   "human_reviews": {
-    "reviewers": [
-     "marcelveldt"
-    ],
-    "open_points": [
-     {
-      "by": "marcelveldt",
-      "team": true,
-      "waiting_on": "maintainer",
-      "url": "https://github.com/music-assistant/server/pull/8144#issuecomment-7222191678",
-      "summary": "re-sync at a start dropped the intro; author's 6eb58fe leaves the re-sync out at a start and says it was retested on a HomeView, awaiting his confirmation"
-     }
-    ],
-    "addressed_count": 4
-   },
+   "reviewed_head_sha": "19091b6aab0a5e1050d3a427e64c356a84b77745",
+   "verdict": "not ready yet",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
    "schema": {},
-   "hardware_test": {
-    "status": "confirmed",
-    "at": "2026-11-29T22:43:10Z",
-    "link": "https://github.com/music-assistant/server/pull/8144#issuecomment-7263894591",
-    "note": "author retested on a HomeView over AirPlay with the newest commits"
-   },
-   "approval_blocked": "XL, touches airplay and spotify_connect, author not on the Team; another maintainer approves it",
-   "gpt": {
-    "status": "ok",
-    "model": "grok-4.7",
-    "head_sha": "6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3",
-    "findings": 9,
-    "confirmed": 0,
-    "rejected": 0,
-    "note": "3 problems downgraded to minor (direct hook call, 50 ms poll, description out of date), rest minor"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 6
+   "auto_approved_at": null,
+   "badges": [
+    "open maintainer point"
+   ],
+   "open_points": [
+    {
+     "point": "The reworked change still needs a test on real speakers.",
+     "raised_by": [
+      "marcelveldt"
+     ],
+     "team": true
     }
+   ],
+   "hardware": {
+    "needed": true,
+    "ok": false
    },
-   "full_review": {
-    "head": "2e7c59dc309c94bf3418c5b4349421b9f881bc4c",
-    "reason": "new merge conflict with dev",
-    "since_full_lines": null
-   },
-   "summary": "Newest commit leaves the re-sync out at a start (what marcelveldt asked for). Now conflicts with dev; full review found 4 problems (resync_pending survives pause, metadata resend on every seek, READMEs, rebase), posted.",
-   "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/8144#issuecomment-7263995363"
-   },
-   "overlaps_with": "server#8143",
-   "review_tokens": {
-    "head": "6eb58fe07ea2a848e14c7e7178c8959a3c51d1e3",
-    "mode": "incremental",
-    "review": 111814,
-    "self_check": null,
-    "subagents": 1
-   },
-   "attention_since": "2026-11-29T22:43:10Z"
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8144#pullrequestreview-6211103840",
+   "request_id": "server-8144-push-19091b6aab0a",
+   "reviewed_at": "2026-12-06T14:06:08Z",
+   "status": "waiting for author",
+   "attention_since": null,
+   "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8144\">server#8144</a> Keep Spotify Connect's playback timer position in sync on AirPlay (XL, almost ready, behind dev, no GPT/Sage issues, needs maintainer approval: XL, airplay and spotify_connect)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 22:43 UTC, Nov 29 run._\n\nIncremental review of 6eb58fe against 2e7c59d. All three earlier problems are fixed (a new stream clears a re-sync still owed, the forget-and-resend of metadata is gone, both READMEs are updated) and the conflict with dev is gone. New in the delta: a position refresh on Spotify pause and play, and `media_progress()` for AirPlay; both read as correct. No critical or problem findings; GPT and OHF-Sage are `ok` for this head and nothing of theirs is confirmed as a problem. Approval is blocked by the rules (XL, airplay, spotify_connect, author not on the Team). No usage-policy issue; no schema change.\n\n**Human reviews:** marcelveldt (Team, lead) commented on 20108f8 and said \"Fixed.\" to two inline points. Open point, [marcelveldt, 27 Nov 15:32 UTC](https://github.com/music-assistant/server/pull/8144#issuecomment-7222191678): the re-sync at a start dropped the intro. The author's replies ([22:43 UTC](https://github.com/music-assistant/server/pull/8144#issuecomment-7263894591)) say a start no longer re-syncs and it was retested on a HomeView; the code agrees. It waits on marcelveldt to confirm. 4 points addressed.\n\n**Feedback posted:** none from this run. The responder already replied in both open threads and in the conversation on this head ([comment](https://github.com/music-assistant/server/pull/8144#issuecomment-7263995363)). Earlier [review](https://github.com/music-assistant/server/pull/8144#pullrequestreview-6104995971).\n\n**Per model (team only):**\n| finding | verdict |\n|---|---|\n| Earlier: `resync_pending` survives a pause (`provider.py`) | fixed: `on_source_selected` clears it, `provider.py:581-582` |\n| Earlier: metadata forgotten on every re-sync (`stream_session.py`) | fixed, `stream_session.py:429-431` |\n| Earlier: READMEs not updated | fixed, airplay `README.md:435-448`, `491-507`; spotify_connect `README.md:65-69` |\n| Claude: resume re-sync branch is dead code, comments contradict the README, `provider.py:1547-1551`, `1601` | minor |\n| Claude: airplay README overstates the remote-command guard, `README.md:505-506` (seek and skip bypass it, `stream.py:1419-1424`) | minor |\n| Claude: stale `_schedule_player_resync` stub, `_stop_daemon` doesn't cancel the resync task, `LIVE_ANCHOR_SLACK_MS` not in constants, `resync_live_source` docstring says \"or a cold start\" (`player_protocol.py:960`) | minor, still open from before |\n| Sage: `resync_live_source` called directly on the protocol, `provider.py:1609` | downgraded to minor: `on_source_selected` and the claim drop guard the stale-player case; unproven |\n| Sage: 50 ms poll in `_resync_player`, `provider.py:1598` | downgraded to minor (as before) |\n| Sage: description says \"after a start or a seek\", pr.md | downgraded to minor: description out of date |\n| Sage: `resync_live_source` missing from `controllers/players/README.md`, private docstrings long, stale test comments | minor |\n| GPT | ok, no findings |\n\n**Ready-to-post comment (minor, not posted):**\n```\n[nit] The PR description still says AirPlay re-syncs \"after a start or a seek\"; a start is never re-synced now. Worth updating the description, and the stale test comments at test_backend_contract.py:1023 and :1628.\n```\n\n**Suggested fix:**\n```diff\n- after a seek or a cold start\n+ after a seek\n```\n(`music_assistant/models/player_protocol.py:960`, the `resync_live_source` docstring)\n\n```\nThe PR branch is untrusted code from a contributor: read it before running anything from it.\nRepo music-assistant/server, PR #8144 (branch pr-8144). Tidy the leftovers: reword the resync_live_source docstring in models/player_protocol.py so it says a start is never re-synced, delete the dead _schedule_player_resync stub and stale comments in tests/providers/spotify_connect/test_backend_contract.py, and drop or reword the resume re-sync branch comments in spotify_connect/provider.py (_set_play_state). Test by reading and with pytest tests/providers/spotify_connect tests/providers/airplay.\n```\n\n**Overlap:** server#8143 (same file, `spotify_connect/provider.py`).\n</details>\n\n",
-  "carried": true
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8144\">server#8144</a> Hear a seek in the Spotify app right away on AirPlay speakers (XL, not ready yet, waiting for author, open maintainer point)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of 19091b6._\n\nTwo problems: a Spotify seek on an AirPlay sync group is never re-synced, and a late joiner shows pre-seek progress after a re-sync. There is no linked spec, and a test on real speakers is still needed.\n\n**Human reviews**\n\n- The reworked change still needs a test on real speakers. (raised by @marcelveldt)\n\n6 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8144#pullrequestreview-6211103840\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/spotify_connect/provider.py:1555 `player.resolve_output_protocol()` stops at the player's own protocol. For an MA sync group of AirPlay speakers that is `SyncGroupPlayer`, which keeps the base no-op `resync_live_source`, so a seek on such a group is never re-synced. Core code resolves a second time to reach the leader's protocol (`controllers/players/base.py:264`, `player_queues/controller.py:3472`), and the description says groups work.: confirmed. `player.resolve_output_protocol()` (models/player.py:1262) returns the group's own protocol. For a sync group, that is `SyncGroupPlayer`, which only has the no-op base `resync_live_source`. Only a second resolve reaches the leader (sync_group/player.py:235), and core code does that second resolve (players/base.py:264, player_queues/controller.py:3472). As written, a seek on an AirPlay sync group is never re-synced, even though the description says groups work.\n\n_GPT_\n\n- [problem] music_assistant/providers/airplay/stream_session.py:403 A live re-sync re-anchors members already in the session at the seek position, but unlike replace() it never stores that position on session.media. A late joiner (an Apple TV lined up after the flush, or a speaker that joins later) still starts from media.elapsed_time, so its progress stays at the pre-seek base while it plays the post-seek audio.: confirmed. `_restart_member_feeds` resets `seconds_streamed` to 0, but `resync_live` never stores `position_ms` on the session media. A late joiner computes `media.elapsed_time + fed_pos_due` (stream_session.py:808/858). That includes a silent member removed by the flush and re-added by `_join_silent_members` straight after the re-sync. So it reports the pre-seek start plus the time since the seek. This is new with this PR.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/spotify_connect/provider.py:1555 The re-sync calls `resolve_output_protocol()` only once. When Spotify Connect plays on a sync group, that returns the `SyncGroupPlayer`, which only has the no-op `resync_live_source`, so the leader's AirPlay session is never re-synced. Elsewhere the code resolves a second time (`protocol.resolve_output_protocol()`), so a group plays through its leader's protocol. Without that, the PR's claim that groups work does not hold for sync groups.: confirmed. `player.resolve_output_protocol()` (models/player.py:1262) returns the group's own protocol. For a sync group, that is `SyncGroupPlayer`, which only has the no-op base `resync_live_source`. Only a second resolve reaches the leader (sync_group/player.py:235), and core code does that second resolve (players/base.py:264, player_queues/controller.py:3472). As written, a seek on an AirPlay sync group is never re-synced, even though the description says groups work.\n- [problem] music_assistant/providers/airplay/stream_session.py:391 `resync_live` catches bare `Exception` on both the first attempt and the retry, so any error, including a programming bug, is retried and then turned into a generic `PlayerCommandFailed`. Catch the expected failure types (`PlayerCommandFailed`, `MusicAssistantError`, `OSError`) instead.: downgraded as minor. This follows the existing `replace()` pattern in the same file (BLE001 with a cold fallback). The error is logged with its repr, and after the retry it becomes a PlayerCommandFailed that stops the player, so failures aren't silently hidden. Narrowing the catch is a nice-to-have.\n- [problem] music_assistant/providers/airplay/stream.py:2021 Showing the live source's current track on AirPlay speakers instead of the source name is a separate metadata behaviour change. It is unrelated to dropping queued audio on a seek, so it belongs in its own PR.: rejected. Showing the live source's track is part of the same live-source AirPlay work. The lead's rework lists it in the description as a deliberate part of this PR, so it isn't unrelated scope creep.\n- [minor] music_assistant/providers/spotify_connect/provider.py:1220 `_handle_connection_lost` is a new private helper with a single caller, moving four inline lines out of the event handler. The only real change is the call to `_set_play_state`, which could have been made inline.: confirmed. `_handle_connection_lost` has a single caller (provider.py:1240), and the only real change is the added `_set_play_state` call.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/airplay/stream_session.py:391: This follows the existing `replace()` pattern in the same file (BLE001 with a cold fallback). The error is logged with its repr, and after the retry it becomes a PlayerCommandFailed that stops the player, so failures aren't silently hidden. Narrowing the catch is a nice-to-have.\n```\n\n```\nmusic_assistant/providers/spotify_connect/provider.py:1220: `_handle_connection_lost` has a single caller (provider.py:1240), and the only real change is the added `_set_play_state` call.\n```\n\n</details>\n\n",
+  "carried": false
  },
  "server#8233": {
   "fingerprint": [
@@ -5937,7 +5968,7 @@
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
-   "merge_conflict": true,
+   "merge_conflict": false,
    "behind": false,
    "approval_blocked": null,
    "schema": null,
@@ -6924,9 +6955,7 @@
    false,
    null,
    null,
-   [
-    "done"
-   ],
+   [],
    "fe0f0ef77825"
   ],
   "entry": {
@@ -6959,7 +6988,7 @@
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8469\">server#8469</a> Make the Bose SoundTouch remote and resume work with Music Assistant streams (L, not ready yet, waiting for author)</summary>\n\n_Entry built in the 23:17 UTC, Dec 5 run from the review of 529b4a2._\n\nThe `play()` override and the remote PLAY detection now repeat what the core on dev does. The lead's request to re-test and drop them is still open.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8469#pullrequestreview-6205352597\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/bose_soundtouch/player.py:749 On dev, the core now resumes the queue for a paused player whose stream was lost (playback.py line 117), and restarts the queue when the speaker asks for the stream again with a Range header (streams/controller.py line 1909). That duplicates the `play()` override and the remote PLAY detection. After a remote PLAY, both the core restart and `_resume_after_remote_play` can fire: if the core's `play_media` hasn't started within 1.5 s, the queue is resumed twice and playback is cut.: confirmed. The core on dev now covers both cases. `cmd_play` resumes the queue for a player that isn't paused or is paused on a lost stream (playback.py:118-125). The streams controller restarts the queue when a player re-requests the stream with a Range header (streams/controller.py:1909-1921). So the `play()` override and the remote PLAY detection (1.5 s re-read, `_resume_after_remote_play`) repeat what the core does, and they can resume the queue a second time. This is the same change the lead asked for in issue-7443461216.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/bose_soundtouch/player.py:228 On `dev`, `cmd_play` already resumes the queue when the player is held in a pause without real pause support or is paused on a lost stream (`has_lost_paused_stream`). That makes this provider-side `player_queues.resume()` in `play()` redundant. As the maintainers asked on the PR, re-test without it and drop it.: confirmed. The core on dev now covers both cases. `cmd_play` resumes the queue for a player that isn't paused or is paused on a lost stream (playback.py:118-125). The streams controller restarts the queue when a player re-requests the stream with a Range header (streams/controller.py:1909-1921). So the `play()` override and the remote PLAY detection (1.5 s re-read, `_resume_after_remote_play`) repeat what the core does, and they can resume the queue a second time. This is the same change the lead asked for in issue-7443461216.\n- [problem] music_assistant/providers/bose_soundtouch/player.py:749 The remote-PLAY detection adds `COMMAND_SETTLE_TIME`, the 1.5 s `call_later` re-read and `_resume_after_remote_play`. The streams controller now handles the speaker's `Range` re-request itself through `restart_lost_flow_stream`, which restarts the queue at its position. That makes this timing heuristic and its timestamps unneeded complexity; the PR thread asks for it to be dropped.: confirmed. The core on dev now covers both cases. `cmd_play` resumes the queue for a player that isn't paused or is paused on a lost stream (playback.py:118-125). The streams controller restarts the queue when a player re-requests the stream with a Range header (streams/controller.py:1909-1921). So the `play()` override and the remote PLAY detection (1.5 s re-read, `_resume_after_remote_play`) repeat what the core does, and they can resume the queue a second time. This is the same change the lead asked for in issue-7443461216.\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8469\">server#8469</a> Make the Bose SoundTouch remote and resume work with Music Assistant streams (L, not ready yet, waiting for author)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of 529b4a2._\n\nThe `play()` override and the remote PLAY detection now repeat what the core on dev does. The lead's request to re-test and drop them is still open.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8469#pullrequestreview-6205352597\n\n**Review per model**\n\n_Claude_\n\n- [problem] music_assistant/providers/bose_soundtouch/player.py:749 On dev, the core now resumes the queue for a paused player whose stream was lost (playback.py line 117), and restarts the queue when the speaker asks for the stream again with a Range header (streams/controller.py line 1909). That duplicates the `play()` override and the remote PLAY detection. After a remote PLAY, both the core restart and `_resume_after_remote_play` can fire: if the core's `play_media` hasn't started within 1.5 s, the queue is resumed twice and playback is cut.: confirmed. The core on dev now covers both cases. `cmd_play` resumes the queue for a player that isn't paused or is paused on a lost stream (playback.py:118-125). The streams controller restarts the queue when a player re-requests the stream with a Range header (streams/controller.py:1909-1921). So the `play()` override and the remote PLAY detection (1.5 s re-read, `_resume_after_remote_play`) repeat what the core does, and they can resume the queue a second time. This is the same change the lead asked for in issue-7443461216.\n\n_OHF-Sage_\n\n- [problem] music_assistant/providers/bose_soundtouch/player.py:228 On `dev`, `cmd_play` already resumes the queue when the player is held in a pause without real pause support or is paused on a lost stream (`has_lost_paused_stream`). That makes this provider-side `player_queues.resume()` in `play()` redundant. As the maintainers asked on the PR, re-test without it and drop it.: confirmed. The core on dev now covers both cases. `cmd_play` resumes the queue for a player that isn't paused or is paused on a lost stream (playback.py:118-125). The streams controller restarts the queue when a player re-requests the stream with a Range header (streams/controller.py:1909-1921). So the `play()` override and the remote PLAY detection (1.5 s re-read, `_resume_after_remote_play`) repeat what the core does, and they can resume the queue a second time. This is the same change the lead asked for in issue-7443461216.\n- [problem] music_assistant/providers/bose_soundtouch/player.py:749 The remote-PLAY detection adds `COMMAND_SETTLE_TIME`, the 1.5 s `call_later` re-read and `_resume_after_remote_play`. The streams controller now handles the speaker's `Range` re-request itself through `restart_lost_flow_stream`, which restarts the queue at its position. That makes this timing heuristic and its timestamps unneeded complexity; the PR thread asks for it to be dropped.: confirmed. The core on dev now covers both cases. `cmd_play` resumes the queue for a player that isn't paused or is paused on a lost stream (playback.py:118-125). The streams controller restarts the queue when a player re-requests the stream with a Range header (streams/controller.py:1909-1921). So the `play()` override and the remote PLAY detection (1.5 s re-read, `_resume_after_remote_play`) repeat what the core does, and they can resume the queue a second time. This is the same change the lead asked for in issue-7443461216.\n\n</details>\n\n",
   "carried": false
  },
  "server#8510": {
@@ -7108,54 +7137,6 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8555\">server#8555</a> Sync Hue lamps on Zigbee2MQTT without a Hue bridge (XL, not ready yet, waiting for author)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 20:43 UTC, Dec 5 run; human reviews updated in the 01:43 UTC, Dec 6 run._\n\n**Summary:** Adds Zigbee2MQTT sync to hue_entertainment. The earlier critical and problem threads were fixed and confirmed. The head is unchanged since the last review; marcelveldt's changes request is what keeps it at not ready yet.\n\n**Human reviews:** @marcelveldt requested changes on 65b4e0b (20:21 UTC): [the Z2M handling doesn't belong in the provider](https://github.com/music-assistant/server/pull/8555/files#r4813148497); he asks for it as an additional backend in the hue-entertainment library first ([comment](https://github.com/music-assistant/server/pull/8555#issuecomment-7444728588)). The author [opened music-assistant/hue-entertainment#16](https://github.com/music-assistant/server/pull/8555#issuecomment-7446944999) (22:38 UTC) and then [moved the extension to arno0392/zigbee2mqtt-hue-entertainment](https://github.com/music-assistant/server/pull/8555#issuecomment-7447206780). At 23:01 UTC they [asked where the extension should live](https://github.com/music-assistant/server/pull/8555#issuecomment-7447236592) (their repo, or Koenkk/zigbee2mqtt-user-extensions under `unstable/`). The PR code hasn't changed. [marcelveldt answered at 01:32 UTC](https://github.com/music-assistant/server/pull/8555#issuecomment-7449260989) that Koenkk/zigbee2mqtt-user-extensions is best, with the docs pointing at what users activate in Z2M. The point stays open and now waits on the author, who moves the extension and updates the PR once the library is released.\n\n**Earlier feedback:** [review](https://github.com/music-assistant/server/pull/8555#pullrequestreview-6197976373). Earlier verdict was ready to merge; changed because of the maintainer's changes request.\n\n</details>\n\n",
   "carried": true
  },
- "server#8608": {
-  "fingerprint": [
-   "2026-12-05T15:48:08Z",
-   "d1ebc89a21d1938b822a6e437029b992eb6c95d8",
-   null,
-   false,
-   null,
-   null,
-   [],
-   "fe0f0ef77825"
-  ],
-  "entry": {
-   "repo": "server",
-   "number": 8608,
-   "title": "Bump astral-sh/setup-uv from 10.4.0 to 10.4.2",
-   "author": "dependabot[bot]",
-   "author_association": "CONTRIBUTOR",
-   "base": "dev",
-   "size": "S",
-   "head_sha": "d1ebc89a21d1938b822a6e437029b992eb6c95d8",
-   "reviewed_head_sha": "d1ebc89a21d1938b822a6e437029b992eb6c95d8",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "auto_approved_at": "2026-12-05T15:48:08Z",
-   "summary": "Patch bump of a GitHub Action pinned by SHA; no breaking changes; CI green. Approved.",
-   "badges": [],
-   "schema": {},
-   "draft": false,
-   "human_reviews": {
-    "open_points": [],
-    "addressed": 0
-   },
-   "findings": {
-    "gpt": {
-     "status": "ok",
-     "confirmed": 0,
-     "rejected": 0
-    },
-    "sage": {
-     "status": "ok",
-     "confirmed": 0,
-     "rejected": 0
-    }
-   }
-  },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8608\">server#8608</a> Bump astral-sh/setup-uv from 10.4.0 to 10.4.2 (S, ready to merge, needs maintainer attention)</summary>\n\n_Carried over from the hourly routine._\n\n_Entry written in the 16:10 UTC, Dec 5 run._\n\nPatch bump of a GitHub Action pinned by commit SHA; release notes: one bug fix, no breaking changes; CI green; GPT and Sage ok. Approved. A maintainer merges it.\n\n</details>\n\n",
-  "carried": true
- },
  "server#8610": {
   "fingerprint": [
    "2026-12-05T15:36:18Z",
@@ -7253,7 +7234,7 @@
     7359
    ]
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8665\">server#8665</a> Fix AcoustID's minimum match score being saved as 1.0 (S, not ready yet, draft)</summary>\n\n_Entry built in the 13:17 UTC, Dec 6 run from the review of 2c27cfd._\n\nOne critical issue: the models pin isn't bumped, so the new `step` argument breaks AcoustID's settings, lint and the tests. No spec is linked and no hardware test is needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8665#pullrequestreview-6207940192\n\n**Review per model**\n\n_Claude_\n\n- [critical] pyproject.toml:30 The pin is still music-assistant-models==1.1.258. The PR description says the `step` field on ConfigEntry needs a newer models release, so with this pin `ConfigEntry(..., step=0.01)` raises a TypeError in get_config_entries. That breaks AcoustID's settings, and lint and the tests fail too.: confirmed. `step=0.01` is passed to ConfigEntry, but both pins are still music-assistant-models==1.1.258. The PR description says that release has no `step` field, so get_config_entries raises a TypeError and lint and the tests fail until the pin is bumped.\n- [minor] music_assistant/providers/acoustid_lookup/provider.py:470 Users who already saved min_score as 1.0 because of the old slider keep it. They will only get perfect matches until they change the setting themselves.: confirmed. Values already saved as 1.0 are still read as they are. Nothing migrates them, so affected users keep perfect-match-only behaviour until they change the setting.\n\n_GPT_\n\n- [critical] music_assistant/providers/acoustid_lookup/provider.py:148 ConfigEntry is called with step=0.01, but the pinned music-assistant-models 1.1.258 has no step field, so opening AcoustID settings raises TypeError and the slider fix does not work until that pin is bumped.: confirmed. `step=0.01` is passed to ConfigEntry, but both pins are still music-assistant-models==1.1.258. The PR description says that release has no `step` field, so get_config_entries raises a TypeError and lint and the tests fail until the pin is bumped.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/acoustid_lookup/provider.py:470: Values already saved as 1.0 are still read as they are. Nothing migrates them, so affected users keep perfect-match-only behaviour until they change the setting.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8665\">server#8665</a> Fix AcoustID's minimum match score being saved as 1.0 (S, not ready yet, draft)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of 2c27cfd._\n\nOne critical issue: the models pin isn't bumped, so the new `step` argument breaks AcoustID's settings, lint and the tests. No spec is linked and no hardware test is needed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8665#pullrequestreview-6207940192\n\n**Review per model**\n\n_Claude_\n\n- [critical] pyproject.toml:30 The pin is still music-assistant-models==1.1.258. The PR description says the `step` field on ConfigEntry needs a newer models release, so with this pin `ConfigEntry(..., step=0.01)` raises a TypeError in get_config_entries. That breaks AcoustID's settings, and lint and the tests fail too.: confirmed. `step=0.01` is passed to ConfigEntry, but both pins are still music-assistant-models==1.1.258. The PR description says that release has no `step` field, so get_config_entries raises a TypeError and lint and the tests fail until the pin is bumped.\n- [minor] music_assistant/providers/acoustid_lookup/provider.py:470 Users who already saved min_score as 1.0 because of the old slider keep it. They will only get perfect matches until they change the setting themselves.: confirmed. Values already saved as 1.0 are still read as they are. Nothing migrates them, so affected users keep perfect-match-only behaviour until they change the setting.\n\n_GPT_\n\n- [critical] music_assistant/providers/acoustid_lookup/provider.py:148 ConfigEntry is called with step=0.01, but the pinned music-assistant-models 1.1.258 has no step field, so opening AcoustID settings raises TypeError and the slider fix does not work until that pin is bumped.: confirmed. `step=0.01` is passed to ConfigEntry, but both pins are still music-assistant-models==1.1.258. The PR description says that release has no `step` field, so get_config_entries raises a TypeError and lint and the tests fail until the pin is bumped.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/acoustid_lookup/provider.py:470: Values already saved as 1.0 are still read as they are. Nothing migrates them, so affected users keep perfect-match-only behaviour until they change the setting.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8666": {
@@ -7302,7 +7283,7 @@
     5857
    ]
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8666\">server#8666</a> Ask to switch to Spotify Soloist when Spotify refuses an account on librespot (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 13:17 UTC, Dec 6 run from the review of 55d446d._\n\nThe change detects accounts that Spotify refuses on librespot and asks the user to switch to Soloist. There are no blocking issues; the only confirmed point is a minor wording note about systems without Soloist.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8666#pullrequestreview-6207962406\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/spotify/backends/librespot.py:175 The account counts as refused as soon as three different items log \"error audio key\" with nothing playing in between. If the same log line also appears during a short Spotify or network outage, an account that still works would be unloaded and the user told to reconfigure. The code alone doesn't show whether librespot logs this line only for accounts Spotify has phased out.: rejected. Speculative. The unload needs three different items to log the audio key refusal with no chunk played in between, and the first chunk that plays clears the count. During a network outage librespot can't reach Spotify, so it wouldn't get a key refusal back. The finding admits the code doesn't show a realistic way for this to happen.\n- [minor] music_assistant/providers/spotify/strings.json:175 The new message always tells the user to choose Spotify Soloist. On systems where Soloist isn't available, the setup flow rejects that choice (setup_flow.py line 418), so the user is left with no working option and no explanation.: confirmed. The setup flow rejects Soloist on unsupported platforms (setup_flow.py:418), so on those systems the new message points to an option the user can't pick. It's a wording nicety only: a refused account can't play there either way.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/strings.json:175: The setup flow rejects Soloist on unsupported platforms (setup_flow.py:418), so on those systems the new message points to an option the user can't pick. It's a wording nicety only: a refused account can't play there either way.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8666\">server#8666</a> Ask to switch to Spotify Soloist when Spotify refuses an account on librespot (M, ready to merge, needs maintainer attention)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of 55d446d._\n\nThe change detects accounts that Spotify refuses on librespot and asks the user to switch to Soloist. There are no blocking issues; the only confirmed point is a minor wording note about systems without Soloist.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8666#pullrequestreview-6207962406\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/spotify/backends/librespot.py:175 The account counts as refused as soon as three different items log \"error audio key\" with nothing playing in between. If the same log line also appears during a short Spotify or network outage, an account that still works would be unloaded and the user told to reconfigure. The code alone doesn't show whether librespot logs this line only for accounts Spotify has phased out.: rejected. Speculative. The unload needs three different items to log the audio key refusal with no chunk played in between, and the first chunk that plays clears the count. During a network outage librespot can't reach Spotify, so it wouldn't get a key refusal back. The finding admits the code doesn't show a realistic way for this to happen.\n- [minor] music_assistant/providers/spotify/strings.json:175 The new message always tells the user to choose Spotify Soloist. On systems where Soloist isn't available, the setup flow rejects that choice (setup_flow.py line 418), so the user is left with no working option and no explanation.: confirmed. The setup flow rejects Soloist on unsupported platforms (setup_flow.py:418), so on those systems the new message points to an option the user can't pick. It's a wording nicety only: a refused account can't play there either way.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/spotify/strings.json:175: The setup flow rejects Soloist on unsupported platforms (setup_flow.py:418), so on those systems the new message points to an option the user can't pick. It's a wording nicety only: a refused account can't play there either way.\n```\n\n</details>\n\n",
   "carried": false
  },
  "server#8676": {
@@ -7352,11 +7333,11 @@
   "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8676\">server#8676</a> Keep playback smooth while large podcasts and library listings load (M, ready to merge, draft)</summary>\n\n_Entry built in the 13:17 UTC, Dec 6 run from the review of 2b8d782._\n\nNo issues were found. The change keeps behaviour the same and only yields to the event loop between items, so it is almost ready.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8676#pullrequestreview-6210664296\n\n</details>\n\n",
   "carried": false
  },
- "server#8677": {
+ "server#8681": {
   "fingerprint": [
-   "2026-12-06T12:53:10Z",
-   "8fa75f1bd9efbf8c7ca6f7ae61bf44a854127301",
-   "fc1f4749896489c203114dcb881308f7c2aed8c4",
+   "2026-12-06T13:35:21Z",
+   "f2934f9e3f65320fecbf1e73e0cf7190c7ccf330",
+   "44486f83c34e384701a1e0568ea6bf50aa7a4258",
    false,
    null,
    null,
@@ -7365,14 +7346,14 @@
   ],
   "entry": {
    "repo": "server",
-   "number": 8677,
-   "title": "Release Spotify Connect when a speaker that streams over HLS is stopped",
+   "number": 8681,
+   "title": "Stop speakers retrying a live source that is no longer there",
    "author": "marcelveldt",
    "draft": true,
-   "head_sha": "8fa75f1bd9efbf8c7ca6f7ae61bf44a854127301",
+   "head_sha": "f2934f9e3f65320fecbf1e73e0cf7190c7ccf330",
    "base": "dev",
    "size": "M",
-   "reviewed_head_sha": "8fa75f1bd9efbf8c7ca6f7ae61bf44a854127301",
+   "reviewed_head_sha": "f2934f9e3f65320fecbf1e73e0cf7190c7ccf330",
    "verdict": "almost ready",
    "review_incomplete": false,
    "no_gpt_review": false,
@@ -7389,23 +7370,70 @@
     "ok": false
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8677#pullrequestreview-6210719799",
-   "request_id": "server-8677-issue-7457580485",
-   "reviewed_at": "2026-12-06T12:53:12Z",
+   "posted": "https://github.com/music-assistant/server/pull/8681#pullrequestreview-6210944779",
+   "request_id": "server-8681-issue-7458211486",
+   "reviewed_at": "2026-12-06T13:35:23Z",
    "status": "draft",
    "attention_since": null,
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8677\">server#8677</a> Release Spotify Connect when a speaker that streams over HLS is stopped (M, almost ready, draft)</summary>\n\n_Entry built in the 13:17 UTC, Dec 6 run from the review of 8fa75f1._\n\nA small, well-tested fix that releases live-source HLS streams when a player stops. The only finding is minor: the wrong change-type box is ticked. A test on a real device is still advisable.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8677#pullrequestreview-6210719799\n\n**Review per model**\n\n_Claude_\n\n- [minor] pr.md The description ticks 'Maintenance / chore', but the PR fixes a user-facing bug: Spotify Connect keeps playing after a stop. CI sets the release-notes label from that box, so the fix will be listed in the wrong section.: confirmed. The PR fixes a user-facing bug (Spotify Connect keeps playing after a stop on HLS speakers), but its description ticks 'Maintenance / chore', so CI would put it under the wrong release-notes label. This is metadata, not code.\n\n**Ready to post**\n\n```\npr.md: The PR fixes a user-facing bug (Spotify Connect keeps playing after a stop on HLS speakers), but its description ticks 'Maintenance / chore', so CI would put it under the wrong release-notes label. This is metadata, not code.\n```\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8681\">server#8681</a> Stop speakers retrying a live source that is no longer there (M, almost ready, draft)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of f2934f9._\n\nA small, well-tested change that turns a gone live source into a 404 refusal. The only finding is a minor docstring point, and nothing needs to change.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8681#pullrequestreview-6210944779\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/models/media_capabilities.py:418 The base `on_source_selected` docstring is the contract for plugin authors, yet it still doesn't say that raising `RuntimeError` (refused) or `MediaNotFoundError` (source gone) makes the controller answer with a refusal and release the source. Plugin authors only learn this from the streams controller.: confirmed. The base on_source_selected docstring has no :raises: line. Plugin authors only learn from the streams controller that RuntimeError or MediaNotFoundError leads to a refusal and a release. This is documentation only and changes no behaviour.\n\n**Ready to post**\n\n```\nmusic_assistant/models/media_capabilities.py:418: The base on_source_selected docstring has no :raises: line. Plugin authors only learn from the streams controller that RuntimeError or MediaNotFoundError leads to a refusal and a release. This is documentation only and changes no behaviour.\n```\n\n</details>\n\n",
   "carried": false
  },
- "server#8678": {
+ "server#8682": {
   "fingerprint": [
-   "2026-12-06T12:58:31Z",
-   "ee83da8ebc3edeab625bffa6299e6fa6bb60106b",
-   "18448b723045f5df479226938498d29df5b83027",
+   "2026-12-06T13:38:02Z",
+   "a4cfb5738abbcf150226a60d7aa5b828505bd59b",
+   "cd4b782e44c3a6c8cda8153216311ce66aa03ccd",
    false,
-   "ee83da8ebc3edeab625bffa6299e6fa6bb60106b",
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8682,
+   "title": "Clearer names in the streams code for the streams of a queue",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "a4cfb5738abbcf150226a60d7aa5b828505bd59b",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "a4cfb5738abbcf150226a60d7aa5b828505bd59b",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8682#pullrequestreview-6210962875",
+   "request_id": "server-8682-issue-7458264310",
+   "reviewed_at": "2026-12-06T13:38:05Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8682\">server#8682</a> Clearer names in the streams code for the streams of a queue (S, almost ready, draft)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of a4cfb57._\n\nRenames in the streams code and a moved constant, with no change in behavior. Nothing in the code needs attention.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8682#pullrequestreview-6210962875\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8683": {
+  "fingerprint": [
+   "2026-12-06T14:05:49Z",
+   "5d0fc80502f31857321a8e9a74e98706365e371e",
+   "6205020367cd797ef3984c10c65d61c6bac960d5",
+   false,
+   "5d0fc80502f31857321a8e9a74e98706365e371e",
    null,
    [
     "done"
@@ -7414,23 +7442,23 @@
   ],
   "entry": {
    "repo": "server",
-   "number": 8678,
-   "title": "Route TuneIn searches and station details through the Music Assistant proxy (switched off)",
+   "number": 8683,
+   "title": "Cover repeat one in the streams tests",
    "author": "marcelveldt",
    "draft": false,
-   "head_sha": "ee83da8ebc3edeab625bffa6299e6fa6bb60106b",
+   "head_sha": "5d0fc80502f31857321a8e9a74e98706365e371e",
    "base": "dev",
-   "size": "L",
-   "reviewed_head_sha": "ee83da8ebc3edeab625bffa6299e6fa6bb60106b",
+   "size": "S",
+   "reviewed_head_sha": "5d0fc80502f31857321a8e9a74e98706365e371e",
    "verdict": "ready to merge",
    "review_incomplete": false,
    "no_gpt_review": false,
    "no_sage_review": false,
    "merge_conflict": false,
    "behind": false,
-   "approval_blocked": "music_assistant/controllers/provider_proxy/README.md is outside providers; music_assistant/controllers/provider_proxy/routes.py is outside providers; tests/controllers/provider_proxy/conftest.py is outside providers; tests/controllers/provider_proxy/test_middleware.py is outside providers; tests/controllers/provider_proxy/test_routes.py is outside providers; tests/controllers/provider_proxy/test_tunein.py is outside providers",
+   "approval_blocked": null,
    "schema": {},
-   "auto_approved_at": "2026-12-06T12:58:31Z",
+   "auto_approved_at": "2026-12-06T14:05:48Z",
    "badges": [
     "approve requested"
    ],
@@ -7440,14 +7468,110 @@
     "ok": true
    },
    "spec": [],
-   "posted": "https://github.com/music-assistant/server/pull/8678#pullrequestreview-6210721326",
-   "request_id": "server-8678-push-ee83da8ebc3e",
-   "reviewed_at": "2026-12-06T13:00:51Z",
+   "posted": "https://github.com/music-assistant/server/pull/8683#pullrequestreview-6211050995",
+   "request_id": "server-8683-issue-7458627761",
+   "reviewed_at": "2026-12-06T14:05:49Z",
    "status": "needs maintainer attention",
-   "attention_since": "2026-12-06T13:00:51Z",
+   "attention_since": "2026-12-06T14:05:49Z",
    "support_issues": []
   },
-  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8678\">server#8678</a> Route TuneIn searches and station details through the Music Assistant proxy (switched off) (L, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 13:17 UTC, Dec 6 run from the review of ee83da8._\n\nNo issues found: the TuneIn proxy route and the Cloudflare bot-cookie rule are sound, and requests that depend on the user or the caller still go direct.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8678#pullrequestreview-6210721326\n\n</details>\n\n",
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8683\">server#8683</a> Cover repeat one in the streams tests (S, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of 5d0fc80._\n\nThis PR only adds tests for repeat one, and the review found no problems. The existing tests behave as before.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8683#pullrequestreview-6211050995\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8684": {
+  "fingerprint": [
+   "2026-12-06T14:14:39Z",
+   "0a78a102d4366c625d95a4fe169087ac542904ff",
+   "6724cdb082e6127d8a2fa29333bcb34be1fe6c9c",
+   false,
+   "0a78a102d4366c625d95a4fe169087ac542904ff",
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8684,
+   "title": "Make two sentences in the streams README exact",
+   "author": "marcelveldt",
+   "draft": false,
+   "head_sha": "0a78a102d4366c625d95a4fe169087ac542904ff",
+   "base": "dev",
+   "size": "S",
+   "reviewed_head_sha": "0a78a102d4366c625d95a4fe169087ac542904ff",
+   "verdict": "ready to merge",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": "2026-12-06T14:17:29Z",
+   "badges": [
+    "approve requested"
+   ],
+   "open_points": [],
+   "hardware": {
+    "needed": false,
+    "ok": true
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8684#pullrequestreview-6211106104",
+   "request_id": "server-8684-issue-7458821907",
+   "reviewed_at": "2026-12-06T14:17:29Z",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-06T14:17:29Z",
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8684\">server#8684</a> Make two sentences in the streams README exact (S, ready to merge, needs maintainer attention, approve requested)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of 0a78a10._\n\nThis PR only changes documentation, and both corrected README sentences match the code. The earlier point about the release sentence is fixed, and no changes are requested.\n\n**Human reviews**\n\n1 addressed.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8684#pullrequestreview-6211106104\n\n</details>\n\n",
+  "carried": false
+ },
+ "server#8685": {
+  "fingerprint": [
+   "2026-12-06T14:16:53Z",
+   "2c5e246f2b47d3b05182b26b28026977e611e94c",
+   "5372081d14ba0385bdf9b89fec01dc72f2edbf1c",
+   false,
+   null,
+   null,
+   [],
+   "fe0f0ef77825"
+  ],
+  "entry": {
+   "repo": "server",
+   "number": 8685,
+   "title": "Give a Sendspin speaker its own player again when it leaves a set during its setup",
+   "author": "marcelveldt",
+   "draft": true,
+   "head_sha": "2c5e246f2b47d3b05182b26b28026977e611e94c",
+   "base": "dev",
+   "size": "M",
+   "reviewed_head_sha": "2c5e246f2b47d3b05182b26b28026977e611e94c",
+   "verdict": "almost ready",
+   "review_incomplete": false,
+   "no_gpt_review": false,
+   "no_sage_review": false,
+   "merge_conflict": false,
+   "behind": false,
+   "approval_blocked": null,
+   "schema": {},
+   "auto_approved_at": null,
+   "badges": [],
+   "open_points": [],
+   "hardware": {
+    "needed": true,
+    "ok": false
+   },
+   "spec": [],
+   "posted": "https://github.com/music-assistant/server/pull/8685#pullrequestreview-6211160262",
+   "request_id": "server-8685-issue-7458741754",
+   "reviewed_at": "2026-12-06T14:16:55Z",
+   "status": "draft",
+   "attention_since": null,
+   "support_issues": []
+  },
+  "block": "<details><summary><a href=\"https://github.com/music-assistant/server/pull/8685\">server#8685</a> Give a Sendspin speaker its own player again when it leaves a set during its setup (M, almost ready, draft)</summary>\n\n_Entry built in the 14:17 UTC, Dec 6 run from the review of 2c5e246._\n\nA clean, tested fix for the Sendspin client re-add race. There are no requested changes; it still needs a test on real hardware.\n\n**Feedback posted:** https://github.com/music-assistant/server/pull/8685#pullrequestreview-6211160262\n\n**Review per model**\n\n_Claude_\n\n- [minor] music_assistant/providers/sendspin/provider.py:1846 The PR's checklist ticks 'Maintenance / chore', but the PR fixes a bug users can see: a speaker taken out of a multi-channel set while it was being set up stayed without a player until it reconnected. With the `maintenance` label, the fix won't appear as a bugfix in the release notes.: confirmed. The change fixes a speaker that users could see left without a player, so 'Bugfix' fits better than 'Maintenance / chore'. This only affects the label and release notes.\n\n**Ready to post**\n\n```\nmusic_assistant/providers/sendspin/provider.py:1846: The change fixes a speaker that users could see left without a player, so 'Bugfix' fits better than 'Maintenance / chore'. This only affects the label and release notes.\n```\n\n</details>\n\n",
   "carried": false
  },
  "support#6763": {
