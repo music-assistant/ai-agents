@@ -1,5 +1,5 @@
 {
- "last_run_at": "2026-12-05T23:43:42Z",
+ "last_run_at": "2026-12-06T00:54:00Z",
  "prs": {
   "frontend#2539": {
    "repo": "frontend",
@@ -4144,14 +4144,6 @@
    },
    "backlog_links": []
   },
-  "server#8283": {
-   "repo": "server",
-   "number": 8283,
-   "title": "Bring the cache README and the throttler docstrings in line with the code",
-   "size": "S",
-   "auto_approved_at": "2026-11-29T00:00:21Z",
-   "closed": true
-  },
   "server#8293": {
    "repo": "server",
    "number": 8293,
@@ -5372,27 +5364,27 @@
    "title": "Pace live sources before ffmpeg, so a Spotify Connect skip plays sooner",
    "author": "andriyor",
    "draft": false,
-   "head_sha": "a4b809c7964ccd20b0b653b3bff79eef43241912",
-   "reviewed_head_sha": "a4b809c7964ccd20b0b653b3bff79eef43241912",
+   "head_sha": "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8",
+   "reviewed_head_sha": "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8",
    "last_activity": "2026-12-04T11:39:05Z",
-   "last_activity_seen": "2026-12-04T12:00:47Z",
+   "last_activity_seen": "2026-12-06T00:54:00Z",
    "status": "needs maintainer attention",
    "verdict": "ready to merge",
    "attention_since": "2026-12-04T11:39:05Z",
    "approval_blocked": "changes core code in streams/audio.py",
    "support_issues": [],
-   "last_run_reviewed": "2026-12-04T12:45:22Z",
+   "last_run_reviewed": "2026-12-06T00:54:00Z",
    "base": "dev",
-   "size": "S",
+   "size": "M",
    "review_incomplete": false,
    "merge_conflict": false,
    "behind": false,
-   "summary": "Wraps the CUSTOM AudioSource generator in realtime_pcm_pacer before ffmpeg so a faster-than-realtime producer (go-librespot pipe) no longer pre-fills the pipe. No criticals or problems. Safe because the pacer only sleeps when the producer is more than the 0.5 s burst ahead and passes non-PCM through. Two stale comments outside the diff are minors.",
+   "summary": "The pacer now sits in _open_audio_source_generator (pushed by marcelveldt on top), so a live source is paced before ffmpeg on both routes. No criticals or problems; one minor stale docstring. The author reported Raspberry Pi measurements; marcelveldt is testing on real speakers. Actions posted the review on this head. A maintainer merges (core streams code).",
    "findings": {
     "claude": {
      "critical": 0,
      "problem": 0,
-     "minor": 2,
+     "minor": 1,
      "self_check": {
       "confirmed": 0,
       "downgraded": 0,
@@ -5401,16 +5393,9 @@
      "claude_items": [
       {
        "severity": "minor",
-       "file": "music_assistant/providers/spotify_connect/provider.py",
-       "line": 417,
-       "summary": "comment calls ffmpeg readrate the controller's realtime pacer and single pacing authority; stale after this PR",
-       "posted": false
-      },
-      {
-       "severity": "minor",
        "file": "music_assistant/controllers/streams/audio.py",
-       "line": 5759,
-       "summary": "comment says -readrate is the fix for a fast producer; stale after this PR (still needed for NAMED_PIPE sources)",
+       "line": 1528,
+       "summary": "get_media_stream docstring still says the slow path is paced only by ffmpeg -readrate",
        "posted": false
       }
      ]
@@ -5427,16 +5412,16 @@
       {
        "severity": "minor",
        "file": "music_assistant/controllers/streams/audio.py",
-       "line": 5762,
-       "summary": "readrate comment and the get_media_stream docstring no longer describe the pacing; same as Claude's second minor",
+       "line": 1528,
+       "summary": "same docstring point",
        "confirmed": true
       }
      ]
     }
    },
    "full_review": {
-    "head": "a4b809c7964ccd20b0b653b3bff79eef43241912",
-    "reason": "first review",
+    "head": "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8",
+    "reason": "reviewed on Actions",
     "since_full_lines": 0
    },
    "review_tokens": {
@@ -5449,16 +5434,18 @@
    "schema": {},
    "hardware_test": "confirmed",
    "badges": [
-    "maintainer merges"
+    "maintainer merges",
+    "maintainer testing on real speakers"
    ],
    "posted_review": {
-    "url": "https://github.com/music-assistant/server/pull/8537#pullrequestreview-6188598236",
-    "head": "a4b809c7964ccd20b0b653b3bff79eef43241912"
+    "url": "https://github.com/music-assistant/server/pull/8537#pullrequestreview-6207064004",
+    "head": "fcc8c31e2cb5dcd3fd0c9d562141cd300d97f6f8"
    },
    "human_reviews": {
     "reviewers": [],
     "open_points": [],
-    "addressed": 0
+    "addressed": 0,
+    "note": "marcelveldt pushed a commit and is testing on real speakers"
    },
    "backlog_links": []
   },
@@ -6710,15 +6697,15 @@
    "review_incomplete": false,
    "head_sha": "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
    "reviewed_head_sha": "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
-   "last_activity_seen": "2026-12-05T20:55:00Z",
-   "last_run_reviewed": "2026-12-05T20:55:00Z",
+   "last_activity_seen": "2026-12-06T00:54:00Z",
+   "last_run_reviewed": "2026-12-06T00:54:00Z",
    "verdict": "ready to merge",
    "status": "needs maintainer attention",
    "badges": [
     "approve requested",
-    "approval not posted this run"
+    "maintainer merges"
    ],
-   "summary": "Adds an applemusic route to the provider proxy for catalog GETs without a user token; off until a proxy address is set. The earlier #8606 problem is fixed (branch includes it). No findings. The responder refused the approval on this head ('a point is still open'), but the one point was settled in the thread; the approval was not posted this run.",
+   "summary": "Adds an applemusic route to the provider proxy for catalog GETs without a user token; off until a proxy address is set. The #8606 point is fixed and settled. No findings. Approved at marcelveldt's request on this head.",
    "hardware_test": {
     "status": "not needed"
    },
@@ -6757,129 +6744,24 @@
    "full_review": {
     "head": "9a9f5b96fb24f05e768836bbc006f3f42699c0eb",
     "reason": "reviewed on Actions"
-   }
+   },
+   "auto_approved_at": "2026-12-06T00:55:40Z"
   },
   "server#8636": {
    "repo": "server",
    "number": 8636,
    "title": "Keep a Music Quiz round's result and fastest answer fixed once it's revealed",
-   "author": "stvncode",
-   "author_association": "MEMBER",
-   "base": "dev",
    "size": "M",
-   "draft": false,
-   "merge_conflict": false,
-   "behind": false,
-   "review_incomplete": false,
-   "head_sha": "343745aa21ded974341739269dd90906ca33d44f",
-   "reviewed_head_sha": "343745aa21ded974341739269dd90906ca33d44f",
-   "last_activity_seen": "2026-12-05T21:43:29Z",
-   "last_run_reviewed": "2026-12-05T21:43:29Z",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "badges": [],
-   "summary": "Round `fastest` and new `result` are fixed at the reveal. No findings; Copilot's ask to link the frontend companion is answered (frontend#3571 linked). Approved.",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "343745aa21ded974341739269dd90906ca33d44f",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "343745aa21ded974341739269dd90906ca33d44f",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "attention_since": "2026-12-05T20:55:00Z",
-   "posted_review": {
-    "head": "343745aa21ded974341739269dd90906ca33d44f",
-    "url": "https://github.com/music-assistant/server/pull/8636#pullrequestreview-6205710925",
-    "event": "COMMENT"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 1
-    }
-   },
-   "human_reviews": {
-    "open_points": [],
-    "addressed": 0,
-    "note": "no human reviews"
-   },
-   "full_review": {
-    "head": "343745aa21ded974341739269dd90906ca33d44f",
-    "reason": "reviewed on Actions"
-   },
-   "auto_approved_at": "2026-12-05T21:45:38Z"
+   "auto_approved_at": "2026-12-05T21:45:38Z",
+   "closed": true
   },
   "server#8637": {
    "repo": "server",
    "number": 8637,
    "title": "Only give the Music Quiz closest call award to real close calls",
-   "author": "stvncode",
-   "author_association": "MEMBER",
-   "base": "dev",
    "size": "S",
-   "draft": false,
-   "merge_conflict": false,
-   "behind": false,
-   "review_incomplete": false,
-   "head_sha": "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-   "reviewed_head_sha": "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-   "last_activity_seen": "2026-12-05T21:43:29Z",
-   "last_run_reviewed": "2026-12-05T21:43:29Z",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "badges": [],
-   "summary": "Closest call award limited to correct answers with 20% or less of their round window left. The latest commit only shortens a comment. No findings. Approved.",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "attention_since": "2026-12-05T20:55:00Z",
-   "posted_review": {
-    "head": "b882bc639ee7ddf9d0e681d927d42846377cf2b8",
-    "url": "https://github.com/music-assistant/server/pull/8637#pullrequestreview-6206148598",
-    "event": "COMMENT"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "human_reviews": {
-    "open_points": [],
-    "addressed": 0,
-    "note": "no human reviews"
-   },
-   "full_review": {
-    "head": "6b132f8ce3020e5eb3bb00a5c1c869b8ea4b54b5",
-    "reason": "reviewed on Actions"
-   },
-   "auto_approved_at": "2026-12-05T21:45:39Z"
+   "auto_approved_at": "2026-12-05T21:45:39Z",
+   "closed": true
   },
   "server#8638": {
    "repo": "server",
@@ -6893,266 +6775,25 @@
    "repo": "server",
    "number": 8635,
    "title": "Make what clicking an item does a personal setting",
-   "author": "marcelveldt",
-   "author_association": "MEMBER",
-   "base": "dev",
    "size": "M",
-   "draft": false,
-   "merge_conflict": false,
-   "behind": false,
-   "review_incomplete": false,
-   "head_sha": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-   "reviewed_head_sha": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-   "last_activity_seen": "2026-12-05T21:28:25Z",
-   "last_run_reviewed": "2026-12-05T21:43:29Z",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-05T21:43:29Z",
-   "backport": false,
-   "schema": {},
-   "backlog_links": [],
-   "support_issues": [],
-   "badges": [
-    "approve requested",
-    "maintainer merges"
-   ],
-   "summary": "Removes the seven server-wide click-action settings; each user picks it in their own profile. The migration drops the stored values, ignores missing or malformed config and is idempotent. Approved at marcelveldt's request.",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "full_review": {
-    "head": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-    "reason": "reviewed on Actions"
-   },
-   "posted_review": {
-    "head": "e2ea7283bce19807f744279f1fd7707aa5f2e558",
-    "url": "https://github.com/music-assistant/server/pull/8635#pullrequestreview-6205807891",
-    "event": "COMMENT"
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "note": "no human reviews"
-   },
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "auto_approved_at": "2026-12-05T21:45:33Z"
+   "auto_approved_at": "2026-12-05T21:45:33Z",
+   "closed": true
   },
   "server#8640": {
    "repo": "server",
    "number": 8640,
    "title": "Don't count the saved power and mute of a squeezelite player as a user setting",
-   "author": "marcelveldt",
-   "author_association": "MEMBER",
-   "base": "dev",
    "size": "S",
-   "draft": false,
-   "merge_conflict": false,
-   "behind": false,
-   "review_incomplete": false,
-   "head_sha": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-   "reviewed_head_sha": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-   "last_activity_seen": "2026-12-05T21:28:25Z",
-   "last_run_reviewed": "2026-12-05T21:43:29Z",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-05T21:43:29Z",
-   "backport": false,
-   "schema": {},
-   "backlog_links": [],
-   "support_issues": [],
-   "badges": [
-    "approve requested",
-    "maintainer merges"
-   ],
-   "summary": "stored_power and stored_muted join stored_volume as values a provider stores itself, so a duplicate squeezelite player with only those merges automatically. The provider file changes are comments only; marcelveldt ran the lab gate (bridge, players, squeezelite) green. Approved at his request.",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "full_review": {
-    "head": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-    "reason": "reviewed on Actions"
-   },
-   "posted_review": {
-    "head": "b1d4f4b028e8716b3814a814a5ed29bee5184196",
-    "url": "https://github.com/music-assistant/server/pull/8640#pullrequestreview-6205855365",
-    "event": "COMMENT"
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "note": "no human reviews"
-   },
-   "hardware_test": {
-    "status": "not needed",
-    "note": "comment and docstring changes in the provider only; lab gate green per marcelveldt"
-   },
-   "auto_approved_at": "2026-12-05T21:45:33Z"
+   "auto_approved_at": "2026-12-05T21:45:33Z",
+   "closed": true
   },
   "server#8641": {
    "repo": "server",
    "number": 8641,
    "title": "Remove the unused lyrics parameter of the TIDAL track parser",
-   "author": "marcelveldt",
-   "author_association": "MEMBER",
-   "base": "dev",
    "size": "S",
-   "draft": false,
-   "merge_conflict": false,
-   "behind": false,
-   "review_incomplete": false,
-   "head_sha": "5c1013eda4340540209e5af72244b544844c253d",
-   "reviewed_head_sha": "5c1013eda4340540209e5af72244b544844c253d",
-   "last_activity_seen": "2026-12-05T21:28:25Z",
-   "last_run_reviewed": "2026-12-05T21:43:29Z",
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-05T21:43:29Z",
-   "backport": false,
-   "schema": {},
-   "backlog_links": [],
-   "support_issues": [],
-   "badges": [
-    "approve requested",
-    "maintainer merges"
-   ],
-   "summary": "Removes the unused lyrics parameter and its branches from the older TIDAL parse_track; every caller passes two arguments. Lab run with tidal green per marcelveldt. Approved at his request.",
-   "gpt": {
-    "status": "ok",
-    "head_sha": "5c1013eda4340540209e5af72244b544844c253d",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "5c1013eda4340540209e5af72244b544844c253d",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    }
-   },
-   "full_review": {
-    "head": "5c1013eda4340540209e5af72244b544844c253d",
-    "reason": "reviewed on Actions"
-   },
-   "posted_review": {
-    "head": "5c1013eda4340540209e5af72244b544844c253d",
-    "url": "https://github.com/music-assistant/server/pull/8641#pullrequestreview-6205854249",
-    "event": "COMMENT"
-   },
-   "human_reviews": {
-    "reviewers": [],
-    "open_points": [],
-    "addressed_count": 0,
-    "note": "no human reviews"
-   },
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "auto_approved_at": "2026-12-05T21:45:37Z"
-  },
-  "frontend#3566": {
-   "repo": "frontend",
-   "number": 3566,
-   "title": "Choose in your profile what clicking an item does",
-   "author": "marcelveldt",
-   "author_association": "MEMBER",
-   "base": "main",
-   "size": "L",
-   "draft": false,
-   "merge_conflict": false,
-   "review_incomplete": false,
-   "head_sha": "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-   "reviewed_head_sha": "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-   "last_activity_seen": "2026-12-05T22:43:13Z",
-   "schema": {},
-   "badges": [],
-   "human_reviews": {
-    "open_points": [],
-    "addressed": 1,
-    "note": "no human reviews; earlier screenshots request addressed by the new description"
-   },
-   "verdict": "ready to merge",
-   "status": "needs maintainer attention",
-   "hardware_test": {
-    "status": "not needed"
-   },
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 1
-    }
-   },
-   "gpt": {
-    "status": "ok",
-    "head_sha": "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-    "findings": 0,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "sage": {
-    "status": "ok",
-    "head_sha": "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-    "findings": 1,
-    "confirmed": 0,
-    "rejected": 0
-   },
-   "posted_review": {
-    "head": "9c3e7fd2693598ccca2a8452d36ff0f9d6d103a6",
-    "url": "https://github.com/music-assistant/frontend/pull/3566#pullrequestreview-6206114600"
-   },
-   "last_run_reviewed": "2026-12-05T22:43:13Z",
-   "summary": "Per-user open/play choice under Profile → Interface → Tap, saved in preferences. Screenshots now in the description (earlier screenshots point addressed). Only a minor finding: the click defaults live only in the frontend. CI green, behind main.",
-   "attention_since": "2026-12-05T21:29:10Z",
-   "source": "Actions review (judge file on gpt-results)",
-   "behind": "main"
+   "auto_approved_at": "2026-12-05T21:45:37Z",
+   "closed": true
   },
   "frontend#3572": {
    "repo": "frontend",
@@ -7322,6 +6963,165 @@
    "last_run_reviewed": "2026-12-05T22:43:13Z",
    "summary": "Hand-edits uk_UA.json (3.3k lines). Locale files other than en.json come from Lokalise and would be overwritten by the next sync, so the translations must go through Lokalise. Description was fixed since (pr-checks passes). CI green.",
    "source": "Actions review (judge file on gpt-results)"
+  },
+  "server#8618": {
+   "repo": "server",
+   "number": 8618,
+   "title": "Route Spotify catalog lookups through the Music Assistant proxy (switched off)",
+   "author": "marcelveldt",
+   "author_association": "MEMBER",
+   "base": "dev",
+   "size": "L",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": false,
+   "review_incomplete": false,
+   "head_sha": "1df10243d5e152945e3e7779cf70166ba4712b84",
+   "reviewed_head_sha": "1df10243d5e152945e3e7779cf70166ba4712b84",
+   "last_activity_seen": "2026-12-06T00:54:00Z",
+   "last_run_reviewed": "2026-12-06T00:54:00Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-06T00:24:04Z",
+   "auto_approved_at": "2026-12-06T00:55:41Z",
+   "badges": [
+    "approve requested",
+    "maintainer merges"
+   ],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "schema": {},
+   "backlog_links": [],
+   "summary": "Lets the provider proxy answer Spotify catalog lookups (search, artists, albums, tracks) on MA's own app; playlists, account data and custom Client IDs stay direct, and it is off until a proxy address is set. GPT's critical (search drops the user token) was rejected: Spotify search is not personalised and playlists stay direct. One minor duplicated test helper. Approved at marcelveldt's request on this head.",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 1,
+     "self_check": {
+      "confirmed": 0,
+      "downgraded": 0,
+      "rejected": 0
+     },
+     "claude_items": [
+      {
+       "severity": "minor",
+       "file": "tests/providers/spotify/test_session.py",
+       "line": 24,
+       "summary": "_Matched helper duplicates the one in tests/controllers/provider_proxy/test_routes.py",
+       "posted": false
+      }
+     ]
+    },
+    "gpt": {
+     "status": "ok",
+     "model": "grok-4.7",
+     "findings": [
+      {
+       "severity": "critical",
+       "file": "music_assistant/controllers/provider_proxy/routes.py",
+       "line": 68,
+       "summary": "routing /v1/search drops the user token, hiding playlists from search",
+       "confirmed": false,
+       "rejected_reason": "search is not personalised; custom Client ID stays direct (test_session) and own playlists come from me/playlists, not routed"
+      }
+     ]
+    },
+    "sage": {
+     "status": "ok",
+     "model": "claude-opus-5.5",
+     "findings": [
+      {
+       "severity": "minor",
+       "file": "tests/providers/spotify/test_session.py",
+       "line": 24,
+       "summary": "duplicate _Matched helper",
+       "confirmed": true
+      }
+     ]
+    }
+   },
+   "full_review": {
+    "head": "1df10243d5e152945e3e7779cf70166ba4712b84",
+    "reason": "reviewed on Actions",
+    "since_full_lines": 0
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/8618#pullrequestreview-6207169320",
+    "head": "1df10243d5e152945e3e7779cf70166ba4712b84"
+   },
+   "human_reviews": {
+    "open_points": [],
+    "addressed": 1,
+    "note": "rate-limit message point fixed by rebase; short-wait retries waived by author, kept"
+   }
+  },
+  "server#8647": {
+   "repo": "server",
+   "number": 8647,
+   "title": "Explain the audio buffer and the audio handling in the streams README",
+   "author": "marcelveldt",
+   "author_association": "MEMBER",
+   "base": "dev",
+   "size": "S",
+   "draft": false,
+   "merge_conflict": false,
+   "behind": false,
+   "review_incomplete": false,
+   "head_sha": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
+   "reviewed_head_sha": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
+   "last_activity_seen": "2026-12-06T00:54:00Z",
+   "last_run_reviewed": "2026-12-06T00:54:00Z",
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-06T00:43:51Z",
+   "auto_approved_at": "2026-12-06T00:46:41Z",
+   "badges": [
+    "approve requested",
+    "maintainer merges"
+   ],
+   "hardware_test": {
+    "status": "not needed"
+   },
+   "schema": {},
+   "backlog_links": [],
+   "summary": "Documentation-only rewrite of the streams controller README. No findings and nothing open. Approved at marcelveldt's request on this head.",
+   "findings": {
+    "claude": {
+     "critical": 0,
+     "problem": 0,
+     "minor": 0,
+     "self_check": {
+      "confirmed": 0,
+      "downgraded": 0,
+      "rejected": 0
+     }
+    },
+    "gpt": {
+     "status": "ok",
+     "model": "grok-4.7",
+     "findings": []
+    },
+    "sage": {
+     "status": "ok",
+     "model": "claude-opus-5.5",
+     "findings": []
+    }
+   },
+   "full_review": {
+    "head": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29",
+    "reason": "reviewed on Actions",
+    "since_full_lines": 0
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/8647#pullrequestreview-6207135137",
+    "head": "dcb5d89b7abbd11a3c527cd9fbe1c248d6945e29"
+   },
+   "human_reviews": {
+    "open_points": [],
+    "addressed": 0
+   }
   }
  }
 }
