@@ -1,0 +1,84 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "305c56554b02d81d32136602e613cc7e61574462",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "use_cache folds concurrent callers of one key onto one flight and re-raises its error to all; _fetch raises AggregateMissError based on the flight starter's contextvar, so a normal resolve_release/resolve_recording joining a playback aggregate-only flight turns the miss into None and records a false not-found.",
+    "file": "music_assistant/providers/musicbrainz/api_client.py",
+    "line": 195
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Catches every Exception around resolve_recording(aggregate_only=True); the album counterpart catches only (MusicAssistantError, aiohttp.ClientError, TimeoutError), and the project standard requires specific exception types.",
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 622
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "Catches every Exception around get_provider_item; the matching album path uses PROVIDER_FETCH_ERRORS, and the project standard forbids broad excepts that hide real bugs.",
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 654
+   },
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only a connect slower than about a second loses the answer, which is rare in normal use, and the result is just a fallback to the mirror as before.",
+    "file": "music_assistant/controllers/provider_proxy/constants.py",
+    "line": 31
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This lets the provider proxy answer an item's MusicBrainz lookups in one aggregate call. It adds release-group digital editions for albums and an aggregate-only shortcut to MusicBrainz-linked copies when nothing plays. Everything stays off while the proxy is inactive. The design is clean and well tested. A few things need attention before merge.\n\n**Requested changes**\n\n1. [PROBLEM] `AggregateMissError` is raised inside the `use_cache`-decorated `get_data`/`get_url_data`/`get_browse_data`, and `use_cache` shares one flight per key and re-raises its error to every waiting caller (`music_assistant/providers/musicbrainz/api_client.py:195`). If a normal enrichment or match lookup runs for the same key while a playback fallback's aggregate-only lookup is in flight, it gets the miss. `resolve_release`/`resolve_recording` then turn that into `None`, a false \"not on MusicBrainz\". Keep aggregate-only lookups out of the shared flight, for example by checking the cache and the aggregate before calling the decorated method.\n2. [PROBLEM] `_musicbrainz_linked_tracks` catches every `Exception` around `resolve_recording(..., aggregate_only=True)` (`music_assistant/controllers/streams/source_selection.py:622`). Catch the same specific errors as the album path (`MusicAssistantError`, `aiohttp.ClientError`, `TimeoutError`), per the project's standard on [specific exception types](https://github.com/music-assistant/server/pull/3096#discussion_r2768368356).\n3. [PROBLEM] `_linked_copy` catches every `Exception` when it fetches the linked track (`music_assistant/controllers/streams/source_selection.py:654`). Use `PROVIDER_FETCH_ERRORS`, as `link_playable_copy` does in albums.py, so real bugs aren't hidden in a debug log.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/musicbrainz/api_client.py",
+    "line": 195,
+    "body": "[PROBLEM] This runs inside a `use_cache` flight that every concurrent caller of the same key shares. A normal lookup that joins a playback aggregate-only flight gets this miss and reports the item as not found. Keep aggregate-only lookups out of the shared flight, for example by checking the cache and the aggregate before calling the decorated method.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 622,
+    "body": "[PROBLEM] Too broad: a coding error in the new aggregate path would be silently lost here. Catch the specific errors, as the album path does: `(MusicAssistantError, aiohttp.ClientError, TimeoutError)`.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/streams/source_selection.py",
+    "line": 654,
+    "body": "[PROBLEM] Too broad: this hides real bugs in a debug log. Catch `PROVIDER_FETCH_ERRORS` (from `music_assistant.models.music_provider`), as `link_playable_copy` does in albums.py.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "summary": "Three problems: an aggregate-only miss can leak to concurrent normal lookups through the shared use_cache flight, and two new broad exception handlers. There is no spec and no human point."
+ },
+ "request_id": "server-8659-issue-7449821312",
+ "seconds": 106.40170570800001,
+ "credits": 47.64846
+}
