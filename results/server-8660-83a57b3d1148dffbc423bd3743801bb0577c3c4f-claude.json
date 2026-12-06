@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "83a57b3d1148dffbc423bd3743801bb0577c3c4f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/squeezelite/sendspin_bridge.py",
+   "line": 1055,
+   "explanation": "This changes what grouped squeezelite players receive: a mono stream at half the bandwidth. The PR is ticked as Maintenance / chore, so the release notes will not list a change that users can notice.",
+   "fix": "Tick Enhancement, or Bugfix if this is meant as the fix for the linked support issue."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared code renames the private `_get_output_channels` to the public `get_output_channels` with the same body. No reference to the old name remains anywhere in repo/, providers and tests included.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1364
+  },
+  {
+   "fact": "The bridge still asks Sendspin for stereo, and the Sendspin output plan already applies the left, right or mono pan to both channels. Averaging the two channels in `_mix_to_mono` therefore gives the intended single channel.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1269
+  }
+ ],
+ "unread": [],
+ "summary": "The squeezelite bridge now sends a mono stream when the player is set to mono, left or right. Frame sizes stay correct for PCM and FLAC at 16 and 24 bit, and no schema numbers change. The only point is a minor one: the PR is ticked as Maintenance / chore instead of a bugfix or enhancement.",
+ "request_id": "server-8660-issue-7449826588",
+ "seconds": 96.743105074,
+ "credits": 39.424
+}
