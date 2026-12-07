@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3011d9aab4d72a62e63ef979654c48a8a4c99366",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+   "line": 61,
+   "explanation": "The `getCapability` success callback still puts the `Configured` state it captured, even if a newer state has replaced it. If `publish(SignedOut)` arrives while the query is still running, `SignedOut` is put first and the late callback then puts the token back over it. This undoes the revocation after a sign-out. A maintainer raised this, and it is still in the code.",
+   "fix": "In the success listener, return without doing anything when `pending != state`. Otherwise keep the current behavior: put the state when a node is reachable, or log that the config is being held."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+   "line": 22,
+   "explanation": "The class KDoc links `[WatchConnectivityLink]`, but that class is no longer in this PR, so the link can't resolve. A maintainer raised this, and it is still open.",
+   "fix": "Write it as plain text or remove the reference."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only change to shared DI is a new eager singleton, and iOS falls back to a no-op `WatchLink`. No existing binding or behavior is removed or changed.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 173
+  }
+ ],
+ "unread": [],
+ "summary": "One problem remains: a late capability callback can put the token back into the Data Layer after a sign-out. A minor KDoc reference also needs fixing. Both were raised by a maintainer and are still open.",
+ "request_id": "mobile-app-1458-push-3011d9aab4d7",
+ "seconds": 41.35266018499999,
+ "credits": 26.42228
+}
