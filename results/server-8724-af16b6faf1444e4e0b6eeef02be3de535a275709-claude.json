@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "af16b6faf1444e4e0b6eeef02be3de535a275709",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3569,
+   "explanation": "Any http(s) URL passes `parse_uri`: a URL that isn't a known share link is mapped to `builtin`. So when no provider claims a pasted URL, search returns empty results and skips the library and text search for every URL, not only for known service share links. Before this change, everything outside the four whitelisted services went on to a normal search, and the comment's claim of 'URL for a known service' is wrong.",
+   "fix": "Return empty only for a recognised service share URL or URI (for example `share_url_provider(...)` or a non-`builtin` domain from `parse_uri`). Return None otherwise, and add a test with a plain non-service URL."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3531,
+   "explanation": "The loop walks `self.mass.providers`, which includes music sources hidden from the current user. Hidden providers are still asked to claim the URL. A hidden first instance can also win the dedup over a visible one, and then `get_item` either falls back to another account or fails and logs a warning on every such search.",
+   "fix": "Iterate `self.providers`, which only holds the music sources the current user may see."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3497,
+   "explanation": "The private method's docstring runs to many lines and explains internals. The new inline comments (on dedup, the parse_uri outcomes and buckets) are long where one or two lines would do. Both go against the repo's comment and docstring style.",
+   "fix": "Use a one-line docstring and shorten the comments."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_search_shareable_url` has one caller, `search`. When the result is None it falls through to text search, so a None that becomes an empty `SearchResults` changes what search returns for URL queries (see the first finding).",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 785
+  },
+  {
+   "fact": "No provider overrides `claims_shareable_url`, and the default still uses the unchanged whitelist (spotify, qobuz, apple_music, deezer). The built-in services keep resolving their own share URLs as before.",
+   "file": "music_assistant/constants.py",
+   "line": 431
+  }
+ ],
+ "unread": [],
+ "summary": "A new per-provider claim lets any provider resolve share URLs. However, the no-claim fallback now returns empty results for every http(s) URL instead of only for known share links, and the claim loop includes providers hidden from the user.",
+ "request_id": "server-8724-push-af16b6faf144",
+ "seconds": 284.442159403,
+ "credits": 107.61956
+}
