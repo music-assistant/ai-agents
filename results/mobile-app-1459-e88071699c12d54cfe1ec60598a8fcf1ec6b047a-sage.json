@@ -1,0 +1,58 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e88071699c12d54cfe1ec60598a8fcf1ec6b047a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 29,
+   "explanation": "The Wear `versionCode` is hardcoded to 1019. The release workflow only bumps `androidApp`'s `versionCode` (currently 21), so the documented +1000 offset will drift and break after a few releases. Derive it from the phone's version code instead.",
+   "principle": "MUST not hardcode a value that real use can outgrow; derive it instead.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3111722897"
+  },
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 254,
+   "explanation": "The JSON frame parse catches every `Exception` and suppresses the lint warning. A bad frame raises only serialization or argument errors, so catch those specific types and let real bugs surface.",
+   "principle": "MUST catch specific, expected exception types, never a broad catch-all.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 123,
+   "explanation": "`coil.compose` is added to the watch APK, but nothing in `wearApp` uses Coil, and `wear-app.md` says the module deliberately does not use it. Minify is off, so the unused library ships in the APK.",
+   "principle": "Prefer the simplest solution; don't add what has no consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+   "line": 3,
+   "explanation": "The comment says the server token is compiled in, but the token comes from the phone through the Wearable Data Layer. The comment is wrong about what the code does.",
+   "principle": "MUST comment only to describe current behaviour accurately.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+   "line": 5,
+   "explanation": "The KDoc says to keep three copies in step, including a 'Wear module's copy', but no such copy exists because `wearApp` uses this one. The comment misleads anyone keeping the commands in sync.",
+   "principle": "MUST write docstrings and comments that describe the current code.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/wear-app.md",
+   "line": 480,
+   "explanation": "This line says `ActionRow` passes `RIM_INSET + QUEUE_HANDLE_HEIGHT`. The code (`NowPlayingScreen.kt`) and line 493 of the same document use `QUEUE_HANDLE_REACH`, so the document contradicts itself.",
+   "principle": "MUST keep documentation describing current behaviour.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1459-push-e88071699c12",
+ "seconds": 378.328806449,
+ "credits": 262.45088
+}
