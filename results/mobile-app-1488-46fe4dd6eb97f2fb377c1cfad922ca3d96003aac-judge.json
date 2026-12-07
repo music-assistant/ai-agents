@@ -6,50 +6,50 @@
   "decisions": [
    {
     "ids": [
-     "A1",
-     "B1"
+     "A1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the same point raised earlier on this unchanged code, and the lead waived it in review-4812151623. The server only offers play or replace as the default queue option, so a request with no option always starts playback.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
+    "line": 28
+   },
+   {
+    "ids": [
+     "B1",
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The leading button shows the `action_play` label, but its semantics still use `cd_play_now`. The dropdown's Play now entry replaces the queue, so screen readers announce two different actions with the same name.",
+    "reason": "The leading button shows the action_play label but still uses the cd_play_now content description, while the dropdown's Play now entry replaces the queue. This is an accessibility label nit only.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/item/ItemPlayButton.kt",
     "line": 62
    },
    {
     "ids": [
-     "A2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The removed keys are still in 11 translated strings.xml files. They are unused leftovers that don't break anything.",
+    "reason": "action_customize, default_click_dialog_title and menu_default_label are still in values-de, -nl, -ru, -es and other translations, but no longer in the default strings. They are harmless leftovers.",
     "file": "composeApp/src/commonMain/composeResources/values-de/strings.xml",
-    "line": null
+    "line": 21
    },
    {
     "ids": [
-     "A3"
+     "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "`update` restores the server state and logs a warning when a save fails, but the user gets no message. This is a small UX gap only.",
+    "reason": "setClickAction drops the Boolean that UserPreferences.update returns. On a failed save the cache goes back to the server state, so the choice silently reverts. update already logs a warning.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/TapSettingsViewModel.kt",
     "line": 16
-   },
-   {
-    "ids": [
-     "C1"
-    ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "This was already decided on this PR. The lead waived it because the server only offers play or replace as the default queue option, so a request with no option always starts playback.",
-    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/play/PlayCoalescing.kt",
-    "line": 28
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Removing the per-context, per-device tap settings may be a regression; should the app expose the server settings instead?",
+    "point": "Is dropping the per-device and per-context tap settings a regression, and should the app expose the server settings instead?",
     "raised_by": [
      "issue-7441513414"
     ],
@@ -60,17 +60,18 @@
     "status": "addressed"
    },
    {
-    "point": "Should the tap settings be per user rather than server-wide?",
+    "point": "Should the tap settings be per user instead of server-wide?",
     "raised_by": [
      "issue-7441877328"
     ],
     "settled_by": [
+     "issue-7442317544",
      "issue-7443238777"
     ],
     "status": "addressed"
    },
    {
-    "point": "Some per-screen tap behaviour makes sense, e.g. a track in search versus a track on an album or playlist page.",
+    "point": "A track tapped in search or discovery and one tapped on an album or playlist page should do different things.",
     "raised_by": [
      "issue-7442296720"
     ],
@@ -80,7 +81,7 @@
     "status": "addressed"
    },
    {
-    "point": "A request with no queue option is treated as starting playback in PlayCoalescing, which could drop queued taps.",
+    "point": "PlayCoalescing treats a request with no queue option as starting playback, which could drop queued taps.",
     "raised_by": [
      "pullreview-6204431746",
      "review-4812061697"
@@ -91,12 +92,12 @@
     "status": "waived"
    },
    {
-    "point": "After saving, the settings screen should update the app's own copy so the change applies without reconnecting.",
+    "point": "The PR needs a rebase.",
     "raised_by": [
-     "issue-7441921462"
+     "issue-7484805965"
     ],
     "settled_by": [],
-    "status": "addressed"
+    "status": "open"
    }
   ],
   "hardware": {
@@ -105,7 +106,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This replaces the app's per-device tap table with a per-user choice that is saved in the server's user preferences (`click_action_<type>`), using the same keys as the web app. A new Settings \u2192 Tap & play screen edits it. A track tapped on an album or playlist page follows the server's Play & queue setting, and taps and the Play button leave the queue option to the server's default. Saving uses a read-modify-write, so the other preference keys stay intact. The rework follows the per-user direction agreed in the discussion.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This replaces the app's per-device tap table with a per-user choice. The choice is saved in the server's user preferences (`click_action_<type>`), using the same keys as the web app, and a new Settings \u2192 Tap & play screen edits it. Taps and the item page's Play button leave the queue option to the server's default. A track on an album or playlist page plays from there, as the server's Play & queue setting says. The rework follows the per-user direction agreed in the discussion, and the code is clean.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. As already noted in the conversation, the branch needs a rebase first.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -120,9 +121,9 @@
     "draft": null
    }
   },
-  "summary": "No changes requested. The open findings are all minor, and the queue-option point was already waived by the lead."
+  "summary": "No confirmed critical or problem findings; only minor nits remain. The waived queue-option point stays waived, and a rebase is still pending."
  },
- "request_id": "mobile-app-1488-push-46fe4dd6eb97",
- "seconds": 53.38942663799992,
- "credits": 30.34778
+ "request_id": "mobile-app-1488-refresh-46fe4dd6eb97-2612071442",
+ "seconds": 67.851662941,
+ "credits": 35.44504
 }
