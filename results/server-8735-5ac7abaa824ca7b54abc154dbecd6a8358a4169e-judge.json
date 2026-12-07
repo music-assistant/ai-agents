@@ -1,0 +1,59 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5ac7abaa824ca7b54abc154dbecd6a8358a4169e",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The live source route still increments and decrements _active_output_streams by hand in a try/finally, while the other routes now use _count_as_output_stream. Counting is still correct, so this is only an incomplete consolidation.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 249
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Run the change on a real device, ideally one that needs a declared content length.",
+    "raised_by": [
+     "pullreview-6216430505"
+    ],
+    "settled_by": [
+     "issue-7474602548"
+    ],
+    "status": "waived"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "issue-7474602548"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR removes small repeats from the stream routes. The 12-hour declared length now has a named constant. The played-out wait and the stream error line are each written once. The item, flow and file routes count active streams through the shared helper. Player hang-ups are caught as `ConnectionError` on every route. The two lead-out constants now have names that fit both kinds of stream. Behaviour stays the same, and your tests on real devices back that up.\n\nIt looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Streaming player, ideally one needing a content length (Bluesound)",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A behaviour-preserving clean-up of the stream routes with no changes requested. The only finding is a minor leftover: the live source route still counts streams by hand."
+ },
+ "request_id": "server-8735-issue-7475076052",
+ "seconds": 22.032441580000068,
+ "credits": 16.5913
+}
