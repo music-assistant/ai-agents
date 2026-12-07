@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 03:23 UTC
+# Compare, 2026-12-07 04:21 UTC
 
-- PRs compared: 72
+- PRs compared: 73
 - Carried over: 40
-- Verdicts agreeing: 25, differing: 7
-- Statuses agreeing: 25, differing: 7
+- Verdicts agreeing: 26, differing: 7
+- Statuses agreeing: 26, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -81,24 +81,25 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8721 | badges | - | first-time contributor |
+| server#8720 | badges | maintainer asked: merge | approve requested |
+| server#8732 | size | XL | L |
 
 ## Actions
 
-Backport agreeing: 31, differing: 1
+Backport agreeing: 32, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
-| client#382 | approve bump | did | - |
 | mobile-app#1488 | board offer | - | would do |
 | mobile-app#1490 | board offer | - | would do |
-| server#8721 | board offer | - | would do |
+| server#8720 | board link | - | would do |
+| server#8732 | ask hardware | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- server#8728
+- server#8721
 
 ## Only here
 
@@ -139,7 +140,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8615
 - server#8654
 - server#8655
-- server#8665
 - server#8669
 - server#8672
 - server#8675
@@ -159,8 +159,5 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8709
 - server#8712
 - server#8713
-- server#8720
 - server#8723
-- server#8729
 - server#8730
-- server#8732
