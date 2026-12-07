@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The sign-in wait really is a 100 ms sleep loop where an event set at sign-in would do. It is capped at 10 seconds and runs in its own channel task, so it is a nice-to-have, not a defect.",
+    "reason": "The wait does check for the session's user every 100 ms. The project's standards prefer waiting on an event. The wait is short, stops after 10 seconds and runs only in the Sendspin channel's own task. It works correctly, so this is a nice-to-have rather than a problem.",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 373
    }
@@ -23,13 +23,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nThis PR connects a remote access session's Sendspin channel only after the session's API channel has signed in, so the browser or app player always gets that user's permissions. A channel that opens early waits up to 10 seconds and is then closed, and the client retries on its own. The callback is now async and the gateway awaits it. Tests cover waiting for sign-in, the timeout, a session closing while its channel waits, and a missing Sendspin server. Both READMEs are updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nThis PR connects a remote access session's Sendspin channel only after the session's API channel has signed in, so the browser or app player always gets that user's permissions. A channel that opens early waits up to 10 seconds and is then closed, and the client tries again on its own. The callback is now async and the gateway awaits it. The only production caller of `internal_sendspin_url_for_user` always passes a signed-in user, so dropping the `None` case is safe. Tests cover waiting for sign-in, the timeout, a session closing while its channel waits, and a missing Sendspin server. Both READMEs are updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": false,
+   "bugfix": true,
    "breaking": false,
    "board": {
     "fit": "no",
@@ -38,9 +38,9 @@
     "draft": null
    }
   },
-  "summary": "Only one minor point: the sign-in wait polls instead of waiting on an event. No changes are requested and the PR is almost ready."
+  "summary": "Clean change with tests and docs updated; the only finding is minor (a 100 ms check loop where an event would also work). Nothing needs to change."
  },
- "request_id": "server-8755-issue-7498833732",
- "seconds": 25.299175231000007,
- "credits": 16.2766
+ "request_id": "server-8755-push-4a9fe0e5c8e0",
+ "seconds": 39.25917985700002,
+ "credits": 23.23216
 }
