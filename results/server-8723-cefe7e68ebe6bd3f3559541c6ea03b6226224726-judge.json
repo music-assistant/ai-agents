@@ -6,29 +6,31 @@
   "decisions": [
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The comment still says a background read to the track's end would report it as streamed. ReadAhead now holds back those reports until playback starts, so that reason no longer applies. The cap is still useful, because running out early marks the prefetch as failed.",
+    "reason": "The comment says a background read to the end would report the track as streamed. ReadAhead now holds back all reports until playback starts, so that reason is out of date. The cap still matters for another reason: a read that ends before playback starts reports nothing, even if the track plays later. Only the comment's wording is affected, not how the code behaves.",
     "file": "music_assistant/controllers/streams/audio.py",
-    "line": 773
+    "line": 736
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7468607380"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! With crossfade on, the queue's flow stream reads the start of the next track early so the fade-in is ready. Before this PR, that early read already counted as playback and was reported to Qobuz, Deezer and Yandex Music. Now those reports wait until the track's first audio actually goes out to the player. A track that is read early but never played reports nothing. Moving the 'already streamed' check into `_notify_provider_stream_started` keeps every other caller working as before. The new tests cover a track that plays, one that is stopped partway and one that is never reached.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because it changes the stream path that feeds speakers, it should get a quick check on a real AirPlay or Snapcast speaker with crossfade on.",
+  "review": "Thanks @marcelveldt! With crossfade on, the flow stream reads the start of the next track early so its fade-in is ready. Before this PR, that early read already counted as playback for Qobuz, Deezer and Yandex Music. Now those reports wait until the first audio goes out to the player, and a track that is read early but never played reports nothing. Moving the 'already streamed' check into `_notify_provider_stream_started` keeps every other caller working as before. New tests cover a track that plays and one that is never reached.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay or Snapcast speaker playing a queue with crossfade on",
+   "device": "AirPlay or Snapcast speaker with crossfade on",
    "bugfix": true,
    "breaking": false,
    "board": {
@@ -38,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "This fixes early and false play reports for crossfaded tracks. I found no blocking issues, only one minor stale comment; it still needs a test on a real speaker."
+  "summary": "No problems found: one minor note about an outdated code comment. A lab run on real devices is reported."
  },
- "request_id": "server-8723-issue-7468021404",
- "seconds": 30.625962524999977,
- "credits": 26.42108
+ "request_id": "server-8723-issue-7468607380",
+ "seconds": 31.284465816000008,
+ "credits": 18.1205
 }
