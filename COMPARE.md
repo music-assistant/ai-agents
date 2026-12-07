@@ -1,12 +1,13 @@
-# Compare, 2026-12-07 11:18 UTC
+# Compare, 2026-12-07 12:24 UTC
 
-- PRs compared: 72
+- PRs compared: 73
 - Carried over: 39
-- Verdicts agreeing: 25, differing: 8
-- Statuses agreeing: 24, differing: 9
+- Verdicts agreeing: 25, differing: 9
+- Statuses agreeing: 24, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
+| desktop-app#274 | badges | maintainer merges | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
@@ -83,11 +84,15 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8720 | badges | maintainer asked: merge | approve requested |
+| server#8736 | verdict | almost ready | ready to merge |
+| server#8736 | status | waiting for author | needs maintainer attention |
+| server#8736 | reviewed_head_sha | 8cade4aa94a586713b927c5f0c6e152c11511b6d | 70b49fabc722cbf31ae7ab20e886d481894991ae |
+| server#8736 | attention_since | - | 2026-12-07T11:46:52Z |
 | server#8737 | badges | needs maintainer approval | - |
 
 ## Actions
 
-Backport agreeing: 32, differing: 1
+Backport agreeing: 32, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -102,7 +107,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only here
 
-- desktop-app#274
 - frontend#3369
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -164,3 +168,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8733
 - server#8734
 - server#8739
+- server#8740
