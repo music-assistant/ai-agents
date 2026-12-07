@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5af2e5f8e27ea71530d1c7dd487a67f1193bc85b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Dropping the default of `initial_burst_s` is safe: the only non-test caller of `realtime_pcm_pacer` now passes it, and the tests that call it pass it too.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 5262
+  },
+  {
+   "fact": "Dropping the `profile` argument from `_encode_live` changes no pacing. `output_pacing_args` only uses the profile when `burst` is None, and `_encode_live` always passes `live.head_start_seconds`, which is an int and never None.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 247
+  },
+  {
+   "fact": "The value is the same: `str(LIVE_SOURCE_INPUT_BURST)` is \"0.5\", so the ffmpeg input arguments in streams/audio.py and the Spotify Connect backend are unchanged.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 103
+  },
+  {
+   "fact": "`PacingProfile` and `pacing_profile` are still used elsewhere in controller.py and live_sources.py, so no import is left unused.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 521
+  }
+ ],
+ "unread": [],
+ "summary": "This is a behavior-neutral refactor: the half-second burst of a live source is now one constant, and an ignored argument is gone. Every caller is updated, the README matches the code and no schema numbers are involved; I found no problems.",
+ "request_id": "server-8745-issue-7483293592",
+ "seconds": 47.182652338999986,
+ "credits": 32.18
+}
