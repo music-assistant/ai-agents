@@ -1,4 +1,4 @@
-# Compare, 2026-12-07 08:25 UTC
+# Compare, 2026-12-07 09:23 UTC
 
 - PRs compared: 72
 - Carried over: 39
@@ -28,6 +28,7 @@
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1488 | verdict | ready to merge | almost ready |
 | mobile-app#1488 | badges | maintainer approved, ready to merge | maintainer approved |
+| mobile-app#1490 | reviewed_head_sha | de7c75f4ab488c55b819082d94982dca5972d6ab | 0d827ecc08beff98f7643fc5a20548aef1eaf570 |
 | mobile-app#1490 | badges | GitHub reports a conflict, local merge clean | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
@@ -107,6 +108,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only here
 
+- desktop-app#273
 - frontend#3369
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -167,3 +169,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8730
 - server#8733
 - server#8734
+- server#8736
