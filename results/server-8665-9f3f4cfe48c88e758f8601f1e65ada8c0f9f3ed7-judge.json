@@ -6,27 +6,47 @@
   "decisions": [
    {
     "ids": [
-     "B1",
      "C1"
     ],
-    "decision": "downgraded",
-    "severity": "problem",
-    "reason": "Both pins are now music-assistant-models==1.1.260, from the base branch. The models package isn't in repo/, so whether that release lacks the step field can't be shown. A TypeError is possible but unproven, which is a problem, not a critical. The earlier review of this same head made the same call.",
-    "file": "music_assistant/providers/acoustid_lookup/provider.py",
-    "line": 148
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Both pins are now music-assistant-models==1.1.260, not an older release. The lead confirmed in issue-7470703782 that 1.1.260 is the models#511 merge commit, which adds `step` to ConfigEntry, and that pytest passes on it. Nothing in repo/ shows the field is missing.",
+    "file": "pyproject.toml",
+    "line": 30
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "This is the same point the earlier review on this head asked about. The lead has since confirmed that models 1.1.260 contains models#511 with the `step` field, and pytest passes. requirements_all.txt:56 matches the pin.",
+    "file": "pyproject.toml",
+    "line": 30
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "The models pin must be a release whose ConfigEntry accepts the new step field (models PR 511), or the AcoustID settings raise a TypeError.",
+    "point": "Bump the music-assistant-models pin (1.1.258) to a release with the `step` field on ConfigEntry, or ConfigEntry raises a TypeError.",
     "raised_by": [
      "pullreview-6207940192",
-     "review-4814784676",
+     "review-4814784676"
+    ],
+    "settled_by": [
+     "review-4820532422"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm that models 1.1.260 includes the `step` field (models PR 511).",
+    "raised_by": [
      "pullreview-6215208300"
     ],
-    "settled_by": [],
-    "status": "open"
+    "settled_by": [
+     "issue-7470703782"
+    ],
+    "status": "addressed"
    }
   ],
   "hardware": {
@@ -35,7 +55,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This sets `step=0.01` on AcoustID's \"Minimum match score\" setting. The settings slider then no longer rounds the value up to 1.0. The change is small and right. One point from the earlier review is still open: whether the pinned models release accepts the new argument.\n\n**Requested changes**\n\n1. [PROBLEM] Still open: `music-assistant-models` is pinned to `1.1.260` (`pyproject.toml:30`, `requirements_all.txt:56`). Please confirm that this release has the `step` field on `ConfigEntry` (models PR 511). Otherwise `get_config_entries` in `music_assistant/providers/acoustid_lookup/provider.py:148` raises a TypeError, and both pins need bumping.",
+  "review": "Thanks @marcelveldt! This sets `step=0.01` on AcoustID's \"Minimum match score\" setting. The settings slider no longer moves in steps of 0.5, so the value isn't saved as 1.0 any more. The change is small and correct.\n\nThe earlier request about the models pin is fixed. Both pins are now `music-assistant-models==1.1.260`, and you confirmed that release includes the `step` field from models#511.\n\nLooks good. A maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -50,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "A small, correct fix for AcoustID's minimum score step. The only open point is confirming that models 1.1.260 accepts the step field."
+  "summary": "A one-line fix that makes AcoustID's minimum match score slider move in steps of 0.01. The earlier concern about the models pin is resolved, and nothing else is open."
  },
- "request_id": "server-8665-push-9f3f4cfe48c8",
- "seconds": 35.88083272600001,
- "credits": 18.94714
+ "request_id": "server-8665-issue-7470703782",
+ "seconds": 29.908301813999998,
+ "credits": 19.63182
 }
