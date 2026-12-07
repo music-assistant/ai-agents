@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e88071699c12d54cfe1ec60598a8fcf1ec6b047a",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/MaSession.kt",
+   "line": 80,
+   "explanation": "The watch still has its own copy of the protocol client: `MaSession`, `MaRepository`, its own DTOs and its own commands. The maintainers decided the PR should wait until the session, requests and DTOs are moved out of `composeApp` into a shared core module. This copy repeats cases the phone client already handles, such as the idle player queue id taken from `activeSource ?: currentMedia.sourceId` and `http` artwork.",
+   "fix": "Hold this PR until #1458 and the shared core module land, then rebase `:wearApp` on that core and keep only watch-specific code in `:watchShared`."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 29,
+   "explanation": "`versionCode` is fixed at 1019 instead of being derived from `version.properties`. Every release would upload the same code, and Play rejects an upload whose code isn't higher. The maintainers listed this as needed for the next version.",
+   "fix": "Derive the version code from `version.properties`, with the watch offset applied."
+  },
+  {
+   "severity": "problem",
+   "file": "wearApp/build.gradle.kts",
+   "line": 55,
+   "explanation": "`file(it as String)` resolves a relative `storeFile` from `wearApp/`, but `androidApp` resolves the same `keystore.properties` value from `androidApp/`. With a relative path, the watch release build can't find the keystore, or signs with a different key, and the Data Layer then never delivers the phone's config to it.",
+   "fix": "Resolve the path against the keystore file's own folder, e.g. `rootProject.file(\"androidApp/\" + it)`."
+  },
+  {
+   "severity": "problem",
+   "file": ".github/workflows/android-release.yml",
+   "line": 77,
+   "explanation": "The release workflow builds and uploads only `:androidApp`, so no watch bundle is ever published. The maintainers listed a watch release path as needed.",
+   "fix": "Add a step that builds and uploads the `:wearApp` bundle."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/build.gradle.kts",
+   "line": 123,
+   "explanation": "`coil.compose` is a dependency, but nothing in the module uses it, and the docs say the watch deliberately doesn't use Coil. The resources `ic_ma_play`, `ic_headphones`, `ic_queue`, `ic_speaker` and `volume_percent` are also unused. They all add size to the APK, which has minify off.",
+   "fix": "Remove the Coil dependency and the unused resources."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/kotlin/io/music_assistant/client/wear/ui/NowPlayingScreen.kt",
+   "line": 172,
+   "explanation": "The comment describes a `weight(1f, fill = false)` that the title's modifier doesn't have, and `wear-app.md` describes the same thing.",
+   "fix": "Add the weight or correct the comment and the doc."
+  },
+  {
+   "severity": "minor",
+   "file": "wearApp/src/main/res/xml/data_extraction_rules.xml",
+   "line": 3,
+   "explanation": "The comment says the server token is compiled in, but the token arrives through the Data Layer.",
+   "fix": "Correct the comment."
+  },
+  {
+   "severity": "minor",
+   "file": "watchShared/src/commonMain/kotlin/io/music_assistant/client/watch/data/ApiCommands.kt",
+   "line": 5,
+   "explanation": "The KDoc refers to a 'Wear module's copy' of the commands, but no such copy exists.",
+   "fix": "Drop the reference."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared code changes only add things: a new eager `WatchConfigPublisher` and a `WatchLink` binding. Nothing is removed or changed for existing callers, and iOS falls back to a no-op link.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 173
+  }
+ ],
+ "unread": [],
+ "summary": "The maintainers have put this PR on hold until #1458 and a shared core module land, because the watch duplicates the protocol client. Before it can ship, it also needs a version code from `version.properties`, a working release signing path and a release workflow for the watch bundle.",
+ "request_id": "mobile-app-1459-push-e88071699c12",
+ "seconds": 152.051198746,
+ "credits": 153.11124
+}
