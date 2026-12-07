@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e84827a63c425d070cb71c3a44d9fb9a76c08901",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+   "line": 64,
+   "explanation": "Several comments are long and explain internals. Examples are the seven-line comment on the `Failed` branch, the `WearDataLayerLink` class KDoc, and the comments in `SharedModule.kt`, `IosModule.kt` and `settings.gradle.kts`. The team guidelines ask for one or two lines. The KDoc also links `[OnCapabilityChangedListener]`, which is not imported, so the link does not resolve.",
+   "fix": "Cut each comment to one or two lines about what the code does, and write the listener name as plain text or as `CapabilityClient.OnCapabilityChangedListener`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No shared behavior is removed. The PR only adds an eager `WatchConfigPublisher` singleton that reads `ServiceClient.sessionState`. It falls back to a no-op `WatchLink` where none is bound (iOS), so the existing session handling does not change.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 170
+  },
+  {
+   "fact": "The `KEEP_AND_RETRY` check matches how `KtorServiceClient` builds the failure: an auto-login keeps the token and every other failure clears it. So a failed auto-login sends nothing to the watch, and a rejected token sends `SignedOut`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 707
+  }
+ ],
+ "unread": [],
+ "summary": "All points from the earlier reviews are now in the code: the `savedToken` check, the capability gate with its listener, the ungated revocation, the guard against a late callback and the docs. The only remaining point is a minor one about comment length.",
+ "request_id": "mobile-app-1458-push-e84827a63c42",
+ "seconds": 45.71452501500001,
+ "credits": 27.16764
+}
