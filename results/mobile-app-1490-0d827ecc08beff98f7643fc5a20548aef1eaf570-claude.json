@@ -1,0 +1,49 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0d827ecc08beff98f7643fc5a20548aef1eaf570",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "nav/src/commonMain/kotlin/io/music_assistant/client/nav/AdaptiveNavigationLayout.kt",
+   "line": 393,
+   "explanation": "The rail's bottom padding change has nothing to do with the settings screen and isn't mentioned in the description. `SidebarSections` is shared, so the modal drawer on phones also gets 16dp of extra bottom padding.",
+   "fix": "Mention it in the description or move it to its own PR, and confirm the drawer should change too."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/screens/SendspinSettingsScreen.kt",
+   "line": 644,
+   "explanation": "Two edits are unrelated churn: the continuation indent of `steps` changed, and the `DisplayString` KDoc now spells out the fully qualified name of `StringResource` even though it is already imported.",
+   "fix": "Revert both edits."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "No file in repo/ still imports `DisplayString`, `toDisplayString` or `clearFocusOnScroll` from `ui.compose.common`, or the old `settings.sections` symbols. Every caller, the androidApp tests included, now imports the new `ui.utils` or `settings.ui` packages.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/ConnectScreen.kt",
+   "line": 68
+  },
+  {
+   "fact": "androidApp tests can see the moved `ui-utils` helpers because androidApp already declares `ui-utils` as a test dependency.",
+   "file": "androidApp/build.gradle.kts",
+   "line": 130
+  },
+  {
+   "fact": "`ui-utils` now depends on compose resources, which `DisplayString` needs for `StringResource`.",
+   "file": "ui-utils/build.gradle.kts",
+   "line": 37
+  },
+  {
+   "fact": "The `SidebarSections` padding change reaches both callers: the rail and the modal drawer. It only adds 16dp of bottom padding, so nothing breaks.",
+   "file": "nav/src/commonMain/kotlin/io/music_assistant/client/nav/AdaptiveNavigationLayout.kt",
+   "line": 269
+  }
+ ],
+ "unread": [],
+ "summary": "The settings grid and the new `settings-ui` module are clean, and every caller of the moved helpers was updated. Only two minor points remain, both about unrelated changes: the shared sidebar padding and some formatting churn.",
+ "request_id": "mobile-app-1490-push-0d827ecc08be",
+ "seconds": 64.83266561300002,
+ "credits": 52.69294
+}
