@@ -1,13 +1,12 @@
-# Compare, 2026-12-07 12:24 UTC
+# Compare, 2026-12-07 13:20 UTC
 
-- PRs compared: 73
+- PRs compared: 71
 - Carried over: 39
-- Verdicts agreeing: 25, differing: 9
-- Statuses agreeing: 24, differing: 10
+- Verdicts agreeing: 23, differing: 9
+- Statuses agreeing: 22, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
-| desktop-app#274 | badges | maintainer merges | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
@@ -83,16 +82,16 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8720 | badges | maintainer asked: merge | approve requested |
-| server#8736 | verdict | almost ready | ready to merge |
-| server#8736 | status | waiting for author | needs maintainer attention |
-| server#8736 | reviewed_head_sha | 8cade4aa94a586713b927c5f0c6e152c11511b6d | 70b49fabc722cbf31ae7ab20e886d481894991ae |
-| server#8736 | attention_since | - | 2026-12-07T11:46:52Z |
-| server#8737 | badges | needs maintainer approval | - |
+| server#8720 | verdict | ready to merge | - |
+| server#8720 | status | needs maintainer attention | - |
+| server#8720 | reviewed_head_sha | 6254e956e76cf60731704eda09f81897214a84f0 | - |
+| server#8720 | attention_since | 2026-12-07T02:43:26Z | - |
+| server#8720 | badges | maintainer asked: merge, spec 3/3 | - |
+| server#8740 | badges | breaking change note: aiosendspin stream-clear listener change (no impact here), hardware confirmed | maintainer approved |
 
 ## Actions
 
-Backport agreeing: 32, differing: 2
+Backport agreeing: 31, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -104,6 +103,9 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- desktop-app#274
+- server#8736
+- server#8737
 
 ## Only here
 
@@ -168,4 +170,8 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8733
 - server#8734
 - server#8739
-- server#8740
+- server#8741
+- server#8742
+- server#8743
+- server#8744
+- server#8745
