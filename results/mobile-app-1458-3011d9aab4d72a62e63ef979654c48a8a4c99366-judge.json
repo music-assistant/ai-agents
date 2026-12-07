@@ -1,0 +1,138 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3011d9aab4d72a62e63ef979654c48a8a4c99366",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The success listener puts the `state` it captured, not the current `pending` state. If a sign-out arrives while `getCapability` is still running, the late callback can put the token back. A maintainer already raised this and it is still in the code. It counts as a problem, not a critical: the window is short and needs a sign-out right after sign-in.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+    "line": 61
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The KDoc links `[WatchConnectivityLink]`, which is not in this PR, and it spends several lines on internals. A maintainer already raised this as a nit.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+    "line": 22
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment refers to a future watchOS PR ('Until then\u2026'), so it will go stale.",
+    "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/IosModule.kt",
+    "line": 40
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The seven-line comment on the `Failed` branch repeats the one-line `KEEP_AND_RETRY` check and the KDoc.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+    "line": 62
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`runCatching` catches every Throwable around `link.publish` and only logs it. That keeps the collector alive, but it also hides programming errors. This is a style point.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+    "line": 38
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Decide the sign-out signal on the failure's own `savedToken`, and build the test failures the way `KtorServiceClient` does.",
+    "raised_by": [
+     "pullreview-6113477709",
+     "review-4740179097"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Make sure the watch link is universal and would work with any wearable app.",
+    "raised_by": [
+     "pullreview-6113719792"
+    ],
+    "settled_by": [
+     "issue-7292057816"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Blocking and should-fix items: gate `Configured` on the watch-app capability with a listener, never gate revocation, move the Siri commit out, drop the `binaries.framework` block, move `WatchConnectivityLink` to the watchOS PR, update the docs, and the nits.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ordering bug: the `getCapability` success callback puts the captured state, so a late callback can overwrite a newer `SignedOut`. Put it only while it is still the latest state.",
+    "raised_by": [
+     "issue-7396015237"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The class KDoc still links `[WatchConnectivityLink]`, which is no longer in this PR.",
+    "raised_by": [
+     "issue-7396015237"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @MrSnowflake! This PR adds a `:watch-contract` module and a `WatchConfigPublisher` that sends the server and token to a paired watch. On Android it uses the Wear OS Data Layer, and it only sends the token when the watch app is installed. On iOS a no-op link is used for now. The structure is clean and the earlier feedback is in.\n\nformatBCE's open point still needs fixing before this can merge. In `WearDataLayerLink.sendWhenWatchAppInstalled`, a late capability callback can put the token back after a sign-out. The `[WatchConnectivityLink]` KDoc nit is also still open.\n\n**Requested changes**\n\nNothing beyond those open points. Once they are fixed, a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone paired with a Wear OS watch",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "new",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One confirmed problem remains: a late capability callback can undo a sign-out. A maintainer already raised it and it is still open. The other findings are minor."
+ },
+ "request_id": "mobile-app-1458-push-3011d9aab4d7",
+ "seconds": 57.17915796200003,
+ "credits": 29.7996
+}
