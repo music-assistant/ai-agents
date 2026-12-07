@@ -10,9 +10,9 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "After the wait, the leader check and the join run without the new leader's lock. A stop that lands between the check and `set_members` could overlap the join. The window is short, and a failed join is caught and logged, so the group keeps playing. That keeps it minor.",
+    "reason": "`_join_released_members` runs after the old leader's lock is released. It checks the leader once, after the wait, and then runs `_activate_output_protocol` and `target.set_members` without the new leader's lock. A stop or member change in that short window could overlap the join. The window is narrow and the failure is caught and logged, so it stays minor.",
     "file": "music_assistant/providers/sync_group/player.py",
-    "line": 2020
+    "line": 2021
    }
   ],
   "spec": [],
@@ -23,12 +23,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This keeps a LinkPlay speaker (such as an Edifier on the WiiM provider) in a group that already plays over AirPlay. When the group's protocol can group members, the speaker now joins that protocol instead of following the leader natively. When a leader leaves, a member it lets go of gets a few seconds to come back on the group's protocol before it is dropped. Only generic LinkPlay players set the flag, so the change is narrow. Both paths have tests, and the READMEs are updated.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. The description says it hasn't run on the speakers yet. Before merging, please test with a LinkPlay speaker in an AirPlay group, including the leader leaving the group.",
+  "review": "Thanks @marcelveldt! This keeps a LinkPlay speaker in a group that plays over AirPlay. When the group already plays on a protocol that can group members, a speaker that prefers native grouping now joins that protocol instead of following the leader natively. After the leader leaves, a member it lets go of gets a few seconds to come back on the group's protocol before it is dropped. The change is narrow: only generic LinkPlay players set the flag. Both paths have tests, and the READMEs are updated.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. The description says it hasn't run on the speakers yet. Before merging, it should be tested with a LinkPlay speaker (such as an Edifier) in an AirPlay group, with the leader leaving the group.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": true,
-   "device": "LinkPlay speaker (e.g. Edifier) in an AirPlay group",
+   "device": "LinkPlay speaker (e.g. Edifier/WiiM) in an AirPlay group",
    "bugfix": true,
    "breaking": false,
    "board": {
@@ -38,9 +38,9 @@
     "draft": null
    }
   },
-  "summary": "A narrow LinkPlay/AirPlay grouping bug fix with no requested changes. It still needs a test on a real LinkPlay speaker."
+  "summary": "No requested changes; one minor point about a possible race in rejoining released members. It still needs a test with a LinkPlay speaker in an AirPlay group."
  },
- "request_id": "server-8718-issue-7467459928",
- "seconds": 26.087416243000007,
- "credits": 17.38702
+ "request_id": "server-8718-push-cb7883f91c81",
+ "seconds": 20.609561170999996,
+ "credits": 16.17544
 }
