@@ -1,17 +1,12 @@
-# Compare, 2026-12-07 09:23 UTC
+# Compare, 2026-12-07 10:19 UTC
 
-- PRs compared: 72
+- PRs compared: 71
 - Carried over: 39
-- Verdicts agreeing: 24, differing: 9
-- Statuses agreeing: 24, differing: 9
+- Verdicts agreeing: 24, differing: 8
+- Statuses agreeing: 23, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
-| client#382 | verdict | ready to merge | - |
-| client#382 | status | needs maintainer attention | - |
-| client#382 | reviewed_head_sha | 679c2a382dd8e9b3047034ba4d70dca359d32fd3 | - |
-| client#382 | attention_since | 2026-12-07T02:44:52Z | - |
-| client#382 | badges | maintainer merges | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
@@ -28,8 +23,9 @@
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1488 | verdict | ready to merge | almost ready |
 | mobile-app#1488 | badges | maintainer approved, ready to merge | maintainer approved |
-| mobile-app#1490 | reviewed_head_sha | de7c75f4ab488c55b819082d94982dca5972d6ab | 0d827ecc08beff98f7643fc5a20548aef1eaf570 |
-| mobile-app#1490 | badges | GitHub reports a conflict, local merge clean | - |
+| mobile-app#1490 | status | needs maintainer attention | waiting for author |
+| mobile-app#1490 | attention_since | 2026-12-07T08:51:34Z | - |
+| mobile-app#1490 | badges | maintainer said good to merge | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -82,9 +78,6 @@
 | server#7901 | reviewed_head_sha | 0a7ec58179d4b5879fbdc0d92640bbf6e6388af5 | - |
 | server#7901 | attention_since | 2026-11-18T05:53:00Z | - |
 | server#7901 | badges | - | first-time contributor, not reviewed on this head |
-| server#7970 | size | M | L |
-| server#7970 | attention_since | 2026-11-19T20:43:45Z | 2026-12-06T20:26:04Z |
-| server#7970 | badges | maintainer merges, maintainer reworked the PR, reviewed on Actions | first-time contributor |
 | server#8449 | verdict | almost ready | ready to merge |
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
@@ -93,7 +86,7 @@
 
 ## Actions
 
-Backport agreeing: 32, differing: 1
+Backport agreeing: 31, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -105,10 +98,11 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- server#7970
 
 ## Only here
 
-- desktop-app#273
+- desktop-app#274
 - frontend#3369
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -169,4 +163,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8730
 - server#8733
 - server#8734
-- server#8736
+- server#8737
+- server#8738
+- server#8739
