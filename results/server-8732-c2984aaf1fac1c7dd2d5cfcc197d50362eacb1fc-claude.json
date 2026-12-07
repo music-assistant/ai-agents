@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c2984aaf1fac1c7dd2d5cfcc197d50362eacb1fc",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`may_serve_playback` returns True when `allowed` is None and otherwise lets a provider through unless it is a music provider missing from `allowed`. The primary provider in `get_stream_providers` has already been looked up and found available, so the check gives the same result as the inline condition it replaces.",
+   "file": "music_assistant/controllers/streams/source_selection.py",
+   "line": 261
+  },
+  {
+   "fact": "`_get_audio_buffer` now calls `_source_selection` directly, but the `StreamsAudio.get_stream_providers` and `has_alternative_match_providers` wrappers stay, so the other caller, `stream_feeder.py`, still works. The test that stubs these methods already stubs them on `_source_selection`.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3475
+  },
+  {
+   "fact": "`track_playback_speed` is set from the same `extra_attributes` lookup earlier in the same loop pass, before the call that now uses it, so the value passed is unchanged.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2714
+  },
+  {
+   "fact": "`get_chained_ogg_stream` moved above the CRC table, which is fine: `_OGG_CRC_TABLE` is still built when the module loads and is only read inside `calculate_ogg_crc` at call time.",
+   "file": "music_assistant/controllers/streams/ogg_handler.py",
+   "line": 317
+  },
+  {
+   "fact": "`ServerDisconnectedError` is a subclass of `ClientConnectionError`, which the reconnect handlers still catch. A `ClientTimeout` with `total=None` turns off the overall timeout just as `total=0` did.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 213
+  }
+ ],
+ "unread": [],
+ "summary": "A behaviour-preserving cleanup: the merged access check, the direct source-selection calls, the radio and Ogg changes and the test-rig moves all match the old behaviour, and no schema numbers are affected. There is nothing to fix.",
+ "request_id": "server-8732-push-c2984aaf1fac",
+ "seconds": 108.073397962,
+ "credits": 98.368
+}
