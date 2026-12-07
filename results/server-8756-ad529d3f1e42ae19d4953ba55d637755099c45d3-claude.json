@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ad529d3f1e42ae19d4953ba55d637755099c45d3",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "AudioTags now reads the file name up to its extension, and for a URL it uses only the last part of the path. The builtin provider is the one caller outside Local files that reads the title and artists, and it falls back to the URL when the title is empty, so a stream without a path still gets a name.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 887
+  },
+  {
+   "fact": "album_artist_for now takes a TrackSummary instead of tags. Its only caller passes TrackSummary.from_tags(track_tags, track_dir, track_fields), so no caller is left on the old signature.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4205
+  },
+  {
+   "fact": "The CUE path calls _parse_album without track_fields, so it falls back to TrackFields.from_tags. CUE tracks take their artists and numbers from the sheet, so dropping the file-name guess for the audio file changes no track the sheet names.",
+   "file": "music_assistant/providers/filesystem_local/cue.py",
+   "line": 371
+  },
+  {
+   "fact": "The leftover track number of a re-read file is kept because the tracks controller keeps the stored number when an update brings none. The author pointed this out and it holds for every provider.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 1984
+  },
+  {
+   "fact": "A new install starts with CONF_LOCAL_FILES_FILE_NAMES_MIGRATED set, so only existing installs read their files again, once.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 352
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found. The single numbered name now keeps the rest as its title, and the author's answer on the remaining track numbers holds (tracks.py:1984). The shared tags.py change is safe for every caller, and no schema bump is needed.",
+ "request_id": "server-8756-issue-7499007716",
+ "seconds": 323.723425758,
+ "credits": 131.41664
+}
