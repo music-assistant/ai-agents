@@ -6,22 +6,22 @@
   "decisions": [
    {
     "ids": [
-     "B1",
+     "A1",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "AudioSourceStream.aclose reaches through two private attributes, self._streams._live_sources._close_audio_source. It works, but passing in the LiveSources object would be cleaner. This is optional.",
+    "reason": "AudioSourceStream.aclose reaches through `self._streams._live_sources._close_audio_source`, a private attribute of another class. Passing the LiveSources instance in would be cleaner. It is a maintainability point only: behaviour is correct.",
     "file": "music_assistant/controllers/streams/live_sources.py",
     "line": 132
    },
    {
     "ids": [
-     "B2"
+     "A2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helpers _audio_source_headers and _wav_passthrough_stream sit above the public AudioSourceStream and LiveSources classes. Only file order is affected.",
+    "reason": "Module-level private helpers `_audio_source_headers` (59) and `_wav_passthrough_stream` (78) sit above the public classes, while `_chunks_with_idle_ticks` is at the bottom (824). The file-ordering standard puts private code last. It is a style point only.",
     "file": "music_assistant/controllers/streams/live_sources.py",
     "line": 59
    }
@@ -30,16 +30,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7471219964"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the code that plays a live source on a player (Spotify Connect, AirPlay receiver, line-in) out of the streams controller into its own `live_sources.py`. The controller keeps thin pass-throughs for the route and for the calls from player providers. The error-log helper moves to `errors.py`, and the tests now build the new object. The public entry points, the sendspin import and the playback release path all behave as before.\n\nThis code streams to players, so a quick check with a live source on a real device is still worth doing.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This moves the code that plays a live source on a player (Spotify Connect, AirPlay receiver, line-in) out of the streams controller and into its own `live_sources.py`. The controller keeps thin pass-throughs for the stream route and the provider calls. The error-log helper moves to `errors.py`, and the tests now build the new object. The public entry points, the sendspin type import and the playback release path all behave as before. Your real-device runs on Squeezelite, Sonos HLS and Sendspin cover the paths this touches.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Any player playing a live source (e.g. Spotify Connect or line-in)",
+   "device": "Player with a live source (line-in), e.g. Sonos, Squeezelite, Sendspin",
    "bugfix": false,
    "breaking": false,
    "board": {
@@ -49,9 +51,9 @@
     "draft": null
    }
   },
-  "summary": "This refactor moves the live-source code without changing behaviour. Only optional points on file structure were found, and a check on a real device is still recommended."
+  "summary": "A refactor that moves live-source streaming into its own file with no change in behaviour. There are only minor style points, and the author has tested it on real devices."
  },
- "request_id": "server-8730-issue-7470670733",
- "seconds": 23.341983637,
- "credits": 15.51296
+ "request_id": "server-8730-issue-7471220473",
+ "seconds": 22.708122335,
+ "credits": 16.95506
 }
