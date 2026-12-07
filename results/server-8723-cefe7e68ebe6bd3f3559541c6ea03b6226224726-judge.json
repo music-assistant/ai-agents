@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cefe7e68ebe6bd3f3559541c6ea03b6226224726",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The comment still says a background read to the track's end would report it as streamed. ReadAhead now holds back those reports until playback starts, so that reason no longer applies. The cap is still useful, because running out early marks the prefetch as failed.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 773
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! With crossfade on, the queue's flow stream reads the start of the next track early so the fade-in is ready. Before this PR, that early read already counted as playback and was reported to Qobuz, Deezer and Yandex Music. Now those reports wait until the track's first audio actually goes out to the player. A track that is read early but never played reports nothing. Moving the 'already streamed' check into `_notify_provider_stream_started` keeps every other caller working as before. The new tests cover a track that plays, one that is stopped partway and one that is never reached.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because it changes the stream path that feeds speakers, it should get a quick check on a real AirPlay or Snapcast speaker with crossfade on.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "AirPlay or Snapcast speaker playing a queue with crossfade on",
+   "bugfix": true,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This fixes early and false play reports for crossfaded tracks. I found no blocking issues, only one minor stale comment; it still needs a test on a real speaker."
+ },
+ "request_id": "server-8723-issue-7468021404",
+ "seconds": 30.625962524999977,
+ "credits": 26.42108
+}
