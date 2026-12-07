@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "grok-4.7",
+ "head_sha": "66d8497788dca30c814df603b8020f970f914521",
+ "findings": [
+  {
+   "severity": "critical",
+   "file": "docker-examples/docker-compose.pulse.yml",
+   "line": 36,
+   "explanation": "PULSE_COOKIE is set to /run/user/<id>/pulse/cookie, but only the runtime directory is mounted; the Pulse cookie lives in ~/.config/pulse/cookie and that mount is left commented out, so a normal PulseAudio server rejects the client."
+  },
+  {
+   "severity": "problem",
+   "file": "docker-examples/docker-compose.pulse.yml",
+   "line": 35,
+   "explanation": "PULSE_SERVER's default expands ${SENDSPIN_USER_ID} with no fallback, while the runtime-dir volume defaults to uid 1000, so leaving SENDSPIN_USER_ID unset (the documented run-as-root case) mounts /run/user/1000 but points the client at /run/user//pulse/native."
+  },
+  {
+   "severity": "problem",
+   "file": "docker-compose.build.yml",
+   "line": 29,
+   "explanation": "Uncommenting the Pulse mount no longer works: the container path is interpolated from the host environment, not from the SENDSPIN_USER_ID key in this file, so it becomes /run/user//pulse/native while the host side stays /run/user/1000."
+  },
+  {
+   "severity": "problem",
+   "file": "README.md",
+   "line": 316,
+   "explanation": "This still says the container runs as root with CAP_DAC_OVERRIDE so the socket uid does not matter, but the new default Compose file drops the player to SENDSPIN_USER_ID with --no-new-privs, so a 0700 runtime directory does deny the player."
+  },
+  {
+   "severity": "minor",
+   "file": "README.md",
+   "line": 55,
+   "explanation": "The new quickstart refers to the SENDSPIN_* table above, but that table is still below this section."
+  },
+  {
+   "severity": "minor",
+   "file": "docker-examples/.env.example",
+   "line": 51,
+   "explanation": "The PulseAudio note tells users to uncomment environment and socket mounts in docker-compose.yml, but this example already enables Pulse and mounts the runtime directory in docker-compose.pulse.yml."
+  }
+ ],
+ "request_id": "local-audio-addon-69-push-66d8497788dc",
+ "seconds": 379.638831139,
+ "credits": 122.0414
+}
