@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5dd3358654ecff6f9dc6a8e7d5ce13642de12cf1",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper `_stream_owns_session` has a docstring of several lines with a parameter list; the guidelines ask for one line on private functions.",
+    "file": "music_assistant/controllers/streams/live_sources.py",
+    "line": 865
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This moves the check for whether a newer request took over a live source into one shared helper, used by both the plain stream and the raw PCM stream. A live HLS request for a session that was replaced is now turned away quietly with a 404, as the stream route already does, instead of logging an error. The new `AudioSourceSupersededError` subclasses `AudioError`, so existing callers still catch it. New tests cover the takeover, provider-gone and hang-up paths.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. Because this code streams to players, a quick check on a real player with a live source (such as Spotify Connect or an AirPlay receiver) would still help.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Any player playing a live source (Spotify Connect, AirPlay receiver)",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A clean refactor of the live source ownership check, plus a quieter HLS superseded path; only a minor docstring point, and no changes requested."
+ },
+ "request_id": "server-8733-issue-7472547067",
+ "seconds": 20.462100506000013,
+ "credits": 16.8606
+}
