@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "061fb219ebc670d593b9c792563302d54bc061a5",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Without a decoded format, arriving_audio_format returns streamdetails.audio_format itself. That is the object FFMpeg receives as input_format, so the removed line only assigned the codec to itself.",
+   "file": "music_assistant/helpers/audio.py",
+   "line": 713
+  },
+  {
+   "fact": "FFMpeg's stderr reader already copies the detected codec, sample rate, bit depth and bit rate onto input_format in place, so streamdetails still gets them without the removed line.",
+   "file": "music_assistant/helpers/ffmpeg.py",
+   "line": 272
+  },
+  {
+   "fact": "No other test fake relied on the removed fake codec probe (_probed_codec_type). The subclasses of _FakeFFMpeg don't touch input_format.codec_type.",
+   "file": "tests/controllers/streams/test_get_media_stream.py",
+   "line": 256
+  }
+ ],
+ "unread": [],
+ "summary": "The removed line in _get_media_stream assigned the codec to itself and did nothing, so playback doesn't change. The two new tests run ffmpeg on a real file and check the detected format on the stream details, and on the decoded format when a provider decoded the audio. No issues found.",
+ "request_id": "server-8739-push-061fb219ebc6",
+ "seconds": 59.848402764000014,
+ "credits": 35.0835
+}
