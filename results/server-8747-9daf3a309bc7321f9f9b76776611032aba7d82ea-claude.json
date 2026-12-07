@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9daf3a309bc7321f9f9b76776611032aba7d82ea",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "Dockerfile",
+   "line": 7,
+   "explanation": "The provider now sends SHUFFLE=, REPEAT= and the shuffle/repeat names in CONTROLS, and expects shuffle/repeat events. The pinned binary is still v0.5.23, which predates airplay-cli#155, so if this is merged as is the buttons still do nothing and the old binary gets keys it does not know.",
+   "fix": "Raise CLIAIRPLAY_VERSION to the airplay-cli release that contains #155 in this PR before it leaves draft."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Every change is inside the AirPlay provider. The only callers of the changed get_remote_controls(), which now returns RemoteControls instead of a list, are _take_remote_controls() in stream.py and the AirPlay tests.",
+   "file": "music_assistant/providers/airplay/stream.py",
+   "line": 2102
+  },
+  {
+   "fact": "The new taps use the existing players.cmd_shuffle and cmd_repeat. These already send the change to a queue or source, and they turn down a dynamic queue or an unknown repeat mode, which the receiver is never offered anyway.",
+   "file": "music_assistant/controllers/players/playback.py",
+   "line": 269
+  }
+ ],
+ "unread": [],
+ "summary": "The shuffle/repeat handling, the state sync and the storm-guard changes look correct and are well tested. One problem: the pinned airplay-cli binary still has to be raised to the release with the new commands.",
+ "request_id": "server-8747-issue-7494359063",
+ "seconds": 134.62534115200003,
+ "credits": 71.85746
+}
