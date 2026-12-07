@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "66d8497788dca30c814df603b8020f970f914521",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "docker-examples/docker-compose.pulse.yml",
+   "line": 34,
+   "explanation": "The environment defaults use `${SENDSPIN_USER_ID}` without a fallback, but the runtime-directory mount on line 75 uses `${SENDSPIN_USER_ID:-1000}`. If a user removes `SENDSPIN_USER_ID` from the `.env` to run as root, the directory is mounted at `/run/user/1000` while `PULSE_SERVER` points to `/run/user//pulse/native`, so pulse output fails. Lines 32-34 of `docker-compose.yml` have the same mismatch with its commented runtime-directory mount.",
+   "fix": "Use `${SENDSPIN_USER_ID:-1000}` in the three defaults, the same as the mounts."
+  },
+  {
+   "severity": "minor",
+   "file": "docker-examples/.env.example",
+   "line": 51,
+   "explanation": "This comment was copied from the root `.env.example`. It tells users to uncomment `environment:` and the two PulseAudio socket mounts in `docker-compose.yml`, but `docker-compose.pulse.yml` already sets the environment and mounts the whole runtime directory.",
+   "fix": "Say that `docker-compose.pulse.yml` already sets these, and that the `LOCAL_AUDIO_*` lines are only needed to override the defaults."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The release asset generator reads the renamed build file, which still has `build: .`, so the pinned release Compose file is still generated from the build-from-source project.",
+   "file": "scripts/compose_pinned.sh",
+   "line": 28
+  },
+  {
+   "fact": "The smoke test now expects `Open Home Foundation`, which matches what the run script writes. This change comes from main (#72) and does not hide a regression.",
+   "file": "rootfs/etc/s6-overlay/s6-rc.d/sendspin-cli/run",
+   "line": 52
+  }
+ ],
+ "unread": [],
+ "summary": "The delta derives the PulseAudio paths from `SENDSPIN_USER_ID` and moves the PR's changelog entry to 0.3.5 on top of main's 0.3.4. Two minor points remain: the user-id fallback is inconsistent between the environment defaults and the mounts, and a comment in the example `.env.example` was copied from the root file and does not fit the PulseAudio example.",
+ "request_id": "local-audio-addon-69-push-66d8497788dc",
+ "seconds": 88.64689917499993,
+ "credits": 41.31904
+}
