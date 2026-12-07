@@ -1,0 +1,107 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a8bedea3b26b5f6bf8c0241ae73bef2f28a19745",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "critical",
+    "reason": "Take an untagged `50 Cent - In Da Club.mp3`. The old rule gave it artist 50 Cent, title In Da Club and track 50. Each part of `named_by_earlier_rule` misses it: the artist isn't a digit, `earlier_name == name_now`, there is only one separator, and the separator is present. So the file is never read again and keeps track 50, as do `3 Doors Down` (track 3) and `10cc` (track 10). The query doesn't load the stored track number, so the check can't spot the old guess. The PR description names this exact case.",
+    "file": "music_assistant/providers/filesystem_local/file_names.py",
+    "line": 163
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The 7-field cache entries are dropped on upgrade, so `_summaries_before` comes back empty. This only matters for partly tagged files: an album tag but no artist, mixed with tagged siblings that have no album-artist tag, on an album not identified by its folder. Fully untagged files have no album, and files with artist \"01\" are re-read anyway. Too narrow to count as a problem.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 503
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "With one numbered name, `len(titles) == 1` splits `01 - Come As You Are - Live` into artist \"Come As You Are\" and title \"Live\". The README says the split happens only when the titles differ. The new sync test asserts this split as correct.",
+    "file": "music_assistant/providers/filesystem_local/file_names.py",
+    "line": 204
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The CUE path calls `_parse_album` without `track_fields`, so `TrackFields.from_tags` no longer falls back to the companion file's name. This only matters when the CUE sheet has no PERFORMER and the audio has no artist tag.",
+    "file": "music_assistant/providers/filesystem_local/cue.py",
+    "line": 371
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: track number, artist and title from the file name, only when the other files of the folder agree",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/file_names.py:97 (read_file_names), tests/providers/filesystem_local/test_file_names.py"
+   },
+   {
+    "requirement": "Server: one targeted re-read of the files that were imported with the old file name rule",
+    "status": "partly-met",
+    "evidence": "music_assistant/providers/filesystem_local/__init__.py:2997 and file_names.py:141 add the re-read, but files whose only old error is the track number (e.g. `50 Cent - In Da Club.mp3`) aren't selected (file_names.py:163)."
+   },
+   {
+    "requirement": "Artist and album from the folder names stay out of scope (moved to backlog#615).",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/file_names.py reads only file names, not folder names."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This reads the names of untagged files in a folder together. Track numbers, artists and titles only fill what the tags leave out, and tracks named by the old rule are read again once. The approach is solid and well tested. Two things need attention before merge.\n\n**Requested changes**\n\n1. [CRITICAL] The one-time re-read (backlog#614, second item) misses files whose title and artist were already right but whose track number was the old leading-number guess. `50 Cent - In Da Club.mp3`, `3 Doors Down - \u2026` and `10cc - \u2026` fail every check in `named_by_earlier_rule` (`music_assistant/providers/filesystem_local/file_names.py:163`), so they keep track 50, 3 and 10 after the upgrade. The check needs the stored track number, for example by selecting it in `_files_named_by_earlier_rule` and matching it against the old leading-digit guess.\n2. [PROBLEM] A numbered file alone in its folder is still split on ` - ` (`file_names.py:204`, `len(titles) == 1`). So `01 - Come As You Are - Live.mp3` gets the artist \"Come As You Are\" and the title \"Live\". The README says the split happens only when the titles differ, and no other name confirms it here. Either keep the rest as the title for a single file, or document this case and update the sync test that asserts it.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/filesystem_local/file_names.py",
+    "line": 163,
+    "body": "[CRITICAL] A file like `50 Cent - In Da Club.mp3` (or `3 Doors Down - \u2026`, `10cc - \u2026`) got the right title and artist from the old rule but a wrong track number (50, 3, 10). It fails every branch here, so it's never read again and keeps that track number. Load the stored track number too, and treat a match with the old leading-digit guess as named by the earlier rule.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/providers/filesystem_local/file_names.py",
+    "line": 204,
+    "body": "[PROBLEM] With one name, `len(titles) == 1` splits `01 - Come As You Are - Live` into artist \"Come As You Are\" and title \"Live\". The README says this split happens only when the titles differ, and a single file has no other names to confirm it. Keep the rest as the title, or document this case.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     614
+    ],
+    "covers": "Covers both items of backlog#614: reading names judged per folder, and a one-time re-read of tracks named by the old rule. The re-read misses old track-number-only guesses.",
+    "draft": null
+   }
+  },
+  "summary": "The one-time re-read misses files whose only old error was a leading-number track guess, and a single numbered file is still split on ` - `, unlike what the README says. Not ready yet."
+ },
+ "request_id": "server-8756-issue-7498332428",
+ "seconds": 217.1479830599999,
+ "credits": 72.53248
+}
