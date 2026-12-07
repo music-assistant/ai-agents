@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 00:40 UTC
+# Compare, 2026-12-07 01:19 UTC
 
 - PRs compared: 70
 - Carried over: 40
 - Verdicts agreeing: 22, differing: 8
-- Statuses agreeing: 23, differing: 7
+- Statuses agreeing: 22, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -81,9 +81,10 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8690 | verdict | ready to merge | - |
+| server#8690 | status | needs maintainer attention | - |
 | server#8690 | reviewed_head_sha | 6acd4e873db9cd15c97dc9906c0ef4e003aeb97c | - |
-| server#8690 | attention_since | 2026-12-06T18:45:07Z | 2026-12-06T23:07:19Z |
-| server#8690 | badges | approve request covers an older head, maintainer merges | not reviewed on this head |
+| server#8690 | attention_since | 2026-12-06T18:45:07Z | - |
+| server#8690 | badges | approve request covers an older head, maintainer merges | - |
 
 ## Actions
 
@@ -164,5 +165,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8716
 - server#8720
 - server#8721
-- server#8722
 - server#8723
+- server#8724
+- server#8725
+- server#8726
