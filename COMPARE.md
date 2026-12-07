@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 16:19 UTC
+# Compare, 2026-12-07 17:18 UTC
 
-- PRs compared: 68
+- PRs compared: 67
 - Carried over: 37
-- Verdicts agreeing: 23, differing: 8
-- Statuses agreeing: 20, differing: 11
+- Verdicts agreeing: 23, differing: 7
+- Statuses agreeing: 20, differing: 10
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -21,15 +21,9 @@
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
-| mobile-app#1458 | verdict | almost ready | - |
-| mobile-app#1458 | status | waiting for author | needs maintainer attention |
-| mobile-app#1458 | reviewed_head_sha | 98da0d6333787538c0866a59baa3811d7129b8c4 | - |
-| mobile-app#1458 | attention_since | - | 2026-12-07T15:17:23Z |
-| mobile-app#1458 | badges | no GPT review, open maintainer point, spec n/a (preparatory) | first-time contributor, not reviewed on this head |
 | mobile-app#1459 | status | needs maintainer attention | waiting for author |
-| mobile-app#1459 | reviewed_head_sha | 45f12b517331e5c77b2cbd97f3adb01bd35d88b9 | e88071699c12d54cfe1ec60598a8fcf1ec6b047a |
 | mobile-app#1459 | attention_since | 2026-12-03T22:59:04Z | - |
-| mobile-app#1459 | badges | - | first-time contributor, open maintainer point |
+| mobile-app#1459 | badges | on hold per maintainer | - |
 | mobile-app#1488 | status | waiting for author | needs maintainer attention |
 | mobile-app#1488 | attention_since | - | 2026-12-06T22:22:06Z |
 | mobile-app#1488 | badges | maintainer approved (older head), needs rebase | maintainer approved, open maintainer point |
@@ -93,22 +87,25 @@
 
 ## Actions
 
-Backport agreeing: 30, differing: 1
+Backport agreeing: 29, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | local-audio-addon#69 | ask hardware | - | would do |
+| mobile-app#1459 | ask hardware | - | would do |
+| mobile-app#1459 | board offer | - | would do |
 | mobile-app#1488 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- frontend#3584
+- mobile-app#1458
 
 ## Only here
 
 - frontend#3369
+- frontend#3588
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -176,3 +173,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8746
 - server#8747
 - server#8748
+- server#8749
