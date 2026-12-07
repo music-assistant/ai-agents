@@ -1,110 +1,6 @@
 {
- "last_run_at": "2026-12-07T20:43:05Z",
+ "last_run_at": "2026-12-07T21:43:19Z",
  "prs": {
-  "frontend#2539": {
-   "repo": "frontend",
-   "number": 2539,
-   "title": "Add custom genre image upload and rendering",
-   "author": "jozefKruszynski",
-   "draft": false,
-   "head_sha": "e0d5eaf25c622543fbddaa5dfbdf8beaa7d595aa",
-   "last_activity": "2026-11-16T15:49:25Z",
-   "size": "L",
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-11-11T16:04:55Z",
-   "backport": false,
-   "auto_approved_at": null,
-   "copilot_on_head": "true",
-   "waiting_for_copilot": false,
-   "review_incomplete": false,
-   "support_issues": [],
-   "reviewed_head_sha": "e0d5eaf25c622543fbddaa5dfbdf8beaa7d595aa",
-   "last_activity_seen": "2026-12-02T20:53:12Z",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 2,
-     "note": "incremental on a43aa32: no new findings, both minors still open"
-    },
-    "gpt": {
-     "status": "ok",
-     "head_sha": "a43aa32fa65a2d9c1e68afaf58c04afc4063e3f7"
-    },
-    "sage": {
-     "status": "ok",
-     "head_sha": "a43aa32fa65a2d9c1e68afaf58c04afc4063e3f7",
-     "rejected": 2,
-     "note": "2 problems about WebRTC chunking rejected: frontend#3160 is merged, those files are not in the diff on the merged base"
-    }
-   },
-   "last_run_reviewed": "2026-12-02T12:54:56Z",
-   "merge_conflict": false,
-   "posted_review": {
-    "head": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
-    "event": "COMMENT",
-    "url": "https://github.com/music-assistant/frontend/pull/2539#pullrequestreview-5921371061",
-    "at": "2026-11-16T14:10:55Z",
-    "by": "triage",
-    "note": "first dispatch stuck in queue; landed on the retry"
-   },
-   "behind": false,
-   "hardware_test": "not needed",
-   "gpt": {
-    "status": "ok",
-    "model": "gpt-6.1-sol",
-    "head_sha": "cc1a2d9ce22506b5cd6f28efe82a4c8138268b2e",
-    "findings": 0
-   },
-   "sage": {
-    "status": "ok",
-    "model": "claude-opus-5.5",
-    "head_sha": "cc1a2d9ce22506b5cd6f28efe82a4c8138268b2e",
-    "findings": 3
-   },
-   "summary": "Custom genre image upload and rendering. Earlier [PROBLEM] (stale copy of frontend#3160) resolved: the author merged #3160's head c0dc4a9 and the shared files now match it exactly; Sage's repeat of that point rejected. No critical/problem. Minors: double error toast on a failed remove (removeGenreImage lacks suppressGlobalError; Sage also), leftover schema_version in test mocks, MB vs MiB wording. stvncode's (Team) question answered by the author, waits on him. Merge order: #3160, server#5753, then this (it now contains all of #3160).",
-   "human_reviews": {
-    "reviewers": [
-     {
-      "login": "jozefKruszynski",
-      "state": "COMMENTED (PR author, thread replies)",
-      "commit": "36ddf9636773d2270a02ad563a0e1c7a10e10b80",
-      "team": true
-     }
-    ],
-    "open_points": [
-     {
-      "by": "stvncode",
-      "url": "https://github.com/music-assistant/frontend/pull/2539#issuecomment-6563885263",
-      "summary": "Asked for news on the backend PR. Author answered 2026-11-11 (issuecomment-6800762434) with the merge order; stvncode has not come back.",
-      "waiting_on": "maintainer",
-      "team": true
-     }
-    ],
-    "addressed_count": 0
-   },
-   "skipped_files": [],
-   "updated": "2026-11-16T13:23:25Z",
-   "base": "main",
-   "schema": {
-    "MIN_SERVER_SCHEMA_VERSION": 113
-   },
-   "blast_radius": "Shared code changed by the genre part: itemArtwork's gradient and EditorialMediaCard's isGenre now go through usesGenreIconTreatment (editorialArtwork.ts:62). Callers: EditorialGenreTile.vue, EditorialMediaCard.vue, EditorialHeroCard.vue:70. It is safe because usesGenreIconTreatment returns exactly the old `media_type === GENRE` result unless getCustomImage finds a builtin image under custom_images/ (customImage.ts:24-30), a path only the new server set_image writes; non-genre items and genres without an upload are unchanged. Eventbus gets a new event type only. The sendCommand catch change (index.ts ~4196) and webrtc send chunking are #3160's code, identical to its head; MessageTooLargeError is rethrown only from WebRTCTransport.send, every other transport error still becomes ConnectionLostError. | Test-only scope; no runtime code. The webrtc-transport and pendingCommands additions only add cases (no existing assertion changed) and match the constants in src/plugins/remote/webrtc-transport.ts:61-65 and the >= 4 MiB refusal at :209.",
-   "unproven": [
-    "Merge order: this PR now contains #3160's full change. Merging this before #3160 would land the chunking without #3160's own review/approval; maintainers should decide whether #3160 merges first (author's stated order: #3160, server#5753, then this).",
-    "server#5753 (music/genres/set_image, remove_image) is still open; this PR must not merge before it.",
-    "The 'reports a failed remove' test rejects with a plain Error and mocks the whole api, so it cannot catch the double toast the earlier bot run noted as a minor (removeGenreImage at src/plugins/api/index.ts:1789 sends without suppressGlobalError while the dialog also toasts). That minor was never posted; it belongs to part 1's source review."
-   ],
-   "review_tokens": {
-    "head": "a43aa32fa65a2d9c1e68afaf58c04afc4063e3f7",
-    "mode": "incremental",
-    "review": 108023,
-    "self_check": null,
-    "subagents": 1
-   },
-   "base_merge_note": "2026-12-01: head b9520b5 only merges main in (frontend#3160 now on main, its files left the PR diff); the remaining own diff is unchanged. Earlier findings and verdict carried over."
-  },
   "frontend#2617": {
    "repo": "frontend",
    "number": 2617,
@@ -3762,14 +3658,6 @@
     "open maintainer point"
    ]
   },
-  "server#8376": {
-   "repo": "server",
-   "number": 8376,
-   "title": "Use cached recommendations when refilling an Endless Mix",
-   "size": "S",
-   "auto_approved_at": "2026-11-30T20:47:05Z",
-   "closed": true
-  },
   "server#8384": {
    "repo": "server",
    "number": 8384,
@@ -5523,49 +5411,6 @@
     "maintainer merges"
    ]
   },
-  "desktop-app#277": {
-   "repo": "desktop-app",
-   "number": 277,
-   "title": "Upgrade the Flatpak to GNOME Platform 51",
-   "author": "teancom",
-   "head_sha": "800f559f8d5b656001ff8bedf48a19ed95610176",
-   "reviewed_head_sha": "800f559f8d5b656001ff8bedf48a19ed95610176",
-   "last_activity_seen": "2026-12-07T19:48:56Z",
-   "size": "S",
-   "draft": false,
-   "verdict": "almost ready",
-   "status": "needs maintainer attention",
-   "attention_since": "2026-12-07T20:43:36Z",
-   "hardware_test": "confirmed (PR body: in-place upgrade tested on ARM64; x86-64 and NVIDIA Wayland retest still to do)",
-   "findings": {
-    "claude": {
-     "critical": 0,
-     "problem": 0,
-     "minor": 0
-    },
-    "gpt": {
-     "status": "ok",
-     "confirmed": 0
-    },
-    "sage": {
-     "status": "ok",
-     "confirmed": 0
-    }
-   },
-   "posted_review": {
-    "url": "https://github.com/music-assistant/desktop-app/pull/277#pullrequestreview-6228449814",
-    "head": "800f559f8d5b656001ff8bedf48a19ed95610176"
-   },
-   "badges": [
-    "maintainer merges",
-    "author asked: x86-64 and NVIDIA Wayland retest"
-   ],
-   "human_reviews": {
-    "open_points": [],
-    "addressed": 0
-   },
-   "approval_blocked": "author is a Team member; another maintainer reviews and merges"
-  },
   "mobile-app#1495": {
    "repo": "mobile-app",
    "number": 1495,
@@ -5607,6 +5452,59 @@
     "addressed": 0
    },
    "approval_blocked": "author is a Team member; another maintainer reviews and merges"
+  },
+  "server#8750": {
+   "repo": "server",
+   "number": 8750,
+   "title": "Show artist images in the statistics",
+   "author": "stvncode",
+   "head_sha": "0808e7e4eb776650915bfc7dbfe80994f4de9ea1",
+   "reviewed_head_sha": "0808e7e4eb776650915bfc7dbfe80994f4de9ea1",
+   "last_activity_seen": "2026-12-07T21:10:50Z",
+   "size": "M",
+   "draft": false,
+   "verdict": "ready to merge",
+   "status": "needs maintainer attention",
+   "attention_since": "2026-12-07T21:10:50Z",
+   "approval_blocked": "it changes core statistics code, so another maintainer approves it",
+   "hardware_test": "not needed",
+   "gpt": {
+    "status": "ok",
+    "findings": []
+   },
+   "sage": {
+    "status": "ok",
+    "findings": []
+   },
+   "claude": {
+    "status": "ok",
+    "findings": [],
+    "self_check": {
+     "confirmed": 0,
+     "downgraded": 0,
+     "rejected": 0
+    }
+   },
+   "full_review": {
+    "head": "0808e7e4eb776650915bfc7dbfe80994f4de9ea1",
+    "reason": "reviewed on Actions",
+    "since_full_lines": 0
+   },
+   "posted_review": {
+    "url": "https://github.com/music-assistant/server/pull/8750#pullrequestreview-6229685520",
+    "head": "0808e7e4eb776650915bfc7dbfe80994f4de9ea1"
+   },
+   "human_reviews": {
+    "reviewers": [
+     "stvncode (author)"
+    ],
+    "open_points": [],
+    "addressed": "1 (Copilot's test-fixture point, fixed in 0808e7e)"
+   },
+   "badges": [
+    "maintainer approval needed"
+   ],
+   "schema": {}
   }
  }
 }
