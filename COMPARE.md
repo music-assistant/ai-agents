@@ -1,12 +1,13 @@
-# Compare, 2026-12-07 02:24 UTC
+# Compare, 2026-12-07 03:23 UTC
 
-- PRs compared: 71
+- PRs compared: 72
 - Carried over: 40
-- Verdicts agreeing: 24, differing: 7
-- Statuses agreeing: 24, differing: 7
+- Verdicts agreeing: 25, differing: 7
+- Statuses agreeing: 25, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
+| client#382 | badges | maintainer merges | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
 | frontend#3011 | size | - | L |
@@ -84,10 +85,11 @@
 
 ## Actions
 
-Backport agreeing: 30, differing: 1
+Backport agreeing: 31, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| client#382 | approve bump | did | - |
 | mobile-app#1488 | board offer | - | would do |
 | mobile-app#1490 | board offer | - | would do |
 | server#8721 | board offer | - | would do |
@@ -96,12 +98,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8706
-- server#8716
+- server#8728
 
 ## Only here
 
-- client#382
 - frontend#3369
 - home-assistant-addon#52
 - local-audio-addon#71
@@ -161,6 +161,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8713
 - server#8720
 - server#8723
-- server#8727
-- server#8728
 - server#8729
+- server#8730
+- server#8732
