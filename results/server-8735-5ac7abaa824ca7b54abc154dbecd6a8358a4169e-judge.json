@@ -10,7 +10,7 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The live source route still increments and decrements _active_output_streams by hand instead of using _count_as_output_stream; the counting is still correct, it is only inconsistent.",
+    "reason": "The live source route still changes `_active_output_streams` by hand in a try/finally (lines 249 and 286). The other routes now use `_count_as_output_stream`. The count is still right, so this is only a missed consolidation, not a bug.",
     "file": "music_assistant/controllers/streams/live_sources.py",
     "line": 249
    }
@@ -18,7 +18,7 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Run the change on a real device, ideally one that needs a declared content length.",
+    "point": "Run the change on a real device, ideally a player that needs a declared content length.",
     "raised_by": [
      "pullreview-6216430505"
     ],
@@ -36,12 +36,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR removes small repeats from the stream routes. The 12-hour declared length now has a named constant. The played-out wait and the stream error line are each written in one place. The item, flow and file routes count active streams through the shared helper. Player hang-ups are caught as `ConnectionError` on every route. The lead-out constants have names that fit both kinds of stream. Behaviour stays the same, and your tests on real devices back that up.\n\nIt looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR removes small repeats from the stream routes. The 12-hour declared length now has a named constant. The played-out wait and the stream error line are each written in one place. The item, flow and file routes count active streams through the shared helper. Player hang-ups are caught as `ConnectionError` on every route, which still covers `BrokenPipeError` and `ConnectionResetError`. The lead-out constants have names that fit both kinds of stream. Behaviour stays the same, and your tests on real devices back that up.\n\nIt looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Chromecast or Squeezelite player; ideally one needing a content length",
+   "device": "Chromecast or Squeezelite player; ideally one that needs a content length",
    "bugfix": false,
    "breaking": false,
    "board": {
@@ -51,9 +51,9 @@
     "draft": null
    }
   },
-  "summary": "A refactor of the stream routes with no behaviour change; one minor inconsistency in the live source counter, nothing blocking. The author tested it on real devices."
+  "summary": "A maintenance refactor of the stream routes with no behaviour change. The only finding is a minor missed consolidation in the live source route. The lead tested it on real devices."
  },
- "request_id": "server-8735-issue-7475370732",
- "seconds": 24.627688459000012,
- "credits": 16.65832
+ "request_id": "server-8735-push-5ac7abaa824c",
+ "seconds": 25.85625017599999,
+ "credits": 18.16818
 }
