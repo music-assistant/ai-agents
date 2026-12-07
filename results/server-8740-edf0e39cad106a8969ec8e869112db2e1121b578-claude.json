@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "edf0e39cad106a8969ec8e869112db2e1121b578",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "All changes are inside providers/ and tests/. The only callers that use the visualizer spectrum and peak values are the Hue and LIFX bridges, which pass frames to the shared AudioAnalyzer. The analyzer now does its own per-bin smoothing, so no other consumer relied on the smoothing the library used to do.",
+   "file": "music_assistant/providers/hue_entertainment/bridge.py",
+   "line": 331
+  },
+  {
+   "fact": "LIFX feeds the same AudioAnalyzer, so it gets the new smoothing, noise gate and peak cutoff in the same way as Hue.",
+   "file": "music_assistant/providers/lifx_entertainment/bridge.py",
+   "line": 254
+  },
+  {
+   "fact": "The WLED bridge treats a missing cached loudness or spectrum (None) as silence when it builds a packet. Sending silence still resets the state and sends all zeros.",
+   "file": "music_assistant/providers/wled_audio_sync/bridge.py",
+   "line": 159
+  },
+  {
+   "fact": "The aiosendspin pin was bumped in both places it is declared, so they stay in step.",
+   "file": "requirements_all.txt",
+   "line": 16
+  }
+ ],
+ "unread": [],
+ "summary": "The aiosendspin bump to 13.0.0 is matched by smoothing in the Hue/LIFX analyzer and the WLED bridge, and the WLED level offsets replace the A-weighting compensation; I found no problems. The changed tests follow the new level offsets and don't hide a regression, and no schema numbers are affected.",
+ "request_id": "server-8740-issue-7481583554",
+ "seconds": 69.647817788,
+ "credits": 41.8639
+}
