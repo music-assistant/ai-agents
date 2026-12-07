@@ -1,0 +1,18 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d4680e1fd59a220ea02b162570886c4ee75bddb2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/apple_music/api_client.py",
+   "line": 425,
+   "explanation": "The \"a full page of nothing\" check runs only after `_get_slices` has gone all the way down to single items. If Apple 504s on every include-heavy request for a page while the lean `limit=1` request still works, one page costs about 124 slice requests, each retried up to 3 times with backoff, and only then does the listing abort. This repeats on every sync run. Abort as soon as every first-level slice of 25 fails, instead of going down to one request per item.",
+   "principle": "MUST never make a per-item API call inside a loop over a listing (N+1), and never turn it into a burst of requests against a rate-limited provider API.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2501#discussion_r2429740886"
+  }
+ ],
+ "request_id": "server-8746-issue-7483557100",
+ "seconds": 264.166432137,
+ "credits": 100.49626
+}
