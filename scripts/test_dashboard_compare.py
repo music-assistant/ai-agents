@@ -137,6 +137,16 @@ def test_actions_section_rows():
                                  "| server#1 | board link | - | would do |"]
 
 
+def test_untimed_board_action_the_routine_has_is_agreement():
+    # server#8720: the routine linked the backlog item, but board_linked carries no time
+    last = {"server#1": entry(planned=[{"action": "board link", "detail": "backlog#613"}, {"action": "board offer", "detail": "x", "text": "t"}])}
+    assert actions(entry(board_linked=[613], board_offered=True), last) == []
+    assert actions(entry(board_linked=[613]), last) == ["| server#1 | board offer | - | would do |"]
+    assert actions(entry(board_linked=[], board_offered=False), last) == ["| server#1 | board link | - | would do |",
+                                                                          "| server#1 | board offer | - | would do |"]
+    assert cmp.routine_has("junk") == set()
+
+
 def test_planned_last_run_and_done_since_agree():
     theirs = entry(author="dependabot[bot]", auto_approved_at=AFTER)
     assert actions(theirs, {"server#1": entry(planned=[{"action": "approve bump", "detail": "a bot's dependency bump meets the rules"}])}) == []

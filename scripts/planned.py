@@ -9,6 +9,7 @@ linked_on_issue ({issue: bool}), checks ({name: conclusion}) and titles ({issue:
 from post_checked import BOT_ID, draft_problems
 
 ASK_START = "Changes in this area must be tested on real hardware"
+REFUSED_HARDWARE = "it needs a test on real hardware that the author hasn't confirmed"  # review_act.NO_HARDWARE
 OFFER_EXISTING = ("This looks like part of [backlog#{n}](https://github.com/music-assistant/backlog/issues/{n}){title}. "
                   "A maintainer can comment @Bot-MArley link backlog#{n} and I'll link it here.")
 OFFER_NEW = ("This looks like it belongs on the board. A maintainer can comment @Bot-MArley add to board "
@@ -26,9 +27,12 @@ def _bot(item):
     return ((item or {}).get("user") or {}).get("id") == BOT_ID
 
 
-def _asked(comment):
-    """The bot's hardware ask, not its draft notice."""
-    return _bot(comment) and ASK_START in (comment.get("body") or "") and DRAFT_MARK not in (comment.get("body") or "")
+def _asked(comment, author):
+    """The bot's hardware ask, not its draft notice; or its refusal to approve for want of a hardware test, told to the author."""
+    body = comment.get("body") or ""
+    if not _bot(comment):
+        return False
+    return (ASK_START in body and DRAFT_MARK not in body) or (REFUSED_HARDWARE in body and f"@{author.lower()} " in body.lower())
 
 
 def _approved(review, head):
@@ -90,7 +94,7 @@ def _hardware(facts, triage, pull, head):
     problems = draft_problems(pull, facts["comments"], drafted_by, facts["team"], head) if triage.get("author_says_untested") else []
     if triage.get("author_says_untested") and not problems:
         return [{"action": "draft", "detail": "the author says it wasn't tested on real hardware", "text": draft_text(pull, device)}]
-    if any(_asked(c) for c in facts["comments"]):
+    if any(_asked(c, pull["user"]["login"]) for c in facts["comments"]):
         return []
     why = f"can't draft it ({'; '.join(problems)})" if problems else "the author hasn't said whether it was tested on real hardware"
     return [{"action": "ask hardware", "detail": why, "text": ask_text(pull, device)}]
@@ -169,7 +173,7 @@ def if_undone(key, facts):
     last run counts as agreed when the shadow, judging as if it hadn't, would do it too. A merge request has no such sign in plan()."""
     pull, head = facts["pull"], facts["pull"]["head"]["sha"]
     undone = {
-        "ask hardware": {"comments": [c for c in facts["comments"] if not _asked(c)]},
+        "ask hardware": {"comments": [c for c in facts["comments"] if not _asked(c, pull["user"]["login"])]},
         "draft": {"pull": {**pull, "draft": False},
                   "timeline": [e for e in facts["timeline"] if not (e.get("event") == "convert_to_draft" and (e.get("actor") or {}).get("id") == BOT_ID)]},
         "board link": {"linked_on_issue": {issue: False for issue in facts["linked_on_issue"]}},

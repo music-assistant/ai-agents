@@ -647,6 +647,8 @@ RULES = [
     "same point", "one decision", "keeps that decision", "didn't change",
     # spec, people, hardware, vendored
     "met", "partly-met", "not-met", "not-applicable", "raised_by", "settled_by", "waived", "addressed", "real hardware", "`body`", "vendored", "minified",
+    # the device reads right in the hardware ask's "tested this on a real {device}"
+    "bare noun phrase", 'after "tested this on a real"',
     # verdict and text
     "almost-ready", "not-ready-yet", "ready to merge", "[CRITICAL]", "[PROBLEM]", "suggestion", "inline",
     # memory candidates
