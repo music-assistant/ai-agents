@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e84827a63c425d070cb71c3a44d9fb9a76c08901",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+   "line": 38,
+   "explanation": "`runCatching { link.publish(state) }` catches every Throwable, so a real bug in a platform link is only logged as a warning. The `WatchLink` implementations already report their async failures through task listeners, so this catch-all only hides programming errors.",
+   "principle": "MUST catch specific, expected exception types; no broad catch-all that hides real bugs.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3096#discussion_r2768368356"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+   "line": 65,
+   "explanation": "This comment is 7 lines long and walks through `KtorServiceClient`/`AuthenticationManager` internals. One or two lines would do (\"KEEP_AND_RETRY is an auto-login the phone retries with its kept token, not a sign-out\").",
+   "principle": "Comment only complex blocks, and keep comments short. A long comment where one or two lines would do is a minor finding.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+   "line": 9,
+   "explanation": "The class KDoc is 20 lines about private internals (`pending`, the capability listener, `distinctUntilChanged` in the publisher, the watchOS resend). A caller only needs to know that it publishes the state to the Wear OS app through the Data Layer, and that the token goes out only when the watch app is installed.",
+   "principle": "MUST write caller-facing docstrings that say what the class or method does, not its internals.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/IosModule.kt",
+   "line": 40,
+   "explanation": "This comment explains why something is missing and points to a future \"watchOS PR\". It sits above an unrelated `IosMdnsBrowser` binding and will go stale. The same \"until the watchOS PR\" wording is in `SharedModule` and `settings.gradle.kts`. Comments should describe the current code, not the PR sequence.",
+   "principle": "Comments must describe current behavior, never change history or planned changes.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1458-push-e84827a63c42",
+ "seconds": 116.85864208500001,
+ "credits": 60.34072
+}
