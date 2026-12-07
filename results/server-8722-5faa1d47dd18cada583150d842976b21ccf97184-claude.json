@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5faa1d47dd18cada583150d842976b21ccf97184",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4709,
+   "explanation": "When the stream reconnects, `data` is replaced by the fresh copy, and only the in-band title keys are kept, so `station_stream_title` is lost. The station's first title after the reconnect then counts as new: the station logo comes back and the artwork lookup runs again. The old check against `stream_title` kept its value across a reconnect, so this is the flicker the PR sets out to fix.",
+   "fix": "Carry STREAMDETAILS_STATION_TITLE_KEY over in the refresh too, for example by moving it to constants.py and adding it to the kept keys."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of `_refresh_radio_stream_details` is the radio restart loop. `keep_inband_title_state` only adds the title-state keys to the fresh `data` when the old `data` holds them, so providers that don't use them still get `fresh.data` unchanged.",
+   "file": "music_assistant/controllers/streams/inband_titles.py",
+   "line": 112
+  },
+  {
+   "fact": "`_is_repeated_station_title` is only called in the non-handoff ICY, Ogg and HLS branches. Apart from the HLS start-seconds key, which audio.py sets only for HLS radio, `stream_title` and `stream_metadata` are only written in radio.py, so nothing else relied on comparing with `stream_title`.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 1050
+  }
+ ],
+ "unread": [],
+ "summary": "A small, well-tested change that avoids reapplying titles a station repeats. One minor point: the new last-sent-title key isn't kept when the stream reconnects, so the first title after a reconnect is applied again.",
+ "request_id": "server-8722-issue-7467618227",
+ "seconds": 78.92334172000001,
+ "credits": 40.06982
+}
