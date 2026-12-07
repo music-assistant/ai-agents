@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "ce31361593e90ce2d22f346de9ac78fe01f3b501",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 356,
+   "explanation": "Over remote access, the user is looked up once, when the Sendspin channel opens. If that channel opens before the session's API channel has authenticated, a user who may control players keeps a player without controls until it reconnects. Reading the code can't show whether the frontend always authenticates the API channel before opening Sendspin.",
+   "fix": "Confirm the frontend opens the Sendspin channel only after the API channel has authenticated, or re-dial Sendspin once the session's user is known."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The gateway's sendspin_url_callback now takes a session id. Its only production caller passes internal_sendspin_url_for_webrtc_session, which takes that argument.",
+   "file": "music_assistant/controllers/webserver/remote_access/__init__.py",
+   "line": 241
+  },
+  {
+   "fact": "The internal_sendspin_url property is unchanged, so other readers such as the Sendspin provider test still get the same URL. Only the proxy and the gateway switch to the per-user URL.",
+   "file": "music_assistant/controllers/webserver/controller.py",
+   "line": 322
+  },
+  {
+   "fact": "The merged code pins aiosendspin 13.0.0, which provides WITHHOLD_ROLES_QUERY_PARAM for the local import.",
+   "file": "music_assistant/providers/sendspin/manifest.json",
+   "line": 11
+  },
+  {
+   "fact": "The proxy reaches internal_sendspin_url_for_user only after Ingress or token auth has returned a user, so a signed-in user who may control players keeps every role.",
+   "file": "music_assistant/controllers/webserver/sendspin_proxy.py",
+   "line": 111
+  }
+ ],
+ "unread": [],
+ "summary": "This PR withholds the Sendspin controller role from users who may not control players, across the proxy, Ingress and WebRTC paths, and the wiring and tests are consistent. The only point is a minor one: a WebRTC Sendspin channel that opens before its API channel has authenticated loses its controls.",
+ "request_id": "server-8510-push-ce31361593e9",
+ "seconds": 46.97242799999998,
+ "credits": 29.66426
+}
