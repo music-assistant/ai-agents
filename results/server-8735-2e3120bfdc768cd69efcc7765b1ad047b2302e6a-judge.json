@@ -1,0 +1,46 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2e3120bfdc768cd69efcc7765b1ad047b2302e6a",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Both new private helpers have multi-line docstrings with :param: lists. The team guidelines count this as a minor style point.",
+    "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+    "line": 371
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This PR tidies up code that was repeated across the stream routes:\n\n- The 12-hour declared stream length now has a named constant.\n- The played-out wait and the stream error log line each live in one shared helper.\n- The item, flow and file routes now count as active output streams through `_count_as_output_stream`.\n- Player disconnects are caught as `ConnectionError` on every route.\n- The module-level helpers now sit below the controller class.\n\nI checked the renamed constants and the refactored lead-out loop, and no behaviour changes. The disconnect handling catches the same errors as before, since `BrokenPipeError` and `ConnectionResetError` are subclasses of `ConnectionError`. The active-stream counter still goes up once and down once per stream.\n\nIt looks good, and a maintainer will take it from here. Because these routes stream to physical players, a quick run on a real device would still be good to confirm, ideally one that needs a declared content length.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Any HTTP-streaming player, ideally one requiring content length",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "A behaviour-preserving cleanup of the stream routes. Only a minor docstring style point turned up, and a check on a real device is still advised."
+ },
+ "request_id": "server-8735-issue-7473397026",
+ "seconds": 31.813931944999922,
+ "credits": 22.90962
+}
