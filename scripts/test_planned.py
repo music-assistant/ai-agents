@@ -71,6 +71,25 @@ def test_asked_before_is_not_asked_again():
     assert actions(facts(hardware=NEEDED, comments=[say("zed", planned.ASK_START)])) == ["ask hardware"]
 
 
+def refusal(login):
+    return ("> [!NOTE]\n> This comment was written by Claude and posted by Bot-MArley on behalf of the Music Assistant maintainers.\n\n"
+            f"@{login} I can't approve this commit: the review doesn't find it ready to merge; {planned.REFUSED_HARDWARE}.")
+
+
+def test_approval_refused_for_hardware_to_the_author_counts_as_asked():
+    # server#8732: the author asked for an approval, and the refusal told them the hardware test was missing
+    f = facts(hardware=NEEDED, comments=[say("Bot-MArley", refusal("Zed"), 344840164)])
+    assert actions(f) == []
+    assert planned.if_undone(KEY, f) == ["ask hardware"]
+    assert actions(facts(hardware=NEEDED, comments=[say("Bot-MArley", refusal("alice"), 344840164)])) == ["ask hardware"]
+    assert actions(facts(hardware=NEEDED, comments=[say("zed", refusal("zed"))])) == ["ask hardware"]
+
+
+def test_refusal_text_is_acts():
+    import review_act
+    assert planned.REFUSED_HARDWARE == review_act.NO_HARDWARE
+
+
 def test_drafted_before_only_asks():
     f = facts(body="Not tested on a real BluOS device.", hardware=NEEDED, answer={"triage": triage(author_says_untested=True), "spec": []},
               timeline=[{"event": "convert_to_draft", "actor": {"id": 344840164}}])

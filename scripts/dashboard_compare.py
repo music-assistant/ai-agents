@@ -80,6 +80,13 @@ def routine_did(item, since=None):
     return did
 
 
+def routine_has(item):
+    """The board actions the routine's state shows as done. They carry no time, so one the previous run planned counts as agreement."""
+    if not isinstance(item, dict):
+        return set()
+    return {name for name, field in (("board link", "board_linked"), ("board offer", "board_offered")) if item.get(field)}
+
+
 def would_do(item):
     """The actions the shadow plans for this PR; waiting and question notes are not actions."""
     found = set()
@@ -111,7 +118,7 @@ def compare(routine, ours, run_at, carried=(), since=None, last=None):
         did, would = routine_did(theirs[key], dashboard.when(since)), would_do(before)
         # Ruling R17: done before this run planned it, and planned now as if it hadn't been, is agreement
         undone = ours[key].get("if_undone")
-        agreed = {name for name in did - would if isinstance(undone, list) and name in undone}
+        agreed = {name for name in did - would if isinstance(undone, list) and name in undone} | (would & routine_has(theirs[key]))
         action_rows += [f"| {key} | {name} | {'did' if name in did else '-'} | {'would do' if name in would else '-'} |"
                         for name in sorted((did ^ would) - agreed)]
     backports = sum((theirs[key].get("backport") is True) == (ours[key].get("backport") is True) for key in judged)
