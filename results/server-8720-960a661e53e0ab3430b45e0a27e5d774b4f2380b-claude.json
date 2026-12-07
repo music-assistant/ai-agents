@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "960a661e53e0ab3430b45e0a27e5d774b4f2380b",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": null,
+   "explanation": "`files_to_read_again` only re-reads untagged files in the touched file's own folder, but for an album folder the album artist is worked out across its disc subfolders as well. If a track by another artist is added to `Hits/CD2`, the tracks in `CD2` are read again but the tracks in `CD1` keep their old outcome. I couldn't tell from the code alone whether the overwrite of the shared album item repairs this.",
+   "fix": "When the touched file's album folder has disc subfolders, check the untagged files in those subfolders too, and add a test with CD1/CD2 folders."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 2977,
+   "explanation": "The loop over the Various Artists rows never suspends. A library with many compilations can return thousands of rows, and the event-loop rule asks for a suspending await in such loops.",
+   "fix": "Add `await asyncio.sleep(0)` in the loop body."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/README.md",
+   "line": null,
+   "explanation": "The removed setting's help link pointed to the user docs at music-assistant.io/music-providers/local-files/#tagging-files, which still describe the setting. The PR checklist leaves the documentation PR unticked.",
+   "fix": "Raise a docs PR that describes the new album artist rule."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`album_type` still returns COMPILATION for the same `compilation == \"1\"` tag, now through the new `is_compilation` property, so its callers see no change.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 632
+  },
+  {
+   "fact": "No Python code reads the removed `missing_album_artist_action` key any more except the migration constant that drops it. The `album_split` troubleshoot entry is only left in translation files.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 162
+  },
+  {
+   "fact": "Files read again are processed with `prev_checksum` set to their current checksum, so `_add_track_to_library` overwrites them and unlinks stale albums, as it does for a changed file.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 855
+  },
+  {
+   "fact": "Converting SMB/NFS sources keeps every stored value except `cache_mode`, so the reread flags the migration sets on those sources carry over to the Local files source.",
+   "file": "music_assistant/controllers/config/filesystem_consolidation.py",
+   "line": 494
+  }
+ ],
+ "unread": [],
+ "summary": "Both earlier points are fixed: albums now follow their files, and disc folders without disc tags are told apart. The migration and schema numbers look right. Three minor points remain: disc subfolders aren't re-read when one disc changes, one large loop never yields to the event loop, and the user docs aren't updated.",
+ "request_id": "server-8720-issue-7468750250",
+ "seconds": 329.659157773,
+ "credits": 141.03924
+}
