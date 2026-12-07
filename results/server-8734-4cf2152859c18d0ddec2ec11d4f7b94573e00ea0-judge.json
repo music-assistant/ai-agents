@@ -5,7 +5,18 @@
  "answer": {
   "decisions": [],
   "spec": [],
-  "human_points": [],
+  "human_points": [
+   {
+    "point": "Check the change on a real AirPlay, Sendspin or Snapcast player before merging.",
+    "raised_by": [
+     "pullreview-6216023961"
+    ],
+    "settled_by": [
+     "issue-7474602137"
+    ],
+    "status": "addressed"
+   }
+  ],
   "hardware": {
    "needed": true,
    "evidence": [
@@ -14,7 +25,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This splits the raw audio entry point used by AirPlay, Sendspin, Snapcast and groups into two helpers: one for the queue's continuous (flow) stream and one for a single item. How an item is mixed is now decided in one place, `_select_item_mix`, and the HTTP stream route uses it too. That covers the crossfade mode, a fade still coming from the item before, and the overlay. The HTTP route always has a player, and it resolves the stream details before mixing. It also uses the queue named in the URL, so its decisions stay the same. The new tests cover single items, the overlay on radio items and the continuous stream. You also ran it on real Sendspin and AirPlay devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR splits the raw PCM entry point used by AirPlay, Sendspin, Snapcast and groups into two helpers: one for the queue's continuous (flow) stream and one for a single item. It moves the mix decision into one shared helper, `_select_item_mix`, which the HTTP stream route now uses too. That decision covers the crossfade mode, a pending fade from the previous item and the overlay. Both paths still pass the same queue id and get the same crossfade decision as before, so playback shouldn't change. The new tests cover the mix decision for single items, the overlay on radio items and the flow stream. Your test on real Sendspin and AirPlay devices confirms the same fade decisions.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -29,9 +40,9 @@
     "draft": null
    }
   },
-  "summary": "A behaviour-neutral refactor of how raw audio streams are mixed, with no findings. The author tested it on real Sendspin and AirPlay devices."
+  "summary": "A refactor of how raw PCM streams are handed to players, with no behaviour change. Nothing needs changing, and the author tested it on real Sendspin and AirPlay devices."
  },
- "request_id": "server-8734-push-4cf2152859c1",
- "seconds": 19.362016369000003,
- "credits": 18.17516
+ "request_id": "server-8734-issue-7474604294",
+ "seconds": 18.90287187,
+ "credits": 18.35954
 }
