@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dfaef377abbf472c2b334003005cb411d085fbdd",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The other callers of the reusable workflow, the CI and fork-PR builds, pass upload_release_assets: false. All the new signing steps, the release environment and the extra tauri args only apply when upload_release_assets is true on Windows legs, so unsigned CI builds behave as before.",
+   "file": ".github/workflows/test.yml",
+   "line": 70
+  },
+  {
+   "fact": "The signing config only adds bundle.windows.signCommand through a separate --config. No Windows matrix leg already passes --config, and tauri.conf.json has no conflicting Windows signing setting.",
+   "file": "src-tauri/tauri.conf.json",
+   "line": 41
+  },
+  {
+   "fact": "id-token: write is granted only to the release build job, so OIDC tokens can't be minted from CI or PR builds.",
+   "file": ".github/workflows/build-release.yml",
+   "line": 53
+  }
+ ],
+ "unread": [],
+ "summary": "Signing is limited to Windows release legs and runs inside the Tauri build, so the updater signatures cover the signed installers. Downloads are pinned by hash and the signature is checked after signing; CI and PR builds are unchanged. No issues found.",
+ "request_id": "desktop-app-273-issue-7476614558",
+ "seconds": 51.41367465500001,
+ "credits": 23.4317
+}
