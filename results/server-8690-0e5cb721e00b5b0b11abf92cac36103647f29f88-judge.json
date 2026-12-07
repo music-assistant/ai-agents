@@ -10,43 +10,39 @@
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "Returning without resume or play when the snapshot says buffering is correct, because that session is already playing on this device after the activation. The caller's wait for 'playing' (provider.py:1015) was there before this PR and applies the same way after a fresh client.play(). The lead's tests on real players (ten handovers each way, audio within 1-2.4 s, no stalls) show that taking playback back does not time out in normal use.",
-    "file": "music_assistant/providers/spotify_connect/soloist/backend.py",
-    "line": 414
+    "reason": "Waiting for 'playing' after play() is not new, and calling resume() or play(uri) on a buffering session would not change that wait, because nothing reads the stream during the wait either way. The early return behaves the same as for 'playing'. The lead's real-player tests (10 handovers, audio within 1-2.4 s) show the take-back path works in normal use.",
+    "file": "music_assistant/providers/spotify_connect/provider.py",
+    "line": 566
    }
   ],
   "spec": [],
   "human_points": [
    {
-    "point": "Confirm the handover on real players: between two players, and taking playback back from the Spotify app.",
+    "point": "Selecting this device in the Spotify app must request a fresh state so playback starts (no snapshot arrives with device_changed).",
+    "raised_by": [
+     "pullreview-6212059137",
+     "review-4817885882"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "A second play() during an activation must share the activation in flight instead of replacing its future and restarting the context.",
+    "raised_by": [
+     "pullreview-6212117870",
+     "review-4817939888"
+    ],
+    "settled_by": [],
+    "status": "addressed"
+   },
+   {
+    "point": "Confirm the handover on real players before merging.",
     "raised_by": [
      "pullreview-6211693111"
     ],
     "settled_by": [
      "issue-7461365261",
      "issue-7467886309"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "Picking this device in the Spotify app must start playback: request a fresh state whenever the device becomes active, and add a test.",
-    "raised_by": [
-     "pullreview-6212059137",
-     "review-4817885882"
-    ],
-    "settled_by": [
-     "pullreview-6212117870"
-    ],
-    "status": "addressed"
-   },
-   {
-    "point": "A second play() during an activation replaced the pending future, so the first call timed out and restarted the context.",
-    "raised_by": [
-     "pullreview-6212117870",
-     "review-4817939888"
-    ],
-    "settled_by": [
-     "pullreview-6212185376"
     ],
     "status": "addressed"
    }
@@ -60,12 +56,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! The Soloist backend of the Spotify Connect provider now follows only its own device's activity. It passes another device's session on only as its context. Selecting Spotify Connect on a second player takes the session over. Taking playback back keeps the track and position when the context is the same, and sharing one activation stops a second play() from restarting the context. The new commits pass on the position from the first snapshot after the device becomes active, so MA's time matches Spotify after a move. The docs now say that Spotify can hand over 0:00. Your retest on real players with the Spotify app covers both ways a handover happens.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! The Soloist backend of the Spotify Connect provider now follows only its own device's activity. It passes another device's session on only as its context, so selecting Spotify Connect on a second player takes the session over. Taking playback back keeps the track and position when the context is the same. MA's time now matches Spotify's after a move. Your retests on real players cover both handover paths: selecting the source in MA and picking the device in the Spotify app.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Players on Soloist Spotify Connect (e.g. Sendspin, Squeezelite)",
+   "device": "Two players using Spotify Connect (Soloist), plus the Spotify app",
    "bugfix": true,
    "breaking": false,
    "board": {
@@ -75,9 +71,9 @@
     "draft": null
    }
   },
-  "summary": "No open issues: the one finding is rejected and the earlier requested changes are fixed. The lead tested the handover on real players."
+  "summary": "The only finding was rejected because the take-back path waits for 'playing' as before, and real-player tests confirm it. No changes are requested."
  },
- "request_id": "server-8690-issue-7467886309",
- "seconds": 77.48285587900001,
- "credits": 47.15778
+ "request_id": "server-8690-issue-7468266637",
+ "seconds": 79.604091565,
+ "credits": 39.21216
 }
