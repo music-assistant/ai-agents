@@ -7,25 +7,37 @@
   "spec": [],
   "human_points": [
    {
-    "point": "After an encode failure the flow stream only force-closes the connection, so the lost-stream watch returns early and the queue is never restarted.",
+    "point": "Restart the queue after the encode of a flow stream fails, since the lost-stream watch returns early while the player is still connected.",
     "raised_by": [
      "pullreview-6212753979",
      "review-4818465365"
     ],
     "settled_by": [
-     "review-4818530216"
+     "review-4818530216",
+     "review-4818543213"
     ],
     "status": "waived"
    },
    {
-    "point": "The flow route test mocks `_watch_lost_stream`, so it hides that the watch returns early while the player is still connected.",
+    "point": "The flow stream route test mocks _watch_lost_stream; run the real watch instead.",
     "raised_by": [
-     "pullreview-6212753979",
      "review-4818465369"
     ],
     "settled_by": [
      "review-4818530405",
      "review-4818543339"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Try a failing encode on a real device before merging.",
+    "raised_by": [
+     "pullreview-6212884761",
+     "pullreview-6213886884"
+    ],
+    "settled_by": [
+     "issue-7469002424",
+     "issue-7469047424"
     ],
     "status": "addressed"
    }
@@ -38,12 +50,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When the encode of a continuous (flow) queue stream or a live source stream fails partway through, the stream now ends cleanly. The connection is force-closed and the cause is logged in one line instead of a traceback. The live source is still released, and a failed flow stream gets no lead-out. As agreed in the thread, the queue doesn't restart by itself, but a player that reconnects with a Range still gets the existing restart. The new tests cover both routes and that reconnect, and the test on a real WiiM Pro confirms the behaviour.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR ends a continuous (flow) stream of a queue, or a live source stream fetched by a speaker, cleanly when its encode fails. The connection is force-closed and the root cause is logged in one line instead of a traceback. The live source is still released afterwards, and a failed flow stream gets no lead-out. As agreed, the queue doesn't restart by itself, but a player that reconnects with a Range still gets the existing restart. The new tests cover both routes and the reconnect, and the test on a real WiiM Pro confirms the behaviour.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Network speaker on a flow or line-in stream, e.g. Squeezelite/WiiM",
+   "device": "Network speaker fed by a stream (e.g. Squeezelite/WiiM)",
    "bugfix": true,
    "breaking": false,
    "board": {
@@ -53,9 +65,9 @@
     "draft": null
    }
   },
-  "summary": "Encode failures on flow and live source streams now end the stream cleanly. No findings, earlier points are settled, and the change was tested on a real device."
+  "summary": "No issues found. The failing-encode handling for flow and live source streams looks correct, and it was tested on real hardware."
  },
- "request_id": "server-8706-push-9f6661d58365",
- "seconds": 30.31005073099999,
- "credits": 22.64848
+ "request_id": "server-8706-issue-7469003073",
+ "seconds": 27.50789399099999,
+ "credits": 20.81634
 }
