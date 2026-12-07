@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 22:17 UTC
+# Compare, 2026-12-07 23:17 UTC
 
-- PRs compared: 68
+- PRs compared: 67
 - Carried over: 35
-- Verdicts agreeing: 24, differing: 9
-- Statuses agreeing: 22, differing: 11
+- Verdicts agreeing: 24, differing: 8
+- Statuses agreeing: 23, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -18,23 +18,16 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
-| frontend#3311 | verdict | ready to merge | - |
-| frontend#3311 | status | needs maintainer attention | waiting for author |
-| frontend#3311 | reviewed_head_sha | 57c2fbf2af806b96c9867b16afdb3fe7ae0571ba | - |
-| frontend#3311 | attention_since | 2026-11-24T02:50:50Z | - |
-| frontend#3311 | badges | - | not reviewed on this head |
+| frontend#3311 | reviewed_head_sha | 57c2fbf2af806b96c9867b16afdb3fe7ae0571ba | d7bdc407fa3fac2e7216bd946223ae19766da662 |
+| frontend#3311 | attention_since | 2026-11-24T02:50:50Z | 2026-12-07T23:00:51Z |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1459 | status | needs maintainer attention | waiting for author |
 | mobile-app#1459 | attention_since | 2026-12-03T22:59:04Z | - |
 | mobile-app#1459 | badges | on hold per maintainer | - |
-| mobile-app#1488 | status | waiting for author | needs maintainer attention |
-| mobile-app#1488 | attention_since | - | 2026-12-06T22:22:06Z |
-| mobile-app#1488 | badges | maintainer approved (older head), needs rebase | maintainer approved, open maintainer point |
-| mobile-app#1495 | verdict | almost ready | ready to merge |
-| mobile-app#1495 | size | M | S |
-| mobile-app#1495 | badges | maintainer merges | - |
+| mobile-app#1488 | reviewed_head_sha | 46fe4dd6eb97f2fb377c1cfad922ca3d96003aac | eb06d10339903a87ed4402b9dcf04065d55f7f4e |
+| mobile-app#1488 | badges | maintainer approved (older head), needs rebase | open maintainer point |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -91,12 +84,14 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8739 | badges | maintainer merges | - |
+| server#8743 | verdict | ready to merge | - |
+| server#8743 | reviewed_head_sha | 31201f58730b94897c2e0e3ccc22f762c414777b | - |
+| server#8743 | badges | approve requested, maintainer merges | not reviewed on this head |
 | server#8750 | badges | maintainer approval needed | - |
 
 ## Actions
 
-Backport agreeing: 31, differing: 2
+Backport agreeing: 30, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -173,11 +168,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8734
 - server#8741
 - server#8742
-- server#8743
 - server#8744
 - server#8745
 - server#8746
 - server#8748
 - server#8749
 - server#8753
-- server#8754
+- server#8756
