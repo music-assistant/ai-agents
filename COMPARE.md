@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 15:19 UTC
+# Compare, 2026-12-07 16:19 UTC
 
-- PRs compared: 69
-- Carried over: 38
+- PRs compared: 68
+- Carried over: 37
 - Verdicts agreeing: 23, differing: 8
-- Statuses agreeing: 21, differing: 10
+- Statuses agreeing: 20, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -26,6 +26,10 @@
 | mobile-app#1458 | reviewed_head_sha | 98da0d6333787538c0866a59baa3811d7129b8c4 | - |
 | mobile-app#1458 | attention_since | - | 2026-12-07T15:17:23Z |
 | mobile-app#1458 | badges | no GPT review, open maintainer point, spec n/a (preparatory) | first-time contributor, not reviewed on this head |
+| mobile-app#1459 | status | needs maintainer attention | waiting for author |
+| mobile-app#1459 | reviewed_head_sha | 45f12b517331e5c77b2cbd97f3adb01bd35d88b9 | e88071699c12d54cfe1ec60598a8fcf1ec6b047a |
+| mobile-app#1459 | attention_since | 2026-12-03T22:59:04Z | - |
+| mobile-app#1459 | badges | - | first-time contributor, open maintainer point |
 | mobile-app#1488 | status | waiting for author | needs maintainer attention |
 | mobile-app#1488 | attention_since | - | 2026-12-06T22:22:06Z |
 | mobile-app#1488 | badges | maintainer approved (older head), needs rebase | maintainer approved, open maintainer point |
@@ -100,6 +104,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
+- frontend#3584
 
 ## Only here
 
