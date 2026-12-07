@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d434e4cc678f916382acbfc05db2031ae0abf0b8",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "tests/components/AudioAnalysisModuleProgress.test.ts",
+   "line": 8,
+   "explanation": "The `$t` mock ignores the named arguments, so no test checks the new locale-formatted count. A regression back to a raw number such as \"4468\" would still pass.",
+   "fix": "Have the mock return the named `count`, then assert that a pending value like 4468 shows as \"4,468\"."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the Audio analysis settings view uses the component, and it passes the same `coverage` prop, so the layout change stays on that page.",
+   "file": "src/views/settings/AudioAnalysis.vue",
+   "line": 17
+  },
+  {
+   "fact": "The `waiting` key is only used in this component. The other locales' strings have no plural form and still render correctly when given a count.",
+   "file": "src/components/AudioAnalysisModuleProgress.vue",
+   "line": 48
+  }
+ ],
+ "unread": [],
+ "summary": "A small, clean UI change that reuses the existing `formatCount` and `useCanonicalLocale` helpers and changes only `en.json`. One minor point: no test covers the locale-formatted count.",
+ "request_id": "frontend-3595-issue-7496323978",
+ "seconds": 33.618856385000015,
+ "credits": 18.46446
+}
