@@ -1,0 +1,50 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "0d827ecc08beff98f7643fc5a20548aef1eaf570",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "settings-ui/build.gradle.kts",
+   "line": null,
+   "explanation": "The PR description says the new `:settings-ui` module and the moves of `DisplayString` and `clearFocusOnScroll` into `:ui-utils` are not needed for the larger-screen layout. They touch imports across many unrelated screens and tests, and the new generic framework (`SettingsNav`, `SettingsNavDisplay`) has only one consumer.",
+   "principle": "Keep pull requests small and single-purpose; put unrelated refactors in their own PR. Don't add an abstraction for logic with only one real consumer.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "problem",
+   "file": "nav/src/commonMain/kotlin/io/music_assistant/client/nav/AdaptiveNavigationLayout.kt",
+   "line": 186,
+   "explanation": "This changes the main app navigation rail's padding: it removes the rail's bottom content padding and adds bottom padding to the sidebar column. The new `PaddingValues.copy` helper was added for it. The change affects the whole app, not the settings layout, and the PR description doesn't mention it.",
+   "principle": "Keep pull requests small and single-purpose; put unrelated fixes in their own PR.",
+   "citation_url": "https://github.com/music-assistant/server/pull/2911#discussion_r2751214136"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/settings/screens/SendspinSettingsScreen.kt",
+   "line": 644,
+   "explanation": "The continuation line of `steps` was re-indented in a file that was otherwise only renamed and wrapped. This is formatting churn the change doesn't need.",
+   "principle": "Avoid unrelated churn in a PR.",
+   "citation_url": "https://github.com/music-assistant/frontend/pull/20#issuecomment-1540353368"
+  },
+  {
+   "severity": "minor",
+   "file": "ui-utils/src/commonMain/kotlin/io/music_assistant/client/ui/utils/DisplayString.kt",
+   "line": 8,
+   "explanation": "The KDoc was rewritten to use a fully qualified `[org.jetbrains.compose.resources.StringResource]` link, but `StringResource` is already imported. The rewrite only makes the line longer.",
+   "principle": "Don't rewrite existing comments without a good reason.",
+   "citation_url": "https://github.com/music-assistant/server/pull/3387#discussion_r3011674453"
+  },
+  {
+   "severity": "minor",
+   "file": ".claude/settings-screen.md",
+   "line": 122,
+   "explanation": "The docs say there is a single column below 600 dp. The grid uses `GridCells.Adaptive(minSize = 320.dp)` plus 32 dp of horizontal padding and a 16 dp gap, so a second column only appears from about 688 dp. The docs should describe what the code does.",
+   "principle": "Documentation and comments describe the current behaviour accurately.",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  }
+ ],
+ "request_id": "mobile-app-1490-push-0d827ecc08be",
+ "seconds": 115.70789404000004,
+ "credits": 70.07676
+}
