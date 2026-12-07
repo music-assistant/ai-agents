@@ -1,0 +1,47 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a8bedea3b26b5f6bf8c0241ae73bef2f28a19745",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/cue.py",
+   "line": 371,
+   "explanation": "The CUE path calls `_parse_album` without `track_fields`, so `TrackFields.from_tags` no longer uses the file-name artist. If a CUE sheet has no PERFORMER and its audio file has no artist tag, a companion named like `Pink Floyd - The Wall.flac` used to give the album artist Pink Floyd. Now the album falls back to Various Artists, because `album_artist_for` overwrites the companion's name-filled summary with the tags-only one.",
+   "fix": "Pass `track_fields` built from the companion file's name (for example, via `_album_tracks.track_fields(audio_item, tags)`), or confirm that dropping this fallback for CUE albums is intended."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The shared `AudioTags` fallback now reads the whole stem, and for a URL it reads the last path part. For a bare-host stream URL this gives an empty title, which the builtin provider already handles with `media_info.title or url`.",
+   "file": "music_assistant/providers/builtin/__init__.py",
+   "line": 887
+  },
+  {
+   "fact": "WebDAV replaces `tags.filename` with the file's relative path before the fallbacks run, so the new URL branch in `_filename_stem` never sees WebDAV URLs.",
+   "file": "music_assistant/providers/webdav/provider.py",
+   "line": 255
+  },
+  {
+   "fact": "The audiobook parser only checks `tags.track is None`. For names like `01.title`, the stem-based track fallback still gives 1, as before.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 3752
+  },
+  {
+   "fact": "The only caller of `album_artist_for` was updated in this PR to pass a `TrackSummary` that includes the name-filled fields.",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4205
+  },
+  {
+   "fact": "No `*SCHEMA_VERSION` changes and no database migration. The one-time re-read is a config migration guarded by a marker, and new installs start with that marker set.",
+   "file": "music_assistant/controllers/config/migrations.py",
+   "line": 2189
+  }
+ ],
+ "unread": [],
+ "summary": "The file-name parsing, the folder-level checks, the one-time re-read migration and the README update hold up, and the tests cover them well. One minor point: an untagged CUE album no longer takes its album artist from the companion audio file's name.",
+ "request_id": "server-8756-issue-7498332428",
+ "seconds": 327.292968728,
+ "credits": 131.31706
+}
