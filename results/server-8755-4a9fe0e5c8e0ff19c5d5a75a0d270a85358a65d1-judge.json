@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The sign-in wait polls `_webrtc_session_user` every 100 ms for at most 10 seconds. Sign-in happens in the same process, so an event set at sign-in would be cleaner. The poll is cheap and capped, and nothing breaks, so this stays minor and optional.",
+    "reason": "The sign-in wait really is a 100 ms sleep loop where an event set at sign-in would do. It is capped at 10 seconds and runs in its own channel task, so it is a nice-to-have, not a defect.",
     "file": "music_assistant/controllers/webserver/controller.py",
     "line": 373
    }
@@ -23,13 +23,13 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt!\n\nThis PR changes when a remote access session's Sendspin channel is connected. It now waits until the session's API channel is signed in, so the player always gets that user's permissions. Before, a player that connected before sign-in got a fallback with the controller role withheld. A channel that opens early waits up to 10 seconds and is then closed, and the client tries again on its own. The callback is now async, the gateway awaits it, and the only production caller of `internal_sendspin_url_for_user` always passes a signed-in user. The new tests cover waiting for sign-in, the timeout, a session closing while its channel waits, and a missing Sendspin server. Both READMEs are updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt!\n\nThis PR connects a remote access session's Sendspin channel only after the session's API channel has signed in, so the browser or app player always gets that user's permissions. A channel that opens early waits up to 10 seconds and is then closed, and the client retries on its own. The callback is now async and the gateway awaits it. Tests cover waiting for sign-in, the timeout, a session closing while its channel waits, and a missing Sendspin server. Both READMEs are updated.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
    "device": "",
-   "bugfix": true,
+   "bugfix": false,
    "breaking": false,
    "board": {
     "fit": "no",
@@ -38,9 +38,9 @@
     "draft": null
    }
   },
-  "summary": "The only finding is minor and optional: an event would be cleaner than the capped sign-in poll. There is no linked spec and nothing needs to change."
+  "summary": "Only one minor point: the sign-in wait polls instead of waiting on an event. No changes are requested and the PR is almost ready."
  },
- "request_id": "server-8755-issue-7498002923",
- "seconds": 32.82802296,
- "credits": 23.39338
+ "request_id": "server-8755-issue-7498833732",
+ "seconds": 25.299175231000007,
+ "credits": 16.2766
 }
