@@ -1,0 +1,66 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "af16b6faf1444e4e0b6eeef02be3de535a275709",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3531,
+   "explanation": "An unscoped search now asks every loaded provider in `self.mass.providers` to claim the URL. That list ignores the user's provider filter and is meant for internal code only. Previously only user-visible targets were used. A hidden source can claim the URL and win the per-domain dedup over the user's visible account, then fail in `get_item` with a logged warning. Iterate `self.providers` or the already-filtered `search_providers` instead.",
+   "principle": "Data access must respect the requesting user's provider filter",
+   "citation_url": "https://github.com/music-assistant/server/pull/4015#discussion_r3323527628"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3570,
+   "explanation": "When nothing claims the query, the fallback returns an empty `SearchResults` for anything `parse_uri` accepts. That covers any plain http(s) URL (builtin), Tidal and YouTube Music share URLs, `provider://type/id` URIs and existing local file paths, not only the whitelisted service URLs. Before, those fell through to the normal text search. This changes behaviour well beyond what the PR description says.",
+   "principle": "Fix a problem at its root and owning location without a broad blast radius",
+   "citation_url": "https://github.com/music-assistant/server/pull/2341#issuecomment-3195888556"
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3597,
+   "explanation": "`SearchResults` has a `genres` field: `search()` merges `x.genres` itself. So the comment's claim that GENRE has 'no SearchResults destination' is wrong. A provider that claims a genre URL has its claim silently dropped, with only a debug log.",
+   "principle": "Never silently swallow errors or anomalous data",
+   "citation_url": "https://github.com/music-assistant/server/pull/3722#discussion_r3106867386"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 806,
+   "explanation": "Every search query now goes through `parse_uri` once per whitelisted provider instance, one after another, plus once more in the controller's fallback. Before, it went through once. For any text query containing '/', each call starts a `to_thread` `isfile` check. Parsing once in the controller and passing the result on would be simpler.",
+   "principle": "Prefer the simplest solution that works",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/music/controller.py",
+   "line": 3499,
+   "explanation": "The private method's docstring now runs to several paragraphs about internals and design rationale. The inline comments are long essays, such as the dedup rationale, the `parse_uri` outcome table and the bucket-dispatch justification, where one or two lines would do.",
+   "principle": "Write caller-facing docstrings; comment only complex blocks, concisely",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/models/music_provider.py",
+   "line": 777,
+   "explanation": "The public hook's docstring describes internal mechanics: the legacy whitelist, how the controller resolves several claimants, and a worked example. A caller only needs what to return and when.",
+   "principle": "Write caller-facing docstrings (what the method does, not its internals)",
+   "citation_url": "https://github.com/music-assistant/server/blob/HEAD/AGENTS.md"
+  },
+  {
+   "severity": "minor",
+   "file": "pr.md",
+   "line": null,
+   "explanation": "The PR description is a long essay that goes beyond the template. It includes design rationale, a self-review narrative and plans for future PRs, instead of a few sentences on what changed.",
+   "principle": "Keep the PR description short, specific and in your own words, using the template as-is",
+   "citation_url": "https://github.com/music-assistant/.github/blob/main/AI_POLICY.md"
+  }
+ ],
+ "request_id": "server-8724-push-af16b6faf144",
+ "seconds": 314.677714015,
+ "credits": 137.49196
+}
