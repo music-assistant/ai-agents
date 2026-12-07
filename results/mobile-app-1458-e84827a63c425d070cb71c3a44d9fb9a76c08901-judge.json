@@ -1,0 +1,179 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e84827a63c425d070cb71c3a44d9fb9a76c08901",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B2",
+     "B3",
+     "B4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Several comments are long or explain internals: the seven-line Failed-branch comment, the 20-line WearDataLayerLink KDoc, and the 'until the watchOS PR' notes in IosModule, SharedModule and settings.gradle.kts, which point at a future PR. The KDoc also links [OnCapabilityChangedListener], which isn't imported, so the link doesn't resolve. These are style points only.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+    "line": 64
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The catch-all is deliberate: a failing platform link must not stop the collector, so a later SignedOut still goes out. It logs a warning and aFailingLinkDoesNotStopLaterStates covers it. publish isn't a suspend function, so it doesn't swallow cancellation.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/watchlink/WatchConfigPublisher.kt",
+    "line": 38
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Publishing Configured only while a reachable node has the watch app is the design the maintainer asked for. If the process dies first, the eager publisher sends it again on the next app start, once the session is authenticated and the watch is reachable. The watch only gets set up later; nothing breaks and the token doesn't leak.",
+    "file": "composeApp/src/androidMain/kotlin/io/music_assistant/client/watchlink/WearDataLayerLink.kt",
+    "line": 59
+   }
+  ],
+  "spec": [],
+  "human_points": [
+   {
+    "point": "Make sure the watch link works for any wearable app (third-party apps too), and say so.",
+    "raised_by": [
+     "pullreview-6113719792"
+    ],
+    "settled_by": [
+     "issue-7292057816"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Base the sign-out signal on the failure's own savedToken, and build the test failures the way KtorServiceClient builds them.",
+    "raised_by": [
+     "pullreview-6113719792",
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Publish the token-bearing Configured only when a connected node has the watch app (CapabilityClient), keep the last state, and send it again from an OnCapabilityChangedListener.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't gate the revocation: SignedOut and RemoteOnly always replace the item.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move the Siri (MA_NO_SIRI) commit to its own PR.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Remove the binaries.framework block from watch-contract/build.gradle.kts.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Move WatchConnectivityLink to the watchOS PR.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Document play-services-wearable in dependencies.md and add a 'Watch link' entry to architecture.md.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Nits on SharedModule.kt and related comments.",
+    "raised_by": [
+     "pullreview-6120868199"
+    ],
+    "settled_by": [
+     "issue-7396015237"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Ordering bug in WearDataLayerLink.sendWhenWatchAppInstalled: a late capability callback can put a stale Configured over a SignedOut. Put it only if it is still the latest state.",
+    "raised_by": [
+     "issue-7396015237"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "The class KDoc still links [WatchConnectivityLink], which is no longer in this PR.",
+    "raised_by": [
+     "issue-7396015237"
+    ],
+    "settled_by": [],
+    "status": "open"
+   }
+  ],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MrSnowflake! This prepares the phone app for the watch apps. It adds a pure-Kotlin `:watch-contract` module, a `WatchConfigPublisher` that maps the session to a watch state, and a Wear OS Data Layer link. The link publishes the token only when a watch with the app is reachable and always publishes a sign-out. iOS stays inert with a no-op link. The late-callback ordering fix is in: a stale `Configured` no longer overwrites a newer state. The tests cover how the session maps to the watch state.\n\n**Requested changes**\n\nNone from my side. It looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Android phone paired with a Wear OS watch",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "unsure",
+    "items": [],
+    "covers": "Phone-side groundwork for the Wear OS and watchOS companion apps from #1440: it hands the server address and token to the watch app.",
+    "draft": null
+   }
+  },
+  "summary": "The watch-link groundwork looks sound: the maintainer's requested gating, the revocation rule and the ordering fix are all in. Only minor comment-style points remain."
+ },
+ "request_id": "mobile-app-1458-push-e84827a63c42",
+ "seconds": 87.05291647199999,
+ "credits": 41.2863
+}
