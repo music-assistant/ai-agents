@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "cefe7e68ebe6bd3f3559541c6ea03b6226224726",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The new read_ahead parameter of get_queue_item_stream defaults to None, and only the crossfade prefetcher passes it, so every other caller keeps reporting its start on the first chunk as before.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 758
+  },
+  {
+   "fact": "The 'already streamed' guard moved into _notify_provider_stream_started, whose only callers are ReadAhead.start_playback and get_queue_item_stream, so it applies exactly where the inline check was.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3534
+  },
+  {
+   "fact": "Only a read-ahead stream that never started playing skips setting streamdetails.seconds_streamed; the flow stream still writes it at the end of every played track, so the playback tracker and the played-out check keep their values.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3177
+  },
+  {
+   "fact": "A prefetch dropped by take() or close() leaves seconds_streamed unset, so the fresh stream the flow then opens finds none and reports the start itself; before, the dropped prefetch had already set it and the start was lost.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 2851
+  }
+ ],
+ "unread": [],
+ "summary": "No issues found: the next track of a crossfade is reported only once its audio is handed on, a track that never plays reports nothing, and callers that don't pass read_ahead behave as before. The tests cover a track that plays, a stop during the fade and a stop before it.",
+ "request_id": "server-8723-issue-7468021404",
+ "seconds": 219.82720520499998,
+ "credits": 78.59446
+}
