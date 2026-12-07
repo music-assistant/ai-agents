@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "6254e956e76cf60731704eda09f81897214a84f0",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 122,
+   "explanation": "A two-disc compilation kept flat in one folder without disc tags has different artists at the same track numbers. Every file then has the same folder as its disc, so `_artists_share_a_position` returns True and each artist's tracks become a separate one-track album instead of one Various Artists album. Files with missing or sloppy tags, which this series targets, are the likely place for this layout.",
+   "fix": "Only split per artist when each artist holds several tracks of its own (a plausible album each). Otherwise fall back to Various Artists, and add a test for a flat two-disc compilation without disc tags."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`album_type` now calls the new `is_compilation` property, which runs the same `compilation == \"1\"` check, so every caller of `album_type` gets the same result as before.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 632
+  },
+  {
+   "fact": "The troubleshooter's only caller of `get_troubleshoot_problems` now gets the base provider's version for Local files sources, so dropping the override only removes the `album_split` card. Nothing else references `album_split`.",
+   "file": "music_assistant/controllers/config/troubleshoot/provider.py",
+   "line": 120
+  },
+  {
+   "fact": "SMB and NFS sources are converted after the migrations and keep their stored values except the cache mode, so the re-read flags the migration sets survive the conversion.",
+   "file": "music_assistant/controllers/config/filesystem_consolidation.py",
+   "line": 494
+  },
+  {
+   "fact": "A new installation starts with the migration marker set, so a source added later never re-reads its files.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 349
+  }
+ ],
+ "unread": [],
+ "summary": "Missing album artists are now worked out from the album's own tracks, and all three backlog #613 points are covered. One minor point: a flat multi-disc compilation without disc tags is split into one album per artist.",
+ "request_id": "server-8720-issue-7469290524",
+ "seconds": 980.9341921090002,
+ "credits": 323.24814
+}
