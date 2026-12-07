@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "When `super().sync_library` finishes after songs were skipped, the sync marker is saved as a complete full sync. Scheduled runs then raise NothingToSync until the library changes or the 7-day full sync runs. This only delays recovery of songs Apple couldn't serve, and the deletion pass is still held back, so nothing is lost.",
+    "reason": "Real but low impact. A run that reported skipped songs still saves the unchanged marker, so scheduled runs skip until the 7-day full sync. Before this PR the whole listing failed instead, so this is still a net improvement. Not marking such runs as a completed full sync would be a nice follow-up.",
     "file": "music_assistant/providers/apple_music/provider.py",
     "line": 381
    }
@@ -18,14 +18,15 @@
   "spec": [],
   "human_points": [
    {
-    "point": "Stop the slice fallback early so that a page with nothing servable can't cost about 124 slice requests on every sync.",
+    "point": "Stop the slice fallback early instead of splitting a page down to single items, which could cost about 124 requests per page on every sync.",
     "raised_by": [
      "pullreview-6222239743",
      "review-4826118748"
     ],
     "settled_by": [
      "review-4826206650",
-     "review-4826248721"
+     "review-4826248721",
+     "issue-7484121857"
     ],
     "status": "addressed"
    }
@@ -36,7 +37,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! When an Apple Music library page keeps failing, this PR fetches it again in slices of 25, 5 and 1 for the track and album library listings. Only the songs Apple can't serve are dropped. Each one is reported as a skipped sync item, so the deletion pass is held back. Rate limits, outages and full pages with nothing servable still abort the listing. The early stop requested earlier is in place and has a test. The change is focused and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! When Apple Music keeps failing on a page of the track or album library listing, this PR fetches that page again in slices of 25, 5 and 1. Only the songs Apple can't serve are dropped. Each one is reported as a skipped sync item, so the deletion pass is held back for that run. Rate limits, outages and full pages with nothing servable still abort the listing. The early stop requested earlier is in place and has a test. Other listings keep their old behaviour because the new argument defaults to None. The change is focused and well tested.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -51,9 +52,9 @@
     "draft": null
    }
   },
-  "summary": "The earlier request for an early stop in the slice fallback is fixed, and no new problems were found. One minor point about the sync marker is left out of the review."
+  "summary": "A focused, well-tested fix that keeps Apple Music library syncs going past pages Apple keeps failing on. The earlier point is fixed and nothing blocking remains."
  },
- "request_id": "server-8746-issue-7484487381",
- "seconds": 41.693640324,
- "credits": 26.6242
+ "request_id": "server-8746-push-8af322aea95d",
+ "seconds": 36.589404478000006,
+ "credits": 25.55346
 }
