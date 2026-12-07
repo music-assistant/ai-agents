@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a7d988b98b17d4f146ba9d7e79a4548ef80d2eee",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 132,
+   "explanation": "AudioSourceStream lives in the same file as LiveSources but still reaches it through the controller's private attribute (`self._streams._live_sources._close_audio_source`), which ties the two classes together through StreamsController internals.",
+   "fix": "Pass the LiveSources instance (or a release callback) to AudioSourceStream instead of going through `streams._live_sources`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "StreamsController keeps `serve_audio_source_stream`, `open_audio_source_stream` and `release_live_source_streams` as thin pass-throughs, so the route registration, sendspin's `open_audio_source_stream` call and players/playback.py's `release_live_source_streams` call behave as before.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1158
+  },
+  {
+   "fact": "The one provider import of AudioSourceStream (sendspin, type-checking only) now points at the new module, and nothing else in repo/ imports it or `_root_cause` from controller.py.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 45
+  },
+  {
+   "fact": "LiveSources is built after `super().__init__` has set `mass`, so caching `streams.mass` in its constructor is safe.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 327
+  },
+  {
+   "fact": "The test patches of `get_ffmpeg_stream` that still target controller.py only cover queue and radio paths. The live-source tests now patch `live_sources.get_ffmpeg_stream`.",
+   "file": "tests/controllers/streams/test_audio_source_route.py",
+   "line": 285
+  }
+ ],
+ "unread": [],
+ "summary": "The live-source code moved into its own file without behaviour changes. Callers, tests and the README are updated, and no schema numbers change. There is one optional point about AudioSourceStream reaching LiveSources through the controller's private attribute.",
+ "request_id": "server-8730-issue-7469907996",
+ "seconds": 75.368753909,
+ "credits": 68.30596
+}
