@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 21:17 UTC
+# Compare, 2026-12-07 22:17 UTC
 
 - PRs compared: 68
-- Carried over: 37
-- Verdicts agreeing: 23, differing: 8
-- Statuses agreeing: 21, differing: 10
+- Carried over: 35
+- Verdicts agreeing: 24, differing: 9
+- Statuses agreeing: 22, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -18,6 +18,11 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
+| frontend#3311 | verdict | ready to merge | - |
+| frontend#3311 | status | needs maintainer attention | waiting for author |
+| frontend#3311 | reviewed_head_sha | 57c2fbf2af806b96c9867b16afdb3fe7ae0571ba | - |
+| frontend#3311 | attention_since | 2026-11-24T02:50:50Z | - |
+| frontend#3311 | badges | - | not reviewed on this head |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -87,10 +92,11 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8739 | badges | maintainer merges | - |
+| server#8750 | badges | maintainer approval needed | - |
 
 ## Actions
 
-Backport agreeing: 30, differing: 1
+Backport agreeing: 31, differing: 2
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -103,13 +109,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- desktop-app#277
 
 ## Only here
 
 - frontend#3369
-- frontend#3594
-- frontend#3595
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
@@ -174,9 +177,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8744
 - server#8745
 - server#8746
-- server#8747
 - server#8748
 - server#8749
-- server#8750
-- server#8751
 - server#8753
+- server#8754
