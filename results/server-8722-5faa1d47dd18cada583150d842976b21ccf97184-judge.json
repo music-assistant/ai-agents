@@ -1,0 +1,65 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5faa1d47dd18cada583150d842976b21ccf97184",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_refresh_radio_stream_details` replaces `data` with `fresh.data` and `keep_inband_title_state` only carries over the in-band title keys, so `station_stream_title` is lost. The first repeat of the current title after a reconnect counts as new: the queue updates, the logo flashes and the artwork lookup runs. Before this PR the comparison used `stream_title`, which survived the refresh. It happens once per reconnect and is cosmetic, so it is a problem rather than a critical.",
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4709
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private helper's docstring spans several lines and has a parameter list; the guidelines flag that as minor.",
+    "file": "music_assistant/controllers/streams/radio.py",
+    "line": 1050
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @marcelveldt! This PR compares a station's title with the last raw title the station sent, not with the tidied title on screen, for ICY, Shoutcast, Ogg and HLS stations. It also keeps the in-band title state when a station reconnects on fresh stream details. Tests cover both. The approach is clean, but the reconnect path brings back the flicker this PR fixes.\n\n**Requested changes**\n\n1. [PROBLEM] After a reconnect, `_refresh_radio_stream_details` (`music_assistant/controllers/streams/audio.py:4709`) replaces `data` and carries over only the in-band title keys. That drops `station_stream_title` (`music_assistant/controllers/streams/radio.py:86`). The first repeat of the current song then counts as a new title: the queue updates, the station logo flashes and the artwork lookup starts again. The old check against `stream_title` survived the refresh. To fix it, move the key to `constants.py` (radio.py already imports `inband_titles`, so importing radio.py from there would be circular) and keep it on refresh, for example by adding it to the kept keys. Add a test for a repeated title after a restart.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/streams/audio.py",
+    "line": 4709,
+    "body": "[PROBLEM] This keeps only the in-band title keys, so `station_stream_title` from radio.py is lost on a reconnect. The station's next repeat of the current song then counts as a new title: the queue updates, the logo flashes and the artwork lookup runs again. Before this PR, `stream_title` survived the refresh. To fix it, move the key to `constants.py` and carry it over here too, and add a test for a repeated title after a restart.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Steadier radio titles, but after a reconnect the station's last raw title is lost, so the current song counts as new again once (one problem). No spec, and no real-hardware test needed."
+ },
+ "request_id": "server-8722-issue-7467618227",
+ "seconds": 59.82099455100001,
+ "credits": 33.02002
+}
