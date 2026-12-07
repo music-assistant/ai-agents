@@ -6,33 +6,23 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "B1"
     ],
     "decision": "rejected",
     "severity": null,
-    "reason": "The 120s album cache was there before this PR. Files of one folder get the same album ID (the album folder) either way. The re-read pass clears these caches before it re-reads the album's other untagged files, which overwrites the album's artists. In the per-artist case the album folder is set to None, so nothing is cached.",
+    "reason": "The 120s album cache is older than this PR and is keyed by the album folder, which is also the album's id. Every file of that folder lands on the same album, and a tagged sibling's album artist is the expected answer for it. Untagged files of one album share one album-wide choice. The per-artist case sets album_dir to None, so it is never cached. The re-read pass calls _drop_stale_album_artist_caches first.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 4093
+    "line": 4092
    },
    {
     "ids": [
-     "B1"
+     "A1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The migration's own FILESYSTEM_PROVIDER_DOMAINS has seven domains, while the one in constants.py has only filesystem_local and is imported elsewhere. The same name with different values is easy to mix up.",
-    "file": "music_assistant/controllers/config/migrations.py",
-    "line": 167
-   },
-   {
-    "ids": [
-     "B2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private migration helper has a multi-line docstring that explains how it works inside. The guidelines want one line.",
-    "file": "music_assistant/controllers/config/migrations.py",
-    "line": 2147
+    "reason": "Without disc tags, every file in one flat folder has the same folder as its disc. Repeated track numbers by different artists then trigger the per-artist split. This layout is uncommon, and the split is a deliberate trade-off for same-name albums of two artists in one folder.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 452
    },
    {
     "ids": [
@@ -40,73 +30,75 @@
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "Without disc tags, every file in a flat folder counts as the same disc. A two-disc compilation in one folder then has different artists at the same track number and splits per artist. This layout is uncommon.",
-    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
-    "line": 122
+    "reason": "migrations.py defines its own FILESYSTEM_PROVIDER_DOMAINS with seven domains, while constants.py has one with only filesystem_local. The migration one is module-local and used only by this migration, so the risk is confusion, not a bug.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 167
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The private migration function's docstring runs to several lines and explains the marker guard internals. The standard asks for one line here, but this is a style point with no effect on behaviour.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 2147
    }
   ],
   "spec": [
    {
     "requirement": "Server: one main artist on all tracks of the album is the album artist; several make it Various Artists",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/missing_tags.py:103 (choose_album_artist), used at music_assistant/providers/filesystem_local/__init__.py:4164; tests/providers/filesystem_local/test_album_artist_from_tracks.py"
+    "evidence": "music_assistant/providers/filesystem_local/missing_tags.py:103 (choose_album_artist), used from music_assistant/providers/filesystem_local/__init__.py:4159"
    },
    {
     "requirement": "Server: the setting for a missing album artist goes away",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/__init__.py:318 (get_config_entries no longer lists the setting); migrations.py:2169 drops the stored value"
+    "evidence": "CONF_ENTRY_MISSING_ALBUM_ARTIST removed from the provider's config entries and _parse_album; stored value dropped in music_assistant/controllers/config/migrations.py:2169"
    },
    {
     "requirement": "Server: existing libraries read the affected files again once",
     "status": "met",
-    "evidence": "music_assistant/controllers/config/migrations.py:2146 sets the re-read flags; music_assistant/providers/filesystem_local/__init__.py:658 and :2960 re-read Various Artists album files once"
+    "evidence": "music_assistant/controllers/config/migrations.py:2146 sets CONF_VARIOUS_ARTISTS_REREAD_DUE (and a full re-read for the other setting values); music_assistant/providers/filesystem_local/__init__.py:658 and :2960 re-read Various Artists album files once"
    }
   ],
   "human_points": [
    {
     "point": "Re-read the album's other files when a file without an album artist tag is added, changed or removed.",
     "raised_by": [
-     "pullreview-6214261208",
      "review-4819751478"
     ],
     "settled_by": [
-     "review-4819916455",
      "review-4819932759"
     ],
     "status": "addressed"
    },
    {
-    "point": "Use the file's folder to tell discs apart when the disc tag is missing, with a test.",
+    "point": "Without a disc tag, use the file's folder so CD1/CD2 compilations don't split per artist.",
     "raised_by": [
-     "pullreview-6214261208",
      "review-4819751482"
     ],
     "settled_by": [
-     "review-4819916580",
      "review-4819932854"
     ],
     "status": "addressed"
    },
    {
-    "point": "Also re-read untagged files in the sibling disc folders of the album, with a CD1/CD2 test.",
+    "point": "Also re-read untagged files in the sibling disc folders of the album.",
     "raised_by": [
-     "pullreview-6214613753",
      "review-4820044369"
     ],
     "settled_by": [
-     "review-4820080503",
      "review-4820096719"
     ],
     "status": "addressed"
    },
    {
-    "point": "Yield to the event loop in the Various Artists rows loop.",
+    "point": "Suspend with await asyncio.sleep(0) in the Various Artists rows loop.",
     "raised_by": [
-     "pullreview-6214613753",
      "review-4820044373"
     ],
     "settled_by": [
-     "review-4820080607",
      "review-4820096856"
     ],
     "status": "addressed"
@@ -118,7 +110,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! When a local file has no album artist tag, this works out the album artist from the album's own tracks, instead of using the removed per-file setting. Various Artists is kept for real compilations. Albums follow their files when files are added, changed or removed. Existing Various Artists albums are read again once after the update. All three points of backlog #613 are covered, and the earlier requested changes are fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! When a local file has no album artist tag, this now works out the album artist from the album's own tracks. It replaces the per-file setting. A one-time migration re-reads existing Various Artists albums, and all files again for sources that used another setting. Albums follow their files when files are added, changed or removed, also across disc folders. All three points of backlog #613 are covered, and the earlier requested changes are all fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -131,13 +123,13 @@
     "items": [
      613
     ],
-    "covers": "Covers all of #613: the album artist comes from the album's tracks, the setting is removed, and existing libraries read the affected files again once.",
+    "covers": "Covers all of #613: the album artist comes from the album's tracks, the setting is removed, and existing libraries re-read the affected files once.",
     "draft": null
    }
   },
-  "summary": "Only minor findings remain, and the critical album-cache finding was rejected. The spec of #613 is met and all earlier points are fixed."
+  "summary": "Backlog #613 is fully covered and the earlier points are fixed; only minor findings remain, so there are no requested changes."
  },
- "request_id": "server-8720-issue-7468750250",
- "seconds": 107.065105658,
- "credits": 55.22498
+ "request_id": "server-8720-issue-7469983909",
+ "seconds": 143.331245215,
+ "credits": 69.971
 }
