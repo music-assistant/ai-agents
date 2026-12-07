@@ -1,0 +1,56 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e2685e2ff452a33bd68a1acea9d0cc920cc0bc8b",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+   "line": 337,
+   "explanation": "A track with no disc tag counts as disc 1. In a compilation split into `Hits/CD1` and `Hits/CD2` without disc tags, track 1 by ABBA on CD1 and track 1 by Queen on CD2 share a position, so `per_artist` is set and the compilation breaks into one album per artist instead of going to Various Artists.",
+   "fix": "When the disc tag is missing, use the file's subfolder in the position key, and add a test for disc folders without disc tags."
+  },
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/filesystem_local/__init__.py",
+   "line": 4144,
+   "explanation": "The album artist now depends on the other files of the album, but only new or changed files are read again. Say a flat folder holds 10 untagged Queen tracks of one album, and a Freddie Mercury track with that album tag is added later: only the new file is read, gets Various Artists and a new item id, and the album splits in two. Deleting a file has the same effect in reverse.",
+   "fix": "When a file without an album artist tag is added, changed or removed, also read its unchanged album siblings again, or at least those whose cached choice changes."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/filesystem_local/constants.py",
+   "line": null,
+   "explanation": "The removed setting's help link pointed to the Local files docs page (#tagging-files), which documents it. The docs PR box is unticked, so that page will describe a setting that no longer exists.",
+   "fix": "Raise a docs PR that describes the new album artist rule."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`album_type` still checks `compilation == \"1\"`, now through `is_compilation`, so the shared tag helper behaves the same for every caller.",
+   "file": "music_assistant/helpers/tags.py",
+   "line": 632
+  },
+  {
+   "fact": "Without the provider override, the base `get_troubleshoot_problems` returns an empty list, and no Python code outside the removed strings refers to `album_split`.",
+   "file": "music_assistant/models/provider.py",
+   "line": 111
+  },
+  {
+   "fact": "SMB and NFS sources are converted after the migrations, and the conversion copies all values except the cache mode. The new reread flags therefore carry over to the Local files source.",
+   "file": "music_assistant/controllers/config/filesystem_consolidation.py",
+   "line": 494
+  },
+  {
+   "fact": "New installs start with the marker set, so the migration never forces a reread on them.",
+   "file": "music_assistant/controllers/config/controller.py",
+   "line": 349
+  }
+ ],
+ "unread": [],
+ "summary": "The album artist rule splits compilations in disc folders that have no disc tags. Because only new or changed files are read again, adding or removing a file can split an untagged album. There is also one minor docs point; no schema bump is needed.",
+ "request_id": "server-8720-issue-7467795290",
+ "seconds": 628.53511062,
+ "credits": 197.29512
+}
