@@ -1,0 +1,53 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "dfaef377abbf472c2b334003005cb411d085fbdd",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The new azure/login step uses the mutable v3 tag. It runs in the Windows release legs, which hold an OIDC token that Azure's signing credential trusts. The project standard requires third-party actions to be pinned to a verified full commit SHA, and build-release.yml already pins create-github-app-token this way.",
+    "file": ".github/workflows/build-packages.yml",
+    "line": 259
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @MarvinSchenkel! This signs the Windows app, the NSIS and MSI installers and the uninstaller in release builds. It uses Azure Artifact Signing through an OIDC login from a `release` environment, and signing runs inside the Tauri build through `signCommand`, so the updater signature covers the signed installer. PR and CI builds stay unsigned, and the setup is documented in `CONTRIBUTING.md`. The NuGet downloads are checked against fixed hashes, the signature is checked after signing, and `id-token: write` is granted only to the release build. The design looks solid. One small change is needed.\n\n**Requested changes**\n\n1. [PROBLEM] The new `azure/login@v3` step uses a mutable tag (`.github/workflows/build-packages.yml:259`). This job can get an OIDC token that the Azure signing credential trusts, so pin the action to its verified full commit SHA with a version comment, the way `actions/create-github-app-token` is pinned in `build-release.yml`. This is the [project's standard](https://github.com/music-assistant/support/pull/5911#issuecomment-5080017310) for third-party actions.",
+  "inline": [
+   {
+    "file": ".github/workflows/build-packages.yml",
+    "line": 259,
+    "body": "[PROBLEM] This step runs where the job can get an OIDC token that Azure's signing credential trusts. Pin `azure/login` to its verified full commit SHA with a `# v3.x.y` comment, the same way `build-release.yml` pins `actions/create-github-app-token`. Dependabot can still bump it.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Windows release signing through Azure OIDC looks solid. The one problem is that the new azure/login action needs to be pinned to a full commit SHA."
+ },
+ "request_id": "desktop-app-273-issue-7476614558",
+ "seconds": 36.67531831499997,
+ "credits": 23.81304
+}
