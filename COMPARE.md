@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 13:20 UTC
+# Compare, 2026-12-07 14:19 UTC
 
-- PRs compared: 71
+- PRs compared: 69
 - Carried over: 39
-- Verdicts agreeing: 23, differing: 9
-- Statuses agreeing: 22, differing: 10
+- Verdicts agreeing: 22, differing: 8
+- Statuses agreeing: 22, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -23,9 +23,6 @@
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1488 | verdict | ready to merge | almost ready |
 | mobile-app#1488 | badges | maintainer approved, ready to merge | maintainer approved |
-| mobile-app#1490 | status | needs maintainer attention | waiting for author |
-| mobile-app#1490 | attention_since | 2026-12-07T08:51:34Z | - |
-| mobile-app#1490 | badges | maintainer said good to merge | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
@@ -82,30 +79,22 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8720 | verdict | ready to merge | - |
-| server#8720 | status | needs maintainer attention | - |
-| server#8720 | reviewed_head_sha | 6254e956e76cf60731704eda09f81897214a84f0 | - |
-| server#8720 | attention_since | 2026-12-07T02:43:26Z | - |
-| server#8720 | badges | maintainer asked: merge, spec 3/3 | - |
-| server#8740 | badges | breaking change note: aiosendspin stream-clear listener change (no impact here), hardware confirmed | maintainer approved |
+| server#8739 | badges | maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 31, differing: 1
+Backport agreeing: 29, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
 | local-audio-addon#69 | ask hardware | - | would do |
 | mobile-app#1488 | board offer | - | would do |
-| mobile-app#1490 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
-- desktop-app#274
-- server#8736
-- server#8737
+- mobile-app#1490
 
 ## Only here
 
@@ -169,9 +158,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8730
 - server#8733
 - server#8734
-- server#8739
 - server#8741
 - server#8742
 - server#8743
 - server#8744
 - server#8745
+- server#8746
+- server#8747
