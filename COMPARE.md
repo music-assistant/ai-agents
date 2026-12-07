@@ -1,12 +1,16 @@
-# Compare, 2026-12-07 05:20 UTC
+# Compare, 2026-12-07 06:36 UTC
 
 - PRs compared: 72
 - Carried over: 39
-- Verdicts agreeing: 25, differing: 8
-- Statuses agreeing: 25, differing: 8
+- Verdicts agreeing: 24, differing: 9
+- Statuses agreeing: 24, differing: 9
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
+| client#382 | verdict | ready to merge | - |
+| client#382 | status | needs maintainer attention | - |
+| client#382 | reviewed_head_sha | 679c2a382dd8e9b3047034ba4d70dca359d32fd3 | - |
+| client#382 | attention_since | 2026-12-07T02:44:52Z | - |
 | client#382 | badges | maintainer merges | - |
 | frontend#2896 | size | - | M |
 | frontend#2896 | badges | - | not reviewed on this head |
@@ -21,7 +25,6 @@
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
-| local-audio-addon#69 | reviewed_head_sha | e8ddea112faadd3ac0226544a4444833e1930773 | 66d8497788dca30c814df603b8020f970f914521 |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1488 | verdict | ready to merge | almost ready |
 | mobile-app#1488 | badges | maintainer approved, ready to merge | maintainer approved |
@@ -93,6 +96,7 @@ Backport agreeing: 32, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| local-audio-addon#69 | ask hardware | - | would do |
 | mobile-app#1488 | board offer | - | would do |
 | mobile-app#1490 | board offer | - | would do |
 
@@ -100,8 +104,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- server#8721
-- server#8732
 
 ## Only here
 
@@ -165,3 +167,4 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8730
 - server#8733
 - server#8734
+- server#8735
