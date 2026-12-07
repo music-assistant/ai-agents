@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "fc25b9bda4592f4f602dc2d89cdc38f6f984d6d5",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": ".claude/feature-parity-report.md",
+   "line": 31,
+   "explanation": "The report still says LOCAL_SCHEMA_VERSION is 65, here and at line 578. Step 4 at line 698 still lists the bump as open, but this PR sets the constant to 122.",
+   "fix": "Update the report to say the constant is 122 and mark step 4 as done."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "LOCAL_SCHEMA_VERSION feeds only the SERVER_AHEAD and CLIENT_INCOMPATIBLE checks. Raising it to 122 means servers up to schema 122 no longer show the 'server ahead' warning. No feature gate reads it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/SchemaVersionWarningViewModel.kt",
+   "line": 52
+  },
+  {
+   "fact": "The other tests that use the constant (PlayMediaSupportTest, SleepTimerSupportTest, FavoriteCurrentlyPlayingSupportTest, SchemaWarningTest) refer to it by name and only assume it is at or above each feature's minimum schema. 122 still meets every minimum, including SHARE_LINKS_MIN_SCHEMA 122.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/model/server/ShareLinksSupport.kt",
+   "line": 4
+  },
+  {
+   "fact": "Release tags have the form ios-v<name>-build-<n>, and the version name contains no '-'. The build number is therefore always the 4th '-' field, so sorting numerically on it picks the latest earlier iOS release.",
+   "file": ".github/workflows/ios-release.yml",
+   "line": 88
+  }
+ ],
+ "unread": [],
+ "summary": "A small release-prep PR that looks correct. The manifest override, the privacy manifest entries and the tag sort all match the code. The only point is a minor one: the feature parity report still gives the old schema constant.",
+ "request_id": "mobile-app-1495-push-fc25b9bda459",
+ "seconds": 66.072060663,
+ "credits": 35.2665
+}
