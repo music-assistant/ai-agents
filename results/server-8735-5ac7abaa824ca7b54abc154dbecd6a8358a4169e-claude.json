@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "5ac7abaa824ca7b54abc154dbecd6a8358a4169e",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`BrokenPipeError` and `ConnectionResetError` are subclasses of `ConnectionError`, so catching only `ConnectionError` still catches every disconnect the routes caught before. In `live_announcements.py` and `serve_announcement_stream`, it also catches the other `ConnectionError` subclasses.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1786
+  },
+  {
+   "fact": "No code in `repo/` still uses the renamed `FLOW_STREAM_MAX_LEAD_OUT_SECONDS` or `FLOW_PLAYED_OUT_MARGIN`. Their callers in `player_queues` and `queue_stream_requests`, and the tests, all use the new names.",
+   "file": "music_assistant/controllers/streams/constants.py",
+   "line": 265
+  },
+  {
+   "fact": "`_count_as_output_stream` adds 1 to the gauge, closes the inner generator with aclosing, and subtracts 1 in `finally`. The item, flow and file routes no longer change the counter themselves, so each stream still counts once.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1417
+  },
+  {
+   "fact": "The moved module-level helpers only run when a method is called (`get_config_entries`, publish address setup), not at import time. Moving them below the class is safe, and the tests that import them still find them in the same module.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 521
+  },
+  {
+   "fact": "`_hold_until_played_out` keeps the old loop exactly: it stops after at most `STREAM_MAX_LEAD_OUT_SECONDS` one-second sleeps, or sooner on hang-up or play-out. `finish_item_stream` still calls `force_close` afterwards.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 382
+  }
+ ],
+ "unread": [],
+ "summary": "I found nothing to fix. The constant renames, the shared lead-out wait and error log, the unified disconnect handling and the output-stream counting all keep the old behavior, the README matches the new names, and no schema number changes.",
+ "request_id": "server-8735-issue-7475076052",
+ "seconds": 68.257761596,
+ "credits": 44.62214
+}
