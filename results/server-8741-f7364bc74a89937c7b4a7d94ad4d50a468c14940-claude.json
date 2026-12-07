@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "f7364bc74a89937c7b4a7d94ad4d50a468c14940",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The ReadAhead constructor and _notify_provider_stream_started gained a required from_item_start argument; every caller in repo/ passes it (ReadAhead at line 756, the direct call at line 1917, ReadAhead.start_playback at line 657), and no provider or other module calls either.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 1917
+  },
+  {
+   "fact": "The pending flag only counts for a stream that starts at the item's beginning, so seeks, part streams with start_ms > 0 and fade-in follow-ons that start at their offset still report no new start.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 3572
+  },
+  {
+   "fact": "_play_index marks a new playback only when the loaded item starts from 0 (seek_position already holds any resume position at that point), so seek and resume to a position keep the old single-start behaviour.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 4144
+  },
+  {
+   "fact": "_new_playback_pending is a WeakValueDictionary keyed by id(), so entries go away with their StreamDetails and a reused id cannot match a stale entry.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 980
+  }
+ ],
+ "unread": [],
+ "summary": "Replays (repeat, previous, play index) now report a fresh start, while seek, resume and reconnect mid-track keep one playback; all callers of the changed private signatures are updated. No findings.",
+ "request_id": "server-8741-issue-7483010299",
+ "seconds": 422.145041153,
+ "credits": 148.8429
+}
