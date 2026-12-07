@@ -8,16 +8,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7474602137"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the raw audio entry point used by AirPlay, Sendspin, Snapcast and groups into two helpers: one for the queue flow stream and one for a single item. How an item is mixed (crossfade mode, a pending fade from the item before it, the overlay) is now decided in one place, `_select_item_mix`, which the HTTP stream route uses too. I traced both paths. They pass the same queue id and get the same crossfade decision as before, so playback should not change. The new tests cover single items, the overlay on radio items and the continuous stream.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. Because this code streams audio straight to speakers, a quick check on a real AirPlay, Sendspin or Snapcast player before merging would help.",
+  "review": "Thanks @marcelveldt! This splits the raw audio entry point used by AirPlay, Sendspin, Snapcast and groups into two helpers: one for the queue's continuous (flow) stream and one for a single item. How an item is mixed is now decided in one place, `_select_item_mix`, and the HTTP stream route uses it too. That covers the crossfade mode, a fade still coming from the item before, and the overlay. The HTTP route always has a player, and it resolves the stream details before mixing. It also uses the queue named in the URL, so its decisions stay the same. The new tests cover single items, the overlay on radio items and the continuous stream. You also ran it on real Sendspin and AirPlay devices.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "AirPlay, Sendspin or Snapcast speaker (or a group)",
+   "device": "AirPlay, Sendspin or Snapcast player",
    "bugfix": false,
    "breaking": false,
    "board": {
@@ -27,9 +29,9 @@
     "draft": null
    }
   },
-  "summary": "A behaviour-preserving refactor of how raw audio streams are mixed, with new tests and no issues found. It still needs a check on real hardware."
+  "summary": "A behaviour-neutral refactor of how raw audio streams are mixed, with no findings. The author tested it on real Sendspin and AirPlay devices."
  },
- "request_id": "server-8734-issue-7472568425",
- "seconds": 22.855243160000015,
- "credits": 17.0087
+ "request_id": "server-8734-push-4cf2152859c1",
+ "seconds": 19.362016369000003,
+ "credits": 18.17516
 }
