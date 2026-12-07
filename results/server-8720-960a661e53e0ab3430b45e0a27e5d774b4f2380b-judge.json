@@ -11,7 +11,7 @@
     ],
     "decision": "downgraded",
     "severity": "problem",
-    "reason": "Only the changed file's own folder is checked again, but the album artist is worked out across the disc subfolders and the album id is the shared album folder. Re-reading files in the same disc folder does overwrite the shared album, so most changes fix themselves. Adding a new disc folder, though, adds new files only (overwrite_existing=False, so the album artists stay). Removing a whole disc folder leaves no file to re-read either. In both cases the album keeps a stale artist. That gives wrong grouping, not broken functionality.",
+    "reason": "Already raised as a problem on this same head commit and the code hasn't changed since. `files_to_read_again` only checks the folders of touched files. `album_artist_for` counts every disc subfolder when an album folder is known. So adding or removing a whole disc folder can leave the album with a stale artist. This is a gap in a rare layout change, not broken core behaviour.",
     "file": "music_assistant/providers/filesystem_local/missing_tags.py",
     "line": 243
    },
@@ -21,18 +21,29 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "This loop goes over every library track of the source on a Various Artists album and has no suspending await. The repository's event-loop standard treats a loop over a large listing without a suspending await as a problem.",
+    "reason": "Already raised on this head commit and still not fixed. The loop over all track rows on Various Artists albums has no suspending await. The repository's event-loop standard counts that as a problem.",
     "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 2975
+    "line": 2977
    },
    {
     "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "This private migration step's docstring spans several lines and explains internals (the guard and the marker), against the docstring standard.",
+    "file": "music_assistant/controllers/config/migrations.py",
+    "line": 2147
+   },
+   {
+    "ids": [
+     "B2",
      "C3"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The user docs still describe the removed setting. Backlog #617 already tracks that docs update separately.",
-    "file": "music_assistant/providers/filesystem_local/README.md",
+    "reason": "The removed setting's help link pointed to the Local files docs, and the docs-PR checkbox is unticked. Those docs will still describe a setting that no longer exists.",
+    "file": "music_assistant/providers/filesystem_local/constants.py",
     "line": null
    }
   ],
@@ -40,37 +51,57 @@
    {
     "requirement": "Server: one main artist on all tracks of the album is the album artist; several make it Various Artists",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/missing_tags.py:101 (choose_album_artist), tests/providers/filesystem_local/test_missing_tags.py"
+    "evidence": "music_assistant/providers/filesystem_local/missing_tags.py:101 (choose_album_artist), used at music_assistant/providers/filesystem_local/__init__.py:4161; tests/providers/filesystem_local/test_album_artist_from_tracks.py"
    },
    {
     "requirement": "Server: the setting for a missing album artist goes away",
     "status": "met",
-    "evidence": "music_assistant/controllers/config/migrations.py:162 (only the migration still references the removed key)"
+    "evidence": "Setting removed from music_assistant/providers/filesystem_local/constants.py; key dropped by migration at music_assistant/controllers/config/migrations.py:2169"
    },
    {
     "requirement": "Server: existing libraries read the affected files again once",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/__init__.py:658 (CONF_VARIOUS_ARTISTS_REREAD_DUE with _various_artists_album_files at 2960)"
+    "evidence": "music_assistant/controllers/config/migrations.py:2146 sets the reread flags; music_assistant/providers/filesystem_local/__init__.py:660 and :910 re-read the Various Artists album files once and clear the flag"
    }
   ],
   "human_points": [
    {
-    "point": "A sync re-reads only new and changed files, so the album artist can go stale or the album can split when files of the album are added, removed or changed.",
+    "point": "Re-read the album's other files when a file of the album is added, changed or removed.",
     "raised_by": [
-     "pullreview-6214261208",
      "review-4819751478"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4819916455",
+     "review-4819932759"
+    ],
     "status": "addressed"
    },
    {
-    "point": "A missing disc tag counts as disc 1, so a compilation in CD1/CD2 folders without disc tags splits per artist.",
+    "point": "Without a disc tag, CD1/CD2 folders collide at the same track number; use the folder as the disc.",
     "raised_by": [
-     "pullreview-6214261208",
      "review-4819751482"
     ],
-    "settled_by": [],
+    "settled_by": [
+     "review-4819916580",
+     "review-4819932854"
+    ],
     "status": "addressed"
+   },
+   {
+    "point": "Files are read again only in the touched file's own folder, not in sibling disc folders of the same album.",
+    "raised_by": [
+     "review-4820044369"
+    ],
+    "settled_by": [],
+    "status": "open"
+   },
+   {
+    "point": "Add `await asyncio.sleep(0)` to the loop over Various Artists rows.",
+    "raised_by": [
+     "review-4820044373"
+    ],
+    "settled_by": [],
+    "status": "open"
    }
   ],
   "hardware": {
@@ -79,21 +110,8 @@
   },
   "vendored": [],
   "verdict": "not-ready-yet",
-  "review": "Thanks @marcelveldt! This works out a missing album artist from the album's own tracks instead of using a per-file setting. It removes the setting and makes existing Various Artists albums be read again once. Both points from the last review are fixed. Without a disc tag, the file's folder now tells the discs apart, and a test covers it. When a file changes, the other untagged files of the same album in that folder are now read again. All three points of backlog #613 are covered. One gap remains for disc folders, plus one small event-loop point. Part of this review didn't finish yet, so more feedback may follow.\n\n**Requested changes**\n\n1. [PROBLEM] Files are only read again in the changed file's own folder (`music_assistant/providers/filesystem_local/missing_tags.py:243`), but the album artist is worked out across all disc subfolders of the album folder. Re-reading files in the same disc folder does fix the shared album. Adding a whole new disc folder only adds new files, though, and those don't overwrite the existing album's artists. Removing a whole disc folder leaves no file to read again. In both cases the album keeps its old artist. When the album folder has disc subfolders, also check the untagged files in the sibling disc folders, and add a test with CD1/CD2 folders.\n2. [PROBLEM] The loop over the Various Artists rows in `_various_artists_album_files` (`music_assistant/providers/filesystem_local/__init__.py:2975`) never suspends. With many compilations it can go over thousands of rows. The project's event-loop standard asks for `await asyncio.sleep(0)` in such loops.",
-  "inline": [
-   {
-    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
-    "line": 243,
-    "body": "[PROBLEM] Only the touched file's own folder is checked here, but the album artist is worked out across the disc subfolders of the album folder. A new disc folder holds only new files, which don't overwrite the existing album's artists. Removing a whole disc folder leaves nothing to read again. In both cases the album keeps a stale artist. Also check the untagged files in the sibling disc folders of the same album, and add a test with CD1/CD2.",
-    "suggestion": null
-   },
-   {
-    "file": "music_assistant/providers/filesystem_local/__init__.py",
-    "line": 2981,
-    "body": "[PROBLEM] This loop can go over thousands of rows without suspending. The project's event-loop standard asks for `await asyncio.sleep(0)` in each round.",
-    "suggestion": "            await asyncio.sleep(0)\n            item_id = db_row[\"provider_item_id\"]"
-   }
-  ],
+  "review": "Thanks @marcelveldt! When a local file has no album artist tag, its album artist now comes from the album's own tracks instead of a per-file setting. The setting is removed, and existing Various Artists albums are read again once. The rule, the migration and the tests look solid, and all three points of backlog #613 are met. No new issues came up in this pass. The two requested changes from the last review on this commit are still open: re-reading the sibling disc folders of an album (`music_assistant/providers/filesystem_local/missing_tags.py:243`) and suspending in the Various Artists row loop (`music_assistant/providers/filesystem_local/__init__.py:2977`). Please address those, then a maintainer will take it from here.\n\n**Requested changes**\n\nNo new requested changes beyond the two open points above.",
+  "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
@@ -105,13 +123,13 @@
     "items": [
      613
     ],
-    "covers": "Covers all three server points of #613: album artist from the album's tracks, the setting removed, and a one-time re-read of affected files.",
+    "covers": "Covers all three server points of #613: the album artist comes from the album's tracks, the setting is removed, and affected files are read again once.",
     "draft": null
    }
   },
-  "summary": "Both earlier points are fixed and the spec is met. Two problems remain: albums split over disc folders can keep a stale artist, and one listing loop never suspends."
+  "summary": "The spec is fully met and no new issues were found. Two problems raised earlier on this same commit (sibling disc folders aren't re-read, and the event-loop loop doesn't suspend) are still open."
  },
  "request_id": "server-8720-issue-7468750250",
- "seconds": 219.33682505900015,
- "credits": 79.1621
+ "seconds": 113.78150262700001,
+ "credits": 48.34722
 }
