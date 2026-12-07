@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c306f6eaf3b20ef22ef1417ebf93a2da4701cdb2",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "packaging/flatpak/generate-cargo-sources.sh",
+   "line": 41,
+   "explanation": "The script still uses the system python3 first whenever it can import aiohttp, tomlkit and yaml. It also reuses any existing venv that can import them. In both cases the pins in requirements.txt are skipped, and a later pin bump never reaches a cached venv.",
+   "fix": "Always use the venv, and rebuild it when requirements.txt changes, for example by storing a hash of the file in the venv."
+  },
+  {
+   "severity": "minor",
+   "file": ".pre-commit-config.yaml",
+   "line": 55,
+   "explanation": "The pre-commit `files` pattern and the matching list in .husky/pre-commit leave out the new packaging/flatpak/requirements.txt. A commit that only changes the pins never runs the --check.",
+   "fix": "Add packaging/flatpak/requirements.txt to both triggers."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The script's interface is unchanged: CI, pre-commit, husky and package.json still call it with no arguments or with --check. The pinned clone deletes the old cached GEN_DIR, and its venv inside it, so the first run after this change installs fresh dependencies from the pins.",
+   "file": "packaging/flatpak/generate-cargo-sources.sh",
+   "line": 31
+  },
+  {
+   "fact": "GitHub Actions runs bash steps with -e and pipefail, so a failed sha256sum check stops the step before the AppImage is made executable or used.",
+   "file": ".github/workflows/build-packages.yml",
+   "line": 243
+  }
+ ],
+ "unread": [],
+ "summary": "The linuxdeploy checksum checks and the pinned generator inputs look correct. Two minor points: the pins can be bypassed by an existing Python environment, and the pre-commit triggers leave out the new requirements file.",
+ "request_id": "desktop-app-276-issue-7483450386",
+ "seconds": 39.729095472,
+ "credits": 17.91282
+}
