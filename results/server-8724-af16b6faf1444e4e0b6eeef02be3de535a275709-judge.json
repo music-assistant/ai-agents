@@ -1,0 +1,138 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "af16b6faf1444e4e0b6eeef02be3de535a275709",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "parse_uri maps any http(s) URL, MA-style URIs and existing local file paths to a provider (often builtin) without raising InvalidProviderURI, so when nothing claims the query the search now returns empty instead of falling through to library/text search, well beyond the four whitelisted services the old code short-circuited.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3570
+   },
+   {
+    "ids": [
+     "A2",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "The claim loop iterates self.mass.providers, which is not narrowed by the user's provider filter; self.providers (controller.py:591) is. Hidden sources are asked to claim, can win the per-domain dedup, and a hidden non-streaming claimant then fails in get_item with a warning on every such search.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3531
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "problem",
+    "reason": "Real: after dedup get_item gets the first claimant's instance id, and visible_provider returns that exact visible instance instead of preferring the user's own account (provider_access.py:245), with no retry on another account if it fails. The old unscoped path passed the domain. Usually the item still resolves, so not a merge-blocking bug.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3611
+   },
+   {
+    "ids": [
+     "C3"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "SearchResults does have genres (search merges x.genres at controller.py:878), so the comment is wrong, but no provider claims genre URLs and the default claim never yields GENRE from share URLs; no plausible impact today.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3597
+   },
+   {
+    "ids": [
+     "C4"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Each whitelisted instance re-parses the query, plus once more in the fallback; extra isfile threads for queries with '/'. Cheap but redundant.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 806
+   },
+   {
+    "ids": [
+     "A3",
+     "C5"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Private method has a multi-paragraph docstring with parameter list and long essay-style inline comments, against the comment/docstring style.",
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3498
+   },
+   {
+    "ids": [
+     "C6"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Public hook docstring explains the legacy whitelist and controller dedup internals rather than what an implementer returns.",
+    "file": "music_assistant/models/music_provider.py",
+    "line": 776
+   },
+   {
+    "ids": [
+     "C7"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "PR description is long, includes self-review narrative and future plans beyond the template.",
+    "file": "pr.md",
+    "line": null
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @jgruber! This replaces the hardcoded share-URL whitelist check in search with a per-provider `claims_shareable_url` hook. Any provider, including a stand-in for another service, can now resolve a pasted URL. Claims are deduped per domain, and the change comes with good test coverage. The idea is sound, but the new flow changes search behaviour for URL queries more broadly than intended and bypasses the user's provider filter, so a few changes are needed.\n\n**Requested changes**\n\n1. [PROBLEM] When no provider claims the query, the fallback returns empty results for anything `parse_uri` accepts. That includes any plain http(s) URL (mapped to `builtin`), Tidal and YouTube Music share links, `provider://type/id` URIs and existing local file paths. Before, only the four whitelisted services skipped text search (`music_assistant/controllers/music/controller.py:3570`). Return empty only for a recognised share URL of a service (for example via `share_url_provider`), return None otherwise, and add a test with a plain non-service URL.\n2. [PROBLEM] The claim loop walks `self.mass.providers`, which ignores the current user's provider filter. Sources hidden from the user are asked to claim the URL and can win the dedup, and a hidden one then fails in `get_item` with a warning (`music_assistant/controllers/music/controller.py:3531`). Iterate `self.providers`, which only holds the music sources the user may see.\n3. [PROBLEM] After dedup, the item is resolved with the first claiming instance's id (`music_assistant/controllers/music/controller.py:3611`). With several accounts of one service, `visible_provider` then serves exactly that instance instead of the user's own account, as the old domain-based lookup did. If that account can't load the item (private playlist, region), no other account is tried. Resolve deduped same-domain claims by domain, or fall back to the other claimants on failure.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3531,
+    "body": "[PROBLEM] `self.mass.providers` isn't narrowed by the user's provider filter, so hidden sources are asked to claim the URL and can win the dedup. `self.providers` only holds the music sources the current user may see.",
+    "suggestion": "        for provider in self.providers:"
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3570,
+    "body": "[PROBLEM] `parse_uri` succeeds for any http(s) URL (as `builtin`), Tidal and YouTube Music links, MA URIs and local file paths, so all of those now get empty results instead of the normal search. Before, only the four whitelisted services did. Return empty only for a recognised service share URL, None otherwise, and add a test with a plain non-service URL.",
+    "suggestion": null
+   },
+   {
+    "file": "music_assistant/controllers/music/controller.py",
+    "line": 3611,
+    "body": "[PROBLEM] Passing the first claimant's instance id makes `visible_provider` serve exactly that account, skipping the user's own account of the service (the old path passed the domain). If it fails, no other account is tried. Resolve deduped same-domain claims by domain, or try the next claimant on failure.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "unsure",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Three problems: the no-claim fallback now blanks search for any URL, the claim loop ignores the user's provider filter, and dedup resolves via an arbitrary account. No spec; no hardware test needed."
+ },
+ "request_id": "server-8724-push-af16b6faf144",
+ "seconds": 152.83117158699997,
+ "credits": 66.7581
+}
