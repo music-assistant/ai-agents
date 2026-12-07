@@ -1,9 +1,9 @@
-# Compare, 2026-12-07 04:21 UTC
+# Compare, 2026-12-07 05:20 UTC
 
-- PRs compared: 73
-- Carried over: 40
-- Verdicts agreeing: 26, differing: 7
-- Statuses agreeing: 26, differing: 7
+- PRs compared: 72
+- Carried over: 39
+- Verdicts agreeing: 25, differing: 8
+- Statuses agreeing: 25, differing: 8
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -19,6 +19,10 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
+| local-audio-addon#69 | verdict | ready to merge | almost ready |
+| local-audio-addon#69 | status | needs maintainer attention | waiting for author |
+| local-audio-addon#69 | reviewed_head_sha | e8ddea112faadd3ac0226544a4444833e1930773 | 66d8497788dca30c814df603b8020f970f914521 |
+| local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
 | mobile-app#1488 | verdict | ready to merge | almost ready |
 | mobile-app#1488 | badges | maintainer approved, ready to merge | maintainer approved |
 | mobile-app#1490 | badges | GitHub reports a conflict, local merge clean | - |
@@ -82,7 +86,6 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8720 | badges | maintainer asked: merge | approve requested |
-| server#8732 | size | XL | L |
 
 ## Actions
 
@@ -92,14 +95,13 @@ Backport agreeing: 32, differing: 1
 | --- | --- | --- | --- |
 | mobile-app#1488 | board offer | - | would do |
 | mobile-app#1490 | board offer | - | would do |
-| server#8720 | board link | - | would do |
-| server#8732 | ask hardware | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
 - server#8721
+- server#8732
 
 ## Only here
 
@@ -161,3 +163,5 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8713
 - server#8723
 - server#8730
+- server#8733
+- server#8734
