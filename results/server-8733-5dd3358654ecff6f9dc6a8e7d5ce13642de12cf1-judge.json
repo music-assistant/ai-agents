@@ -6,30 +6,32 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C1"
+     "A1",
+     "B1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The private helper `_stream_owns_session` has a docstring of several lines with a parameter list; the guidelines ask for one line on private functions.",
+    "reason": "The private helper `_stream_owns_session` has a docstring of several lines with a parameter list. guidelines.md flags this as a minor point: private-method docstrings should be one line.",
     "file": "music_assistant/controllers/streams/live_sources.py",
-    "line": 865
+    "line": 859
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7474601635"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the check for whether a newer request took over a live source into one shared helper, used by both the plain stream and the raw PCM stream. A live HLS request for a session that was replaced is now turned away quietly with a 404, as the stream route already does, instead of logging an error. The new `AudioSourceSupersededError` subclasses `AudioError`, so existing callers still catch it. New tests cover the takeover, provider-gone and hang-up paths.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here. Because this code streams to players, a quick check on a real player with a live source (such as Spotify Connect or an AirPlay receiver) would still help.",
+  "review": "Thanks @marcelveldt! The plain stream and the raw PCM stream of a live source now use one shared check to tell whether a newer request took the source over. A live HLS request for a session that was replaced is now turned away quietly with a 404, as the stream route already does, instead of logging an error. The new `AudioSourceSupersededError` subclasses `AudioError`, so existing callers still catch it. The new tests cover the takeover, provider-gone and hang-up paths. The real-device test on Squeezelite, Sendspin and Sonos HLS also confirms the change works on hardware.\n\n**Requested changes**\n\nNone. It looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "Any player playing a live source (Spotify Connect, AirPlay receiver)",
+   "device": "Player playing a live source (line-in), e.g. Squeezelite, Sendspin, Sonos HLS",
    "bugfix": false,
    "breaking": false,
    "board": {
@@ -39,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "A clean refactor of the live source ownership check, plus a quieter HLS superseded path; only a minor docstring point, and no changes requested."
+  "summary": "This chore makes both live-source stream paths share one check for a superseded session, and a replaced live HLS request no longer logs an error. There is only a minor docstring point, and the author tested it on real devices."
  },
- "request_id": "server-8733-issue-7472547067",
- "seconds": 20.462100506000013,
- "credits": 16.8606
+ "request_id": "server-8733-push-5dd3358654ec",
+ "seconds": 25.097254292000002,
+ "credits": 19.13472
 }
