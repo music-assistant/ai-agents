@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7e4e452630ec906713b1180b113a56c562ddc67b",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The public entry points on the controller are still there and only hand on to LiveSources, so callers such as players/playback.py:982 (release_live_source_streams) keep working.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 1041
+  },
+  {
+   "fact": "AudioSourceStream is now imported from its new place. The only non-test importer, sendspin, imports it for type checking only and was updated; no other file in repo/ still imports it from controller.",
+   "file": "music_assistant/providers/sendspin/playback.py",
+   "line": 45
+  },
+  {
+   "fact": "LiveSources reads streams.mass when it is created. CoreController.__init__ sets mass first, and the controller's own __init__ calls super().__init__ before it builds LiveSources.",
+   "file": "music_assistant/models/core_controller.py",
+   "line": 43
+  },
+  {
+   "fact": "No file in repo/ outside live_sources.py still uses the moved private names (_root_cause, _chunks_with_idle_ticks, _live_source_streams, _open_audio_source_stream, _close_audio_source and the rest), apart from the updated tests.",
+   "file": "music_assistant/controllers/streams/live_sources.py",
+   "line": 192
+  },
+  {
+   "fact": "The PR adds no API command and no database migration. All schema numbers are the same on base and merged, so no bump is needed.",
+   "file": "music_assistant/controllers/streams/errors.py",
+   "line": 26
+  }
+ ],
+ "unread": [],
+ "summary": "This moves the live-source streaming code from controller.py into live_sources.py without changing it, and moves root_cause into errors.py. The controller hands its calls on to the new file, imports and tests were updated, the README lists the new file, and there are no findings.",
+ "request_id": "server-8730-issue-7471614636",
+ "seconds": 57.41636759800001,
+ "credits": 57.94974
+}
