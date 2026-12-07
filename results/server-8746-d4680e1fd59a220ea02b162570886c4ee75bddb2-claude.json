@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d4680e1fd59a220ea02b162570886c4ee75bddb2",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/apple_music/api_client.py",
+   "line": 425,
+   "explanation": "The check for a full page with nothing servable only runs after `_get_slices` has tried every slice. For a 100-item page where every item fails, that is 4 + 20 + 100 = 124 failing calls, each retried 3 times at low priority, so about 370 requests (each can take up to the 120s timeout) before the listing aborts. That can happen when Apple fails on the heavy includes while the lean count request still works, which is the situation this PR targets.",
+   "fix": "Stop slicing early: for example, raise `page_error` as soon as the first 25-item slice comes back with nothing even after splitting, or cap the number of failed slice calls per page."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the Apple Music provider. `media_type` defaults to None, so the other `iter_all_items`/`get_all_items` callers (media.py:320, library.py:54/134/183/582, helpers/browse.py:78) still abort on a failing page as before.",
+   "file": "music_assistant/providers/apple_music/api_client.py",
+   "line": 317
+  }
+ ],
+ "unread": [],
+ "summary": "The fallback is well scoped and tested. One problem: a page where every item fails sends hundreds of retried requests before the listing aborts.",
+ "request_id": "server-8746-issue-7483557100",
+ "seconds": 161.683154331,
+ "credits": 57.66092
+}
