@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9f3f4cfe48c88e758f8601f1e65ada8c0f9f3ed7",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "pyproject.toml",
+   "line": 30,
+   "explanation": "The `music-assistant-models` pin is now 1.1.260, which comes from the base branch, but the models package isn't in `repo/`. Reading the code can't confirm that this release has the `step` field on `ConfigEntry`. If it doesn't, `get_config_entries` in `acoustid_lookup/provider.py:148` raises a TypeError.",
+   "fix": "Confirm that models 1.1.260 includes models PR 511. If it doesn't, bump both pins to the release that does."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only adds `step=0.01` to one config entry inside the AcoustID provider. No shared code changes, and no schema constant changes.",
+   "file": "music_assistant/providers/acoustid_lookup/provider.py",
+   "line": 148
+  }
+ ],
+ "unread": [],
+ "summary": "This one-line provider fix sets `step=0.01` on AcoustID's minimum match score setting. The base branch now pins models 1.1.260, which seems to resolve the earlier pin concern, but reading the code can't confirm that this release has the `step` field.",
+ "request_id": "server-8665-issue-7470587987",
+ "seconds": 41.72205164499999,
+ "credits": 17.32016
+}
