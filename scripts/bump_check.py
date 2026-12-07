@@ -40,6 +40,9 @@ MANIFESTS = {  # a manifest's changed line must be one of these: a dependency an
     "package.json": re.compile(r"^\s*\"((?:@[^/\"]+/)?[^\"/]+)\"\s*:\s*\"[^\"/:]*\",?\s*$"),
 }
 PROVIDER_MANIFEST = re.compile(r"music_assistant/providers/[^/]+/manifest\.json")  # its "requirements" entries are written as pyproject's
+QUOTED = re.compile(r'"([^"]*)"')
+LIST = re.compile(r'^\s*(?:""|[\w.-]+)\s*[:=]\s*\[\s*""(?:\s*,\s*"")*\s*,?\s*\],?\s*$')  # a one-line list, once its strings are emptied
+SPEC_VERSION = re.compile(r"(?<=[=<>~!,])\s*v?\d[\w.+!*-]*")
 
 
 def norm(name):
@@ -170,6 +173,20 @@ def lockfile_problems(files, names):
     return problems
 
 
+def list_bump(old, new, entry, wanted):
+    """Whether two one-line lists have the same entries in the same order, apart from wanted packages' versions."""
+    before, after = QUOTED.findall(old), QUOTED.findall(new)
+    if not LIST.match(QUOTED.sub('""', old)) or QUOTED.sub('""', old) != QUOTED.sub('""', new) or len(before) != len(after):
+        return False
+    for was, now in zip(before, after):
+        if was == now:
+            continue
+        a, b = entry.match(f'"{was}"'), entry.match(f'"{now}"')
+        if not (a and b and a[1] == b[1] and norm(a[1]) in wanted and SPEC_VERSION.sub("", was) == SPEC_VERSION.sub("", now)):
+            return False
+    return True
+
+
 def manifest_problems(files, names):
     """What is wrong with the files that aren't lockfiles: each must be a manifest whose changed lines only give names' packages a version."""
     wanted, problems = {norm(name) for name in names}, []
@@ -184,10 +201,13 @@ def manifest_problems(files, names):
         if "patch" not in file:
             problems.append(f"{path} changes can't be read")
             continue
-        changed = [line[1:] for line in file["patch"].splitlines() if line[:1] in ("+", "-") and line[1:].strip()]
-        matches = [entry.match(line) for line in changed]
+        changed = [line for line in file["patch"].splitlines() if line[:1] in ("+", "-") and line[1:].strip()]
+        matches = [entry.match(line[1:]) for line in changed]
         others = {norm(m[1]) for m in matches if m and norm(m[1]) not in wanted}
-        if not all(matches):
+        # a line that isn't one dependency must be a one-line list, paired in order with its counterpart, that only bumps names' packages
+        removed = [line[1:] for line, m in zip(changed, matches) if not m and line[0] == "-"]
+        added = [line[1:] for line, m in zip(changed, matches) if not m and line[0] == "+"]
+        if len(removed) != len(added) or not all(list_bump(old, new, entry, wanted) for old, new in zip(removed, added)):
             problems.append(f"{path} has a changed line that isn't a bumped package's version")
         if others:
             problems.append(f"{path} changes packages that aren't bumped: {', '.join(sorted(others))}")
