@@ -6,35 +6,28 @@
   "decisions": [
    {
     "ids": [
-     "B1",
-     "C2"
-    ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The diff rewrites the Sonos comment from 'a forced-flow queue (overlay)' to 'a queue in flow mode', which drops the overlay case. The team's guidelines count an existing comment rewritten without a good reason as minor.",
-    "file": "music_assistant/providers/sonos/player.py",
-    "line": 3062
-   },
-   {
-    "ids": [
+     "A1",
+     "A2",
      "C1"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The diff changes 'as well' to 'too' in a comment that was otherwise only moved. It means the same, so this is only churn and counts as minor.",
-    "file": "music_assistant/controllers/streams/controller.py",
-    "line": 2745
+    "reason": "The move also rewords two existing comments: \"as well\" becomes \"too\" in the controller, and the Sonos comment drops the \"forced-flow (overlay)\" wording. A pure move doesn't need these edits. Rewritten comments are a minor point under the team's guidelines.",
+    "file": "music_assistant/providers/sonos/player.py",
+    "line": 3062
    }
   ],
   "spec": [],
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7471218929"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This moves the bookkeeping of a queue's open stream requests out of the streams controller and into its own file, `queue_stream_requests.py`. The moved code works as before. The controller keeps its public wrappers with the same signatures, so existing callers are unaffected. `close_superseded_item_streams` is now `close_superseded_streams`. Both Sonos calls use the new name, and nothing still calls the old one. The route tests now build the new object. The streams README lists the new file, and there is no import cycle.\n\nThe Sonos player provider changed, so a quick check on a real Sonos speaker is still worth doing.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This moves the bookkeeping of a queue's open stream requests out of the streams controller and into `queue_stream_requests.py`. It renames `close_superseded_item_streams` to `close_superseded_streams` and updates both Sonos calls. The route tests now build the new object, and the streams README lists the new file. The controller keeps its public wrappers with the same signatures, and the moved code works as before. Your test on Sonos, Chromecast and WiiM covers the Sonos provider change.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +42,9 @@
     "draft": null
    }
   },
-  "summary": "A refactor that moves code without changing behaviour. Only minor comment rewording came up, with nothing to request. It still needs a check on a real Sonos speaker."
+  "summary": "This refactor moves code without changing behaviour. The only issue is a minor one: two existing comments were reworded. The lead tested it on real Sonos, Chromecast and WiiM devices."
  },
- "request_id": "server-8729-issue-7470606956",
- "seconds": 26.803879602999984,
- "credits": 17.01922
+ "request_id": "server-8729-issue-7471219555",
+ "seconds": 21.132265882000013,
+ "credits": 15.9996
 }
