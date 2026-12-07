@@ -1,9 +1,9 @@
-# Compare, 2026-12-06 23:16 UTC
+# Compare, 2026-12-07 00:40 UTC
 
-- PRs compared: 71
+- PRs compared: 70
 - Carried over: 40
-- Verdicts agreeing: 22, differing: 9
-- Statuses agreeing: 24, differing: 7
+- Verdicts agreeing: 22, differing: 8
+- Statuses agreeing: 23, differing: 7
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -81,24 +81,25 @@
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
 | server#8690 | verdict | ready to merge | - |
-| server#8690 | reviewed_head_sha | 375e36861218774a3b7082e1e6b669b86ee1c4e5 | - |
+| server#8690 | reviewed_head_sha | 6acd4e873db9cd15c97dc9906c0ef4e003aeb97c | - |
 | server#8690 | attention_since | 2026-12-06T18:45:07Z | 2026-12-06T23:07:19Z |
-| server#8690 | badges | approve requested, maintainer merges | not reviewed on this head |
-| server#8696 | verdict | almost ready | ready to merge |
-| server#8696 | attention_since | 2026-12-06T19:05:48Z | 2026-12-06T23:03:32Z |
-| server#8696 | badges | hardware test unconfirmed, reviewed on Actions | - |
+| server#8690 | badges | approve request covers an older head, maintainer merges | not reviewed on this head |
 
 ## Actions
 
-Backport agreeing: 30, differing: 1
+Backport agreeing: 29, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
+| mobile-app#1488 | board offer | - | would do |
+| mobile-app#1490 | board offer | - | would do |
 
 Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.
 
 ## Only in the routine
 
+- server#8717
+- server#8719
 
 ## Only here
 
@@ -149,10 +150,10 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8692
 - server#8693
 - server#8694
+- server#8696
 - server#8698
 - server#8699
 - server#8703
-- server#8704
 - server#8705
 - server#8706
 - server#8707
@@ -161,6 +162,7 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8712
 - server#8713
 - server#8716
-- server#8717
-- server#8718
-- server#8719
+- server#8720
+- server#8721
+- server#8722
+- server#8723
