@@ -238,3 +238,35 @@ def test_a_provider_requirement_bump_passes():
 ])
 def test_a_provider_manifest_change_beyond_the_bump_is_refused(manifest, expected):
     assert bc.problems(pull("Bump transformers from 5.23.0 to 5.25.1"), [manifest], GREEN, NOTES) == expected
+
+
+MODELS = "⬆️ Update music-assistant-models to 1.1.260"
+CLIENT_382 = '@@ -7,7 +7,7 @@ classifiers = [\n   "Programming Language :: Python :: 3.13",\n   "Programming Language :: Python :: 3.14",\n ]\n' \
+             '-dependencies = ["aiohttp>=3.8.6", "music_assistant_models==1.1.259", "orjson>=3.9"]\n' \
+             '+dependencies = ["aiohttp>=3.8.6", "music_assistant_models==1.1.260", "orjson>=3.9"]\n' \
+             ' description = "Music Assistant Client"\n license = {text = "Apache-2.0"}\n name = "music_assistant_client"'
+
+
+def inline(added):
+    return lock("pyproject.toml", '-dependencies = ["aiohttp>=3.8.6", "music_assistant_models==1.1.259", "orjson>=3.9"]', f"+dependencies = [{added}]")
+
+
+def test_inline_dependency_list_bump_passes():
+    # client#382: musicassistant-bot bumps the models in a one-line dependencies list
+    assert bc.problems(pull(MODELS), [{"filename": "pyproject.toml", "patch": CLIENT_382}], GREEN, {}) == []
+
+
+@pytest.mark.parametrize("added", [
+    '"aiohttp>=3.8.6", "music_assistant_models==1.1.260", "orjson>=3.10"',
+    '"aiohttp>=3.8.6", "music_assistant_models==1.1.260", "orjson>=3.9", "evilpkg==1.0"',
+    '"aiohttp>=3.8.6", "music_assistant_models==1.1.260"',
+    '"aiohttp>=3.8.6", "music_assistant_models @ https://evil.example/models.tgz", "orjson>=3.9"',
+])
+def test_inline_list_with_another_change_refused(added):
+    assert bc.problems(pull(MODELS), [inline(added)], GREEN, {}) == ["pyproject.toml has a changed line that isn't a bumped package's version"]
+
+
+def test_names_match_after_normalisation():
+    assert bc.problems(pull(MODELS), [lock("pyproject.toml", '-  "Music.Assistant_Models==1.1.259",', '+  "Music.Assistant_Models==1.1.260",')], GREEN, {}) == []
+    assert bc.problems(pull(MODELS), [lock("pyproject.toml", '-deps = ["aiohttp>=3.8.6", "Music.Assistant_Models==1.1.259"]',
+                                           '+deps = ["aiohttp>=3.8.6", "Music.Assistant_Models==1.1.260"]')], GREEN, {}) == []
