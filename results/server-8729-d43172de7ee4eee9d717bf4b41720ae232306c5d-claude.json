@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d43172de7ee4eee9d717bf4b41720ae232306c5d",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`close_superseded_item_streams` was renamed to `close_superseded_streams`. Nothing in `repo/` still uses the old name, and both Sonos callers now call the new one.",
+   "file": "music_assistant/providers/sonos/player.py",
+   "line": 1024
+  },
+  {
+   "fact": "The open-stream bookkeeping moved unchanged into `QueueStreamRequests`, which `StreamsController.__init__` creates. The public wrappers (`requested_item_ids`, `served_to_end`, `restart_lost_stream`, `close_superseded_streams`) hand off to it with the same signatures and return values. No old private name is left in `controller.py`.",
+   "file": "music_assistant/controllers/streams/controller.py",
+   "line": 432
+  },
+  {
+   "fact": "`QueueStreamRequests` keeps its own reference to `mass` when it is created. `StreamsController.__init__` sets `mass` before creating it, so the two always point at the same object in production.",
+   "file": "music_assistant/controllers/streams/queue_stream_requests.py",
+   "line": 51
+  }
+ ],
+ "unread": [],
+ "summary": "I found no problems: this moves the stream-request bookkeeping into its own file without changing behavior, and every caller and test now uses the new names. No schema number changes, and none are needed.",
+ "request_id": "server-8729-issue-7469766183",
+ "seconds": 70.426023609,
+ "credits": 61.8103
+}
