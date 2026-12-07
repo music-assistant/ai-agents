@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "2dc3f6d4674078a069f958d6081112e168f32676",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only caller of keep_title_state is the radio restart path. It keeps the fresh stream data and carries over only the title keys, so the fresh path and the HLS playlist URL from the new stream details still apply.",
+   "file": "music_assistant/controllers/streams/audio.py",
+   "line": 4709
+  },
+  {
+   "fact": "Stations whose provider takes the in-band title return early in _record_inband_stream_title before the new repeat check runs, so their providers' callbacks behave as before.",
+   "file": "music_assistant/controllers/streams/radio.py",
+   "line": 784
+  },
+  {
+   "fact": "The changed assertion in test_icy_metadata_callback_guard only allows the new station-title key in data. It still checks that no in-band title key is written, so it does not hide a regression.",
+   "file": "tests/controllers/streams/test_icy_metadata_callback_guard.py",
+   "line": 59
+  },
+  {
+   "fact": "The station-title key is now carried over on a restart, which fixes the earlier point that a reconnect dropped it. A new test covers a repeated title after a restart.",
+   "file": "music_assistant/controllers/streams/inband_titles.py",
+   "line": 39
+  }
+ ],
+ "unread": [],
+ "summary": "No problems found. Repeated station titles are now compared with the last title the station sent, and the title state survives a reconnect. The earlier reconnect issue is fixed and tested, and the streams README is updated.",
+ "request_id": "server-8722-issue-7467896037",
+ "seconds": 82.000790068,
+ "credits": 44.38892
+}
