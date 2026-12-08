@@ -8,22 +8,22 @@
    {
     "requirement": "Server: track number, artist and title from the file name, only when the other files of the folder agree",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/file_names.py:98 (read_file_names, used in missing_tags.py:531)"
+    "evidence": "music_assistant/providers/filesystem_local/file_names.py:98 (read_file_names, _track_numbers at 200, _artists_and_titles at 224); tests/providers/filesystem_local/test_file_names.py and test_file_names_sync.py"
    },
    {
     "requirement": "Server: one targeted re-read of the files that were imported with the old file name rule",
     "status": "met",
-    "evidence": "music_assistant/providers/filesystem_local/__init__.py:3006 (_files_named_by_earlier_rule) and :2939 (clear_album_track_number)"
+    "evidence": "music_assistant/controllers/config/migrations.py:2189 sets file_names_reread_due; music_assistant/providers/filesystem_local/__init__.py:677 queues _files_named_by_earlier_rule (named_by_earlier_rule and numbered_by_earlier_rule, file_names.py:142 and 172); tests/controllers/config/test_migrations.py:3252"
    },
    {
     "requirement": "Artist and album from the folder names stay out of scope (moved to backlog#615)",
     "status": "not-applicable",
-    "evidence": "spec.md: moved to backlog#615"
+    "evidence": "spec.md moves this to backlog#615; the PR does not touch it."
    }
   ],
   "human_points": [
    {
-    "point": "Files like `50 Cent - In Da Club.mp3` keep the old leading-number track number after the upgrade, because the one-time re-read misses them.",
+    "point": "Files like `50 Cent - In Da Club.mp3` keep the track number from the old leading-number guess, because the one-time re-read never picks them up.",
     "raised_by": [
      "review-4833310815"
     ],
@@ -34,7 +34,7 @@
     "status": "addressed"
    },
    {
-    "point": "A single numbered file was split on ` - ` into an artist and a title.",
+    "point": "A numbered file alone in its folder is still split on ` - ` into an artist and a title.",
     "raised_by": [
      "review-4833310826"
     ],
@@ -51,7 +51,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This reads the names of a folder's untagged files together. Track numbers, artists and titles now only fill in what the tags leave out, and a name is read up to its extension, not up to its first dot. Tracks that the old rule named or numbered are read again once. A stale album track number is cleared only on albums that belong to this source alone. Both items of backlog#614 are covered, and the earlier points are fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR reads the names of a folder's untagged files together, so track numbers, artists and titles only fill in what the tags leave out. A name is now read up to its extension instead of its first dot, and a plain number is never taken as an artist. Tracks that the old rule named or numbered are read again once. A stale album track number is cleared only on albums that belong to this source alone. Both items of backlog#614 are covered, and the earlier points are fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -64,13 +64,13 @@
     "items": [
      614
     ],
-    "covers": "Covers both items of backlog#614: names of untagged files read together for track number, artist and title, and a one-time re-read of files named or numbered by the old rule.",
+    "covers": "Covers both items of backlog#614: track number, artist and title from file names when the folder's names agree, and a one-time re-read of files named by the old rule.",
     "draft": null
    }
   },
-  "summary": "No problems found; both requirements of backlog#614 are met and the earlier points are fixed."
+  "summary": "No open findings. Both backlog#614 items are met and the earlier points are fixed."
  },
- "request_id": "server-8756-issue-7512759079",
- "seconds": 34.73145141200007,
- "credits": 28.12586
+ "request_id": "server-8756-push-145eaa596251",
+ "seconds": 26.299522261999982,
+ "credits": 23.49778
 }
