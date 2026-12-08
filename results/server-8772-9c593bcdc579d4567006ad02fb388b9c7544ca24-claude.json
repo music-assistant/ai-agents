@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "9c593bcdc579d4567006ad02fb388b9c7544ca24",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/wiim/sources.py",
+   "line": 130,
+   "explanation": "Any session on the WiiM's Squeezelite client now reports `squeezelite`. That source isn't in core `EXTERNAL_SOURCES` or on the player's source list, so a client pointed at a separate Squeezebox server (LMS) no longer counts as a takeover: the Music Assistant queue stays shown as active while LMS plays.",
+   "fix": "Accept this and note it in the README, or treat `squeezelite` as ours only while a Music Assistant Squeezelite or Sendspin output is active on the player."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only WiiM provider code changed. `resolve_active_source` and the new `unknown` URI rule have one caller, `_update_ma_state_from_sdk_cache` in the WiiM player, so no shared code or other provider depends on the changed behavior.",
+   "file": "music_assistant/providers/wiim/player.py",
+   "line": 720
+  },
+  {
+   "fact": "`squeezelite` isn't in core `EXTERNAL_SOURCES` and isn't on the WiiM source list. So `_reports_source_takeover` returns false and the group or player keeps its Music Assistant source, where `external` used to count as a takeover.",
+   "file": "music_assistant/models/player_state.py",
+   "line": 918
+  },
+  {
+   "fact": "In the core takeover check, the source `squeezelite` matches the domain of an active Squeezelite output, so that case is skipped. Over Sendspin, the group's `active_source` is now `squeezelite`, which isn't an external source.",
+   "file": "music_assistant/controllers/players/outputs.py",
+   "line": 134
+  }
+ ],
+ "unread": [],
+ "summary": "A focused WiiM-only fix: Squeezelite sessions now resolve to a non-external `squeezelite` source, and the `unknown` URI placeholder counts as no URI, both with tests. One minor point: a real LMS driving the WiiM's Squeezelite client no longer counts as a takeover.",
+ "request_id": "server-8772-issue-7521215618",
+ "seconds": 88.04011825299999,
+ "credits": 44.54686
+}
