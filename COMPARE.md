@@ -1,9 +1,9 @@
-# Compare, 2026-12-08 13:19 UTC
+# Compare, 2026-12-08 14:19 UTC
 
-- PRs compared: 65
-- Carried over: 33
-- Verdicts agreeing: 26, differing: 6
-- Statuses agreeing: 22, differing: 10
+- PRs compared: 60
+- Carried over: 31
+- Verdicts agreeing: 22, differing: 7
+- Statuses agreeing: 18, differing: 11
 
 | PR | field | routine | Actions |
 | --- | --- | --- | --- |
@@ -18,8 +18,6 @@
 | frontend#3171 | reviewed_head_sha | 66f2bd4190f7f802c0d469f3da798ee369dd90df | - |
 | frontend#3171 | badges | - | not reviewed on this head |
 | frontend#3178 | badges | Waiting on backend label | first-time contributor |
-| frontend#3596 | attention_since | 2026-12-08T02:12:52Z | 2026-12-08T12:50:24Z |
-| frontend#3596 | badges | - | maintainer approved |
 | local-audio-addon#69 | verdict | ready to merge | almost ready |
 | local-audio-addon#69 | status | needs maintainer attention | waiting for author |
 | local-audio-addon#69 | attention_since | 2026-12-05T00:00:00Z | - |
@@ -30,15 +28,15 @@
 | mobile-app#1486 | size | L | XL |
 | mobile-app#1486 | attention_since | 2026-12-08T07:44:58Z | - |
 | mobile-app#1486 | badges | maintainer approval needed | first-time contributor |
-| models#512 | badges | maintainer merges | - |
+| mobile-app#1499 | status | needs maintainer attention | waiting for author |
+| mobile-app#1499 | attention_since | 2026-12-08T13:38:55Z | - |
+| mobile-app#1499 | badges | maintainer decision needed | - |
 | server#6805 | size | - | L |
 | server#6805 | reviewed_head_sha | a061a4657e2d29335e5c3ef61813682d13e543d3 | - |
 | server#6805 | badges | - | not reviewed on this head |
 | server#6949 | size | - | XL |
 | server#6949 | reviewed_head_sha | 1b1b04ba61e16ce2d24fcd484f1a15b04a9f47a2 | - |
 | server#6949 | badges | - | first-time contributor, not reviewed on this head |
-| server#7185 | status | - | draft |
-| server#7185 | badges | - | first-time contributor, not reviewed on this head |
 | server#7220 | status | needs maintainer attention | waiting for author |
 | server#7220 | attention_since | 2026-12-08T11:15:13Z | - |
 | server#7234 | verdict | not ready yet | - |
@@ -46,8 +44,6 @@
 | server#7234 | reviewed_head_sha | 051a56c07bf5441cd59c75cc3f54aca925c301ec | - |
 | server#7234 | attention_since | 2026-10-27T15:05:51Z | - |
 | server#7234 | badges | - | first-time contributor, not reviewed on this head |
-| server#7251 | size | - | XL |
-| server#7251 | badges | - | not reviewed on this head |
 | server#7430 | verdict | not ready yet | - |
 | server#7430 | status | waiting for author | draft |
 | server#7430 | size | S | M |
@@ -85,11 +81,15 @@
 | server#8449 | status | waiting for author | needs maintainer attention |
 | server#8449 | attention_since | - | 2026-12-06T18:12:01Z |
 | server#8449 | badges | open maintainer point, reviewed on Actions | - |
-| server#8759 | badges | maintainer merges | - |
+| server#8760 | verdict | almost ready | - |
+| server#8760 | status | waiting for author | - |
+| server#8760 | reviewed_head_sha | eb09c1e99dc24d1ff5d8f6e45498fc07153d0015 | - |
+| server#8760 | badges | open maintainer point | - |
+| server#8767 | badges | maintainer merges | - |
 
 ## Actions
 
-Backport agreeing: 30, differing: 2
+Backport agreeing: 28, differing: 1
 
 | PR | action | routine | Actions |
 | --- | --- | --- | --- |
@@ -102,23 +102,28 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 
 ## Only in the routine
 
-- frontend#3597
-- frontend#3599
-- frontend#3600
+- frontend#3596
+- server#6541
+- server#7185
+- server#7251
+- server#7373
+- server#8759
 
 ## Only here
 
 - frontend#3369
-- frontend#3601
+- frontend#3602
+- frontend#3603
+- frontend#3604
 - home-assistant-addon#52
 - local-audio-addon#71
 - mobile-app#809
 - mobile-app#1336
-- mobile-app#1499
 - models#497
 - models#498
 - models#499
 - models#500
+- models#513
 - server#8061
 - server#8120
 - server#8261
@@ -178,6 +183,6 @@ Routine-only rows need a time; not compared: board link, board offer, board crea
 - server#8753
 - server#8763
 - server#8766
-- server#8767
 - server#8768
 - server#8769
+- server#8770
