@@ -1,0 +1,76 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "145eaa596251014e3807f6a93d5bf8c2dd07a33e",
+ "answer": {
+  "decisions": [],
+  "spec": [
+   {
+    "requirement": "Server: track number, artist and title from the file name, only when the other files of the folder agree",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/file_names.py:98 (read_file_names, used in missing_tags.py:531)"
+   },
+   {
+    "requirement": "Server: one targeted re-read of the files that were imported with the old file name rule",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/__init__.py:3006 (_files_named_by_earlier_rule) and :2939 (clear_album_track_number)"
+   },
+   {
+    "requirement": "Artist and album from the folder names stay out of scope (moved to backlog#615)",
+    "status": "not-applicable",
+    "evidence": "spec.md: moved to backlog#615"
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Files like `50 Cent - In Da Club.mp3` keep the old leading-number track number after the upgrade, because the one-time re-read misses them.",
+    "raised_by": [
+     "review-4833310815"
+    ],
+    "settled_by": [
+     "review-4838278084",
+     "review-4838314080"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "A single numbered file was split on ` - ` into an artist and a title.",
+    "raised_by": [
+     "review-4833310826"
+    ],
+    "settled_by": [
+     "review-4833387883",
+     "review-4833419480"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This reads the names of a folder's untagged files together. Track numbers, artists and titles now only fill in what the tags leave out, and a name is read up to its extension, not up to its first dot. Tracks that the old rule named or numbered are read again once. A stale album track number is cleared only on albums that belong to this source alone. Both items of backlog#614 are covered, and the earlier points are fixed.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     614
+    ],
+    "covers": "Covers both items of backlog#614: names of untagged files read together for track number, artist and title, and a one-time re-read of files named or numbered by the old rule.",
+    "draft": null
+   }
+  },
+  "summary": "No problems found; both requirements of backlog#614 are met and the earlier points are fixed."
+ },
+ "request_id": "server-8756-issue-7512759079",
+ "seconds": 34.73145141200007,
+ "credits": 28.12586
+}
