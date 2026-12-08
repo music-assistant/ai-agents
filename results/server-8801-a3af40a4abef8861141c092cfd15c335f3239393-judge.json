@@ -1,0 +1,55 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a3af40a4abef8861141c092cfd15c335f3239393",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`_play_index` sets `index_in_buffer` to the item being started (line 3969) and only moves `current_index` after awaits for the resume position, playback speed and `_load_item`. During that time `queue.state` still holds the player's IDLE state. `_locked_index` then returns only `current_index`, so the item being loaded can be moved or removed and `current_index = index` lands on the wrong item. Before this PR, `committed_index` kept that item locked. `queue_data.transitioning` is set for the whole start (lines 3951 and 4170), so it can tell this window apart from buffer state left over after a stop.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3135
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This fixes \"Play next\", \"Move to end\" and \"Remove\" on a stopped queue. All three now use one `_locked_index` helper that ignores what the player had buffered before a stop. It keeps the current item and the ones before it in place on a queue that isn't playing, and frees an ended queue. The tests for stopped, restored, paused and ended queues are thorough. One gap remains while a start is in progress.\n\n**Requested changes**\n\n1. [PROBLEM] `_locked_index` (`music_assistant/controllers/player_queues/controller.py:3135`) treats any queue whose state isn't PLAYING or PAUSED as stopped. While `_play_index` starts a queue that isn't playing, `index_in_buffer` already points at the item being loaded, but `current_index` and `queue.state` don't change until the load finishes. During that window only `current_index` is locked, so the item being started can be moved or removed, and `current_index` then ends up on a different item than `current_item`. Before this PR, that item stayed locked. While `queue_data.transitioning` is set, fall back to `committed_index` so the item being loaded stays locked.",
+  "inline": [
+   {
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 3135,
+    "body": "[PROBLEM] While `_play_index` starts a queue that isn't playing, `queue.state` is still IDLE and `current_index` is still the old item, but `index_in_buffer` already points at the item being loaded. In that window this returns only `current_index`, so the item being started can be moved or removed. Check `self._queue_data[queue_id].transitioning` before this branch and use `committed_index` while a start runs.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "The fix works for stopped, restored and ended queues. One problem remains: the item being loaded isn't locked while a start from a stopped queue is in progress."
+ },
+ "request_id": "server-8801-issue-7534737562",
+ "seconds": 101.94856344600004,
+ "credits": 43.49026
+}
