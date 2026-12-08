@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "1ba540791b8de682b5b685ba1fee39c3f85111dc",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1",
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When the gapless prefetch fails, `_scheduled_artwork` still holds `(url, start_us)`. `_settle_scheduled_artwork` then copies that URL into `last_sent_artwork_url`, so `_send_album_artwork` skips the fetch and the cover stays blank for that track. The immediate path records no URL and retries. The result is a missing cover, not a crash, so this is a problem rather than critical.",
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 3080
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": [
+    "body"
+   ]
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @maximmaxim345! This PR clears Sendspin artwork that belongs to another item: after a failed cover load, at a gapless change, and for the artist image when playing Spotify Connect or radio. It also sends the artwork again after a group change. The approach is clean and the new tests cover the main paths. One case in the gapless path still needs attention.\n\n**Requested changes**\n\n1. [PROBLEM] In `_schedule_upcoming_metadata`, a cover that fails to load is now scheduled as a clear, but `_scheduled_artwork` still stores `(url, start_us)` (`music_assistant/providers/sendspin/player.py:3080`). Once the start time passes, `_settle_scheduled_artwork` records that URL as sent, so `_send_album_artwork` never fetches it again and the track stays without a cover after a short fetch failure. The immediate path records no URL after a failed load, so the scheduled path should do the same, e.g. store `(None, start_us)` when `image` is None, while making sure the next scheduling pass doesn't refetch on every call.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/sendspin/player.py",
+    "line": 3080,
+    "body": "[PROBLEM] When the fetch above returned no image, this still records the item's URL. Once the start time passes, `_settle_scheduled_artwork` copies it into `last_sent_artwork_url`, so the track-start send never retries the load and the cover stays blank. Record no URL for a failed load, the way `_send_album_artwork` does.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "Sendspin player",
+   "bugfix": true,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "One problem: a gapless cover that fails to load is recorded as sent and never retried. Nothing else open and no spec linked."
+ },
+ "request_id": "server-8763-issue-7513913048",
+ "seconds": 48.24052258900002,
+ "credits": 25.49478
+}
