@@ -1,0 +1,98 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "71584b1e866cf31909853e647eda7cea5cdb2574",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "`optimistic` is keyed on `items` at line 281. Any page that loads or is evicted during a drag changes `items`. A drag that auto-scrolls past the loaded pages moves the viewport window, which loads a page and resets the optimistic order to the server order in the middle of the drag. Before this PR every item was loaded, so `items` did not change during a drag.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/CollapsibleQueue.kt",
+    "line": 281
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "A failed page is only dropped from pending (line 169), so its rows stay placeholders until the window changes. But the next scroll, any list event, or a reconnect calling `invalidate` (MainDataSource.kt:1725) retries it. An empty answer is stored as loaded, not retried. This only happens after an occasional failed request and recovers on the next scroll.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/QueueItemsStore.kt",
+    "line": 169
+   },
+   {
+    "ids": [
+     "A2"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The catch-all is deliberate. It rethrows CancellationException and logs everything else with a warning, so errors are not hidden, and it keeps a page from staying pending forever. A failed page is retried only on a window change, not in a loop.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/repository/QueueItemsStore.kt",
+    "line": 161
+   },
+   {
+    "ids": [
+     "A3",
+     "B2",
+     "B3"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "`ConflatedRunner` is now used only by its own test, and nothing references `queue_not_loaded` anymore, though it is still in every locale.",
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/ConflatedRunner.kt",
+    "line": 13
+   },
+   {
+    "ids": [
+     "A1",
+     "B4",
+     "C2"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The AGP 9.5.1 to 9.5.3 patch bump really is unrelated to paging, but it is a one-line patch bump with no behaviour impact on this change.",
+    "file": "gradle/libs.versions.toml",
+    "line": 2
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": true,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "not-ready-yet",
+  "review": "Thanks @formatBCE! This loads queue items in pages of 50 around the rows shown, the same way the web frontend does, instead of walking the whole queue. That fixes the OutOfMemoryError with very large radio queues. The store design is clean and well tested, and the media session, Android Auto and CarPlay get their own window around the current item. One regression in drag-to-reorder needs attention before this goes in. It also needs a check on a real phone with a large queue, including Android Auto or CarPlay.\n\n**Requested changes**\n\n1. [PROBLEM] `optimistic` is reset whenever `items` changes (`CollapsibleQueue.kt:281`), and `items` now changes every time a page loads or is evicted. A drag that auto-scrolls past the loaded rows shifts the viewport window and loads a new page in the middle of the drag. That resets the moved rows to the server order, so the dragged row jumps back while `dragEndIndex` keeps the old target. While a drag is running (`dragStartIndex != null`), merge incoming pages into `optimistic` or hold them back, and keep the dragged row's page in the window until the drop.",
+  "inline": [
+   {
+    "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/CollapsibleQueue.kt",
+    "line": 281,
+    "body": "[PROBLEM] `items` now changes on every page load or eviction. A drag that auto-scrolls past the loaded rows loads a page and resets this optimistic order mid-drag, so the dragged row snaps back while `dragEndIndex` keeps the old target. While `dragStartIndex != null`, merge incoming pages into `optimistic` (or hold them back), and keep the dragged row's page in the window until the drop.",
+    "suggestion": null
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "phone with a large queue, plus Android Auto or CarPlay",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "There is one confirmed problem: page loads in the middle of a drag reset the optimistic reorder. The other findings are minor or rejected, and a real-device test is needed."
+ },
+ "request_id": "mobile-app-1507-push-c71a47d50d7e",
+ "seconds": 118.91678938200005,
+ "credits": 52.8898
+}
