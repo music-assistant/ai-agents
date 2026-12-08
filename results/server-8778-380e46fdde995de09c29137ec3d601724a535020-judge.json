@@ -6,11 +6,11 @@
   "decisions": [
    {
     "ids": [
-     "A1"
+     "C1"
     ],
-    "decision": "confirmed",
-    "severity": "minor",
-    "reason": "The private helper has a multi-line docstring with a :param: list and a paragraph on internals, which the team's docstring style marks as a minor point.",
+    "decision": "rejected",
+    "severity": null,
+    "reason": "The docstring follows the repository's Sphinx :param: style, and its second line tells the caller when the result is true (radio under Automatic) rather than explaining how it works inside. The repository's standards don't require one-line docstrings for private methods.",
     "file": "music_assistant/controllers/streams/audio.py",
     "line": 3857
    }
@@ -19,16 +19,18 @@
   "human_points": [],
   "hardware": {
    "needed": true,
-   "evidence": []
+   "evidence": [
+    "issue-7526555124"
+   ]
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This makes Automatic volume normalization measure radio stations again on every play. The stored loudness from a station's last play becomes the starting gain, not a fixed value. If a play measures more than 1.5 dB away from it, the level is corrected once, slowly. After 10 minutes the new measurement replaces the stored value. The change only applies to radio under Automatic. Measured loudness and fixed-gain fallback keep using the stored value as before.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here. A quick check with a real player would still be good, since this changes the audio level sent to it.",
+  "review": "Thanks @marcelveldt! Under Automatic volume normalization, this PR measures radio stations again on every play. A station's stored loudness is now only the gain it starts at. If the new play measures more than 1.5 dB away, the level is corrected once, slowly, and after 10 minutes the new measurement replaces the stored value. Measured loudness and Fallback fixed gain keep using the stored value as before. Tests cover the new behaviour, and the real-player test on a WiiM Pro matches the description.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "speaker playing a radio station",
+   "device": "network audio player",
    "bugfix": true,
    "breaking": false,
    "held": false,
@@ -39,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "There are no requested changes: the only finding is a minor docstring style point. A test on a real player is still worth doing."
+  "summary": "No problems found: radio stations under Automatic normalization are now measured again on every play. The author tested it on a real WiiM Pro."
  },
- "request_id": "server-8778-issue-7524017405",
- "seconds": 22.176150946000007,
- "credits": 14.96784
+ "request_id": "server-8778-push-380e46fdde99",
+ "seconds": 23.531726894000002,
+ "credits": 20.54752
 }
