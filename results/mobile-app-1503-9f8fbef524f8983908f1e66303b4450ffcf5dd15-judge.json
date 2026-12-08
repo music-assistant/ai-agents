@@ -12,29 +12,29 @@
     ],
     "decision": "confirmed",
     "severity": "problem",
-    "reason": "Request.Builtin.addRadio/addTrack have no test; the repo pins each command's wire shape in commonTest api/*RequestTest.kt (e.g. RadioStationRequestTest), and the trim plus blank-name fallback is non-obvious behaviour.",
+    "reason": "The new Builtin builders trim the URL and use it as the name when the name is blank, but no test covers this. Other request builders in this module are pinned by *RequestTest files in commonTest/api, for example RadioStationRequestTest.",
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
-    "line": 1397
+    "line": 1402
    },
    {
     "ids": [
      "A1",
-     "B2"
+     "C2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The add_by_url_* keys sit between action_refresh_item and action_remove in an otherwise alphabetically sorted file.",
+    "reason": "strings.xml is sorted alphabetically, and the add_by_url_* keys sit between action_refresh_item and action_remove.",
     "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
     "line": 51
    },
    {
     "ids": [
      "A2",
-     "C2"
+     "B2"
     ],
     "decision": "confirmed",
     "severity": "minor",
-    "reason": "The parity report, which .claude/project.md points to, still marks add by URL as Missing (line 129) and as remaining work (line 637).",
+    "reason": "The feature parity report still lists adding by URL as Missing (line 129) and as remaining work (line 637).",
     "file": ".claude/feature-parity-report.md",
     "line": 129
    }
@@ -47,12 +47,12 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @jyotirmay0! This adds an \"Add by URL\" action and dialog to the Radio and Tracks library lists. It is backed by new `builtin/add_radio` and `builtin/add_track` requests and is hidden when the user can't edit the library. The change is small, self-contained and follows the existing patterns. The list refreshes through the existing item-added event. One thing should be added before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The new `Request.Builtin` builders (`composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt:1397`) have no unit test. Other request builders have a `*RequestTest` in `commonTest/.../api/`, for example `RadioStationRequestTest`. Please add one that checks the command name, the `url`/`name` args, the trimming, and that a blank name falls back to the URL.",
+  "review": "Thanks @jyotirmay0! This adds an \"Add by URL\" action and dialog to the Radio and Tracks library lists. It uses the `builtin/add_radio` and `builtin/add_track` commands and hides the action without `library.write`, which matches the web frontend. The change is small and self-contained, and the list refreshes through the existing media-item-added event. One change is needed before merge.\n\n**Requested changes**\n\n1. [PROBLEM] The new `Request.Builtin` builders have no test (`composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt:1402`). Please add a small commonTest, like `RadioStationRequestTest`. It should check the command names, the `url`/`name` args and that a blank name falls back to the trimmed URL.",
   "inline": [
    {
     "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/Request.kt",
-    "line": 1397,
-    "body": "[PROBLEM] These builders have no test, unlike the other request builders (see `RadioStationRequestTest`). Please add a small commonTest covering `addRadio`/`addTrack`: the command, the `url`/`name` args, trimming, and the blank-name fallback to the URL.",
+    "line": 1402,
+    "body": "[PROBLEM] This builder trims the URL and uses it as the name when the name is blank, but no test covers that. Please add a test like `RadioStationRequestTest` for `addRadio`/`addTrack`. It should check the command, the `url`/`name` keys and the blank-name fallback.",
     "suggestion": null
    }
   ],
@@ -70,9 +70,9 @@
     "draft": null
    }
   },
-  "summary": "A small, clean add-by-URL feature for the Radio and Tracks lists. Its only problem is that the new request builders have no unit test."
+  "summary": "Clean, self-contained add-by-URL feature. One problem: the new request builders need a unit test."
  },
- "request_id": "mobile-app-1503-push-eb91961d9a58",
- "seconds": 37.012004314999956,
- "credits": 29.77098
+ "request_id": "mobile-app-1503-push-9f8fbef524f8",
+ "seconds": 39.310237705999995,
+ "credits": 30.71214
 }
