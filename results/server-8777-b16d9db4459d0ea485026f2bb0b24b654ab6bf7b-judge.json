@@ -1,0 +1,113 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b16d9db4459d0ea485026f2bb0b24b654ab6bf7b",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "Only folders that are candidates (at least two files, none with an album tag) with no stored outcome are asked, once each. Each costs at most one search and four release lookups, twice when the artist came from the folder name. Requests go through the MusicBrainz throttler at LOW priority, and the outcome is cached for years until the folder's question changes. A full re-read is started by the user. This is a one-off backfill whose cost per folder is bounded, not a repeated N+1 over a listing; at most a first-sync slowdown for large libraries of loose tracks.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 686
+   },
+   {
+    "ids": [
+     "B2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private `_folders_to_settle` has a multi-line docstring describing its selection logic, which the style guide flags as a minor point.",
+    "file": "music_assistant/providers/filesystem_local/missing_tags.py",
+    "line": 677
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release",
+    "status": "met",
+    "evidence": "music_assistant/providers/filesystem_local/missing_tags.py:597 and music_assistant/providers/musicbrainz/provider.py:280; tests/providers/filesystem_local/test_folder_release.py:334 (test_a_match_gives_the_files_one_album), :463 (test_no_match_changes_nothing)"
+   },
+   {
+    "requirement": "Server: artist and album from the folder names, only when the tags of the other tracks or MusicBrainz confirm them",
+    "status": "not-applicable",
+    "evidence": "Already ticked on backlog#615; the PR covers only part of the item."
+   },
+   {
+    "requirement": "Server: confirm or correct a guess from a file name",
+    "status": "not-applicable",
+    "evidence": "PR says it is only part of backlog#615."
+   },
+   {
+    "requirement": "Server: the album artist of an album with several artists",
+    "status": "not-applicable",
+    "evidence": "PR says it is only part of backlog#615."
+   },
+   {
+    "requirement": "Server: split several artists in one tag exactly",
+    "status": "not-applicable",
+    "evidence": "PR says it is only part of backlog#615."
+   },
+   {
+    "requirement": "Server: MusicBrainz ids right away instead of hours later",
+    "status": "not-applicable",
+    "evidence": "PR says it is only part of backlog#615."
+   }
+  ],
+  "human_points": [
+   {
+    "point": "Catch only the expected MusicBrainz errors instead of `except Exception` around the release lookup.",
+    "raised_by": [
+     "pullreview-6245373592",
+     "review-4844447646"
+    ],
+    "settled_by": [
+     "review-4844909418"
+    ],
+    "status": "addressed"
+   },
+   {
+    "point": "Don't get the MusicBrainz provider by name from local files; go through the metadata controller.",
+    "raised_by": [
+     "pullreview-6245373592",
+     "review-4844447658"
+    ],
+    "settled_by": [
+     "review-4844910483"
+    ],
+    "status": "addressed"
+   }
+  ],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! A local files sync now turns a folder of files without album tags into an album when one MusicBrainz release matches the folder's whole track list. Tags always win, and only gaps are filled. The outcome is cached per folder, and the lookup runs at low priority through the MusicBrainz throttler. The matching is strict and well tested, and the new part of backlog#615 is met.\n\nBoth earlier requested changes are fixed: only the expected MusicBrainz errors are caught now, and MusicBrainz is reached through `mass.metadata.musicbrainz`.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "existing",
+    "items": [
+     615
+    ],
+    "covers": "Covers the backlog#615 item where a track without an album tag gets an album only when the whole folder matches one MusicBrainz release.",
+    "draft": null
+   }
+  },
+  "summary": "No blocking issues: both earlier requested changes are fixed and the covered backlog#615 item is met. Only minor points remain."
+ },
+ "request_id": "server-8777-issue-7525340151",
+ "seconds": 134.63155217000008,
+ "credits": 57.80666
+}
