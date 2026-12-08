@@ -103,4 +103,4 @@ def test_new_question_notes_in_summary():
     text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned)
     assert text.splitlines()[1:] == [
         "- Would do (shadow): board offer on [server#2](https://github.com/music-assistant/server/pull/2): question: x",
-        "- Question for a maintainer: question: backlog#12 has no title to quote on [server#1](https://github.com/music-assistant/server/pull/1)"]
+        "- Question for a maintainer: backlog#12 has no title to quote on [server#1](https://github.com/music-assistant/server/pull/1)"]

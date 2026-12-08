@@ -92,6 +92,14 @@ def test_judge_quotes_triages_strong_signals_for_the_board():
     assert f"Strong signals: {signals}." in (ROOT / "TRIAGE.md").read_bytes().decode("utf-8")
     assert signals in text("judge.md")
     assert "a small enhancement inside one provider (artwork, logos, a config option, a tweak to existing behaviour)" in text("judge.md")
+    assert "`pr.md` gives the labels and the size" in text("judge.md") and "a linked companion PR" in text("judge.md")
+
+
+def test_triage_words_the_hardware_rulings():
+    rules = (ROOT / "TRIAGE.md").read_bytes().decode("utf-8")
+    assert "Code that runs on a watch or other wearable needs it too." in rules
+    assert ("Changes that only package or deploy the app (Compose files, Dockerfiles, add-on config, env examples, scripts, docs) and leave its code "
+            "unchanged need none.") in rules
 
 
 def test_review_has_the_shared_memory_paragraph():

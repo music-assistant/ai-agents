@@ -95,7 +95,7 @@ def summary(run_at, previous, current, posted_since, approvals_since, replies, r
         *(f"Would do (shadow): {item['action']} on {_link(key)}: {item['detail']}"
           for key, items in (planned or {}).items() for item in items if not planning.is_note(item)),
         *(f"Would do (shadow): tick {len(t['items'])} requirement{'' if len(t['items']) == 1 else 's'} on backlog#{t['issue']} for {_link(t['key'])}" for t in ticks or []),
-        *(f"Question for a maintainer: {item['detail']} on {_link(key)}"
+        *(f"Question for a maintainer: {item['detail'].removeprefix('question: ')} on {_link(key)}"
           for key, items in (planned or {}).items() for item in items if planning.is_note(item) and item["detail"].startswith("question:")),
     ]
     return "".join(f"- {b}\n" for b in bullets if b)
