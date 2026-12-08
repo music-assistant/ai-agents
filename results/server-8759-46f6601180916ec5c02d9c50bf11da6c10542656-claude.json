@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "46f6601180916ec5c02d9c50bf11da6c10542656",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "music_assistant/providers/yandex_music/manifest.json",
+   "line": 11,
+   "explanation": "The yandex_music provider still pins yandex-music[async]==3.2.1, while kion_music now pins 3.2.3 and requirements_all.txt keeps only 3.2.3. When the server loads yandex_music, load_provider_module in helpers/util.py (lines 1566-1572) sees 3.2.3 installed, not 3.2.1, so it runs pip to downgrade. With both providers set up, the package switches between versions on every start, and one provider runs against a version it didn't pin.",
+   "fix": "Raise the yandex_music pin to 3.2.3 in this PR, or merge the companion yandex_music update together with this one."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Only the kion_music manifest, its VERSION file and the generated requirements_all.txt change. No shared Python code changes. The only other user of yandex-music is the yandex_music provider, which is covered by the finding.",
+   "file": "music_assistant/providers/kion_music/manifest.json",
+   "line": 16
+  }
+ ],
+ "unread": [],
+ "summary": "A simple dependency bump for kion_music, but it leaves yandex_music pinned to an older yandex-music version. The server will reinstall the package back and forth at startup until the pins match.",
+ "request_id": "server-8759-push-46f660118091",
+ "seconds": 40.16608507799998,
+ "credits": 19.55774
+}
