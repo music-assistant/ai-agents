@@ -6,13 +6,13 @@
   "decisions": [
    {
     "ids": [
-     "C1"
+     "B1"
     ],
-    "decision": "rejected",
-    "severity": null,
-    "reason": "The repository's PR-description instructions say not to question which 'Types of changes' box is ticked, or the label and release-notes category that follow from it. Behaviour work that nobody reported counts as maintenance even when it changes runtime behaviour.",
-    "file": "repo/.github/instructions/music-assistant-pr-description.instructions.md",
-    "line": 18
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The description says this fixes behaviour users can see (a guest couldn't listen in over remote access), but the PR ticks 'Maintenance / chore'. That label decides where the change goes in the release notes, so the fix may not show up there. This only affects labelling, not the code.",
+    "file": "music_assistant/controllers/webserver/remote_access/gateway.py",
+    "line": null
    }
   ],
   "spec": [],
@@ -25,14 +25,15 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @marcelveldt! This PR uses one way to tie a browser or app player to its own session on every route (`/sendspin`, Home Assistant Ingress and remote access), in place of a separate one per route. The webserver keeps each forwarded Sendspin connection on record by the address it was dialed from. The Sendspin provider reports each client that connects with the address it came from, so the binding now also works over remote access. The old per-route functions have no callers left, the record is made before the client's hello can arrive, and both READMEs and the tests were updated to match.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @marcelveldt! This PR ties a browser or app player to its own session the same way on every route: `/sendspin`, Home Assistant Ingress and remote access. It replaces the separate mechanism each route had. The webserver keeps a record of each Sendspin connection it forwards, and the Sendspin provider reports each client that connects with the address it came from. So a guest or a user with a player filter now gets their own player over remote access too. The old per-route functions have no callers left. The connection is on record before the client's hello can arrive, and the READMEs and tests were updated to match.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
    "author_says_untested": false,
-   "device": "browser or mobile app player over remote access",
+   "device": "browser or app player joined over remote access",
    "bugfix": true,
    "breaking": false,
+   "held": false,
    "board": {
     "fit": "no",
     "items": [],
@@ -40,9 +41,9 @@
     "draft": null
    }
   },
-  "summary": "One finding, about the ticked change type, is rejected under the repository's own PR rules. I found no changes to request and no spec is linked."
+  "summary": "There are no requested changes: the single binding mechanism holds up against the code, and only a minor labelling point remains."
  },
- "request_id": "server-8769-issue-7516985196",
- "seconds": 47.92517745099997,
- "credits": 30.68226
+ "request_id": "server-8769-push-2a1d1bedda68",
+ "seconds": 34.88272516299999,
+ "credits": 24.5157
 }
