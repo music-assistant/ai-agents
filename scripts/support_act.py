@@ -39,6 +39,7 @@ REPO = support_router.REPO
 LOST_LINE = "I couldn't finish looking at this. A maintainer has been told."
 ANSWERED = "triage"  # removed once MArley has answered
 DUPLICATE = "duplicate"
+NEEDS_TEAM, WAITING_USER = STATES
 WRITER_FAILED = "The writer gave no usable answer."
 REFUSED = "The answer was refused ({word})."
 # What a held answer's status comment shows: nothing of the answer the check didn't pass
@@ -93,6 +94,13 @@ def act(request, gathered, result, tokens):
                 return end(stop)
             there = write(REPO, number, None, body(LOST_LINE, rid, "lost"), bot)
         entry["posted"] = [there]
+        comments = issue_comments(number, bot)
+        if stop := halted():
+            return end(stop)
+        found = support_status.find(comments)
+        old = support_status.parse(found["body"]) if found else {}
+        write_status(number, found, support_status.render(status_state(old, None, HELD_STATUS, request, comments, False), HELD_STATUS), bot)
+        entry["labels"] = relabel(number, [NEEDS_TEAM], [WAITING_USER], bot)
         tell("couldn't finish answering")
         return end("failed")
 
@@ -179,7 +187,7 @@ def status_state(old, answer, visible, request, comments, asks):
     """The status comment's hidden state after this answer, waiting on whom the visible status says."""
     count = old.get("asks")
     newest = [c["id"] for c in request["comments"]] or [c["id"] for c in comments if not pr.is_bot(c.get("user"))]
-    return {"v": 1, "verdict": answer["verdict"], "confidence": answer["confidence"], "waiting_on": visible["waiting_on"],
+    return {"v": 1, "verdict": answer and answer["verdict"], "confidence": answer and answer["confidence"], "waiting_on": visible["waiting_on"],
             "asks": (count if type(count) is int and count >= 0 else 0) + asks, "last_comment": max(newest, default=None), "fix_pr": None,
             "repro": None, "updated": now()}
 
@@ -196,15 +204,21 @@ def write_status(number, found, text, token):
 def set_labels(number, answer, gathered, token):
     """Add the answer's providers and state label, and duplicate, when support has them; remove the other state label and triage.
     Touches no other label. Returns what it added and removed."""
+    wanted = [p for p in answer["providers"] if p in gathered["provider_labels"]] + [answer["state"]]
+    wanted += [DUPLICATE] if answer["verdict"] == "DUPLICATE" else []
+    return relabel(number, [name for name in wanted if name in gathered["repo_labels"]],
+                   [name for name in (*STATES, ANSWERED) if name != answer["state"]], token)
+
+
+def relabel(number, add, remove, token):
+    """Add the labels of add the issue lacks and remove those of remove it has. Returns what it added and removed."""
     path = f"repos/{pr.ORG}/{REPO}/issues/{number}"
     issue = api("GET", path, token)
     if issue is None:
         raise RuntimeError("the issue can't be found")
     have = {(label or {}).get("name") for label in issue.get("labels") or []}
-    wanted = [p for p in answer["providers"] if p in gathered["provider_labels"]] + [answer["state"]]
-    wanted += [DUPLICATE] if answer["verdict"] == "DUPLICATE" else []
-    added = [name for name in dict.fromkeys(wanted) if name in gathered["repo_labels"] and name not in have]
-    removed = [name for name in (*STATES, ANSWERED) if name != answer["state"] and name in have]
+    added = [name for name in dict.fromkeys(add) if name not in have]
+    removed = [name for name in remove if name in have]
     if added:
         pr.api("POST", f"{path}/labels", token, {"labels": added})
     for name in removed:

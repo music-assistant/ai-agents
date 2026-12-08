@@ -310,6 +310,20 @@ def test_a_failed_writer_on_the_last_attempt_posts_the_fixed_line_once_and_tells
     assert texts(fake) == [LOST]
 
 
+def test_a_failed_last_attempt_hands_the_issue_to_the_team(fake):
+    fake.issues[NUMBER]["labels"] = [{"name": name} for name in ("triage", "bug", "waiting-for-user")]
+    out = act(fake, None, request=asked(attempt=2, last=True))
+    assert out["outcome"] == "failed" and texts(fake) == [LOST]
+    [comment] = statuses(fake)
+    assert comment["body"].split(support_status.MARKER)[0] == f"{NOTE}\n\n**Status:** A maintainer will look at this.\n\n**Waiting on:** a maintainer\n\n"
+    state = support_status.parse(comment["body"])
+    assert state["waiting_on"] == "team" and state["verdict"] is None and state["asks"] == 0 and state["last_comment"] == 501
+    assert labels(fake) == ["bug", "needs-attention", "triage"]
+    assert out["labels"] == entry(fake)["labels"] == {"added": ["needs-attention"], "removed": ["waiting-for-user"]}
+    act(fake, None, request=asked(attempt=2, last=True))
+    assert texts(fake) == [LOST] and len(statuses(fake)) == 1
+
+
 def test_no_gathered_record_fails_like_the_writer(fake):
     assert act(fake, found=None)["outcome"] == "incomplete"
     assert act(fake, found=gathered(issue=8))["outcome"] == "incomplete"
