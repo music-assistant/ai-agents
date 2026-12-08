@@ -1,0 +1,57 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "390ac402f5aee151df2d812dd18bfea0a488449f",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Each restored queue is written again on every startup, even though rows written with the new expiry don't need it. That is one debounced write per player per startup, so it is cheap. A one-off migration would be tidier but is optional. The cited discussion is not a rule in shared memory, so the finding was judged on its own merits.",
+    "file": "music_assistant/controllers/player_queues/controller.py",
+    "line": 1780
+   },
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "rejected",
+    "severity": null,
+    "reason": "Items that fail to deserialize do so because the model changed, and a later restore won't read them either. Before this PR, the first change to the items or state already overwrote them, and the state was rewritten after a restore anyway because last_saved_state starts as None. The write only happens when the restore worked.",
+    "file": "music_assistant/controllers/player_queues/state.py",
+    "line": 268
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This keeps saved queues and their settings for years instead of 30 days. Each restored queue is also saved once at startup, so queues saved by earlier versions are kept too. Only a successful restore triggers that write, so rows that couldn't be read are not overwritten. The README is updated and the tests cover the long expiration, the save after a restore and the cache clean-up after 30 days.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "Saved queues now last for years and queues saved by earlier versions are refreshed at startup. No changes are needed; one optional minor point was left out of the review."
+ },
+ "request_id": "server-8798-issue-7534414148",
+ "seconds": 30.49655610000002,
+ "credits": 26.99932
+}
