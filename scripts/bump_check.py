@@ -123,7 +123,9 @@ def walk(kind, patch):
     own, before, old, meta, requires, section = dict(start), "", "", None, None, None
     for line in patch.splitlines():
         if line.startswith("@@"):
-            own, before, old, meta, requires, section = dict(start), "", "", None, None, None
+            # git's hunk header ends with the last line above it that starts with a letter: in pnpm-lock.yaml, the top-level key it is under
+            own, before, old, meta, requires = dict(start), "", "", None, None
+            section = m[1].split(":")[0] if (m := re.match(r"^@@[^@]*@@ (\S.*)$", line)) else None
             continue
         if line[:1] not in ("+", "-", " "):
             continue
@@ -164,8 +166,7 @@ def walk(kind, patch):
             elif meta is None:
                 required = REQUIRED.match(content) if requires else None
                 if name := norm(required[1]) if required else declared(kind, content):
-                    # a name@version key at the top of its section is a packages: or snapshots: entry, even when the hunk doesn't show the section
-                    transitive = kind == "pnpm" and indent == 2 and PNPM_KEY.match(content) and section in (None, "packages", "snapshots")
+                    transitive = kind == "pnpm" and indent == 2 and PNPM_KEY.match(content) and section in ("packages", "snapshots")
                     package, place = name, TRANSITIVE if transitive else None
         for side in ("-", "+") if sign == " " else sign:
             own[side] = (package, place)

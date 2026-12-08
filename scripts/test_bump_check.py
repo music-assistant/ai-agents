@@ -380,6 +380,11 @@ def test_owned_release_bump_passes():
     assert bc.problems(pull("⬆️ Update music-assistant-models to 1.2.4"), [release_lock("music-assistant-models")], GREEN, {}) == []
 
 
+def pnpm(context, *lines):
+    """A pnpm-lock.yaml hunk whose header names the top-level key above it, as git does."""
+    return {"filename": "pnpm-lock.yaml", "patch": f"@@ -10,6 +10,7 @@ {context}".rstrip() + "\n" + "\n".join(lines)}
+
+
 SHARED = ("-  '@vue/shared@3.5.35':", "-    resolution: {integrity: sha512-aa}",
           "+  '@vue/shared@3.5.36':", "+    resolution: {integrity: sha512-bb, tarball: https://registry.npmjs.org/@vue/shared/-/shared-3.5.36.tgz}")
 
@@ -389,7 +394,7 @@ SHARED = ("-  '@vue/shared@3.5.35':", "-    resolution: {integrity: sha512-aa}",
     (lock("pnpm-lock.yaml", " packages:", " ", *SHARED), []),
     (lock("pnpm-lock.yaml", " snapshots:", " ", "-  '@vue/shared@3.5.35': {}", "+  '@vue/shared@3.5.36': {}", "   vue@3.5.36(typescript@5.6.3):",
           "     dependencies:", "-      '@vue/shared': 3.5.35", "+      '@vue/shared': 3.5.36"), []),
-    (lock("pnpm-lock.yaml", "   '@babel/types@7.26.0':", "     resolution: {integrity: sha512-cc}", " ", *SHARED), []),  # a hunk below the section's header
+    (pnpm("packages:", "   '@babel/types@7.26.0':", "     resolution: {integrity: sha512-cc}", " ", *SHARED), []),  # a hunk below the section's header
     # but not from another host, or from a folder
     (lock("pnpm-lock.yaml", " packages:", " ", *SHARED[:3], "+    resolution: {tarball: https://evil.example/shared-3.5.36.tgz}"),
      ["pnpm-lock.yaml points at evil.example, not an official registry"]),
@@ -427,3 +432,17 @@ def test_js_lookalike_name_refused():
             lock("package-lock.json", '   "node_modules/lodash.merge": {', '-      "version": "4.6.1",', '+      "version": "4.6.2",')]
     assert bc.problems(pull(title), same, GREEN, NOTES) == []
     assert bc.lockfile_problems([lock("requirements.txt", "-lodash-merge==4.6.1", "+lodash-merge==4.6.2")], ["lodash.merge"]) == []
+
+
+BAR = ("-  bar@1.0.0:", "-    resolution: {integrity: sha512-aa}", "+  bar@1.0.1:", "+    resolution: {integrity: sha512-bb}")
+
+
+@pytest.mark.parametrize("hunk, expected", [
+    (pnpm("snapshots:", *BAR), []),
+    # without a section, from the hunk's header or its lines, an entry isn't taken as transitive
+    (pnpm("", *BAR), ["pnpm-lock.yaml changes packages that aren't bumped: bar"]),
+    (pnpm("patchedDependencies:", "+  bar@1.0.0:", "+    path: patches/bar.patch", "+    hash: abc"), ["pnpm-lock.yaml changes packages that aren't bumped: bar"]),
+    (pnpm("packages:", " patchedDependencies:", "+  bar@1.0.0:", "+    path: patches/bar.patch"), ["pnpm-lock.yaml changes packages that aren't bumped: bar"]),
+])
+def test_pnpm_section_from_the_hunk_header(hunk, expected):
+    assert bc.lockfile_problems([hunk], ["vue"]) == expected
