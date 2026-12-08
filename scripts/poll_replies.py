@@ -502,8 +502,14 @@ def pushes_by():
 
 
 def triage_by():
-    """Whether the dashboard shadow is on: only the exact value `shadow` turns it on."""
-    return "shadow" if os.environ.get("TRIAGE_BY") == "shadow" else "off"
+    """Who takes the hourly actions: `github` (Actions), `shadow` (the routine, with Actions showing what it would do) or `off`."""
+    value = os.environ.get("TRIAGE_BY")
+    return value if value in ("shadow", "github") else "off"
+
+
+def dashboard_by():
+    """Whether Actions writes main's dashboard: only the exact value `github` says so, and it counts only with TRIAGE_BY=github."""
+    return "github" if os.environ.get("DASHBOARD_BY") == "github" else "off"
 
 
 TITLES = {"respond.yml": "Respond", "review.yml": "Review"}  # what a run of each is called until its request ID

@@ -201,3 +201,11 @@ def test_done_since_that_the_shadow_wouldnt_do_even_undone_is_did():
     for ours in (entry(if_undone=["draft"]), entry(), entry(if_undone="ask hardware"), entry(if_undone=[None])):
         text = cmp.compare({"server#1": theirs}, {"server#1": ours}, NOW, since=PREVIOUS, last={"server#1": entry(planned=[])})
         assert action_rows(text) == ["| server#1 | ask hardware | did | - |"]
+
+
+def test_compare_without_actions_in_github_mode():
+    last = {"server#1": entry(planned=[{"action": "ask hardware", "detail": "x", "text": "t"}])}
+    text = cmp.compare({"server#1": entry(size="XL"), "server#2": entry()}, {"server#1": entry()}, NOW, since=PREVIOUS, last=last, actions=False)
+    assert "## Actions" not in text and "Backport" not in text and "| PR | action |" not in text and "Routine-only rows" not in text
+    assert "| server#1 | size | XL | S |" in text and "## Only in the routine\n\n- server#2" in text
+    assert "## Actions" in cmp.compare({"server#1": entry()}, {"server#1": entry()}, NOW, since=PREVIOUS, last=last)

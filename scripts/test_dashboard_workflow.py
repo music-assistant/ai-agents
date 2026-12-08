@@ -26,7 +26,7 @@ def test_triggers():
 
 def test_permissions_minimal():
     assert FLOW["permissions"] == {}
-    assert JOB["permissions"] == {"contents": "write"}
+    assert JOB["permissions"] == {"contents": "write", "actions": "write"}  # actions: the board and queue dispatches, in shadow too (R22)
     assert set(FLOW["jobs"]) == {"build", "summarise", "save-summaries"}
 
 
@@ -34,9 +34,10 @@ def test_concurrency_group():
     assert FLOW["concurrency"] == {"group": "dashboard", "cancel-in-progress": False}
 
 
-def test_runs_only_in_shadow():
-    assert JOB["if"] == "vars.TRIAGE_BY == 'shadow'"
+def test_build_runs_in_shadow_and_github():
+    assert JOB["if"] == """contains(fromJSON('["shadow","github"]'), vars.TRIAGE_BY)"""
     assert JOB["timeout-minutes"] == 10
+    assert BUILD["env"]["DASHBOARD_BY"] == "${{ vars.DASHBOARD_BY }}"
 
 
 def test_checkout_pinned_without_credentials():
@@ -49,9 +50,10 @@ def test_checkout_pinned_without_credentials():
 def test_env_names_match_gate():
     gate_env = GATE["jobs"]["gate"]["steps"][-1]["env"]
     env = BUILD["env"]
-    assert set(env) == {"TRIAGE_BY", "PUSHES_BY", "REVIEWS_BY", "BOT_TOKEN", "STATE_TOKEN"}
+    assert set(env) == {"TRIAGE_BY", "DASHBOARD_BY", "PUSHES_BY", "REVIEWS_BY", "BOT_TOKEN", "STATE_TOKEN"}
     for name, value in env.items():
-        assert gate_env[name] == value
+        if name != "DASHBOARD_BY":  # the gate doesn't read it yet
+            assert gate_env[name] == value
 
 
 def test_every_required_env_var_is_provided():

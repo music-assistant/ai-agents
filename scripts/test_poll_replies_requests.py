@@ -2183,6 +2183,25 @@ def test_reviews_by(monkeypatch, value, mode):
     assert pr.reviews_by() == mode
 
 
+@pytest.mark.parametrize("value, mode", [(None, "off"), ("", "off"), ("shadow", "shadow"), ("github", "github"), ("GitHub", "off"),
+                                         ("routine", "off"), ("claude", "off")])
+def test_triage_by_values(monkeypatch, value, mode):
+    if value is None:
+        monkeypatch.delenv("TRIAGE_BY", raising=False)
+    else:
+        monkeypatch.setenv("TRIAGE_BY", value)
+    assert pr.triage_by() == mode
+
+
+@pytest.mark.parametrize("value, mode", [(None, "off"), ("", "off"), ("github", "github"), ("shadow", "off"), ("GitHub", "off"), ("on", "off")])
+def test_dashboard_by_values(monkeypatch, value, mode):
+    if value is None:
+        monkeypatch.delenv("DASHBOARD_BY", raising=False)
+    else:
+        monkeypatch.setenv("DASHBOARD_BY", value)
+    assert pr.dashboard_by() == mode
+
+
 def test_a_reply_and_a_review_on_one_pr_start_two_requests(gh, monkeypatch):
     monkeypatch.setenv("REVIEWS_BY", "github")
     ask(gh, 5)

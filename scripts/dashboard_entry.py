@@ -19,11 +19,11 @@ NAMES = {"claude": "Claude", "grok": "GPT", "sage": "OHF-Sage"}
 SEVERE = ("critical", "problem")
 
 
-def block(key, url, entry, answer, legs, run_at):
-    """The PR's block: its summary line, then each part that has something to show."""
+def block(key, url, entry, answer, legs, run_at, live=False):
+    """The PR's block: its summary line, then each part that has something to show. live: Actions takes the hourly actions."""
     kept = [d for d in answer["decisions"] if d["decision"] != "rejected"]
     parts = [built_line(entry, run_at), cell_text(answer.get("summary") or ""), human_reviews(entry, answer), spec_table(entry),
-             posted_line(entry), planned_part(entry), per_model(entry, answer, legs), ready_to_post([d for d in kept if d["severity"] == "minor"])]
+             posted_line(entry), planned_part(entry, live), per_model(entry, answer, legs), ready_to_post([d for d in kept if d["severity"] == "minor"])]
     if entry.get("verdict") == "almost ready":
         severe = [d for d in kept if d["severity"] in SEVERE]
         parts += [suggested_fix(severe, entry, legs), prompt(url, entry, severe)]
@@ -62,15 +62,17 @@ def posted_line(entry):
     return f"**Feedback posted:** {entry['posted']}" if entry.get("posted") else ""
 
 
-def planned_part(entry):
-    """What the hourly routine's rules would do for the PR (actions), then what they are waiting on or asking a maintainer (notes)."""
+def planned_part(entry, live=False):
+    """What the hourly routine's rules would do for the PR (actions), then what they are waiting on or asking a maintainer (notes).
+    live: Actions takes the actions, and each one it tried shows its outcome."""
     items = entry.get("planned") or []
     parts = []
-    for label, chosen in (("Would do (shadow)", [i for i in items if not planned.is_note(i)]),
-                          ("Waiting (shadow)", [i for i in items if planned.is_note(i)])):
+    for label, chosen in (("Hourly actions" if live else "Would do (shadow)", [i for i in items if not planned.is_note(i)]),
+                          ("Waiting" if live else "Waiting (shadow)", [i for i in items if planned.is_note(i)])):
         lines = []
         for item in chosen:
-            lines.append(f"- {cell_text(item['action'])}: {cell_text(item['detail'])}")
+            outcome = f" ({cell_text(item['outcome'])})" if item.get("outcome") else ""
+            lines.append(f"- {cell_text(item['action'])}: {cell_text(item['detail'])}{outcome}")
             body = item.get("text") or (json.dumps(item["data"], indent=1, ensure_ascii=False) if item.get("data") else "")
             if body:
                 lines += ["", *(f"  {line}" for line in fenced(body).splitlines()), ""]

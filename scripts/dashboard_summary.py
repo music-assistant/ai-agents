@@ -14,6 +14,7 @@ import pr_state  # noqa: E402
 SUPPORT = re.compile(r"(?:music-assistant/support#|github\.com/music-assistant/support/issues/)(\d+)")
 TEST_ASK = re.compile(r"\b(test|try)\b", re.I)
 REMINDER_DAYS = 7
+DRAFT_FAILED = re.compile(r"posted (\S+) \(draft failed\)")  # triage_act's outcome of a reply that landed while the draft failed
 
 
 def support_links(pull, comments):
@@ -69,11 +70,25 @@ def _replied(key, issue, comment, lines):
     return f"Reporter replied: {_link(key)} on support#{issue} ({dashboard.cell_text(comment.get('html_url') or '')})" + (f": {line}" if line else "")
 
 
-def summary(run_at, previous, current, posted_since, approvals_since, replies, reminders, collisions_new, gave_up, planned=None, ticks=None, lines=None):
+def _requirements(t):
+    return f"{len(t['items'])} requirement{'' if len(t['items']) == 1 else 's'} on backlog#{t['issue']} for {_link(t['key'])}"
+
+
+def _acted(planned, ticks):
+    """The bullets of what Actions did this run: each action posted or dispatched, each tick sent or not."""
+    return [*(f"Done: {item['action']} on {_link(key)}: {item['outcome']}" for key, items in planned.items() for item in items
+              if (item.get("outcome") or "").startswith(("posted", "dispatched")) and not DRAFT_FAILED.fullmatch(item["outcome"])),
+            *(f"Done: tick {_requirements(t)}" for t in ticks if t.get("outcome") == "dispatched"),
+            *(f"Not ticked: {_requirements(t)}: {t['outcome'].removeprefix('failed: ')}" for t in ticks if (t.get("outcome") or "").startswith("failed: "))]
+
+
+def summary(run_at, previous, current, posted_since, approvals_since, replies, reminders, collisions_new, gave_up, planned=None, ticks=None, lines=None,
+            live=False):
     """The run summary for dashboard.with_matrix. `previous` and `current` map key -> built entry; `replies` are (key, issue, comment),
     `reminders` (key, issue); `collisions_new` key pairs; the rest lists of keys (`gave_up`: reviews that failed on Actions). `planned` maps key -> the items the
     shadow would act on, `ticks` lists planned.ticks(): each action, tick and question note is a bullet; waiting notes are left to the entry.
-    `lines` maps str(comment ID) -> the writer's line on that reply, which its bullet ends with."""
+    `lines` maps str(comment ID) -> the writer's line on that reply, which its bullet ends with.
+    live: Actions took the actions, and `planned` and `ticks` carry their outcomes: what was done, and each tick that wasn't, is a bullet."""
     needs = dashboard.ROWS[0]
     newly = [k for k, e in current.items() if e.get("status") == needs and (previous.get(k) or {}).get("status") != needs]
     over = []
@@ -92,10 +107,13 @@ def summary(run_at, previous, current, posted_since, approvals_since, replies, r
         f"New schema collisions: {', '.join(f'{_link(a)} with {_link(b)}' for a, b in collisions_new)}" if collisions_new else "",
         *(f"Over the SLA: {text}" for text in over),
         f"Reviews that failed on Actions: {_links(gave_up)}" if gave_up else "",
-        *(f"Would do (shadow): {item['action']} on {_link(key)}: {item['detail']}"
-          for key, items in (planned or {}).items() for item in items if not planning.is_note(item)),
-        *(f"Would do (shadow): tick {len(t['items'])} requirement{'' if len(t['items']) == 1 else 's'} on backlog#{t['issue']} for {_link(t['key'])}" for t in ticks or []),
+        *(_acted(planned or {}, ticks or []) if live else
+          [*(f"Would do (shadow): {item['action']} on {_link(key)}: {item['detail']}"
+             for key, items in (planned or {}).items() for item in items if not planning.is_note(item)),
+           *(f"Would do (shadow): tick {_requirements(t)}" for t in ticks or [])]),
         *(f"Question for a maintainer: {item['detail'].removeprefix('question: ')} on {_link(key)}"
           for key, items in (planned or {}).items() for item in items if planning.is_note(item) and item["detail"].startswith("question:")),
+        *(f"Question for a maintainer: the reply was posted ({found[1]}) but the PR couldn't be moved to draft on {_link(key)}"
+          for key, items in (planned or {}).items() for item in items if (found := DRAFT_FAILED.fullmatch(item.get("outcome") or ""))),
     ]
     return "".join(f"- {b}\n" for b in bullets if b)

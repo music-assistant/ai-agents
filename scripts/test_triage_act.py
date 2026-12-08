@@ -325,7 +325,7 @@ def test_draft_reply_without_the_draft_is_not_repeated(gh, capsys):
     gh.drafting = False
     result, run = act(gh, draft(gh))
     url = gh.comments["server"][-1]["html_url"]
-    assert result["outcome"] == f"posted {url}"
+    assert result["outcome"] == f"posted {url} (draft failed)"
     record = done(run, "draft", "")
     assert (record["outcome"], record["url"], record["why"]) == ("posted", url, "draft failed")
     assert "couldn't be moved" not in capsys.readouterr().out
@@ -457,3 +457,19 @@ def test_a_tick_out_of_tries_is_reported(gh):
         action_ledger.record(run.ledger, KEY, tick(), "7", None, "failed", gh.now - timedelta(hours=1), why="RuntimeError", data={"items": tick()["items"]})
     assert triage_act.act_ticks([tick()], run) == [{**tick(), "outcome": f"failed: gave up after {action_ledger.MAX_TRIES} tries"}]
     assert gh.sent == []
+
+
+def test_the_last_try_reads_as_giving_up(gh, capsys):
+    merged(gh)
+    gh.broken.add(f"POST repos/{TRIAGE}/actions/workflows/board-update.yml/dispatches")
+    run = run_of(gh)
+    for tries in range(1, action_ledger.MAX_TRIES + 1):
+        [result] = triage_act.act_ticks([tick()], run)
+        assert done(run, "board tick", "7")["tries"] == tries
+    assert result["outcome"] == f"failed: gave up after {action_ledger.MAX_TRIES} tries"
+    gh.prs[KEY].update(state="open", merged_at=None)
+    run = run_of(gh)
+    for _ in range(action_ledger.MAX_TRIES - 1):
+        action_ledger.record(run.ledger, KEY, queue(), H, H, "failed", gh.now, why="RuntimeError")
+    gh.garbled.add(f"repos/{TRIAGE}/actions/workflows/queue-merge.yml/runs")
+    assert act(gh, queue(), run)[0]["outcome"] == f"failed: gave up after {action_ledger.MAX_TRIES} tries"

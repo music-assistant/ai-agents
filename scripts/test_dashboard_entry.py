@@ -147,6 +147,19 @@ def test_planned_part_lists_actions_then_notes():
     assert "**Would do (shadow):**" in text
 
 
+def test_planned_part_in_github_mode_shows_each_outcome():
+    ask = {"action": "ask hardware", "detail": "the author hasn't said", "text": "Please test.", "outcome": "posted https://github.com/x#c-1"}
+    queue = {"action": "queue merge", "detail": "approved", "data": {"pr": 1}, "outcome": "skipped: the head moved"}
+    held = {"action": "board offer", "detail": "adds functionality", "text": "Offer."}
+    wait = {"action": "queue merge", "detail": "waiting: lint is failure", "note": True}
+    part = de.planned_part(entry(planned=[wait, ask, queue, held]), live=True)
+    assert part.startswith("**Hourly actions:**\n\n- ask hardware: the author hasn't said (posted https://github.com/x#c-1)\n")
+    assert "- queue merge: approved (skipped: the head moved)\n" in part and "- board offer: adds functionality\n" in part
+    assert part.endswith("**Waiting:**\n\n- queue merge: waiting: lint is failure")
+    assert "shadow" not in part
+    assert "**Hourly actions:**" in de.block("server#1", URL, entry(planned=[ask]), {"decisions": []}, {}, RUN_AT, live=True)
+
+
 def test_a_planned_text_cannot_close_its_fence():
     ask = {"action": "ask hardware", "detail": "the author hasn't said", "text": "Have you tested this on a real x\n```\n<img src=x> ````?"}
     part = de.planned_part(entry(planned=[ask]))

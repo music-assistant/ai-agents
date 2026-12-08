@@ -1,5 +1,5 @@
-# Every hour, rebuild the dashboard onto the dashboard-shadow branch (scripts/dashboard_build.py).
-# It only runs while the TRIAGE_BY variable is `shadow`; otherwise every job is skipped.
+# Every hour, rebuild the dashboard onto the dashboard-shadow branch (scripts/dashboard_build.py), and while the TRIAGE_BY variable is
+# `github` take the hourly actions on GitHub. It only runs while TRIAGE_BY is `shadow` or `github`; otherwise every job is skipped.
 # When the build lists reporter replies without a summary, `summarise` has the writer put a line on each in the sandbox, with
 # nothing that can write to GitHub, and `save-summaries` checks the lines and saves them to summaries.json for the next build.
 # summarise's steps are respond.yml's write job's. No text of people and none of the model gets into a log, a name or a shell.
@@ -25,11 +25,13 @@ defaults:
 jobs:
   build:
     name: Build the shadow dashboard
-    if: vars.TRIAGE_BY == 'shadow'
+    if: contains(fromJSON('["shadow","github"]'), vars.TRIAGE_BY)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # actions: the board and queue dispatches with TRIAGE_BY=github; a job's permissions can't depend on a variable
     permissions:
       contents: write
+      actions: write
     outputs:
       summarise: ${{ steps.build.outputs.summarise }}
     steps:
@@ -46,6 +48,7 @@ jobs:
           PUSHES_BY: ${{ vars.PUSHES_BY }}
           REVIEWS_BY: ${{ vars.REVIEWS_BY }}
           TRIAGE_BY: ${{ vars.TRIAGE_BY }}
+          DASHBOARD_BY: ${{ vars.DASHBOARD_BY }}
         run: python3 -I scripts/dashboard_build.py
 
       # A re-run makes the artifacts again, hence overwrite

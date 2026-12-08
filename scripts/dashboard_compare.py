@@ -97,10 +97,11 @@ def would_do(item):
     return found
 
 
-def compare(routine, ours, run_at, carried=(), since=None, last=None):
+def compare(routine, ours, run_at, carried=(), since=None, last=None, actions=True):
     """The text of COMPARE.md. `carried` holds the keys whose entry is the routine's own: counted, not compared.
     `since` is the previous shadow run's time and `last` its state["prs"]: the routine's actions since then are lined up with what that run
-    planned, since this run's plan no longer lists what the routine already did. No row without the previous run's entry for the PR."""
+    planned, since this run's plan no longer lists what the routine already did. No row without the previous run's entry for the PR.
+    actions=False leaves out the Actions section, for when Actions takes the actions and the routine takes none."""
     def open_entry(item):
         return isinstance(item, dict) and not item.get("closed")
 
@@ -131,9 +132,10 @@ def compare(routine, ours, run_at, carried=(), since=None, last=None):
              f"- Verdicts agreeing: {verdicts}, differing: {len(judged) - verdicts}",
              f"- Statuses agreeing: {statuses}, differing: {len(judged) - statuses}", "",
              "| PR | field | routine | Actions |", "| --- | --- | --- | --- |", *table, "",
-             "## Actions", "", f"Backport agreeing: {backports}, differing: {len(judged) - backports}", "",
-             "| PR | action | routine | Actions |", "| --- | --- | --- | --- |", *action_rows, "",
-             "Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests with no time.", "",
+             *(["## Actions", "", f"Backport agreeing: {backports}, differing: {len(judged) - backports}", "",
+                 "| PR | action | routine | Actions |", "| --- | --- | --- | --- |", *action_rows, "",
+                 "Routine-only rows need a time; not compared: board link, board offer, board create, and hardware asks, drafts or merge requests "
+                 "with no time.", ""] if actions else []),
              "## Only in the routine", "", *(f"- {dashboard.cell_text(key)}" for key in only_routine), "",
              "## Only here", "", *(f"- {dashboard.cell_text(key)}" for key in only_here), ""]
     return "\n".join(lines)

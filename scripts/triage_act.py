@@ -2,7 +2,8 @@
 queue-merge.yml with the workflow's token. Each outcome goes to the ledger (action_ledger), and GitHub is read again before each action.
 
 run holds triage, bot (Bot-MArley's token), token (the workflow's, with actions: write), team, ledger, now and dry.
-Outcomes: "posted {url}", "dispatched", "skipped: {why}" (a check said no, and nothing is recorded) and "failed: {why}".
+Outcomes: "posted {url}" ("posted {url} (draft failed)" when the reply landed but the PR wasn't moved to draft), "dispatched",
+"skipped: {why}" (a check said no, and nothing is recorded) and "failed: {why}" ("failed: gave up after N tries" once its tries are spent).
 """
 import base64
 import json
@@ -55,6 +56,8 @@ def _attempt(key, item, head, run):
         if target is not None:
             action_ledger.record(run.ledger, key, item, target, head, "failed", run.now, why=why, data=_data(item))
         outcome = f"failed: {why}"
+    if outcome.startswith("failed: ") and target is not None and (spent := action_ledger.gave_up(run.ledger.get("done") or {}, key, action, target)):
+        outcome = f"failed: gave up after {spent['tries']} tries"
     return {**item, "outcome": outcome}
 
 
@@ -111,7 +114,7 @@ def _post(key, item, head, target, pull, run):
         if not url:
             raise
         action_ledger.record(run.ledger, key, item, target, head, "posted", run.now, url=url, why="draft failed")
-        return f"posted {url}"
+        return f"posted {url} (draft failed)"
     action_ledger.record(run.ledger, key, item, target, head, "posted", run.now, url=url, why=None if url else "already posted")
     return f"posted {url}" if url else "posted: already approved"
 

@@ -19,7 +19,8 @@ import dashboard_build as build  # noqa: E402
 import needs_triage  # noqa: E402
 import poll_replies as pr  # noqa: E402
 import review_results  # noqa: E402
-from fake_github import FakeGitHub, comment  # noqa: E402
+from fake_github import comment  # noqa: E402
+from test_triage_act import Fake as ActingFake  # noqa: E402
 
 TRIAGE = "music-assistant/pr-triage"
 SHADOW = "dashboard-shadow"
@@ -34,8 +35,9 @@ def b64(text):
     return base64.b64encode(text.encode()).decode()
 
 
-class Fake(FakeGitHub):
-    """fake_github with the open PRs listed, the responses tree, gpt-results and the files of pr-triage's branches."""
+class Fake(ActingFake):
+    """fake_github with the open PRs listed, the responses tree, gpt-results and the files of pr-triage's branches, and test_triage_act's
+    timeline, workflow runs and dispatches."""
 
     def __init__(self):
         super().__init__()
@@ -79,7 +81,7 @@ class Fake(FakeGitHub):
                     self.texts[(branch, path)] = text
                     self.text_shas[(branch, path)] = self.text_shas.get((on, path), "t0")
             return {}
-        if match := re.fullmatch(r"contents/(state\.json|DASHBOARD\.md|cache\.json|COMPARE\.md|summaries\.json)", rest):
+        if match := re.fullmatch(r"contents/(state\.json|DASHBOARD\.md|cache\.json|COMPARE\.md|summaries\.json|actions\.json)", rest):
             path = match.group(1)
             if method == "GET":
                 text = self.texts.get((ref, path))
@@ -236,7 +238,8 @@ def test_failed_fetch_keeps_previous_entry(gh, capsys):
     assert prs["server#1"]["title"] == "PR 1 renamed" and prs["server#2"] == before["entry"]
     assert blocks(text)["server#2"] == before["block"] and "PR 1 renamed" in blocks(text)["server#1"]
     assert gh.shadow("cache.json")["server#2"] == before
-    assert re.search(r"warning: .*server#2", capsys.readouterr().out)
+    out = capsys.readouterr().out
+    assert re.search(r"warning: .*server#2.*RuntimeError", out) and "broken in the test" not in out
 
 
 def test_failed_listing_keeps_the_repos_cached_prs(gh, capsys):
@@ -764,3 +767,177 @@ def test_an_ask_the_routine_made_before_the_shadow_planned_it_is_agreement(gh):
     entry = gh.shadow("state.json")["prs"]["server#1"]
     assert entry["planned"] == [] and entry["if_undone"] == ["ask hardware"]
     assert "ask hardware" not in gh.shadow("COMPARE.md")
+
+
+def github(gh, monkeypatch):
+    monkeypatch.setenv("TRIAGE_BY", "github")
+
+
+def put_files(gh):
+    return [path.rsplit("/", 1)[-1] for path, _ in gh.puts]
+
+
+def test_github_mode_acts_and_records(gh, monkeypatch):
+    github(gh, monkeypatch)
+    hardware_ask(gh)
+    assert build.main([]) == 0
+    [(path, body)] = gh.posted
+    url = gh.comments["server"][-1]["html_url"]
+    assert path.endswith("server/issues/1/comments") and body["body"].endswith(pr.marker("server-1-triage", H, "hardware-ask"))
+    [item] = planned_of(gh)
+    assert item["action"] == "ask hardware" and item["outcome"] == f"posted {url}"
+    assert gh.shadow("actions.json")["done"]["server#1|ask hardware|"]["outcome"] == "posted"
+    files = put_files(gh)
+    assert files[0] == "actions.json" and files[-1] == "state.json"
+    assert f"(posted {url})" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
+    for workflow in ("queue-merge.yml", "board-update.yml"):
+        assert len([c for c in gh.calls if f"actions/workflows/{workflow}/runs" in c]) == 1
+    gh.puts.clear()
+    gh.later(60)
+    assert build.main([]) == 0
+    assert planned_of(gh) == [] and len(gh.posted) == 1
+    assert "actions.json" not in put_files(gh)  # written only when it changed
+
+
+def test_shadow_mode_dispatches_and_posts_nothing(gh):
+    hardware_ask(gh)
+    gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
+    gh.reviews["server#1"] = [{"id": 1, "state": "APPROVED", "user": {"login": "alice", "id": 1001}, "commit_id": H, "submitted_at": "2026-12-05T07:30:00Z", "body": ""}]
+    gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"}, {"name": "test", "status": "completed", "conclusion": "success"}]
+    assert build.main([]) == 0
+    assert [i["action"] for i in planned_of(gh)] == ["ask hardware", "queue merge"]
+    assert not any("outcome" in i for i in planned_of(gh))
+    assert gh.posted == [] and gh.sent == [] and not any("actions/workflows" in c for c in gh.calls)
+    assert "actions.json" not in put_files(gh) and "**Would do (shadow):**" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
+
+
+def test_acting_waits_for_a_routine_run_told_to_act(gh, monkeypatch, capsys):
+    github(gh, monkeypatch)
+    hardware_ask(gh)
+    gh.gate = {"fired_at": (gh.now - timedelta(minutes=20)).isoformat(), "fired_actions": "routine"}
+    assert build.main([]) == 0
+    assert gh.posted == [] and [i["action"] for i in planned_of(gh)] == ["ask hardware"] and "outcome" not in planned_of(gh)[0]
+    assert "**Hourly actions:**" in blocks(gh.shadow("DASHBOARD.md"))["server#1"]
+    assert "acts on nothing" in capsys.readouterr().out
+    del gh.gate["fired_actions"]  # a gate from before 4d: its fire told the routine to act
+    gh.later(5)
+    assert build.main([]) == 0
+    assert gh.posted == []
+    gh.later(5)
+    gh.texts[("main", "state.json")] = json.dumps({"last_run_at": (gh.now - timedelta(minutes=1)).isoformat(), "prs": {}})
+    assert build.main([]) == 0
+    assert len(gh.posted) == 1 and planned_of(gh)[0]["outcome"].startswith("posted ")
+
+
+def test_may_act():
+    now = pr.NOW
+    fired = (now - timedelta(minutes=20)).isoformat()
+    older, newer = {"last_run_at": (now - timedelta(minutes=30)).isoformat()}, {"last_run_at": (now - timedelta(minutes=10)).isoformat()}
+    assert build.may_act({}, None, now)
+    assert build.may_act({"fired_at": fired, "fired_actions": "github"}, older, now)
+    assert not build.may_act({"fired_at": fired, "fired_actions": "routine"}, older, now)
+    assert not build.may_act({"fired_at": fired}, older, now) and not build.may_act({"fired_at": fired}, None, now)
+    assert build.may_act({"fired_at": fired, "fired_actions": "routine"}, newer, now)
+    assert build.may_act({"fired_at": (now - build.RUN_GRACE).isoformat()}, older, now)
+
+
+def bump_pr(gh, why):
+    reviewed(gh, 1)
+    gh.responses["server-1"] = [push_entry(1, verdict="ready-to-merge", bump={"approve": False, "why": why, "kinds": {"aiohttp": "patch"}})]
+    server_pull(gh, title="Bump aiohttp from 3.9.0 to 3.9.1", user={"login": "dependabot[bot]", "type": "Bot"})
+
+
+def test_bump_ci_is_read_again_only_when_it_is_the_only_reason(gh):
+    bump_pr(gh, ["CI isn't green"])
+    gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "in_progress", "conclusion": None}]
+    assert build.main([]) == 0
+    assert planned_of(gh) == [build.planned.note("approve bump", "waiting: CI isn't green yet")]
+    assert gh.calls.count(f"GET repos/music-assistant/server/commits/{H}/check-runs?per_page=100") == 1
+    gh.check_runs[f"server@{H}"] = [{"name": "lint", "status": "completed", "conclusion": "success"}]
+    gh.later(60)
+    assert build.main([]) == 0
+    [item] = planned_of(gh)
+    assert item["action"] == "approve bump" and "`aiohttp`" in item["text"]
+    bump_pr(gh, ["CI isn't green", "a file outside the lockfiles changed"])
+    gh.prs["server#1"]["updated_at"] = "2026-12-05T09:00:00Z"
+    gh.calls.clear()
+    gh.later(60)
+    assert build.main([]) == 0
+    assert planned_of(gh) == [] and not any("check-runs" in c for c in gh.calls)
+
+
+def spy_on_act(monkeypatch):
+    acted = []
+    real = build.triage_act.act
+    monkeypatch.setattr(build.triage_act, "act", lambda key, items, pull, run: acted.append(key) or real(key, items, pull, run))
+    return acted
+
+
+def test_kept_entry_is_never_acted_on(gh, monkeypatch):
+    github(gh, monkeypatch)
+    reviewed(gh, 1)
+    acted = spy_on_act(monkeypatch)
+    assert build.main([]) == 0
+    assert acted == ["server#1"]
+    acted.clear()
+    gh.later(60)
+    assert build.main([]) == 0
+    assert acted == [] and gh.calls.count("GET repos/music-assistant/server/pulls/1") == 2  # kept: read again, not built
+
+
+def test_carried_entry_is_never_acted_on(gh, monkeypatch):
+    github(gh, monkeypatch)
+    routine(gh, {"server#1": routine_entry()}, "Routine summary.\n\n### Per PR\n\n" + ROUTINE_BLOCK)
+    acted = spy_on_act(monkeypatch)
+    assert build.main([]) == 0
+    assert gh.shadow("cache.json")["server#1"]["carried"] is True
+    assert acted == [] and gh.posted == [] and gh.sent == []
+
+
+def test_failed_tick_from_an_earlier_run_is_replayed(gh, monkeypatch):
+    github(gh, monkeypatch)
+    gh.prs["server#1"].update(state="closed", merged_at="2026-12-05T09:00:00Z")
+    record = {"key": "server#1", "action": "board tick", "target": "5", "head": None, "time": (gh.now - timedelta(hours=1)).isoformat(),
+              "outcome": "failed", "tries": 1, "why": "RuntimeError", "data": {"items": ["Plays"]}}
+    gh.branches.add(SHADOW)
+    gh.texts[(SHADOW, "actions.json")] = json.dumps({"done": {"server#1|board tick|5": record}})
+    assert build.main([]) == 0
+    [(name, sent)] = gh.sent
+    assert (name, sent["action"], sent["pr"], sent["issue"]) == ("board-update.yml", "tick", "server#1", "5")
+    assert json.loads(base64.b64decode(sent["data"])) == {"items": ["Plays"]}
+    assert gh.shadow("actions.json")["done"]["server#1|board tick|5"]["outcome"] == "dispatched"
+    assert "- Done: tick 1 requirement on backlog#5 for [server#1](https://github.com/music-assistant/server/pull/1)" in gh.shadow("DASHBOARD.md")
+
+
+def test_github_labels(gh, monkeypatch):
+    github(gh, monkeypatch)
+    hardware_ask(gh)
+    gh.state["merge_requests"] = {"server#1": {"head_sha": H, "by": "alice", "time": gh.now.isoformat()}}
+    assert build.main([]) == 0
+    block = blocks(gh.shadow("DASHBOARD.md"))["server#1"]
+    assert "**Hourly actions:**" in block and "**Waiting:**" in block and "shadow)" not in block
+    assert "- Done: ask hardware on [server#1](https://github.com/music-assistant/server/pull/1): posted https://" in gh.shadow("DASHBOARD.md")
+    assert "Would do" not in gh.shadow("DASHBOARD.md")
+
+
+def test_compare_without_actions_in_github_mode(gh, monkeypatch):
+    github(gh, monkeypatch)
+    reviewed(gh, 1)
+    routine(gh, {"server#1": routine_entry(size="XL")})
+    assert build.main([]) == 0
+    text = gh.shadow("COMPARE.md")
+    assert "| server#1 | size | XL |" in text and "## Actions" not in text
+
+
+def test_the_ticks_wait_log_names_the_exception_by_type(gh, capsys):
+    reviewed(gh, 1)
+    server_pull(gh, body="Fixes music-assistant/backlog#5")
+    gh.backlog[5] = {"issue": {"number": 5, "title": "T", "state": "open", "body": "- [ ] Plays"}, "comments": []}
+    assert build.main([]) == 0
+    gh.prs["server#1"]["state"] = "closed"
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    gh.later(60)
+    capsys.readouterr()
+    assert build.main([]) == 0
+    out = capsys.readouterr().out
+    assert re.search(r"warning: couldn't tell whether server#1 was merged.*RuntimeError", out) and "broken in the test" not in out
