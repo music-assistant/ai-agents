@@ -1,0 +1,100 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "3b157d5139e76afda34ce4b33b9a347023cb5418",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "problem",
+    "reason": "When `get_release_details` raises InvalidDataError, the edition is skipped with `continue` but stays in `to_check`. `checked_ids` then counts it as checked. A failed lookup of another album's edition can let a single-group match through, and a failed lookup of the same album's edition can still give `edition_certain=True`. This goes against the rest of the provider, which gives up when data is incomplete (`get_releases_by_barcode`, lines 726-739).",
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 326
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "Editions past the four-lookup cap in other release groups are never ruled out. `edition_certain` only looks at the best group's own editions. This needs two release groups with the same name, artist and track count whose track lists both fit, which is unlikely, so it stays minor.",
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 338
+   }
+  ],
+  "spec": [
+   {
+    "requirement": "Server: artist and album from the folder names, only when the tags of the other tracks or MusicBrainz confirm them",
+    "status": "not-applicable",
+    "evidence": "The PR only adds the MusicBrainz lookup. The local files change follows in a separate PR (pr.md)."
+   },
+   {
+    "requirement": "Server: confirm or correct a guess from a file name",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's scope (pr.md)."
+   },
+   {
+    "requirement": "Server: the album artist of an album with several artists",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's scope (pr.md)."
+   },
+   {
+    "requirement": "Server: split several artists in one tag exactly",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's scope (pr.md)."
+   },
+   {
+    "requirement": "Server: MusicBrainz ids right away instead of hours later",
+    "status": "not-applicable",
+    "evidence": "Not in this PR's scope (pr.md)."
+   },
+   {
+    "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release (MusicBrainz lookup part)",
+    "status": "met",
+    "evidence": "music_assistant/providers/musicbrainz/provider.py:280 (resolve_release_by_tracks), with tests in tests/providers/musicbrainz/test_provider.py"
+   },
+   {
+    "requirement": "Server: a track without an album tag gets an album only when the whole folder matches one release (local files part)",
+    "status": "not-applicable",
+    "evidence": "The PR says the local files change follows in a separate PR."
+   }
+  ],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @marcelveldt! This adds `resolve_release_by_tracks` to the MusicBrainz provider. It finds the release that a complete set of tracks makes up by comparing whole track lists, and it shares the search and filter step with the existing name search. Nothing calls it yet. The matching logic is careful and well tested. One error-handling gap should be fixed first.\n\n**Requested changes**\n\n1. [PROBLEM] `music_assistant/providers/musicbrainz/provider.py:326`: when an edition's release lookup raises `InvalidDataError`, it is skipped but still counts as checked. As a result, a match can be returned, or marked `edition_certain`, even though one of the editions was never compared. The rest of the provider gives up on incomplete data (see `get_releases_by_barcode`), so return None here as well.",
+  "inline": [
+   {
+    "file": "music_assistant/providers/musicbrainz/provider.py",
+    "line": 327,
+    "body": "[PROBLEM] A failed lookup is skipped, but the edition still counts as checked in `checked_ids`. A failed edition of another album can let the match through, and a failed edition of the same album can still leave `edition_certain` True. Give up instead, as `get_releases_by_barcode` does.",
+    "suggestion": "                return None"
+   }
+  ],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": false,
+   "breaking": false,
+   "held": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "Adds the MusicBrainz lookup that matches a whole track list to a release, groundwork for backlog#615's untagged-album item. The local files side follows later.",
+    "draft": null
+   }
+  },
+  "summary": "One problem remains: a failed edition lookup still counts as checked, so a match can be returned or marked certain when it shouldn't be. The parts of backlog#615 in this PR's scope are met."
+ },
+ "request_id": "server-8770-issue-7518847312",
+ "seconds": 61.35978107899996,
+ "credits": 27.50024
+}
