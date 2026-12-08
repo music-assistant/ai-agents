@@ -1,0 +1,37 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "a3af40a4abef8861141c092cfd15c335f3239393",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 3135,
+   "explanation": "While a play from a stopped queue is starting an item other than the current one, the queue still reads as not playing and `current_index` still points at the old item. During that time `_locked_index` doesn't lock the item being loaded at `index_in_buffer`, so a move or remove can change the list under the start. The old check used `committed_index` whenever something was buffered, which kept that item locked; I couldn't confirm by reading how wide this window is.",
+   "fix": "When the queue isn't playing, return max(current_index, index_in_buffer) while a start is in progress, for example while the queue is transitioning."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The only callers outside the queue controller read `last_locked_index` (the fastmcp removal and insert helpers). Both also treat everything up to `current_index` as locked, so a stopped queue now reporting `current_index` as locked changes nothing for them.",
+   "file": "music_assistant/providers/fastmcp_server/commands/queue.py",
+   "line": 26
+  },
+  {
+   "fact": "On a queue that isn't playing, \"Play next\" now goes to current_index+1. That is the same place the queue loader uses for a NEXT enqueue on such a queue, so the two paths agree.",
+   "file": "music_assistant/controllers/player_queues/queue_loader.py",
+   "line": 206
+  },
+  {
+   "fact": "An ended queue is unlocked, and moving or removing its items is safe: resume starts an ended queue from its first item whatever `current_index` holds.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1468
+  }
+ ],
+ "unread": [],
+ "summary": "The shared `_locked_index` helper fixes moving and removing tracks on stopped, restored, paused and ended queues consistently. The only point is an optional one: while a play from a stopped queue starts, the item being loaded may briefly not be locked.",
+ "request_id": "server-8801-issue-7534737562",
+ "seconds": 227.91884838099998,
+ "credits": 87.55864
+}
