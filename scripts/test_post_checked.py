@@ -110,9 +110,9 @@ def test_a_draft_or_closed_pr_is_refused():
     assert approval(pull(state="closed")) == ["PR must be open and not a draft"]
 
 
-def test_outside_server_only_bumps_are_approved():
-    assert approval(pull(base={"ref": "main", "repo": {"name": "frontend"}})) == [
-        "outside server, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"]
+def test_outside_server_frontend_and_models_only_bumps_are_approved():
+    assert approval(pull(base={"ref": "main", "repo": {"name": "client"}})) == [
+        "outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved"]
     assert approval(pull(base={"ref": "main", "repo": {"name": "frontend"}}, user={"login": "renovate[bot]"})) == []
 
 
@@ -171,6 +171,138 @@ def test_an_admins_request_doesnt_lift_the_hard_rules():
     files = FILES + [{"filename": "requirements_all.txt", "status": "modified"}]
     assert approval(files=files, **ADMIN, body=f"{BODY}\n@carol") == [
         "requirements_all.txt changes: a dependency change needs a maintainer's approval"]
+
+
+# Frontend and models (rulings U1, U2, U8, U9, U11)
+
+
+def frontend(**more):
+    return pull(**{"base": {"ref": "main", "repo": {"name": "frontend"}}, **more})
+
+
+def models(**more):
+    return pull(**{"base": {"ref": "main", "repo": {"name": "models"}}, **more})
+
+
+SRC = [{"filename": "src/components/Player.vue", "status": "modified"}]
+MODELS_FILES = [{"filename": "music_assistant_models/media_items.py", "status": "modified"}]
+
+
+def asked_on(repo):
+    """carol's own approve request on repo#5, as an admin of repo."""
+    return dict(request={"by": "carol", "id": 7, "kind": "issue", "head_sha": HEAD},
+                comment={"user": {"login": "carol"}, "issue_url": f"https://api.github.com/repos/music-assistant/{repo}/issues/5",
+                         "body": "@Bot-MArley approve"},
+                permission={"permission": "admin"})
+
+
+def test_frontend_clean_m_pr_approved():
+    assert approval(frontend(additions=200, deletions=50), files=SRC) == []
+
+
+def test_frontend_open_folders_and_readme_are_approved():
+    files = [{"filename": name, "status": "modified"} for name in ("tests/player.spec.ts", "public/icon.svg", "docs/a.md", "README.md")]
+    assert approval(frontend(), files=files) == []
+
+
+def test_frontend_small_pr_touching_package_json_refused():
+    files = SRC + [{"filename": "package.json", "status": "modified"}]
+    assert approval(frontend(), files=files) == ["package.json is outside src, tests, public, docs and README.md"]
+
+
+@pytest.mark.parametrize("name", ["pnpm-lock.yaml", "pnpm-workspace.yaml", "vite.config.ts", "eslint.config.js", "tsconfig.json", "scripts/build.js",
+                                  ".husky/pre-commit", ".claude/settings.json", "nested/README.md", "srcx/a.ts"])
+def test_frontend_build_config_and_root_files_refused(name):
+    assert approval(frontend(), files=[{"filename": name, "status": "modified"}]) == [f"{name} is outside src, tests, public, docs and README.md"]
+
+
+def test_frontend_size_l_refused():
+    assert approval(frontend(additions=290, deletions=10), files=SRC) == ["L and XL frontend PRs are never auto-approved"]
+
+
+def test_frontend_first_time_contributor_refused():
+    assert approval(frontend(author_association="FIRST_TIME_CONTRIBUTOR"), files=SRC) == ["first-time contributors are never auto-approved"]
+
+
+def test_frontend_github_dir_refused():
+    workflow = {"filename": ".github/workflows/ci.yml", "status": "modified"}
+    assert approval(frontend(), files=SRC + [workflow]) == [".github/workflows/ci.yml is outside src, tests, public, docs and README.md"]
+    moved = {"filename": "src/build.ts", "previous_filename": "scripts/build.ts", "status": "renamed"}
+    assert approval(frontend(), files=[moved]) == ["scripts/build.ts is outside src, tests, public, docs and README.md"]
+
+
+def test_frontend_base_not_main_refused():
+    assert approval(frontend(base={"ref": "dev", "repo": {"name": "frontend"}}), files=SRC) == ["base must be main"]
+
+
+def test_frontend_pr_that_says_it_wasnt_tried_on_hardware_is_refused():
+    assert approval(frontend(body="Not tested on a real speaker"), files=SRC) == ["the PR says it wasn't tested on real hardware"]
+
+
+def test_frontend_request_lifts_nothing():
+    assert approval(frontend(additions=400), files=SRC, **asked_on("frontend"), body=f"{BODY}\n@carol") == [
+        "L and XL frontend PRs are never auto-approved"]
+
+
+def test_models_clean_pr_refused_without_request():
+    assert approval(models(), files=MODELS_FILES) == ["models PRs are approved only on their author's request"]
+
+
+def test_models_clean_pr_approved_on_its_admins_own_request():
+    assert approval(models(), files=MODELS_FILES, **asked_on("models"), body=f"{BODY}\nThanks @carol") == []
+    # A request made on another repo's PR, or by someone who isn't an admin, isn't one
+    assert approval(models(), files=MODELS_FILES, **asked_on("server"), body=f"{BODY}\n@carol") == [
+        "models PRs are approved only on their author's request"]
+    not_admin = {**asked_on("models"), "permission": {"permission": "write"}}
+    assert approval(models(), files=MODELS_FILES, **not_admin, body=f"{BODY}\n@carol") == ["models PRs are approved only on their author's request"]
+
+
+def test_models_pyproject_change_refused_even_on_request():
+    for name in ("pyproject.toml", "uv.lock"):
+        files = MODELS_FILES + [{"filename": name, "status": "modified"}]
+        assert approval(models(), files=files, **asked_on("models"), body=f"{BODY}\n@carol") == [
+            f"{name} changes: a dependency change needs a maintainer's approval"]
+
+
+def test_models_request_lifts_nothing():
+    files = MODELS_FILES + [{"filename": "scripts/release.sh", "status": "modified"}]
+    assert approval(models(additions=400, base={"ref": "dev", "repo": {"name": "models"}}), files=files, **asked_on("models"),
+                    body=f"{BODY}\n@carol") == ["base must be main", "L and XL models PRs are never auto-approved",
+                                                "scripts/release.sh is outside music_assistant_models and tests"]
+
+
+def test_models_tests_folder_is_approved_on_request():
+    files = [{"filename": "tests/test_media_items.py", "status": "added"}]
+    assert approval(models(), files=files, **asked_on("models"), body=f"{BODY}\n@carol") == []
+
+
+@pytest.mark.parametrize("admin_on, accepted", [("frontend", True), ("server", False)], ids=["frontend-admin", "server-admin"])
+def test_approve_request_reads_the_prs_own_repo(monkeypatch, admin_on, accepted):
+    request = {"by": "carol", "id": 7, "kind": "issue", "head_sha": HEAD}
+    seen = []
+
+    def api(method, path, token, body=None, **more):
+        seen.append(path)
+        if path == "repos/music-assistant/frontend/pulls/5":
+            return frontend()
+        if "contents/poller.json" in path:
+            return json.dumps({"approve_requests": {"frontend#5": request}})
+        if path == "repos/music-assistant/frontend/issues/comments/7":
+            return asked_on("frontend")["comment"]
+        if path.endswith("/collaborators/carol/permission"):
+            return {"permission": "admin" if path == f"repos/music-assistant/{admin_on}/collaborators/carol/permission" else "write"}
+        if "contents/results/" in path:
+            return json.dumps(OK)
+        return None
+
+    monkeypatch.setattr(pr, "api", api)
+    monkeypatch.setattr(pr, "paged", lambda path, token: iter(SRC))
+    pull_json, files, legs, asked, comment, permission, posted, claude = pc.approval_inputs(
+        "frontend", 5, HEAD, "bot", "state", "music-assistant/pr-triage", False)
+    assert "repos/music-assistant/frontend/collaborators/carol/permission" in seen
+    problems = pc.approval_problems(pull_json, files, legs, asked, comment, permission, BODY, live=False, by_act=False, posted=posted, claude=claude)
+    # An approval on request must name who asked: that problem shows the request was taken
+    assert problems == (["an approval on request must name @carol"] if accepted else [])
 
 
 # The Claude leg and the comment rule while live

@@ -72,6 +72,8 @@ class FakeGitHub:
         self.state_json = {}  # the branch: the text of state.json on it
         self.gate, self.gate_sha, self.gate_saves = None, None, 0  # gate.json on gate-state, as the gate saved it
         self.results = {}  # "results/...json": its value on gpt-results, which the gate reads
+        self.dashboard_runs = []  # dashboard.yml's runs, newest first, each {"id", "status"}
+        self.dashboard_jobs = {}  # a dashboard.yml run's ID: its jobs, each {"name", "status"}
         self.elsewhere = {}  # a path outside the org, such as chrisuthe/ohf-sage's: its answer
         self.diffs = {}  # "repo#number": the PR's diff
         self.contents = {}  # (repo, path, branch): a file's text
@@ -89,8 +91,9 @@ class FakeGitHub:
         target = self.review_comments if item["_kind"] == "review" else self.comments
         target[item["_repo"]].append(item)
 
-    def admin(self, login):
-        self.admins.add(login)
+    def admin(self, login, repo=None):
+        """login is an admin of repo, or of every repo."""
+        self.admins.add(f"{repo}:{login}" if repo else login)
 
     def hold(self, key, action, comment_id, by, hours_ago=0):
         """A pending wake-up for a PR, as if its comment had been queued hours_ago."""
@@ -207,6 +210,12 @@ class FakeGitHub:
             return {}
         if rest.startswith("actions/workflows/review.yml/runs"):
             return self._listing(self.review_runs, query)
+        if rest == "actions/workflows/dashboard.yml/runs":
+            status = re.search(r"(?:^|&)status=(\w+)", query)
+            runs = [r for r in self.dashboard_runs if not status or r["status"] == status.group(1)]
+            return {"total_count": len(runs), "workflow_runs": copy.deepcopy(runs[:1])}
+        if match := re.fullmatch(r"actions/runs/(\d+)/jobs", rest):
+            return {"jobs": copy.deepcopy(self.dashboard_jobs.get(int(match.group(1)), []))}
         if rest.startswith("actions/workflows/respond.yml/"):
             return self._respond(rest.rsplit("/", 1)[-1], body, query)
         if method == "PUT":
@@ -313,7 +322,10 @@ class FakeGitHub:
         if match := re.fullmatch(r"pulls/comments/(\d+)", rest):
             return next((c for c in self.review_comments[repo] if c["id"] == int(match.group(1))), None)
         if match := re.fullmatch(r"pulls/(\d+)", rest):
-            return copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
+            found = copy.deepcopy(self.prs.get(f"{repo}#{match.group(1)}"))
+            if found:
+                found["base"].setdefault("repo", {"name": repo})  # GitHub names the PR's repo
+            return found
         if match := re.fullmatch(r"pulls/(\d+)/files", rest):
             return [{"filename": path} if isinstance(path, str) else path for path in self.files.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"pulls/(\d+)/reviews", rest):
@@ -324,7 +336,7 @@ class FakeGitHub:
             return [{"sha": c, "commit": {"message": ""}} if isinstance(c, str) else {"sha": c["sha"], "commit": {"message": c["message"]}}
                     for c in self.commits.get(f"{repo}#{match.group(1)}", [])]
         if match := re.fullmatch(r"collaborators/([\w-]+)/permission", rest):
-            return {"permission": "admin" if match.group(1) in self.admins else "read"}
+            return {"permission": "admin" if {match.group(1), f"{repo}:{match.group(1)}"} & self.admins else "read"}
         return None
 
     def _post(self, repo, rest, body):

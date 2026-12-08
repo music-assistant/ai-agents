@@ -278,7 +278,7 @@ JUDGED = {
     "inline": [{"file": "a.py", "line": 3, "body": "[PROBLEM] Nothing guards it.", "suggestion": "    guard()"},
                {"file": "a.py", "line": 4, "body": "[PROBLEM] Here too.", "suggestion": None}],
     "memory_candidates": [CANDIDATE],
-    "triage": {"author_says_untested": False, "device": "A Sonos speaker", "bugfix": True, "breaking": False,
+    "triage": {"author_says_untested": False, "device": "A Sonos speaker", "bugfix": True, "breaking": False, "held": False,
                "board": {"fit": "existing", "items": [12], "covers": "Part of the grouping item.", "draft": None}},
     "summary": "One problem.",
 }
@@ -423,6 +423,9 @@ TRIAGE_WRONG = [
     judged(("triage", "author_says_untested"), "no"),
     judged(("triage", "bugfix"), 1),
     judged(("triage", "breaking"), None),
+    judged(("triage", "held"), "yes"),
+    judged(("triage", "held"), None),
+    judged(("triage", "held"), DELETE),
     judged(("triage", "device"), "d" * 81),
     judged(("triage", "device"), None),
     judged(("triage", "more"), 1),
@@ -649,6 +652,8 @@ RULES = [
     "met", "partly-met", "not-met", "not-applicable", "raised_by", "settled_by", "waived", "addressed", "real hardware", "`body`", "vendored", "minified",
     # the device reads right in the hardware ask's "tested this on a real {device}"
     "bare noun phrase", 'after "tested this on a real"',
+    # a watch app is tested on the watch; packaging alone isn't
+    "runs on a watch", "only package or deploy",
     # verdict and text
     "almost-ready", "not-ready-yet", "ready to merge", "[CRITICAL]", "[PROBLEM]", "suggestion", "inline",
     # memory candidates

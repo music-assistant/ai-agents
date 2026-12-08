@@ -31,6 +31,11 @@ NOT_ON_HARDWARE = (
     r"\b(?:hardware|devices?|speakers?|players?|renderers?|receivers?|amps?|amplifiers?|soundbars?|TVs?)\b"
 )
 ALREADY_POSTED = "Bot-MArley already posted this head's review from Actions"
+# The only paths a frontend or models approval may touch (rulings U8, U9)
+FRONTEND_OPEN = ("src/", "tests/", "public/", "docs/")
+FRONTEND_FILES = ("README.md",)
+MODELS_OPEN = ("music_assistant_models/", "tests/")
+MODELS_DEPENDENCY_FILES = ("pyproject.toml", "uv.lock")
 # A footer is a trailing attribution line, not a mention somewhere in the text
 FOOTER = re.compile(r"(generated (by|with)\s.*claude|^co-authored-by:)", re.IGNORECASE | re.MULTILINE)
 
@@ -83,7 +88,7 @@ def approval_problems(pr_json, files, legs, request, comment, permission, body, 
             if f"@{requested_by}".lower() not in body.lower():
                 problems.append(f"an approval on request must name @{requested_by}")
         else:
-            print("::warning::the approve request on poller-state isn't the PR author's own approve comment as a server admin; ignoring it")
+            print(f"::warning::the approve request on poller-state isn't the PR author's own approve comment as an admin of {repo}; ignoring it")
     needed = [("GPT", legs["grok"]), ("OHF-Sage", legs["sage"])]
     if live and (by_act or posted or claude is not None):
         needed.append(("Claude", claude or {}))
@@ -95,8 +100,10 @@ def approval_problems(pr_json, files, legs, request, comment, permission, body, 
         problems.append("PR must be open and not a draft")
     if pr_json["user"]["login"] in BUMP_AUTHORS:
         pass  # a dependency bump by a known bot; the routine checks the version change itself
+    elif repo in ("frontend", "models"):
+        problems += frontend_or_models_problems(pr_json, files, requested_by)
     elif repo != "server":
-        problems.append("outside server, only dependency bumps by dependabot/renovate/musicassistant-bot are approved")
+        problems.append("outside server, frontend and models, only dependency bumps by dependabot/renovate/musicassistant-bot are approved")
     else:
         if pr_json["base"]["ref"] != "dev":
             problems.append("base must be dev")
@@ -127,6 +134,33 @@ def approval_problems(pr_json, files, legs, request, comment, permission, body, 
         # The routine checks that hardware testing was confirmed; this only catches a body that says it wasn't
         if re.search(NOT_ON_HARDWARE, pr_json.get("body") or "", re.I):
             problems.append("the PR says it wasn't tested on real hardware")
+    return problems
+
+
+def frontend_or_models_problems(pr_json, files, requested_by):
+    """approval_problems' rules for a person's frontend or models PR (rulings U1, U2): a request lifts none of them, and models is approved
+    only on one."""
+    repo, problems = pr_json["base"]["repo"]["name"], []
+    if repo == "models" and not requested_by:
+        problems.append("models PRs are approved only on their author's request")
+    if pr_json["base"]["ref"] != "main":
+        problems.append("base must be main")
+    if pr_json["author_association"] in ("FIRST_TIME_CONTRIBUTOR", "FIRST_TIMER", "NONE"):
+        problems.append("first-time contributors are never auto-approved")
+    if pr_json["additions"] + pr_json["deletions"] >= 300:
+        problems.append(f"L and XL {repo} PRs are never auto-approved")
+    if repo == "frontend":
+        folders, names, where = FRONTEND_OPEN, FRONTEND_FILES, "src, tests, public, docs and README.md"
+    else:
+        folders, names, where = MODELS_OPEN, (), "music_assistant_models and tests"
+    for path in dict.fromkeys(p for f in files for p in (f["filename"], f.get("previous_filename")) if p):
+        if repo == "models" and path in MODELS_DEPENDENCY_FILES:
+            problems.append(f"{path} changes: a dependency change needs a maintainer's approval")
+        elif not (path.startswith(folders) or path in names):
+            problems.append(f"{path} is outside {where}")
+    # The routine checks that hardware testing was confirmed; this only catches a body that says it wasn't
+    if re.search(NOT_ON_HARDWARE, pr_json.get("body") or "", re.I):
+        problems.append("the PR says it wasn't tested on real hardware")
     return problems
 
 
@@ -206,8 +240,8 @@ def approval_inputs(repo, number, head_sha, bot, state, triage, live):
     ref = "?ref=gpt-results"
     leg = lambda suffix: saved(f"repos/{triage}/contents/{stem}{suffix}.json{ref}", state) or {}  # noqa: E731
     legs = {"grok": leg(""), "sage": leg("-sage")}
-    # A server admin's `@Bot-MArley approve` on their own PR for this head, recorded by the reply poller, with the
-    # comment it came from and the requester's permission on server, to check it against GitHub
+    # A repo admin's `@Bot-MArley approve` on their own PR for this head, recorded by the reply poller, with the
+    # comment it came from and the requester's permission on the PR's repo, to check it against GitHub
     poller = saved(f"repos/{triage}/contents/poller.json?ref=poller-state", state) or {}
     request = (poller.get("approve_requests") or {}).get(f"{repo}#{number}") or {}
     if request.get("head_sha") != head_sha:
@@ -218,7 +252,7 @@ def approval_inputs(repo, number, head_sha, bot, state, triage, live):
         where = "pulls" if request.get("kind") == "review" else "issues"
         try:
             comment = pr.api("GET", f"{base}/{where}/comments/{rid}", bot) or {}
-            permission = pr.api("GET", f"repos/{pr.ORG}/server/collaborators/{by}/permission", bot) or {}
+            permission = pr.api("GET", f"{base}/collaborators/{by}/permission", bot) or {}
         except RuntimeError:
             pass
     posted, claude = False, None  # only read while live

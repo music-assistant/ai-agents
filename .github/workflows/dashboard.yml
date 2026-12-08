@@ -1,7 +1,9 @@
-# Every hour, rebuild the dashboard onto the dashboard-shadow branch (scripts/dashboard_build.py).
-# It only runs while the TRIAGE_BY variable is `shadow`; otherwise every job is skipped.
+# Every hour, rebuild the dashboard onto the dashboard-shadow branch (scripts/dashboard_build.py), and while the TRIAGE_BY variable is
+# `github` take the hourly actions on GitHub. While DASHBOARD_BY is `github` too, it also writes state.json and DASHBOARD.md on main.
+# It only runs while TRIAGE_BY is `shadow` or `github`; otherwise every job is skipped.
 # When the build lists reporter replies without a summary, `summarise` has the writer put a line on each in the sandbox, with
-# nothing that can write to GitHub, and `save-summaries` checks the lines and saves them to summaries.json for the next build.
+# nothing that can write to GitHub, and `save-summaries` checks the lines and saves them to summaries.json for the next build, with
+# a try counted for each reply left without one, even when `summarise` failed; a reply is sent three times at most.
 # summarise's steps are respond.yml's write job's. No text of people and none of the model gets into a log, a name or a shell.
 
 name: Dashboard
@@ -24,12 +26,14 @@ defaults:
 
 jobs:
   build:
-    name: Build the shadow dashboard
-    if: vars.TRIAGE_BY == 'shadow'
+    name: Build the dashboard
+    if: contains(fromJSON('["shadow","github"]'), vars.TRIAGE_BY)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # actions: the board and queue dispatches with TRIAGE_BY=github; a job's permissions can't depend on a variable
     permissions:
       contents: write
+      actions: write
     outputs:
       summarise: ${{ steps.build.outputs.summarise }}
     steps:
@@ -46,6 +50,7 @@ jobs:
           PUSHES_BY: ${{ vars.PUSHES_BY }}
           REVIEWS_BY: ${{ vars.REVIEWS_BY }}
           TRIAGE_BY: ${{ vars.TRIAGE_BY }}
+          DASHBOARD_BY: ${{ vars.DASHBOARD_BY }}
         run: python3 -I scripts/dashboard_build.py
 
       # A re-run makes the artifacts again, hence overwrite
@@ -172,7 +177,7 @@ jobs:
         timeout-minutes: 3
         run: sudo python3 -I /opt/bot/sandbox_check.py search /tmp /var/lib/docker/containers "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_BOX"
 
-      # Each check by name: one that was skipped is no check. With no result save-summaries saves nothing.
+      # Each check by name: one that was skipped is no check. With no result save-summaries counts a try for each reply.
       - name: Copy the two files
         id: copy
         if: >-
@@ -213,17 +218,28 @@ jobs:
         timeout-minutes: 2
         run: sudo rm -rf "$BOT_BOX" "$BOT_HOME" "$BOT_OUT" "$BOT_LOGS" "$BOT_REPLIES" "$BOT_ANSWER" /tmp/gh-aw "$RUNNER_TEMP/copilot.tgz"
 
-  # Runs no model: checks each line and saves the good ones to summaries.json on dashboard-shadow
+  # Runs no model: checks each line and saves the good ones to summaries.json on dashboard-shadow, and a try for each reply without one.
+  # The request is the build's replies, so a summarise that failed before handing over anything still counts a try for each; one
+  # that never ran (skipped, as when the build failed after handing them over) counts none.
   save-summaries:
     name: Save the summaries
-    needs: summarise
+    needs: [build, summarise]
+    if: always() && needs.build.outputs.summarise == 'true' && needs.summarise.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
+      - name: Get the replies
+        timeout-minutes: 1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: replies
+          path: /home/runner/bot-replies
+
       - name: Get the summaries
         timeout-minutes: 1
+        continue-on-error: true
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: summaries
@@ -242,5 +258,6 @@ jobs:
         timeout-minutes: 3
         env:
           ANSWER: /home/runner/bot-answer
+          REPLIES: /home/runner/bot-replies
           STATE_TOKEN: ${{ github.token }}
         run: python3 -I scripts/summary_save.py

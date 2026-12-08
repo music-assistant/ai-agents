@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from test_respond_workflow import CHECKOUT, CLEANING, COPY_RUN, DOWNLOAD, TOKEN_RUN, UPLOAD, Loader, strings  # noqa: E402
 
+import needs_triage  # noqa: E402
 import yaml  # noqa: E402
 
 WORKFLOWS = HERE.parent / ".github/workflows"
@@ -26,17 +27,22 @@ def test_triggers():
 
 def test_permissions_minimal():
     assert FLOW["permissions"] == {}
-    assert JOB["permissions"] == {"contents": "write"}
+    assert JOB["permissions"] == {"contents": "write", "actions": "write"}  # actions: the board and queue dispatches, in shadow too (R22)
     assert set(FLOW["jobs"]) == {"build", "summarise", "save-summaries"}
+
+
+def test_the_gate_holds_on_the_build_jobs_name():
+    assert JOB["name"] == needs_triage.BUILD_JOB
 
 
 def test_concurrency_group():
     assert FLOW["concurrency"] == {"group": "dashboard", "cancel-in-progress": False}
 
 
-def test_runs_only_in_shadow():
-    assert JOB["if"] == "vars.TRIAGE_BY == 'shadow'"
+def test_build_runs_in_shadow_and_github():
+    assert JOB["if"] == """contains(fromJSON('["shadow","github"]'), vars.TRIAGE_BY)"""
     assert JOB["timeout-minutes"] == 10
+    assert BUILD["env"]["DASHBOARD_BY"] == "${{ vars.DASHBOARD_BY }}"
 
 
 def test_checkout_pinned_without_credentials():
@@ -49,7 +55,7 @@ def test_checkout_pinned_without_credentials():
 def test_env_names_match_gate():
     gate_env = GATE["jobs"]["gate"]["steps"][-1]["env"]
     env = BUILD["env"]
-    assert set(env) == {"TRIAGE_BY", "PUSHES_BY", "REVIEWS_BY", "BOT_TOKEN", "STATE_TOKEN"}
+    assert set(env) == {"TRIAGE_BY", "DASHBOARD_BY", "PUSHES_BY", "REVIEWS_BY", "BOT_TOKEN", "STATE_TOKEN"}
     for name, value in env.items():
         assert gate_env[name] == value
 
@@ -80,7 +86,7 @@ def places(pattern):
 def test_summarise_jobs():
     assert JOB["outputs"] == {"summarise": "${{ steps.build.outputs.summarise }}"}
     assert (SUMMARISE["needs"], SUMMARISE["if"]) == ("build", "needs.build.outputs.summarise == 'true'")
-    assert SAVE["needs"] == "summarise" and "if" not in SAVE
+    assert SAVE["needs"] == ["build", "summarise"]
     assert SUMMARISE["permissions"] == {"contents": "read"} and SAVE["permissions"] == {"contents": "write"}
     assert {name for name, job in FLOW["jobs"].items() if "write" in job["permissions"].values()} == {"build", "save-summaries"}
     uses = {text for path, text in strings(FLOW) if path and path[-1] == "uses"}
@@ -145,8 +151,17 @@ def test_what_summarise_hands_over():
 
 
 def test_save_summaries_runs_no_model():
-    download, checkout, save = SAVE["steps"]
+    replies, download, checkout, save = SAVE["steps"]
+    assert (replies["uses"], replies["with"]) == (DOWNLOAD, {"name": "replies", "path": "/home/runner/bot-replies"})
     assert (download["uses"], download["with"]) == (DOWNLOAD, {"name": "summaries", "path": "/home/runner/bot-answer"})
     assert checkout["uses"] == CHECKOUT and checkout["with"]["persist-credentials"] is False and checkout["with"]["sparse-checkout"].split() == ["/scripts/"]
-    assert save["env"] == {"ANSWER": "/home/runner/bot-answer", "STATE_TOKEN": "${{ github.token }}"}
+    assert save["env"] == {"ANSWER": "/home/runner/bot-answer", "REPLIES": "/home/runner/bot-replies", "STATE_TOKEN": "${{ github.token }}"}
     assert save["run"] == "python3 -I scripts/summary_save.py"
+
+
+def test_save_runs_after_a_failed_summarise():
+    # A failed writer still counts a try for each reply it was handed; one that never ran counts none
+    assert SAVE["needs"] == ["build", "summarise"]
+    assert SAVE["if"] == "always() && needs.build.outputs.summarise == 'true' && needs.summarise.result != 'skipped'"
+    assert step(SAVE, "Get the summaries")["continue-on-error"] is True
+    assert all("continue-on-error" not in s for s in SAVE["steps"] if s["name"] != "Get the summaries")

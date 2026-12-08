@@ -1,7 +1,7 @@
 """Refresh requests: the judgements again that the gate starts on Actions for a PR whose only change is talk, labels or a backlog edit.
 
 Only rules, no GitHub: everything here works on the gate's state, which holds `refreshes` {id: request} and `refreshes_ended`
-{id: {repo, pr, head_sha, outcome, at, queued_at, started_at}}, next to the pushes'. A refresh is never retried and posts nothing.
+{id: {repo, pr, head_sha, outcome, at, queued_at, started_at, since}}, next to the pushes'. A refresh is never retried and posts nothing.
 """
 import re
 from datetime import datetime, timedelta
@@ -16,6 +16,8 @@ REFRESH_REASONS = ("new comment", "new review", "description edited", "title, la
 BACKLOG = re.compile(r"^backlog#\d+ changed$")
 MAX_REFRESHES_PER_HOUR = 10
 KEPT_FOR = timedelta(hours=24)  # a pending refresh waits this long to start, an ended one is remembered this long
+UNANSWERED = ("lost", "incomplete")  # a refresh that ended so judged nothing again, and answers no news
+MAX_UNANSWERED = 3  # refreshes of one head that ended so, after which its news counts as answered
 
 
 def wanted(reasons):
@@ -29,9 +31,9 @@ def want(gate, work, heads, drafts, now, since_of, judge_saved):
     """Queue a refresh for each PR in work whose reasons are only talk, labels or a backlog edit; returns the IDs. A PR with a push
     in flight gets none, and its pending refresh goes. At most one refresh of a PR is pending or started, and none is queued again for
     news that an earlier refresh of the same head was queued for: since_of(key) is the time from which the gate counted the PR's news,
-    so a refresh queued at or after it, in any state, already answers that news (a refresh is never retried). Only a head with an ok
-    judge on Actions gets one: an ended push of it with an ok judge says so, or else judge_saved(key, head), whether gpt-results holds
-    one, which is asked last."""
+    so a refresh queued after it, in any state, already answers that news (a refresh is never retried), unless it ended UNANSWERED
+    and fewer than MAX_UNANSWERED of that head did. Only a head with an ok judge on Actions gets one: an ended push of it with an ok
+    judge says so, or else judge_saved(key, head), whether gpt-results holds one, which is asked last."""
     refreshes = gate.setdefault("refreshes", {})
     gate.setdefault("refreshes_ended", {})
     pushing = {rules.pr_of(r) for r in gate.get("pushes", {}).values()}
@@ -45,8 +47,9 @@ def want(gate, work, heads, drafts, now, since_of, judge_saved):
             continue
         if any(rules.pr_of(r) == key for r in refreshes.values()):
             continue
-        if any(rules.pr_of(r) == key and r["head_sha"] == heads[key] and datetime.fromisoformat(r["queued_at"]) >= since_of(key)
-               for r in (*refreshes.values(), *gate["refreshes_ended"].values())):
+        given_up = unanswered(gate, key, heads[key]) >= MAX_UNANSWERED
+        if any(rules.pr_of(r) == key and r["head_sha"] == heads[key] and datetime.fromisoformat(r["queued_at"]) > since_of(key)
+               and (given_up or r.get("outcome") not in UNANSWERED) for r in (*refreshes.values(), *gate["refreshes_ended"].values())):
             continue
         ended = pushes.ended_for(gate, key, heads[key])
         if not (ended and ended["judge"] == "ok" or judge_saved(key, heads[key])):
@@ -57,9 +60,23 @@ def want(gate, work, heads, drafts, now, since_of, judge_saved):
             continue
         refreshes[rid] = {"repo": repo, "pr": int(number), "action": "refresh", "head_sha": heads[key], "request_id": rid,
                           "requested_by": "", "comments": [], "status": "pending", "attempt": 1, "last": True,
-                          "queued_at": now.isoformat(), "started_at": None, "moved": 0, "tries": 0}
+                          "queued_at": now.isoformat(), "started_at": None, "moved": 0, "tries": 0, "since": since_of(key).isoformat()}
         queued.append(rid)
     return queued
+
+
+def unanswered(gate, key, head):
+    """How many refreshes of the PR's head ended UNANSWERED."""
+    return sum(rules.pr_of(r) == key and r["head_sha"] == head and r["outcome"] in UNANSWERED for r in gate.get("refreshes_ended", {}).values())
+
+
+def give_back(gate, rid):
+    """The cutoff an ended refresh was queued with, for its news to count again: only when it ended UNANSWERED and fewer than
+    MAX_UNANSWERED refreshes of its head did; else None."""
+    ended = gate["refreshes_ended"][rid]
+    if ended["outcome"] not in UNANSWERED or unanswered(gate, rules.pr_of(ended), ended["head_sha"]) >= MAX_UNANSWERED:
+        return None
+    return ended.get("since")
 
 
 def running(gate):
@@ -84,7 +101,7 @@ def end(gate, rid, outcome, now):
     request = gate["refreshes"].pop(rid)
     gate.setdefault("refreshes_ended", {})[rid] = {"repo": request["repo"], "pr": request["pr"], "head_sha": request["head_sha"],
                                                    "outcome": outcome, "at": now.isoformat(), "queued_at": request["queued_at"],
-                                                   "started_at": request["started_at"]}
+                                                   "started_at": request["started_at"], "since": request.get("since")}
 
 
 def follow(gate, runs, entries_of, now):

@@ -12,7 +12,8 @@ Environment:
   STATE_TOKEN         token with contents:write and actions:write on this repo
   GITHUB_REPOSITORY   this repo (music-assistant/pr-triage)
   REVIEWS_BY          "github"; anything else posts nothing
-  TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more
+  TRIAGE_BY           "shadow" adds what the hourly routine would decide on bumps and backports to the entry; it posts nothing more.
+                      "github" adds them too, and lets a push or a refresh approve a head reviewed elsewhere or before every leg was ok
   GPT_MODEL, SAGE_MODEL, REVIEW_MODEL, WRITER_MODEL   the models the saved results name
   ALARM_WEBHOOK_URL   Discord webhook (optional)
 """
@@ -77,7 +78,7 @@ CHANGES = "a maintainer asked for changes"
 SAID_OPEN = "my review of this commit raised a critical or a problem that no maintainer waived"
 VENDORED = "it adds vendored or minified code"
 BUMP_UNREAD = "the review can't be checked for this head yet"
-NOT_HERE = "dependency bumps and PRs outside server are approved by the hourly review"
+NOT_HERE = "dependency bumps and PRs outside server, frontend and models are approved by the hourly review"
 HARDWARE_NOT_AUTHORS = "The hardware test was confirmed only by someone other than the author: a maintainer decides whether it counts."
 # Discord's reasons
 TEXT_REFUSED = "a review was refused and not posted ({word})"
@@ -100,9 +101,9 @@ def act(request, files, tokens):
         responses.save(rg.api, triage, repo, number, entry, state)
 
     def end(outcome, quiet=False, **more):
-        """quiet: the PR is closed or muted, so nothing is proposed either."""
+        """quiet: the PR is closed or muted, so nothing is proposed either. A refresh never proposes."""
         complete = outcome == "done" and legs_ok == 3 and judge_ok and mode == "full"
-        if outcome == "done" and judge_ok and not quiet:
+        if outcome == "done" and judge_ok and not quiet and not refreshed:
             more["memory"] = propose(judge["answer"]["memory_candidates"], request, now()[:10], tokens)
         entry.update(outcome=outcome, time=now(), review={"full_head": head if complete else earlier, "mode": mode}, **more)
         save()
@@ -233,7 +234,7 @@ def act(request, files, tokens):
         posted = review_results.read(triage, review_results.result_path(repo, number, head, "posted"), state) is not None
         flags = {"live": True, "by_act": True, "posted": posted, "claude": {"status": statuses["claude"]}}
         # Ruling R14: bumps and other repos keep the routine's approval, with its CI, version and registry checks
-        ours = repo == "server" and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
+        ours = repo in pr.DEFAULT_BRANCHES and pull["user"]["login"] not in post_checked.BUMP_AUTHORS
         why = blockers(verdict, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                        post_checked.approval_problems(*approval, asked_line, **flags))
         # TRIAGE.md step 6: what act posted on this head stays until a Team member waives it, whatever this run's judge kept
@@ -247,8 +248,9 @@ def act(request, files, tokens):
             entry["approval_held"] = SAID_OPEN not in why and not blockers(
                 whole, merges, points, hardware, changes, bool(answer["vendored"]), ours,
                 post_checked.approval_problems(*inputs, asked_line, **{**flags, "claude": {"status": "ok"}}))
-    if pr.triage_by() == "shadow":
-        # Shadow: what the hourly routine would decide, worked out and recorded, never acted on; a fault in it never stops the review
+    by = pr.triage_by()
+    if by in ("shadow", "github"):
+        # What the hourly routine would decide, recorded for Actions' plan or the shadow's comparison; a fault in it never stops the review
         try:
             shadow = {"backport_applies": gathered.get("backport_applies")}
             if pull["user"]["login"] in post_checked.BUMP_AUTHORS:
@@ -258,8 +260,11 @@ def act(request, files, tokens):
             pr.log(f"warning: the shadow's bump and backport fields were left out: {type(err).__name__}")
     approvable = bool(answer) and not why
     if refreshed:
-        return end("moved" if moved else "done" if judge_ok else "incomplete", quiet=True)
-    if push:
+        outcome = "moved" if moved else "done" if judge_ok else "incomplete"
+        if by != "github":
+            return end(outcome, quiet=True)
+        plan = {"kind": "nothing", "outcome": outcome}
+    elif push:
         reviewed_by_us = any(is_review(part) for part in mine)
         plan = review_decide.push_plan(legs_ok, judge_ok, bool(on_head) and not reviewed_by_us, reviewed_by_us, base_only, new, followups, approvable,
                                        muted, moved, bool(pull.get("draft")))
@@ -267,6 +272,13 @@ def act(request, files, tokens):
         # A `review again` treats the head as unreviewed once per request and head: its retries add to its own review
         planned = "review" if action == "review_again" and any(is_review(part) for part in mine) else action
         plan = review_decide.plan(legs_ok, judge_ok, bool(on_head), planned, new, followups, approvable, muted, moved)
+    if by == "github" and (push or refreshed):
+        # The routine's findings on this head hold a late approval back as act's own do; a bot approval a maintainer dismissed stays dismissed
+        unwaived = open_on(head, on_head, inline, waived_on(points, inline, head))
+        approved = any((r.get("user") or {}).get("id") == pr.BOT_ID and r.get("commit_id") == head and r.get("state") in ("APPROVED", "DISMISSED")
+                       for r in reviews)
+        plan = review_decide.late_approval(plan, bool(on_head), legs_ok, judge_ok, approvable and not unwaived, approved, muted, moved,
+                                           bool(pull.get("draft")), base_only)
     kind, outcome = plan["kind"], plan["outcome"]
     if action == "approve" and on_head and kind in ("link", "nothing") and not (muted or moved):
         kind = "approval-refused" if legs_ok == 3 else "approval-waits"
@@ -474,6 +486,17 @@ def listed_files(log, items, reviews, review_comments):
     return found
 
 
+def open_on(head, on_head, review_comments, waived):
+    """Whether Bot-MArley's reviews or inline comments on this head, the routine's included, list a critical, or a problem whose place
+    isn't in waived. A finding line that names no place is open."""
+    found = [(tag[1], [f"{c.get('path')}:{c.get('line') or c.get('original_line')}"]) for c in review_comments
+             if (c.get("user") or {}).get("id") == pr.BOT_ID and head in (c.get("commit_id"), c.get("original_commit_id"))
+             and (tag := FINDING_LINE.match(c.get("body") or ""))]
+    found += [(tag[1], [named[0].strip("`") for named in NAMED.finditer(line)]) for r in on_head for line in (r.get("body") or "").splitlines()
+              if (tag := FINDING_LINE.match(line))]
+    return any(severity == "CRITICAL" or not places or any(place not in waived for place in places) for severity, places in found)
+
+
 def place_of(finding):
     return f"{finding['file']}:{finding['line']}" if finding["line"] else finding["file"]
 
@@ -589,7 +612,7 @@ def blockers(verdict, merges, points, hardware, changes, vendored, ours, problem
 
 
 def bump_of(entry, approval, answer, pull, repo, head, token):
-    """Whether the routine would approve this bump, and what stops it: the review's own blockers but NOT_HERE, and the bump rules'."""
+    """Whether the routine would approve this bump, what stops it (the review's own blockers but NOT_HERE, and the bump rules') and each package's kind."""
     if approval is None:
         return {"approve": False, "why": [BUMP_UNREAD]}
     try:
@@ -598,7 +621,7 @@ def bump_of(entry, approval, answer, pull, repo, head, token):
         runs = None  # a shadow-only read never stops a review
     rules = bump_check.problems(pull, approval[1], runs, answer.get("triage") or {})
     return {"approve": entry["verdict"] == "ready-to-merge" and entry["blocked"] == [NOT_HERE] and not rules,
-            "why": [*(item for item in entry["blocked"] if item != NOT_HERE), *rules]}
+            "why": [*(item for item in entry["blocked"] if item != NOT_HERE), *rules], "kinds": bump_check.kinds(pull, approval[1])}
 
 
 def approval_inputs(request, pull, statuses, token):
@@ -611,7 +634,7 @@ def approval_inputs(request, pull, statuses, token):
         asked = {"by": request["requested_by"]}
         where = "pulls" if mine["kind"] == "review" else "issues"
         comment = rg.api("GET", f"repos/{pr.ORG}/{repo}/{where}/comments/{mine['id']}", token) or {}
-        permission = rg.api("GET", f"repos/{pr.ORG}/server/collaborators/{asked['by']}/permission", token) or {}
+        permission = rg.api("GET", f"repos/{pr.ORG}/{repo}/collaborators/{asked['by']}/permission", token) or {}
     legs = {leg: {"status": statuses[leg]} for leg in ("grok", "sage")}
     return pull, files, legs, asked, comment, permission
 

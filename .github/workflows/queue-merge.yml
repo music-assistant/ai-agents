@@ -1,16 +1,22 @@
-# Add a server PR to the merge queue as Bot-MArley, after someone with the authority asked for it.
-# The triage routine dispatches this when a recorded `@Bot-MArley merge` request covers the PR's current head and that
-# head is approved. It is the code-level backstop for merging: it checks the request, the requester's authority and
-# the approval again with the reply poller's rules, whatever the routine was told.
+# Merge a PR as Bot-MArley after someone with the authority asked for it: server's through its merge queue, frontend's and
+# models' with a squash merge, dispatched by the triage run or by `dashboard.yml` when a recorded `@Bot-MArley merge`
+# request covers the PR's current head and that head is approved. It is the code-level backstop for merging: it checks the
+# request, the requester's authority, the approval and, outside server, CI again with the reply poller's rules, whatever its
+# dispatcher was told.
 
 name: Queue merge
-run-name: Queue server#${{ inputs.pr }} ${{ inputs.head_sha }}
+run-name: Queue ${{ inputs.repo }}#${{ inputs.pr }} ${{ inputs.head_sha }}
 
 on:
   workflow_dispatch:
     inputs:
+      repo:
+        description: "Repository of the PR"
+        type: choice
+        options: [server, frontend, models]
+        default: server
       pr:
-        description: "Server PR number"
+        description: "PR number"
         required: true
         type: number
       head_sha:
@@ -21,17 +27,18 @@ on:
 permissions: {}
 
 concurrency:
-  group: queue-merge-${{ inputs.pr }}
+  group: queue-merge-${{ inputs.repo }}-${{ inputs.pr }}
   cancel-in-progress: false
 
 jobs:
   queue:
     name: Queue
     runs-on: ubuntu-latest
-    if: github.actor == 'Bot-MArley'
+    if: github.actor == 'Bot-MArley' || github.actor == 'github-actions[bot]'
     permissions:
       contents: read  # for poller.json on this repo's poller-state branch and the Team list
     env:
+      REPO: ${{ inputs.repo }}
       PR: ${{ inputs.pr }}
       HEAD_SHA: ${{ inputs.head_sha }}
     steps:
@@ -46,46 +53,54 @@ jobs:
           STATE_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          [[ "$REPO" =~ ^(server|frontend|models)$ ]] || { echo "::error::repo must be server, frontend or models"; exit 1; }
           [[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr must be a number"; exit 1; }
           [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head_sha must be a full commit SHA"; exit 1; }
-          gh api "repos/music-assistant/server/pulls/$PR" > pr.json
-          gh api --paginate "repos/music-assistant/server/pulls/$PR/files?per_page=100" --jq '.[]' > files.jsonl
-          gh api --paginate "repos/music-assistant/server/pulls/$PR/reviews?per_page=100" --jq '.[]' > reviews.jsonl
+          gh api "repos/music-assistant/$REPO/pulls/$PR" > pr.json
+          gh api --paginate "repos/music-assistant/$REPO/pulls/$PR/files?per_page=100" --jq '.[]' > files.jsonl
+          gh api --paginate "repos/music-assistant/$REPO/pulls/$PR/reviews?per_page=100" --jq '.[]' > reviews.jsonl
           GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/poller.json?ref=poller-state" \
             -H "Accept: application/vnd.github.raw" > poller.json
-          jq --arg key "server#$PR" '.merge_requests[$key] // {}' poller.json > merge.json
-          # The comment the request came from, the requester's permission on server, and the provider's manifest on
-          # the base branch and at this head (null when missing)
+          jq --arg key "$REPO#$PR" '.merge_requests[$key] // {}' poller.json > merge.json
+          # The comment the request came from, the requester's permission on the PR's repo, and outside server the head's
+          # check runs, or in server the provider's manifest on the base branch and at this head (null when missing)
           echo '{}' > comment.json
           echo '{}' > permission.json
+          : > checks.jsonl
           echo null > base-manifest.json
           echo null > head-manifest.json
           by=$(jq -r '.by // empty' merge.json)
           id=$(jq -r '.id // empty' merge.json)
           if [[ "$by" =~ ^[A-Za-z0-9-]+$ && "$id" =~ ^[0-9]+$ ]]; then
             where=$(jq -r 'if .kind == "review" then "pulls" else "issues" end' merge.json)
-            gh api "repos/music-assistant/server/$where/comments/$id" > comment.json || echo '{}' > comment.json
-            gh api "repos/music-assistant/server/collaborators/$by/permission" > permission.json || echo '{}' > permission.json
+            gh api "repos/music-assistant/$REPO/$where/comments/$id" > comment.json || echo '{}' > comment.json
+            gh api "repos/music-assistant/$REPO/collaborators/$by/permission" > permission.json || echo '{}' > permission.json
           fi
-          provider=$(python3 -c 'import json, sys; sys.path.insert(0, "scripts"); from poll_replies import owned_provider; print(owned_provider([json.loads(l) for l in open("files.jsonl") if l.strip()]) or "")')
-          if [[ "$provider" =~ ^[a-z0-9_]+$ ]]; then
-            base_ref=$(jq -r .base.ref pr.json)
-            for side in base head; do
-              ref=$([ $side = base ] && echo "$base_ref" || echo "$HEAD_SHA")
-              gh api "repos/music-assistant/server/contents/music_assistant/providers/$provider/manifest.json?ref=$ref" \
-                -H "Accept: application/vnd.github.raw" > "$side-manifest.json" 2>/dev/null || echo null > "$side-manifest.json"
-            done
+          if [ "$REPO" != server ]; then
+            gh api --paginate "repos/music-assistant/$REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+              --jq '.check_runs[]' > checks.jsonl
+          else
+            provider=$(python3 -c 'import json, sys; sys.path.insert(0, "scripts"); from poll_replies import owned_provider; print(owned_provider([json.loads(l) for l in open("files.jsonl") if l.strip()]) or "")')
+            if [[ "$provider" =~ ^[a-z0-9_]+$ ]]; then
+              base_ref=$(jq -r .base.ref pr.json)
+              for side in base head; do
+                ref=$([ $side = base ] && echo "$base_ref" || echo "$HEAD_SHA")
+                gh api "repos/music-assistant/$REPO/contents/music_assistant/providers/$provider/manifest.json?ref=$ref" \
+                  -H "Accept: application/vnd.github.raw" > "$side-manifest.json" 2>/dev/null || echo null > "$side-manifest.json"
+              done
+            fi
           fi
           python3 - <<'PY'
           import json, os, sys
           sys.path.insert(0, "scripts")
-          from poll_replies import BOT_ID, find_command, merge_refusals, team_list
+          from poll_replies import BOT_ID, changes_requested, checks_of, checks_off, find_command, merge_refusals, team_list
           pr = json.load(open("pr.json"))
           files = [json.loads(line) for line in open("files.jsonl") if line.strip()]
           reviews = [json.loads(line) for line in open("reviews.jsonl") if line.strip()]
+          checks = checks_of(json.loads(line) for line in open("checks.jsonl") if line.strip())
           poller, merge, comment, permission, base_manifest, head_manifest = (json.load(open(f)) for f in (
               "poller.json", "merge.json", "comment.json", "permission.json", "base-manifest.json", "head-manifest.json"))
-          head, number = os.environ["HEAD_SHA"], os.environ["PR"]
+          repo, head, number = os.environ["REPO"], os.environ["HEAD_SHA"], os.environ["PR"]
           team = team_list(os.environ["GITHUB_REPOSITORY"], os.environ["STATE_TOKEN"])
           problems = []
           if len(team) < 5:
@@ -94,13 +109,13 @@ jobs:
               problems.append("PR must be open and not a draft")
           if pr["head"]["sha"] != head:
               problems.append("PR head moved")
-          if f"server#{number}" in poller.get("muted", []):
+          if f"{repo}#{number}" in poller.get("muted", []):
               problems.append("PR is muted (@Bot-MArley stop)")
           if merge.get("head_sha") != head:
               problems.append("no merge request covers this head")
           else:
               on_this_pr = (comment.get("issue_url") or comment.get("pull_request_url") or "").endswith(
-                  (f"/server/issues/{number}", f"/server/pulls/{number}"))
+                  (f"/{repo}/issues/{number}", f"/{repo}/pulls/{number}"))
               if not (merge.get("by") == (comment.get("user") or {}).get("login") and on_this_pr
                       and find_command(comment.get("body") or "") == "merge"):
                   problems.append("the merge request isn't its requester's own merge comment on this PR")
@@ -113,27 +128,42 @@ jobs:
                               and (r["user"]["id"] == BOT_ID or r["user"]["login"].lower() in team)})
           if not approvers:
               problems.append("this commit has no approval from Bot-MArley or a maintainer")
+          # Server's merge queue runs CI itself and GitHub holds its change requests; frontend and models are merged as they are now
+          if repo != "server":
+              if changes_requested(reviews, team):
+                  problems.append("a maintainer's change request is still open")
+              problems += [f"{name} isn't green" for name in checks_off(repo, checks)]
           if problems:
               sys.exit("::error::not queueing: " + "; ".join(problems))
           print(f"queueing at @{merge['by']}'s request; approved by {', '.join(approvers)}")
           PY
 
       - name: Queue it
+        if: inputs.repo == 'server'
         env:
           GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          gh api -X PUT "repos/music-assistant/server/pulls/$PR/merge-async" -f merge_action=merge_queue -f sha="$HEAD_SHA" > response.json
+          gh api -X PUT "repos/music-assistant/$REPO/pulls/$PR/merge-async" -f merge_action=merge_queue -f sha="$HEAD_SHA" > response.json
           cat response.json
           id=$(jq -r '.id // empty' response.json)
           [ -n "$id" ] || exit 0  # already queued or merged
           for _ in $(seq 1 12); do
-            status=$(gh api "repos/music-assistant/server/pulls/$PR/merge-async/$id" --jq .status)
+            status=$(gh api "repos/music-assistant/$REPO/pulls/$PR/merge-async/$id" --jq .status)
             echo "status: $status"
             case "$status" in
               enqueued|merged) exit 0 ;;
-              failed) gh api "repos/music-assistant/server/pulls/$PR/merge-async/$id"; exit 1 ;;
+              failed) gh api "repos/music-assistant/$REPO/pulls/$PR/merge-async/$id"; exit 1 ;;
             esac
             sleep 10
           done
           echo "::warning::queue request still $status after 2 minutes; the next triage run checks the PR"
+
+      - name: Merge it
+        if: inputs.repo != 'server'
+        env:
+          GH_TOKEN: ${{ secrets.BOT_GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          # A refused merge (behind main, unresolved conversations) fails the run, and a maintainer merges it
+          gh api -X PUT "repos/music-assistant/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD_SHA"

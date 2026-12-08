@@ -1,6 +1,8 @@
 # Every hour, check whether any PR needs triage (scripts/needs_triage.py) and wake the pr-review routine only if one does,
 # or once a day regardless. A quiet hour then starts no Claude session. Without the TRIAGE_FIRE_* secrets it only logs.
 # With the PUSHES_BY and REVIEWS_BY variables both `github`, it also starts and follows review.yml for each new head.
+# With TRIAGE_BY and DASHBOARD_BY both `github`, the dashboard writes state.json on main: the routine is never woken, and the gate
+# raises its alarm when state.json goes unsaved for 3 hours.
 
 name: Triage gate
 
@@ -53,6 +55,7 @@ jobs:
           PUSHES_BY: ${{ vars.PUSHES_BY }}
           REVIEWS_BY: ${{ vars.REVIEWS_BY }}
           TRIAGE_BY: ${{ vars.TRIAGE_BY }}
+          DASHBOARD_BY: ${{ vars.DASHBOARD_BY }}
           TRIAGE_FIRE_URL: ${{ secrets.TRIAGE_FIRE_URL }}
           TRIAGE_FIRE_TOKEN: ${{ secrets.TRIAGE_FIRE_TOKEN }}
           ALARM_WEBHOOK_URL: ${{ secrets.ALARM_WEBHOOK_URL }}

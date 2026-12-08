@@ -149,7 +149,7 @@ def judged(rid, results, *decided, review=JUDGE_REVIEW, inline=(), points=(), ha
                   "reason": reason, "file": P, "line": line} for i, (severity, line, reason) in enumerate(decided)]
     return {"decisions": decisions, "spec": [], "human_points": list(points), "hardware": hardware or {"needed": False, "evidence": []},
             "vendored": [], "verdict": verdict, "review": review, "inline": list(inline), "memory_candidates": [], "summary": "Short.",
-            "triage": {"author_says_untested": False, "device": "", "bugfix": False, "breaking": False,
+            "triage": {"author_says_untested": False, "device": "", "bugfix": False, "breaking": False, "held": False,
                        "board": {"fit": "no", "items": [], "covers": "", "draft": None}}}
 
 
@@ -1635,7 +1635,7 @@ def test_shadow_bump_entry_says_whether_it_would_approve(gh, monkeypatch):
     request = a_bump(gh, True, monkeypatch=monkeypatch)
     act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"], backport_applies=True), request)
     saved = entry(gh, request["request_id"])
-    assert saved["bump"] == {"approve": True, "why": []} and saved["backport_applies"] is True
+    assert saved["bump"] == {"approve": True, "why": [], "kinds": {"aiohttp": "patch"}} and saved["backport_applies"] is True
     assert saved["blocked"] == [review_act.NOT_HERE]
     (review,) = [r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]
     assert review["state"] == "COMMENTED"
@@ -1643,9 +1643,10 @@ def test_shadow_bump_entry_says_whether_it_would_approve(gh, monkeypatch):
 
 def test_shadow_bump_entry_gives_the_reasons_it_would_not(gh, monkeypatch):
     request = a_bump(gh, True, title="Bump aiohttp from 3.9.1 to 4.0.0", runs=("failure",), monkeypatch=monkeypatch)
+    gh.files[KEY] = [{**UV_HUNK, "patch": UV_HUNK["patch"].replace("3.9.2", "4.0.0")}]
     act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request)
     saved = entry(gh, request["request_id"])
-    assert saved["bump"] == {"approve": False, "why": ["aiohttp is a major bump: a human decides", "CI isn't green"]}
+    assert saved["bump"] == {"approve": False, "why": ["aiohttp is a major bump: a human decides", "CI isn't green"], "kinds": {"aiohttp": "major"}}
     assert saved["backport_applies"] is None
 
 
@@ -1677,7 +1678,7 @@ def test_shadow_bump_whose_ci_cant_be_read_still_posts_the_review(gh, monkeypatc
     request = a_bump(gh, True, monkeypatch=monkeypatch)
     gh.broken.add(f"GET repos/music-assistant/server/commits/{H}/check-runs")
     assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
-    assert entry(gh, request["request_id"])["bump"] == {"approve": False, "why": ["CI can't be read"]}
+    assert entry(gh, request["request_id"])["bump"] == {"approve": False, "why": ["CI can't be read"], "kinds": {"aiohttp": "patch"}}
     assert len([r for r in gh.reviews[KEY] if r["user"]["id"] == pr.BOT_ID]) == 1
 
 
@@ -1703,3 +1704,247 @@ def test_a_wrong_triage_never_stops_a_live_review(gh, monkeypatch):
     assert act(gh, files) == "done"
     assert len(bot_reviews(gh)) == 1 and entry(gh)["judge"] == "ok"
     assert gh.results[JUDGE_PATH]["status"] == "ok" and "triage" not in gh.results[JUDGE_PATH]["answer"]
+
+
+# ---- a late approval, while TRIAGE_BY is github ----
+
+@pytest.fixture
+def by_github(mem, monkeypatch):
+    """mem, with Actions taking the hourly actions."""
+    monkeypatch.setenv("TRIAGE_BY", "github")
+    return mem
+
+
+def approvals(gh):
+    return [r for r in bot_reviews(gh) if r["state"] == "APPROVED"]
+
+
+def hourly(gh, kind, *decided):
+    """A push's or a refresh's request on H and its files."""
+    if kind == "push":
+        return pushed(), push_files(*decided)
+    return refreshed(), refresh_files(gh, *decided)
+
+
+def test_refresh_approves_a_confirmed_head(by_github):
+    gh = by_github
+    routine_review(gh, "The review.")
+    assert act(gh, refresh_files(gh, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert [body["event"] for _, body in gh.posted] == ["APPROVE"]
+    (approval,) = approvals(gh)
+    assert approval["body"].endswith(pr.marker(REFRESH_RID, H, "approval"))
+    found = entry(gh, REFRESH_RID)
+    assert found["outcome"] == "done" and found["posted"] == [approval["html_url"]]
+    assert found["memory"] == [] and gh.proposed == []
+    assert GATE not in gh.calls and POLLER not in gh.calls
+    # The head has the bot's approval now: a push on it adds nothing
+    assert act(gh, push_files(("minor", 2, "A nit.")), pushed()) == "done"
+    assert len(gh.posted) == 1
+
+
+def test_push_on_a_routine_reviewed_head_approves(by_github):
+    gh = by_github
+    routine_review(gh, "The review.")
+    assert act(gh, push_files(("minor", 2, "A nit.")), pushed()) == "done"
+    (approval,) = approvals(gh)
+    assert approval["body"].endswith(pr.marker(PUSH_RID, H, "approval")) and entry(gh, PUSH_RID)["posted"] == [approval["html_url"]]
+
+
+def test_a_push_retry_approves_once_every_leg_is_ok(by_github):
+    gh = by_github
+    assert act(gh, push_files(("minor", 2, "A nit."), results={**RESULTS, "sage": {"status": "timeout"}}), pushed()) == "incomplete"
+    assert act(gh, push_files(("minor", 2, "A nit.")), pushed(attempt=2)) == "done"
+    review, approval = bot_reviews(gh)
+    assert review["state"] == "COMMENTED" and approval["state"] == "APPROVED"
+    assert approval["body"].endswith(pr.marker(PUSH_RID, H, "approval"))
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_late_approval_only_once(by_github, kind):
+    gh = by_github
+    routine_review(gh, "Looks good.", state="APPROVED")
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and len(bot_reviews(gh)) == 1 and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_bump_never_late_approved(by_github, kind):
+    gh = by_github
+    a_bump(gh, False)
+    routine_review(gh, "The review.")
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and not approvals(gh)
+    found = entry(gh, request["request_id"])
+    assert found["blocked"] == [review_act.NOT_HERE] and found["bump"] == {"approve": True, "why": [], "kinds": {"aiohttp": "patch"}}
+
+
+def test_a_base_only_push_is_never_late_approved(by_github):
+    gh = by_github
+    routine_review(gh, "The review.")
+    assert act(gh, push_files(("minor", 2, "A nit."), base_only=True), pushed()) == "done"
+    assert gh.posted == [] and not approvals(gh)
+    # A refresh of the head may approve it
+    assert act(gh, refresh_files(gh, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert len(approvals(gh)) == 1
+
+
+def a_draft(gh):
+    gh.prs[KEY]["draft"] = True
+
+
+def a_moved_head(gh):
+    gh.prs[KEY]["head"]["sha"] = NEW
+
+
+@pytest.mark.parametrize("how", [muted_pr, a_draft, a_moved_head])
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_a_muted_draft_or_moved_head_gets_no_late_approval(by_github, kind, how):
+    gh = by_github
+    routine_review(gh, "The review.")
+    how(gh)
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    act(gh, files, request)
+    assert gh.posted == [] and not approvals(gh) and not issue_posts(gh)
+
+
+ROUTINE_PROBLEM = f"Requested changes:\n\n1. [PROBLEM] Nothing guards it ([`{P}:2`](https://github.com/music-assistant/server/pull/1))."
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_routine_open_finding_blocks_late_approval(by_github, kind):
+    gh = by_github
+    routine_review(gh, ROUTINE_PROBLEM)
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and not approvals(gh) and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("severity, approves", [("PROBLEM", True), ("CRITICAL", False)])
+def test_a_routine_finding_a_team_member_waived_doesnt_block_late_approval(by_github, severity, approves):
+    gh = by_github
+    routine_review(gh, ROUTINE_PROBLEM.replace("[PROBLEM]", f"[{severity}]"))
+    raised = comment(70, "server", 1, f"[{severity}] Nothing guards it.", kind="review")
+    raised.update(user=dict(BOT), path=P, line=2, original_line=2, commit_id=H, original_commit_id=H)
+    gh.add(raised)
+    gh.add(comment(20, "server", 1, "That can't happen here, fine as it is.", login="alice", minutes_ago=-1, kind="review", reply_to=70))
+    files = refresh_files(gh, ("minor", 2, "A nit."))
+    files["judge.json"]["answer"]["human_points"] = [{"point": "Nothing guards it.", "raised_by": ["review-70"], "settled_by": ["review-20"],
+                                                      "status": "waived"}]
+    files["gathered.json"]["comments"] += [{"id": "review-70", "role": "other"}, {"id": "review-20", "role": "maintainer"}]
+    assert act(gh, files, refreshed()) == "done"
+    assert len(approvals(gh)) == (1 if approves else 0)
+
+
+def test_refresh_without_a_bot_review_doesnt_approve(by_github):
+    gh = by_github
+    assert act(gh, refresh_files(gh, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert gh.posted == [] and not bot_reviews(gh) and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_dismissed_bot_approval_is_not_renewed(by_github, kind):
+    gh = by_github
+    routine_review(gh, "The review.")
+    routine_review(gh, "Looks good.", state="APPROVED")
+    gh.reviews[KEY][-1]["state"] = "DISMISSED"
+    request, files = hourly(gh, kind, ("minor", 2, "A nit."))
+    assert act(gh, files, request) == "done"
+    assert gh.posted == [] and not approvals(gh) and not issue_posts(gh)
+
+
+@pytest.mark.parametrize("by", ["shadow", None])
+def test_without_github_a_refresh_posts_nothing(mem, monkeypatch, by):
+    if by:
+        monkeypatch.setenv("TRIAGE_BY", by)
+    else:
+        monkeypatch.delenv("TRIAGE_BY", raising=False)
+    routine_review(mem, "The review.")
+    assert act(mem, refresh_files(mem, ("minor", 2, "A nit.")), refreshed()) == "done"
+    assert mem.posted == [] and len(bot_reviews(mem)) == 1 and not issue_posts(mem)
+    found = entry(mem, REFRESH_RID)
+    assert found["outcome"] == "done" and found["posted"] == [] and found["blocked"] == [] and found["memory"] == [] and mem.proposed == []
+    assert GATE not in mem.calls and POLLER not in mem.calls
+
+
+# ---- frontend and models (rulings U1, U2, U3; pre-flight E1) ----
+
+def into_main(gh, repo, files=None):
+    """repo#1 by carol into main, like server#1, changing only what an approval there may touch."""
+    key = f"{repo}#1"
+    gh.prs[key] = copy.deepcopy(gh.prs[KEY])
+    gh.prs[key]["base"] = {"ref": "main", "repo": {"name": repo}}
+    gh.files[key] = files or (["src/a.ts"] if repo == "frontend" else ["music_assistant_models/a.py"])
+    gh.diffs[key] = DIFF
+    return key
+
+
+def pushed_on(repo):
+    return {**pushed(), "repo": repo, "request_id": f"{repo}-1-push-{H[:12]}"}
+
+
+def reviews_on(gh, key):
+    return [r for r in gh.reviews.get(key, []) if r["user"]["id"] == pr.BOT_ID]
+
+
+def entry_on(gh, repo, rid):
+    return responses.find(gh.responses.get(f"{repo}-1", []), rid)
+
+
+def test_a_frontend_push_approves(gh):
+    key = into_main(gh, "frontend")
+    request = pushed_on("frontend")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    [review] = reviews_on(gh, key)
+    assert review["state"] == "APPROVED" and entry_on(gh, "frontend", request["request_id"])["blocked"] == []
+
+
+def test_a_frontend_push_touching_package_json_isnt_approved(gh):
+    key = into_main(gh, "frontend", ["src/a.ts", "package.json"])
+    request = pushed_on("frontend")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    [review] = reviews_on(gh, key)
+    assert review["state"] == "COMMENTED"
+    assert entry_on(gh, "frontend", request["request_id"])["blocked"] == ["package.json is outside src, tests, public, docs and README.md"]
+
+
+def test_a_models_push_is_refused_without_a_request(gh):
+    key = into_main(gh, "models")
+    request = pushed_on("models")
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    [review] = reviews_on(gh, key)
+    assert review["state"] == "COMMENTED"
+    assert entry_on(gh, "models", request["request_id"])["blocked"] == ["models PRs are approved only on their author's request"]
+
+
+@pytest.mark.parametrize("admin_on, approves", [("models", True), ("server", False)], ids=["models-admin", "server-admin"])
+def test_a_models_approve_request_reads_the_prs_own_repo(gh, admin_on, approves):
+    key = into_main(gh, "models")
+    gh.admin("carol", admin_on)
+    asking = comment(9, "models", 1, "@Bot-MArley approve", login="carol", minutes_ago=10)
+    asking["issue_url"] = "https://api.github.com/repos/music-assistant/models/issues/1"
+    gh.add(asking)
+    request = {**asked("approve", cid=9), "repo": "models", "request_id": "models-1-issue-9"}
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    assert "GET repos/music-assistant/models/collaborators/carol/permission" in gh.calls
+    [review] = reviews_on(gh, key)
+    assert review["state"] == ("APPROVED" if approves else "COMMENTED")
+    if approves:
+        assert "Approved at @carol's request." in review["body"]
+
+
+@pytest.mark.parametrize("repo, approves", [("frontend", True), ("models", False)])
+@pytest.mark.parametrize("kind", ["push", "refresh"])
+def test_a_late_approval_follows_the_repos_rules(by_github, repo, approves, kind):
+    gh = by_github
+    key = into_main(gh, repo)
+    gh.reviews[key] = [{"id": 4000, "body": "> [!NOTE]\n> Posted.\n\nThe review.", "user": dict(BOT), "state": "COMMENTED", "commit_id": H,
+                        "submitted_at": gh.now.replace(year=2020).isoformat(), "html_url": f"https://github.com/music-assistant/{repo}/pull/1#pullrequestreview-4000"}]
+    if kind == "push":
+        request = pushed_on(repo)
+    else:
+        request = {**refreshed(), "repo": repo, "request_id": f"{repo}-1-refresh-{H[:12]}-2612051815"}
+    assert act(gh, artifact(("minor", 2, "A nit."), rid=request["request_id"]), request) == "done"
+    assert [r["state"] for r in reviews_on(gh, key)] == ["COMMENTED", *(["APPROVED"] if approves else [])]
+    assert entry_on(gh, repo, request["request_id"])["blocked"] == ([] if approves else ["models PRs are approved only on their author's request"])

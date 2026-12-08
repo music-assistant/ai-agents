@@ -88,9 +88,61 @@ def test_sla_over_7_days():
 
 
 def test_planned_actions_and_ticks_are_bullets_and_notes_are_not():
-    planned = {"server#1": [{"action": "ask hardware", "detail": "unsaid"}, {"action": "queue merge", "detail": "waiting: lint is failure"}], "server#2": []}
+    planned = {"server#1": [{"action": "ask hardware", "detail": "unsaid"}, {"action": "queue merge", "detail": "waiting: lint is failure", "note": True}], "server#2": []}
     ticks = [{"key": "server#3", "issue": 5, "items": ["a", "b"]}]
     text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned, ticks=ticks)
     assert text.splitlines()[1:] == [
         "- Would do (shadow): ask hardware on [server#1](https://github.com/music-assistant/server/pull/1): unsaid",
         "- Would do (shadow): tick 2 requirements on backlog#5 for [server#3](https://github.com/music-assistant/server/pull/3)"]
+
+
+def test_new_question_notes_in_summary():
+    planned = {"server#1": [{"action": "board offer", "detail": "question: backlog#12 has no title to quote", "note": True},
+                            {"action": "queue merge", "detail": "waiting: lint is failure", "note": True}],
+               "server#2": [{"action": "board offer", "detail": "question: x", "note": False}]}
+    text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned)
+    assert text.splitlines()[1:] == [
+        "- Would do (shadow): board offer on [server#2](https://github.com/music-assistant/server/pull/2): question: x",
+        "- Question for a maintainer: backlog#12 has no title to quote on [server#1](https://github.com/music-assistant/server/pull/1)"]
+
+
+def test_a_question_quotes_the_judges_words_as_a_cell():
+    covers = "Adds <!-- x --> the | sync\n<b>now</b>"
+    planned = {"server#1": [{"action": "board offer", "detail": f"question: can't tell where this belongs on the board ({covers}); candidates [3, 4]",
+                             "note": True}]}
+    [line] = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned).splitlines()[1:]
+    assert line == ("- Question for a maintainer: can't tell where this belongs on the board (Adds &lt;!-- x --&gt; the \\| sync &lt;b&gt;now&lt;/b&gt;); "
+                    "candidates [3, 4] on [server#1](https://github.com/music-assistant/server/pull/1)")
+
+
+def test_github_mode_lists_what_was_done():
+    link1 = "[server#1](https://github.com/music-assistant/server/pull/1)"
+    planned = {"server#1": [{"action": "ask hardware", "detail": "unsaid", "outcome": "posted https://github.com/c/1"},
+                            {"action": "queue merge", "detail": "approved", "outcome": "dispatched"},
+                            {"action": "board offer", "detail": "x", "outcome": "skipped: already offered"},
+                            {"action": "approve bump", "detail": "x", "outcome": "failed: RuntimeError"},
+                            {"action": "board link", "detail": "backlog#5"},
+                            {"action": "queue merge", "detail": "question: its Queue run failed", "note": True}],
+               "server#2": [{"action": "draft", "detail": "untested", "outcome": "posted https://github.com/c/2 (draft failed)"}]}
+    ticks = [{"key": "server#3", "issue": 5, "items": ["a", "b"], "outcome": "dispatched"},
+             {"key": "server#3", "issue": 6, "items": ["a"], "outcome": "failed: RuntimeError"},
+             {"key": "server#4", "issue": 7, "items": ["a"], "outcome": "failed: gave up after 3 tries"},
+             {"key": "server#4", "issue": 8, "items": ["a"], "outcome": "skipped: muted"}]
+    text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned, ticks=ticks, live=True)
+    assert text.splitlines()[1:] == [
+        f"- Done: ask hardware on {link1}: posted https://github.com/c/1",
+        f"- Done: queue merge on {link1}: dispatched",
+        "- Done: tick 2 requirements on backlog#5 for [server#3](https://github.com/music-assistant/server/pull/3)",
+        "- Not ticked: 1 requirement on backlog#6 for [server#3](https://github.com/music-assistant/server/pull/3): RuntimeError",
+        "- Not ticked: 1 requirement on backlog#7 for [server#4](https://github.com/music-assistant/server/pull/4): gave up after 3 tries",
+        "- Question for a maintainer: its Queue run failed on " + link1,
+        "- Question for a maintainer: the reply was posted (https://github.com/c/2) but the PR couldn't be moved to draft on "
+        "[server#2](https://github.com/music-assistant/server/pull/2)"]
+    assert "Would do" not in text
+
+
+def test_a_held_run_says_so():
+    held = datetime(2026, 12, 5, 12, 5, tzinfo=timezone.utc)
+    text = ds.summary(NOW, {}, {}, [], [], [], [], [], [], live=True, held=held)
+    assert text.splitlines() == ["- Run at 12:30 UTC (shadow).", "- Acting held: the routine run fired at 12:05 UTC hasn't saved its state yet."]
+    assert "Acting held" not in ds.summary(NOW, {}, {}, [], [], [], [], [], [], live=True)

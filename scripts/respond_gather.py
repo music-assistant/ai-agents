@@ -33,6 +33,7 @@ from urllib.parse import quote as url_quote
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import poll_replies as pr  # noqa: E402
+import pr_state  # noqa: E402
 import responses  # noqa: E402
 from requests_state import ACTIONS, pr_of, request_id  # noqa: E402
 from respond_answer import comment_id  # noqa: E402
@@ -100,14 +101,16 @@ def gather(request, box, token, dry_run=False):
 
 
 def describe(repo, number, pull, merged, conflicts, about, team, leads):
-    """pr.md: who wrote the PR, where `repo/` comes from, and its title and description, quoted."""
+    """pr.md: who wrote the PR, where `repo/` comes from, its size, and its title, labels and description, quoted."""
     author = login_of(pull["user"])
     code = ("`repo/` is this PR merged onto its base branch." if merged else
             " ".join(["`repo/` is this PR's head commit, without the base branch's newer commits.", *conflicts]))
+    labels = "\n".join(str((label or {}).get("name") or "") for label in pull.get("labels") or [])
     return "\n".join([
         f"# PR {number} of music-assistant/{repo}", "", f"- Author: @{author} ({role(pull['user'], author, team, leads)})", f"- Head commit: {pull['head']['sha']}",
         f"- Base branch: {json.dumps(pull['base']['ref'])}", f"- {code}", *[f"- {line}" for line in about],
-        "", "## Title", "", quoted(pull.get("title")), "", "## Description", "", quoted(pull.get("body")), ""])
+        f"- Size: {pr_state.size_of(pull)} ({pull.get('additions', 0) + pull.get('deletions', 0)} lines changed)",
+        "", "## Title", "", quoted(pull.get("title")), "", "## Labels", "", quoted(labels), "", "## Description", "", quoted(pull.get("body")), ""])
 
 
 # --- the request ----------------------------------------------------------------------------------

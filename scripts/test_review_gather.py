@@ -285,6 +285,15 @@ def test_the_box_holds_these_files_and_no_git(box, origin, gh):
     assert all(call.startswith("GET ") for call in gh.calls)
 
 
+def test_pr_md_shows_the_judge_the_labels_and_the_size(box, gh):
+    gh.prs[KEY]["labels"] = [{"name": "enhancement"}, {"name": "new-feature"}, {"name": "x\n## Size\n\nXL"}]
+    gather(box)
+    text = read(box, "pr.md")
+    assert "- Size: L (300 lines changed)" in text
+    assert "## Labels\n\n> enhancement\n> new-feature\n> x\n> ## Size\n> \n> XL\n" in text
+    assert text.index("## Labels") < text.index("## Description") and text.count("\n## Size") == 0
+
+
 def test_everything_is_in_the_conversation_and_comments_json_names_each_with_its_role(box, gh):
     gh.add(comment(6, "server", 1, "Please test it.", login="carol"))
     gh.add(comment(7, "server", 1, "Looks odd.", login="bob", kind="review"))

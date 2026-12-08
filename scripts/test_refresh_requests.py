@@ -4,6 +4,8 @@ import os
 import sys
 from datetime import datetime, timedelta, timezone
 
+import pytest
+
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import refresh_requests as rr  # noqa: E402
 
@@ -127,9 +129,17 @@ def test_prune_drops_old_pending():
     assert set(g["refreshes"]) == {young[0], started[0]} and set(g["refreshes_ended"]) == {"b"}
 
 
+def test_a_refresh_queued_at_the_cutoff_doesnt_answer_the_news_counted_from_it():
+    """In github mode the cutoff is the start of the PR's latest refresh, which a refresh queued and started in one run equals."""
+    ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "done", "at": NOW.isoformat(), "queued_at": (NOW - timedelta(hours=1)).isoformat(),
+                   "started_at": (NOW - timedelta(hours=1)).isoformat()}}
+    g = gate(refreshes_ended=dict(ended))
+    assert len(rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, lambda key: NOW - timedelta(hours=1), JUDGED)) == 1
+
+
 def test_an_ended_refresh_answers_the_news_it_was_queued_for_and_not_later_news():
     work, heads = {"server#1": ["new comment"]}, {"server#1": HEAD}
-    ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "lost", "at": NOW.isoformat(), "queued_at": (NOW - timedelta(minutes=30)).isoformat(),
+    ended = {"x": {"repo": "server", "pr": 1, "head_sha": HEAD, "outcome": "done", "at": NOW.isoformat(), "queued_at": (NOW - timedelta(minutes=30)).isoformat(),
                    "started_at": None}}
     g = gate(refreshes_ended=dict(ended))
     assert len(rr.want(g, work, heads, set(), NOW, lambda key: NOW - timedelta(minutes=10), JUDGED)) == 1  # the news came after it
@@ -209,3 +219,38 @@ def test_a_push_review_handoff_alone_or_with_a_push_reason_is_not():
     assert not rr.wanted(["reviewed on Actions"])
     assert not rr.wanted(["new comment", "reviewed on Actions", "new commit"])
     assert not rr.wanted(["new comment", "review failed on Actions"])
+
+
+def ended_refresh(rid, outcome, head=HEAD, since=NOW - timedelta(hours=2)):
+    return {"repo": "server", "pr": 1, "head_sha": head, "outcome": outcome, "at": NOW.isoformat(), "queued_at": (NOW - timedelta(minutes=30)).isoformat(),
+            "started_at": (NOW - timedelta(minutes=30)).isoformat(), "since": since.isoformat()}
+
+
+@pytest.mark.parametrize("outcome", rr.UNANSWERED)
+def test_a_refresh_that_judged_nothing_again_doesnt_answer_its_news_until_three_did(outcome):
+    work, heads, since = {"server#1": ["new comment"]}, {"server#1": HEAD}, lambda key: NOW - timedelta(hours=2)
+    g = gate(refreshes_ended={"x": ended_refresh("x", outcome), "y": ended_refresh("y", "lost", head="d" * 40)})
+    [rid] = rr.want(g, work, heads, set(), NOW, since, JUDGED)
+    assert g["refreshes"][rid]["since"] == since("server#1").isoformat()
+    g = gate(refreshes_ended={name: ended_refresh(name, outcome) for name in "xyz"})
+    assert rr.want(g, work, heads, set(), NOW, since, JUDGED) == []  # three of the head ended so: given up
+
+
+def test_a_refresh_that_judged_again_answers_its_news():
+    g = gate(refreshes_ended={"x": ended_refresh("x", "done")})
+    assert rr.want(g, {"server#1": ["new comment"]}, {"server#1": HEAD}, set(), NOW, lambda key: NOW - timedelta(hours=2), JUDGED) == []
+
+
+def test_give_back_returns_the_cutoff_of_a_refresh_that_judged_nothing_again():
+    since = NOW - timedelta(hours=2)
+    g = gate(refreshes_ended={"x": ended_refresh("x", "lost", since=since), "d": ended_refresh("d", "done")})
+    assert rr.give_back(g, "x") == since.isoformat() and rr.give_back(g, "d") is None
+    g["refreshes_ended"].update(y=ended_refresh("y", "incomplete"), z=ended_refresh("z", "lost"))
+    assert rr.give_back(g, "x") is None  # the third: its news is given up on
+
+
+def test_an_ended_refresh_keeps_the_cutoff_it_was_queued_with():
+    rid, request = refresh(status="started", since="2026-12-05T10:00:00+00:00")
+    g = gate(refreshes={rid: request})
+    rr.end(g, rid, "lost", NOW)
+    assert g["refreshes_ended"][rid]["since"] == "2026-12-05T10:00:00+00:00"
