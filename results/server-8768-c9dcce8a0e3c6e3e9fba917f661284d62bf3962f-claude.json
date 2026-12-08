@@ -1,0 +1,42 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "c9dcce8a0e3c6e3e9fba917f661284d62bf3962f",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 1101,
+   "explanation": "The docstring of the private `_album_musicbrainz_lookup` runs to several lines and lists its parameter. The team's style asks for one-line docstrings on private methods.",
+   "fix": "Shorten it to one line, for example \"Leave the album due for the link run when a track joins it during its lookup.\""
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`_set_track_album` now calls `mark_album_for_musicbrainz_link` only when it creates a new album-track relation. The UPDATE in `_forget_album_musicbrainz_lookup` clears the marker only for an album that was already looked up and has an MB album id, so adding or updating tracks on albums that are not identified or not looked up yet leaves them as before. After the first new track clears the marker, the album's later tracks find no row to update.",
+   "file": "music_assistant/controllers/metadata/controller.py",
+   "line": 1126
+  },
+  {
+   "fact": "The lookup itself writes no new album-track relations. It links tracks through `add_unclaimed_provider_mappings`, and merged tracks copy their relations with raw SQL, so neither goes through `_set_track_album`. An album therefore can't make itself due again on every run.",
+   "file": "music_assistant/controllers/music/media/albums.py",
+   "line": 1602
+  },
+  {
+   "fact": "`existing_relation` is now read even when `overwrite` is set, but it only feeds the disc-subtitle fallback under `not overwrite`, so the subtitle handling is unchanged.",
+   "file": "music_assistant/controllers/music/media/tracks.py",
+   "line": 2181
+  },
+  {
+   "fact": "In `_update_album_metadata` the lookup context wraps the code that was already there. Only its indentation changed, and the album is stored before the context exits and clears the marker.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 558
+  }
+ ],
+ "unread": [],
+ "summary": "The fix is sound and handles a track that joins during the album's lookup, the race raised earlier in the PR conversation. The only finding is a minor docstring-style point.",
+ "request_id": "server-8768-issue-7519322768",
+ "seconds": 175.90089917499998,
+ "credits": 82.05434
+}
