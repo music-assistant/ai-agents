@@ -5,6 +5,7 @@ They need support's ma_triage: SUPPORT_SCRIPTS names the folder that holds it.""
 import base64
 import json
 import os
+import re
 import sys
 from pathlib import Path
 from urllib.parse import quote
@@ -197,6 +198,46 @@ def test_token_shaped_text_anywhere_is_removed_before_the_box_is_handed_over(fak
     for path in fake.box.iterdir():
         assert sandbox_check.token_shapes(path.read_bytes()) == set(), path.name
     assert "[removed]" in read(fake, "issue.md") and "[removed]" in read(fake, "docs.md") and "[removed]" in read(fake, "related.md")
+
+
+@pytest.mark.parametrize("failing", ["index and search", "embedding"])
+def test_an_index_search_or_embedding_that_fails_leaves_one_fixed_line_and_the_rest_of_the_box(fake, failing):
+    ma = support_gather.load_ma_triage()
+
+    def broken(*args, **more):
+        raise RuntimeError("broken in the test")
+
+    if failing == "embedding":
+        fake.mp.setattr(ma.embeddings, "embed_text", broken)
+    else:
+        fake.mp.setattr(ma.embeddings, "load_index", broken)
+        fake.broken.update({"repos/music-assistant/server/releases", "search/issues"})
+    assert gather(fake, models="models-token")["write"] is True
+    broke = ("docs.md", "related.md") + (("server.md",) if failing != "embedding" else ())
+    for name in broke:
+        assert read(fake, name) == "Not available this run.\n"
+    assert len(list(fake.box.iterdir())) == 15
+    assert "Reported version: 2.9.5" in read(fake, "facts.md") and "comment-103" in read(fake, "thread.md")
+    if failing == "embedding":
+        assert "Latest stable" in read(fake, "server.md")
+
+
+def test_an_oversized_thread_keeps_the_newest_comments_whole_under_the_cap(fake):
+    for n in range(60):
+        said(fake, 200 + n, f"Comment {n}: " + "x" * 1500, minutes_ago=2)
+    said(fake, 300, "The newest one.", minutes_ago=1)
+    fake.issues[NUMBER]["body"] += "y" * 30_000
+    gather(fake)
+    data = (fake.box / "thread.md").read_bytes()
+    lines = data.decode().splitlines()
+    left_out = re.fullmatch(r"\((\d+) older comments were left out: the thread is too long\.\)", lines[0])
+    assert len(data) <= 60_000 and left_out
+    assert int(left_out[1]) + sum(line.startswith("## comment-") for line in lines) == 64
+    assert "## comment-300 by dave (reporter)\n> The newest one.\n" in data.decode() and "comment-101" not in data.decode()
+    issue_md = read(fake, "issue.md")
+    assert len(issue_md) <= 20_000 and issue_md.endswith("\n(The rest was left out: it is too long.)\n")
+    alone = support_gather.thread_text(["## comment-1 by dave (reporter)\n> " + "z" * 70_000 + "\n"])
+    assert len(alone.encode()) <= 60_000 and alone.startswith("## comment-1 by dave (reporter)\n> zzz") and alone.endswith("(cut)\n")
 
 
 @pytest.mark.parametrize("case", ["closed", "muted", "triage/skip", "triage/hold", "translation"])

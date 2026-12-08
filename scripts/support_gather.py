@@ -48,6 +48,10 @@ GUIDELINES = ("How to review", "Posting to GitHub")
 STANDARDS = ("AGENTS.md", ".github/copilot-instructions.md")
 STATUS = "<!-- marley-status "
 DOCS = 6
+MAX_ISSUE = 20_000  # characters of issue.md
+CUT = "\n(The rest was left out: it is too long.)\n"
+MAX_THREAD = 60_000  # bytes of thread.md
+UNAVAILABLE = "Not available this run.\n"  # docs.md, related.md or server.md when what they come from failed
 MAX_LOG = 60_000  # bytes of log.md
 AFTER = 40  # lines kept after one worth reading, up to the next line with a time
 WORTH = re.compile(r"Traceback \(most recent call last\)|\b(?:CRITICAL|ERROR|WARNING|FATAL)\b|\w+(?:Error|Exception)\b")
@@ -81,9 +85,10 @@ def gather(request, box, token, models_token):
     if ma.providers.load_manifests(gh):
         ma.providers.load_community_providers()
     put(box, "request.json", json.dumps(request, indent=1))
-    put(box, "issue.md", f"# support#{number}, by @{reporter}\n\n## Title\n\n{rg.quoted(title)}\n\n## Body\n\n{rg.quoted(body)}\n")
-    put(box, "thread.md", "\n".join(f"## comment-{c['id']} by {rg.login_of(c.get('user'))} ({role(c.get('user'), reporter, team, leads)})\n"
-                                    f"{rg.quoted(c.get('body'))}\n" for c in comments))
+    text = f"# support#{number}, by @{reporter}\n\n## Title\n\n{rg.quoted(title)}\n\n## Body\n\n{rg.quoted(body)}\n"
+    put(box, "issue.md", text if len(text) <= MAX_ISSUE else text[:MAX_ISSUE - len(CUT)] + CUT)
+    put(box, "thread.md", thread_text([f"## comment-{c['id']} by {rg.login_of(c.get('user'))} ({role(c.get('user'), reporter, team, leads)})\n"
+                                       f"{rg.quoted(c.get('body'))}\n" for c in comments]))
     said = [c.get("body") or "" for c in comments if rg.login_of(c.get("user")) == reporter]
     diag, log = attachment(ma, said[::-1] + [body])
     put(box, "facts.md", ma.logscan.redact(facts(ma, gh, body, kind, diag, [body] + said)))
@@ -95,11 +100,16 @@ def gather(request, box, token, models_token):
         record["codeowners"] = ma.providers.resolve_maintainers(gh, builtin[0])
     record["provider_labels"], record["repo_labels"] = builtin, sorted(gh.list_labels())
     put(box, "provider.md", provider_text(ma, gh, detected, builtin, community))
-    vector = ma.embeddings.embed_text(f"{title}\n\n{body}".strip(), token=models_token) if models_token else None
-    put(box, "docs.md", docs_text(ma, gh, title, body, vector))
-    put(box, "related.md", related_text(ma, gh, title, body, number, vector, set(builtin)))
+    try:
+        vector = ma.embeddings.embed_text(f"{title}\n\n{body}".strip(), token=models_token) if models_token else None
+    except Exception:
+        put(box, "docs.md", UNAVAILABLE)
+        put(box, "related.md", UNAVAILABLE)
+    else:
+        put(box, "docs.md", optional(lambda: docs_text(ma, gh, title, body, vector)))
+        put(box, "related.md", optional(lambda: related_text(ma, gh, title, body, number, vector, set(builtin))))
     version = (diag.system.version if diag else None) or ma.template.extract_version(body)
-    put(box, "server.md", server_text(ma, number, version, builtin, token))
+    put(box, "server.md", optional(lambda: server_text(ma, number, version, builtin, token)))
     put(box, "status.json", json.dumps(status, indent=1))
     put(box, "earlier.md", earlier(responses.read(rg.api, triage, REPO, number, token), request["request_id"]))
     put(box, "guidelines.md", guidelines(triage, token))
@@ -144,6 +154,29 @@ def role(user, reporter, team, leads):
 
 def put(box, name, text):
     rg.put(box, name, text, FILES)
+
+
+def optional(make):
+    """What make returns, or UNAVAILABLE when it fails: the docs, the similar posts and the server's searches are optional."""
+    try:
+        return make()
+    except Exception:
+        return UNAVAILABLE
+
+
+def thread_text(blocks):
+    """The comments' blocks, the newest whole ones that fit MAX_THREAD, after a line that says how many older ones were left out.
+    A newest one that doesn't fit alone is cut."""
+    room, kept = MAX_THREAD - 100, []  # 100 for that line
+    for block in reversed(blocks):
+        room -= len(block.encode(errors="replace")) + 1
+        if room < 0:
+            break
+        kept.insert(0, block)
+    if blocks and not kept:
+        kept = [blocks[-1].encode(errors="replace")[:MAX_THREAD - 200].decode(errors="ignore") + "\n(cut)\n"]
+    out = len(blocks) - len(kept)
+    return "\n".join(([f"({out} older comments were left out: the thread is too long.)\n"] if out else []) + kept)
 
 
 # --- the attachment -------------------------------------------------------------------------------
