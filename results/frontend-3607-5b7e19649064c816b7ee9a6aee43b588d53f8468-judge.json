@@ -8,21 +8,21 @@
     "ids": [
      "A1"
     ],
-    "decision": "confirmed",
+    "decision": "downgraded",
     "severity": "minor",
-    "reason": "loadItemDetails still compares provider_domain to the literal \"smart_playlist\" instead of the new isSmartPlaylist helper; harmless duplication.",
-    "file": "src/views/PlaylistDetails.vue",
-    "line": 277
+    "reason": "Only reachable by opening a smart playlist's non-library copy from Browse. That copy has no access record, so canManagePlaylist (access === null) lets every library writer see Edit rules there. The linked server change most likely enforces the permission on save, and the library route (the normal path, used by the create toast) is gated correctly.",
+    "file": "src/helpers/playlist_access.ts",
+    "line": 67
    },
    {
     "ids": [
      "B1"
     ],
-    "decision": "downgraded",
+    "decision": "confirmed",
     "severity": "minor",
-    "reason": "canEditRules checks the route playlist, so a smart playlist opened from Browse (access null) still offers Edit rules to every library writer. Before this PR every library writer got it anyway, so nothing regresses, and the companion server PR is expected to enforce who may change the rules; hiding the share button there is in line with the description, which moves sharing from Browse to the context menu.",
+    "reason": "loadItemDetails still checks provider_domain === \"smart_playlist\" inline, even though the PR adds the isSmartPlaylist helper and PlaylistAccessDialog uses it. This is a small consistency nit.",
     "file": "src/views/PlaylistDetails.vue",
-    "line": 207
+    "line": 276
    }
   ],
   "spec": [],
@@ -33,7 +33,7 @@
   },
   "vendored": [],
   "verdict": "almost-ready",
-  "review": "Thanks @MarvinSchenkel! This brings the sharing UI to smart playlists: the share button, the \"Share playlist\" menu entry and the owner and sharing line now show for them. Edit rules is limited to the owner, library managers and collaborators. Collaborators see a smart-playlist hint and can't rename. The playlist menu now acts on the library playlist. Splitting `canEditPlaylistContents` out of `canEditPlaylistItems` keeps the existing item-editing paths unchanged, and the new tests cover the helpers and the Browse menu cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "review": "Thanks @MarvinSchenkel! This brings the sharing UI to smart playlists. The share button, the \"Share playlist\" menu entry and the owner and sharing line now show for them. Edit rules is limited to the owner, library managers and collaborators. Collaborators see a smart-playlist hint and can't rename. The playlist menu now acts on the library playlist. Splitting `canEditPlaylistContents` out of `canEditPlaylistItems` keeps the existing item-editing paths unchanged, and the new tests cover the helpers and the Browse menu cases.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
   "inline": [],
   "memory_candidates": [],
   "triage": {
@@ -49,9 +49,9 @@
     "draft": null
    }
   },
-  "summary": "Smart playlists get the same sharing UI as built-in playlists; only minor points remain, so no changes are requested."
+  "summary": "Smart playlists get the same sharing UI as built-in playlists. No requested changes; two minor points were noted and left out of the review."
  },
- "request_id": "frontend-3607-issue-7523081988",
- "seconds": 89.770672845,
- "credits": 44.56316
+ "request_id": "frontend-3607-push-5b7e19649064",
+ "seconds": 79.242249103,
+ "credits": 42.83804
 }
