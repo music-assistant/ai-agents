@@ -294,14 +294,22 @@ def test_added_version_must_be_the_titles():
 def test_removed_version_must_be_the_titles():
     files = [foo_lock('-version = "0.9.0"', '+version = "1.2.4"')]
     assert bc.problems(pull(FOO), files, GREEN, NOTES) == ["foo: the lockfile's old version isn't the title's 1.2.3"]
-    assert bc.problems(pull(FOO), [foo_lock('+version = "1.2.4"')], GREEN, NOTES) == []  # a newly added line removes nothing
     models = lock("requirements.txt", "-music-assistant-models==1.0.0", "+music-assistant-models==1.1.260")
     assert bc.problems(pull("Bump music-assistant-models from 1.1.259 to 1.1.260"), [models], GREEN, {}) ==         ["music-assistant-models: the lockfile's old version isn't the title's 1.1.259"]
 
+
+def test_no_removed_version_is_a_problem():
+    # a package that is new rather than bumped, or a diff the check can't read, goes to a maintainer
+    assert bc.problems(pull(FOO), [foo_lock('+version = "1.2.4"')], GREEN, NOTES) == ["foo: the lockfile doesn't show the old version"]
+    models = lock("requirements.txt", "+music-assistant-models==1.1.260")
+    assert bc.problems(pull("Bump music-assistant-models from 1.1.259 to 1.1.260"), [models], GREEN, {}) ==         ["music-assistant-models: the lockfile doesn't show the old version"]
+    # a renovate title has no old version to show: without a removed one the change can't be read
+    assert bc.problems(pull("Update dependency foo to v1.2.4"), [foo_lock('+version = "1.2.4"')], GREEN, NOTES) ==         ["foo: the version change can't be read"]
+
 def test_no_added_version_is_a_problem():
-    files = [foo_lock('+sdist = { url = "https://files.pythonhosted.org/foo.tgz" }')]
+    files = [foo_lock('-version = "1.2.3"', '+sdist = { url = "https://files.pythonhosted.org/foo.tgz" }')]
     assert bc.problems(pull(FOO), files, GREEN, NOTES) == ["foo: the lockfile doesn't show the new version"]
-    assert bc.problems(pull(FOO), [], GREEN, NOTES) == ["foo: the lockfile doesn't show the new version"]
+    assert bc.problems(pull(FOO), [], GREEN, NOTES) == ["foo: the lockfile doesn't show the old version", "foo: the lockfile doesn't show the new version"]
 
 
 def test_renovate_old_version_from_removed_lines():
@@ -421,7 +429,7 @@ def test_js_lookalike_name_refused():
     package = lock("frontend/package.json", '   "dependencies": {', '-    "lodash-merge": "^4.6.1",', '+    "lodash-merge": "^4.6.2",')
     npm = lock("package-lock.json", '   "node_modules/lodash-merge": {', '-      "version": "4.6.1",', '+      "version": "4.6.2",')
     assert bc.problems(pull(title), [package, npm], GREEN, NOTES) == [
-        "lodash.merge: the lockfile doesn't show the new version", "package-lock.json changes packages that aren't bumped: lodash-merge",
+        "lodash.merge: the lockfile doesn't show the old version", "lodash.merge: the lockfile doesn't show the new version", "package-lock.json changes packages that aren't bumped: lodash-merge",
         "frontend/package.json changes packages that aren't bumped: lodash-merge"]
     yarn = lock("yarn.lock", ' "lodash-merge@^4.6.1":', '-  version "4.6.1"', '+  version "4.6.2"')
     pnpm = lock("pnpm-lock.yaml", " importers:", "       lodash-merge:", "-        specifier: 4.6.1", "+        specifier: 4.6.2")
