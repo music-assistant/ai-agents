@@ -1,0 +1,63 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "71584b1e866cf31909853e647eda7cea5cdb2574",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/CollapsibleQueue.kt",
+   "line": 281,
+   "explanation": "`optimistic` resets whenever `items` changes, and items now change each time a page loads or is evicted. Dragging a row past the loaded pages auto-scrolls the list, moves the window and loads a new page in the middle of the drag. That resets the moved rows to the server order, so the dragged row jumps back while `dragEndIndex` keeps the old target. A long drag can also evict the dragged row's own page, which drops its key.",
+   "fix": "While a drag runs (`dragStartIndex != null`), merge incoming pages into `optimistic` or hold them back, and keep the dragged item's page in the window until the drop."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/utils/ConflatedRunner.kt",
+   "line": 13,
+   "explanation": "`ConflatedRunner` no longer has a caller outside its own test, so it and `ConflatedRunnerTest` are dead code.",
+   "fix": "Delete the class and its test."
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/composeResources/values/strings.xml",
+   "line": 479,
+   "explanation": "Nothing uses `queue_not_loaded` any more, but it is still in every locale.",
+   "fix": "Remove the string from all `strings.xml` files."
+  },
+  {
+   "severity": "minor",
+   "file": "gradle/libs.versions.toml",
+   "line": 2,
+   "explanation": "The AGP bump from 9.5.1 to 9.5.3 has nothing to do with paging the queue.",
+   "fix": "Move the bump to its own PR."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`PlayerData.queueItems` changed from a list to `QueueItems`. Its only remaining reader is `systemQueueRows`, which the PR updated. The media session, Android Auto and CarPlay all go through it.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/ui/compose/home/QueueDisplayRows.kt",
+   "line": 71
+  },
+  {
+   "fact": "`updateFrom` no longer keeps old items when new data has none. This is safe because `mergePlayerDataList` joins the store's items into every fresh queue before `updateFrom` runs.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/data/MainDataSource.kt",
+   "line": 1874
+  },
+  {
+   "fact": "Dropping the `mediaItemFactory` constructor parameter is safe. The only construction is the Koin constructor reference `singleOf(::MainDataSource)`.",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/di/SharedModule.kt",
+   "line": 295
+  },
+  {
+   "fact": "`upNext` now returns an empty list while the current item is not loaded. Its only production caller is the CarPlay up-next list, which reads the system window. That window always holds the current item's page.",
+   "file": "composeApp/src/iosMain/kotlin/io/music_assistant/client/di/KmpHelper.kt",
+   "line": 332
+  }
+ ],
+ "unread": [],
+ "summary": "The paging design is sound and blast-radius callers were updated. One problem: page loads during a long drag reset the optimistic order. Three minor points: dead code, an unused string resource and an unrelated AGP bump.",
+ "request_id": "mobile-app-1507-push-c71a47d50d7e",
+ "seconds": 543.42212767,
+ "credits": 199.81406
+}
