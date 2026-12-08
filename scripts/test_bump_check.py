@@ -339,3 +339,34 @@ def test_owned_bump_still_ties_its_version():
     assert bc.problems(pull(models), [shown], GREEN, {}) == []
     assert bc.problems(pull(models), [other], GREEN, {}) == ["music-assistant-models: the lockfile's new version isn't the title's 1.1.260"]
     assert bc.problems(pull(models), [], GREEN, {}) == ["music-assistant-models: the lockfile doesn't show the new version"]
+
+
+RELEASE = "https://github.com/music-assistant/models/releases/download/1.2.4/x.whl"
+
+
+def release_lock(name, url=RELEASE):
+    return lock("uv.lock", f' name = "{name}"', '-version = "1.2.3"', '+version = "1.2.4"', f'+source = {{ url = "{url}" }}', ' wheels = [',
+                f'+    {{ url = "{url}", hash = "sha256:00" }},')
+
+
+@pytest.mark.parametrize("file, names, expected", [
+    (release_lock("music-assistant-models"), ["music-assistant-models"], []),
+    (lock("requirements.txt", f"+music-assistant-models @ {RELEASE} ; python_version >= '3.12'"), ["music-assistant-models"], []),
+    (release_lock("aiohttp"), ["aiohttp"], ["uv.lock points at github.com, not an official registry", "uv.lock has a source that isn't a registry URL"]),
+    (lock("requirements.txt", f"+aiohttp @ {RELEASE}"), ["aiohttp"], ["requirements.txt points at github.com, not an official registry"]),
+    # only a release download of a repository in our own organisation
+    (release_lock("music-assistant-models", "https://github.com/music-assistant/../evil/releases/download/1/x.whl"), ["music-assistant-models"],
+     ["uv.lock points at github.com, not an official registry", "uv.lock has a source that isn't a registry URL"]),
+    (release_lock("music-assistant-models", "https://github.com/music-assistant/models/releases/download/../../../evil/x.whl"),
+     ["music-assistant-models"], ["uv.lock points at github.com, not an official registry", "uv.lock has a source that isn't a registry URL"]),
+    (release_lock("music-assistant-models", "https://github.com/music-assistant-evil/models/releases/download/1.2.4/x.whl"),
+     ["music-assistant-models"], ["uv.lock points at github.com, not an official registry", "uv.lock has a source that isn't a registry URL"]),
+    (release_lock("music-assistant-models", "https://github.com/music-assistant/models/archive/1.2.4.tar.gz"), ["music-assistant-models"],
+     ["uv.lock points at github.com, not an official registry", "uv.lock has a source that isn't a registry URL"]),
+])
+def test_owned_release_url_allowed(file, names, expected):
+    assert bc.lockfile_problems([file], names) == expected
+
+
+def test_owned_release_bump_passes():
+    assert bc.problems(pull("⬆️ Update music-assistant-models to 1.2.4"), [release_lock("music-assistant-models")], GREEN, {}) == []

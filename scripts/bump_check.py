@@ -17,6 +17,7 @@ PART = re.compile(r"^(?P<name>[^\s,]+)(?:\s+from\s+(?P<old>v?\d\S*)\s+to\s+(?P<n
 VERSION = re.compile(r"v?(\d+(?:\.\d+)*)", re.I)  # all of a version: a pre-release or local tag is unreadable
 URL = re.compile(r"([\w+.-]+)://(?:[^/\s\"'@]*@)?([^/\s\"':]*)")  # its scheme and host, which is empty for a local file
 LOCAL = "a local file"
+RELEASE = re.compile(r"https://github\.com/music-assistant/[\w-][\w.-]*/releases/download/[\w+-][\w.+-]*/[\w+-][\w.+-]*(?=[\s;\"',}]|$)")  # our own
 VALUES = {  # kind: (what a package is fetched from, whether a value that isn't a URL is a problem too)
     "npm": [(re.compile(r'"resolved"\s*:\s*"([^"]*)"'), True)],
     "yarn": [(re.compile(r'^\s*resolved\s+"?([^"\s]*)'), True), (re.compile(r'^\s*resolution:\s*"?([^"\s]*)'), False)],
@@ -193,15 +194,18 @@ def lockfile_problems(files, names):
                 unknown = True
             elif package not in wanted:
                 others.add(package)
+            ours = package is not None and owned(package)  # an owned package may come from our own release downloads
             if kind == "requirements":
-                hosts.update(where(*url) for url in URL.findall(content))
+                hosts.update(where(url[1], url[2]) for url in URL.finditer(content) if not (ours and RELEASE.match(content, url.start())))
             for rx, strict in VALUES.get(kind, []):
                 for value in rx.findall(content):
+                    if ours and RELEASE.fullmatch(value):
+                        continue
                     if match := URL.search(value):
                         hosts.add(where(match[1], match[2]))
                     elif strict:
                         loose = True
-            if kind == "toml" and re.search(r"\bsource\s*=\s*\{", content) and "registry" not in content:
+            if kind == "toml" and re.search(r"\bsource\s*=\s*\{", content) and "registry" not in content and not (ours and RELEASE.search(content)):
                 loose = True
         for host in sorted(hosts - {None}):
             problems.append(f"{path} points at {host}, not an official registry")
