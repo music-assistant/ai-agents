@@ -1,4 +1,4 @@
-"""Tests for the workflows the triage run dispatches: queue-merge.yml. Run: python -m pytest scripts/test_dispatched_workflows.py"""
+"""Tests for the workflows the triage run and dashboard.yml dispatch: queue-merge.yml and board-update.yml. Run: python -m pytest scripts/test_dispatched_workflows.py"""
 
 import json
 import re
@@ -159,3 +159,148 @@ def test_a_change_request_leaves_a_server_merge_request_as_it_was(tmp_path, monk
     approved = team_review("alice", "APPROVED", "2026-12-08T10:00:00Z")
     asked = team_review("dave", "CHANGES_REQUESTED", "2026-12-08T11:00:00Z", uid=2001)
     assert check(tmp_path, monkeypatch, "server", reviews=[approved, asked], base="dev", permission="admin", author="bob") is None
+
+
+WORKFLOWS = {name: yaml.safe_load((HERE.parent / ".github/workflows" / name).read_text()) for name in ("queue-merge.yml", "board-update.yml")}
+ACTORS = "github.actor == 'Bot-MArley' || github.actor == 'github-actions[bot]'"
+
+
+def test_queue_and_board_accept_both_actors():
+    for workflow in WORKFLOWS.values():
+        assert workflow["jobs"] and all(job["if"] == ACTORS for job in workflow["jobs"].values())
+
+
+# Each job's permissions and its steps' run text before Actions could dispatch them (116d9ac8c)
+CHECKS = {
+    ("queue-merge.yml", "queue"): ({"contents": "read"}, {
+        "Check the request, the requester and the approval": r"""set -euo pipefail
+[[ "$REPO" =~ ^(server|frontend|models)$ ]] || { echo "::error::repo must be server, frontend or models"; exit 1; }
+[[ "$PR" =~ ^[0-9]+$ ]] || { echo "::error::pr must be a number"; exit 1; }
+[[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::head_sha must be a full commit SHA"; exit 1; }
+gh api "repos/music-assistant/$REPO/pulls/$PR" > pr.json
+gh api --paginate "repos/music-assistant/$REPO/pulls/$PR/files?per_page=100" --jq '.[]' > files.jsonl
+gh api --paginate "repos/music-assistant/$REPO/pulls/$PR/reviews?per_page=100" --jq '.[]' > reviews.jsonl
+GH_TOKEN=$STATE_TOKEN gh api "repos/$GITHUB_REPOSITORY/contents/poller.json?ref=poller-state" \
+  -H "Accept: application/vnd.github.raw" > poller.json
+jq --arg key "$REPO#$PR" '.merge_requests[$key] // {}' poller.json > merge.json
+# The comment the request came from, the requester's permission on the PR's repo, and outside server the head's
+# check runs, or in server the provider's manifest on the base branch and at this head (null when missing)
+echo '{}' > comment.json
+echo '{}' > permission.json
+: > checks.jsonl
+echo null > base-manifest.json
+echo null > head-manifest.json
+by=$(jq -r '.by // empty' merge.json)
+id=$(jq -r '.id // empty' merge.json)
+if [[ "$by" =~ ^[A-Za-z0-9-]+$ && "$id" =~ ^[0-9]+$ ]]; then
+  where=$(jq -r 'if .kind == "review" then "pulls" else "issues" end' merge.json)
+  gh api "repos/music-assistant/$REPO/$where/comments/$id" > comment.json || echo '{}' > comment.json
+  gh api "repos/music-assistant/$REPO/collaborators/$by/permission" > permission.json || echo '{}' > permission.json
+fi
+if [ "$REPO" != server ]; then
+  gh api --paginate "repos/music-assistant/$REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+    --jq '.check_runs[]' > checks.jsonl
+else
+  provider=$(python3 -c 'import json, sys; sys.path.insert(0, "scripts"); from poll_replies import owned_provider; print(owned_provider([json.loads(l) for l in open("files.jsonl") if l.strip()]) or "")')
+  if [[ "$provider" =~ ^[a-z0-9_]+$ ]]; then
+    base_ref=$(jq -r .base.ref pr.json)
+    for side in base head; do
+      ref=$([ $side = base ] && echo "$base_ref" || echo "$HEAD_SHA")
+      gh api "repos/music-assistant/$REPO/contents/music_assistant/providers/$provider/manifest.json?ref=$ref" \
+        -H "Accept: application/vnd.github.raw" > "$side-manifest.json" 2>/dev/null || echo null > "$side-manifest.json"
+    done
+  fi
+fi
+python3 - <<'PY'
+import json, os, sys
+sys.path.insert(0, "scripts")
+from poll_replies import BOT_ID, changes_requested, checks_of, checks_off, find_command, merge_refusals, team_list
+pr = json.load(open("pr.json"))
+files = [json.loads(line) for line in open("files.jsonl") if line.strip()]
+reviews = [json.loads(line) for line in open("reviews.jsonl") if line.strip()]
+checks = checks_of(json.loads(line) for line in open("checks.jsonl") if line.strip())
+poller, merge, comment, permission, base_manifest, head_manifest = (json.load(open(f)) for f in (
+    "poller.json", "merge.json", "comment.json", "permission.json", "base-manifest.json", "head-manifest.json"))
+repo, head, number = os.environ["REPO"], os.environ["HEAD_SHA"], os.environ["PR"]
+team = team_list(os.environ["GITHUB_REPOSITORY"], os.environ["STATE_TOKEN"])
+problems = []
+if len(team) < 5:
+    problems.append("couldn't read the Team list from CLAUDE.md")
+if pr["state"] != "open" or pr.get("draft"):
+    problems.append("PR must be open and not a draft")
+if pr["head"]["sha"] != head:
+    problems.append("PR head moved")
+if f"{repo}#{number}" in poller.get("muted", []):
+    problems.append("PR is muted (@Bot-MArley stop)")
+if merge.get("head_sha") != head:
+    problems.append("no merge request covers this head")
+else:
+    on_this_pr = (comment.get("issue_url") or comment.get("pull_request_url") or "").endswith(
+        (f"/{repo}/issues/{number}", f"/{repo}/pulls/{number}"))
+    if not (merge.get("by") == (comment.get("user") or {}).get("login") and on_this_pr
+            and find_command(comment.get("body") or "") == "merge"):
+        problems.append("the merge request isn't its requester's own merge comment on this PR")
+    else:
+        problems += merge_refusals(merge["by"], pr, files, base_manifest, head_manifest, team,
+                                   permission.get("permission") == "admin")
+# An approval of this exact commit, by Bot-MArley or a Team member
+approvers = sorted({r["user"]["login"] for r in reviews
+                    if r.get("state") == "APPROVED" and r.get("commit_id") == head and r.get("user")
+                    and (r["user"]["id"] == BOT_ID or r["user"]["login"].lower() in team)})
+if not approvers:
+    problems.append("this commit has no approval from Bot-MArley or a maintainer")
+# Server's merge queue runs CI itself and GitHub holds its change requests; frontend and models are merged as they are now
+if repo != "server":
+    if changes_requested(reviews, team):
+        problems.append("a maintainer's change request is still open")
+    problems += [f"{name} isn't green" for name in checks_off(repo, checks)]
+if problems:
+    sys.exit("::error::not queueing: " + "; ".join(problems))
+print(f"queueing at @{merge['by']}'s request; approved by {', '.join(approvers)}")
+PY
+""",
+        "Queue it": r"""set -euo pipefail
+gh api -X PUT "repos/music-assistant/$REPO/pulls/$PR/merge-async" -f merge_action=merge_queue -f sha="$HEAD_SHA" > response.json
+cat response.json
+id=$(jq -r '.id // empty' response.json)
+[ -n "$id" ] || exit 0  # already queued or merged
+for _ in $(seq 1 12); do
+  status=$(gh api "repos/music-assistant/$REPO/pulls/$PR/merge-async/$id" --jq .status)
+  echo "status: $status"
+  case "$status" in
+    enqueued|merged) exit 0 ;;
+    failed) gh api "repos/music-assistant/$REPO/pulls/$PR/merge-async/$id"; exit 1 ;;
+  esac
+  sleep 10
+done
+echo "::warning::queue request still $status after 2 minutes; the next triage run checks the PR"
+""",
+        "Merge it": r"""set -euo pipefail
+# A refused merge (behind main, unresolved conversations) fails the run, and a maintainer merges it
+gh api -X PUT "repos/music-assistant/$REPO/pulls/$PR/merge" -f merge_method=squash -f sha="$HEAD_SHA"
+""",
+    }),
+    ("board-update.yml", "update"): ({"contents": "read"}, {
+        "Check and apply": r"""python3 scripts/board_update.py""",
+    }),
+}
+
+
+def test_their_checks_are_unchanged():
+    jobs = {(name, job_name): (job["permissions"], {step["name"]: step["run"] for step in job["steps"] if "run" in step})
+            for name, workflow in WORKFLOWS.items() for job_name, job in workflow["jobs"].items()}
+    assert jobs == CHECKS
+    assert all(workflow["permissions"] == {} for workflow in WORKFLOWS.values())
+
+
+ACTIONS_BULLET = (
+    '- When the payload has `"actions": "github"`, GitHub Actions takes this run\'s actions on GitHub: hardware asks and drafts, '
+    "approvals, the board's links, offers, items and ticks, and merge queueing. Post, approve, dispatch and move to draft nothing, "
+    "and request no reviews. Do everything else as usual, record what you find on GitHub in `state.json` (Actions' posts and runs "
+    "count as yours), and keep the dashboard current."
+)
+
+
+def test_triage_md_has_the_actions_bullet():
+    section = (HERE.parent / "TRIAGE.md").read_text(encoding="utf-8").split("\n## Which PRs to review\n", 1)[1]
+    assert next(line for line in section.splitlines() if line.startswith("- ")) == ACTIONS_BULLET

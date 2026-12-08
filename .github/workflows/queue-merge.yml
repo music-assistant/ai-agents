@@ -1,7 +1,8 @@
 # Merge a PR as Bot-MArley after someone with the authority asked for it: server's through its merge queue, frontend's and
-# models' with a squash merge. The triage routine dispatches this when a recorded `@Bot-MArley merge` request covers the
-# PR's current head and that head is approved. It is the code-level backstop for merging: it checks the request, the
-# requester's authority, the approval and, outside server, CI again with the reply poller's rules, whatever the routine was told.
+# models' with a squash merge, dispatched by the triage run or by `dashboard.yml` when a recorded `@Bot-MArley merge`
+# request covers the PR's current head and that head is approved. It is the code-level backstop for merging: it checks the
+# request, the requester's authority, the approval and, outside server, CI again with the reply poller's rules, whatever its
+# dispatcher was told.
 
 name: Queue merge
 run-name: Queue ${{ inputs.repo }}#${{ inputs.pr }} ${{ inputs.head_sha }}
@@ -34,7 +35,7 @@ jobs:
   queue:
     name: Queue
     runs-on: ubuntu-latest
-    if: github.actor == 'Bot-MArley'
+    if: github.actor == 'Bot-MArley' || github.actor == 'github-actions[bot]'
     permissions:
       contents: read  # for poller.json on this repo's poller-state branch and the Team list
     env:
