@@ -250,7 +250,7 @@ def _undone(key, facts, items, head):
         if target is None or not action_ledger.settled(done, key, item["action"], target):
             kept.append(item)
         elif spent := action_ledger.gave_up(done, key, item["action"], target):
-            kept.append(note(item["action"], f"question: gave up after {spent['tries']} failed tries ({spent.get('why') or 'no reason given'})"))
+            kept.append(note(item["action"], f"question: gave up after {action_ledger.failures(spent)} failed tries ({spent.get('why') or 'no reason given'})"))
     return kept
 
 

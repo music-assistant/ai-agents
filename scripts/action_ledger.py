@@ -1,6 +1,7 @@
 """What Actions has done on each PR, so that no action is taken twice (Ruling R4). A pure module: the build reads and writes the file.
 
-The file is {"done": {id: record}}, and a record is {"key", "action", "target", "head", "time", "outcome", "tries", "url"?, "why"?, "data"?}.
+The file is {"done": {id: record}}, and a record is {"key", "action", "target", "head", "time", "outcome", "tries", "reads"?, "url"?, "why"?, "data"?}:
+"tries" counts the action's own failures, "reads" the failed reads of GitHub before it, and MAX_TRIES of either gives it up.
 A tick's data is what its dispatch sends, {"items": [...]}, so that a failed tick can be sent again once its PR has left the build.
 """
 from datetime import datetime, timedelta
@@ -34,32 +35,46 @@ def of_key(ledger, key):
     return {i: record for i, record in (ledger.get("done") or {}).items() if record["key"] == key}
 
 
+def _spent(record):
+    return record["tries"] >= MAX_TRIES or record.get("reads", 0) >= MAX_TRIES
+
+
+def failures(record):
+    """How many times the action failed, its failed reads included."""
+    return record["tries"] + record.get("reads", 0)
+
+
 def settled(done, key, action, target):
-    """True once the action was posted or dispatched, or failed MAX_TRIES times."""
+    """True once the action was posted or dispatched, or failed MAX_TRIES times, or its reads did."""
     record = done.get(ident(key, action, target))
-    return bool(record) and (record["outcome"] in SETTLED or record["tries"] >= MAX_TRIES)
+    return bool(record) and (record["outcome"] in SETTLED or _spent(record))
 
 
 def gave_up(done, key, action, target):
-    """The record of an action that failed MAX_TRIES times, else None."""
+    """The record of an action that failed MAX_TRIES times, or whose reads did, else None."""
     record = done.get(ident(key, action, target))
-    return record if record and record["outcome"] not in SETTLED and record["tries"] >= MAX_TRIES else None
+    return record if record and record["outcome"] not in SETTLED and _spent(record) else None
 
 
 def record(ledger, key, item, target, head, outcome, now, url=None, why=None, data=None, tried=True):
-    """Record an action's outcome: posted, dispatched or failed. A failure counts one more try, unless the action wasn't tried."""
+    """Record an action's outcome: posted, dispatched or failed. A failure counts one more try, or one more read when the action wasn't
+    tried. A failure never replaces a posted or dispatched record, so that nothing is sent twice."""
     done = ledger.setdefault("done", {})
     i = ident(key, item["action"], target)
-    tries = (done.get(i) or {}).get("tries", 0) + (1 if outcome == "failed" and tried else 0)
-    extra = {name: value for name, value in (("url", url), ("why", why), ("data", data)) if value is not None}
+    old = done.get(i) or {}
+    if outcome == "failed" and old.get("outcome") in SETTLED:
+        return
+    tries = old.get("tries", 0) + (1 if outcome == "failed" and tried else 0)
+    reads = old.get("reads", 0) + (1 if outcome == "failed" and not tried else 0)
+    extra = {name: value for name, value in (("reads", reads or None), ("url", url), ("why", why), ("data", data)) if value is not None}
     done[i] = {"key": key, "action": item["action"], "target": target, "head": head, "time": now.isoformat(), "outcome": outcome, "tries": tries, **extra}
 
 
 def replays(ledger):
-    """The ticks to send again: failed, with their data and tries left."""
+    """The ticks to send again: failed, with their data and tries and reads left."""
     return [{"key": r["key"], "action": "board tick", "issue": int(r["target"]), "items": r["data"]["items"]}
             for r in (ledger.get("done") or {}).values()
-            if r["action"] == "board tick" and r["outcome"] == "failed" and r.get("data") and r["tries"] < MAX_TRIES]
+            if r["action"] == "board tick" and r["outcome"] == "failed" and r.get("data") and not _spent(r)]
 
 
 def routine_fields(ledger, key, asked=None):

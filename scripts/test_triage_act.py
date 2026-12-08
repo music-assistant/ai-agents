@@ -428,15 +428,44 @@ def test_failure_is_recorded_and_raises_nothing(gh, capsys):
 def test_a_failed_read_again_is_no_try_of_the_action(gh, capsys):
     gh.broken.add("repos/music-assistant/server/pulls/1")
     result, run = act(gh, ask(gh))
-    assert result["outcome"] == "failed: RuntimeError" and run.ledger == {} and gh.posted == []
+    assert result["outcome"] == "failed: RuntimeError" and gh.posted == []
+    assert (done(run, "ask hardware", "")["tries"], done(run, "ask hardware", "")["reads"]) == (0, 1)
     merged(gh)
     [result] = triage_act.act_ticks([tick()], run)  # a tick is kept to send again, with no try spent
     assert result["outcome"] == "failed: RuntimeError" and gh.sent == []
-    assert (done(run, "board tick", "7")["outcome"], done(run, "board tick", "7")["tries"]) == ("failed", 0)
+    assert [done(run, "board tick", "7")[field] for field in ("outcome", "tries", "reads")] == ["failed", 0, 1]
     gh.broken.clear()
     [result] = triage_act.act_ticks([], run)
     assert result == {**tick(), "outcome": "dispatched"}
     assert "couldn't read server#1 again before ask hardware: RuntimeError" in capsys.readouterr().out
+
+
+def test_reads_that_keep_failing_give_the_action_up_as_tries_would(gh):
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    run = run_of(gh)
+    outcomes = [act(gh, ask(gh), run)[0]["outcome"] for _ in range(action_ledger.MAX_TRIES)]
+    assert outcomes == ["failed: RuntimeError"] * (action_ledger.MAX_TRIES - 1) + [f"failed: gave up after {action_ledger.MAX_TRIES} tries"]
+    gh.broken.clear()
+    assert act(gh, ask(gh), run)[0]["outcome"] == f"failed: gave up after {action_ledger.MAX_TRIES} tries" and gh.posted == []
+    merged(gh)
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    for _ in range(action_ledger.MAX_TRIES):
+        triage_act.act_ticks([tick()], run)
+    assert action_ledger.replays(run.ledger) == []
+    gh.broken.clear()
+    assert triage_act.act_ticks([], run) == [] and gh.sent == []
+
+
+def test_a_done_tick_whose_read_fails_stays_done_and_is_not_sent_again(gh):
+    merged(gh)
+    run = run_of(gh)
+    assert triage_act.act_ticks([tick()], run) == [{**tick(), "outcome": "dispatched"}]
+    gh.broken.add("repos/music-assistant/server/pulls/1")
+    assert triage_act.act_ticks([tick()], run) == [{**tick(), "outcome": "skipped: already done"}]
+    action_ledger.record(run.ledger, KEY, tick(), "7", None, "failed", gh.now, why="RuntimeError", tried=False)
+    assert done(run, "board tick", "7")["outcome"] == "dispatched" and action_ledger.replays(run.ledger) == []
+    gh.broken.clear()
+    assert triage_act.act_ticks([], run) == [] and len(gh.sent) == 1
 
 
 def test_dry_run_sends_nothing(gh, capsys):

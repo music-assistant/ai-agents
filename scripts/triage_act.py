@@ -42,14 +42,16 @@ def _attempt(key, item, head, run):
         pr.log(f"would {action} on {key}")
         return item
     target = None if action == "board create" else action_ledger.target_of(item, head)
+    if target is not None and (said := _ledger_says(run.ledger, key, action, target)):
+        return {**item, "outcome": said}
     try:
         pull, poller = _fresh(key, run)
-    except Exception as err:  # no try of the action: a tick is kept to send again, anything else is planned again
+    except Exception as err:  # no try of the action, but a read: a tick is kept to send again, anything else is planned again
         why = type(err).__name__
         pr.log(f"warning: couldn't read {key} again before {action}: {why}")
-        if _data(item):
+        if target is not None:
             action_ledger.record(run.ledger, key, item, target, head, "failed", run.now, why=why, data=_data(item), tried=False)
-        return {**item, "outcome": f"failed: {why}"}
+        return _given_up({**item, "outcome": f"failed: {why}"}, key, target, run)
     try:
         if action == "board create":
             request = ((poller.get("board_requests") or {}).get(key) or {}).get("id")
@@ -64,9 +66,15 @@ def _attempt(key, item, head, run):
         if target is not None:
             action_ledger.record(run.ledger, key, item, target, head, "failed", run.now, why=why, data=_data(item))
         outcome = f"failed: {why}"
-    if outcome.startswith("failed: ") and target is not None and (spent := action_ledger.gave_up(run.ledger.get("done") or {}, key, action, target)):
-        outcome = f"failed: gave up after {spent['tries']} tries"
-    return {**item, "outcome": outcome}
+    return _given_up({**item, "outcome": outcome}, key, target, run)
+
+
+def _given_up(item, key, target, run):
+    """The item, its outcome the give-up once its tries or reads are spent."""
+    if item["outcome"].startswith("failed: ") and target is not None and (
+            spent := action_ledger.gave_up(run.ledger.get("done") or {}, key, item["action"], target)):
+        return {**item, "outcome": f"failed: gave up after {action_ledger.failures(spent)} tries"}
+    return item
 
 
 def _fresh(key, run):
@@ -83,7 +91,7 @@ def _ledger_says(ledger, key, action, target):
     """Why the ledger stops the action, or None."""
     done = ledger.get("done") or {}
     if spent := action_ledger.gave_up(done, key, action, target):
-        return f"failed: gave up after {spent['tries']} tries"
+        return f"failed: gave up after {action_ledger.failures(spent)} tries"
     return "skipped: already done" if action_ledger.settled(done, key, action, target) else None
 
 

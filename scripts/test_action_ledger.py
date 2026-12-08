@@ -55,6 +55,29 @@ def test_failed_counts_tries():
     assert "why" not in ledger["done"]["server#7|board link|5"]
 
 
+def test_failed_reads_count_apart_from_tries_and_give_up_alike():
+    ledger, tick = {}, {"key": KEY, "action": "board tick", "issue": 5, "items": ["Plays"]}
+    for _ in range(ledger_.MAX_TRIES - 1):
+        ledger_.record(ledger, KEY, tick, "5", None, "failed", NOW, why="RuntimeError", data={"items": ["Plays"]}, tried=False)
+    [record] = ledger["done"].values()
+    assert (record["tries"], record["reads"]) == (0, ledger_.MAX_TRIES - 1) and ledger_.replays(ledger) == [tick]
+    assert not ledger_.settled(ledger["done"], KEY, "board tick", "5")
+    ledger_.record(ledger, KEY, tick, "5", None, "failed", NOW, why="RuntimeError", data={"items": ["Plays"]}, tried=False)
+    assert ledger_.settled(ledger["done"], KEY, "board tick", "5") and ledger_.replays(ledger) == []
+    assert ledger_.failures(ledger_.gave_up(ledger["done"], KEY, "board tick", "5")) == ledger_.MAX_TRIES
+
+
+def test_a_failure_never_replaces_a_settled_record():
+    ledger, item = {}, {"action": "board tick", "issue": 5}
+    for outcome in ledger_.SETTLED:
+        ledger_.record(ledger, KEY, item, "5", None, outcome, NOW, data={"items": ["Plays"]})
+        for tried in (True, False):
+            ledger_.record(ledger, KEY, item, "5", None, "failed", NOW + timedelta(hours=1), why="RuntimeError", data={"items": ["Plays"]}, tried=tried)
+        assert ledger["done"]["server#7|board tick|5"] == {"key": KEY, "action": "board tick", "target": "5", "head": None, "time": NOW.isoformat(),
+                                                           "outcome": outcome, "tries": 0, "data": {"items": ["Plays"]}}
+    assert ledger_.replays(ledger) == []
+
+
 def test_replays_only_failed_ticks_with_tries_left():
     ledger = {}
     tick = {"key": KEY, "action": "board tick", "issue": 5, "items": ["Plays"]}
