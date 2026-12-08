@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "d9d410bae572320a43a9fc1488ba9edd670636a6",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 455,
+   "explanation": "This private method has a multi-line docstring that explains its internals and the history of an older version. The repository standards and team guidelines ask for a one-line docstring on private methods.",
+   "fix": "Use a one-line docstring, such as \"Take off the playlist's images that the server can no longer serve.\", and move the background to a short inline comment if it is needed."
+  },
+  {
+   "severity": "minor",
+   "file": "music_assistant/providers/playlist_metadata/__init__.py",
+   "line": 447,
+   "explanation": "The comment says the built-in provider answers from the path without a fetch. That is not true for uploaded `custom_images/...` covers: `resolve_image` reads the whole file. So every refresh, and the two-hourly cleanup over all library playlists, reads each custom playlist cover into memory just to check it.",
+   "fix": "Fix the comment, or treat `custom_images/` paths as servable by checking that the file exists instead of calling `resolve_image`."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change stays inside the playlist_metadata provider and its tests. The only other caller of the moved `_is_unservable`, `AIArtwork._has_own_artwork`, now calls the provider's copy, which keeps the old checks and adds a provider-name check.",
+   "file": "music_assistant/providers/playlist_metadata/ai.py",
+   "line": 1167
+  },
+  {
+   "fact": "Removing the images in place sticks: enrichment saves the same playlist object with overwrite=True even when `get_playlist_metadata` returns None.",
+   "file": "music_assistant/controllers/metadata/enrichment.py",
+   "line": 816
+  }
+ ],
+ "unread": [],
+ "summary": "The fix drops built-in images that can only return 404, both on metadata refresh and in the periodic cleanup, and the new tests cover both paths. Only two minor points: a private-method docstring that goes against the standards, and a misleading comment about the cost of the check for uploaded covers.",
+ "request_id": "server-8775-push-d9d410bae572",
+ "seconds": 84.361293854,
+ "credits": 37.44908
+}
