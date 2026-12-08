@@ -12,19 +12,31 @@ CLAUDE = "# CLAUDE.md\n\n## Team\nThe maintainers.\n\nalice, bob\n\n## Leads\nTh
 METHODS = ("GET ", "POST ", "PUT ", "PATCH ", "DELETE ")
 
 
-def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue", reply_to=None, updated_minutes_ago=None):
-    """A comment with the fields the poller reads; updated_at is created_at unless updated_minutes_ago is given."""
+def comment(id, repo, pr_number, body, login="alice", minutes_ago=1, kind="issue", reply_to=None, updated_minutes_ago=None, on="pull"):
+    """A comment with the fields the poller reads; updated_at is created_at unless updated_minutes_ago is given. on: pull, or issues
+    for a comment on an issue."""
     base = f"https://api.github.com/repos/{pr.ORG}/{repo}"
     anchor = f"discussion_r{id}" if kind == "review" else f"issuecomment-{id}"
     item = {"id": id, "body": body, "user": {"login": login, "id": 1000 + id, "type": "User"},
             "created_at": (pr.NOW - timedelta(minutes=minutes_ago)).isoformat(),
-            "html_url": f"https://github.com/{pr.ORG}/{repo}/pull/{pr_number}#{anchor}",
+            "html_url": f"https://github.com/{pr.ORG}/{repo}/{on}/{pr_number}#{anchor}",
             "_repo": repo, "_kind": kind}
     if updated_minutes_ago is not None:
         item["updated_at"] = (pr.NOW - timedelta(minutes=updated_minutes_ago)).isoformat()
     if kind == "review":
         item["pull_request_url"] = f"{base}/pulls/{pr_number}"
         item["in_reply_to_id"] = reply_to
+    return item
+
+
+def issue(number, body="The radio stops after a minute.", login="dave", minutes_ago=1, labels=(), state="open", pull_request=False):
+    """An issue of support as GitHub lists it; updated_at is created_at."""
+    at = (pr.NOW - timedelta(minutes=minutes_ago)).isoformat()
+    item = {"number": number, "title": f"Issue {number}", "body": body, "state": state, "labels": [{"name": name} for name in labels],
+            "user": {"login": login, "id": 2000 + number, "type": "User"}, "created_at": at, "updated_at": at,
+            "html_url": f"https://github.com/{pr.ORG}/support/issues/{number}"}
+    if pull_request:
+        item["pull_request"] = {"url": f"https://api.github.com/repos/{pr.ORG}/support/pulls/{number}"}
     return item
 
 
@@ -70,6 +82,12 @@ class FakeGitHub:
         self.compares = {}  # (repo, "base...head"): the files of that comparison; one not there answers 404
         self.backlog = {}  # number: {"issue": the backlog issue, "comments": its comments}
         self.state_json = {}  # the branch: the text of state.json on it
+        self.issues = {}  # support's issues (and PRs, as GitHub lists them with the issues), by number
+        self.editors = {}  # a support issue's number: the login GraphQL names as the last to edit its body
+        self.support = {"last_seen": (pr.NOW - timedelta(minutes=10)).isoformat(), "issues": {}, "pending": [], "started": [], "starts": []}
+        self.support_sha, self.support_saves = "u0", 0  # support.json on support-state, as the router saved it
+        self.support_dispatched = []  # the dispatches of support.yml that landed: their inputs, with the request read
+        self.support_runs = []  # support.yml's runs, newest first; a dispatch adds one
         self.gate, self.gate_sha, self.gate_saves = None, None, 0  # gate.json on gate-state, as the gate saved it
         self.results = {}  # "results/...json": its value on gpt-results, which the gate reads
         self.dashboard_runs = []  # dashboard.yml's runs, newest first, each {"id", "status"}
@@ -161,6 +179,9 @@ class FakeGitHub:
             return result
         if path in self.elsewhere:
             return copy.deepcopy(self.elsewhere[path])
+        if route == "graphql":
+            editor = self.editors.get(body["variables"]["number"])
+            return {"data": {"repository": {"issue": {"editor": editor and {"login": editor}}}}}
         match = re.match(rf"repos/{pr.ORG}/([\w-]+)/(.*)", route)
         if not match:
             return None
@@ -174,7 +195,10 @@ class FakeGitHub:
             if accept == "application/vnd.github.diff":
                 return self.diffs.get(f"{repo}#{rest.removeprefix('pulls/')}", "")
             result = self._get(repo, rest)
-            if rest in ("issues/comments", "pulls/comments") and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
+            if repo == "support" and rest == "issues":
+                result = sorted((i for i in result if "state=open" not in query or i["state"] == "open"), key=lambda i: i["updated_at"])
+            listing = rest in ("issues/comments", "pulls/comments") or (repo == "support" and re.fullmatch(r"issues(/\d+/comments)?", rest))
+            if listing and (since := re.search(r"(?:^|&)since=([^&]+)", query)):
                 cutoff = pr.parse_time(since.group(1))
                 result = [c for c in result if pr.parse_time(c.get("updated_at") or c["created_at"]) >= cutoff]
             if isinstance(result, list) and "direction=desc" in query:
@@ -195,6 +219,17 @@ class FakeGitHub:
             return text if raw or text is None else {"content": base64.b64encode(text.encode()).decode(), "sha": "m0"}
         if rest == "contents/gate.json":
             return self._gate(method, body)
+        if rest == "contents/support.json":
+            return self._support_state(method, body, query)
+        if rest == "actions/workflows/support.yml/dispatches":
+            inputs = body["inputs"]
+            assert body["ref"] == "main" and all(isinstance(value, str) for value in inputs.values())
+            self.support_dispatched.append(dict(inputs, request=json.loads(base64.b64decode(inputs["request"]))))
+            self.support_runs.insert(0, {"display_title": f"Support {inputs['request_id']} attempt {inputs['attempt']}", "status": "queued",
+                                         "created_at": self.now.isoformat()})
+            return {}
+        if rest.startswith("actions/workflows/support.yml/runs"):
+            return self._listing(self.support_runs, query)
         if rest.startswith("contents/results/") and method == "GET":
             there = self.results.get(rest.removeprefix("contents/")) if query == "ref=gpt-results" else None
             return None if there is None else {"content": base64.b64encode(json.dumps(there).encode()).decode(), "sha": "r0"}
@@ -242,6 +277,17 @@ class FakeGitHub:
         self.gate_sha = f"g{self.gate_saves}"
         return {"content": {"sha": self.gate_sha}}
 
+    def _support_state(self, method, body, query):
+        """GET or PUT of support.json on support-state."""
+        if method == "GET":
+            return {"content": base64.b64encode(json.dumps(self.support).encode()).decode(), "sha": self.support_sha} if query == "ref=support-state" else None
+        if body.get("branch") != "support-state" or body.get("sha") != self.support_sha:
+            raise RuntimeError("sha conflict") from urllib.error.HTTPError("support.json", 409, "Conflict", {}, None)
+        self.support = json.loads(base64.b64decode(body["content"]))
+        self.support_saves += 1
+        self.support_sha = f"u{self.support_saves}"
+        return {"content": {"sha": self.support_sha}}
+
     def _respond(self, what, body, query):
         """POST a dispatch of respond.yml, or GET its runs."""
         if what == "runs":
@@ -288,6 +334,8 @@ class FakeGitHub:
         found = [(d, "Respond", self.runs) for d in self.dispatched if d["request_id"] == request_id and attempt in (None, d["attempt"])]
         found += [({**d, "attempt": int(d["attempt"]), "pr": int(d["pr"])}, "Review", self.review_runs) for d in self.review_dispatched
                   if d["request_id"] == request_id and d["shadow"] == "false" and attempt in (None, int(d["attempt"]))]
+        found += [({"repo": "support", "pr": int(d["issue"]), "attempt": int(d["attempt"])}, "Support", self.support_runs)
+                  for d in self.support_dispatched if d["request_id"] == request_id and attempt in (None, int(d["attempt"]))]
         sent, workflow, runs = found[-1]
         title = f"{workflow} {request_id} attempt {sent['attempt']}"
         next(r for r in runs if r["display_title"] == title)["status"] = "completed"
@@ -297,7 +345,7 @@ class FakeGitHub:
             log[:] = [e for e in log if e["request_id"] != request_id] + [entry]
 
     def _on_pr(self, items, repo, number):
-        return [c for c in items[repo] if c["html_url"].split("#")[0].endswith(f"/pull/{number}")]
+        return [c for c in items[repo] if c["html_url"].split("#")[0].endswith((f"/pull/{number}", f"/issues/{number}"))]
 
     def _get(self, repo, rest):
         if match := re.fullmatch(r"compare/(.+)", rest):
@@ -309,6 +357,10 @@ class FakeGitHub:
             match = re.fullmatch(r"issues/(\d+)(/comments)?", rest)
             item = self.backlog.get(int(match.group(1))) if match else None
             return None if item is None else copy.deepcopy(item["comments"] if match.group(2) else item["issue"])
+        if repo == "support" and rest == "issues":
+            return [copy.deepcopy(item) for item in self.issues.values()]
+        if repo == "support" and (match := re.fullmatch(r"issues/(\d+)", rest)):
+            return copy.deepcopy(self.issues.get(int(match.group(1))))
         if rest == "issues/comments":
             return self.comments[repo]
         if rest == "pulls/comments":
