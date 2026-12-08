@@ -1,0 +1,34 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "32c9421be1dd4203679c6e432e8515a472a071df",
+ "findings": [
+  {
+   "severity": "problem",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 609,
+   "explanation": "The join code is a party-guest code. This change sends the guest token through the normal `authorize` path, so it replaces the user's saved token for that server. The guest also gets the full app UI, the startup requests a guest cannot make, and the normal reconnect when the token expires after one day. The project's party-guest plan marks a separate guest session, a guest-only screen and session-end handling as required before join-code sign-in ships.",
+   "principle": "Fix a problem at its root cause and correct owning location, not with a workaround; follow the project's documented design for party guest access (separate guest session, restricted UI, session-end handling)",
+   "citation_url": "https://github.com/music-assistant/mobile-app/blob/main/.claude/party-guest-investigation.md"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/ServiceClient.kt",
+   "line": 16,
+   "explanation": "The interface default `loginWithJoinCode(code) = Unit` does nothing without any error. An implementation that does not override it accepts the call, and `manualLogin` then stays in `AuthState.Loading` without showing a failure. Make the method abstract like `login`, or make the default throw.",
+   "principle": "Never silently swallow errors or collapse failures into a silent default",
+   "citation_url": "https://github.com/music-assistant/server/pull/1214#discussion_r1557137671"
+  },
+  {
+   "severity": "minor",
+   "file": "composeApp/src/commonMain/kotlin/io/music_assistant/client/api/KtorServiceClient.kt",
+   "line": 610,
+   "explanation": "`AuthenticationManager.loginWithJoinCode` already trims the code, so the second `trim()` here is not needed. Trim in one place only, as the token login does.",
+   "principle": "Prefer the simplest solution that works",
+   "citation_url": "https://github.com/music-assistant/server/pull/2868#issuecomment-3707463614"
+  }
+ ],
+ "request_id": "mobile-app-1499-push-32c9421be1dd",
+ "seconds": 60.458073842999966,
+ "credits": 55.52186
+}
