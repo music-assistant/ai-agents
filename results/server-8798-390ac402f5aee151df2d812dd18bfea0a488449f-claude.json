@@ -1,0 +1,39 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "390ac402f5aee151df2d812dd18bfea0a488449f",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "Restoring a queue now schedules one debounced save. That save goes through the same `_schedule_queue_save` path, with the same task_id, as every `signal_update`. Startup adds at most one save per player, and it collapses with any update that follows.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2928
+  },
+  {
+   "fact": "The rewrite happens only when `from_cache` succeeded. A failed or incompatible restore leaves `restored` False, so saved rows that could not be read are not overwritten.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 1763
+  },
+  {
+   "fact": "`last_saved_state` starts as None on restored data, so the first save after a restore writes the state row with the new expiration even if nothing changed.",
+   "file": "music_assistant/controllers/player_queues/state.py",
+   "line": 157
+  },
+  {
+   "fact": "The other readers of the queue cache rows, the local audio cleanup and the playback method migrations, read them with `get` and `get_all` and do not depend on the expiration, so the longer lifetime does not change their behavior.",
+   "file": "music_assistant/controllers/config/retired_local_audio.py",
+   "line": 187
+  },
+  {
+   "fact": "Removing a player still deletes both rows explicitly through `purge_saved_queue`, so the long expiration does not leave rows behind for removed players.",
+   "file": "music_assistant/controllers/player_queues/controller.py",
+   "line": 2000
+  }
+ ],
+ "unread": [],
+ "summary": "No findings: saved queues now get a long expiration and are written again once after a restore. Failed restores are not overwritten, the README is updated, and no schema number needs a bump.",
+ "request_id": "server-8798-issue-7534414148",
+ "seconds": 68.274307267,
+ "credits": 39.6593
+}
