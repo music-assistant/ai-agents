@@ -55,6 +55,15 @@ def clean_title(title):
     return text if text and "\n" not in text and "\r" not in text and len(text) <= TITLE_LIMIT else None
 
 
+def device_name(device):
+    """The judge's device as a post may name it: cleaned like a title (clean_title), or the word "device" when nothing usable is left."""
+    try:
+        text = clean_text.clean(device or "", set()).strip()
+    except clean_text.Refused:
+        return "device"
+    return text if text and "\n" not in text and "\r" not in text else "device"
+
+
 def _bot(item):
     return ((item or {}).get("user") or {}).get("id") == BOT_ID
 
@@ -91,13 +100,13 @@ def _said(*parts):
 
 
 def ask_text(pull, device):
-    repo, number = pull["base"]["repo"]["name"], pull["number"]
+    repo, number, device = pull["base"]["repo"]["name"], pull["number"], device_name(device)
     return _opener(pull) + _said(f"{ASK_START} before they can be merged. Have you tested this on a real {device}? If so, please say what you tested.",
                                  dev_sentence(repo, number, device))
 
 
 def draft_text(pull, device):
-    repo, number = pull["base"]["repo"]["name"], pull["number"]
+    repo, number, device = pull["base"]["repo"]["name"], pull["number"], device_name(device)
     return _opener(pull) + _said(f"{ASK_START} before they can be merged, so I'm {DRAFT_MARK} until someone can test it.",
                                  dev_sentence(repo, number, device),
                                  f"Once it's been tested on a real {device}, please say what you tested and mark it ready for review.")

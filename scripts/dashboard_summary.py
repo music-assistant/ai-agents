@@ -122,7 +122,7 @@ def summary(run_at, previous, current, posted_since, approvals_since, replies, r
           [*(f"Would do (shadow): {item['action']} on {_link(key)}: {item['detail']}"
              for key, items in (planned or {}).items() for item in items if not planning.is_note(item)),
            *(f"Would do (shadow): tick {_requirements(t)}" for t in ticks or [])]),
-        *(f"Question for a maintainer: {item['detail'].removeprefix('question: ')} on {_link(key)}"
+        *(f"Question for a maintainer: {dashboard.cell_text(item['detail'].removeprefix('question: '))} on {_link(key)}"
           for key, items in (planned or {}).items() for item in items if planning.is_note(item) and item["detail"].startswith("question:")),
         *(f"Question for a maintainer: the reply was posted ({url}) but the PR couldn't be moved to draft on {_link(key)}"
           for key, items in (planned or {}).items() for item in items if (url := _draft_failed(item))),

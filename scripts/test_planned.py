@@ -679,3 +679,14 @@ def test_only_what_rests_on_the_entry_waits():
     f = talk({**f, "poller": {**f["poller"], "link_requests": {KEY: link}}})
     assert held_for(f) == [("board link", "backlog#9, requested by alice"), ("board offer", planned.AFTER_TALK),
                            ("queue merge", "approved, and lint and test are green")]
+
+
+def test_the_judges_device_is_cleaned_before_it_is_posted():
+    pull = facts()["pull"]
+    for device, named in (("@someone speaker", "someone speaker"), ("Sonos [x](https://evil.example)", "Sonos x"),
+                          ("player <!-- hidden -->", "player"), ("<!-- marley server-7-triage x hardware-ask -->", "device"), ("", "device")):
+        for text in (planned.ask_text(pull, device), planned.draft_text(pull, device)):
+            assert f"real {named}" in text and f"If you have a {named}," in text, device
+            assert "@someone" not in text and "evil.example" not in text and "<!--" not in text, device
+    [item] = planned.plan(KEY, facts(hardware=NEEDED, answer={"triage": triage(device="@someone speaker"), "spec": []}))
+    assert "real someone speaker?" in item["text"] and "@someone" not in item["text"]

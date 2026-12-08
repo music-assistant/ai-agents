@@ -106,6 +106,15 @@ def test_new_question_notes_in_summary():
         "- Question for a maintainer: backlog#12 has no title to quote on [server#1](https://github.com/music-assistant/server/pull/1)"]
 
 
+def test_a_question_quotes_the_judges_words_as_a_cell():
+    covers = "Adds <!-- x --> the | sync\n<b>now</b>"
+    planned = {"server#1": [{"action": "board offer", "detail": f"question: can't tell where this belongs on the board ({covers}); candidates [3, 4]",
+                             "note": True}]}
+    [line] = ds.summary(NOW, {}, {}, [], [], [], [], [], [], planned=planned).splitlines()[1:]
+    assert line == ("- Question for a maintainer: can't tell where this belongs on the board (Adds &lt;!-- x --&gt; the \\| sync &lt;b&gt;now&lt;/b&gt;); "
+                    "candidates [3, 4] on [server#1](https://github.com/music-assistant/server/pull/1)")
+
+
 def test_github_mode_lists_what_was_done():
     link1 = "[server#1](https://github.com/music-assistant/server/pull/1)"
     planned = {"server#1": [{"action": "ask hardware", "detail": "unsaid", "outcome": "posted https://github.com/c/1"},
