@@ -1,0 +1,27 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "e9daed0144ae90a98a9614f71a880dc520e085db",
+ "findings": [
+  {
+   "severity": "minor",
+   "file": "iosApp/NativeAudioController.swift",
+   "line": 114,
+   "explanation": "Playback used to resume whenever no other app held audio, even without `.shouldResume`. Now it resumes only when iOS sets `.shouldResume`. If an interrupting app, such as some VoIP or alarm apps, ends without setting it, playback now stays paused where it used to resume. This trade-off is intended, but it is a change users will notice.",
+   "fix": "Check on a device that playback still resumes after common interruptions like a cellular call, a VoIP call and Siri, and mention the trade-off in the PR description."
+  }
+ ],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "`activatePlayback()` now returns Bool but is marked `@discardableResult`. Its two other callers, in `processAudioData` and `resumeSink`, ignore the result and still activate the session as before.",
+   "file": "iosApp/NowPlayingCoordinator.swift",
+   "line": 425
+  }
+ ],
+ "unread": [],
+ "summary": "A small, focused change: after an interruption ends, playback resumes only when iOS sets `.shouldResume`, and the session is activated before `play` is sent. The only finding is a minor note that some interruptions which used to resume playback may now leave it paused.",
+ "request_id": "mobile-app-1508-push-e9daed0144ae",
+ "seconds": 32.766986269,
+ "credits": 17.48146
+}
