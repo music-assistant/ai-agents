@@ -1,0 +1,67 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "7a09ec8f93a9afcdde850d4593ef7e99336660d3",
+ "answer": {
+  "decisions": [
+   {
+    "ids": [
+     "A1",
+     "B1"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The private context manager has a multi-line docstring with a :param list, which the team's docstring style rules out for private methods.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 1101
+   },
+   {
+    "ids": [
+     "C1"
+    ],
+    "decision": "downgraded",
+    "severity": "minor",
+    "reason": "The shared set really isn't reference-counted. But the race needs the hourly link run to pick up a just-added album during the short window while its metadata update is running, and a track to join during that overlap. The only cost is one missed link, which the next join or refresh recovers. It isn't data loss.",
+    "file": "music_assistant/controllers/metadata/controller.py",
+    "line": 1116
+   },
+   {
+    "ids": [
+     "C2"
+    ],
+    "decision": "confirmed",
+    "severity": "minor",
+    "reason": "The README's maintenance-task note on the link run is still correct, just incomplete about albums becoming due again. That makes this an optional doc addition.",
+    "file": "music_assistant/controllers/metadata/README.md",
+    "line": 24
+   }
+  ],
+  "spec": [],
+  "human_points": [],
+  "hardware": {
+   "needed": false,
+   "evidence": []
+  },
+  "vendored": [],
+  "verdict": "almost-ready",
+  "review": "Thanks @OzGav! This PR makes an album that MusicBrainz has already matched due for the link run again when a new track joins it. That includes a track that joins while the album's own lookup is running, so later tracks get lined up with the album's release. Both lookup paths now go through one wrapper. `_set_track_album` marks the album only when the album\u2013track relation is new, so re-saves and the link step's own writes don't cause endless re-lookups. Tests cover a track joining in the middle of a lookup.\n\n**Requested changes**\n\nNone. This looks good, and a maintainer will take it from here.",
+  "inline": [],
+  "memory_candidates": [],
+  "triage": {
+   "author_says_untested": false,
+   "device": "",
+   "bugfix": true,
+   "breaking": false,
+   "board": {
+    "fit": "no",
+    "items": [],
+    "covers": "",
+    "draft": null
+   }
+  },
+  "summary": "This bug fix leaves albums due for the MusicBrainz link run when tracks join them late. There are only minor notes and no changes requested."
+ },
+ "request_id": "server-8768-push-7a09ec8f93a9",
+ "seconds": 75.90939705900001,
+ "credits": 38.83218
+}
