@@ -33,6 +33,7 @@ TITLE_LIMIT = 120
 JUDGED = ("ask hardware", "draft", "board offer", "approve bump")  # the actions that rest on the judge's entry for the head
 AFTER_TALK = "waiting for the refresh after newer talk"
 TALK_UNREAD = "waiting: the talk since the judgement couldn't be read"
+OLD_JUDGEMENT = "waiting: judged before the hold check, until the next judgement"
 MOVES = ("ready_for_review", "convert_to_draft")  # the timeline events that count as talk
 
 
@@ -296,7 +297,10 @@ def plan(key, facts):
     items = []
     if triage:
         # A maintainer's hold silences the asks and the offer; what a maintainer asked for still goes ahead
-        items += ([] if triage.get("held") else _hardware(facts, triage, pull, head)) + _board(key, facts, triage, pull)
+        found = ([] if triage.get("held") else _hardware(facts, triage, pull, head)) + _board(key, facts, triage, pull)
+        # A judgement from before the hold check can't tell a held PR, so its asks and offer wait for the next judgement
+        old = "held" not in triage
+        items += [note(i["action"], OLD_JUDGEMENT) if old and i["action"] in JUDGED and not is_note(i) else i for i in found]
     items += _board_runs(key, facts) + _bump(facts, head) + _merge(key, facts, pull, head)
     return _undone(key, facts, items, head)
 
