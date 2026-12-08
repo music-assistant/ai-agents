@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "model": "claude-opus-5.5",
+ "head_sha": "b6f3e56ecfd8253b9c8e524814234f2f55f79a67",
+ "findings": [],
+ "earlier": [],
+ "blast_radius": [
+  {
+   "fact": "The change only adds a mode re-apply inside this tab's own PLAYER_REMOVED handler, and only for the tab that was playing. No parameter, default or return value of shared code changes. The re-apply goes through queueModeApplication, which runs mode changes one after another, so it can't race the route, setting or companion watchers.",
+   "file": "src/plugins/web_player.ts",
+   "line": 415
+  },
+  {
+   "fact": "Switching the web player off still removes it. setTabMode drops every subscription before it does anything else, so the PLAYER_REMOVED that follows a deliberate switch-off can't bring the player back.",
+   "file": "src/plugins/web_player.ts",
+   "line": 339
+  },
+  {
+   "fact": "Other tabs still work out who gets the player as before. setTabMode(CONTROLS_ONLY) sends CONTROL_AVAILABLE, and canTakeControl then lets exactly one tab take it, whether that is the re-applying tab or another one.",
+   "file": "src/plugins/web_player.ts",
+   "line": 344
+  }
+ ],
+ "unread": [],
+ "summary": "This is a small, focused fix. Only the tab that was playing re-applies its preferred mode after the server removes its player, the existing check between tabs still leaves one owner, and the tests cover both the playing tab and a controls-only tab. No issues found.",
+ "request_id": "frontend-3609-issue-7530097663",
+ "seconds": 80.36495904499999,
+ "credits": 32.83858
+}
